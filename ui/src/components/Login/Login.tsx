@@ -101,7 +101,7 @@ const Login = () => {
             <Divider>or</Divider>
 
             <Button type="default" size="large" className="w-full">
-              Sign Up
+              Register
             </Button>
           </div>
         </div>
