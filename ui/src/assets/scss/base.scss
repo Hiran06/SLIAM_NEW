@@ -1,0 +1,40 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  display: flex;
+  flex-flow: column;
+}
+
+body,
+html {
+  min-height: 100%;
+}
+
+body,
+#root {
+  display: flex;
+  flex: 1 0 100%;
+  flex-flow: column;
+  overflow-x: hidden;
+}
+
+ul {
+  list-style: none;
+}
+
+*::-webkit-scrollbar {
+  width: 8px; /* width of the entire scrollbar */
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background-color: #eaebee; /* color of the tracking area */
+}
+
+*::-webkit-scrollbar-thumb {
+  @apply bg-manawan-darker; /* color of the scroll thumb */
+}

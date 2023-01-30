@@ -1,0 +1,112 @@
+import React, { useEffect, useRef, useState } from 'react';
+
+import { LockOutlined, UserOutlined } from '@ant-design/icons';
+import { Button, Form, Input } from 'antd';
+import { useNavigate } from 'react-router-dom';
+
+import Logo from '../../assets/images/ncr-black-logo.svg';
+import './Login.scss';
+
+const Login = () => {
+  const userRef = useRef<any>(null);
+  const errRef = useRef<HTMLParagraphElement>(null);
+  const navigate = useNavigate();
+
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [errMsg, setErrMsg] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const userInputNode = userRef.current;
+    userInputNode?.focus();
+  }, []);
+
+  useEffect(() => {
+    setErrMsg('');
+  }, [username, password]);
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    navigate('/dashboard-ncr');
+  };
+
+  return (
+    <div className="login-page">
+      <div className="container">
+        <div className="form">
+          <div className="mb-10 flex flex-col items-center">
+            <img src={Logo} alt="NCR Logo" className="w-[8rem]" />
+          </div>
+
+          <p
+            ref={errRef}
+            className={errMsg ? 'text-red-400' : 'hidden'}
+            aria-live="assertive"
+          >
+            {errMsg}
+          </p>
+          <Form name="basic" autoComplete="off" onFinish={handleSubmit}>
+            <Form.Item
+              rules={[
+                { required: true, message: 'Please input your username' },
+              ]}
+            >
+              <Input
+                placeholder="Your username"
+                prefix={<UserOutlined className="text-manawan-darker" />}
+                size="large"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                ref={userRef}
+              />
+            </Form.Item>
+
+            <Form.Item
+              rules={[
+                { required: true, message: 'Please input your password' },
+              ]}
+            >
+              <Input.Password
+                placeholder="Your password"
+                prefix={<LockOutlined className="text-manawan-darker" />}
+                size="large"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </Form.Item>
+
+            <Form.Item>
+              <Button type="link" className="block ml-auto mb-4">
+                Forgot password?
+              </Button>
+            </Form.Item>
+
+            <Form.Item className="mb-0">
+              <Button
+                type="primary"
+                htmlType="submit"
+                size="large"
+                className="w-full"
+                loading={loading}
+              >
+                Login
+              </Button>
+            </Form.Item>
+          </Form>
+        </div>
+      </div>
+      <div className="banner-container">
+        <div className="banner-content">
+          <h1>Transform, connect and run your technology platform.</h1>
+          <h2>
+            We are at the center of every integration, removing complexity and
+            improving the overall experience for your entire operation.
+          </h2>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Login;

@@ -1,0 +1,59 @@
+.ant-btn-primary:hover,
+.ant-btn-primary:focus {
+  @apply bg-manawan-dark border-manawan-dark;
+  border-radius: 10px;
+  box-shadow: #d1d1d1 0px 0px 10px 0px;
+}
+
+.ant-alert-info {
+  @apply border border-manawan-darker;
+  background-color: #eaebee;
+}
+
+.ant-btn > span.hidden {
+  display: none;
+}
+
+.ant-modal-confirm-body
+  > .anticon
+  + .ant-modal-confirm-title
+  + .ant-modal-confirm-content {
+  margin: 0;
+}
+
+.ant-progress-circle .ant-progress-text,
+.ant-progress-circle.ant-progress-status-success .ant-progress-text {
+  @apply text-manawan-darker;
+}
+
+.asset-creation .ant-tabs-top > .ant-tabs-nav {
+  @apply mb-12;
+}
+
+.ant-tabs-content-holder.loading {
+  @apply flex-1;
+}
+
+.ant-tabs-top > .ant-tabs-nav::before,
+.ant-tabs-bottom > .ant-tabs-nav::before,
+.ant-tabs-top > div > .ant-tabs-nav::before,
+.ant-tabs-bottom > div > .ant-tabs-nav::before {
+  border-bottom: 1px solid #eaebee;
+}
+
+tr.ant-table-row.ant-table-row-level-0 {
+  background: #fafafa;
+}
+
+.ant-tag-yellow {
+  border-color: #d4b106;
+}
+
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  @apply text-white;
+}
+
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled)
+  .ant-select-item-option-state {
+  @apply text-manawan-accent;
+}
