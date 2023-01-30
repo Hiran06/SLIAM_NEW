@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Form, Input } from 'antd';
+import { Button, Divider, Form, Input } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import Logo from '../../assets/images/ncr-black-logo.svg';
+import smallLogo from '../../assets/images/ncr-green-logo-small.png';
 import './Login.scss';
 
 const Login = () => {
@@ -35,10 +36,12 @@ const Login = () => {
     <div className="login-page">
       <div className="container">
         <div className="form">
-          <div className="mb-10 flex flex-col items-center">
+          <div className="logo">
             <img src={Logo} alt="NCR Logo" className="w-[8rem]" />
           </div>
-
+          <h1 className="text-2xl font-bold mb-4 text-center">
+            Welcome to SLAM
+          </h1>
           <p
             ref={errRef}
             className={errMsg ? 'text-red-400' : 'hidden'}
@@ -54,7 +57,7 @@ const Login = () => {
             >
               <Input
                 placeholder="Your username"
-                prefix={<UserOutlined className="text-manawan-darker" />}
+                prefix={<UserOutlined className="text-ncr-darker" />}
                 size="large"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
@@ -69,7 +72,7 @@ const Login = () => {
             >
               <Input.Password
                 placeholder="Your password"
-                prefix={<LockOutlined className="text-manawan-darker" />}
+                prefix={<LockOutlined className="text-ncr-darker" />}
                 size="large"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -94,9 +97,17 @@ const Login = () => {
               </Button>
             </Form.Item>
           </Form>
+          <div className="no-account">
+            <Divider>or</Divider>
+
+            <Button type="default" size="large" className="w-full">
+              Sign Up
+            </Button>
+          </div>
         </div>
       </div>
       <div className="banner-container">
+        <img src={smallLogo} alt="" className="logo-banner" />
         <div className="banner-content">
           <h1>Transform, connect and run your technology platform.</h1>
           <h2>
