@@ -2,26 +2,24 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { Button, Divider, Form, Input } from 'antd';
-import { useNavigate } from 'react-router-dom';
 
 interface Props {
   backToLogin: (value: boolean) => void;
+  handleSubmit: () => void;
+  loading: boolean;
 }
 
-const RegisterNCR: React.FC<Props> = ({ backToLogin }) => {
+const RegisterNCR: React.FC<Props> = ({
+  backToLogin,
+  handleSubmit,
+  loading,
+}) => {
   const userRef = useRef<any>(null);
   const errRef = useRef<HTMLParagraphElement>(null);
-  const navigate = useNavigate();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [errMsg, setErrMsg] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async () => {
-    setLoading(true);
-    navigate('/dashboard-ncr');
-  };
 
   useEffect(() => {
     setErrMsg('');
@@ -94,7 +92,6 @@ const RegisterNCR: React.FC<Props> = ({ backToLogin }) => {
         onClick={() => backToLogin(false)}
         size="large"
         className="w-full"
-        loading={loading}
       >
         Back to Login
       </Button>

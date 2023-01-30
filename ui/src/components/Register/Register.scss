@@ -64,4 +64,11 @@
     align-items: center;
     cursor: pointer;
   }
+  .confirmation-container {
+    width: 80%;
+    margin: auto;
+    button {
+      margin-top: 1rem;
+    }
+  }
 }

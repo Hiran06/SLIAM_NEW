@@ -46,7 +46,7 @@ const Login = () => {
 
       <div className="container">
         {showRegister ? (
-          <Register parentToChild={handleRegister} />
+          <Register backToLogin={handleRegister} />
         ) : (
           <div className="form">
             <h1 className="text-2xl font-bold mb-4 text-center">

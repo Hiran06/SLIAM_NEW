@@ -3,16 +3,28 @@ import React, { useState } from 'react';
 import './Register.scss';
 import { Button } from 'antd';
 
+import Confirmation from '../Confimation/Confirmation';
 import RegisterNCR from '../RegistrationForms/RegisterNCR';
 import RegisterNCRClient from '../RegistrationForms/RegisterNCRClient';
 
 interface Props {
-  parentToChild: (value: boolean) => void;
+  backToLogin: (value: boolean) => void;
 }
 
-const Register: React.FC<Props> = ({ parentToChild }) => {
+const Register: React.FC<Props> = ({ backToLogin }) => {
   const [registerNCR, setRegisterNCR] = useState(false);
   const [registerNCRClient, setRegisterNCRClient] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    setTimeout(() => {
+      console.log('success');
+      setLoading(false);
+      setShowConfirmation(true);
+    }, 3000);
+  };
 
   const showForm = (formName: string) => {
     if (formName === 'ncr') {
@@ -26,28 +38,59 @@ const Register: React.FC<Props> = ({ parentToChild }) => {
   return (
     <>
       <div className="register-forms">
-        <p className="text-2xl font-bold mb-4 text-center">
-          Select Account Type
-        </p>
-        <div className="options">
-          <Button
-            type="primary"
-            className={` tab-button ${registerNCR ? 'active' : ''}`}
-            onClick={() => showForm('ncr')}
-          >
-            Create NCR Account
-          </Button>
-          <Button
-            type="primary"
-            className={` tab-button ${registerNCRClient ? 'active' : ''}`}
-            onClick={() => showForm('ncrClient')}
-          >
-            Create NCR Client Account
-          </Button>
-        </div>
+        {!showConfirmation ? (
+          <>
+            <p className="text-2xl font-bold mb-4 text-center">
+              Select Account Type
+            </p>
+            <div className="options">
+              <Button
+                type="primary"
+                className={` tab-button ${registerNCR ? 'active' : ''}`}
+                onClick={() => showForm('ncr')}
+              >
+                Create NCR Account
+              </Button>
+              <Button
+                type="primary"
+                className={` tab-button ${registerNCRClient ? 'active' : ''}`}
+                onClick={() => showForm('ncrClient')}
+              >
+                Create NCR Client Account
+              </Button>
+            </div>
 
-        {registerNCR && <RegisterNCR backToLogin={parentToChild} />}
-        {registerNCRClient && <RegisterNCRClient backToLogin={parentToChild} />}
+            {registerNCR && (
+              <RegisterNCR
+                backToLogin={backToLogin}
+                handleSubmit={handleSubmit}
+                loading={loading}
+              />
+            )}
+            {registerNCRClient && (
+              <RegisterNCRClient
+                backToLogin={backToLogin}
+                handleSubmit={handleSubmit}
+                loading={loading}
+              />
+            )}
+          </>
+        ) : (
+          <div className="confirmation-container">
+            <Confirmation
+              title="Welcome to SLAM"
+              message="Thank you for requesting an account. You will receive an email once your account has been approved and you will be able to log into the system."
+            />
+            <Button
+              type="primary"
+              onClick={() => backToLogin(false)}
+              size="large"
+              loading={loading}
+            >
+              Back to Login
+            </Button>
+          </div>
+        )}
       </div>
     </>
   );
