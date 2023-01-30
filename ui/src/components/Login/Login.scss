@@ -1,6 +1,19 @@
 .login-page {
   display: flex;
   flex: 1;
+  h1 {
+    margin-bottom: 3rem;
+    font-size: 2rem;
+  }
+  .logo {
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    right: 0;
+    img {
+      height: 8rem;
+    }
+  }
   .banner-container {
     background-image: linear-gradient(
         rgba(47, 52, 88, 0.4),
@@ -67,19 +80,6 @@
     @apply bg-white  p-16 w-full;
     max-width: 70%;
     margin: auto;
-    h1 {
-      margin-bottom: 3rem;
-      font-size: 2rem;
-    }
-    .logo {
-      position: absolute;
-      top: 0;
-      left: 1rem;
-      right: 0;
-      img {
-        height: 8rem;
-      }
-    }
   }
   .register-container {
     .button-ctas {
