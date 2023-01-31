@@ -3,9 +3,9 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        manawan: {
+        ncr: {
           accent: '#6cb42d',
-          dark: '#3b3b3b',
+          primary: '#54b948',
           darker: '#0a0a0a',
         },
       },

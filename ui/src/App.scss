@@ -5,7 +5,7 @@
     @apply flex-1 px-4 md:px-8 xl:px-16 pt-10 bg-[#eaebee] pb-10;
 
     .page-title {
-      @apply w-full p-0 text-manawan-darker capitalize;
+      @apply w-full p-0 text-ncr-darker capitalize;
     }
 
     .manawan-form {
@@ -23,6 +23,6 @@
   }
 
   .footer {
-    @apply text-manawan-darker bg-[#eaebee] px-16 flex justify-end;
+    @apply text-ncr-darker bg-[#eaebee] px-16 flex justify-end;
   }
 }
