@@ -31,7 +31,12 @@ const Login = () => {
 
   const handleSubmit = async () => {
     setLoading(true);
-    navigate('/dashboard-ncr');
+    // check if username ends with @ncr.com
+    if (/@ncr.com\s*$/.test(username)) {
+      navigate('/dashboard-ncr');
+    } else {
+      navigate('/dashboard');
+    }
   };
 
   const handleRegister = (value: boolean) => {
