@@ -15,10 +15,10 @@ const Login = () => {
   const navigate = useNavigate();
   const [showRegister, setShowRegister] = useState<boolean>(false);
 
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [errMsg, setErrMsg] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [errMsg, setErrMsg] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
     const userInputNode = userRef.current;

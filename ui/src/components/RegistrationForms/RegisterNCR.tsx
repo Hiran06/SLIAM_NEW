@@ -17,9 +17,10 @@ const RegisterNCR: React.FC<Props> = ({
   const userRef = useRef<any>(null);
   const errRef = useRef<HTMLParagraphElement>(null);
 
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [errMsg, setErrMsg] = useState('');
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [confirmPassword, setConfirmPassword] = useState<string>('');
+  const [errMsg, setErrMsg] = useState<string>('');
 
   useEffect(() => {
     setErrMsg('');
@@ -69,8 +70,8 @@ const RegisterNCR: React.FC<Props> = ({
             placeholder="Confirm password"
             prefix={<LockOutlined className="text-ncr-darker" />}
             size="large"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
           />
         </Form.Item>
 

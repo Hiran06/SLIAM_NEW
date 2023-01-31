@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import './Register.scss';
 import { Button } from 'antd';
 
-import Confirmation from '../Confimation/Confirmation';
+import Confirmation from '../Confirmation/Confirmation';
 import RegisterNCR from '../RegistrationForms/RegisterNCR';
 import RegisterNCRClient from '../RegistrationForms/RegisterNCRClient';
 
@@ -12,15 +12,14 @@ interface Props {
 }
 
 const Register: React.FC<Props> = ({ backToLogin }) => {
-  const [registerNCR, setRegisterNCR] = useState(false);
-  const [registerNCRClient, setRegisterNCRClient] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [registerNCR, setRegisterNCR] = useState<boolean>(false);
+  const [registerNCRClient, setRegisterNCRClient] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
 
   const handleSubmit = async () => {
     setLoading(true);
     setTimeout(() => {
-      console.log('success');
       setLoading(false);
       setShowConfirmation(true);
     }, 3000);
