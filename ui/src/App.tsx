@@ -11,6 +11,7 @@ const App = () => {
         <Router>
           <Routes>
             <Route path="/" element={<Login />} />
+
             <Route
               path="/dashboard-ncr"
               element={<div>Dashboard NCR Employee</div>}

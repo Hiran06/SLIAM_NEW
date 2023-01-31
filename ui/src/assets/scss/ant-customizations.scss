@@ -1,12 +1,16 @@
 .ant-btn-primary:hover,
 .ant-btn-primary:focus {
-  @apply bg-manawan-dark border-manawan-dark;
-  border-radius: 10px;
-  box-shadow: #d1d1d1 0px 0px 10px 0px;
+  opacity: 0.8;
+  background-color: #2c9912;
+}
+.ant-btn-primary {
+  background-color: #2c9912;
+  border-radius: 5px;
+  border: none;
 }
 
 .ant-alert-info {
-  @apply border border-manawan-darker;
+  @apply border border-ncr-darker;
   background-color: #eaebee;
 }
 
@@ -23,7 +27,7 @@
 
 .ant-progress-circle .ant-progress-text,
 .ant-progress-circle.ant-progress-status-success .ant-progress-text {
-  @apply text-manawan-darker;
+  @apply text-ncr-darker;
 }
 
 .asset-creation .ant-tabs-top > .ant-tabs-nav {
@@ -55,5 +59,12 @@ tr.ant-table-row.ant-table-row-level-0 {
 
 .ant-select-item-option-selected:not(.ant-select-item-option-disabled)
   .ant-select-item-option-state {
-  @apply text-manawan-accent;
+  @apply text-ncr-accent;
+}
+
+.ant-input-affix-wrapper {
+  border-radius: 5px;
+  &:hover {
+    border-color: #54b948;
+  }
 }
