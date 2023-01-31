@@ -35,7 +35,7 @@ const RegisterClient: React.FC<Props> = ({
   }, [username, password]);
 
   return (
-    <div className="form">
+    <div className="form slide-fwd-center">
       <h1 className="text-2xl font-bold mb-4 text-center">
         Register as an NCR Client
       </h1>

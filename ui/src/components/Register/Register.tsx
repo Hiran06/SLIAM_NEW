@@ -39,24 +39,26 @@ const Register: React.FC<Props> = ({ backToLogin }) => {
       <div className="register-forms">
         {!showConfirmation ? (
           <>
-            <p className="text-2xl font-bold mb-4 text-center">
-              Select Account Type
-            </p>
-            <div className="options">
-              <Button
-                type="primary"
-                className={` tab-button ${registerNCR ? 'active' : ''}`}
-                onClick={() => showForm('ncr')}
-              >
-                Create NCR Account
-              </Button>
-              <Button
-                type="primary"
-                className={` tab-button ${registerNCRClient ? 'active' : ''}`}
-                onClick={() => showForm('ncrClient')}
-              >
-                Create NCR Client Account
-              </Button>
+            <div className="slide-fwd-center">
+              <p className="text-2xl font-bold mb-4 text-center">
+                Select Account Type
+              </p>
+              <div className="options">
+                <Button
+                  type="primary"
+                  className={` tab-button ${registerNCR ? 'active' : ''}`}
+                  onClick={() => showForm('ncr')}
+                >
+                  Create NCR Account
+                </Button>
+                <Button
+                  type="primary"
+                  className={` tab-button ${registerNCRClient ? 'active' : ''}`}
+                  onClick={() => showForm('ncrClient')}
+                >
+                  Create NCR Client Account
+                </Button>
+              </div>
             </div>
 
             {registerNCR && (

@@ -6,6 +6,7 @@ module.exports = {
         ncr: {
           accent: '#6cb42d',
           primary: '#54b948',
+          green: '#54b948',
           darker: '#0a0a0a',
         },
       },
