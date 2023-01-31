@@ -2,6 +2,7 @@ import React from 'react';
 
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
+import NcrEmployeeDash from './components/EmployeeHome/NcrEmployeeDash';
 import Login from './components/Login/Login';
 
 const App = () => {
@@ -11,10 +12,7 @@ const App = () => {
         <Router>
           <Routes>
             <Route path="/" element={<Login />} />
-            <Route
-              path="/dashboard-ncr"
-              element={<div>Dashboard NCR Employee</div>}
-            />
+            <Route path="/dashboard-ncr" element={<NcrEmployeeDash />} />
             <Route
               path="/dashboard"
               element={<div>Dashboard NCR Client</div>}
