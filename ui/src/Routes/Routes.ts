@@ -1,0 +1,11 @@
+/**
+ * MAIN ROUTES
+ */
+export const DASHBOARD_NCR = '/ncr';
+export const CLIENT_SEARCH = 'client-search';
+
+export const DASHBOARD_NCR_CLIENT = '/dashboard';
+export const CLIENT_ASSETS = 'assets';
+export const CLIENT_CONTRACTS = 'contracts';
+export const CLIENT_SERVICES = 'services';
+export const CLIENT_INFO = 'info';

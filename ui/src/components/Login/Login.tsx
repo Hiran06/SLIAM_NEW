@@ -33,7 +33,7 @@ const Login = () => {
     setLoading(true);
     // check if username ends with @ncr.com
     if (/@ncr.com\s*$/.test(username)) {
-      navigate('/dashboard-ncr');
+      navigate('/ncr');
     } else {
       navigate('/dashboard');
     }
