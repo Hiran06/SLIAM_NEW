@@ -1,0 +1,51 @@
+.top-banner {
+  border-bottom: 1px solid #54b948;
+  background-color: #55b84875;
+  padding: 1rem;
+
+  .flex {
+    align-items: center;
+    padding: 1rem 4rem;
+    padding-left: 1rem;
+    h1 {
+      margin-bottom: 0;
+    }
+  }
+  .logo-container {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    .logo-text {
+      margin-bottom: 0;
+    }
+  }
+}
+
+.main-nav {
+  .secondary-menu {
+  }
+}
+
+header.ant-layout-header {
+  height: auto;
+  background-color: transparent;
+  padding: 0;
+}
+
+#components-layout-demo-custom-trigger .trigger {
+  padding: 0 24px;
+  font-size: 18px;
+  line-height: 64px;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+#components-layout-demo-custom-trigger .trigger:hover {
+  color: #1890ff;
+}
+
+#components-layout-demo-custom-trigger .logo {
+  height: 32px;
+  margin: 16px;
+  background: rgba(255, 255, 255, 0.3);
+}

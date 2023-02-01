@@ -1,21 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Form, Input } from 'antd';
+import { Button, Divider, Form, Input } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import Logo from '../../assets/images/ncr-black-logo.svg';
+import smallLogo from '../../assets/images/ncr-green-logo-small.png';
 import './Login.scss';
+import Register from '../Register/Register';
 
 const Login = () => {
   const userRef = useRef<any>(null);
   const errRef = useRef<HTMLParagraphElement>(null);
   const navigate = useNavigate();
+  const [showRegister, setShowRegister] = useState<boolean>(false);
 
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [errMsg, setErrMsg] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [username, setUsername] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
+  const [errMsg, setErrMsg] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
     const userInputNode = userRef.current;
@@ -28,75 +31,104 @@ const Login = () => {
 
   const handleSubmit = async () => {
     setLoading(true);
-    navigate('/dashboard-ncr');
+    // check if username ends with @ncr.com
+    if (/@ncr.com\s*$/.test(username)) {
+      navigate('/ncr');
+    } else {
+      navigate('/dashboard');
+    }
+  };
+
+  const handleRegister = (value: boolean) => {
+    setShowRegister(value);
   };
 
   return (
     <div className="login-page">
+      <div className="logo">
+        <img src={Logo} alt="NCR Logo" className="w-[8rem]" />
+      </div>
+
       <div className="container">
-        <div className="form">
-          <div className="mb-10 flex flex-col items-center">
-            <img src={Logo} alt="NCR Logo" className="w-[8rem]" />
-          </div>
-
-          <p
-            ref={errRef}
-            className={errMsg ? 'text-red-400' : 'hidden'}
-            aria-live="assertive"
-          >
-            {errMsg}
-          </p>
-          <Form name="basic" autoComplete="off" onFinish={handleSubmit}>
-            <Form.Item
-              rules={[
-                { required: true, message: 'Please input your username' },
-              ]}
+        {showRegister ? (
+          <Register backToLogin={handleRegister} />
+        ) : (
+          <div className="form">
+            <h1 className="text-2xl font-bold mb-4 text-center">
+              Welcome to SLAM
+            </h1>
+            <p
+              ref={errRef}
+              className={errMsg ? 'text-red-400' : 'hidden'}
+              aria-live="assertive"
             >
-              <Input
-                placeholder="Your username"
-                prefix={<UserOutlined className="text-manawan-darker" />}
-                size="large"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                ref={userRef}
-              />
-            </Form.Item>
+              {errMsg}
+            </p>
+            <Form name="basic" autoComplete="off" onFinish={handleSubmit}>
+              <Form.Item
+                rules={[
+                  { required: true, message: 'Please input your username' },
+                ]}
+              >
+                <Input
+                  placeholder="Your username"
+                  prefix={<UserOutlined className="text-ncr-darker" />}
+                  size="large"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  ref={userRef}
+                />
+              </Form.Item>
 
-            <Form.Item
-              rules={[
-                { required: true, message: 'Please input your password' },
-              ]}
-            >
-              <Input.Password
-                placeholder="Your password"
-                prefix={<LockOutlined className="text-manawan-darker" />}
-                size="large"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </Form.Item>
+              <Form.Item
+                rules={[
+                  { required: true, message: 'Please input your password' },
+                ]}
+              >
+                <Input.Password
+                  placeholder="Your password"
+                  prefix={<LockOutlined className="text-ncr-darker" />}
+                  size="large"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </Form.Item>
 
-            <Form.Item>
-              <Button type="link" className="block ml-auto mb-4">
-                Forgot password?
-              </Button>
-            </Form.Item>
+              <Form.Item>
+                <Button type="link" className="block ml-auto mb-4">
+                  Forgot password?
+                </Button>
+              </Form.Item>
 
-            <Form.Item className="mb-0">
+              <Form.Item className="mb-0">
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  size="large"
+                  className="w-full"
+                  loading={loading}
+                >
+                  Login
+                </Button>
+              </Form.Item>
+            </Form>
+            <div className="no-account">
+              <Divider>or</Divider>
+
               <Button
-                type="primary"
-                htmlType="submit"
+                onClick={() => setShowRegister(true)}
+                type="default"
                 size="large"
                 className="w-full"
-                loading={loading}
               >
-                Login
+                Register
               </Button>
-            </Form.Item>
-          </Form>
-        </div>
+            </div>
+          </div>
+        )}
       </div>
       <div className="banner-container">
+        <img src={smallLogo} alt="" className="logo-banner" />
         <div className="banner-content">
           <h1>Transform, connect and run your technology platform.</h1>
           <h2>
