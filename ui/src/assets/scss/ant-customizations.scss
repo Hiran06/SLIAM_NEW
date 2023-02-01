@@ -9,6 +9,28 @@
   border: none;
 }
 
+section.ant-layout {
+  background-color: white;
+}
+.ant-layout-header {
+  .ant-menu {
+    &.ant-menu-dark {
+      background: #333;
+      a {
+        color: #fff;
+      }
+    }
+    border-right: none;
+    border-bottom: none;
+    padding-left: 1rem;
+  }
+}
+
+.ant-layout-sider {
+  background-color: #fff;
+  border-right: 1px solid #f4f4f4;
+}
+
 .ant-alert-info {
   @apply border border-ncr-darker;
   background-color: #eaebee;

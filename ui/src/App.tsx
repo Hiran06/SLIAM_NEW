@@ -2,8 +2,10 @@ import React from 'react';
 
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
-import DashboardNCR from './components/DashboardNCR/DashboardNCR';
 import Login from './components/Login/Login';
+import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
+import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
+import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
 
 const App = () => {
   return (
@@ -13,11 +15,30 @@ const App = () => {
           <Routes>
             <Route path="/" element={<Login />} />
 
-            <Route path="/dashboard-ncr" element={<DashboardNCR />} />
-            <Route
-              path="/dashboard"
-              element={<div>Dashboard NCR Client</div>}
-            />
+            <Route path="/ncr" element={<DashboardNCR />}>
+              {NCRRoutes.map((route) => {
+                if (route.routeType === routeType.ncr)
+                  return (
+                    <Route
+                      key={routeType.ncr}
+                      path={route.path}
+                      element={route.element}
+                    />
+                  );
+              })}
+            </Route>
+            <Route path="/dashboard" element={<DashboardNCRClient />}>
+              {NCRClientRoutes.map((route) => {
+                if (route.routeType === routeType.ncrClient)
+                  return (
+                    <Route
+                      key={routeType.ncrClient}
+                      path={route.path}
+                      element={route.element}
+                    />
+                  );
+              })}
+            </Route>
           </Routes>
         </Router>
       </main>

@@ -1,0 +1,14 @@
+footer {
+  .footer-container {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem;
+    p {
+      margin: 0;
+      margin-left: 0.5rem;
+    }
+    img {
+      margin: 0.1rem;
+    }
+  }
+}
