@@ -17,37 +17,31 @@ const DashboardNCR: React.FC = () => {
 
   return (
     <Layout className="site-layout">
-      <Layout>
-        <Header>
-          <MainHeader />
-          <Menu mode="horizontal" theme="dark" className="main-nav">
-            <Menu.Item key="home">
-              <Link
-                className={
-                  location.pathname === `${ROUTES.DASHBOARD_NCR}`
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.DASHBOARD_NCR}
-              >
-                Home
-              </Link>
-            </Menu.Item>
-            <Menu.Item key="client-search">
-              <Link
-                className={
-                  location.pathname === `${ROUTES.CLIENT_SEARCH}`
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CLIENT_SEARCH}
-              >
-                Client Search
-              </Link>
-            </Menu.Item>
-          </Menu>
-        </Header>
-      </Layout>
+      <Header>
+        <MainHeader />
+        <Menu mode="horizontal" theme="dark" className="main-nav">
+          <Menu.Item key="home">
+            <Link
+              className={
+                location.pathname === `${ROUTES.DASHBOARD_NCR}` ? 'active' : ''
+              }
+              to={ROUTES.DASHBOARD_NCR}
+            >
+              Home
+            </Link>
+          </Menu.Item>
+          <Menu.Item key="client-search">
+            <Link
+              className={
+                location.pathname === `${ROUTES.CLIENT_SEARCH}` ? 'active' : ''
+              }
+              to={ROUTES.CLIENT_SEARCH}
+            >
+              Client Search
+            </Link>
+          </Menu.Item>
+        </Menu>
+      </Header>
 
       <Content
         style={{
