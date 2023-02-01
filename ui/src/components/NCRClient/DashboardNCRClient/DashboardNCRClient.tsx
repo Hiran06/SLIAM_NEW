@@ -17,9 +17,9 @@ const DashboardNCRClient: React.FC = () => {
 
   return (
     <Layout className="site-layout">
-      <MainHeader />
       <Layout>
         <Header>
+          <MainHeader />
           <div
             style={{
               float: 'left',

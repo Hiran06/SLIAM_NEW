@@ -9,7 +9,6 @@ import { Menu } from 'antd';
 import Sider from 'antd/lib/layout/Sider';
 
 const SideMenu = () => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [collapsed, setCollapsed] = useState(false);
 
   return (
