@@ -4,7 +4,7 @@ import L from 'leaflet';
 
 import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
 
-const NcrEmployeeDash = () => {
+const AssetMap = () => {
   useEffect(() => {
     const currentLat = 40.77536952274712;
     const currentLong = -73.98398113599266;
@@ -16,6 +16,7 @@ const NcrEmployeeDash = () => {
       center: [centerLat, centerLong],
       zoom: centerZoom,
     });
+    map.invalidateSize();
     map.setView(new L.LatLng(centerLat, centerLong), 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:
@@ -46,10 +47,7 @@ const NcrEmployeeDash = () => {
       icon: greenIcon,
     }).addTo(map);
     function onClick(e: { target: { getPopup: () => any } }) {
-      const popup = e.target.getPopup();
-      const content = popup.getContent();
-
-      console.log(content);
+      e.target.getPopup();
     }
     r3Marker.bindPopup('R3 NYC');
     r3Marker.on('click', onClick);
@@ -97,4 +95,4 @@ const NcrEmployeeDash = () => {
   return <div id="map" style={{ width: '800px', height: '600px' }} />;
 };
 
-export default NcrEmployeeDash;
+export default AssetMap;
