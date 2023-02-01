@@ -1,17 +1,39 @@
 .login-page {
   display: flex;
   flex: 1;
+  h1 {
+    margin-bottom: 3rem;
+    font-size: 2rem;
+  }
+  .logo {
+    position: absolute;
+    top: 0;
+    left: 1rem;
+    right: 0;
+    img {
+      height: 8rem;
+    }
+  }
   .banner-container {
     background-image: linear-gradient(
         rgba(47, 52, 88, 0.4),
         rgba(47, 52, 88, 0.6)
       ),
       url('../../assets/images/atm-background.jpg');
-    background-position: 10%;
+    background-position: 100%;
     background-size: cover;
     background-repeat: no-repeat;
     width: 55%;
     position: relative;
+    border-radius: 26px 0px 25px 0px;
+    margin: 1rem;
+    .logo-banner {
+      position: absolute;
+      bottom: 1rem;
+      right: 2rem;
+      width: 4rem;
+      height: 4rem;
+    }
     .banner-content {
       background-color: white;
       position: absolute;
@@ -26,6 +48,7 @@
       margin: auto;
       border-radius: 10px;
       padding: 2rem;
+
       h1 {
         font-size: 3.2rem;
         width: 80%;
@@ -57,5 +80,14 @@
     @apply bg-white  p-16 w-full;
     max-width: 70%;
     margin: auto;
+  }
+  .register-container {
+    .button-ctas {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+      .button {
+      }
+    }
   }
 }

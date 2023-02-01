@@ -22,6 +22,11 @@ body,
   overflow-x: hidden;
 }
 
+main {
+  display: flex;
+  flex-grow: 1;
+}
+
 ul {
   list-style: none;
 }
@@ -36,5 +41,5 @@ ul {
 }
 
 *::-webkit-scrollbar-thumb {
-  @apply bg-manawan-darker; /* color of the scroll thumb */
+  @apply bg-ncr-darker; /* color of the scroll thumb */
 }
