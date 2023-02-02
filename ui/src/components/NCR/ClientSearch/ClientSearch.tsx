@@ -1,5 +1,7 @@
 import React from 'react';
 
-export const ClientSearch = () => {
+const ClientSearch = () => {
   return <div>ClientSearch</div>;
 };
+
+export default ClientSearch;
