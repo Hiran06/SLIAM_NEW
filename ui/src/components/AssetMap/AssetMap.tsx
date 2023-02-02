@@ -6,18 +6,15 @@ import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
 
 const AssetMap = () => {
   useEffect(() => {
-    const currentLat = 40.77536952274712;
-    const currentLong = -73.98398113599266;
-    const currentZoom = 14;
-    const centerLat = currentLat;
-    const centerLong = currentLong;
-    const centerZoom = currentZoom;
+    const centerLat = 40.77536952274712;
+    const centerLong = -73.98398113599266;
+    const centerZoom = 11;
     const map = L.map('map', {
       center: [centerLat, centerLong],
       zoom: centerZoom,
     });
     map.invalidateSize();
-    map.setView(new L.LatLng(centerLat, centerLong), 12);
+    map.setView(new L.LatLng(centerLat, centerLong), centerZoom);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:
         '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -92,7 +89,8 @@ const AssetMap = () => {
       m2.on('click', onClick);
     }
   });
-  return <div id="map" style={{ width: '800px', height: '600px' }} />;
+  return <div id="map" style={{ width: '600px', height: '500px' }} />;
 };
 
+export {};
 export default AssetMap;
