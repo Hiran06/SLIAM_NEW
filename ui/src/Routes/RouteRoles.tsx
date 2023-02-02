@@ -1,7 +1,8 @@
 import React from 'react';
 
 import * as ROUTES from './Routes';
-import { ClientSearch } from '../components/NCR/ClientSearch/ClientSearch';
+import ClientSearch from '../components/NCR/ClientSearch/ClientSearch';
+import NCRClientDashboard from '../components/NCR/NCRClientDashboard/NCRClientDashboard';
 import NCRHome from '../components/NCR/NCRHome/NCRHome';
 import NCRClientAssets from '../components/NCRClient/ClientAssets/ClientAssets';
 import NCRClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
@@ -32,9 +33,9 @@ export const NCRRoutes: Routes[] = [
     routeType: routeType.ncr,
   },
   {
-    path: ROUTES.CLIENT_SEARCH,
-    element: <ClientSearch />,
-    routeType: routeType.ncr,
+    path: ROUTES.CLIENT_PROFILE,
+    element: <NCRClientDashboard />,
+    routeType: routeType.ncrClient,
   },
 ];
 
