@@ -43,3 +43,18 @@ ul {
 *::-webkit-scrollbar-thumb {
   @apply bg-ncr-darker; /* color of the scroll thumb */
 }
+
+.site-layout {
+  display: flex;
+  flex: auto;
+  flex-direction: column;
+  min-height: 0;
+  background: #fff;
+}
+
+section {
+  padding: 0rem 3.5rem 1rem 3.5rem;
+}
+// .page-title {
+//   padding: 1rem 1rem;
+// }
