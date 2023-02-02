@@ -11,7 +11,7 @@ const NCRClientHome = () => {
   };
 
   return (
-    <Row gutter={20} className="h-full">
+    <Row className="h-full">
       <Col span={24}>
         <Card title="Services" className="h-full">
           <Row gutter={25}>
