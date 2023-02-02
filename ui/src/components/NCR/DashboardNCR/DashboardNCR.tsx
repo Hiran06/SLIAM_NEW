@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 import { BellOutlined, UserOutlined } from '@ant-design/icons';
-import { Layout, Menu } from 'antd';
+import { Layout, Menu, Row, Col } from 'antd';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import * as ROUTES from '../../../Routes/Routes';
@@ -16,45 +16,45 @@ const DashboardNCR: React.FC = () => {
   const location = useLocation();
 
   return (
-    <Layout className="site-layout">
+    <div className="site-layout">
       <Header>
-        <MainHeader />
-        <Menu mode="horizontal" theme="dark" className="main-nav">
-          <Menu.Item key="home">
-            <Link
-              className={
-                location.pathname === `${ROUTES.DASHBOARD_NCR}` ? 'active' : ''
-              }
-              to={ROUTES.DASHBOARD_NCR}
-            >
-              Home
-            </Link>
-          </Menu.Item>
-          <Menu.Item key="client-search">
-            <Link
-              className={
-                location.pathname === `${ROUTES.CLIENT_SEARCH}` ? 'active' : ''
-              }
-              to={ROUTES.CLIENT_SEARCH}
-            >
-              Client Search
-            </Link>
-          </Menu.Item>
-        </Menu>
+        <Row>
+          <Col span={24}>
+            <MainHeader />
+            <Menu mode="horizontal" theme="light" className="main-nav">
+              <Menu.Item key="home">
+                <Link
+                  className={
+                    location.pathname === `${ROUTES.DASHBOARD_NCR}`
+                      ? 'active'
+                      : ''
+                  }
+                  to={ROUTES.DASHBOARD_NCR}
+                >
+                  Home
+                </Link>
+              </Menu.Item>
+              <Menu.Item key="client-search">
+                <Link
+                  className={
+                    location.pathname === `${ROUTES.CLIENT_SEARCH}`
+                      ? 'active'
+                      : ''
+                  }
+                  to={ROUTES.CLIENT_SEARCH}
+                >
+                  Client Search
+                </Link>
+              </Menu.Item>
+            </Menu>
+          </Col>
+        </Row>
       </Header>
-
-      <Content
-        style={{
-          margin: '24px 16px',
-          padding: 24,
-          minHeight: 280,
-          background: '#fff',
-        }}
-      >
+      <section className="content">
         <Outlet />
-      </Content>
+      </section>
       <Footer />
-    </Layout>
+    </div>
   );
 };
 
