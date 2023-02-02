@@ -5,7 +5,7 @@ import Corda from '../../assets/images/corda.png';
 
 const Footer = () => {
   return (
-    <footer className="bg-gray-800 shadow mt-auto">
+    <footer className=" shadow mt-auto">
       <div className="footer-container">
         <p className="text-l font-bold tracking-tight text-gray-50 ">
           © R3 2023
