@@ -17,7 +17,10 @@ const App = () => {
             <Route path="/" element={<Login />} />
             <Route path="/ncr" element={<DashboardNCR />}>
               {NCRRoutes.map((route) => {
-                if (route.routeType === routeType.ncr)
+                if (
+                  route.routeType === routeType.ncr ||
+                  route.routeType === routeType.ncrClient
+                )
                   return (
                     <Route
                       key={routeType.ncr}
