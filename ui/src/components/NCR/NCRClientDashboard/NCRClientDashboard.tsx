@@ -64,13 +64,13 @@ const NCRClientDashboard: React.FC = () => {
 
       <Row gutter={20} className="h-full">
         <Col span={24}>
-          <Card title="Customer Account Name" className="h-full">
-            <Tabs
-              defaultActiveKey="1"
-              items={items}
-              onChange={(e) => onChange}
-            />
-          </Card>
+          <h1 className="page-title">Customer Account Name</h1>
+          <Tabs
+            defaultActiveKey="1"
+            className="light-tabs"
+            items={items}
+            onChange={(e) => onChange}
+          />
         </Col>
       </Row>
     </div>

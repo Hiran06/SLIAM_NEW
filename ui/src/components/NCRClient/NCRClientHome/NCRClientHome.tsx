@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Col, Divider, Row } from 'antd';
+import { Card, Col, Divider, Row } from 'antd';
 
 const NCRClientHome = () => {
   // fetch customer data from api
@@ -11,12 +11,18 @@ const NCRClientHome = () => {
   };
 
   return (
-    <Row gutter={16}>
-      <Col className="gutter-row" span={8}>
-        <div>col-6</div>
-      </Col>
-      <Col className="gutter-row" span={6}>
-        <div>col-6</div>
+    <Row gutter={20} className="h-full">
+      <Col span={24}>
+        <Card title="Services" className="h-full">
+          <Row gutter={25}>
+            <Col span={8}>
+              <Card>List of Services</Card>
+            </Col>
+            <Col span={16}>
+              <Card>Map Component</Card>
+            </Col>
+          </Row>
+        </Card>
       </Col>
     </Row>
   );

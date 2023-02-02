@@ -49,13 +49,12 @@ ul {
   flex: auto;
   flex-direction: column;
   min-height: 0;
-  background: #f0f2f5;
+  background: #fff;
 }
 
 section {
   padding: 0rem 1rem 1rem 1rem;
-  margin-bottom: 2rem;
-  &.content {
-    height: 100%;
-  }
 }
+// .page-title {
+//   padding: 1rem 1rem;
+// }
