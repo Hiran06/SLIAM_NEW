@@ -1,0 +1,20 @@
+keycloak:
+  realm: master
+  bearer-only: true
+  auth-server-url: http://localhost:8000/auth
+  resource: master
+  cors: true
+  ssl-required: external
+
+spring:
+  liquibase:
+    enabled: true
+    change-log: classpath:db/databaseChangelog.xml
+
+  datasource:
+    username: sa
+    driverClassName: org.h2.Driver
+    url: jdbc:h2:mem:db1
+
+uploads-dir: ./build/uploads
+
