@@ -1,0 +1,137 @@
+
+spring:
+  application:
+    name: manawan-api
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/databaseChangelog.xml
+
+  # default is to use a local H2 DB (unit testing, etc)
+  datasource:
+    username: sa
+    driverClassName: org.h2.Driver
+    url: jdbc:h2:mem:db1
+
+  jpa:
+    properties:
+      hibernate:
+        jdbc:
+          lob:
+            non_contextual_creation: true
+
+# default is to use a local keycloak instance
+keycloak:
+  auth-server-url: http://keycloak:8180
+  realm: "Manawan"
+  resource: "manawan-client"
+  disable-trust-manager: true
+  public-client: true
+
+server:
+  port: 8080
+  tomcat:
+    accesslog:
+      enabled: true
+    basedir: ./logs/access/
+
+corda-rpc:
+  notary:
+    host: localhost
+    port: 6000
+    username: corda
+    password: test
+  manawan:
+    host: localhost
+    port: 6001
+    username: corda
+    password: test
+  originator:
+    host: localhost
+    port: 6002
+    username: corda
+    password: test
+  investor:
+    host: localhost
+    port: 6003
+    username: corda
+    password: test
+
+development: true
+
+management:
+  health:
+    jms:
+      enabled: false
+#    db:
+#      enabled: false
+  endpoint:
+    health:
+      show-details: always
+      group:
+        nodes:
+          include: node-health-manawan, node-health-investor, node-health-originator
+          status:
+            http-mapping:
+              down: 200
+
+uploads-dir: ./csv-files/
+
+---
+spring:
+  profiles: local
+
+  datasource:
+    driverClassName: org.postgresql.Driver
+    url:      jdbc:postgresql://postgres:5432/postgres
+    username: "manawan"
+    password: "test"
+
+keycloak:
+  auth-server-url: http://keycloak:8180
+
+uploads-dir: ./csv-files/
+
+---
+spring:
+  profiles: dev
+
+  datasource:
+    driverClassName: org.postgresql.Driver
+    url:      ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+server:
+  port: 8080
+  tomcat:
+    accesslog:
+      enabled: true
+    basedir: ./logs/access/
+
+keycloak:
+  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:http://keycloak.manawan-sandbox.com}
+
+corda-rpc:
+  manawan:
+    host: ${NODE_manawan_HOST}
+    port: ${NODE_manawan_PORT}
+    username: ${NODE_manawan_USERNAME}
+    password: ${NODE_manawan_PASSWORD}
+  originator:
+    host: ${NODE_ORIGINATOR_HOST}
+    port: ${NODE_ORIGINATOR_PORT}
+    username: ${NODE_ORIGINATOR_USERNAME}
+    password: ${NODE_ORIGINATOR_PASSWORD}
+  investor:
+    host: ${NODE_INVESTOR_HOST}
+    port: ${NODE_INVESTOR_PORT}
+    username: ${NODE_INVESTOR_USERNAME}
+    password: ${NODE_INVESTOR_PASSWORD}
+  notary:
+    host: ${NODE_NOTARY_HOST}
+    port: ${NODE_NOTARY_PORT}
+    username: ${NODE_NOTARY_USERNAME}
+    password: ${NODE_NOTARY_PASSWORD}
+ 
+uploads-dir: /home/spring/csv-files
