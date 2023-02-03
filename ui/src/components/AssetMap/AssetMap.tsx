@@ -2,13 +2,39 @@ import React, { useEffect } from 'react';
 
 import L from 'leaflet';
 
-import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
+import { redIcon } from './PinMarkerIcons';
+import { sampleRedData } from './SampleData';
 
 const AssetMap = () => {
-  useEffect(() => {
-    const centerLat = 40.77536952274712;
-    const centerLong = -73.98398113599266;
-    const centerZoom = 11;
+  function dataCenter() {
+    let sLat = 0;
+    let sLong = 0;
+    for (let i = 0; i < sampleRedData.length; i += 1) {
+      sLat += sampleRedData[i][0];
+      sLong += sampleRedData[i][1];
+    }
+    const cLat = sLat / sampleRedData.length;
+    const cLong = sLong / sampleRedData.length;
+    return [cLat, cLong];
+  }
+  function dataZoom() {
+    const lats: number[] = [];
+    const longs: number[] = [];
+    for (let i = 0; i < sampleRedData.length; i += 1) {
+      lats.push(sampleRedData[i][0]);
+      longs.push(sampleRedData[i][1]);
+    }
+    const absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
+    const absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
+    const zoomLat = Math.log2(360 / absDiffLat);
+    const zoomLong = Math.log2(720 / absDiffLong);
+
+    return Math.min(zoomLat, zoomLong);
+  }
+  function mapStuff() {
+    const centerLat = dataCenter()[0];
+    const centerLong = dataCenter()[1];
+    const centerZoom = dataZoom();
     const map = L.map('map', {
       center: [centerLat, centerLong],
       zoom: centerZoom,
@@ -20,73 +46,26 @@ const AssetMap = () => {
         '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
 
-    const nycLandmarksCoords: number[][] = [
-      [40.75821846421344, -73.98559623670853],
-      [40.75379964191699, -73.98320040694308],
-      [40.748603018963045, -73.98569658156977],
-      [40.78316284106926, -73.96583668035815],
-      [40.70625669706811, -73.99682112010095],
-      [40.70306942831204, -74.01532810912988],
-      [40.748171276728954, -74.00482926768872],
-      [40.76483490818169, -73.97429290693968],
-      [40.73103823153579, -73.99735345296763],
-    ];
-    const nycRestaurantsCoords: number[][] = [
-      [40.76840464710042, -73.98292025189792],
-      [40.73343940474369, -73.98768519358978],
-      [40.74223597595796, -74.00547723772182],
-      [40.74179817670728, -73.98720310885562],
-      [40.741245421062494, -73.99144099349857],
-      [40.80270949235301, -73.9673820069351],
-      [40.72837430704702, -73.98230172436318],
-    ];
-    const r3Marker = L.marker([40.75686100655437, -73.98344215162975], {
-      icon: greenIcon,
-    }).addTo(map);
     function onClick(e: { target: { getPopup: () => any } }) {
       e.target.getPopup();
     }
-    r3Marker.bindPopup('R3 NYC');
-    r3Marker.on('click', onClick);
-    const nycLandmarksNames: string[] = [
-      'Times Square',
-      'Bryant Park',
-      'Empire State Building',
-      'Central Park',
-      'Brooklyn Bridge',
-      'Battery Park',
-      'The High Line',
-      'The Plaza',
-      'Washington Square Park',
-    ];
-    const nycRestaurantsNames: string[] = [
-      'Per Se',
-      "Joe's Pizza",
-      'Very Fresh Noodles',
-      'Eleven Madison',
-      'Cote',
-      'Absolute Bagels',
-      'Tompkins Square Bagels',
-    ];
-    for (let i = 0; i < nycLandmarksCoords.length; i += 1) {
-      const m1 = L.marker(
-        [nycLandmarksCoords[i][0], nycLandmarksCoords[i][1]],
-        {
-          icon: blueIcon,
-        }
-      ).addTo(map);
-      m1.bindPopup(nycLandmarksNames[i]);
-      m1.on('click', onClick);
+    for (let i = 0; i < sampleRedData.length; i += 1) {
+      const m = L.marker([sampleRedData[i][0], sampleRedData[i][1]], {
+        icon: redIcon,
+      }).addTo(map);
+      m.bindPopup(
+        sampleRedData[i][0]
+          .toString()
+          .concat(',', sampleRedData[i][1].toString())
+      );
+      m.on('click', onClick);
     }
-    for (let i = 0; i < nycRestaurantsCoords.length; i += 1) {
-      const m2 = L.marker(
-        [nycRestaurantsCoords[i][0], nycRestaurantsCoords[i][1]],
-        {
-          icon: redIcon,
-        }
-      ).addTo(map);
-      m2.bindPopup(nycRestaurantsNames[i]);
-      m2.on('click', onClick);
+  }
+  useEffect(() => {
+    try {
+      mapStuff();
+    } catch (e) {
+      window.location.reload();
     }
   });
   return <div id="map" style={{ width: '600px', height: '500px' }} />;
