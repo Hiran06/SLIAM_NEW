@@ -1,0 +1,1572 @@
+openapi: 3.0.3
+info:
+  title: Manawan API specification
+  description: Title
+  version: 0.1.0
+
+servers:
+  - url: 'http://localhost:8080/'
+    description: Local
+
+components:
+
+  #
+  # Security scheme - sets up OAuth for use in some endpoints
+  #
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+
+  #
+  # API models
+  #
+  schemas:
+
+    Login:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    LoginRefresh:
+      type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          type: string
+
+    LoginResponse:
+      type: object
+      required:
+        - access_token
+        - refresh_token
+        - expires_in
+        - refresh_expires_in
+      properties:
+        access_token:
+          type: string
+        refresh_token:
+          type: string
+        expires_in:
+          type: number
+        refresh_expires_in:
+          type: number
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+
+    Approval:
+      type: object
+      properties:
+        approvedBy:
+          type: string
+        approvedDate:
+          type: string
+          format: date-time
+
+    TokenRating:
+      type: object
+      properties:
+        creditRating:
+          type: string
+        esgRating:
+          type: string
+
+    NewInvestor:
+      type: object
+      required:
+        - investorName
+        - investorType
+        - country
+        - investorLEI
+        - calculatedRiskLevel
+        - investorAddress
+        - primaryContactName
+        - investorPrimaryPhone
+      properties:
+        investorName:
+          type: string
+        investorType:
+          type: string
+        country:
+          type: string
+        investorLEI:
+          type: string
+        calculatedRiskLevel:
+          type: string
+        investorAddress:
+          type: string
+        primaryContactName:
+          type: string
+        investorPrimaryPhone:
+          type: string
+        investorPrimaryEmail:
+          type: string
+
+    Investor:
+      allOf:
+        - $ref: '#/components/schemas/NewInvestor'
+        - type: object
+          required:
+            - id
+            - state
+            - approvalState
+            - createdDate
+            - updatedDate
+          properties:
+            id:
+              type: string
+              format: uuid
+            state:
+              type: string
+            approvalState:
+              type: string
+              enum:
+                - Not Approved
+                - Approved
+            approval:
+              $ref: "#/components/schemas/Approval"
+            createdDate:
+              type: string
+              format: date-time
+            updatedDate:
+              type: string
+              format: date-time
+
+    NewOriginator:
+      type: object
+      required:
+        - originatorName
+        - legalEntity
+        - country
+        - tradeRegisterNumber
+        - licenseType
+        - regulator
+        - address
+        - legalRepresentative
+        - businessActivityType
+        - incorporationDate
+        - primaryPhone
+        - primaryEmail
+      properties:
+        originatorName:
+          type: string
+        legalEntity:
+          type: string
+        country:
+          type: string
+        tradeRegisterNumber:
+          type: string
+        licesneType:
+          type: string
+        regulator:
+          type: string
+        address:
+          type: string
+        legalRepresentative:
+          type: string
+        businessActivityType:
+          type: string
+        incorporationDate:
+          type: string
+
+    Originator:
+      allOf:
+        - $ref: '#/components/schemas/NewOriginator'
+        - type: object
+          required:
+            - id
+            - state
+            - approvalState
+            - createdDate
+            - updatedDate
+          properties:
+            id:
+              type: string
+              format: uuid
+            state:
+              type: string
+            approvalState:
+              type: string
+              enum:
+                - Not Approved
+                - Approved
+            approval:
+              $ref: "#/components/schemas/Approval"
+            createdDate:
+              type: string
+              format: date-time
+            updatedDate:
+              type: string
+              format: date-time
+
+    NewManawanToken:
+      type: object
+      required:
+        - startDate
+        - investors
+        - crefoLowerBound
+        - crefoUpperBound
+        - companyMaxConcentrationPercent
+        - industryMaxConcentrationPercent
+        - plannedNominalValue
+        - rampUpPeriod
+        - nominalCouponPercent
+        - couponPaymentFrequencyMonths
+        - rating
+      properties:
+        startDate:
+          type: string
+          format: date
+        investors:
+          type: array
+          items:
+            type: string
+            format: uuid
+        crefoLowerBound:
+          type: integer
+          format: int32
+        crefoUpperBound:
+          type: integer
+          format: int32
+        companyMaxConcentrationPercent:
+          type: integer
+          format: int32
+        industryMaxConcentrationPercent:
+          type: integer
+          format: int32
+        plannedNominalValue:
+          type: integer
+          format: int32
+        rampUpPeriod:
+          type: integer
+          format: int32
+        nominalCouponPercent:
+          type: integer
+          format: int32
+        couponPaymentFrequencyMonths:
+          type: integer
+          format: int32
+        rating:
+          $ref: "#/components/schemas/TokenRating"
+
+    ManawanToken:
+      allOf:
+        - $ref: '#/components/schemas/NewManawanToken'
+        - type: object
+          required:
+            - id
+            - approvalState
+            - createdDate
+            - updatedDate
+          properties:
+            id:
+              type: string
+              format: uuid
+            approvalState:
+              type: string
+              enum:
+                - Not Approved
+                - Approved
+            approval:
+              $ref: "#/components/schemas/Approval"
+            createdDate:
+              type: string
+              format: date-time
+            updatedDate:
+              type: string
+              format: date-time
+
+    Address:
+      type: object
+      required:
+        - streetAddress
+        - city
+        - postalCode
+        - countryCode
+      properties:
+        streetAddress:
+          type: string
+        city:
+          type: string
+        postalCode:
+          type: string
+        countryCode:
+          type: string
+
+    CrefoScore:
+      type: object
+      required:
+        - id
+        - pd
+        - score
+      properties:
+        id:
+          type: string
+        pd:
+          type: string
+        score:
+          type: string
+
+    Customer:
+      type: object
+      required:
+        - id
+        - givenName
+        - surname
+        - address
+        - taxId
+        - vatId
+        - crefoScore
+        - industryCode
+      properties:
+        id:
+          type: string
+        givenName:
+          type: string
+        surname:
+          type: string
+        address:
+          $ref: "#/components/schemas/Address"
+        taxId:
+          type: string
+        vatId:
+          type: string
+        crefoScore:
+          $ref: "#/components/schemas/CrefoScore"
+        industryCode:
+          type: string
+
+    Asset:
+      type: object
+      required:
+        - assetClass
+        - model
+        - serial
+        - purchasePrice
+        - purchaseCurrency
+      properties:
+        assetClass:
+          type: string
+        model:
+          type: string
+        serial:
+          type: string
+        purchasePrice:
+          type: number
+          format: float
+        purchaseCurrency:
+          type: string
+
+    LeasingContract:
+      required:
+        - contractStartDate
+        - contractEndDate
+        - termMonths
+        - contractType
+        - residualValue
+        - monthlyRate
+        - monthlyInsuranceRate
+        - leasingFactor
+      type: object
+      properties:
+        contractStartDate:
+          type: string
+          format: date
+        contractEndDate:
+          type: string
+          format: date
+        termMonths:
+          type: integer
+          format: int32
+        contractType:
+          type: string
+          enum:
+            - Lease
+        residualValue:
+          type: number
+          format: float
+        monthlyRate:
+          type: number
+          format: float
+        monthlyInsuranceRate:
+          type: number
+          format: float
+        leasingFactor:
+          type: number
+          format: float
+
+    NewBasisToken:
+      type: object
+      properties:
+        businessType:
+          type: string
+        customer:
+          $ref: "#/components/schemas/Customer"
+        asset:
+          $ref: "#/components/schemas/Asset"
+        leasingContract:
+          $ref: "#/components/schemas/LeasingContract"
+
+    BasisToken:
+      allOf:
+        - $ref: '#/components/schemas/NewBasisToken'
+        - type: object
+          required:
+            - id
+            - createdDate
+            - updatedDate
+          properties:
+            id:
+              type: string
+              format: uuid
+            createdDate:
+              type: string
+              format: date-time
+            updatedDate:
+              type: string
+              format: date-time
+
+    NewPayment:
+      type: object
+      required:
+        - type
+        - tokenId
+        - fromAccount
+        - toAccount
+        - scheduledDate
+        - scheduledAmount
+      properties:
+        type:
+          type: string
+          enum:
+            - INVESTMENT_PAYMENT
+            - INVESTMENT_RELEASE
+            - LEASING_PAYMENT
+            - COUPON_PAYMENT
+            - AMORTISATION_PAYMENT
+        tokenId:
+          type: string
+          format: uuid
+        fromAccount:
+          type: string
+          format: uuid
+        toAccount:
+          type: string
+          format: uuid
+        scheduledDate:
+          type: string
+          format: date
+        scheduledAmount:
+          type: number
+          format: float
+
+    NewPaymentSchedule:
+      type: object
+      required:
+        - payments
+      properties:
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/NewPayment'
+
+    Payment:
+      allOf:
+        - $ref: '#/components/schemas/NewPayment'
+        - type: object
+          required:
+            - id
+            - type
+            - fromAccount
+            - toAccount
+            - scheduledDate
+            - scheduledAmount
+            - state
+            - createdDate
+            - updatedDate
+          properties:
+            id:
+              type: string
+              format: uuid
+            state:
+              type: string
+              enum:
+                - SCHEDULED
+                - CONFIRMED
+            paidDate:
+              type: string
+              format: date
+            paidAmount:
+              type: number
+              format: float
+            confirmedByUsername:
+              type: string
+            createdDate:
+              type: string
+              format: date-time
+            updatedDate:
+              type: string
+              format: date-time
+
+    PaymentConfirmation:
+      type: object
+      properties:
+        paidDate:
+          type: string
+          format: date
+        paidAmount:
+          type: number
+          format: float
+        confirmedByUsername:
+          type: string
+
+security:
+  - bearerAuth: []
+
+#
+# API endpoints
+#
+
+# Investor-related endpoints
+paths:
+
+  /login:
+    post:
+      summary: Logs in a user
+      operationId: login
+      tags:
+        - Login
+      description: Logs in a user
+      requestBody:
+        description: 'The login to process'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+
+      responses:
+        '201':
+          description: Access and Refresh tokens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: There was an error with the login data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot login"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /refreshAccessToken:
+    post:
+      summary: Refreshes an access token for a logged in user
+      operationId: refreshToken
+      tags:
+        - Login
+      description: Refreshes an access token for a logged in user
+      requestBody:
+        description: 'The login to process'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRefresh'
+
+      responses:
+        '201':
+          description: Access and Refresh tokens
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: There was an error with the refresh data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot login"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /investors:
+    get:
+      summary: List all investors
+      operationId: listInvestors
+      tags:
+        - Investors
+      description: Returns a list of investors
+      parameters: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Investor'
+
+    post:
+      summary: Creates an investor
+      operationId: createInvestor
+      tags:
+        - Investors
+      description: Creates a new investor
+      requestBody:
+        description: 'The investor to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Investor'
+
+      responses:
+        '201':
+          description: The new investor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Investor'
+        '400':
+          description: There was an error with the investor data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new investor"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /investors/{id}:
+    get:
+      summary: Finds an investor by id
+      operationId: findInvestor
+      tags:
+        - Investors
+      description: Look up a specific investor by id
+      parameters:
+        - name: id
+          in: path
+          description: The uuid of the investor to find
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Investor'
+        '404':
+          description: Cannot find the specified investor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-404",
+                  "message": "The specified investor does not exist"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /investors/{id}/approve:
+    post:
+      summary: Approves an investor
+      operationId: approveInvestor
+      tags:
+        - Investors
+      description: Approves an Investor
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: The uuid of the Investor to approve
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The approved Investor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Investor'
+        '404':
+          description: Cannot find the specified investor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-404",
+                  "message": "The specified investor does not exist"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  # Originator-related endpoints
+
+  /originators:
+    get:
+      summary: List all asset originators
+      operationId: listOriginators
+      tags:
+        - AssetOriginators
+      description: Returns a list of asset originators
+      parameters: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Originator'
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+    post:
+      summary: Create an asset originator
+      operationId: createOriginator
+      tags:
+        - AssetOriginators
+      description: Creates a new asset originator
+      requestBody:
+        description: 'The originator to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewOriginator'
+            example: # Sample originator
+              {
+                originatorName: "BikeLeasing",
+                legalEntity: "BikeLeasing GmBH",
+                country: DE,
+                tradeRegisterNumber: "12345",
+                licenceType: "licence",
+                regulator: "BaFin",
+                address: "123 Bike St, Uslar, Germany",
+                legalRepresentative: "Mr BikeLeasing",
+                businessActivityType: "BikeLeasing",
+                incorporationDate: "01/01/01",
+                primaryPhone: "123456",
+                primaryEmail: "admin@bikeleasing.de"
+              }
+      responses:
+        '201':
+          description: The new originator
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Originator'
+        '400':
+          description: There was an error with the originator data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new originator"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /originators/{id}/approve:
+    post:
+      summary: Approves an asset originator
+      operationId: approveOriginator
+      tags:
+        - AssetOriginators
+      description: Approves an Assert Originator
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: The uuid of the Originator to approve
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The approved Originator
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Originator'
+        '404':
+          description: Cannot find the specified originator
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-404",
+                  "message": "The specified originator does not exist"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  # ManawanToken-related endpoints
+
+  /manawanTokens:
+    get:
+      summary: List all ManawanTokens
+      operationId: listManawanTokens
+      tags:
+        - ManawanTokens
+      description: Returns a list of ManawanTokens
+      parameters: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ManawanToken'
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+    post:
+      summary: Propose a ManawanToken
+      operationId: createManawanToken
+      tags:
+        - ManawanTokens
+      description: Proposes a new ManawanToken
+      requestBody:
+        description: 'The ManawanToken to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewManawanToken'
+            example: # Sample token
+              {
+                startDate: '2022-01-01',
+                investors: [
+                  "4f80630c-c49a-11ec-9d64-0242ac120002",
+                  "5cded2f4-c49a-11ec-9d64-0242ac120002",
+                  "658d9016-c49a-11ec-9d64-0242ac120002"
+                ],
+                crefoLowerBound: 99,
+                crefoUpperBound: 399,
+                companyMaxConcentrationPercent: 5,
+                industryMaxConcentrationPercent: 5,
+                plannedNominalValue: 100000,
+                rampUpPeriod: 6,
+                nominalCouponPercent: 2,
+                couponPaymentFrequencyMonths: 1,
+                rating: {
+                  creditRating: "AA",
+                  esgRating: "BB"
+                }
+              }
+      responses:
+        '200':
+          description: The new ManawanToken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManawanToken'
+        '400':
+          description: There was an error with the token data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new ManawanToken"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /manawanTokens/{id}/approve:
+    post:
+      summary: Approves a ManawanToken
+      operationId: approveManawanToken
+      tags:
+        - ManawanTokens
+      description: Approves a ManawanToken
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: The uuid of the ManawanToken to approve
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The approved ManawanToken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManawanToken'
+        '400':
+          description: There was an error with the approval data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new approval"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  # BasisToken-related endpoints
+
+  /basisTokens:
+    get:
+      summary: List all BasisTokens
+      operationId: listBasisTokens
+      tags:
+        - BasisTokens
+      description: Returns a list of BasisTokens
+      parameters:
+        - in : query
+          name: originatorId
+          description: the id of the originator to filter by
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - in : query
+          name: fileId
+          description: the id of the upload file to filter by
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - in : query
+          name: status
+          description: the status to filter by, eg:NonStarted, Aborted, Completed, EndOfLife
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - in : query
+          name: contractNumber
+          description: the contract number to filter by
+          required: false
+          schema:
+            type: number
+        - in : query
+          name: limit
+          description: the number of results to return, defaults to 200. Used in conjunction with offset to support pagination
+          required: false
+          schema:
+            type: number
+        - in : query
+          name: offset
+          description: the starting number of results to return, defaults to 0. Used in conjunction with limit to support pagination
+          required: false
+          schema:
+            type: number
+
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BasisToken'
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+    post:
+      summary: Create a BasisToken
+      operationId: createBasisTokens
+      tags:
+        - BasisTokens
+      description: Proposes a new BasisToken
+      requestBody:
+        description: 'The BasisToken to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewBasisToken'
+            example: # Sample BasisToken
+              {
+                businessType: "BikeLeasing",
+                customer: {
+                  id: "customer123",
+                  givenName: "John",
+                  surname: "Casebow",
+                  address: {
+                    streetAddress: "2, London Wall",
+                    city: "London",
+                    postalCode: "EC2Y 5AU",
+                    countryCode: "UK"
+                  },
+                  taxId: "tax123",
+                  vatId: "vat123",
+                  crefosCore: {
+                    id: "crefo123",
+                    pd: "pd123",
+                    score: "299"
+                  },
+                  industryCode: "BIKELEASING"
+                },
+                asset: {
+                  assetClass: "Bicycle",
+                  model: "Cube Stereo",
+                  serial: "serial123",
+                  purchasePrice: 1299.00,
+                  purchaseCurrency: "EUR",
+                },
+                contract: {
+                  contractStartDate: "2022-01-01",
+                  contractEndDate: "2025-01-01",
+                  termMonths: 36,
+                  contractType: "Lease",
+                  residualValue: 1299.00,
+                  monthlyRate: 2.0,
+                  monthlyInsuranceRate: 2.0,
+                  leasingFactor: 2.0
+                }
+              }
+      responses:
+        '200':
+          description: The new BasisToken
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BasisToken'
+        '400':
+          description: There was an error with the BasisToken data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new BasisToken"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  # Payment-related endpoints
+
+  /payments:
+    get:
+      summary: List all payments
+      operationId: listPayments
+      tags:
+        - Payments
+      description: Returns a list of Payments
+      parameters:
+        - in : query
+          name: tokenId
+          description: the id of the token to filter by, can be ManawanToken or BasisToken
+          schema:
+            type: string
+            format: uuid
+          required: false
+        - in : query
+          name: fromAccountId
+          description: the id of the source account
+          schema:
+            type: string
+            format: uuid
+          required: false
+        - in : query
+          name: toAccountId
+          description: the id of the destination account
+          schema:
+            type: string
+            format: uuid
+        - in : query
+          name: state
+          description: the state to filter by
+          schema:
+            type: string
+            enum:
+              - SCHEDULED
+              - CONFIRMED
+          required: false
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Payment'
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+    post:
+      summary: Create a schedule of Payments
+      operationId: createPayments
+      tags:
+        - Payments
+      description: Creates a schedule of Payments
+      requestBody:
+        description: 'The PaymentSchedule to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPaymentSchedule'
+            example: # Sample PaymentSchedule
+              {
+                payments: [
+                  {
+                    type: INVESTMENT_PAYMENT,
+                    tokenId: abc-123,
+                    fromAccount: abc,
+                    toAccount: xyz,
+                    scheduledDate: 01/01/2022,
+                    scheduledAmount: 10000.0
+                  },
+                  {
+                    type: INVESTMENT_PAYMENT,
+                    tokenId: abc-123,
+                    fromAccount: abc,
+                    toAccount: xyz,
+                    scheduledDate: 01/02/2022,
+                    scheduledAmount: 10000.0
+                  }
+                ]
+              }
+      responses:
+        '200':
+          description: The number of Payments created
+        '400':
+          description: There was an error with the Payment data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new Payment"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /payments/{id}/confirm:
+    post:
+      summary: Confirms a Payment
+      operationId: confirmPayment
+      tags:
+        - Payments
+      description: Confirms a Payment
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          description: The uuid of the Payment to approve
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: 'The PaymentConfirmation'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentConfirmation'
+            example: # Sample token
+              {
+                paidDate: "2022-01-01T13:00:00Z",
+                paidAmount: 1000.0,
+                confirmedByUsername: "John"
+              }
+      responses:
+        '200':
+          description: The confirmed Payment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          description: There was an error with the PaymentConfirmation data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new PaymentConfirmation"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
