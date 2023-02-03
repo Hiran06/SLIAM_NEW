@@ -1,0 +1,129 @@
+apply plugin: 'kotlin'
+apply plugin: 'io.spring.dependency-management'
+apply plugin: 'org.springframework.boot'
+//apply plugin: 'net.corda.plugins.cordapp'
+
+archivesBaseName = "ncr-app-service"
+
+ext {
+    cucumberVersion = '6.10.4'
+}
+
+sourceSets {
+    integrationTest {
+        kotlin {
+            compileClasspath += main.output + test.output
+            runtimeClasspath += main.output + test.output
+            srcDir file('src/integration-test/kotlin')
+        }
+        resources {
+            srcDir "src/integration-test/resources"
+        }
+    }
+}
+
+configurations {
+    integrationTestCompile.extendsFrom testCompile
+    integrationTestRuntime.extendsFrom testRuntime
+}
+
+
+dependencies {
+    // Corda dependencies.
+    //compile "$corda_release_group:corda-rpc:$corda_release_version"
+    //compile "net.corda:corda-jackson:$corda_release_version"
+
+    // Cordapp dependencies
+    //cordapp project(":cordapp-workflows")
+
+    implementation 'org.junit.jupiter:junit-jupiter:5.7.2'
+    compile "org.jetbrains.kotlin:kotlin-reflect:$kotlin_version"
+
+    implementation("com.github.doyaaaaaken:kotlin-csv-jvm:0.7.0")
+
+    implementation "org.springframework.boot:spring-boot-starter-web"
+    implementation "org.springframework.boot:spring-boot-starter-security"
+    implementation "org.keycloak:keycloak-spring-boot-starter:17.0.0"
+    implementation "org.keycloak:keycloak-admin-client:17.0.0"
+    implementation "org.keycloak:keycloak-common:17.0.0"
+    implementation "com.fasterxml.jackson.module:jackson-module-kotlin:2.9.7"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.7"
+    implementation "org.springframework.boot:spring-boot-starter-data-jpa"
+    implementation "org.springframework.boot:spring-boot-starter-actuator"
+    implementation "com.fasterxml.jackson.core:jackson-core:2.12.1"
+    implementation "com.fasterxml.jackson.core:jackson-databind:2.12.1"
+    implementation "com.fasterxml.jackson.core:jackson-annotations:2.12.1"
+    implementation "io.springfox:springfox-swagger2:2.9.2"
+    implementation "io.springfox:springfox-swagger-ui:2.9.2"
+    implementation 'org.apache.commons:commons-csv:1.9.0'
+
+    runtimeOnly 'com.h2database:h2'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test:2.5.2") {
+        exclude group: "org.springframework.boot", module: "spring-boot-starter-logging"
+    }
+    testImplementation "org.mockito.kotlin:mockito-kotlin:4.0.0"
+    testCompile "com.tngtech.keycloakmock:mock:0.9.0"
+    testImplementation "io.netty:netty-all:4.1.68.Final"
+    testImplementation "org.freemarker:freemarker:2.3.29"
+    testImplementation "io.rest-assured:rest-assured:$restassured_version"
+    testImplementation "io.rest-assured:json-path:$restassured_version"
+    testImplementation "io.rest-assured:xml-path:$restassured_version"
+    testImplementation "junit:junit:4.13.2"
+
+    integrationTestCompile "org.springframework.boot:spring-boot-starter-test"
+    integrationTestCompile "io.cucumber:cucumber-java:${cucumberVersion}"
+    integrationTestCompile "io.cucumber:cucumber-junit:${cucumberVersion}"
+    integrationTestCompile "io.cucumber:cucumber-spring:${cucumberVersion}"
+    integrationTestCompile "org.junit.vintage:junit-vintage-engine"
+    integrationTestCompile "io.rest-assured:rest-assured:$restassured_version"
+    integrationTestCompile "io.rest-assured:json-path:$restassured_version"
+    integrationTestCompile "io.rest-assured:xml-path:$restassured_version"
+    integrationTestCompile "junit:junit:4.13.2"
+    integrationTestCompile "com.fasterxml.jackson.core:jackson-core:2.12.1"
+    integrationTestCompile "com.fasterxml.jackson.core:jackson-databind:2.12.1"
+    integrationTestCompile "com.fasterxml.jackson.core:jackson-annotations:2.12.1"
+    integrationTestCompile "com.fasterxml.jackson.module:jackson-module-kotlin:2.9.7"
+    integrationTestCompile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.7"
+    integrationTestCompile "com.github.doyaaaaaken:kotlin-csv-jvm:0.7.0"
+    integrationTestCompile "org.keycloak:keycloak-spring-boot-starter:17.0.0"
+    integrationTestCompile "org.keycloak:keycloak-admin-client:17.0.0"
+    integrationTestCompile "io.springfox:springfox-swagger2:2.9.2"
+    integrationTestCompile "org.springframework.boot:spring-boot-starter-actuator"
+    integrationTestCompile "org.springframework.boot:spring-boot-starter-security"
+}
+
+task integrationTest(type: Test, dependsOn: []) {
+    testClassesDirs = sourceSets.integrationTest.output.classesDirs
+    classpath = sourceSets.integrationTest.runtimeClasspath
+    systemProperty "cucumber.filter.tags", System.getProperty("cucumber.filter.tags")
+}
+
+task integrationTestDev(type: Test, dependsOn: []) {
+    doFirst {
+        systemProperty 'spring.profiles.active', 'int-test-dev'
+    }
+    testClassesDirs = sourceSets.integrationTest.output.classesDirs
+    classpath = sourceSets.integrationTest.runtimeClasspath
+    systemProperty "cucumber.filter.tags", System.getProperty("cucumber.filter.tags")
+}
+
+test {
+    useJUnitPlatform()
+}
+
+// Prevent the -plain jar from being generated
+jar {
+    enabled = false
+}
+//
+//bootBuildImage {
+//    imageName = "ncr/ncr-app-service:${version}"
+//}
+
+task runDemoTestServer(type: JavaExec, dependsOn: assemble) {
+    classpath = sourceSets.main.runtimeClasspath
+    main = 'com.r3.ncr.api.NcrAppApplicationKt'
+    args '--spring.profiles.active=local,corda'
+}
