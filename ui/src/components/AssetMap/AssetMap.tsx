@@ -3,26 +3,35 @@ import React, { useEffect } from 'react';
 import L from 'leaflet';
 
 import { redIcon } from './PinMarkerIcons';
-import { sampleRedData } from './SampleData';
+import {
+  samplePartsReplacementData,
+  sampleRedData,
+  sampleSoftwareUpdateData,
+  sampleUSAData,
+} from './SampleData';
 
-const AssetMap = () => {
-  function dataCenter() {
+type Props = {
+  redData: number[][];
+};
+
+const AssetMap: React.FunctionComponent<Props> = ({ redData }) => {
+  function dataCenter(data: number[][]) {
     let sLat = 0;
     let sLong = 0;
-    for (let i = 0; i < sampleRedData.length; i += 1) {
-      sLat += sampleRedData[i][0];
-      sLong += sampleRedData[i][1];
+    for (let i = 0; i < data.length; i += 1) {
+      sLat += data[i][0];
+      sLong += data[i][1];
     }
-    const cLat = sLat / sampleRedData.length;
-    const cLong = sLong / sampleRedData.length;
+    const cLat = sLat / data.length;
+    const cLong = sLong / data.length;
     return [cLat, cLong];
   }
-  function dataZoom() {
+  function dataZoom(data: number[][]) {
     const lats: number[] = [];
     const longs: number[] = [];
-    for (let i = 0; i < sampleRedData.length; i += 1) {
-      lats.push(sampleRedData[i][0]);
-      longs.push(sampleRedData[i][1]);
+    for (let i = 0; i < data.length; i += 1) {
+      lats.push(data[i][0]);
+      longs.push(data[i][1]);
     }
     const absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
     const absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
@@ -31,10 +40,10 @@ const AssetMap = () => {
 
     return Math.min(zoomLat, zoomLong);
   }
-  function mapStuff() {
-    const centerLat = dataCenter()[0];
-    const centerLong = dataCenter()[1];
-    const centerZoom = dataZoom();
+  function mapStuff(data: number[][]) {
+    const centerLat = dataCenter(data)[0];
+    const centerLong = dataCenter(data)[1];
+    const centerZoom = dataZoom(data);
     const map = L.map('map', {
       center: [centerLat, centerLong],
       zoom: centerZoom,
@@ -49,24 +58,16 @@ const AssetMap = () => {
     function onClick(e: { target: { getPopup: () => any } }) {
       e.target.getPopup();
     }
-    for (let i = 0; i < sampleRedData.length; i += 1) {
-      const m = L.marker([sampleRedData[i][0], sampleRedData[i][1]], {
+    for (let i = 0; i < data.length; i += 1) {
+      const m = L.marker([data[i][0], data[i][1]], {
         icon: redIcon,
       }).addTo(map);
-      m.bindPopup(
-        sampleRedData[i][0]
-          .toString()
-          .concat(',', sampleRedData[i][1].toString())
-      );
+      m.bindPopup(data[i][0].toString().concat(',', data[i][1].toString()));
       m.on('click', onClick);
     }
   }
   useEffect(() => {
-    try {
-      mapStuff();
-    } catch (e) {
-      window.location.reload();
-    }
+    mapStuff(redData);
   });
   return <div id="map" style={{ width: '600px', height: '500px' }} />;
 };
