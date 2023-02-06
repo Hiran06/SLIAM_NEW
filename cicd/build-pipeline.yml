@@ -12,12 +12,6 @@ pool:
 
 steps:
 - task: AzureCLI@2
-  inputs:
-    azureSubscription: Professional-Services-Shared-SP
-    scriptType: 'bash'
-    scriptLocation: 'inlineScript'
-    inlineScript: 'echo "Test"'
-- task: AzureCLI@2
   displayName: Get Agent IP and add rule to ACR
   inputs:
     azureSubscription: Professional-Services-Shared-SP
