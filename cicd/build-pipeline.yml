@@ -17,14 +17,6 @@ steps:
     scriptType: 'bash'
     scriptLocation: 'inlineScript'
     inlineScript: 'echo "Test"'
-
-- task: SSH@0
-  inputs:
-    sshEndpoint: 'ncr-nonprod-bastion'
-    runOptions: 'inline'
-    inline: 'kubectl get pods -A'
-    readyTimeout: '20000'
-
 - task: AzureCLI@2
   displayName: Get Agent IP and add rule to ACR
   inputs:
@@ -78,6 +70,17 @@ steps:
       AGENT_IP_ADDRESS=$(curl ipconfig.io -4)
       echo "Removing ip address:$AGENT_IP_ADDRESS to ACR"
       az acr network-rule remove -n $(AZ_ACR) --ip-address $AGENT_IP_ADDRESS
+
+- task: SSH@0
+  displayName: Deploy API Service to Kubernetes
+  inputs:
+    sshEndpoint: 'ncr-nonprod-bastion'
+    runOptions: 'inline'
+    inline: |
+      echo "Version: $(version)"
+      kubectl set image deployment/api-service api-service=ncrnonprodacr.azurecr.io/api-service:$(version) -n api-service
+      kubectl rollout restart deployment/api-service -n api-service
+    readyTimeout: '20000'
 
 #- task: Gradle@2
 #  displayName: Gradle build Cordapp jars
