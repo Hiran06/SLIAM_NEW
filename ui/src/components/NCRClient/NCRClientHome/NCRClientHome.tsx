@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { Card, Col, Divider, Row } from 'antd';
 import { LatLngTuple } from 'leaflet';
 
+import './NCRClientHome.scss';
+
 import AssetMapReact from '../../AssetMap/AssetMapReact';
 import {
   sampleBreakFixData,
@@ -39,13 +41,7 @@ const NCRClientHome = () => {
               <ul>
                 <li>
                   <button
-                    style={{
-                      fontSize: 'xx-large',
-                      color: '#5a5a5a',
-                      marginBottom: '1px',
-                      background: 'none',
-                      border: 'none',
-                    }}
+                    className="serviceButton"
                     onClick={() => {
                       setMapData(sampleBreakFixData);
                     }}
@@ -56,13 +52,7 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <button
-                    style={{
-                      fontSize: 'xx-large',
-                      color: '#5a5a5a',
-                      marginBottom: '1px',
-                      background: 'none',
-                      border: 'none',
-                    }}
+                    className="serviceButton"
                     onClick={() => {
                       setMapData(sampleSoftwareUpdateData);
                     }}
@@ -73,13 +63,7 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <button
-                    style={{
-                      fontSize: 'xx-large',
-                      color: '#5a5a5a',
-                      marginBottom: '1px',
-                      background: 'none',
-                      border: 'none',
-                    }}
+                    className="serviceButton"
                     onClick={() => {
                       setMapData(samplePartsReplacementData);
                     }}
@@ -90,13 +74,7 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <button
-                    style={{
-                      fontSize: 'xx-large',
-                      color: '#5a5a5a',
-                      marginBottom: '1px',
-                      background: 'none',
-                      border: 'none',
-                    }}
+                    className="serviceButton"
                     onClick={() => {
                       setMapData(sampleServiceAData);
                     }}
@@ -107,13 +85,7 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <button
-                    style={{
-                      fontSize: 'xx-large',
-                      color: '#5a5a5a',
-                      marginBottom: '1px',
-                      background: 'none',
-                      border: 'none',
-                    }}
+                    className="serviceButton"
                     onClick={() => {
                       setMapData(sampleServiceBData);
                     }}
@@ -124,13 +96,7 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <button
-                    style={{
-                      fontSize: 'xx-large',
-                      color: '#5a5a5a',
-                      marginBottom: '1px',
-                      background: 'none',
-                      border: 'none',
-                    }}
+                    className="serviceButton"
                     onClick={() => {
                       setMapData(sampleServiceCData);
                     }}
@@ -141,13 +107,7 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <button
-                    style={{
-                      fontSize: 'xx-large',
-                      color: '#5a5a5a',
-                      marginBottom: '1px',
-                      background: 'none',
-                      border: 'none',
-                    }}
+                    className="serviceButton"
                     onClick={() => {
                       setMapData(sampleServiceDData);
                     }}
