@@ -1,5 +1,7 @@
 .serviceButton {
   font-size: 33px;
+  width: 450px;
+  text-align: left;
   color: #5a5a5a;
   marginBottom: 1px;
   background: #FFFFFF;
@@ -11,4 +13,7 @@
 }
 .serviceButton:focus {
   background: #B8B8B8;
+}
+.buttonsList {
+  line-height: 378%;
 }
