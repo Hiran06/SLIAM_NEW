@@ -9,27 +9,45 @@ import { sampleBreakFixData, sampleRedData } from './SampleData';
 
 type Props = {
   redData: LatLngTuple[];
-  center: LatLngTuple;
-  zoom: number;
 };
 
-const AssetMap: React.FunctionComponent<Props> = ({
-  redData,
-  center,
-  zoom,
-}) => {
-  console.log(center);
-  console.log(zoom);
+const AssetMap: React.FunctionComponent<Props> = ({ redData }) => {
+  const dataCenter = (data: LatLngTuple[]) => {
+    let sLat = 0;
+    let sLong = 0;
+    for (let i = 0; i < data.length; i += 1) {
+      sLat += data[i][0];
+      sLong += data[i][1];
+    }
+    const cLat = sLat / data.length;
+    const cLong = sLong / data.length;
+    const coords: LatLngTuple = [cLat, cLong];
+    return coords;
+  };
+  const dataZoom = (data: LatLngTuple[]) => {
+    const lats: number[] = [];
+    const longs: number[] = [];
+    for (let i = 0; i < data.length; i += 1) {
+      lats.push(data[i][0]);
+      longs.push(data[i][1]);
+    }
+    const absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
+    const absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
+    const zoomLat = Math.log2(360 / absDiffLat);
+    const zoomLong = Math.log2(720 / absDiffLong);
+
+    return Math.min(zoomLat, zoomLong);
+  };
   const ChangeView = () => {
     const map = useMap();
-    map.setView(center, zoom);
+    map.setView(dataCenter(redData), dataZoom(redData));
     return null;
   };
   return (
     <>
       <MapContainer
-        center={center}
-        zoom={zoom}
+        center={dataCenter(redData)}
+        zoom={dataZoom(redData)}
         style={{ width: '100%', height: 500 }}
       >
         <ChangeView />
