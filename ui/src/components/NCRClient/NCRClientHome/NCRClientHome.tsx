@@ -38,7 +38,7 @@ const NCRClientHome = () => {
               <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
                 <b>Services</b>
               </h1>
-              <ul>
+              <ul className="buttonsList">
                 <li>
                   <button
                     className="serviceButton"
@@ -46,7 +46,11 @@ const NCRClientHome = () => {
                       setMapData(sampleBreakFixData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}> 20 </b>
+                    <b style={{ color: '#000000' }}>
+                      {}
+                      {sampleBreakFixData.length.toString().concat(' ')}
+                      {}
+                    </b>
                     Break Fixes
                   </button>
                 </li>
@@ -57,7 +61,11 @@ const NCRClientHome = () => {
                       setMapData(sampleSoftwareUpdateData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}> 18 </b>
+                    <b style={{ color: '#000000' }}>
+                      {}
+                      {sampleSoftwareUpdateData.length.toString().concat(' ')}
+                      {}
+                    </b>
                     Software Update
                   </button>
                 </li>
@@ -68,7 +76,11 @@ const NCRClientHome = () => {
                       setMapData(samplePartsReplacementData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}> 44 </b>
+                    <b style={{ color: '#000000' }}>
+                      {}
+                      {samplePartsReplacementData.length.toString().concat(' ')}
+                      {}
+                    </b>
                     Parts Replacement
                   </button>
                 </li>
@@ -79,7 +91,11 @@ const NCRClientHome = () => {
                       setMapData(sampleServiceAData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}> 39 </b>
+                    <b style={{ color: '#000000' }}>
+                      {}
+                      {sampleServiceAData.length.toString().concat(' ')}
+                      {}
+                    </b>
                     Service A
                   </button>
                 </li>
@@ -90,7 +106,11 @@ const NCRClientHome = () => {
                       setMapData(sampleServiceBData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}> 30 </b>
+                    <b style={{ color: '#000000' }}>
+                      {}
+                      {sampleServiceBData.length.toString().concat(' ')}
+                      {}
+                    </b>
                     Service B
                   </button>
                 </li>
@@ -101,7 +121,11 @@ const NCRClientHome = () => {
                       setMapData(sampleServiceCData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}> 60 </b>
+                    <b style={{ color: '#000000' }}>
+                      {}
+                      {sampleServiceCData.length.toString().concat(' ')}
+                      {}
+                    </b>
                     Service C
                   </button>
                 </li>
@@ -112,7 +136,11 @@ const NCRClientHome = () => {
                       setMapData(sampleServiceDData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}> 50 </b>
+                    <b style={{ color: '#000000' }}>
+                      {}
+                      {sampleServiceDData.length.toString().concat(' ')}
+                      {}
+                    </b>
                     Service D
                   </button>
                 </li>

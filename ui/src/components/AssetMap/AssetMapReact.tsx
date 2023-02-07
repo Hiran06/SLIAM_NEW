@@ -5,7 +5,6 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 
 import 'leaflet/dist/leaflet.css';
 import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
-import { sampleBreakFixData, sampleRedData } from './SampleData';
 
 type Props = {
   redData: LatLngTuple[];
