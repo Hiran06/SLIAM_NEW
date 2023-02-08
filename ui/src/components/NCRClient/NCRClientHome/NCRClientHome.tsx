@@ -19,9 +19,9 @@ import {
 const NCRClientHome = () => {
   // fetch customer data from api
   const fetchCustomerData = () => {
-    fetch('http://localhost:3000/api/ncrclient/customer')
-      .then((response) => response.json())
-      .then((data) => console.log(data));
+    fetch('http://localhost:3000/api/ncrclient/customer').then((response) =>
+      response.json()
+    );
   };
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
 
@@ -42,11 +42,12 @@ const NCRClientHome = () => {
                 <li>
                   <button
                     className="serviceButton"
+                    type="button"
                     onClick={() => {
                       setMapData(sampleBreakFixData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}>
+                    <b>
                       {}
                       {sampleBreakFixData.length.toString().concat(' ')}
                       {}
@@ -57,11 +58,12 @@ const NCRClientHome = () => {
                 <li>
                   <button
                     className="serviceButton"
+                    type="button"
                     onClick={() => {
                       setMapData(sampleSoftwareUpdateData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}>
+                    <b>
                       {}
                       {sampleSoftwareUpdateData.length.toString().concat(' ')}
                       {}
@@ -72,11 +74,12 @@ const NCRClientHome = () => {
                 <li>
                   <button
                     className="serviceButton"
+                    type="button"
                     onClick={() => {
                       setMapData(samplePartsReplacementData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}>
+                    <b>
                       {}
                       {samplePartsReplacementData.length.toString().concat(' ')}
                       {}
@@ -87,11 +90,12 @@ const NCRClientHome = () => {
                 <li>
                   <button
                     className="serviceButton"
+                    type="button"
                     onClick={() => {
                       setMapData(sampleServiceAData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}>
+                    <b>
                       {}
                       {sampleServiceAData.length.toString().concat(' ')}
                       {}
@@ -102,11 +106,12 @@ const NCRClientHome = () => {
                 <li>
                   <button
                     className="serviceButton"
+                    type="button"
                     onClick={() => {
                       setMapData(sampleServiceBData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}>
+                    <b>
                       {}
                       {sampleServiceBData.length.toString().concat(' ')}
                       {}
@@ -117,11 +122,12 @@ const NCRClientHome = () => {
                 <li>
                   <button
                     className="serviceButton"
+                    type="button"
                     onClick={() => {
                       setMapData(sampleServiceCData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}>
+                    <b>
                       {}
                       {sampleServiceCData.length.toString().concat(' ')}
                       {}
@@ -132,11 +138,12 @@ const NCRClientHome = () => {
                 <li>
                   <button
                     className="serviceButton"
+                    type="button"
                     onClick={() => {
                       setMapData(sampleServiceDData);
                     }}
                   >
-                    <b style={{ color: '#000000' }}>
+                    <b>
                       {}
                       {sampleServiceDData.length.toString().concat(' ')}
                       {}
