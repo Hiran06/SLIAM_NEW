@@ -12,7 +12,7 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CUSTOMER_ID" type="INTEGER"  />
+            <column name="CUSTOMER_ID" type="VARCHAR2(36)"  />
 
             <column name="NAME" type="VARCHAR2(50)">
                 <constraints nullable="false"/>
@@ -96,11 +96,11 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CREATED_BY" type="INTEGER">
+            <column name="CREATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="UPDATED_BY" type="INTEGER">
+            <column name="UPDATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 

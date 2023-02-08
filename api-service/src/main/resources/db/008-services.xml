@@ -13,10 +13,10 @@
             <column name="SERVICE_DESC" type="VARCHAR2(80)">
                 <constraints nullable="false"/>
             </column>
-            <column name="CONTRACT_ID" type="INTEGER">
+            <column name="CONTRACT_ID" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
-            <column name="SITE_ID" type="INTEGER">
+            <column name="SITE_ID" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 
@@ -28,11 +28,11 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CREATED_BY" type="INTEGER">
+            <column name="CREATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="UPDATED_BY" type="INTEGER">
+            <column name="UPDATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 

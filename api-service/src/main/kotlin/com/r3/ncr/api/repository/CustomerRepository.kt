@@ -13,12 +13,12 @@ interface CustomerRepository : JpaRepository<Customer, String?>{
 
     fun findByCustomerNbr(customerNbr: String): Optional<Customer>
 
-    @Query("select u from Customer u where u.isactive = true and isdeleted = false")
+    @Query("select c from Customer c where c.isactive = true and c.isdeleted = false")
     fun listActiveCustomer(): List<Customer>
 
     @Modifying
     @Transactional
-    @Query("update Customer set isdeleted = true where id = :id")
-    fun deleteCustomer(id: String)
+    @Query("update Customer set isdeleted = true where id = :customerId")
+    fun deleteCustomer(customerId: String)
 
 }

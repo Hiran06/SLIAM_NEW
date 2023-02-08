@@ -25,7 +25,7 @@ keycloak:
   auth-server-url: http://keycloak:8280
   realm: "ncr"
   resource: "ncr-client"
-  credentials.secret: "3or2dz355ILfdIcGK0rb8pGLjSndUpoS"
+  credentials.secret: "xIEYISpq0w1K2xPGtfgYVwl9BEfDKELv"
   disable-trust-manager: true
   public-client: true
 

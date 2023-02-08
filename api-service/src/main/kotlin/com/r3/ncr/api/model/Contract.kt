@@ -1,6 +1,7 @@
 package com.r3.ncr.api.model
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import javax.persistence.*
 
 @Entity
@@ -15,46 +16,34 @@ data class Contract(
     val contractNbr: String,
 
     @Column(name = "name")
-    val name: String,
+    val category: String,
 
-    @Column(name = "contact_person_name")
-    val contactPersonName: String,
+    @Column(name = "customer_id")
+    val customerId: String,
 
-    @Column(name = "primary_email")
-    val primaryEmail: String,
+    @Column(name = "ncr_id")
+    val ncrId: String,
 
-    @Column(name = "primary_phone")
-    val primaryPhone: String,
+    @Column(name = "status")
+    val status: String,
 
-    @Column(name = "hq_addressline1")
-    val hqAddressline1: String,
+    @Column(name = "start_date")
+    val startDate: LocalDate,
 
-    @Column(name = "hq_addressline2")
-    val hqAddressline2: String,
-
-    @Column(name = "hq_state")
-    val hqState: String,
-
-    @Column(name = "hq_city")
-    val hqCity: String,
-
-    @Column(name = "hq_postalcode")
-    val hqPostalcode: String,
-
-    @Column(name = "hq_country")
-    val hqCountry: String,
+    @Column(name = "end_date")
+    val endDate: LocalDate,
 
     @Column(name = "created_by")
-    val createdBy: Int,
+    val createdBy: String?,
 
     @Column(name = "updated_by")
-    val updatedBy: Int,
+    val updatedBy: String?,
 
     @Column(name = "created_at")
-    val createdAt: LocalDate,
+    val createdAt: LocalDateTime?,
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDate,
+    val updatedAt: LocalDateTime?,
 
     @Column(name = "is_active")
     val isactive: Boolean = true,
@@ -62,9 +51,7 @@ data class Contract(
     @Column(name = "is_deleted")
     val isdeleted: Boolean = false
 
-    /*@OneToOne(cascade = [CascadeType.PERSIST, CascadeType.MERGE], orphanRemoval = true)
-    @JoinColumn(name = "investor_approval_id", referencedColumnName = "id")
-    val approval: Approval? = null*/
 ) {
-    //constructor(id: Int, customerNbr: String, name: String): this(id, customerNbr,  name,"", "", "", "", "", "", "","", LocalDate.now(),LocalDate.now())
+    constructor(id: String?, contractNbr: String, name: String): this(id, "",  name,"", "", "", LocalDate.now(), LocalDate.now(), "0", "0",
+        LocalDateTime.now(), LocalDateTime.now(), true, false)
 }

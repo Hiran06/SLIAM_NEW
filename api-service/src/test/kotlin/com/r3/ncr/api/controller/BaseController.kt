@@ -30,8 +30,6 @@ abstract class BaseController {
     @LocalServerPort
     val port = 0
 
-    //lateinit var originatorDto: OriginatorDto
-
     @BeforeEach
     fun setup() {
         RestAssured.enableLoggingOfRequestAndResponseIfValidationFails()
@@ -39,8 +37,6 @@ abstract class BaseController {
         mock = KeycloakMock(ServerConfig.aServerConfig().build())
         mock.start()
 
-        /*originatorDto = buildOriginatorDto()
-        createOriginator(originatorDto)*/
     }
 
     @AfterEach
@@ -48,37 +44,6 @@ abstract class BaseController {
         mock.stop()
     }
 
-    /*fun buildOriginatorDto(): OriginatorDto {
-        return OriginatorDto(
-            originatorName = "TestOriginator-" + Random().nextInt(),
-            legalEntity = "LegalEntity",
-            country = "Country",
-            tradeRegisterNumber = "TradeRegisterNUmber",
-            licenceType = "LicenceType",
-            regulator = "Regulator",
-            address = "Address",
-            legalRepresentative = "LegalRepresentative",
-            businessActivityType = "BusinessActivityType",
-            incorporationDate = "IncorporationDate",
-            primaryEmail = "PrimaryEmail",
-            primaryPhone = "PrimaryPhone",
-            state = null
-        )
-    }
-
-    fun createOriginator(originatorDto: OriginatorDto) {
-        // Given & When
-        val id = RestAssured.given().contentType(ContentType.JSON)
-            .auth()
-            .preemptive()
-            .oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr-onboarder").build()))
-            .body(originatorDto)
-            .post("/originators")
-            .then().log().all()
-            .statusCode(200).extract().body().`as`(UUID::class.java)
-        // Then
-        Assertions.assertNotNull(id)
-    }*/
 }
 
 @TestConfiguration

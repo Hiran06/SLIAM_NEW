@@ -17,7 +17,7 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CONTRACT_ID" type="INTEGER"/>
+            <column name="CONTRACT_ID" type="VARCHAR2(36)"/>
 
         </createTable>
     </changeSet>

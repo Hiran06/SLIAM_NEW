@@ -39,7 +39,7 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CONTRACT_ID" type="VARCHAR2(20)">
+            <column name="CONTRACT_ID" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 
@@ -47,7 +47,7 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CUSTOMER_ID" type="INTEGER"/>
+            <column name="CUSTOMER_ID" type="VARCHAR2(36)"/>
             <column name="USERTYPE" type="VARCHAR2(10)">
                 <constraints nullable="false"/>
             </column>
@@ -63,11 +63,11 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CREATED_BY" type="INTEGER">
+            <column name="CREATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="UPDATED_BY" type="INTEGER">
+            <column name="UPDATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 

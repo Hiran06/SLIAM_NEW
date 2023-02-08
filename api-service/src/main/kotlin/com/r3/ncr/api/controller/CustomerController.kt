@@ -1,14 +1,19 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.CustomerDto
+import com.r3.ncr.api.dto.toCustomerDto
 import com.r3.ncr.api.dto.toModel
+import com.r3.ncr.api.dto.toUserDto
+import com.r3.ncr.api.exception.CustomerNotFoundException
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.service.CustomerService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.dao.DataAccessException
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -19,21 +24,21 @@ class CustomerController(private var customerService: CustomerService) {
 
     @PostMapping
     //@PreAuthorize("hasAuthority('ncr')")
-    fun createCustomer(@RequestBody customerDto: CustomerDto): ResponseEntity<Customer?> {
-        val customer = customerService.createCustomer(customerDto.toModel("0"))
+    fun createCustomer(@RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         return try {
-            ResponseEntity(customer, HttpStatus.OK)
+            val customerId = customerService.createCustomer(customerDto.toModel("0"))
+            ResponseEntity(customerId, HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(HttpStatus.BAD_REQUEST)
         }
     }
 
     @GetMapping
-    fun listActiveCustomer(): ResponseEntity<List<Any>?> {
+    fun listActiveCustomer(): ResponseEntity<List<CustomerDto>?> {
         logger.info("getting active user list")
         return try {
             val customerList = customerService.listActiveCustomer()
-            ResponseEntity(customerList, HttpStatus.OK)
+            ResponseEntity(customerList.map { it.toCustomerDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(HttpStatus.BAD_REQUEST)
         }
@@ -44,29 +49,38 @@ class CustomerController(private var customerService: CustomerService) {
         logger.info("getting customer by id $customerId")
         return try {
             val customer = customerService.getCustomerById(customerId)
-            ResponseEntity(customer, HttpStatus.OK)
+            ResponseEntity(customer.toCustomerDto(), HttpStatus.OK)
+        } catch (e: JpaObjectRetrievalFailureException) {
+            ResponseEntity(HttpStatus.NOT_FOUND)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(HttpStatus.BAD_REQUEST)
         }
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{customerId}")
     fun updateCustomer(@PathVariable customerId: String, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         logger.info("Updating customer by id $customerId")
-        val customer = customerService.updateCustomer(customerId, customerDto.toModel("0"))
         return try {
-            ResponseEntity(customer, HttpStatus.OK)
+            val customer = customerService.updateCustomer(customerId, customerDto.toModel("0"))
+            ResponseEntity(customer.toCustomerDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
+            ResponseEntity(HttpStatus.BAD_REQUEST)
+        } catch (e: JpaObjectRetrievalFailureException) {
+            ResponseEntity(HttpStatus.NOT_FOUND)
+        } catch(e: Exception){
+            //logger.error("Exception occurred: $e")
             ResponseEntity(HttpStatus.BAD_REQUEST)
         }
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{customerId}")
     fun deleteCustomerById(@PathVariable customerId: String): ResponseEntity<String> {
         logger.info("Deleting customer by id $customerId")
         return try {
             customerService.deleteCustomer(customerId)
             ResponseEntity("Customer deleted by id $customerId", HttpStatus.OK)
+        } catch (e: JpaObjectRetrievalFailureException) {
+            ResponseEntity(HttpStatus.NOT_FOUND)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(HttpStatus.BAD_REQUEST)
         }
