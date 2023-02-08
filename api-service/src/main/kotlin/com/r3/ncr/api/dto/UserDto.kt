@@ -1,34 +1,33 @@
 package com.r3.ncr.api.dto
 
-import com.r3.ncr.api.model.User
+import com.fasterxml.jackson.annotation.JsonInclude
+import com.fasterxml.jackson.annotation.JsonInclude.Include
+import org.keycloak.representations.idm.UserRepresentation
+import java.time.Instant
 import java.time.LocalDateTime
+import java.util.TimeZone
 
+@JsonInclude(Include.NON_NULL)
 data class UserDto(
 
     val id: String?,
-    val email: String,
-    val name: String,
-    val userType: String,
-    val phone: String,
-    val customerId: Int?,
+    val email: String?,
+    val password: String? = null,
+    val firstName: String?,
+    val lastName: String?,
+    val userType: String? = null,
+    val phone: String? = null,
+    val customerId: String?,
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
     val createdBy: String = "0",
     val updatedBy: String = "0",
-    val isactive: Boolean?
+    val isactive: Boolean
 
-)
+){
+    constructor(id: String?, email: String?, firstName: String?, lastName: String?, customerId: String?, createdAt: LocalDateTime?, isactive: Boolean): this(id, email, null, firstName, lastName, null,null, customerId, createdAt, null, "", "", isactive)
+    constructor(id: String?, email: String?, firstName: String?, lastName: String?, customerId: String?): this(id, email, null, firstName, lastName, null,null, customerId, null, null, "", "", true)
+}
 
-fun UserDto.toModel(createdBy: String) = User(
-        id = id,
-        name = name,
-        email = email,
-        customerId = customerId,
-        userType = userType,
-        phone = phone,
-        createdBy = createdBy,
-        updatedBy = updatedBy,
-        createdAt = createdAt?: LocalDateTime.now(),
-        updatedAt = updatedAt?: LocalDateTime.now(),
-        isactive = isactive?: true
-    )
+fun UserRepresentation.toUserDto(): UserDto = UserDto(id = id, email = email, firstName = firstName, lastName = lastName, customerId =  null/*attributes.get("customerId")?.get(0)*/, createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdTimestamp), TimeZone.getDefault().toZoneId()), isactive = isEnabled)
+

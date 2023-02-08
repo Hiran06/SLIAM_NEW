@@ -28,19 +28,19 @@ data class Asset(
     val serialNbr: String,
 
     @Column(name = "software_key_id")
-    val softwareKeyId: String,
+    val softwareKeyId: String?,
 
     @Column(name = "owner")
-    val owner: String,
+    val owner: String?,
 
     @Column(name = "geotag")
-    val geotag: String,
+    val geotag: String?,
 
     @Column(name = "is_retired")
     val isRetired: Boolean,
 
     @Column(name = "contract_id")
-    val contractId: String,
+    val contractId: String?,
 
     @Column(name = "status")
     val status: String,

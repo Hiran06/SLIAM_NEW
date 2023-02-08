@@ -1,26 +1,28 @@
 package com.r3.ncr.api.dto
 
+import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.User
 import java.time.LocalDateTime
+import java.util.*
 
+@JsonInclude(JsonInclude.Include.NON_NULL)
 data class CustomerDto(
 
     val id: String? = null,
     val customerNbr: String,
-    val name: String,
-    val contactPersonName: String,
+    val customerName: String,
+    val contactPerson: String,
     val primaryEmail: String,
     val primaryPhone: String,
     val hqAddressline1: String,
     val hqAddressline2: String,
-    val hqState: String,
-    val hqCity: String,
+    val hqState: String?,
+    val hqCity: String?,
     val hqPostalcode: String,
     val hqCountry: String,
-    val createdBy: String,
-    val createdAt: LocalDateTime,
-    val updatedAt: LocalDateTime,
+    val createdBy: String = "0",
+    val createdAt: LocalDateTime?,
+    val updatedAt: LocalDateTime?,
     val isactive: Boolean = true
 
 )
@@ -28,8 +30,8 @@ data class CustomerDto(
 fun CustomerDto.toModel(createdBy: String) = Customer(
     id = id,
     customerNbr = customerNbr,
-    name = name,
-    contactPersonName = contactPersonName,
+    customerName = customerName,
+    contactPerson = contactPerson,
     primaryEmail = primaryEmail,
     primaryPhone = primaryPhone,
     hqAddressline1 = hqAddressline1,
@@ -44,4 +46,23 @@ fun CustomerDto.toModel(createdBy: String) = Customer(
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = isactive?: true,
     isdeleted = false
-    )
+)
+
+fun Customer.toCustomerDto(): CustomerDto = CustomerDto(id = id,
+    customerNbr = customerNbr,
+    customerName = customerName,
+    contactPerson = contactPerson,
+    primaryEmail =  primaryEmail,
+    primaryPhone = primaryPhone,
+    hqAddressline1 = hqAddressline1,
+    hqAddressline2 = hqAddressline2,
+    hqState = hqState,
+    hqCity = hqCity,
+    hqPostalcode = hqPostalcode,
+    hqCountry = hqCountry,
+    createdAt = createdAt,
+    createdBy = createdBy,
+    updatedAt = updatedAt,
+    isactive = isactive
+)
+

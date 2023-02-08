@@ -33,11 +33,11 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CREATED_BY" type="INTEGER">
+            <column name="CREATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="UPDATED_BY" type="INTEGER">
+            <column name="UPDATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 

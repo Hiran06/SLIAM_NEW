@@ -77,20 +77,25 @@ components:
       type: object
       required:
         - email
-        - password
       properties:
         id:
-          type: integer
-          format: int64
+          type: string
           example: 10
         email:
           type: string
-          example: "email@tsmtp.com"
+          example: "py@tsmtp.com"
+        firstName:
+          type: string
+          example: "Pramod"
+        lastName:
+          type: string
+          example: "Yadav"
         password:
           type: string
           example: "Pa$$w0Rd+R3"
         customer:
-          $ref: "#/components/schemas/Customer"
+          type: string
+          example: "3236-326326-63326"
         phone:
           type: string
           example: "244-552-562"
@@ -113,7 +118,7 @@ components:
         - customerName
       properties:
         id:
-          type: integer
+          type: string
         customerNo:
           type: string
         customerName:
@@ -149,7 +154,7 @@ components:
         - itemInstance
       properties:
         id:
-          type: integer
+          type: string
         itemInstance:
           type: string
         manufacturer:
@@ -183,7 +188,7 @@ components:
         - itemInstance
       properties:
         id:
-          type: integer
+          type: string
         ncrSiteId:
           type: string
         customerId:
@@ -239,7 +244,7 @@ components:
         - contractNbr
       properties:
         id:
-          type: integer
+          type: string
         contractNbr:
           type: string
         customerId:
@@ -275,13 +280,13 @@ components:
         - serviceNbr
       properties:
         id:
-          type: integer
+          type: string
         serviceNbr:
           type: string
         description:
           type: string
         contractId:
-          type: integer
+          type: string
         siteId:
           type: string
         createdAt:
@@ -435,12 +440,11 @@ paths:
       responses:
         '200':
           description: OK
+          $ref:
           content:
-            application/json:
+            application/text:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
+                type: text
 
     post:
       summary: Creates an user
@@ -459,10 +463,9 @@ paths:
       responses:
         '201':
           description: user created successfully.
+          $ref:
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
+            application/plain:
         '400':
           description: There was an error with the user data provided
           content:
@@ -497,21 +500,20 @@ paths:
                   "message": "There was a problem executing the request"
                 }
 
-  /users/{id}:
+  /users/{user-id}:
     get:
       summary: Get an user by id
-      operationId: findUser
+      operationId: findUserById
       tags:
         - Users
       description: Look up a specific user by id
       parameters:
-        - name: id
+        - name: user-id
           in: path
           description: The PK of the user to find
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       responses:
         '200':
           description: OK
@@ -558,13 +560,12 @@ paths:
       summary: update existing User
       operationId: updateUser
       parameters:
-        - name: id
+        - name: user-id
           in: path
           description: The PK of the user to update
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       tags:
         - Users
       description: Update user
@@ -698,7 +699,7 @@ paths:
                   "message": "There was a problem executing the request"
                 }
 
-  /customers/{id}:
+  /customers/{customer-id}:
     get:
       summary: Get an customer by id
       operationId: findCustomer
@@ -706,13 +707,12 @@ paths:
         - Customers
       description: Look up a specific customer by id
       parameters:
-        - name: id
+        - name: customer-id
           in: path
           description: The PK of the customer to find
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       responses:
         '200':
           description: OK
@@ -764,8 +764,7 @@ paths:
           description: The PK of the customer to update
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       tags:
         - Customers
       description: Update customer
@@ -915,9 +914,7 @@ paths:
             description: Contract Id
             required: true
             schema:
-              type: integer
-              format: int64
-
+              type: string
       responses:
         '200':
           description: OK
@@ -941,8 +938,7 @@ paths:
           description: The PK of the asset to find
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       responses:
         '200':
           description: OK
@@ -994,8 +990,7 @@ paths:
           description: The PK of the asset to update
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       tags:
         - Assets
       description: Update asset
@@ -1048,38 +1043,36 @@ paths:
                   "message": "There was a problem executing the request"
                 }
 
-
-  # Customer Site related endpoints
-  /customers/{customer-Id}/sites:
-    get:
-      tags:
-        - Sites
-      summary: List all Sites
-      description: Returns a list of sites for a Customer
-      operationId: listSites
-      parameters:
-        - name: Content-Type
-          in: header
-          description: Content-Type of request Payload
-          required: false
-          schema:
-            type: string
-        - name: customer-Id
-          in: path
-          description: Id of Customer
-          required: true
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Site'
+# Customer Site related endpoints
+#  /customers/{customer-Id}/sites:
+#    get:
+#      tags:
+#        - Sites
+#      summary: List all Sites for a Particular Customer
+#      description: Returns a list of sites for a Customer
+#      operationId: listSites
+#      parameters:
+#        - name: Content-Type
+#          in: header
+#          description: Content-Type of request Payload
+#          required: false
+#          schema:
+#            type: string
+#        - name: customer-Id
+#          in: path
+#          description: id of Customer
+#          required: true
+#          schema:
+#            type: string
+#      responses:
+#        '200':
+#          description: OK
+#          content:
+#            application/json:
+#              schema:
+#                type: array
+#                items:
+#                  $ref: '#/components/schemas/Site'
 
     post:
       summary: Create a site
@@ -1098,8 +1091,7 @@ paths:
           description: Id of Customer
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       description: Creates a new site
       requestBody:
         description: 'The site to add'
@@ -1188,15 +1180,13 @@ paths:
           description: Customer Id
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
         - name: site-id
           in: path
           description: The PK of the site to update
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       tags:
         - Sites
       description: Update site
@@ -1207,7 +1197,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Site'
-
       responses:
         '201':
           description: site updated successfully.
@@ -1343,8 +1332,7 @@ paths:
           description: The PK of the contract to find
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       responses:
         '200':
           description: OK
@@ -1396,8 +1384,7 @@ paths:
           description: The PK of the contract to update
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       tags:
         - Contracts
       description: Update contract
@@ -1462,8 +1449,7 @@ paths:
           description: The Customer Id
           required: true
           schema:
-            type: integer
-            format: int64
+            type: string
       responses:
         '200':
           description: OK
@@ -1506,3 +1492,457 @@ paths:
                   "code": "ERR-500",
                   "message": "There was a problem executing the request"
                 }
+
+  # Site-related endpoints
+  /sites:
+    get:
+      tags:
+        - Sites
+      summary: List all Sites
+      description: Returns a list of Sites
+      operationId: listSites
+      parameters:
+        - name: Content-Type
+          in: header
+          description: Content-Type of request Payload
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Site'
+
+    post:
+      summary: Creates a site
+      operationId: createSite
+      tags:
+        - Sites
+      description: Creates a new site
+      requestBody:
+        description: 'The site to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Site'
+      responses:
+        '201':
+          description: site created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+        '400':
+          description: There was an error with the sites data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new Asset"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /sites/findByCustomer:
+    get:
+      summary: returns sites belongs to Customer
+      operationId: findSitesByCustomer
+      description: Returns all sites belongs to particular Customer
+      parameters:
+        - name: Content-Type
+          in: header
+          description: Content-Type of request Payload
+          required: false
+          schema:
+            type: string
+        - name: customer-id
+          in: query
+          description: Customer Id
+          required: true
+          schema:
+            type: string
+
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Site'
+
+  /sites/{id}:
+    get:
+      summary: Get an site by id
+      operationId: findSite
+      tags:
+        - Sites
+      description: Look up a specific site by id
+      parameters:
+        - name: id
+          in: path
+          description: The PK of the site to find
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Site'
+        '404':
+          description: Cannot find the specified site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-404",
+                  "message": "The specified site does not exist"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The site does not have the required permissions to perform this action"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+    put:
+      summary: update existing Site
+      operationId: updateSite
+      parameters:
+        - name: id
+          in: path
+          description: The PK of the site to update
+          required: true
+          schema:
+            type: string
+      tags:
+        - Sites
+      description: Update site
+      requestBody:
+        description: 'The site to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Site'
+
+      responses:
+        '201':
+          description: site updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Site'
+        '400':
+          description: There was an error with the site data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot update Site"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The site does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  # Service-related endpoints
+  /services:
+    get:
+      tags:
+        - Services
+      summary: List all Services
+      description: Returns a list of Services
+      operationId: listServices
+      parameters:
+        - name: Content-Type
+          in: header
+          description: Content-Type of request Payload
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+
+    post:
+      summary: Creates a service
+      operationId: createService
+      tags:
+        - Services
+      description: Creates a new service
+      requestBody:
+        description: 'The service to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Service'
+      responses:
+        '201':
+          description: service created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+        '400':
+          description: There was an error with the services data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new Asset"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /services/findByContract:
+    get:
+      summary: returns services belongs to Contract
+      operationId: findServicesByContract
+      description: Returns all services belongs to particular Contract
+      parameters:
+        - name: Content-Type
+          in: header
+          description: Content-Type of request Payload
+          required: false
+          schema:
+            type: string
+        - name: contract-id
+          in: query
+          description: Contract Id
+          required: true
+          schema:
+            type: string
+
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+
+  /services/{id}:
+    get:
+      summary: Get an service by id
+      operationId: findService
+      tags:
+        - Services
+      description: Look up a specific service by id
+      parameters:
+        - name: id
+          in: path
+          description: The PK of the service to find
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+        '404':
+          description: Cannot find the specified service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-404",
+                  "message": "The specified service does not exist"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The service does not have the required permissions to perform this action"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+    put:
+      summary: update existing Service
+      operationId: updateService
+      parameters:
+        - name: id
+          in: path
+          description: The PK of the service to update
+          required: true
+          schema:
+            type: string
+      tags:
+        - Services
+      description: Update service
+      requestBody:
+        description: 'The service to update'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Service'
+
+      responses:
+        '201':
+          description: service updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+        '400':
+          description: There was an error with the service data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot update Service"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The service does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+

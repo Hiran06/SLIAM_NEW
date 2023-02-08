@@ -11,16 +11,16 @@
             <column name="CUSTOMER_NBR" type="VARCHAR2(100)">
                 <constraints nullable="false"/>
             </column>
-            <column name="NAME" type="VARCHAR2(60)">
+            <column name="CUSTOMER_NAME" type="VARCHAR2(60)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CONTACT_PERSON_NAME" type="VARCHAR2(60)">
+            <column name="CONTACT_PERSON" type="VARCHAR2(100)">
                 <constraints nullable="false"/>
             </column>
 
             <column name="PRIMARY_EMAIL" type="VARCHAR2(80)" />
-            <column name="PRIMARY_PHONE" type="VARCHAR2(80)" />
+            <column name="PRIMARY_PHONE" type="VARCHAR2(15)" />
 
             <column name="hq_addressline1" type="VARCHAR2(80)" />
             <column name="hq_addressline2" type="VARCHAR2(80)" />
@@ -37,11 +37,11 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CREATED_BY" type="INTEGER">
+            <column name="CREATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="UPDATED_BY" type="INTEGER">
+            <column name="UPDATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 

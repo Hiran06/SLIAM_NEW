@@ -51,9 +51,6 @@ data class Site(
     @Column(name = "province")
     val province: String,
 
-    @Column(name = "country_name")
-    val countryName: String,
-
     @Column(name = "postal_code")
     val postalCode: String,
 
@@ -93,9 +90,6 @@ data class Site(
     @Column(name = "is_deleted")
     val isdeleted: Boolean = false
 
-    /*@OneToOne(cascade = [CascadeType.PERSIST, CascadeType.MERGE], orphanRemoval = true)
-    @JoinColumn(name = "investor_approval_id", referencedColumnName = "id")
-    val approval: Approval? = null*/
 ) {
-    //constructor(id: Int, customerNbr: String, name: String): this(id, customerNbr,  name,"", "", "", "", "", "", "","", LocalDate.now(),LocalDate.now())
+    constructor(id: String?, ncrSiteId: String, name: String):  this(id, ncrSiteId, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
 }

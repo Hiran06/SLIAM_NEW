@@ -10,7 +10,7 @@
             <column name="EMAIL" type="VARCHAR2(100)">
                 <constraints nullable="false"/>
             </column>
-            <column name="CUSTOMER_ID" type="INTEGER"/>
+            <column name="CUSTOMER_NBR" type="VARCHAR2(40)"/>
             <column name="NAME" type="VARCHAR2(40)">
                 <constraints nullable="false"/>
             </column>
@@ -29,11 +29,11 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CREATED_BY" type="INTEGER">
+            <column name="CREATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="UPDATED_BY" type="INTEGER">
+            <column name="UPDATED_BY" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
 

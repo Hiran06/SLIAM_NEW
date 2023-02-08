@@ -2,6 +2,7 @@
 package com.r3.ncr.api.model
 
 import java.time.LocalDate
+import java.time.LocalDateTime
 import javax.persistence.Column
 import javax.persistence.Entity
 import javax.persistence.Id
@@ -28,16 +29,16 @@ data class CodeLookup(
     val seq: Int = 0,
 
     @Column(name = "created_by")
-    val createdBy: Int,
+    val createdBy: String,
 
     @Column(name = "updated_by")
-    val updatedBy: Int,
+    val updatedBy: String,
 
     @Column(name = "created_at")
-    val createdAt: LocalDate,
+    val createdAt: LocalDateTime,
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDate,
+    val updatedAt: LocalDateTime,
 
     @Column(name = "is_active")
     val isactive: Boolean = true,

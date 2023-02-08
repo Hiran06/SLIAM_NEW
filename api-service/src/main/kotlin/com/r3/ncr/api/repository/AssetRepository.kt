@@ -1,7 +1,6 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.User
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -14,9 +13,15 @@ interface AssetRepository : JpaRepository<Asset, String?>{
 
     fun findByItemInstance(itemInstance: String): Optional<Asset>
 
+    fun findByContractId(contractId: String): List<Asset>
+
+    fun findByProductId(productId: String): Optional<Asset>
+
+    fun findByProductIdAndSerialNbr(productId: String, serialNbr: String): Optional<Asset>
+
     fun findBySerialNbr(serialNbr: String): Optional<Asset>
 
-    @Query("select u from Asset u where u.isactive = true")
+    @Query("select u from Asset u where u.isactive = true and isdeleted = false")
     fun listActiveAsset(): List<Asset>
 
     @Modifying

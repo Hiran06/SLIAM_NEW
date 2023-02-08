@@ -1,14 +1,20 @@
 package com.r3.ncr.api.controller
 
+import com.r3.ncr.api.dto.ErrorCodes
+import com.r3.ncr.api.dto.ErrorResponse
 import com.r3.ncr.api.dto.UserDto
-import com.r3.ncr.api.dto.toModel
-import com.r3.ncr.api.model.User
+import com.r3.ncr.api.dto.toUserDto
 import com.r3.ncr.api.service.UserService
+import org.keycloak.KeycloakPrincipal
+import org.keycloak.authorization.client.util.HttpResponseException
+import org.keycloak.representations.idm.UserRepresentation
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -20,53 +26,79 @@ class UserController(private var userService: UserService) {
     @PostMapping
     //@PreAuthorize("hasAuthority('ncr')")
     fun createUser(@RequestBody userDto: UserDto): ResponseEntity<Any?> {
-        val user = userService.createUser(userDto.toModel("0"))
+        val userId = userService.createUser(userDto)
         return try {
-            ResponseEntity(user, HttpStatus.OK)
+            ResponseEntity(userId, HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(HttpStatus.BAD_REQUEST)
         }
     }
 
     @GetMapping
-    fun listActiveUser(): ResponseEntity<List<User>?> {
+    fun listActiveUser(): ResponseEntity<List<UserDto>?> {
         logger.info("getting active user list")
         return try {
-            val userList = userService.listActiveUser()
-            ResponseEntity(userList, HttpStatus.OK)
+            val userList: List<UserRepresentation> = userService.listActiveUser()
+            val userDtoList = userList.map { it.toUserDto() }.toMutableList()
+            ResponseEntity(userDtoList, HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(HttpStatus.BAD_REQUEST)
         }
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{userId}")
     fun getUserById(@PathVariable userId: String): ResponseEntity<Any?> {
         logger.info("getting user by id $userId")
         return try {
             val user = userService.getUserById(userId)
-            ResponseEntity(user, HttpStatus.OK)
+            ResponseEntity(user.toUserDto(), HttpStatus.OK)
+        } catch (e: JpaObjectRetrievalFailureException) {
+            ResponseEntity(HttpStatus.NOT_FOUND)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(HttpStatus.BAD_REQUEST)
         }
     }
 
-    @PutMapping("/{id}")
+    @GetMapping("/profile")
+    fun getUser(): ResponseEntity<Any> =
+        try {
+            val authentication = SecurityContextHolder.getContext().authentication
+            val kPrincipal = authentication.principal;
+
+            if (kPrincipal is KeycloakPrincipal<*>) {
+                val token = kPrincipal.keycloakSecurityContext.token
+                ResponseEntity(UserDto(token.id , token.email, token.givenName, token.familyName, "", null, true), HttpStatus.OK)
+            } else
+                ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR,"Cannot verify user"), HttpStatus.UNAUTHORIZED)
+        } catch (e: HttpResponseException) {
+            logger.warn("Cannot authenticate user", e)
+            ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.message), HttpStatus.UNAUTHORIZED)
+        } catch (e: Exception) {
+            logger.warn("Cannot authenticate user", e)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.UNAUTHORIZED)
+        }
+
+    @PutMapping("/{userId}")
     fun updateUser(@PathVariable userId: String, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
         logger.info("Updating user by id $userId")
-        val user = userService.updateUser(userId, userDto.toModel("0"))
         return try {
-            ResponseEntity(user, HttpStatus.OK)
+            val user = userService.updateUser(userId, userDto)
+            ResponseEntity(user.toUserDto(), HttpStatus.OK)
+        } catch (e: JpaObjectRetrievalFailureException) {
+            ResponseEntity(HttpStatus.NOT_FOUND)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(HttpStatus.BAD_REQUEST)
         }
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/{userId}")
     fun deleteUserById(@PathVariable userId: String): ResponseEntity<String> {
         logger.info("Deleting user by id $userId")
         return try {
             userService.deleteUser(userId)
             ResponseEntity("User deleted by id $userId", HttpStatus.OK)
+        } catch (e: JpaObjectRetrievalFailureException) {
+            ResponseEntity(HttpStatus.NOT_FOUND)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(HttpStatus.BAD_REQUEST)
         }

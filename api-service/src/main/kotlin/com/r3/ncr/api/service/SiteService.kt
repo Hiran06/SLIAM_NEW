@@ -9,29 +9,35 @@ import java.util.UUID
 
 interface SiteService {
 
-    fun createSite(site: Site): Site
+    fun createSite(site: Site): String
     fun getSiteById(siteId: String): Site
     fun listActiveSite(): List<Site>
     fun deleteSite(siteId: String)
-    fun updateSite(siteId: String, site: Site): Site
+    fun updateSite(siteId: String, modifiedSite: Site): Site
+    fun findSitesByCustomerId(customerId: String): List<Site>
 }
 
 
 @Service
-class SiteServiceImpl(val siteRepository: SiteRepository) : SiteService {
+class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService {
 
-    override fun createSite(site: Site): Site {
+    override fun createSite(site: Site): String {
         if (siteRepository.findByNcrSiteId(site.ncrSiteId).isPresent)
             throw DataIntegrityViolationException("Site already exists with ncrSiteId ${site.ncrSiteId}")
 
-        val newId = UUID.randomUUID()
-        return siteRepository.save(site.copy(id = newId.toString()))
+        val newId = UUID.randomUUID().toString()
+        siteRepository.save(site.copy(id = newId))
+        return newId
     }
 
     override fun getSiteById(siteId: String): Site = siteRepository.findById(siteId).get()
 
     override fun listActiveSite(): List<Site> {
         return siteRepository.listActiveSite().toList()
+    }
+
+    override fun findSitesByCustomerId(customerId: String): List<Site> {
+        return siteRepository.findByCustomerId(customerId).toList()
     }
 
     override fun updateSite(siteId: String, modifiedSite: Site): Site {

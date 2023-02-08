@@ -15,11 +15,11 @@ data class Customer(
     @Column(name = "customer_nbr")
     val customerNbr: String,
 
-    @Column(name = "name")
-    val name: String,
+    @Column(name = "customer_name")
+    val customerName: String,
 
-    @Column(name = "contact_person_name")
-    val contactPersonName: String,
+    @Column(name = "contact_person")
+    val contactPerson: String,
 
     @Column(name = "primary_email")
     val primaryEmail: String,
@@ -34,10 +34,10 @@ data class Customer(
     val hqAddressline2: String,
 
     @Column(name = "hq_state")
-    val hqState: String,
+    val hqState: String?,
 
     @Column(name = "hq_city")
-    val hqCity: String,
+    val hqCity: String?,
 
     @Column(name = "hq_postalcode")
     val hqPostalcode: String,
@@ -52,10 +52,10 @@ data class Customer(
     val updatedBy: String,
 
     @Column(name = "created_at")
-    val createdAt: LocalDateTime,
+    val createdAt: LocalDateTime?,
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDateTime,
+    val updatedAt: LocalDateTime?,
 
     @Column(name = "is_active")
     val isactive: Boolean = true,
