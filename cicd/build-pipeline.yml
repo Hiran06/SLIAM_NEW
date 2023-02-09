@@ -1,0 +1,149 @@
+parameters:
+- name: workspace
+  displayName: Workspace
+  type: string
+  default: nonprod
+  values:
+  - nonprod
+
+pool:
+  vmImage: ubuntu-latest
+
+
+steps:
+- task: AzureCLI@2
+  displayName: Get Agent IP and add rule to ACR
+  inputs:
+    azureSubscription: Professional-Services-Shared-SP
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      AGENT_IP_ADDRESS=$(curl ipconfig.io -4)
+      echo "Adding ip address:$AGENT_IP_ADDRESS to ACR"
+      az acr network-rule add -n $(AZ_ACR) --ip-address $AGENT_IP_ADDRESS
+
+- script: |
+    echo "AZ_STORAGE_ACCOUNT_NAME = $(AZ_STORAGE_ACCOUNT_NAME)"
+    echo "AZ_STORAGE_ACCOUNT_KEY = $(AZ_STORAGE_ACCOUNT_KEY)"
+    echo "AZ_STORAGE_ACCOUNT_CORDAPP_SHARE = $(AZ_STORAGE_ACCOUNT_CORDAPP_SHARE)/$(Build.SourceBranchName)"
+    version=`./gradlew properties -q | grep ^version: | awk '{print $2}'` ;
+    echo $version
+    echo "##vso[task.setvariable variable=version]$version"
+  displayName: 'Display variables'
+
+- task: Gradle@2
+  displayName: Gradle Build Api service
+  inputs:
+    workingDirectory: ''
+    gradleWrapperFile: 'gradlew'
+    gradleOptions: '-Xmx3072m'
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.8.0_302'
+    jdkArchitectureOption: 'x64'
+    publishJUnitResults: true
+    testResultsFiles: '**/TEST-*.xml'
+    tasks: 'clean api-service:build -x test'
+
+- task: Docker@2
+  displayName: Build and push api-service image to container registry
+  inputs:
+    command: buildAndPush
+    repository: 'api-service'
+    dockerfile: 'api-service/Dockerfile'
+    buildContext: 'api-service'
+    containerRegistry: 'ncrnonprodacr'
+    tags: $(version)
+
+- task: AzureCLI@2
+  displayName: Remove Agent IP from ACR
+  inputs:
+    azureSubscription: Professional-Services-Shared-SP
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      AGENT_IP_ADDRESS=$(curl ipconfig.io -4)
+      echo "Removing ip address:$AGENT_IP_ADDRESS to ACR"
+      az acr network-rule remove -n $(AZ_ACR) --ip-address $AGENT_IP_ADDRESS
+
+- task: SSH@0
+  displayName: Deploy API Service to Kubernetes
+  inputs:
+    sshEndpoint: 'ncr-nonprod-bastion'
+    runOptions: 'inline'
+    inline: |
+      echo "Version: $(version)"
+      kubectl set image deployment/api-service api-service=ncrnonprodacr.azurecr.io/api-service:$(version) -n api-service
+      kubectl rollout restart deployment/api-service -n api-service
+    readyTimeout: '20000'
+
+#- task: Gradle@2
+#  displayName: Gradle build Cordapp jars
+#  inputs:
+#    workingDirectory: ''
+#    gradleWrapperFile: 'gradlew'
+#    gradleOptions: '-Xmx3072m'
+#    javaHomeOption: 'JDKVersion'
+#    jdkVersionOption: '1.8.0_302'
+#    jdkArchitectureOption: 'x64'
+#    publishJUnitResults: true
+#    testResultsFiles: '**/TEST-*.xml'
+#    tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib'
+
+#- task: AzureCLI@2
+#  displayName: Upload cordapp to Azure Storage
+#  inputs:
+#    azureSubscription: Professional-Services-Shared-SP
+#    scriptType: bash
+#    scriptLocation: inlineScript
+#    inlineScript: |
+#      az storage directory create \
+#      --account-name \$(AZ_STORAGE_ACCOUNT_NAME) \
+#      --account-key \$(AZ_STORAGE_ACCOUNT_KEY) \
+#      --share-name \$(AZ_STORAGE_ACCOUNT_CORDAPP_SHARE)-${{ parameters.workspace }}-staging \
+#      --name $(version)
+#
+#      az storage file upload-batch \
+#      --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+#      --account-key $(AZ_STORAGE_ACCOUNT_KEY) \
+#      --destination $(AZ_STORAGE_ACCOUNT_CORDAPP_SHARE)-${{ parameters.workspace }}-staging/$(version) \
+#      --source build/libs
+
+- task: NodeTool@0
+  inputs:
+    versionSpec: '16.16.x'
+  displayName: 'Install Node.js'
+
+- script: |
+    cd ui/
+    npm install --legacy-peer-deps
+  displayName: 'npm install --legacy-peer-deps'
+
+- script: |
+    cd ui/
+    npm run build
+  displayName: 'npm build'
+
+- task: AzureCLI@2
+  displayName: Upload cordapp to Azure Storage
+  inputs:
+    azureSubscription: Professional-Services-Shared-SP
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      #az storage directory create \
+      #--account-name \$(AZ_STORAGE_ACCOUNT_NAME) \
+      #--account-key \$(AZ_STORAGE_ACCOUNT_KEY) \
+      #--share-name \$(AZ_STORAGE_ACCOUNT_UI_SHARE)-${{ parameters.workspace }} \
+      #--name ui
+
+      az storage remove \
+      --account-name \$(AZ_STORAGE_ACCOUNT_NAME) \
+      --account-key \$(AZ_STORAGE_ACCOUNT_KEY) \
+      --share-name \$(AZ_STORAGE_ACCOUNT_UI_SHARE)-${{ parameters.workspace }} \
+      --recursive
+      
+      az storage file upload-batch \
+      --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+      --account-key $(AZ_STORAGE_ACCOUNT_KEY) \
+      --destination $(AZ_STORAGE_ACCOUNT_UI_SHARE)-${{ parameters.workspace }} \
+      --source ui/build
