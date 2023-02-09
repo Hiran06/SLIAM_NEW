@@ -46,7 +46,7 @@ const contractData: ContractType[] = [
     serialNumber: 'Z18756',
     productID: 'R891234',
     address: 'Atlanta, GA',
-    owner: 'Los Angeles, CA',
+    owner: 'Wells Fargo',
     lastUpdate: '02/02/2023',
     status: 'pending approval',
     attachedContract: 'true',
@@ -56,7 +56,7 @@ const contractData: ContractType[] = [
     serialNumber: 'U097877',
     productID: 'T8984',
     address: 'New York, NY',
-    owner: 'Wells Fargo',
+    owner: 'Bank of America',
     lastUpdate: '02/02/2023',
     status: 'pending approval',
     attachedContract: 'true',
@@ -108,7 +108,7 @@ const AssetTable = () => {
     {
       title: 'Owner',
       dataIndex: 'owner',
-      key: 'status',
+      key: 'owner',
     },
     {
       title: 'Last Update',

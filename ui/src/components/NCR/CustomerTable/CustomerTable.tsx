@@ -13,15 +13,21 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 
-interface ContractType {
-  key: string;
-  serialNumber: string;
-  productID: string;
-  address: string;
-  owner: string;
-  lastUpdate: string;
-  status: string;
-  attachedContract: string;
+interface CustomerType {
+  customerNo: string;
+  customerName: string;
+  id: number;
+  contactName: string;
+  primaryEmail: string;
+  primaryPhone: string;
+  hqAddressLine1: string;
+  hqAddressLine2: string;
+  hqState: string;
+  hqCity: string;
+  hqCountry: string;
+  createdAt: string;
+  updatedAt: string;
+  isactive: boolean;
 }
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -30,51 +36,43 @@ interface TableParams {
   filters?: Record<string, FilterValue>;
 }
 
-const contractData: ContractType[] = [
+const customerData: CustomerType[] = [
   {
-    key: '1',
-    serialNumber: 'Z123456',
-    productID: 'M1234',
-    address: 'Atlanta, GA',
-    owner: 'NCR',
-    lastUpdate: '02/02/2023',
-    status: 'pending approval',
-    attachedContract: 'true',
+    customerNo: '123123',
+    customerName: 'Bank of America',
+    id: -49335600,
+    contactName: 'James Smith',
+    primaryEmail: 'james@boa.com',
+    primaryPhone: '+353829288902',
+    hqAddressLine1: '123 street name',
+    hqAddressLine2: '',
+    hqState: 'GA',
+    hqCity: 'Atlanta',
+    hqCountry: 'US',
+    createdAt: '21/01/2022',
+    updatedAt: '8/02/2023',
+    isactive: false,
   },
   {
-    key: '2',
-    serialNumber: 'Z18756',
-    productID: 'R891234',
-    address: 'Atlanta, GA',
-    owner: 'Los Angeles, CA',
-    lastUpdate: '02/02/2023',
-    status: 'pending approval',
-    attachedContract: 'true',
-  },
-  {
-    key: '3',
-    serialNumber: 'U097877',
-    productID: 'T8984',
-    address: 'New York, NY',
-    owner: 'Wells Fargo',
-    lastUpdate: '02/02/2023',
-    status: 'pending approval',
-    attachedContract: 'true',
-  },
-  {
-    key: '4',
-    serialNumber: 'U097237',
-    productID: 'B898',
-    address: 'New York, NY',
-    owner: 'Wells Fargo',
-    lastUpdate: '02/02/2023',
-    status: 'service change',
-    attachedContract: 'true',
+    customerNo: '123123',
+    customerName: 'Wells Fargo',
+    id: -49335600,
+    contactName: 'James Smith',
+    primaryEmail: 'james@wf.com',
+    primaryPhone: '+353829288902',
+    hqAddressLine1: '123 street name',
+    hqAddressLine2: '',
+    hqState: 'CA',
+    hqCity: 'Los Angeles',
+    hqCountry: 'US',
+    createdAt: '21/01/2022',
+    updatedAt: '8/02/2023',
+    isactive: false,
   },
 ];
 
 const CustomerTable = () => {
-  const [data, setData] = useState<ContractType[]>();
+  const [data, setData] = useState<CustomerType[]>();
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -87,75 +85,91 @@ const CustomerTable = () => {
     console.log('View Contract');
   };
 
-  const columns: ColumnsType<ContractType> = [
+  const columns: ColumnsType<CustomerType> = [
     {
-      title: 'Serial Number',
-      dataIndex: 'serialNumber',
-      key: 'serialNumber',
-      render: (text) => <p>{text}</p>,
+      title: 'Customer No',
+      dataIndex: 'customerNo',
+      key: 'customerNo',
     },
     {
-      title: 'Product ID',
-      dataIndex: 'productID',
-      key: 'productID',
+      title: 'Customer Name',
+      dataIndex: 'customerName',
+      key: 'customerName',
     },
     {
-      title: 'Address',
-      dataIndex: 'address',
-      key: 'address',
-    },
-
-    {
-      title: 'Owner',
-      dataIndex: 'owner',
-      key: 'status',
+      title: 'Contact Name',
+      dataIndex: 'contactName',
+      key: 'contactName',
     },
     {
-      title: 'Last Update',
-      dataIndex: 'lastUpdate',
-      key: 'lastUpdate',
+      title: 'Primary Email',
+      dataIndex: 'primaryEmail',
+      key: 'primaryEmail',
     },
     {
-      title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
-      render: (_, { status }) => {
-        let color = 'green';
-        if (status === 'pending approval') {
-          color = 'volcano';
-        }
-        if (status === 'service change') {
-          color = 'yellow';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {status.toUpperCase()}
-          </Tag>
-        );
-      },
+      title: 'Primary Phone',
+      dataIndex: 'primaryPhone',
+      key: 'primaryPhone',
     },
     {
-      title: 'Attached Contract',
-      key: 'attachedContract',
-      dataIndex: 'attachedContract',
-      render: (_, { attachedContract }) => {
-        let color = 'green';
-        if (attachedContract === 'false') {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={attachedContract}>
-            {attachedContract.toString().toUpperCase()}
-          </Tag>
+      title: 'HQ Address Line 1',
+      dataIndex: 'hqAddressLine1',
+      key: 'hqAddressLine1',
+    },
+    {
+      title: 'HQ Address Line 2',
+      dataIndex: 'hqAddressLine2',
+      key: 'hqAddressLine2',
+    },
+    {
+      title: 'HQ State',
+      dataIndex: 'hqState',
+      key: 'hqState',
+    },
+    {
+      title: 'HQ City',
+      dataIndex: 'hqCity',
+      key: 'hqCity',
+    },
+    {
+      title: 'HQ Country',
+      dataIndex: 'hqCountry',
+      key: 'hqCountry',
+    },
+    {
+      title: 'Created At',
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+    },
+    {
+      title: 'Updated At',
+      dataIndex: 'updatedAt',
+      key: 'updatedAt',
+    },
+    {
+      title: 'Active',
+      dataIndex: 'isactive',
+      key: 'isactive',
+      render: (isactive: boolean) => {
+        return isactive ? (
+          <Tag color="green">Active</Tag>
+        ) : (
+          <Tag color="red">Inactive</Tag>
         );
       },
     },
     {
       title: 'Action',
       key: 'action',
-      render: (_, record) => (
+      render: (text, record) => (
         <Space size="middle">
-          <Button onClick={() => getSingleContractView()}>View</Button>
+          <Button
+            type="primary"
+            onClick={() => getSingleContractView()}
+            size="small"
+          >
+            View
+          </Button>
         </Space>
       ),
     },
@@ -164,7 +178,7 @@ const CustomerTable = () => {
   const fetchData = () => {
     setLoading(true);
     setTimeout(() => {
-      setData(contractData);
+      setData(customerData);
       setLoading(false);
       setTableParams({
         ...tableParams,
@@ -185,10 +199,10 @@ const CustomerTable = () => {
   return (
     <Row className="h-full">
       <Col span={24}>
-        <Card title="Assets" className="h-full">
+        <Card title="Customers" className="h-full">
           <Table
             columns={columns}
-            rowKey={(record) => record.key}
+            rowKey={(record) => record.customerNo}
             dataSource={data}
             pagination={tableParams.pagination}
             loading={loading}
