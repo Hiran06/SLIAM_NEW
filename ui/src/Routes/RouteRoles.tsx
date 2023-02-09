@@ -1,8 +1,11 @@
 import React from 'react';
 
 import * as ROUTES from './Routes';
-import ClientSearch from '../components/NCR/ClientSearch/ClientSearch';
+import NCRAssets from '../components/NCR/NCRAssets/NCRAssets';
 import NCRClientDashboard from '../components/NCR/NCRClientDashboard/NCRClientDashboard';
+import ClientSearch from '../components/NCR/NCRClients/NCRClients';
+import NCRClients from '../components/NCR/NCRClients/NCRClients';
+import NCRContracts from '../components/NCR/NCRContracts/NCRContracts';
 import NCRHome from '../components/NCR/NCRHome/NCRHome';
 import NCRClientAssets from '../components/NCRClient/ClientAssets/ClientAssets';
 import SingleAsset from '../components/NCRClient/ClientAssets/SingleAsset';
@@ -10,6 +13,7 @@ import NCRClientContracts from '../components/NCRClient/ClientContracts/ClientCo
 import NCRClientInfo from '../components/NCRClient/ClientInfo/ClientInfo';
 import NCRClientServices from '../components/NCRClient/ClientServices/ClientServices';
 import NCRClientHome from '../components/NCRClient/NCRClientHome/NCRClientHome';
+import SingleContract from '../components/SingleContract/SingleContract';
 
 export const routeType = {
   ncr: 'NCR',
@@ -36,6 +40,26 @@ export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.CLIENT_PROFILE,
     element: <NCRClientDashboard />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.CLIENTS,
+    element: <NCRClients />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.ASSETS,
+    element: <NCRAssets />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.CONTRACTS,
+    element: <NCRContracts />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.SINGLE_CONTRACT,
+    element: <SingleContract />,
     routeType: routeType.ncrClient,
   },
 ];
