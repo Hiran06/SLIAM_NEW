@@ -85,7 +85,7 @@ const NCRClientTable = () => {
 
   const getSingleContractView = (customerID: string) => {
     console.log('View Contract');
-    navigate(`/ncr/clients:${customerID}`);
+    navigate(`/ncr/clients/${customerID}`);
   };
 
   const columns: ColumnsType<CustomerType> = [
