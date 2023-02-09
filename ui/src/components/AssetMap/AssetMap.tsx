@@ -7,10 +7,16 @@ import 'leaflet/dist/leaflet.css';
 import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
 
 type Props = {
-  redData: LatLngTuple[];
+  redData?: LatLngTuple[];
+  blueData?: LatLngTuple[];
+  greenData?: LatLngTuple[];
 };
 
-const AssetMap: React.FunctionComponent<Props> = ({ redData }) => {
+const AssetMap: React.FunctionComponent<Props> = ({
+  redData = [],
+  blueData = [],
+  greenData = [],
+}) => {
   const dataCenter = (data: LatLngTuple[]) => {
     let sLat = 0;
     let sLong = 0;
@@ -39,14 +45,17 @@ const AssetMap: React.FunctionComponent<Props> = ({ redData }) => {
   };
   const ChangeView = () => {
     const map = useMap();
-    map.setView(dataCenter(redData), dataZoom(redData));
+    map.setView(
+      dataCenter(redData?.concat(blueData, greenData)),
+      dataZoom(redData?.concat(blueData, greenData))
+    );
     return null;
   };
   return (
     <>
       <MapContainer
-        center={dataCenter(redData)}
-        zoom={dataZoom(redData)}
+        center={dataCenter(redData?.concat(blueData, greenData))}
+        zoom={dataZoom(redData?.concat(blueData, greenData))}
         style={{ width: '100%', height: 500 }}
       >
         <ChangeView />
@@ -60,6 +69,28 @@ const AssetMap: React.FunctionComponent<Props> = ({ redData }) => {
             title={redData[index].toString()}
           >
             <Popup>{redData[index].toString()}</Popup>
+          </Marker>
+        ))}
+        {blueData.map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={blueIcon}
+            title={blueData[index].toString()}
+          >
+            <Popup>{blueData[index].toString()}</Popup>
+          </Marker>
+        ))}
+        {greenData.map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={greenIcon}
+            title={greenData[index].toString()}
+          >
+            <Popup>{greenData[index].toString()}</Popup>
           </Marker>
         ))}
       </MapContainer>
