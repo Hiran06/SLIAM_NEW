@@ -1,7 +1,9 @@
 import React from 'react';
 
+import CustomerTable from '../CustomerTable/CustomerTable';
+
 const ClientSearch = () => {
-  return <div>ClientSearch</div>;
+  return <CustomerTable />;
 };
 
 export default ClientSearch;

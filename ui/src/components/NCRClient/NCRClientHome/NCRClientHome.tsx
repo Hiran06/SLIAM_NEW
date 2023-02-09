@@ -1,30 +1,44 @@
 import React from 'react';
 
-import { Card, Col, Divider, Row } from 'antd';
+import { Row, Col, Card, List, Tooltip } from 'antd';
+import { Link, useLocation } from 'react-router-dom';
+
+import * as ROUTES from '../../../Routes/Routes';
+import AssetMap from '../../AssetMap/AssetMap';
+import AssetTable from '../../AssetTable/AssetTable';
+
+const data = ['Break Fixes', 'Software Update', 'Part Replacement'];
+const customers = ['Customer 1', 'Customer 2', 'Customer 3'];
 
 const NCRClientHome = () => {
-  // fetch customer data from api
-  const fetchCustomerData = () => {
-    fetch('http://localhost:3000/api/ncrclient/customer')
-      .then((response) => response.json())
-      .then((data) => console.log(data));
-  };
+  const location = useLocation();
 
   return (
-    <Row className="h-full">
-      <Col span={24}>
-        <Card title="Services" className="h-full">
-          <Row gutter={25}>
-            <Col span={8}>
-              <Card>List of Services</Card>
-            </Col>
-            <Col span={16}>
-              <Card>Map Component</Card>
-            </Col>
-          </Row>
-        </Card>
-      </Col>
-    </Row>
+    <>
+      <Row gutter={16}>
+        <Col span={24}>
+          <h1 className="page-title">Welcome Username</h1>
+        </Col>
+      </Row>
+      <Row gutter={16}>
+        <Col span={8}>
+          <Card title="Assets Pending Approval">3</Card>
+        </Col>
+        <Col span={8}>
+          <Card title="Assets Changes">1</Card>
+        </Col>
+        <Col span={8}>
+          <Card title="Assets Active">55</Card>
+        </Col>
+      </Row>
+      <br />
+      <Row gutter={16}>
+        <Col span={24}>
+          <AssetTable />
+          <AssetMap />
+        </Col>
+      </Row>
+    </>
   );
 };
 
