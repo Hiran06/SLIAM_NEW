@@ -1,7 +1,157 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
-const NCRClientContracts = () => {
-  return <div>NCRClientContracts</div>;
+import { Button, Card, Space, Table, TablePaginationConfig, Tag } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
+import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+
+interface ContractType {
+  key: string;
+  quoteId: string;
+  client: string;
+  numberOfAssets: number;
+  startDate: string;
+  endDate: string;
+  status: string;
+}
+interface TableParams {
+  pagination?: TablePaginationConfig;
+  sortField?: string;
+  sortOrder?: string;
+  filters?: Record<string, FilterValue>;
+}
+
+const contractData: ContractType[] = [
+  {
+    key: '1',
+    client: 'Wells Fargo',
+    quoteId: '649305',
+    numberOfAssets: 10,
+    startDate: '01/01/2021',
+    endDate: '01/01/2024',
+    status: 'Accepted',
+  },
+  {
+    key: '2',
+    client: 'Chase',
+    quoteId: '12305',
+    numberOfAssets: 55,
+    startDate: '01/01/2021',
+    endDate: '01/01/2024',
+    status: 'Accepted',
+  },
+  {
+    key: '3',
+    client: 'Bank of America',
+    quoteId: '344305',
+    numberOfAssets: 12,
+    startDate: '01/01/2022',
+    endDate: '01/01/2024',
+    status: 'Accepted',
+  },
+];
+
+const ClientContracts: React.FC = () => {
+  const [data, setData] = useState<ContractType[]>();
+  const [loading, setLoading] = useState(false);
+  const [tableParams, setTableParams] = useState<TableParams>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
+
+  const getSingleContractView = () => {
+    console.log('View Contract');
+  };
+
+  const columns: ColumnsType<ContractType> = [
+    {
+      title: 'Quote ID',
+      dataIndex: 'quoteId',
+      key: 'quoteId',
+      render: (text) => <p>{text}</p>,
+    },
+    {
+      title: 'Client',
+      dataIndex: 'client',
+      key: 'client',
+    },
+    {
+      title: 'Number of Assets',
+      dataIndex: 'numberOfAssets',
+      key: 'numberOfAssets',
+    },
+
+    {
+      title: 'Start Date',
+      dataIndex: 'startDate',
+      key: 'startDate',
+    },
+    {
+      title: 'End Date',
+      dataIndex: 'endDate',
+      key: 'endDate',
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      dataIndex: 'status',
+      render: (_, { status }) => {
+        let color = 'green';
+        if (status === 'loser') {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={status}>
+            {status.toUpperCase()}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_, record) => (
+        <Space size="middle">
+          <Button onClick={() => getSingleContractView()}>View</Button>
+        </Space>
+      ),
+    },
+  ];
+
+  const fetchData = () => {
+    setLoading(true);
+    setTimeout(() => {
+      setData(contractData);
+      setLoading(false);
+      setTableParams({
+        ...tableParams,
+        pagination: {
+          ...tableParams.pagination,
+          total: 10,
+          // 200 is mock data, you should read it from server
+          // total: data.totalCount,
+        },
+      });
+    }, 1000);
+  };
+
+  useEffect(() => {
+    fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <Card title="Contracts" className="h-full">
+      <Table
+        columns={columns}
+        rowKey={(record) => record.key}
+        dataSource={data}
+        pagination={tableParams.pagination}
+        loading={loading}
+      />
+    </Card>
+  );
 };
 
-export default NCRClientContracts;
+export default ClientContracts;

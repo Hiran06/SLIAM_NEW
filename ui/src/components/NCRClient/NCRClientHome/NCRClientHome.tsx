@@ -5,7 +5,7 @@ import { LatLngTuple } from 'leaflet';
 
 import './NCRClientHome.scss';
 
-import AssetMapReact from '../../AssetMap/AssetMapReact';
+import AssetMap from '../../AssetMap/AssetMap';
 import {
   sampleBreakFixData,
   samplePartsReplacementData,
@@ -156,7 +156,7 @@ const NCRClientHome = () => {
           </Col>
           <Col span={16}>
             <Card>
-              <AssetMapReact redData={mapData} />
+              <AssetMap redData={mapData} />
             </Card>
           </Col>
         </Row>
