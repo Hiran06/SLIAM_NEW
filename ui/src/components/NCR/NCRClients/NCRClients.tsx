@@ -1,6 +1,6 @@
 import React from 'react';
 
-import CustomerTable from '../CustomerTable/CustomerTable';
+import CustomerTable from '../NCRClientTable/NCRClientTable';
 
 const ClientSearch = () => {
   return <CustomerTable />;
