@@ -1,0 +1,75 @@
+version: '3'
+services:
+  notary:
+    volumes:
+    - ./Notary/node.conf:/etc/corda/node.conf
+    - ./Notary/certificates:/opt/corda/certificates
+    - ./Notary/logs:/opt/corda/logs
+    - ./Notary/persistence:/opt/corda/persistence
+    - ./Notary/cordapps:/opt/corda/cordapps
+    - ./Notary/network-parameters:/opt/corda/network-parameters
+    - ./Notary/additional-node-infos:/opt/corda/additional-node-infos
+    - ./Notary/drivers:/opt/corda/drivers
+    environment:
+    - ACCEPT_LICENSE=${ACCEPT_LICENSE}
+    ports:
+    - 10003
+    - "2222:2222"
+    image: corda/community:4.9-zulu-openjdk8
+  manawan:
+    volumes:
+    - ./Manawan/node.conf:/etc/corda/node.conf
+    - ./Manawan/certificates:/opt/corda/certificates
+    - ./Manawan/logs:/opt/corda/logs
+    - ./Manawan/persistence:/opt/corda/persistence
+    - ./Manawan/cordapps:/opt/corda/cordapps
+    - ./Manawan/network-parameters:/opt/corda/network-parameters
+    - ./Manawan/additional-node-infos:/opt/corda/additional-node-infos
+    - ./Manawan/drivers:/opt/corda/drivers
+    environment:
+    - ACCEPT_LICENSE=${ACCEPT_LICENSE}
+    - APPLICATIONINSIGHTS_ROLE_NAME=Manawan
+    ports:
+    - "6001:10003"
+    - "2223:2223"
+    build: 
+      context: .
+      dockerfile: ./Dockerfile
+  originator:
+    volumes:
+    - ./Originator/node.conf:/etc/corda/node.conf
+    - ./Originator/certificates:/opt/corda/certificates
+    - ./Originator/logs:/opt/corda/logs
+    - ./Originator/persistence:/opt/corda/persistence
+    - ./Originator/cordapps:/opt/corda/cordapps
+    - ./Originator/network-parameters:/opt/corda/network-parameters
+    - ./Originator/additional-node-infos:/opt/corda/additional-node-infos
+    - ./Originator/drivers:/opt/corda/drivers
+    environment:
+    - ACCEPT_LICENSE=${ACCEPT_LICENSE}
+    - APPLICATIONINSIGHTS_ROLE_NAME=Originator
+    ports:
+    - "6002:10003"
+    - "2224:2224"
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+  investor:
+    volumes:
+    - ./Investor/node.conf:/etc/corda/node.conf
+    - ./Investor/certificates:/opt/corda/certificates
+    - ./Investor/logs:/opt/corda/logs
+    - ./Investor/persistence:/opt/corda/persistence
+    - ./Investor/cordapps:/opt/corda/cordapps
+    - ./Investor/network-parameters:/opt/corda/network-parameters
+    - ./Investor/additional-node-infos:/opt/corda/additional-node-infos
+    - ./Investor/drivers:/opt/corda/drivers
+    environment:
+    - ACCEPT_LICENSE=${ACCEPT_LICENSE}
+    - APPLICATIONINSIGHTS_ROLE_NAME=Investor
+    ports:
+    - "6003:10003"
+    - "2225:2225"
+    build: 
+      context: .
+      dockerfile: ./Dockerfile

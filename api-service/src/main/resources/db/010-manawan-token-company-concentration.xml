@@ -1,0 +1,36 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="PN" id="manawan-token-company-concentration-1">
+        <createTable tableName="manawan_company_concentration">
+            <column name="id" type="VARCHAR2(36)">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="manawan_token_id" type="VARCHAR2(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="date" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="company" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_count" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="company_percentage" type="DOUBLE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rank" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet author="PN" id="foreignKeyConstraint-monthly-report">
+        <addForeignKeyConstraint baseColumnNames="manawan_token_id, date" baseTableName="manawan_company_concentration"
+                                 referencedColumnNames="id, date" referencedTableName="manawan_monthly_report"
+                                 constraintName="monthly_report_fk_company"/>
+    </changeSet>
+</databaseChangeLog>

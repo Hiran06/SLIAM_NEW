@@ -1,0 +1,19 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd
+    http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <include file="db/005-approval.xml"/>
+    <include file="db/001-investor.xml"/>
+    <include file="db/002-originator.xml"/>
+    <include file="db/004-filestorage.xml"/>
+    <include file="db/003-basistoken.xml"/>
+    <include file="db/006-reports.xml"/>
+    <include file="db/007-task.xml"/>
+    <include file="db/008-manawan-monthly-report.xml"/>
+    <include file="db/009-manawan-token-industry-concentration.xml"/>
+    <include file="db/010-manawan-token-company-concentration.xml"/>
+
+</databaseChangeLog>
+
