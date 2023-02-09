@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Card, Space, Table, TablePaginationConfig, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useNavigate } from 'react-router-dom';
 
 interface ContractType {
   key: string;
@@ -59,11 +60,11 @@ const ClientContracts: React.FC = () => {
       pageSize: 10,
     },
   });
+  const navigate = useNavigate();
 
-  const getSingleContractView = () => {
-    console.log('View Contract');
+  const getSingleContractView = (customerID: string) => {
+    navigate(`/ncr/contracts/${customerID}`);
   };
-
   const columns: ColumnsType<ContractType> = [
     {
       title: 'Quote ID',
@@ -112,9 +113,13 @@ const ClientContracts: React.FC = () => {
       title: 'Action',
       key: 'action',
       render: (_, record) => (
-        <Space size="middle">
-          <Button onClick={() => getSingleContractView()}>View</Button>
-        </Space>
+        <Button
+          type="primary"
+          onClick={() => getSingleContractView(record.quoteId)}
+          size="small"
+        >
+          View
+        </Button>
       ),
     },
   ];

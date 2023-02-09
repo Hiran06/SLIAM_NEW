@@ -12,6 +12,7 @@ import NCRClientContracts from '../components/NCRClient/ClientContracts/ClientCo
 import NCRClientInfo from '../components/NCRClient/ClientInfo/ClientInfo';
 import NCRClientServices from '../components/NCRClient/ClientServices/ClientServices';
 import NCRClientHome from '../components/NCRClient/NCRClientHome/NCRClientHome';
+import SingleContract from '../components/SingleContract/SingleContract';
 
 export const routeType = {
   ncr: 'NCR',
@@ -53,6 +54,11 @@ export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.CONTRACTS,
     element: <NCRContracts />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.SINGLE_CONTRACT,
+    element: <SingleContract />,
     routeType: routeType.ncrClient,
   },
 ];
