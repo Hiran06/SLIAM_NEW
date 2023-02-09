@@ -5,6 +5,7 @@ import ClientSearch from '../components/NCR/ClientSearch/ClientSearch';
 import NCRClientDashboard from '../components/NCR/NCRClientDashboard/NCRClientDashboard';
 import NCRHome from '../components/NCR/NCRHome/NCRHome';
 import NCRClientAssets from '../components/NCRClient/ClientAssets/ClientAssets';
+import SingleAsset from '../components/NCRClient/ClientAssets/SingleAsset';
 import NCRClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
 import NCRClientInfo from '../components/NCRClient/ClientInfo/ClientInfo';
 import NCRClientServices from '../components/NCRClient/ClientServices/ClientServices';
@@ -63,6 +64,11 @@ export const NCRClientRoutes: Routes[] = [
   {
     path: ROUTES.CLIENT_INFO,
     element: <NCRClientInfo />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.SINGLE_CLIENT_ASSETS,
+    element: <SingleAsset />,
     routeType: routeType.ncrClient,
   },
 ];
