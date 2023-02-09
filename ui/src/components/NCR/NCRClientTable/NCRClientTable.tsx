@@ -12,6 +12,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useNavigate } from 'react-router-dom';
 
 interface CustomerType {
   customerNo: string;
@@ -54,7 +55,7 @@ const customerData: CustomerType[] = [
     isactive: false,
   },
   {
-    customerNo: '123123',
+    customerNo: '5345345',
     customerName: 'Wells Fargo',
     id: -49335600,
     contactName: 'James Smith',
@@ -71,7 +72,7 @@ const customerData: CustomerType[] = [
   },
 ];
 
-const CustomerTable = () => {
+const NCRClientTable = () => {
   const [data, setData] = useState<CustomerType[]>();
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
@@ -80,9 +81,11 @@ const CustomerTable = () => {
       pageSize: 10,
     },
   });
+  const navigate = useNavigate();
 
-  const getSingleContractView = () => {
+  const getSingleContractView = (customerID: string) => {
     console.log('View Contract');
+    navigate(`/ncr/clients:${customerID}`);
   };
 
   const columns: ColumnsType<CustomerType> = [
@@ -165,7 +168,7 @@ const CustomerTable = () => {
         <Space size="middle">
           <Button
             type="primary"
-            onClick={() => getSingleContractView()}
+            onClick={() => getSingleContractView(record.customerNo)}
             size="small"
           >
             View
@@ -213,4 +216,4 @@ const CustomerTable = () => {
   );
 };
 
-export default CustomerTable;
+export default NCRClientTable;
