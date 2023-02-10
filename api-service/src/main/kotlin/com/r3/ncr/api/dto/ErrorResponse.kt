@@ -1,7 +1,11 @@
 package com.r3.ncr.api.dto
 
-data class ErrorResponse(val code: Int, val message: String?) {
-    constructor(code: ErrorCodes, message: String?) : this(code.code, message)
+import java.sql.Timestamp
+import java.time.LocalDateTime
+
+data class ErrorResponse(val code: Int, val message: String?, val timestamp: LocalDateTime?, val description: String?) {
+    constructor(code: ErrorCodes, message: String?) : this(code.code, message, LocalDateTime.now(), "")
+    constructor(code: ErrorCodes, message: String?, description: String?) : this(code.code, message, LocalDateTime.now(), description)
 }
 
 enum class ErrorCodes(val code: Int) {
@@ -9,6 +13,9 @@ enum class ErrorCodes(val code: Int) {
     REFRESH_TOKEN_ERROR(1001), //  RefreshToken error
 
     UNEXPECTED_SERVER_ERROR(1100),
+    INVALID_REQUEST_ERROR(1101),
+    DUPLICATE_RECORD_ERROR(1102),
+    RECORD_NOT_FOUND_ERROR(1102),
 
     FILE_UPLOAD_BAD_CONTENT_TYPE(2000),
     FILE_UPLOAD_BAD_FILE_TYPE(2001),
@@ -17,12 +24,9 @@ enum class ErrorCodes(val code: Int) {
     FILE_DOWNLOAD_UNKNOWN_FILE(2003),
     APPROVER_CANNOT_BE_RESOURCE_CREATOR(3000),
 
-    ncr_TOKEN_NOT_FOUND(4000),
-    ncr_TOKEN_ALREADY_APPROVED(4001),
-    ncr_TOKEN_RATING_IS_THE_SAME(4003),
+    CUSTOMER_DOES_NOT_EXIST(5000),
+    DUPLICATE_CUSTOMER(5001)
 
-    INVESTOR_DOES_NOT_EXIST(5000),
-    DUPLICATE_INVESTOR(5001),
 
-    DUPLICATE_PAYMENT(6000)
+
 }

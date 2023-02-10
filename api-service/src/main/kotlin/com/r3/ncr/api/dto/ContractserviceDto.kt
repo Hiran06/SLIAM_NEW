@@ -1,10 +1,7 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Contractservice
-import java.time.LocalDate
 import java.time.LocalDateTime
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class ContractserviceDto(
@@ -21,15 +18,17 @@ data class ContractserviceDto(
     val updatedAt: LocalDateTime?,
     val isactive: Boolean = true
 
-)
+){
+    constructor(serviceNbr: String, contractId: String, siteId: String): this("", serviceNbr, "", "", contractId, siteId, "0", "0", LocalDateTime.now(), LocalDateTime.now(), true)
+}
 
 fun ContractserviceDto.toModel(createdBy: String) = Contractservice(
     id = id,
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory,
     serviceDesc = serviceDesc,
-    contractId = contractId,
-    siteId = siteId,
+    contract = contractId,
+    site = siteId,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
@@ -44,8 +43,8 @@ fun Contractservice.toContractserviceDto(): ContractserviceDto = Contractservice
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory,
     serviceDesc = serviceDesc,
-    contractId = contractId,
-    siteId = siteId,
+    contractId = contract,
+    siteId = site,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt,

@@ -1,6 +1,6 @@
 package com.r3.ncr.api.model
 
-import java.time.LocalDate
+import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -10,12 +10,14 @@ data class Asset(
 
     @Id
     @Column(name = "id")
+    @GeneratedValue(generator = "system-uuid")
+    @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
-    @Column(name = "asset_type")
+    @Column(name = "asset_type", nullable = false)
     val assetType: String,
 
-    @Column(name = "item_instance")
+    @Column(name = "item_instance", nullable = false)
     val itemInstance: String,
 
     @Column(name = "manufacturer")
@@ -37,10 +39,10 @@ data class Asset(
     val geotag: String?,
 
     @Column(name = "is_retired")
-    val isRetired: Boolean,
+    val isretired: Boolean,
 
-    @Column(name = "contract_id")
-    val contractId: String?,
+    @Column(name = "contract_id", nullable = true)
+    val contract: String?,
 
     @Column(name = "status")
     val status: String,
@@ -63,9 +65,6 @@ data class Asset(
     @Column(name = "is_deleted")
     val isdeleted: Boolean = false
 
-    /*@OneToOne(cascade = [CascadeType.PERSIST, CascadeType.MERGE], orphanRemoval = true)
-    @JoinColumn(name = "investor_approval_id", referencedColumnName = "id")
-    val approval: Approval? = null*/
 ) {
     constructor(id: String?, serialNbr: String, productId: String): this(id, "", "", "", productId, serialNbr, "", "", "", false, "", "", "", "", LocalDateTime.now(), LocalDateTime.now())
 

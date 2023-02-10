@@ -1,6 +1,5 @@
 package com.r3.ncr.api.model
 
-import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -16,7 +15,7 @@ data class Site(
     val ncrSiteId: String,
 
     @Column(name = "customer_id")
-    val customerId: String,
+    val customer: String,
 
     @Column(name = "name")
     val name: String,
@@ -37,10 +36,10 @@ data class Site(
     val siteDuns: String,
 
     @Column(name = "address_line1")
-    val addressLine1: String,
+    val addressLine1: String?,
 
     @Column(name = "address_line2")
-    val addressLine2: String,
+    val addressLine2: String?,
 
     @Column(name = "city")
     val city: String,
@@ -64,13 +63,13 @@ data class Site(
     val serviceLocationcode: String,
 
     @Column(name = "site_usage")
-    val siteUsage: String,
+    val siteUsage: String?,
 
     @Column(name = "channel_orgcode")
-    val channelOrgcode: String,
+    val channelOrgcode: String?,
 
     @Column(name = "site_pref_lang")
-    val sitePrefLang: String,
+    val sitePrefLang: String?,
 
     @Column(name = "created_by")
     val createdBy: String,
@@ -91,5 +90,5 @@ data class Site(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(id: String?, ncrSiteId: String, name: String):  this(id, ncrSiteId, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
+    constructor(ncrSiteId: String, name: String):  this("", ncrSiteId, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
 }

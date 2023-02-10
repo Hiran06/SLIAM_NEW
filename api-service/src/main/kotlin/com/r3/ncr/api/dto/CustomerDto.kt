@@ -25,7 +25,9 @@ data class CustomerDto(
     val updatedAt: LocalDateTime?,
     val isactive: Boolean = true
 
-)
+){
+    constructor(customerNbr: String, customerName: String) : this("", customerNbr, customerName, "", "", "", "", "", "", "", "", "", "0", LocalDateTime.now(), LocalDateTime.now())
+}
 
 fun CustomerDto.toModel(createdBy: String) = Customer(
     id = id,

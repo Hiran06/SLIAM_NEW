@@ -1,8 +1,7 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.dto.ContractDto
-import com.r3.ncr.api.dto.toContractDto
-import com.r3.ncr.api.dto.toModel
+import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.ContractService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -11,6 +10,8 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
 import org.springframework.web.bind.annotation.*
+import java.lang.IllegalStateException
+import java.security.Principal
 import java.util.NoSuchElementException
 
 @RestController
@@ -21,75 +22,84 @@ class ContractController(private var contractService: ContractService) {
 
     @PostMapping
     //@PreAuthorize("hasAuthority('ncr')")
-    fun createContract(@RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
-        val contractId = contractService.createContract(contractDto.toModel("0"))
+    fun createContract(principal: Principal?, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
         return try {
-            ResponseEntity(contractId, HttpStatus.OK)
+            val contractId = contractService.createContract(contractDto.toModel(principal.getName()))
+            ResponseEntity(contractService.getContractById(contractId).toContractDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message), HttpStatus.INTERNAL_SERVER_ERROR)
+        } catch (e: Exception) {
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
     @GetMapping
-    fun listActiveContract(): ResponseEntity<List<ContractDto>?> {
+    //@PreAuthorize("hasAuthority('ncr')")
+    fun listActiveContract(): ResponseEntity<Any?> {
         logger.info("getting active contract list")
         return try {
             val contractList = contractService.listActiveContract()
             ResponseEntity(contractList.map{it.toContractDto()}.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message), HttpStatus.BAD_REQUEST)
         }
     }
 
-    @GetMapping("/findByCustomer?customer-id={customerId}")
-    fun findByCustomer(customerId: String): ResponseEntity<List<Any>?> {
-        logger.info("getting active contract list belonging to Contract")
+    @GetMapping("/findByCustomer")
+    //@PreAuthorize("hasAuthority('ncr')")
+    fun findByCustomer(@RequestParam customer: String): ResponseEntity<Any?> {
+        logger.info("getting active contract list belonging to Customer")
         return try {
-            val contractList = contractService.getContractByCustomerId(customerId)
-            ResponseEntity(contractList, HttpStatus.OK)
+            val contractList = contractService.getContractByCustomer(customer)
+            ResponseEntity(contractList.map { it.toContractDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message), HttpStatus.BAD_REQUEST)
         }
     }
 
     @GetMapping("/{contractId}")
+    //@PreAuthorize("hasAuthority('ncr')")
     fun getContractById(@PathVariable contractId: String): ResponseEntity<Any?> {
         logger.info("getting contract by id $contractId")
         return try {
             val contract = contractService.getContractById(contractId)
-            ResponseEntity(contract, HttpStatus.OK)
-        } catch (e: JpaObjectRetrievalFailureException ) {
-            ResponseEntity(HttpStatus.NOT_FOUND)
-        }catch (e: NoSuchElementException ) {
-            ResponseEntity(HttpStatus.NOT_FOUND)
-        }catch (e: Exception) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+            ResponseEntity(contract.toContractDto(), HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message), HttpStatus.NOT_FOUND)
         }
     }
 
     @PutMapping("/{contractId}")
-    fun updateContract(@PathVariable contractId: String, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
+    //@PreAuthorize("hasAuthority('ncr')")
+    fun updateContract(principal: Principal?, @PathVariable contractId: String, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
         logger.info("Updating contract by id $contractId")
-        val contract = contractService.updateContract(contractId, contractDto.toModel("0"))
+        val contract = contractService.updateContract(contractId, contractDto.toModel(principal.getName()))
         return try {
-            ResponseEntity(contract, HttpStatus.OK)
-        } catch (e: JpaObjectRetrievalFailureException) {
-            ResponseEntity(HttpStatus.NOT_FOUND)
-        } catch (e: Exception) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+            ResponseEntity(contract.toContractDto(), HttpStatus.OK)
+        } catch (ex: Exception) {
+            when(ex) {
+                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message), HttpStatus.NOT_FOUND)
+                }
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message), HttpStatus.BAD_REQUEST)
+            }
         }
     }
 
     @DeleteMapping("/{contractId}")
-    fun deleteContractById(@PathVariable contractId: String): ResponseEntity<String> {
+    //@PreAuthorize("hasAuthority('ncr')")
+    fun deleteContractById(principal: Principal?, @PathVariable contractId: String): ResponseEntity<Any> {
         logger.info("Deleting contract by id $contractId")
         return try {
             contractService.deleteContract(contractId)
             ResponseEntity("Contract deleted by id $contractId", HttpStatus.OK)
-        } catch (e: JpaObjectRetrievalFailureException) {
-            ResponseEntity(HttpStatus.NOT_FOUND)
-        } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+        } catch (ex: Exception) {
+            when(ex) {
+                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message), HttpStatus.NOT_FOUND)
+                }
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message), HttpStatus.BAD_REQUEST)
+            }
         }
     }
 

@@ -43,52 +43,9 @@ class LoginStepDefinitions {
         testContext.response = loginUser("ncr-admin", "password")
     }
 
-    @Given("an AIFM user is logged in")
-    fun login_aifm_user() {
-        testContext.response = loginUser("aifm-user", "password")
-    }
-
     @And("an investor user is logged in")
-    fun login_investor_user() {
+    fun login_customer_user() {
         testContext.response = loginUser("investora-user1", "password")
-    }
-
-    @Given("an onboarder user is logged in")
-    @When("an onboarder user logs in")
-    fun login_onboarder_user() {
-        testContext.response = loginUser("ncr-onboarder", "password")
-    }
-
-    @Given("an approver user is logged in")
-    @When("an approver user logs in")
-    fun login_approver_user() {
-        testContext.response = loginUser("ncr-approver", "password")
-    }
-
-    @Given("a ncr asset originator approver user is logged in")
-    @When("a ncr asset originator approver user logs in")
-    fun login_ncr_asset_originator_approver_user() {
-        testContext.response = RestAssured
-            .given()
-            .contentType(ContentType.JSON)
-            .body(LoginDto("originatora-user2", "password"))
-            .`when`()
-            .post(testContext.apiUrl + "/login")
-
-        testContext.accessToken = testContext.response.jsonPath().getString("access_token")
-        testContext.refreshToken = testContext.response.jsonPath().getString("refresh_token")
-    }
-
-    @Given("a ncr token manager user is logged in")
-    @When("a ncr token manager user logs in")
-    fun login_ncr_token_manager() {
-        testContext.response = loginUser("ncr-token-manager", "password")
-    }
-
-    @Given("an originator user is logged in")
-    @When("an originator user logs in")
-    fun login_originator() {
-        testContext.response = loginUser("originatora-user1", "password")
     }
 
     @When("an admin user logs in with a bad password")

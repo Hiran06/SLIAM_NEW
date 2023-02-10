@@ -19,7 +19,7 @@ data class Contract(
     val category: String,
 
     @Column(name = "customer_id")
-    val customerId: String,
+    val customer: String,
 
     @Column(name = "ncr_id")
     val ncrId: String,
@@ -52,6 +52,6 @@ data class Contract(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(id: String?, contractNbr: String, name: String): this(id, "",  name,"", "", "", LocalDate.now(), LocalDate.now(), "0", "0",
+    constructor(contractNbr: String, customer: String): this("", "", "","", "", "", LocalDate.now(), LocalDate.now(), "0", "0",
         LocalDateTime.now(), LocalDateTime.now(), true, false)
 }

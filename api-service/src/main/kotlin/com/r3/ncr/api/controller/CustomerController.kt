@@ -1,10 +1,8 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.dto.CustomerDto
-import com.r3.ncr.api.dto.toCustomerDto
-import com.r3.ncr.api.dto.toModel
-import com.r3.ncr.api.dto.toUserDto
+import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.exception.CustomerNotFoundException
+import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.service.CustomerService
 import org.slf4j.Logger
@@ -15,6 +13,8 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
 import org.springframework.web.bind.annotation.*
+import java.lang.IllegalStateException
+import java.security.Principal
 
 @RestController
 @RequestMapping("/v1/customers")
@@ -24,23 +24,23 @@ class CustomerController(private var customerService: CustomerService) {
 
     @PostMapping
     //@PreAuthorize("hasAuthority('ncr')")
-    fun createCustomer(@RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
+    fun createCustomer(principal: Principal?, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         return try {
-            val customerId = customerService.createCustomer(customerDto.toModel("0"))
-            ResponseEntity(customerId, HttpStatus.OK)
+            val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
+            ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto() , HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
     @GetMapping
-    fun listActiveCustomer(): ResponseEntity<List<CustomerDto>?> {
+    fun listActiveCustomer(): ResponseEntity<Any?> {
         logger.info("getting active user list")
         return try {
             val customerList = customerService.listActiveCustomer()
             ResponseEntity(customerList.map { it.toCustomerDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message), HttpStatus.NOT_FOUND)
         }
     }
 
@@ -50,10 +50,8 @@ class CustomerController(private var customerService: CustomerService) {
         return try {
             val customer = customerService.getCustomerById(customerId)
             ResponseEntity(customer.toCustomerDto(), HttpStatus.OK)
-        } catch (e: JpaObjectRetrievalFailureException) {
-            ResponseEntity(HttpStatus.NOT_FOUND)
-        } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+        } catch (e: Exception) {
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message), HttpStatus.NOT_FOUND)
         }
     }
 
@@ -63,26 +61,29 @@ class CustomerController(private var customerService: CustomerService) {
         return try {
             val customer = customerService.updateCustomer(customerId, customerDto.toModel("0"))
             ResponseEntity(customer.toCustomerDto(), HttpStatus.OK)
-        } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
-        } catch (e: JpaObjectRetrievalFailureException) {
-            ResponseEntity(HttpStatus.NOT_FOUND)
-        } catch(e: Exception){
-            //logger.error("Exception occurred: $e")
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+        } catch (ex: Exception) {
+            when(ex) {
+                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message), HttpStatus.NOT_FOUND)
+                }
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message), HttpStatus.BAD_REQUEST)
+            }
         }
     }
 
     @DeleteMapping("/{customerId}")
-    fun deleteCustomerById(@PathVariable customerId: String): ResponseEntity<String> {
+    fun deleteCustomerById(@PathVariable customerId: String): ResponseEntity<Any> {
         logger.info("Deleting customer by id $customerId")
         return try {
             customerService.deleteCustomer(customerId)
             ResponseEntity("Customer deleted by id $customerId", HttpStatus.OK)
-        } catch (e: JpaObjectRetrievalFailureException) {
-            ResponseEntity(HttpStatus.NOT_FOUND)
-        } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+        } catch (ex: Exception) {
+            when(ex) {
+                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message), HttpStatus.NOT_FOUND)
+                }
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message), HttpStatus.BAD_REQUEST)
+            }
         }
     }
 

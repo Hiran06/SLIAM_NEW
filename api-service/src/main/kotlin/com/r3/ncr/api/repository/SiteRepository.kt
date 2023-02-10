@@ -14,7 +14,7 @@ interface SiteRepository : JpaRepository<Site, String?>{
 
     fun findByNcrSiteId(ncrSiteId: String): Optional<Site>
 
-    fun findByCustomerId(customerId: String): List<Site>
+    fun findByCustomer(customerId: String): List<Site>
 
     @Query("select u from Site u where u.isactive = true and u.isdeleted = false")
     fun listActiveSite(): List<Site>

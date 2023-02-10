@@ -27,6 +27,7 @@ data class UserDto(
 ){
     constructor(id: String?, email: String?, firstName: String?, lastName: String?, customerId: String?, createdAt: LocalDateTime?, isactive: Boolean): this(id, email, null, firstName, lastName, null,null, customerId, createdAt, null, "", "", isactive)
     constructor(id: String?, email: String?, firstName: String?, lastName: String?, customerId: String?): this(id, email, null, firstName, lastName, null,null, customerId, null, null, "", "", true)
+    constructor(email: String?, firstName: String?, lastName: String?): this("", email, null, firstName, lastName, null,null, "", null, null, "", "", true)
 }
 
 fun UserRepresentation.toUserDto(): UserDto = UserDto(id = id, email = email, firstName = firstName, lastName = lastName, customerId =  null/*attributes.get("customerId")?.get(0)*/, createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdTimestamp), TimeZone.getDefault().toZoneId()), isactive = isEnabled)

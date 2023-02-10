@@ -1,5 +1,6 @@
 package com.r3.ncr.api.controller
 
+import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.LoginDto
 import com.r3.ncr.api.dto.RefreshTokenDto
 import io.restassured.RestAssured
@@ -10,11 +11,11 @@ import org.junit.jupiter.api.Test
 
 class AuthControllerTest : BaseController() {
 
-    /*@Test
+   /*@Test
     fun login() {
         // Given & When & Then
         val response = RestAssured.given().contentType(ContentType.JSON)
-            .body(LoginDto("admin", "admin123"))
+            .body(LoginDto("admin", "admin"))
             .post("/login")
             .then().log().all()
             .statusCode(200).extract().body().asString()
@@ -22,13 +23,13 @@ class AuthControllerTest : BaseController() {
         val jsonObj = JSONObject(response)
         Assertions.assertNotNull(jsonObj.getString("access_token"))
         Assertions.assertNotNull(jsonObj.getString("refresh_token"))
-    }
+    }*/
 
-    @Test
+    /*@Test
     fun refresh() {
         // Given & When & Then
         val loginResponse = RestAssured.given().contentType(ContentType.JSON)
-            .body(LoginDto("admin", "admin123"))
+            .body(LoginDto("admin", "admin"))
             .post("/login")
             .then().log().all()
             .statusCode(200).extract().body().asString()

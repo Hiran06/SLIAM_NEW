@@ -274,6 +274,52 @@ components:
         isactive:
           type: boolean
 
+    ContractDoc:
+      type: object
+      required:
+        - contract
+      properties:
+        id:
+          type: string
+        contract:
+          type: string
+        docName:
+          type: string
+        docLocation:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        isactive:
+          type: boolean
+
+    CodeLookup:
+      type: object
+      required:
+        - category
+      properties:
+        id:
+          type: string
+        category:
+          type: string
+        key:
+          type: string
+        value:
+          type: string
+        seq:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        isactive:
+          type: boolean
+
     Service:
       type: object
       required:
@@ -420,7 +466,6 @@ paths:
                   "code": "ERR-500",
                   "message": "There was a problem executing the request"
                 }
-
 
   # Endpoints related to User management
   /users:
@@ -1493,6 +1538,260 @@ paths:
                   "message": "There was a problem executing the request"
                 }
 
+  # Contract docs related endpoints
+  /contract-docs:
+    get:
+      tags:
+        - ContractDocs
+      summary: List all Contract docs
+      description: Returns a list of contract docs
+      operationId: listContractDocs
+      parameters:
+        - name: Content-Type
+          in: header
+          description: Content-Type of request Payload
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContractDoc'
+
+    post:
+      summary: Creates an contract doc
+      operationId: createContract
+      tags:
+        - Contracts
+      description: Creates a new contract doc
+      requestBody:
+        description: 'The contract doc to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractDoc'
+
+      responses:
+        '201':
+          description: contract doc created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDoc'
+        '400':
+          description: There was an error with the contract doc data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new Contract"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /contract-docs/{id}:
+    get:
+      summary: Get an contract doc by id
+      operationId: findContract
+      tags:
+        - Contracts
+      description: Look up a specific contract doc by id
+      parameters:
+        - name: id
+          in: path
+          description: The PK of the contract doc to find
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContractDoc'
+        '404':
+          description: Cannot find the specified contract doc
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-404",
+                  "message": "The specified contract doc does not exist"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The contract doc does not have the required permissions to perform this action"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+    put:
+      summary: update existing Contract
+      operationId: updateContract
+      parameters:
+        - name: id
+          in: path
+          description: The PK of the contract doc to update
+          required: true
+          schema:
+            type: string
+      tags:
+        - Contracts
+      description: Update contract doc
+      requestBody:
+        description: 'The contract doc to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractDoc'
+      responses:
+        '201':
+          description: contract doc updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDoc'
+        '400':
+          description: There was an error with the contract doc data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot update ContractDoc"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The contract doc does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /contract-docs/findByContract:
+    get:
+      summary: Find contract docs by Contract Id
+      operationId: findByContractId
+      tags:
+        - Contracts
+      description: find contract docs by Contract id
+      parameters:
+        - name: contract-id
+          in: query
+          description: The Contract Id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContractDoc'
+        '404':
+          description: Cannot find the specified contract doc
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-404",
+                  "message": "The specified contract doc does not exist"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The contract doc does not have the required permissions to perform this action"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
   # Site-related endpoints
   /sites:
     get:
@@ -1946,3 +2245,256 @@ paths:
                 }
 
 
+  # Code lookups related endpoints
+  /code-lookups:
+    get:
+      tags:
+        - CodeLookups
+      summary: List all Code-Loopups
+      description: Returns a list of code-lookups
+      operationId: listCodeLookups
+      parameters:
+        - name: Content-Type
+          in: header
+          description: Content-Type of request Payload
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CodeLookup'
+
+    post:
+      summary: Creates an code-lookup entry
+      operationId: createCodeLookupEntry
+      tags:
+        - createCodeLookup
+      description: Creates a new code-lookup entry
+      requestBody:
+        description: 'The code-lookup entry to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeLookup'
+
+      responses:
+        '201':
+          description: code-lookup entry created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeLookup'
+        '400':
+          description: There was an error with the code-lookup entry data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot create new code-lookup entry"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The user does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /code-lookups/{id}:
+    get:
+      summary: Get an code-lookup by id
+      operationId: findCodeLookup
+      tags:
+        - CodeLookups
+      description: Look up a specific code-lookup by id
+      parameters:
+        - name: id
+          in: path
+          description: The PK of the code-lookup to find
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContractDoc'
+        '404':
+          description: Cannot find the specified code-lookup
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-404",
+                  "message": "The specified code-lookup does not exist"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The code-lookup does not have the required permissions to perform this action"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+    put:
+      summary: update existing Contract
+      operationId: updateContract
+      parameters:
+        - name: id
+          in: path
+          description: The PK of the code-lookup to update
+          required: true
+          schema:
+            type: string
+      tags:
+        - Contracts
+      description: Update code-lookup
+      requestBody:
+        description: 'The code-lookup to add'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContractDoc'
+      responses:
+        '201':
+          description: code-lookup updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractDoc'
+        '400':
+          description: There was an error with the code-lookup data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-400",
+                  "message": "Cannot update ContractDoc"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The code-lookup does not have the required permissions"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }
+
+  /code-lookups/findByCategory:
+    get:
+      summary: Find code-lookups by Category
+      operationId: findByCategory
+      tags:
+        - CodeLookups
+      description: find code-lookups by Category
+      parameters:
+        - name: category
+          in: query
+          description: The Category
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContractDoc'
+        '404':
+          description: Cannot find the specified code-lookup
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-404",
+                  "message": "The specified code-lookup does not exist"
+                }
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-401",
+                  "message": "The code-lookup does not have the required permissions to perform this action"
+                }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                {
+                  "code": "ERR-500",
+                  "message": "There was a problem executing the request"
+                }

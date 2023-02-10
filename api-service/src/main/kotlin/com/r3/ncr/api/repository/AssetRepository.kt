@@ -13,7 +13,7 @@ interface AssetRepository : JpaRepository<Asset, String?>{
 
     fun findByItemInstance(itemInstance: String): Optional<Asset>
 
-    fun findByContractId(contractId: String): List<Asset>
+    fun findByContract(contractId: String): List<Asset>
 
     fun findByProductId(productId: String): Optional<Asset>
 

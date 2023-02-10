@@ -64,5 +64,5 @@ data class Customer(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(id: String?, customerNbr: String, name: String): this(id, customerNbr, name, "", "", "", "", "", "", "", "", "", "", "", LocalDateTime.now(), LocalDateTime.now(), true, false)
+    constructor(customerNbr: String, customerName: String): this("", customerNbr, customerName, "", "", "", "", "", "", "", "", "", "", "", LocalDateTime.now(), LocalDateTime.now(), true, false)
 }
