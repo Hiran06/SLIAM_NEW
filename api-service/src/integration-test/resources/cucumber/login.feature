@@ -8,9 +8,9 @@ Feature: Login
     Then the call is successful
     And valid access and refresh tokens are returned
 
-  Scenario: Admin user logs in with bad password
+  Scenario: Admin user logs in with invalid credential
     Given no user is logged in
-    When an admin user logs in with a bad password
+    When an admin user logs in with a invalid credential
     Then the call is not successful
 
   Scenario: Refresh tokens can be used

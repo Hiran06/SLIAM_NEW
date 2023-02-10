@@ -13,7 +13,7 @@ interface ContractRepository : JpaRepository<Contract, String?>{
 
     fun findByContractNbr(contractNbr: String): Optional<Contract>
 
-    fun findByCustomerId(customerId: String): List<Contract>
+    fun findByCustomer(customerId: String): List<Contract>
 
     @Query("select u from Contract u where u.isactive = true and isdeleted = false")
     fun listActiveContract(): List<Contract>

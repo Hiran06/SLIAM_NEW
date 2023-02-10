@@ -16,6 +16,8 @@ import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.*
+import java.lang.IllegalStateException
+import java.security.Principal
 
 @RestController
 @RequestMapping("/v1/users")
@@ -25,42 +27,43 @@ class UserController(private var userService: UserService) {
 
     @PostMapping
     //@PreAuthorize("hasAuthority('ncr')")
-    fun createUser(@RequestBody userDto: UserDto): ResponseEntity<Any?> {
-        val userId = userService.createUser(userDto)
+    fun createUser(principal: Principal?, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
         return try {
-            ResponseEntity(userId, HttpStatus.OK)
+            val userId = userService.createUser(userDto)
+            ResponseEntity(userService.getUserById(userId).toUserDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
     @GetMapping
-    fun listActiveUser(): ResponseEntity<List<UserDto>?> {
+    //@PreAuthorize("hasAuthority('ncr')")
+    fun listActiveUser(): ResponseEntity<Any?> {
         logger.info("getting active user list")
         return try {
             val userList: List<UserRepresentation> = userService.listActiveUser()
             val userDtoList = userList.map { it.toUserDto() }.toMutableList()
             ResponseEntity(userDtoList, HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message), HttpStatus.BAD_REQUEST)
         }
     }
 
     @GetMapping("/{userId}")
+    //@PreAuthorize("hasAuthority('ncr')")
     fun getUserById(@PathVariable userId: String): ResponseEntity<Any?> {
         logger.info("getting user by id $userId")
         return try {
             val user = userService.getUserById(userId)
             ResponseEntity(user.toUserDto(), HttpStatus.OK)
-        } catch (e: JpaObjectRetrievalFailureException) {
-            ResponseEntity(HttpStatus.NOT_FOUND)
-        } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+        } catch (e: Exception) {
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message), HttpStatus.NOT_FOUND)
         }
     }
 
     @GetMapping("/profile")
-    fun getUser(): ResponseEntity<Any> =
+    //@PreAuthorize("hasAuthority('ncr')")
+    fun getUserProfile(principal: Principal?): ResponseEntity<Any> =
         try {
             val authentication = SecurityContextHolder.getContext().authentication
             val kPrincipal = authentication.principal;
@@ -68,8 +71,9 @@ class UserController(private var userService: UserService) {
             if (kPrincipal is KeycloakPrincipal<*>) {
                 val token = kPrincipal.keycloakSecurityContext.token
                 ResponseEntity(UserDto(token.id , token.email, token.givenName, token.familyName, "", null, true), HttpStatus.OK)
-            } else
+            } else {
                 ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR,"Cannot verify user"), HttpStatus.UNAUTHORIZED)
+            }
         } catch (e: HttpResponseException) {
             logger.warn("Cannot authenticate user", e)
             ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.message), HttpStatus.UNAUTHORIZED)
@@ -79,28 +83,36 @@ class UserController(private var userService: UserService) {
         }
 
     @PutMapping("/{userId}")
-    fun updateUser(@PathVariable userId: String, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
+    //@PreAuthorize("hasAuthority('ncr')")
+    fun updateUser(principal: Principal?, @PathVariable userId: String, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
         logger.info("Updating user by id $userId")
         return try {
             val user = userService.updateUser(userId, userDto)
             ResponseEntity(user.toUserDto(), HttpStatus.OK)
-        } catch (e: JpaObjectRetrievalFailureException) {
-            ResponseEntity(HttpStatus.NOT_FOUND)
-        } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+        }  catch (ex: Exception) {
+            when(ex) {
+                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message), HttpStatus.NOT_FOUND)
+                }
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message), HttpStatus.BAD_REQUEST)
+            }
         }
     }
 
     @DeleteMapping("/{userId}")
-    fun deleteUserById(@PathVariable userId: String): ResponseEntity<String> {
+    //@PreAuthorize("hasAuthority('ncr')")
+    fun deleteUserById(principal: Principal?, @PathVariable userId: String): ResponseEntity<Any> {
         logger.info("Deleting user by id $userId")
         return try {
             userService.deleteUser(userId)
             ResponseEntity("User deleted by id $userId", HttpStatus.OK)
-        } catch (e: JpaObjectRetrievalFailureException) {
-            ResponseEntity(HttpStatus.NOT_FOUND)
-        } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(HttpStatus.BAD_REQUEST)
+        }  catch (ex: Exception) {
+            when(ex) {
+                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message), HttpStatus.NOT_FOUND)
+                }
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message), HttpStatus.BAD_REQUEST)
+            }
         }
     }
 

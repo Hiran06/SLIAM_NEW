@@ -24,9 +24,9 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
     override fun createCustomer(customer: Customer): String {
         if (customerRepository.findByCustomerNbr(customer.customerNbr).isPresent)
             throw DataIntegrityViolationException("Customer already exists with customerNbr ${customer.customerNbr}")
-        val id = UUID.randomUUID().toString()
-        customerRepository.save(customer.copy(id = id))
-        return id
+        val uuid = UUID.randomUUID().toString()
+        customerRepository.save(customer.copy(id = uuid))
+        return uuid
     }
 
     override fun getCustomerById(customerId: String): Customer = customerRepository.findById(customerId).get()
@@ -37,7 +37,8 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
 
     override fun updateCustomer(customerId: String, modifiedCustomer: Customer): Customer {
         val customer = customerRepository.getOne(customerId);
-        return customerRepository.save(customer.copy(customerName = modifiedCustomer.customerName,
+        return customerRepository.save(
+            customer.copy(customerName = modifiedCustomer.customerName,
             contactPerson = modifiedCustomer.contactPerson,
             primaryEmail = modifiedCustomer.primaryEmail,
             primaryPhone = modifiedCustomer.primaryPhone,
@@ -53,6 +54,9 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
     }
 
     override fun deleteCustomer(customerId: String) {
+        customerRepository.findById(customerId).orElseThrow{
+            error("Customer Id:$customerId  does not exist")
+        }
         customerRepository.deleteCustomer(customerId)
     }
 

@@ -15,8 +15,8 @@ data class AssetDto(
     val softwareKeyId: String?,
     val owner: String?,
     val geotag: String?,
-    val isRetired: Boolean,
-    val contractId: String?,
+    val isretired: Boolean,
+    val contract: String?,
     val status: String,
     val createdBy: String = "0",
     val updatedBy: String = "0",
@@ -24,7 +24,9 @@ data class AssetDto(
     val updatedAt: LocalDateTime?,
     val isactive: Boolean = true
 
-)
+){
+    constructor(itemInstance: String, productId: String, serialNbr: String, softwareKeyId: String?) : this("", "", itemInstance, "", productId, serialNbr, softwareKeyId, "", "", false, "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
+}
 
 fun AssetDto.toModel(createdBy: String) = Asset(
     id = id,
@@ -36,8 +38,8 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     softwareKeyId = softwareKeyId,
     owner = owner,
     geotag = geotag,
-    isRetired = isRetired,
-    contractId = contractId,
+    isretired = isretired,
+    contract = contract,
     status = status,
     createdBy = createdBy,
     updatedBy = createdBy,
@@ -58,8 +60,8 @@ fun Asset.toAssetDto() : AssetDto = AssetDto(
     softwareKeyId = softwareKeyId,
     owner = owner,
     geotag = geotag,
-    isRetired = isRetired,
-    contractId = contractId,
+    isretired = isretired,
+    contract = contract,
     status = status,
     createdBy = createdBy,
     updatedBy = createdBy,

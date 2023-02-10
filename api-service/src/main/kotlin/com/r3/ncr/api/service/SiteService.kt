@@ -37,21 +37,42 @@ class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService 
     }
 
     override fun findSitesByCustomerId(customerId: String): List<Site> {
-        return siteRepository.findByCustomerId(customerId).toList()
+        return siteRepository.findByCustomer(customerId).toList()
     }
 
     override fun updateSite(siteId: String, modifiedSite: Site): Site {
         val site = siteRepository.getOne(siteId);
-        site.copy(name = modifiedSite.name,
+
+        return siteRepository.save(site.copy(
             ncrSiteId = modifiedSite.ncrSiteId,
+            customer = modifiedSite.customer,
+            name = modifiedSite.name,
+            orginalCorp = modifiedSite.orginalCorp,
+            branchNo = modifiedSite.branchNo,
+            siteStatus = modifiedSite.siteStatus,
+            sitePulse = modifiedSite.sitePulse,
+            siteDuns = modifiedSite.siteDuns,
+            addressLine1 = modifiedSite.addressLine1,
+            addressLine2 = modifiedSite.addressLine2,
+            city = modifiedSite.city,
+            state = modifiedSite.state,
+            province = modifiedSite.province,
+            postalCode = modifiedSite.postalCode,
+            country = modifiedSite.country,
+            geotag = modifiedSite.geotag,
+            serviceLocationcode = modifiedSite.serviceLocationcode,
+            siteUsage = modifiedSite.siteUsage,
+            channelOrgcode = modifiedSite.channelOrgcode,
+            sitePrefLang = modifiedSite.sitePrefLang,
             updatedBy = modifiedSite.updatedBy,
-            updatedAt = LocalDateTime.now(),
-            orginalCorp = modifiedSite.orginalCorp
-        )
-        return siteRepository.save(site)
+            updatedAt = LocalDateTime.now()
+        ))
     }
 
     override fun deleteSite(siteId: String) {
+        siteRepository.findById(siteId).orElseThrow{
+            error("Site Id:$siteId  does not exist")
+        }
         siteRepository.deleteSite(siteId)
     }
 

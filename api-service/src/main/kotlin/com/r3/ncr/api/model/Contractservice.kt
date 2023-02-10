@@ -1,6 +1,5 @@
 package com.r3.ncr.api.model
 
-import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -22,10 +21,10 @@ data class Contractservice(
     val serviceDesc: String,
 
     @Column(name = "contract_id")
-    val contractId: String,
+    val contract: String,
 
     @Column(name = "site_id")
-    val siteId: String,
+    val site: String,
 
     @Column(name = "created_by")
     val createdBy: String,

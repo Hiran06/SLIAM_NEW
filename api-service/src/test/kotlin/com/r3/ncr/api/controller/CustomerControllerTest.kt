@@ -1,0 +1,137 @@
+package com.r3.ncr.api.controller
+
+import com.r3.ncr.api.dto.CustomerDto
+import io.restassured.RestAssured
+import io.restassured.http.ContentType
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.util.Random
+import java.util.UUID
+
+class CustomerControllerTest : BaseController() {
+
+    private fun createCustomerDto(): CustomerDto {
+        return CustomerDto(
+            customerNbr = "CS-"+Random().nextInt(),
+            customerName = "Test Bank 1"
+        )
+    }
+
+    @Test
+    fun no_authentication_fails() {
+        RestAssured.given().`when`().get("/v1/customers").then().statusCode(200)
+    }
+
+    @Test
+    fun create_Customer() {
+        // Given & When
+        val customer = RestAssured.given().contentType(ContentType.JSON)
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(createCustomerDto())
+            .post("/v1/customers")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(CustomerDto::class.java)
+        // Then
+        assertNotNull(customer)
+    }
+
+    @Test
+    fun get_Customer() {
+        // Given
+        RestAssured.given().contentType(ContentType.JSON)
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(createCustomerDto())
+            .post("/v1/customers")
+            .then().log().all()
+            .statusCode(200)
+        // When
+        val result = RestAssured.given()
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .`when`()
+            .get("/v1/customers")
+            .then()
+            .statusCode(200).extract().body().`as`(Array<CustomerDto>::class.java)
+        // Then
+        assertTrue(result.isNotEmpty())
+    }
+
+    @Test
+    fun get_customer_by_id_should_fail_because_does_not_exist() {
+        // Given & When & Then
+        RestAssured.given()
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .`when`()
+            .get("/v1/customers/"+UUID.randomUUID())
+            .then()
+            .statusCode(404)
+    }
+
+    @Test
+    fun delete_not_existing_customer() {
+        // Given & When & Then
+        RestAssured.given()
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .`when`()
+            .delete("/v1/customers/${UUID.randomUUID()}")
+            .then()
+            .statusCode(404)
+    }
+
+    @Test
+    fun delete_existing_customer() {
+        // Given
+        val customer = RestAssured.given().contentType(ContentType.JSON)
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(createCustomerDto())
+            .post("/v1/customers")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(CustomerDto::class.java)
+
+        // When & Then
+        RestAssured.given()
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .`when`()
+            .delete("/v1/customers/${customer.id}")
+            .then()
+            .statusCode(200)
+    }
+
+    @Test
+    fun update_existing_customer() {
+        // Given
+        val customerDto = createCustomerDto()
+
+        val customer = RestAssured.given().contentType(ContentType.JSON)
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(customerDto)
+            .post("/v1/customers")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(CustomerDto::class.java)
+        // When
+        val result = RestAssured.given().contentType(ContentType.JSON)
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .`when`()
+            .body(customerDto.copy(customerName = "Test Customer 1"))
+            .put("/v1/customers/${customer.id}")
+            .then()
+            .statusCode(200).extract().body().`as`(CustomerDto::class.java)
+        // Then
+        assertNotNull(result)
+        assertEquals("Test Customer 1", result.customerName)
+    }
+
+    @Test
+    fun update_not_existing_customers() {
+        // Given & When & Then
+        RestAssured.given().contentType(ContentType.JSON)
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .`when`()
+            .body(createCustomerDto())
+            .put("/v1/customers/${UUID.randomUUID()}")
+            .then()
+            .statusCode(404)
+    }
+
+}

@@ -1,9 +1,7 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.model.Contractservice
-import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.repository.ContractserviceRepository
-import com.r3.ncr.api.repository.CustomerRepository
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
@@ -15,7 +13,7 @@ interface ContractserviceService {
     fun listActiveContractservice(): List<Contractservice>
     fun deleteContractservice(contractserviceId: String)
     fun updateContractservice(contractserviceId: String, contractservice: Contractservice): Contractservice
-    fun getContractserviceByContractId(contractId: String): List<Contractservice>
+    fun findByContractId(contractId: String): List<Contractservice>
 }
 
 @Service
@@ -25,9 +23,9 @@ class ContractserviceServiceImpl(private val contractserviceRepository: Contract
         if (contractserviceRepository.findByServiceNbr(contractservice.serviceNbr).isPresent)
             throw DataIntegrityViolationException("Contractservice already exists with contractserviceNbr ${contractservice.serviceNbr}")
 
-        val id = UUID.randomUUID().toString()
-        contractserviceRepository.save(contractservice.copy(id = id))
-        return id
+        val uuid = UUID.randomUUID().toString()
+        contractserviceRepository.save(contractservice.copy(id = uuid))
+        return uuid
     }
 
     override fun getContractserviceById(id: String): Contractservice = contractserviceRepository.findById(id).get()
@@ -38,19 +36,19 @@ class ContractserviceServiceImpl(private val contractserviceRepository: Contract
 
     override fun updateContractservice(contractserviceId: String, modifiedContractservice: Contractservice): Contractservice {
         val contractService = contractserviceRepository.getOne(contractserviceId)
-        contractService.copy(
+
+        return contractserviceRepository.save(contractService.copy(
             serviceCategory = modifiedContractservice.serviceCategory,
             serviceNbr = modifiedContractservice.serviceNbr,
             serviceDesc = modifiedContractservice.serviceDesc,
-            contractId = modifiedContractservice.contractId,
+            contract = modifiedContractservice.contract,
             updatedBy = modifiedContractservice.updatedBy,
             updatedAt = LocalDateTime.now()
-        )
-        return contractserviceRepository.save(contractService)
+        ))
     }
 
-    override fun getContractserviceByContractId(contractId: String): List<Contractservice> {
-        return contractserviceRepository.findByContractId(contractId).toList()
+    override fun findByContractId(contractId: String): List<Contractservice> {
+        return contractserviceRepository.findByContract(contractId).toList()
     }
 
 

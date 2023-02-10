@@ -16,10 +16,5 @@ open class DevelopmentConfig {
     @Value("\${keycloak.resource}")
     val clientId: String = "ncr-client"*/
 
-    /*@Bean
-    open fun userService(@Autowired repo: UserRepository): UserService {
-        return UserServiceImpl(repo)
-    }*/
-
 }
 

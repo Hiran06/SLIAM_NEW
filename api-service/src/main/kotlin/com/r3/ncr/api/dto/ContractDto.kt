@@ -10,7 +10,7 @@ data class ContractDto(
     val id: String? = null,
     val contractNbr: String,
     val category: String,
-    val customerId: String,
+    val customer: String,
     val ncrId: String,
     val status: String,
     val startDate: LocalDate,
@@ -21,13 +21,15 @@ data class ContractDto(
     val updatedAt: LocalDateTime?,
     val isactive: Boolean = true
 
-)
+){
+    constructor(contractNbr: String, customer: String, ncrId: String) : this("", contractNbr, "", customer, ncrId, "", LocalDate.now(), LocalDate.now(), "0", "0", LocalDateTime.now(), LocalDateTime.now())
+}
 
 fun ContractDto.toModel(createdBy: String) = Contract(
     id = id,
     contractNbr = contractNbr,
     category = category,
-    customerId = customerId,
+    customer = customer,
     ncrId = ncrId,
     status = status,
     startDate = startDate,
@@ -45,7 +47,7 @@ fun Contract.toContractDto() : ContractDto = ContractDto(
     id = id,
     contractNbr = contractNbr,
     category = category,
-    customerId = customerId,
+    customer = customer,
     ncrId = ncrId,
     status = status,
     startDate = startDate,
