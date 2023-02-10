@@ -8,8 +8,14 @@ import {
   Asset,
   asset1,
   asset1MoveHistory,
+  asset2,
+  asset2MoveHistory,
+  asset3,
+  asset3MoveHistory,
+  asset4,
+  asset4MoveHistory,
 } from './SampleAssetData/SampleAssets';
-import AssetMapReact from '../../AssetMap/AssetMapReact';
+import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 
 const SingleAsset = () => {
@@ -134,6 +140,7 @@ const SingleAsset = () => {
                 <li>Updated: {singleAssetInfo.updatedAt}</li>
                 <li>Active: {singleAssetInfo.isActive.toString()}</li>
               </ul>
+              <button className="updateAssetButton">Update Asset</button>
             </Card>
           </Col>
           <Col span={10}>
@@ -164,7 +171,7 @@ const SingleAsset = () => {
               <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
                 <b>Move History</b>
               </h1>
-              <AssetMapReact
+              <AssetMap
                 redData={moveHistory.reconLocations}
                 blueData={moveHistory.pastLocations}
                 greenData={moveHistory.currentLocation}

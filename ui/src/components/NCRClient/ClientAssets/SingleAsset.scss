@@ -5,3 +5,16 @@
   border: none;
   line-height: 130%;
 }
+.updateAssetButton {
+  font-size: 20px;
+  text-align: center;
+  display:flex;
+  margin-left: 100px;
+  color: #5a5a5a;
+  marginBottom: 1px;
+  background: #e5e5e5;
+  border: #5a5a5a;
+}
+.updateAssetButton:hover{
+  background: #c5c5c5;
+}
