@@ -12,6 +12,12 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useNavigate } from 'react-router-dom';
+
+import {
+  assetMoveList,
+  assetsList,
+} from '../NCRClient/ClientAssets/SampleAssetData/SampleAssets';
 
 interface ContractType {
   key: string;
@@ -30,49 +36,6 @@ interface TableParams {
   filters?: Record<string, FilterValue>;
 }
 
-const contractData: ContractType[] = [
-  {
-    key: '1',
-    serialNumber: 'Z123456',
-    productID: 'M1234',
-    address: 'Atlanta, GA',
-    owner: 'NCR',
-    lastUpdate: '02/02/2023',
-    status: 'pending approval',
-    attachedContract: 'true',
-  },
-  {
-    key: '2',
-    serialNumber: 'Z18756',
-    productID: 'R891234',
-    address: 'Atlanta, GA',
-    owner: 'Wells Fargo',
-    lastUpdate: '02/02/2023',
-    status: 'pending approval',
-    attachedContract: 'true',
-  },
-  {
-    key: '3',
-    serialNumber: 'U097877',
-    productID: 'T8984',
-    address: 'New York, NY',
-    owner: 'Bank of America',
-    lastUpdate: '02/02/2023',
-    status: 'pending approval',
-    attachedContract: 'true',
-  },
-  {
-    key: '4',
-    serialNumber: 'U097237',
-    productID: 'B898',
-    address: 'New York, NY',
-    owner: 'Wells Fargo',
-    lastUpdate: '02/02/2023',
-    status: 'service change',
-    attachedContract: 'true',
-  },
-];
-
 const AssetTable = () => {
   const [data, setData] = useState<ContractType[]>();
   const [loading, setLoading] = useState(false);
@@ -82,9 +45,27 @@ const AssetTable = () => {
       pageSize: 10,
     },
   });
+  const navigate = useNavigate();
+  const fillInAssetData = () => {
+    const assetTableInfo: ContractType[] = [];
+    for (let i = 0; i < assetsList.length; i += 1) {
+      const assetInfo: ContractType = {
+        key: (i + 1).toString(),
+        serialNumber: assetsList[i].serialNumber,
+        productID: assetsList[i].productId,
+        address: assetMoveList[i].currentCity,
+        owner: assetsList[i].owner,
+        lastUpdate: assetsList[i].updatedAt,
+        status: assetsList[i].status,
+        attachedContract: 'true',
+      };
+      assetTableInfo.push(assetInfo);
+    }
+    return assetTableInfo;
+  };
 
-  const getSingleContractView = () => {
-    console.log('View Contract');
+  const getSingleContractView = (assetID: string) => {
+    navigate(`/dashboard/assets/${assetID}`);
   };
 
   const columns: ColumnsType<ContractType> = [
@@ -155,7 +136,9 @@ const AssetTable = () => {
       key: 'action',
       render: (_, record) => (
         <Space size="middle">
-          <Button onClick={() => getSingleContractView()}>View</Button>
+          <Button onClick={() => getSingleContractView(record.serialNumber)}>
+            View
+          </Button>
         </Space>
       ),
     },
@@ -164,7 +147,7 @@ const AssetTable = () => {
   const fetchData = () => {
     setLoading(true);
     setTimeout(() => {
-      setData(contractData);
+      setData(fillInAssetData());
       setLoading(false);
       setTableParams({
         ...tableParams,
