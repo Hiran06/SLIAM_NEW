@@ -117,7 +117,7 @@ build.dependsOn(copyToLib)
 
 cordapp {
     info {
-        name "Gtreenium Cordapp"
+        name "Ncr Cordapp"
         vendor "R3"
         targetPlatformVersion corda_platform_version
         minimumPlatformVersion corda_platform_version
@@ -172,7 +172,7 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/postgres",
-                "dataSourceProperties.dataSource.user"    : 'manawan_node',
+                "dataSourceProperties.dataSource.user"    : 'ncr_node',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
@@ -191,7 +191,7 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/postgres",
-                "dataSourceProperties.dataSource.user"    : 'originator_node',
+                "dataSourceProperties.dataSource.user"    : 'customer_node',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
