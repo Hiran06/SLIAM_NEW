@@ -62,6 +62,11 @@ export const NCRRoutes: Routes[] = [
     element: <SingleContract />,
     routeType: routeType.ncrClient,
   },
+  {
+    path: ROUTES.SINGLE_CLIENT_ASSETS,
+    element: <SingleAsset />,
+    routeType: routeType.ncrClient,
+  },
 ];
 
 export const NCRClientRoutes: Routes[] = [

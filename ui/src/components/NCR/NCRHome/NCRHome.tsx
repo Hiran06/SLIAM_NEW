@@ -5,7 +5,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 import * as ROUTES from '../../../Routes/Routes';
 import AssetTable from '../../AssetTable/AssetTable';
-import CustomerTable from '../NCRClientTable/NCRClientTable';
+import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 
 const data = ['Break Fixes', 'Software Update', 'Part Replacement'];
 const customers = ['Customer 1', 'Customer 2', 'Customer 3'];
@@ -34,7 +34,7 @@ const NCRHome = () => {
       <br />
       <Row gutter={16}>
         <Col span={24}>
-          <AssetTable />
+          <NCRAssetTable />
         </Col>
       </Row>
     </>

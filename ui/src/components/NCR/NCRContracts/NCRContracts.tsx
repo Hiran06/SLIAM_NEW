@@ -1,6 +1,19 @@
 import React, { useEffect, useState } from 'react';
 
-import { Button, Card, Space, Table, TablePaginationConfig, Tag } from 'antd';
+import {
+  Button,
+  Card,
+  Col,
+  Drawer,
+  Input,
+  Radio,
+  Row,
+  Select,
+  Form,
+  Table,
+  TablePaginationConfig,
+  Tag,
+} from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
@@ -53,6 +66,7 @@ const contractData: ContractType[] = [
 
 const ClientContracts: React.FC = () => {
   const [data, setData] = useState<ContractType[]>();
+  const [addNewContractOpen, setAddNewContractOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -147,15 +161,74 @@ const ClientContracts: React.FC = () => {
   }, []);
 
   return (
-    <Card title="Contracts" className="h-full">
-      <Table
-        columns={columns}
-        rowKey={(record) => record.key}
-        dataSource={data}
-        pagination={tableParams.pagination}
-        loading={loading}
-      />
-    </Card>
+    <>
+      <Row gutter={25}>
+        <Col span={24}>
+          <div className="cta-toolbar">
+            <Button
+              type="primary"
+              onClick={() => setAddNewContractOpen(!addNewContractOpen)}
+            >
+              Create New Contract
+            </Button>
+          </div>
+        </Col>
+      </Row>
+      <Row gutter={25}>
+        <Col span={24}>
+          <Card title="Contracts" className="h-full">
+            <Table
+              columns={columns}
+              rowKey={(record) => record.key}
+              dataSource={data}
+              pagination={tableParams.pagination}
+              loading={loading}
+            />
+          </Card>
+        </Col>
+      </Row>
+      <Drawer
+        title="Create New Asset"
+        placement="right"
+        closable
+        onClose={() => setAddNewContractOpen(!addNewContractOpen)}
+        size="large"
+        open={addNewContractOpen}
+      >
+        <Form>
+          <Form.Item label="Manufacturer">
+            <Input placeholder="Enter Manufacturer Name" />
+          </Form.Item>
+          <Form.Item label="Product ID">
+            <Input placeholder="Product ID" />
+          </Form.Item>
+          <Form.Item label="Serial Number">
+            <Input placeholder="Enter Serial Number" />
+          </Form.Item>
+          <Form.Item label="Service Provider">
+            <Input placeholder="Enter Service Provider" />
+          </Form.Item>
+          <Form.Item label="Expected Address">
+            <Input placeholder="Address 1" />
+            <Input placeholder="Address 2" />
+            <Input placeholder="City" />
+            <Select placeholder="State">
+              <Select.Option value="1">State</Select.Option>
+              <Select.Option value="2">Option 2</Select.Option>
+              <Select.Option value="3">Option 3</Select.Option>
+            </Select>
+            <Input placeholder="Zip" />
+          </Form.Item>
+          <Form.Item label="Currently at destination?">
+            <Radio.Group>
+              <Radio value="1">Yes</Radio>
+              <Radio value="2">No</Radio>
+            </Radio.Group>
+          </Form.Item>
+          <Button type="primary">Initialize ATM</Button>
+        </Form>
+      </Drawer>
+    </>
   );
 };
 
