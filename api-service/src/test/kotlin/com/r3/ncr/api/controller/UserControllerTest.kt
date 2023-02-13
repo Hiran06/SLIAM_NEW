@@ -20,12 +20,12 @@ class UserControllerTest : BaseController() {
     }
 
     @Test
-    fun no_authentication_fails() {
+    fun should_no_authentication_fails() {
         RestAssured.given().`when`().get("/v1/users").then().statusCode(200)
     }
 
     @Test
-    fun create_User() {
+    fun should_create_User() {
         // Given & When
         val user = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -38,7 +38,7 @@ class UserControllerTest : BaseController() {
     }
 
     @Test
-    fun get_User() {
+    fun should_get_User() {
         // Given
         RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -59,7 +59,7 @@ class UserControllerTest : BaseController() {
     }
 
     @Test
-    fun get_user_by_id_should_fail_because_does_not_exist() {
+    fun should_get_user_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -70,7 +70,7 @@ class UserControllerTest : BaseController() {
     }
 
     @Test
-    fun delete_not_existing_user() {
+    fun should_delete_not_existing_user() {
         // Given & When & Then
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -81,7 +81,7 @@ class UserControllerTest : BaseController() {
     }
 
     @Test
-    fun delete_existing_user() {
+    fun should_delete_existing_user() {
         // Given
         val user = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -100,7 +100,7 @@ class UserControllerTest : BaseController() {
     }
 
     @Test
-    fun update_existing_user() {
+    fun should_update_existing_user() {
         // Given
         val userDto = createUserDto()
 
@@ -124,7 +124,7 @@ class UserControllerTest : BaseController() {
     }
 
     @Test
-    fun update_not_existing_users() {
+    fun should_update_not_existing_users() {
         // Given & When & Then
         RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))

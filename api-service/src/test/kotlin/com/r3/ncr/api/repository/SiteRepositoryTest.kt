@@ -1,7 +1,7 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Site
-import org.assertj.core.api.Assertions
+import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -33,29 +33,36 @@ open class SiteRepositoryTest {
         siteRepository.deleteAll()
     }
 
+
+    @Test
+    open fun should_find_no_site_if_repository_is_empty() {
+        val tutorials: List<Site> = siteRepository.findAll()
+        assertThat(tutorials).isEmpty()
+    }
+
     @Test
     @DirtiesContext
-    fun testGetAllSites() {
+    fun test_get_all_sites() {
         //Given
         siteRepository.saveAndFlush(Site("ST-"+Random().nextInt(), "GT Road"))
         //When
         val siteList: List<Site> = siteRepository.findAll()
         //Then
-        Assertions.assertThat(siteList.size).isEqualTo(1)
-        Assertions.assertThat(siteList[0].ncrSiteId).startsWith("ST")
-        Assertions.assertThat(siteList[0].name).isEqualTo("GT Road")
+        assertThat(siteList.size).isEqualTo(1)
+        assertThat(siteList[0].ncrSiteId).startsWith("ST")
+        assertThat(siteList[0].name).isEqualTo("GT Road")
     }
 
     @Test
     @DirtiesContext
-    fun testGetInvalidSite() {
+    fun test_get_not_existing_Site() {
         val exception: Exception = assertThrows {
             siteRepository.findById(UUID.randomUUID().toString()).get()
             NoSuchElementException::class.java
         }
-        Assertions.assertThat(exception).isNotNull()
-        Assertions.assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
-        Assertions.assertThat(exception.message).isEqualTo("No value present")
+        assertThat(exception).isNotNull()
+        assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
+        assertThat(exception.message).isEqualTo("No value present")
     }
 
     @Test
@@ -63,9 +70,9 @@ open class SiteRepositoryTest {
     fun testGetCreateSite() {
         val saved = Site( "ST-32534674", "Test Site 1")
         val returned: Site = siteRepository.save(saved)
-        Assertions.assertThat(returned).isNotNull
-        Assertions.assertThat(returned.ncrSiteId).isNotEmpty()
-        Assertions.assertThat(returned.name).isNotEmpty()
+        assertThat(returned).isNotNull
+        assertThat(returned.ncrSiteId).isNotEmpty()
+        assertThat(returned.name).isNotEmpty()
     }
 
     @Test
@@ -77,9 +84,9 @@ open class SiteRepositoryTest {
         val exception: NoSuchElementException = assertThrows {
             siteRepository.findById(UUID.randomUUID().toString()).get()
         }
-        Assertions.assertThat(exception).isNotNull()
-        Assertions.assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
-        Assertions.assertThat(exception.message).isEqualTo("No value present")
+        assertThat(exception).isNotNull()
+        assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
+        assertThat(exception.message).isEqualTo("No value present")
     }
 
 

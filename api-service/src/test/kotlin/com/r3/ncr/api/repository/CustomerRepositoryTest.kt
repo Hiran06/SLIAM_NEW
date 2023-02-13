@@ -2,6 +2,7 @@ package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Customer
 import org.assertj.core.api.Assertions
+import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -41,9 +42,9 @@ open class CustomerRepositoryTest {
         //When
         val customerList: List<Customer> = customerRepository.findAll()
         //Then
-        Assertions.assertThat(customerList.size).isEqualTo(1)
-        Assertions.assertThat(customerList[0].customerNbr).startsWith("CS")
-        Assertions.assertThat(customerList[0].customerName).isEqualTo("Jerome")
+        assertThat(customerList.size).isEqualTo(1)
+        assertThat(customerList[0].customerNbr).startsWith("CS")
+        assertThat(customerList[0].customerName).isEqualTo("Jerome")
     }
 
     @Test
@@ -53,9 +54,9 @@ open class CustomerRepositoryTest {
             customerRepository.findById(UUID.randomUUID().toString()).get()
             NoSuchElementException::class.java
         }
-        Assertions.assertThat(exception).isNotNull()
-        Assertions.assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
-        Assertions.assertThat(exception.message).isEqualTo("No value present")
+        assertThat(exception).isNotNull()
+        assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
+        assertThat(exception.message).isEqualTo("No value present")
     }
 
     @Test
@@ -63,9 +64,9 @@ open class CustomerRepositoryTest {
     fun testGetCreateCustomer() {
         val saved = Customer( "CS-32534674", "Test Bank 1")
         val returned: Customer = customerRepository.save(saved)
-        Assertions.assertThat(returned).isNotNull
-        Assertions.assertThat(returned.customerNbr).isNotEmpty()
-        Assertions.assertThat(returned.customerName).isNotEmpty()
+        assertThat(returned).isNotNull
+        assertThat(returned.customerNbr).isNotEmpty()
+        assertThat(returned.customerName).isNotEmpty()
     }
 
     @Test
@@ -77,9 +78,9 @@ open class CustomerRepositoryTest {
         val exception: NoSuchElementException = assertThrows {
             customerRepository.findById(UUID.randomUUID().toString()).get()
         }
-        Assertions.assertThat(exception).isNotNull()
-        Assertions.assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
-        Assertions.assertThat(exception.message).isEqualTo("No value present")
+        assertThat(exception).isNotNull()
+        assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
+        assertThat(exception.message).isEqualTo("No value present")
     }
 
 

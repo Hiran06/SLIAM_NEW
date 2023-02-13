@@ -26,7 +26,7 @@ class ContractControllerTest : BaseController() {
     }
 
     @Test
-    fun create_Contract() {
+    fun should_create_contract() {
         // Given & When
         val contract = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -39,7 +39,7 @@ class ContractControllerTest : BaseController() {
     }
 
     @Test
-    fun get_Contract() {
+    fun should_get_contract() {
         // Given
         RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -60,7 +60,7 @@ class ContractControllerTest : BaseController() {
     }
 
     @Test
-    fun get_contract_by_id_should_fail_because_does_not_exist() {
+    fun should_get_contract_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -71,7 +71,7 @@ class ContractControllerTest : BaseController() {
     }
 
     @Test
-    fun get_contract_by_customer() {
+    fun should_get_contract_by_customer() {
         // Given
         val contractDto = createContractDto()
         val customerId = "e4125-12g512w-54y7w32g14e12e"
@@ -93,7 +93,7 @@ class ContractControllerTest : BaseController() {
     }
 
     @Test
-    fun delete_not_existing_contract() {
+    fun should_delete_not_existing_contract() {
         // Given & When & Then
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -104,7 +104,7 @@ class ContractControllerTest : BaseController() {
     }
 
     @Test
-    fun delete_existing_contract() {
+    fun should_delete_existing_contract() {
         // Given
         val contract = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -123,7 +123,7 @@ class ContractControllerTest : BaseController() {
     }
 
     @Test
-    fun update_existing_contract() {
+    fun should_update_existing_contract() {
         // Given
         val contractDto = createContractDto()
 
@@ -147,7 +147,7 @@ class ContractControllerTest : BaseController() {
     }
 
     @Test
-    fun update_not_existing_contracts() {
+    fun should_update_not_existing_contracts() {
         // Given & When & Then
         RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))

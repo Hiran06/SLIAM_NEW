@@ -20,12 +20,12 @@ class CustomerControllerTest : BaseController() {
     }
 
     @Test
-    fun no_authentication_fails() {
+    fun should_no_authentication_fails() {
         RestAssured.given().`when`().get("/v1/customers").then().statusCode(200)
     }
 
     @Test
-    fun create_Customer() {
+    fun should_create_customer() {
         // Given & When
         val customer = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -38,7 +38,7 @@ class CustomerControllerTest : BaseController() {
     }
 
     @Test
-    fun get_Customer() {
+    fun should_get_customer() {
         // Given
         RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -58,7 +58,7 @@ class CustomerControllerTest : BaseController() {
     }
 
     @Test
-    fun get_customer_by_id_should_fail_because_does_not_exist() {
+    fun should_get_customer_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -69,7 +69,7 @@ class CustomerControllerTest : BaseController() {
     }
 
     @Test
-    fun delete_not_existing_customer() {
+    fun should_delete_not_existing_customer() {
         // Given & When & Then
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -80,7 +80,7 @@ class CustomerControllerTest : BaseController() {
     }
 
     @Test
-    fun delete_existing_customer() {
+    fun should_delete_existing_customer() {
         // Given
         val customer = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -99,7 +99,7 @@ class CustomerControllerTest : BaseController() {
     }
 
     @Test
-    fun update_existing_customer() {
+    fun should_update_existing_customer() {
         // Given
         val customerDto = createCustomerDto()
 
@@ -123,7 +123,7 @@ class CustomerControllerTest : BaseController() {
     }
 
     @Test
-    fun update_not_existing_customers() {
+    fun should_update_not_existing_customers() {
         // Given & When & Then
         RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
