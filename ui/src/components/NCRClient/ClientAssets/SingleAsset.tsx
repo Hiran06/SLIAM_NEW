@@ -1,6 +1,18 @@
 import React, { useEffect, useState } from 'react';
 
-import { Card, Col, Row, Table } from 'antd';
+import {
+  Button,
+  Card,
+  Col,
+  Row,
+  Table,
+  Modal,
+  Form,
+  Input,
+  Radio,
+  Select,
+  Breadcrumb,
+} from 'antd';
 import { LatLngTuple } from 'leaflet';
 
 import './SingleAsset.scss';
@@ -25,7 +37,9 @@ const SingleAsset = () => {
     );
   };
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const singleAssetInfo = asset1;
+
   const moveHistory = asset1MoveHistory;
 
   const currentServices = [
@@ -119,67 +133,123 @@ const SingleAsset = () => {
   return (
     <Row gutter={20} className="h-full">
       <Col span={24}>
-        <Row gutter={25}>
-          <Col span={6}>
-            <Card>
-              <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                <b>Asset Information</b>
-              </h1>
-              <ul className="AssetPropsList">
-                <li>ID: {singleAssetInfo.id}</li>
-                <li>Item Instance: {singleAssetInfo.itemInstance}</li>
-                <li>Manufacturer: {singleAssetInfo.manufacturer}</li>
-                <li>Product ID: {singleAssetInfo.productId}</li>
-                <li>Serial Number: {singleAssetInfo.serialNumber}</li>
-                <li>Software Key ID: {singleAssetInfo.softwareKeyId}</li>
-                <li>Owner: {singleAssetInfo.owner}</li>
-                <li>Retired: {singleAssetInfo.isRetired}</li>
-                <li>Contract ID: {singleAssetInfo.contractId}</li>
-                <li>Status: {singleAssetInfo.status}</li>
-                <li>Created: {singleAssetInfo.createdAt}</li>
-                <li>Updated: {singleAssetInfo.updatedAt}</li>
-                <li>Active: {singleAssetInfo.isActive.toString()}</li>
-              </ul>
-              <button className="updateAssetButton">Update Asset</button>
-            </Card>
-          </Col>
-          <Col span={10}>
-            <Card>
-              <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                <b>Services</b>
-              </h1>
-              <h2 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
-                Current Services
-              </h2>
-              <Table
-                dataSource={currentServices}
-                columns={columns}
-                pagination={false}
-              />
-              <h2 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
-                Past Services
-              </h2>
-              <Table
-                dataSource={pastServices}
-                columns={columns}
-                pagination={false}
-              />
-            </Card>
-          </Col>
-          <Col span={8}>
-            <Card>
-              <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                <b>Move History</b>
-              </h1>
-              <AssetMap
-                redData={moveHistory.reconLocations}
-                blueData={moveHistory.pastLocations}
-                greenData={moveHistory.currentLocation}
-              />
-            </Card>
-          </Col>
-        </Row>
+        <Breadcrumb style={{ margin: '16px 0' }}>
+          <Breadcrumb.Item>Home</Breadcrumb.Item>
+          <Breadcrumb.Item>Assets</Breadcrumb.Item>
+          <Breadcrumb.Item>Asset Name</Breadcrumb.Item>
+        </Breadcrumb>
       </Col>
+      <Col span={6}>
+        <Card>
+          <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
+            <b>Asset Information</b>
+          </h1>
+          <ul className="AssetPropsList">
+            <li>ID: {singleAssetInfo.id}</li>
+            <li>Item Instance: {singleAssetInfo.itemInstance}</li>
+            <li>Manufacturer: {singleAssetInfo.manufacturer}</li>
+            <li>Product ID: {singleAssetInfo.productId}</li>
+            <li>Serial Number: {singleAssetInfo.serialNumber}</li>
+            <li>Software Key ID: {singleAssetInfo.softwareKeyId}</li>
+            <li>Owner: {singleAssetInfo.owner}</li>
+            <li>Retired: {singleAssetInfo.isRetired}</li>
+            <li>Contract ID: {singleAssetInfo.contractId}</li>
+            <li>Status: {singleAssetInfo.status}</li>
+            <li>Created: {singleAssetInfo.createdAt}</li>
+            <li>Updated: {singleAssetInfo.updatedAt}</li>
+            <li>Active: {singleAssetInfo.isActive.toString()}</li>
+          </ul>
+          <Button
+            className="updateAssetButton"
+            onClick={() => setOpenUpdateAssetModal(true)}
+          >
+            Update Asset
+          </Button>
+        </Card>
+      </Col>
+      <Col span={18}>
+        <Card>
+          <h5 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
+            <b>Move History</b>
+          </h5>
+          <AssetMap
+            redData={moveHistory.reconLocations}
+            blueData={moveHistory.pastLocations}
+            greenData={moveHistory.currentLocation}
+          />
+        </Card>
+      </Col>
+      <Col span={24}>
+        <br />
+        <Card title="Services">
+          <h3 style={{ fontSize: 'large', color: '#5a5a5a' }}>
+            Current Services
+          </h3>
+          <Table
+            dataSource={currentServices}
+            columns={columns}
+            pagination={false}
+          />
+          <br />
+          <h4 style={{ fontSize: 'large', color: '#5a5a5a' }}>Past Services</h4>
+          <Table
+            dataSource={pastServices}
+            columns={columns}
+            pagination={false}
+          />
+        </Card>
+      </Col>
+      <Modal
+        title="Update Asset"
+        open={openUpdateAssetModal}
+        onCancel={() => setOpenUpdateAssetModal(false)}
+        footer={[
+          <Button key="back" onClick={() => setOpenUpdateAssetModal(false)}>
+            Cancel
+          </Button>,
+          <Button key="submit" type="primary">
+            Update
+          </Button>,
+        ]}
+      >
+        <Form>
+          <Form.Item label="Manufacturer">
+            <Input placeholder="Enter Manufacturer Name" />
+          </Form.Item>
+          <Form.Item label="Product ID">
+            <Input placeholder="Product ID" />
+          </Form.Item>
+          <Form.Item label="Serial Number">
+            <Input placeholder="Enter Serial Number" />
+          </Form.Item>
+          <Form.Item label="Service Provider">
+            <Input placeholder="Enter Service Provider" />
+          </Form.Item>
+          <Form.Item label="Expected Address">
+            <Input placeholder="Address 1" />
+            <Input placeholder="Address 2" />
+            <Input placeholder="City" />
+            <Select placeholder="State">
+              <Select.Option value="1">State</Select.Option>
+              <Select.Option value="2">Option 2</Select.Option>
+              <Select.Option value="3">Option 3</Select.Option>
+            </Select>
+            <Input placeholder="Zip" />
+          </Form.Item>
+          <Form.Item label="Retire ATM?">
+            <Radio.Group>
+              <Radio value="1">Yes</Radio>
+              <Radio value="2">No</Radio>
+            </Radio.Group>
+          </Form.Item>
+          <Form.Item label="Currently at destination?">
+            <Radio.Group>
+              <Radio value="1">Yes</Radio>
+              <Radio value="2">No</Radio>
+            </Radio.Group>
+          </Form.Item>
+        </Form>
+      </Modal>
     </Row>
   );
 };
