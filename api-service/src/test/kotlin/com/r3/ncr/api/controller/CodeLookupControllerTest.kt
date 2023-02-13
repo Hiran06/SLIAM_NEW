@@ -80,7 +80,7 @@ class CodeLookupControllerTest : BaseController() {
     @Test
     fun delete_existing_code_lookup() {
         // Given
-        val code_lookup = RestAssured.given().contentType(ContentType.JSON)
+        val codeLookup = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(CodeLookupDto("country", "IN", "India"))
             .post("/v1/code-lookups")
@@ -91,7 +91,7 @@ class CodeLookupControllerTest : BaseController() {
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .delete("/v1/code-lookups/${code_lookup.id}")
+            .delete("/v1/code-lookups/${codeLookup.id}")
             .then()
             .statusCode(200)
     }

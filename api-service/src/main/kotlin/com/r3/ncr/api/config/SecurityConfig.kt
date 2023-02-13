@@ -16,7 +16,7 @@ import org.springframework.security.web.authentication.session.SessionAuthentica
 
 enum class SecurityRole(val roleName: String) {
     NCR_ADMIN("ncr-admin"),
-    NCR_CUSTOMER("ncr-onboarder")
+    NCR_CUSTOMER("ncr-customer")
 }
 
 @KeycloakConfiguration
@@ -49,9 +49,8 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
     override fun configure(http: HttpSecurity) {
         super.configure(http)
         http.authorizeRequests()
-            .antMatchers("/authenticated/admin*").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
-            .antMatchers("/authenticated/customer*").hasAuthority(SecurityRole.NCR_CUSTOMER.roleName)
-            .anyRequest().permitAll()
+            .antMatchers("/","/login", "/refreshAccessToken").permitAll()
+            .anyRequest().authenticated()
             .and().csrf().disable()
     }
 }
