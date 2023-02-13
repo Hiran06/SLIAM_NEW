@@ -1,0 +1,73 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+    <changeSet author="R3.Corda" id="create_basistoken_state">
+        <createTable tableName="BASIS_TOKENS">
+            <column name="OUTPUT_INDEX" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TRANSACTION_ID" type="NVARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ID" type="UUID"/>
+            <column name="STATUS" type="INT"/>
+            <column name="manawan_TOKEN_ID" type="UUID"/>
+            <column name="BUSINESS_TYPE" type="NVARCHAR(64)"/>
+            <column name="ORIGINATOR_ID" type="UUID"/>
+            <column name="CUSTOMER_ID" type="NVARCHAR(64)"/>
+            <column name="CUSTOMER_INDUSTRY_CODE" type="NVARCHAR(64)"/>
+            <column name="CUSTOMER_CREFO_SCORE" type="INTEGER"/>
+            <column name="ASSET_ID" type="UUID"/>
+            <column name="ASSET_PURCHASE_PRICE" type="NVARCHAR(64)"/>
+            <column name="CONTRACT_START_DATE" type="DATE"/>
+            <column name="CONTRACT_TERM_MONTHS" type="INT"/>
+            <column name="CONTRACT_TYPE" type="NVARCHAR(64)"/>
+            <column name="RESIDUAL_VALUE" type="NVARCHAR(64)"/>
+            <column name="MONTHLY_RATE" type="NVARCHAR(64)"/>
+            <column name="MONTHLY_INSURANCE_RATE" type="NVARCHAR(64)"/>
+            <column name="LEASING_FACTOR" type="DECIMAL"/>
+            <column name="TOTAL_PAYMENTS_MADE" type="NVARCHAR(64)"/>
+            <column name="CREATED_DATE" type="DATE"/>
+            <column name="APPROVED_DATE" type="DATE"/>
+            <column name="PAYMENT_STATE_STATUS" type="INT"/>
+            <column name="IS_VIP" type="INT"/>
+            <column name="PURCHASE_PRICE" type="DECIMAL"/>
+            <column name="EARLY_TERMINATION" type="BOOLEAN"/>
+        </createTable>
+    </changeSet>
+
+    <changeSet author="Plamena Nikova" id="addTotalClaim">
+        <addColumn tableName="BASIS_TOKENS">
+            <column name="TOTAL_CLAIM" type="DECIMAL">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="liquibase-docs" id="dropVipColumn">
+        <dropColumn columnName="IS_VIP" tableName="BASIS_TOKENS"/>
+    </changeSet>
+
+    <changeSet id="LI" author="addCompanyNameColumn">
+        <addColumn tableName="BASIS_TOKENS">
+            <column name="COMPANY_NAME" type="NVARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+    <changeSet id="LI" author="OriginatorNameColumn">
+        <addColumn tableName="BASIS_TOKENS">
+            <column name="ORIGINATOR_NAME" type="NVARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="AddBasisTokenUpdatedDate" author="JC">
+        <addColumn tableName="BASIS_TOKENS">
+            <column name="UPDATED_DATE" type="DATE"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

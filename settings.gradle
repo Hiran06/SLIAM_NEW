@@ -1,6 +1,5 @@
 
 include 'api-service'
-//include 'cordapp-contracts'
-//include 'cordapp-workflows'
-
+include 'cordapp-contracts'
+include 'cordapp-workflows'
 //include 'perftest'

@@ -1,0 +1,43 @@
+{
+  "connectionString": "InstrumentationKey=b04ceb29-176c-4238-9f26-20d395193b3e;IngestionEndpoint=https://uksouth-1.in.applicationinsights.azure.com/;LiveEndpoint=https://uksouth.livediagnostics.monitor.azure.com/",
+  "selfDiagnostics": {
+      "level": "DEBUG"
+    },
+  "jmxMetrics": [
+    {
+        "name": "JVM Runtime",
+        "objectName": "java.lang:type=Runtime",
+        "attribute": "Uptime"
+    },
+    {
+      "name": "Corda Checkpointing Rate",
+      "objectName": "net.corda:type=Flows,name=CheckpointVolumeBytesPerSecondHist",
+      "attribute": "Count"
+    },
+    {
+        "name": "Finished Flow",
+        "objectName": "net.corda:type=Flows,name=Finished",
+        "attribute": "Count"
+    },
+    {
+        "name": "In Flight Flow",
+        "objectName": "net.corda:type=Flows,name=InFlight",
+        "attribute": "Value"
+    },
+    {
+        "name": "Started Flow",
+        "objectName": "net.corda:type=Flows,name=Started",
+        "attribute": "Count"
+    },
+    {
+      "name": "Failed Flows",
+      "objectName": "net.corda:type=Flows,name=Error",
+      "attribute": "Value"
+    },
+    {
+      "name": "P2P",
+      "objectName": "org.apache.activemq.artemis:broker=P2P",
+      "attribute": "Active"
+    }
+  ]
+}
