@@ -1,0 +1,22 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="RRM" id="tasks-1">
+        <createTable tableName="tasks">
+            <column name="id" type="VARCHAR2(36)">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="cron_expression" type="VARCHAR2">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flow_classname" type="VARCHAR2">
+                <constraints nullable="false"/>
+            </column>
+            <column name="attributes" type="VARCHAR2">
+                <constraints nullable="false"/>
+            </column>
+
+        </createTable>
+    </changeSet>
+</databaseChangeLog>
