@@ -7,6 +7,8 @@ import * as ROUTES from '../../../Routes/Routes';
 import AssetTable from '../../AssetTable/AssetTable';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 
+import './NCRHome.scss';
+
 const data = ['Break Fixes', 'Software Update', 'Part Replacement'];
 const customers = ['Customer 1', 'Customer 2', 'Customer 3'];
 
@@ -22,13 +24,19 @@ const NCRHome = () => {
       </Row>
       <Row gutter={16}>
         <Col span={8}>
-          <Card title="Assets Pending Approval">3</Card>
+          <Card title="Assets Pending Approval">
+            <p className="status-title">3</p>
+          </Card>
         </Col>
         <Col span={8}>
-          <Card title="Assets Changes">1</Card>
+          <Card title="Assets Changes">
+            <p className="status-title">1</p>
+          </Card>
         </Col>
         <Col span={8}>
-          <Card title="Assets Active">55</Card>
+          <Card title="Assets Active">
+            <p className="status-title">10</p>
+          </Card>
         </Col>
       </Row>
       <br />
