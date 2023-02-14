@@ -188,46 +188,13 @@ const ClientContracts: React.FC = () => {
         </Col>
       </Row>
       <Drawer
-        title="Create New Asset"
+        title="Create New Contract"
         placement="right"
         closable
         onClose={() => setAddNewContractOpen(!addNewContractOpen)}
         size="large"
         open={addNewContractOpen}
-      >
-        <Form>
-          <Form.Item label="Manufacturer">
-            <Input placeholder="Enter Manufacturer Name" />
-          </Form.Item>
-          <Form.Item label="Product ID">
-            <Input placeholder="Product ID" />
-          </Form.Item>
-          <Form.Item label="Serial Number">
-            <Input placeholder="Enter Serial Number" />
-          </Form.Item>
-          <Form.Item label="Service Provider">
-            <Input placeholder="Enter Service Provider" />
-          </Form.Item>
-          <Form.Item label="Expected Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item>
-          <Form.Item label="Currently at destination?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
-            </Radio.Group>
-          </Form.Item>
-          <Button type="primary">Initialize ATM</Button>
-        </Form>
-      </Drawer>
+      />
     </>
   );
 };

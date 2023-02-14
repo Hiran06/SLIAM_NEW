@@ -1,5 +1,8 @@
+/* eslint-disable react/jsx-props-no-spreading */
 import React, { useState } from 'react';
 
+import { InboxOutlined } from '@ant-design/icons';
+import type { UploadProps } from 'antd';
 import {
   Row,
   Col,
@@ -10,10 +13,36 @@ import {
   Input,
   Radio,
   Alert,
+  Divider,
+  Upload,
+  message,
 } from 'antd';
 
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import './NCRAssets.scss';
+
+const { Dragger } = Upload;
+
+const props: UploadProps = {
+  name: 'file',
+  multiple: false,
+  accept: '.csv',
+  action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
+  onChange(info) {
+    const { status } = info.file;
+    if (status !== 'uploading') {
+      console.log(info.file, info.fileList);
+    }
+    if (status === 'done') {
+      message.success(`${info.file.name} file uploaded successfully.`);
+    } else if (status === 'error') {
+      message.error(`${info.file.name} file upload failed.`);
+    }
+  },
+  onDrop(e) {
+    console.log('Dropped files', e.dataTransfer.files);
+  },
+};
 
 const NCRAssets = () => {
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
@@ -22,7 +51,6 @@ const NCRAssets = () => {
   const [loading, setLoading] = useState(false);
 
   const onCreateAsset = () => {
-    console.log('Create Asset');
     setLoading(true);
     try {
       setTimeout(() => {
@@ -31,7 +59,6 @@ const NCRAssets = () => {
       }, 1000);
       setSuccessfulAssetCreation(false);
     } catch (error) {
-      console.log(error);
       setErrorAssetCreation(true);
       setLoading(false);
     }
@@ -62,13 +89,37 @@ const NCRAssets = () => {
         open={addNewAssetOpen}
       >
         {successfulAssetCreation && (
-          <Alert
-            message="Success Text"
-            description="Success Description Success Description Success Description"
-            type="success"
-            banner
-          />
+          <>
+            <Alert
+              message="Asset Created Successfully"
+              type="success"
+              banner
+              closable
+              afterClose={() => setSuccessfulAssetCreation(false)}
+            />
+            <br />
+          </>
         )}
+
+        <h3>Upload ATM</h3>
+        <p>
+          Upload a CSV file with the following headers: Manufacturer, Product
+          ID, Serial Number, Service Provider, Expected Address, Currently at
+          destination?
+        </p>
+        <Dragger {...props} height={200}>
+          <p className="ant-upload-drag-icon">
+            <InboxOutlined />
+          </p>
+          <p className="ant-upload-text">
+            Click or drag file to this area to upload
+          </p>
+          <p className="ant-upload-hint">
+            Support for a single or bulk upload. Strictly prohibit from
+            uploading company data or other band files
+          </p>
+        </Dragger>
+        <Divider>or </Divider>
         <Form>
           <Form.Item label="Manufacturer">
             <Input placeholder="Enter Manufacturer Name" />

@@ -3,16 +3,26 @@
   color: #5a5a5a;
   background: #ffffff;
   border: none;
+  span {
+    font-weight: bold;
+  }
 }
 .updateAssetButton {
   text-align: center;
   display: flex;
-  margin-left: 100px;
   color: #5a5a5a;
-  marginbottom: 1px;
   background: #e5e5e5;
   border: #5a5a5a;
 }
 .updateAssetButton:hover {
   background: #c5c5c5;
+}
+
+.asset-cta-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+  button {
+    margin-left: 0.5rem;
+  }
 }
