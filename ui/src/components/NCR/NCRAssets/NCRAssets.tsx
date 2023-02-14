@@ -16,6 +16,8 @@ import {
   Divider,
   Upload,
   message,
+  notification,
+  Space,
 } from 'antd';
 
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
@@ -44,11 +46,26 @@ const props: UploadProps = {
   },
 };
 
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
 const NCRAssets = () => {
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const [api, contextHolder] = notification.useNotification();
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
 
   const onCreateAsset = () => {
     setLoading(true);
@@ -56,10 +73,16 @@ const NCRAssets = () => {
       setTimeout(() => {
         setSuccessfulAssetCreation(true);
         setLoading(false);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset created successfully'
+        );
       }, 1000);
       setSuccessfulAssetCreation(false);
     } catch (error) {
       setErrorAssetCreation(true);
+      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
       setLoading(false);
     }
   };
@@ -90,13 +113,7 @@ const NCRAssets = () => {
       >
         {successfulAssetCreation && (
           <>
-            <Alert
-              message="Asset Created Successfully"
-              type="success"
-              banner
-              closable
-              afterClose={() => setSuccessfulAssetCreation(false)}
-            />
+            {contextHolder}
             <br />
           </>
         )}

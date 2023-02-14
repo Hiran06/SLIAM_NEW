@@ -20,9 +20,11 @@
 
 .asset-cta-toolbar {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   margin-bottom: 1rem;
-  button {
-    margin-left: 0.5rem;
+  .asset-action-buttons {
+    button {
+      margin-left: 0.5rem;
+    }
   }
 }
