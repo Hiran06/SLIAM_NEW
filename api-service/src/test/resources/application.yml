@@ -3,13 +3,12 @@ keycloak:
   auth-server-url: http://localhost:8000/auth
   cors: true
   ssl-required: external
-  #realm: master
-  #resource: master
-  #credentials.secret: ""
-
-  realm: "ncr"
-  resource: "ncr-client"
-  credentials.secret: "xIEYISpq0w1K2xPGtfgYVwl9BEfDKELv"
+  realm: master
+  resource: master
+  credentials.secret: ""
+  #realm: "ncr"
+  #resource: "ncr-client"
+  #credentials.secret: "xIEYISpq0w1K2xPGtfgYVwl9BEfDKELv"
 
 spring:
   liquibase:

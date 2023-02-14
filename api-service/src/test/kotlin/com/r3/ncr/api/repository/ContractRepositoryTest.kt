@@ -17,8 +17,6 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-//@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
-//@AutoConfigureTestDatabase(connection = EmbeddedDatabaseConnection.H2.H2)
 open class ContractRepositoryTest {
 
     @Autowired
@@ -36,10 +34,10 @@ open class ContractRepositoryTest {
 
     @Test
     @DirtiesContext
-    fun testGetAllContracts() {
+    fun should_get_all_contracts() {
         //Given
         val customerId = UUID.randomUUID().toString()
-        contractRepository.saveAndFlush(Contract("CR-"+Random().nextInt(), customerId))
+        contractRepository.save(Contract("CR-"+Random().nextInt(), customerId))
         //When
         val contractList: List<Contract> = contractRepository.findAll()
         //Then
@@ -50,7 +48,7 @@ open class ContractRepositoryTest {
 
     @Test
     @DirtiesContext
-    fun testGetInvalidContract() {
+    fun should_get_invalid_contract() {
         val exception: Exception = assertThrows {
             contractRepository.findById(UUID.randomUUID().toString()).get()
             NoSuchElementException::class.java
@@ -62,7 +60,7 @@ open class ContractRepositoryTest {
 
     @Test
     @DirtiesContext
-    fun testGetCreateContract() {
+    fun should_get_create_contract() {
         val saved = Contract( "CR-32534674", "Test Contract 1")
         val returned: Contract = contractRepository.save(saved)
         assertThat(returned).isNotNull
@@ -72,7 +70,7 @@ open class ContractRepositoryTest {
 
     @Test
     @DirtiesContext
-    fun testDeleteContract() {
+    fun should_delete_contract() {
         val saved = Contract("CR-"+Random().nextInt(), "Test Contract 2")
         contractRepository.save(saved)
         contractRepository.delete(saved)

@@ -53,6 +53,9 @@ class ContractserviceServiceImpl(private val contractserviceRepository: Contract
 
 
     override fun deleteContractservice(contractserviceId: String) {
+        contractserviceRepository.findById(contractserviceId).orElseThrow{
+            error("Contract Service Id:$contractserviceId  does not exist")
+        }
         contractserviceRepository.deleteContractservice(contractserviceId)
     }
 

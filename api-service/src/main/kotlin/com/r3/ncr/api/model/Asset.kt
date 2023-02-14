@@ -10,8 +10,6 @@ data class Asset(
 
     @Id
     @Column(name = "id")
-    @GeneratedValue(generator = "system-uuid")
-    @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
     @Column(name = "asset_type", nullable = false)

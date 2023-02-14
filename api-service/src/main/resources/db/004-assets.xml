@@ -35,6 +35,10 @@
                 <constraints nullable="false"/>
             </column>
 
+            <column name="GEOTAG" type="VARCHAR2(100)">
+                <constraints nullable="false"/>
+            </column>
+
             <column name="IS_RETIRED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="false"/>
             </column>
@@ -44,14 +48,6 @@
             </column>
 
             <column name="STATUS" type="VARCHAR2(10)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="CUSTOMER_ID" type="VARCHAR2(36)"/>
-            <column name="USERTYPE" type="VARCHAR2(10)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="PHONE" type="VARCHAR2(15)">
                 <constraints nullable="false"/>
             </column>
 
@@ -82,13 +78,13 @@
         <addUniqueConstraint tableName="ASSETS" columnNames="ITEM_INSTANCE"/>
     </changeSet>
 
-    <changeSet author="PY" id="add-customer-fk">
-        <addForeignKeyConstraint baseColumnNames="CUSTOMER_ID"
+    <!--<changeSet author="PRAMOD YADAV" id="add-contract-fk">
+        <addForeignKeyConstraint baseColumnNames="CONTRACT_ID"
                                  baseTableName="ASSETS"
-                                 constraintName="fk_asset_customer"
+                                 constraintName="fk_asset_contract"
                                  onDelete="NO ACTION"
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"
-                                 referencedTableName="CUSTOMERS"/>
-    </changeSet>
+                                 referencedTableName="CONTRACTS"/>
+    </changeSet>-->
 </databaseChangeLog>

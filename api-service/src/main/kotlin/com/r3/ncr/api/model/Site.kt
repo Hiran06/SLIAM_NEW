@@ -11,7 +11,7 @@ data class Site(
     @Column(name = "id")
     val id: String? = null,
 
-    @Column(name = "ncr_siteId")
+    @Column(name = "ncr_site_id")
     val ncrSiteId: String,
 
     @Column(name = "customer_id")
@@ -90,5 +90,5 @@ data class Site(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(ncrSiteId: String, name: String):  this("", ncrSiteId, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
+    constructor(ncrSiteId: String, name: String):  this("", ncrSiteId, "", name, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
 }

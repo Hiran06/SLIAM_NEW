@@ -17,8 +17,6 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-//@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
-//@AutoConfigureTestDatabase(connection = EmbeddedDatabaseConnection.H2.H2)
 open class CustomerRepositoryTest {
 
     @Autowired
@@ -36,9 +34,9 @@ open class CustomerRepositoryTest {
 
     @Test
     @DirtiesContext
-    fun testGetAllCustomers() {
+    fun should_get_all_customers() {
         //Given
-        customerRepository.saveAndFlush(Customer("CS-"+Random().nextInt(), "Jerome"))
+        customerRepository.save(Customer("CS-"+Random().nextInt(), "Jerome"))
         //When
         val customerList: List<Customer> = customerRepository.findAll()
         //Then

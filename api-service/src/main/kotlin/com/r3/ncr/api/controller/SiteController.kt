@@ -73,7 +73,7 @@ class SiteController(private var siteService: SiteService) {
         logger.info("Updating site by id $siteId")
         return try {principal.getName()
             val site = siteService.updateSite(siteId, siteDto.toModel(principal.getName()))
-            ResponseEntity(site, HttpStatus.OK)
+            ResponseEntity(site.toSiteDto(), HttpStatus.OK)
         }  catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {

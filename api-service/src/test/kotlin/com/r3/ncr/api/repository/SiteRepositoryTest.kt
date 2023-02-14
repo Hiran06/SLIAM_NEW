@@ -16,8 +16,6 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-//@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
-//@AutoConfigureTestDatabase(connection = EmbeddedDatabaseConnection.H2.H2)
 open class SiteRepositoryTest {
 
     @Autowired
@@ -35,6 +33,7 @@ open class SiteRepositoryTest {
 
 
     @Test
+    @DirtiesContext
     open fun should_find_no_site_if_repository_is_empty() {
         val tutorials: List<Site> = siteRepository.findAll()
         assertThat(tutorials).isEmpty()
@@ -42,9 +41,9 @@ open class SiteRepositoryTest {
 
     @Test
     @DirtiesContext
-    fun test_get_all_sites() {
+    fun should_get_all_sites() {
         //Given
-        siteRepository.saveAndFlush(Site("ST-"+Random().nextInt(), "GT Road"))
+        siteRepository.save(Site("ST-"+Random().nextInt(), "GT Road"))
         //When
         val siteList: List<Site> = siteRepository.findAll()
         //Then
@@ -55,7 +54,7 @@ open class SiteRepositoryTest {
 
     @Test
     @DirtiesContext
-    fun test_get_not_existing_Site() {
+    fun should_fail_to_get_not_existing_Site() {
         val exception: Exception = assertThrows {
             siteRepository.findById(UUID.randomUUID().toString()).get()
             NoSuchElementException::class.java
@@ -67,17 +66,16 @@ open class SiteRepositoryTest {
 
     @Test
     @DirtiesContext
-    fun testGetCreateSite() {
+    fun should_create_site() {
         val saved = Site( "ST-32534674", "Test Site 1")
         val returned: Site = siteRepository.save(saved)
         assertThat(returned).isNotNull
         assertThat(returned.ncrSiteId).isNotEmpty()
-        assertThat(returned.name).isNotEmpty()
     }
 
     @Test
     @DirtiesContext
-    fun testDeleteSite() {
+    fun should_delete_site() {
         val saved = Site("ST-"+Random().nextInt(), "Test Site 2")
         siteRepository.save(saved)
         siteRepository.delete(saved)

@@ -88,7 +88,7 @@ class AssetController(private var assetService: AssetService) {
     @DeleteMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun deleteAssetById(principal: Principal?, @PathVariable assetId: String): ResponseEntity<Any> {
-        logger.info("Deleting asset by id $assetId")
+        logger.info("Deleting asset id: $assetId By $principal")
         return try {
             assetService.deleteAsset(assetId)
             ResponseEntity("Asset deleted by id $assetId", HttpStatus.OK)

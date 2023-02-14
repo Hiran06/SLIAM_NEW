@@ -50,7 +50,7 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
         super.configure(http)
         http.authorizeRequests()
             .antMatchers("/","/login", "/refreshAccessToken").permitAll()
-            .anyRequest().authenticated()
+            //.anyRequest().authenticated()
             .and().csrf().disable()
     }
 }

@@ -4,9 +4,11 @@ import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
 import io.restassured.RestAssured
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
-//import org.keycloak.representations.AccessTokenResponse
+import org.keycloak.representations.AccessTokenResponse
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.web.server.LocalServerPort
 import org.springframework.test.context.junit.jupiter.SpringExtension
@@ -33,14 +35,15 @@ class LoginServiceTest {
         mock.stop()
     }
 
-    //@Test - currently only works against a real Keycloak as KeycloakMock doesn't support uma2 configuration (https://github.com/TNG/keycloak-mock/issues/43)
-    /*fun testLogin() {
+    //- currently only works against a real Keycloak as KeycloakMock doesn't support uma2 configuration (https://github.com/TNG/keycloak-mock/issues/43)
+    /*@Test
+    fun testLogin() {
         val service = LoginService(
             "http://keycloak.dev.ncr-sandbox.com",
             "ncr",
             "ncr-client"
         )
-        val loginResponse: AccessTokenResponse = service.login(LoginDto("ncr-admin", "password"))
+        val loginResponse: AccessTokenResponse = service.login(LoginDto("admin", "admin123"))
         Assertions.assertNotNull(loginResponse.token)
     }
 
