@@ -8,7 +8,7 @@
                 <constraints nullable="false" primaryKey="true"/>
             </column>
 
-            <column name="NCR_SITEID" type="VARCHAR2(20)">
+            <column name="NCR_SITE_ID" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
 
@@ -53,10 +53,6 @@
                 <constraints nullable="false"/>
             </column>
             <column name="PROVINCE" type="VARCHAR2(10)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="COUNTRY_NAME" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="false"/>
             </column>
 
@@ -112,10 +108,10 @@
                 <constraints nullable="true"/>
             </column>
         </createTable>
-        <addUniqueConstraint tableName="SITES" columnNames="NCR_SITEID"/>
+        <addUniqueConstraint tableName="SITES" columnNames="NCR_SITE_ID"/>
     </changeSet>
 
-    <changeSet author="PY" id="add-customer-fk">
+    <!--<changeSet author="PY" id="add-customer-fk">
         <addForeignKeyConstraint baseColumnNames="CUSTOMER_ID"
                                  baseTableName="SITES"
                                  constraintName="fk_site_customer"
@@ -123,5 +119,5 @@
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"
                                  referencedTableName="CUSTOMERS"/>
-    </changeSet>
+    </changeSet>-->
 </databaseChangeLog>

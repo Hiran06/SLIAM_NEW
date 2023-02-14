@@ -73,8 +73,8 @@ class ContractController(private var contractService: ContractService) {
     //@PreAuthorize("hasAuthority('ncr')")
     fun updateContract(principal: Principal?, @PathVariable contractId: String, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
         logger.info("Updating contract by id $contractId")
-        val contract = contractService.updateContract(contractId, contractDto.toModel(principal.getName()))
         return try {
+            val contract = contractService.updateContract(contractId, contractDto.toModel(principal.getName()))
             ResponseEntity(contract.toContractDto(), HttpStatus.OK)
         } catch (ex: Exception) {
             when(ex) {

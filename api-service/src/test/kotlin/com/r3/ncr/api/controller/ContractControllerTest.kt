@@ -137,13 +137,13 @@ class ContractControllerTest : BaseController() {
         val result = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .body(contractDto.copy(category = "ATM RELOCATION"))
+            .body(contractDto.copy(category = "ATM_RELOC"))
             .put("/v1/contracts/${contract.id}")
             .then()
             .statusCode(200).extract().body().`as`(ContractDto::class.java)
         // Then
         assertNotNull(result)
-        assertEquals("ATM RELOCATION", result.category)
+        assertEquals("ATM_RELOC", result.category)
     }
 
     @Test

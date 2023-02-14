@@ -27,6 +27,8 @@ class ContractDocController(private var contractDocService: ContractDocService) 
             ResponseEntity(contractDocService.getContractDocById(contractDocId).toContractDocDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message), HttpStatus.INTERNAL_SERVER_ERROR)
+        } catch (e: Exception) {
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 

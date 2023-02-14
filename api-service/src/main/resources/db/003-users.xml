@@ -48,13 +48,13 @@
         <addUniqueConstraint tableName="USERS" columnNames="EMAIL"/>
     </changeSet>
 
-    <changeSet author="PY" id="add-customer-fk">
-        <addForeignKeyConstraint baseColumnNames="CUSTOMER_ID"
+    <!--<changeSet author="PY" id="add-customer-fk">
+        <addForeignKeyConstraint baseColumnNames="CUSTOMER_NBR"
                                  baseTableName="USERS"
                                  constraintName="fk_customer_id"
                                  onDelete="NO ACTION"
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"
                                  referencedTableName="CUSTOMERS"/>
-    </changeSet>
+    </changeSet>-->
 </databaseChangeLog>

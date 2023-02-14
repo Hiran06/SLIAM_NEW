@@ -13,6 +13,9 @@
             <column name="SERVICE_DESC" type="VARCHAR2(80)">
                 <constraints nullable="false"/>
             </column>
+            <column name="SERVICE_CATEGORY" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
             <column name="CONTRACT_ID" type="VARCHAR2(36)">
                 <constraints nullable="false"/>
             </column>
@@ -48,7 +51,7 @@
         <addUniqueConstraint tableName="SERVICES" columnNames="SERVICE_NBR"/>
     </changeSet>
 
-    <changeSet author="PY" id="add-contract-fk">
+    <!--<changeSet author="PY" id="add-contract-fk">
         <addForeignKeyConstraint baseColumnNames="CONTRACT_ID"
                                  baseTableName="SERVICES"
                                  constraintName="fk_contract_id"
@@ -66,5 +69,5 @@
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"
                                  referencedTableName="SITES"/>
-    </changeSet>
+    </changeSet>-->
 </databaseChangeLog>

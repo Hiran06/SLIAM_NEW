@@ -2,6 +2,7 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.ContractserviceDto
+import com.r3.ncr.api.dto.SiteDto
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -18,6 +19,22 @@ class ContractserviceControllerTest : BaseController() {
             serviceNbr = "SRV-"+Random().nextInt(),
             contractId = UUID.randomUUID().toString(),
             siteId = UUID.randomUUID().toString()
+        )
+    }
+
+    fun createContractDto(): ContractDto {
+        return ContractDto(
+            contractNbr = "CTR-"+Random().nextInt(),
+            customer = UUID.randomUUID().toString(),
+            ncrId = "NCR-"+Random().nextInt()
+        )
+    }
+
+    fun createSiteDto(): SiteDto {
+        return SiteDto(
+            ncrSiteId = "SIT-"+Random().nextInt(),
+            customer = UUID.randomUUID().toString(),
+            name = "Site "+Random().nextInt()
         )
     }
 
@@ -74,27 +91,40 @@ class ContractserviceControllerTest : BaseController() {
     @Test
     fun should_get_service_by_contract() {
         // Given
+        val contract = RestAssured.given().contentType(ContentType.JSON)
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(createContractDto())
+            .post("/v1/contracts")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(ContractDto::class.java)
+
+        val site = RestAssured.given().contentType(ContentType.JSON)
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(createSiteDto())
+            .post("/v1/sites")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(SiteDto::class.java)
+
         val contractServiceDto = createContractserviceDto()
-        val contractId = "e4125-12g512w-54y7w32g14e12e"
         RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
-            .body(contractServiceDto.copy(contractId = contractId))
+            .body(contractServiceDto.copy(contractId = contract.id, siteId = site.id))
             .post("/v1/services")
             .then().log().all()
             .statusCode(200)
         // When
-        val contract = RestAssured.given()
+        val contractService = RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/services/findByContract?contract=$contractId")
+            .get("/v1/services/findByContract?contract=${contract.id}")
             .then()
             .statusCode(200).extract().body().`as`(Array<ContractserviceDto>::class.java)
         // Then
-        assertNotNull(contract)
+        assertNotNull(contractService)
     }
 
     @Test
-    fun should_delete_not_existing_contract() {
+    fun should_fail_to_delete_non_existing_contract() {
         // Given & When & Then
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))

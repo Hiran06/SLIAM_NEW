@@ -21,10 +21,10 @@ data class Contractservice(
     val serviceDesc: String,
 
     @Column(name = "contract_id")
-    val contract: String,
+    val contract: String?,
 
     @Column(name = "site_id")
-    val site: String,
+    val site: String?,
 
     @Column(name = "created_by")
     val createdBy: String,
