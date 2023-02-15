@@ -1,13 +1,10 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
-import com.r3.ncr.api.exception.CustomerNotFoundException
 import com.r3.ncr.api.extensions.getName
-import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.service.CustomerService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.dao.DataAccessException
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -29,7 +26,7 @@ class CustomerController(private var customerService: CustomerService) {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
             ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto() , HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
@@ -40,7 +37,7 @@ class CustomerController(private var customerService: CustomerService) {
             val customerList = customerService.listActiveCustomer()
             ResponseEntity(customerList.map { it.toCustomerDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message), HttpStatus.NOT_FOUND)
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.NOT_FOUND)
         }
     }
 
@@ -51,7 +48,7 @@ class CustomerController(private var customerService: CustomerService) {
             val customer = customerService.getCustomerById(customerId)
             ResponseEntity(customer.toCustomerDto(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message), HttpStatus.NOT_FOUND)
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.NOT_FOUND)
         }
     }
 
@@ -64,9 +61,9 @@ class CustomerController(private var customerService: CustomerService) {
         } catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message), HttpStatus.NOT_FOUND)
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message), HttpStatus.BAD_REQUEST)
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
             }
         }
     }
@@ -80,9 +77,9 @@ class CustomerController(private var customerService: CustomerService) {
         } catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message), HttpStatus.NOT_FOUND)
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message), HttpStatus.BAD_REQUEST)
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
             }
         }
     }
