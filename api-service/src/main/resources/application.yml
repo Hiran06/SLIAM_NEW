@@ -66,7 +66,7 @@ management:
       show-details: always
       group:
         nodes:
-          include: node-health-ncr, node-health-customer, node-health-originator
+          include: node-health-ncr, node-health-customer
           status:
             http-mapping:
               down: 200
@@ -106,7 +106,7 @@ server:
     basedir: ./logs/access/
 
 keycloak:
-  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:http://keycloak.ncr-sandbox.com}
+  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:https://keycloak.ncr-nonprod.r3-ps.co.uk}
 
 corda-rpc:
   ncr:

@@ -12,7 +12,6 @@ import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
 import org.springframework.web.bind.annotation.*
 import java.lang.IllegalStateException
 import java.security.Principal
-import java.util.NoSuchElementException
 
 @RestController
 @RequestMapping("/v1/contracts")
@@ -27,9 +26,9 @@ class ContractController(private var contractService: ContractService) {
             val contractId = contractService.createContract(contractDto.toModel(principal.getName()))
             ResponseEntity(contractService.getContractById(contractId).toContractDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
@@ -41,7 +40,7 @@ class ContractController(private var contractService: ContractService) {
             val contractList = contractService.listActiveContract()
             ResponseEntity(contractList.map{it.toContractDto()}.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message), HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.BAD_REQUEST)
         }
     }
 
@@ -53,7 +52,7 @@ class ContractController(private var contractService: ContractService) {
             val contractList = contractService.getContractByCustomer(customer)
             ResponseEntity(contractList.map { it.toContractDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message), HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.BAD_REQUEST)
         }
     }
 
@@ -65,7 +64,7 @@ class ContractController(private var contractService: ContractService) {
             val contract = contractService.getContractById(contractId)
             ResponseEntity(contract.toContractDto(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message), HttpStatus.NOT_FOUND)
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.NOT_FOUND)
         }
     }
 
@@ -79,9 +78,9 @@ class ContractController(private var contractService: ContractService) {
         } catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message), HttpStatus.NOT_FOUND)
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message), HttpStatus.BAD_REQUEST)
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
             }
         }
     }
@@ -96,9 +95,9 @@ class ContractController(private var contractService: ContractService) {
         } catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message), HttpStatus.NOT_FOUND)
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message), HttpStatus.BAD_REQUEST)
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
             }
         }
     }
