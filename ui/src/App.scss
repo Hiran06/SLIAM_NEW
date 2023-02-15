@@ -1,0 +1,28 @@
+.app {
+  @apply flex-1 flex;
+
+  .main-content {
+    @apply flex-1 px-4 md:px-8 xl:px-16 pt-10 bg-[#eaebee] pb-10;
+
+    .page-title {
+      @apply w-full p-0 text-ncr-darker capitalize;
+    }
+
+    .manawan-form {
+      @apply bg-white min-w-[32rem] rounded-sm shadow px-10 py-8;
+    }
+
+    .asterisk::before {
+      display: inline-block;
+      color: #ff4d4f;
+      font-size: 14px;
+      font-family: SimSun, sans-serif;
+      line-height: 1;
+      content: '*';
+    }
+  }
+
+  .footer {
+    @apply text-ncr-darker bg-[#333] px-16 flex justify-end;
+  }
+}
