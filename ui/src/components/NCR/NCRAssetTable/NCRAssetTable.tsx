@@ -14,10 +14,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import {
-  assetMoveList,
-  assetsList,
-} from '../../NCRClient/ClientAssets/SampleAssetData/SampleAssets';
+import AssetsService from '../../../services/AssetsService';
 
 interface ContractType {
   key: string;
@@ -46,23 +43,23 @@ const AssetTable = () => {
     },
   });
   const navigate = useNavigate();
-  const fillInAssetData = () => {
-    const assetTableInfo: ContractType[] = [];
-    for (let i = 0; i < assetsList.length; i += 1) {
-      const assetInfo: ContractType = {
-        key: (i + 1).toString(),
-        serialNumber: assetsList[i].serialNumber,
-        productID: assetsList[i].productId,
-        address: assetMoveList[i].currentCity,
-        owner: assetsList[i].owner,
-        lastUpdate: assetsList[i].updatedAt,
-        status: assetsList[i].status,
-        attachedContract: 'true',
-      };
-      assetTableInfo.push(assetInfo);
-    }
-    return assetTableInfo;
-  };
+  // const fillInAssetData = () => {
+  //   const assetTableInfo: ContractType[] = [];
+  //   for (let i = 0; i < assetsList.length; i += 1) {
+  //     const assetInfo: ContractType = {
+  //       key: (i + 1).toString(),
+  //       serialNumber: assetsList[i].serialNumber,
+  //       productID: assetsList[i].productId,
+  //       address: assetMoveList[i].currentCity,
+  //       owner: assetsList[i].owner,
+  //       lastUpdate: assetsList[i].updatedAt,
+  //       status: assetsList[i].status,
+  //       attachedContract: 'true',
+  //     };
+  //     assetTableInfo.push(assetInfo);
+  //   }
+  //   return assetTableInfo;
+  // };
 
   const getSingleContractView = (assetID: string) => {
     navigate(`/ncr/assets/${assetID}`);
@@ -144,25 +141,32 @@ const AssetTable = () => {
     },
   ];
 
-  const fetchData = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setData(fillInAssetData());
-      setLoading(false);
-      setTableParams({
-        ...tableParams,
-        pagination: {
-          ...tableParams.pagination,
-          total: 10,
-          // 200 is mock data, you should read it from server
-          // total: data.totalCount,
-        },
-      });
-    }, 1000);
+  const fetchAssetTableData = async () => {
+    try {
+      const response = await AssetsService.getAssets();
+      console.log(response, 'reponse');
+    } catch (error: any) {
+      console.log(error);
+    }
+
+    // setLoading(true);
+    // setTimeout(() => {
+    //   setData(fillInAssetData());
+    //   setLoading(false);
+    //   setTableParams({
+    //     ...tableParams,
+    //     pagination: {
+    //       ...tableParams.pagination,
+    //       total: 10,
+    //       // 200 is mock data, you should read it from server
+    //       // total: data.totalCount,
+    //     },
+    //   });
+    // }, 1000);
   };
 
   useEffect(() => {
-    fetchData();
+    fetchAssetTableData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (

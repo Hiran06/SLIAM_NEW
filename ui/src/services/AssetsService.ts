@@ -1,0 +1,70 @@
+/* eslint-disable no-useless-catch */
+import axios from '../api/axios';
+
+/**
+ * @remarks
+ * Used for getting list of Assets.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+const getAssets = async () => {
+  try {
+    const response = await axios.get(`assets`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for creating a new project.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+const createNewAsset = async (name: string) => {
+  try {
+    const response = await axios.post(`assets`, {
+      name,
+    });
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for getting singular project.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+const getAssetByID = async (assetID: string) => {
+  try {
+    const response = await axios.get(`assets/${assetID}`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for deleting a selected project.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+const deleteAsset = async (assetID: string) => {
+  try {
+    const response = await axios.delete(`assets/${assetID}`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export default { getAssets, createNewAsset, getAssetByID, deleteAsset };

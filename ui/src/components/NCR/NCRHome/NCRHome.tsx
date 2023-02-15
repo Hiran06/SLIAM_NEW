@@ -3,7 +3,7 @@ import React from 'react';
 import { Row, Col, Card, List, Tooltip } from 'antd';
 import { Link, useLocation } from 'react-router-dom';
 
-import * as ROUTES from '../../../Routes/Routes';
+import * as ROUTES from '../../../routes/Routes';
 import AssetTable from '../../AssetTable/AssetTable';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 
