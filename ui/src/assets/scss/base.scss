@@ -1,0 +1,60 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  display: flex;
+  flex-flow: column;
+}
+
+body,
+html {
+  min-height: 100%;
+}
+
+body,
+#root {
+  display: flex;
+  flex: 1 0 100%;
+  flex-flow: column;
+  overflow-x: hidden;
+}
+
+main {
+  display: flex;
+  flex-grow: 1;
+}
+
+ul {
+  list-style: none;
+}
+
+*::-webkit-scrollbar {
+  width: 8px; /* width of the entire scrollbar */
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background-color: #eaebee; /* color of the tracking area */
+}
+
+*::-webkit-scrollbar-thumb {
+  @apply bg-ncr-darker; /* color of the scroll thumb */
+}
+
+.site-layout {
+  display: flex;
+  flex: auto;
+  flex-direction: column;
+  min-height: 0;
+  background: #fff;
+}
+
+section {
+  padding: 0rem 2rem 1rem 2rem;
+}
+// .page-title {
+//   padding: 1rem 1rem;
+// }
