@@ -2,7 +2,6 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.Site
-import jdk.nashorn.internal.objects.NativeRegExp
 import java.time.LocalDateTime
 
 @JsonInclude(JsonInclude.Include.NON_NULL)

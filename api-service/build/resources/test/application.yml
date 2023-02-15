@@ -1,0 +1,24 @@
+keycloak:
+  bearer-only: true
+  auth-server-url: http://localhost:8000/auth
+  cors: true
+  ssl-required: external
+  realm: master
+  resource: master
+  credentials.secret: ""
+  #realm: "ncr"
+  #resource: "ncr-client"
+  #credentials.secret: "xIEYISpq0w1K2xPGtfgYVwl9BEfDKELv"
+
+spring:
+  liquibase:
+    enabled: true
+    change-log: classpath:db/databaseChangelog.xml
+
+  datasource:
+    username: sa
+    driverClassName: org.h2.Driver
+    url: jdbc:h2:mem:db1
+
+uploads-dir: ./build/uploads
+
