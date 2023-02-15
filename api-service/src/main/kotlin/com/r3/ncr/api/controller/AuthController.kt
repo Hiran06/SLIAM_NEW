@@ -15,7 +15,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.*
-import org.springframework.web.servlet.ModelAndView
 
 @RestController
 @RequestMapping("/v1")
@@ -30,10 +29,10 @@ class AuthController(private val loginService: LoginService, private val keycloa
             ResponseEntity(loginService.login(loginDto), HttpStatus.OK)
         } catch (e: HttpResponseException) {
             logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.AUTHENTICATION_ERROR, e.message), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(ErrorResponse(ErrorCodes.AUTHENTICATION_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.UNAUTHORIZED)
         } catch (e: Exception) {
             logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.UNAUTHORIZED)
         }
 
     @PostMapping("/refreshAccessToken")
@@ -43,9 +42,9 @@ class AuthController(private val loginService: LoginService, private val keycloa
             ResponseEntity(keycloakManagementService.refreshAccessToken(refreshToken.refreshToken), HttpStatus.OK)
         } catch (e: HttpResponseException) {
             logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.message), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.UNAUTHORIZED)
         } catch (e: Exception) {
             logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.UNAUTHORIZED)
         }
 }

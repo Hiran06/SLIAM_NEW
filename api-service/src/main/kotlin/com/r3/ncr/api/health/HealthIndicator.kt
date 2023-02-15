@@ -1,4 +1,4 @@
-/*
+
 package com.r3.ncr.api.health
 
 import com.r3.ncr.api.corda.NodeRPCConnection
@@ -17,15 +17,10 @@ import org.springframework.stereotype.Component
 class NcrNodeHealthIndicator(@Autowired nodeRPCConnection: NodeRPCConnection) :
     NodeHealthIndicator(nodeRPCConnection.ncrRpcConnection)
 
-@Component("node-health-investor")
+@Component("node-health-customer")
 @Profile("corda")
 class InvestorNodeHealthIndicator(@Autowired nodeRPCConnection: NodeRPCConnection) :
-    NodeHealthIndicator(nodeRPCConnection.investorRpcConnection)
-
-@Component("node-health-originator")
-@Profile("corda")
-class OriginatorNodeHealthIndicator(@Autowired nodeRPCConnection: NodeRPCConnection) :
-    NodeHealthIndicator(nodeRPCConnection.originatorRpcConnection)
+    NodeHealthIndicator(nodeRPCConnection.customerRpcConnection)
 
 open class NodeHealthIndicator(val conn: CordaRPCConnection) : HealthIndicator {
 
@@ -56,4 +51,4 @@ open class NodeHealthIndicator(val conn: CordaRPCConnection) : HealthIndicator {
             .map{ it -> it.name.toString() }
             .fold(""){ acc, s -> if (acc.length == 0)  s else "$acc, ${s}" }
     }
-}*/
+}
