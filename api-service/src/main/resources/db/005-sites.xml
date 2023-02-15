@@ -12,7 +12,9 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CUSTOMER_ID" type="VARCHAR2(36)"  />
+            <column name="CUSTOMER_ID" type="VARCHAR2(36)"  >
+                <constraints nullable="false"/>
+            </column>
 
             <column name="NAME" type="VARCHAR2(50)">
                 <constraints nullable="false"/>
