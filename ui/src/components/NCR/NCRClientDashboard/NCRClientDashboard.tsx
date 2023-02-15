@@ -31,16 +31,16 @@ const items: TabsProps['items'] = [
     key: 'contracts',
     children: <ClientContracts />,
   },
-  {
-    label: 'Services',
-    key: 'services',
-    children: <ClientServices />,
-  },
-  {
-    label: 'Client Information',
-    key: 'client-information',
-    children: <ClientInfo />,
-  },
+  // {
+  //   label: 'Services',
+  //   key: 'services',
+  //   children: <ClientServices />,
+  // },
+  // {
+  //   label: 'Client Information',
+  //   key: 'client-information',
+  //   children: <ClientInfo />,
+  // },
 ];
 
 const NCRClientDashboard: React.FC = () => {

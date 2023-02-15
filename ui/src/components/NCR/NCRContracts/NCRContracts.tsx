@@ -1,6 +1,19 @@
 import React, { useEffect, useState } from 'react';
 
-import { Button, Card, Space, Table, TablePaginationConfig, Tag } from 'antd';
+import {
+  Button,
+  Card,
+  Col,
+  Drawer,
+  Input,
+  Radio,
+  Row,
+  Select,
+  Form,
+  Table,
+  TablePaginationConfig,
+  Tag,
+} from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
@@ -53,6 +66,7 @@ const contractData: ContractType[] = [
 
 const ClientContracts: React.FC = () => {
   const [data, setData] = useState<ContractType[]>();
+  const [addNewContractOpen, setAddNewContractOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -147,15 +161,41 @@ const ClientContracts: React.FC = () => {
   }, []);
 
   return (
-    <Card title="Contracts" className="h-full">
-      <Table
-        columns={columns}
-        rowKey={(record) => record.key}
-        dataSource={data}
-        pagination={tableParams.pagination}
-        loading={loading}
+    <>
+      <Row gutter={25}>
+        <Col span={24}>
+          <div className="cta-toolbar">
+            <Button
+              type="primary"
+              onClick={() => setAddNewContractOpen(!addNewContractOpen)}
+            >
+              Create New Contract
+            </Button>
+          </div>
+        </Col>
+      </Row>
+      <Row gutter={25}>
+        <Col span={24}>
+          <Card title="Contracts" className="h-full">
+            <Table
+              columns={columns}
+              rowKey={(record) => record.key}
+              dataSource={data}
+              pagination={tableParams.pagination}
+              loading={loading}
+            />
+          </Card>
+        </Col>
+      </Row>
+      <Drawer
+        title="Create New Contract"
+        placement="right"
+        closable
+        onClose={() => setAddNewContractOpen(!addNewContractOpen)}
+        size="large"
+        open={addNewContractOpen}
       />
-    </Card>
+    </>
   );
 };
 
