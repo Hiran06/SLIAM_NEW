@@ -44,7 +44,7 @@
             </column>
 
             <column name="CONTRACT_ID" type="VARCHAR2(36)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="STATUS" type="VARCHAR2(10)">
