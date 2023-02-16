@@ -74,31 +74,26 @@ const NCRAssets = () => {
     setLoading(true);
     try {
       const response = await AssetsService.createNewAsset({
-        id: 'd89262f2-4f41-4f44-b118-c183b9052b28',
         assetType: 'ATM',
-        itemInstance: '3388-36326-36d1323',
-        manufacturer: 'NCR Corporationd',
-        productId: '3675-3253-3562d12323',
-        serialNbr: '98235-35-1245122323',
-        softwareKeyId: 'dfjkghjt34df22323',
+        itemInstance: '3388-36326-36',
+        productId: '3675-3253-3562',
+        manufacturer: 'NCR Corporation',
+        serialNbr: '98235-35-12451',
+        softwareKeyId: 'v1.23',
         owner: 'NCR Corporation',
-        address: {
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          state: '',
-          province: '',
-          postalCode: '',
-          country: '',
-        },
         geotag: '',
+        address: {
+          addressLine1: 'addressLine1',
+          addressLine2: 'addressLine2',
+          city: 'NY',
+          state: 'state',
+          province: 'province',
+          postalCode: '38453253',
+          country: 'US',
+        },
         retired: false,
-        contract: '12121223',
+        contract: null,
         status: 'US',
-        createdBy: 'unknown',
-        updatedBy: 'unknown',
-        createdAt: '2023-02-16T13:10:28.455',
-        updatedAt: '2023-02-16T13:10:28.456',
         active: true,
       });
       console.log(response);
@@ -198,13 +193,13 @@ const NCRAssets = () => {
             />
           </Form.Item>
           <Form.Item label="Contract">
-            <Input
+            {/* <Input
               placeholder="Enter Contract Number"
               value={newAsset?.contract}
               onChange={(e) => {
                 setNewAsset({ ...newAsset!, contract: e.target.value });
               }}
-            />
+            /> */}
           </Form.Item>
 
           {/* <Form.Item label="Expected Address">

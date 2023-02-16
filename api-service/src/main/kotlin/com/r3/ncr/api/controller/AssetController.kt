@@ -32,7 +32,7 @@ class AssetController(private var assetService: AssetService) {
             ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.BAD_REQUEST)
         }
     }
-
+    @CrossOrigin
     @GetMapping
     //@PreAuthorize("hasAuthority('ncr')")
     fun listActiveAsset(): ResponseEntity<Any?> {
@@ -44,7 +44,7 @@ class AssetController(private var assetService: AssetService) {
             ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
-
+    @CrossOrigin
     @GetMapping("/findByContract")
     //@PreAuthorize("hasAuthority('ncr')")
     fun findAssetByContract(@RequestParam contract: String): ResponseEntity<Any?> {
@@ -56,7 +56,7 @@ class AssetController(private var assetService: AssetService) {
             ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
-
+    @CrossOrigin
     @GetMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun getAssetById(@PathVariable assetId: String): ResponseEntity<Any?> {
@@ -68,7 +68,7 @@ class AssetController(private var assetService: AssetService) {
             ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.NOT_FOUND)
         }
     }
-
+    @CrossOrigin
     @PutMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun updateAsset(principal: Principal?, @PathVariable assetId: String, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
@@ -85,7 +85,7 @@ class AssetController(private var assetService: AssetService) {
             }
         }
     }
-
+    @CrossOrigin
     @DeleteMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun deleteAssetById(principal: Principal?, @PathVariable assetId: String): ResponseEntity<Any> {
