@@ -54,9 +54,9 @@ const AssetMap: React.FunctionComponent<Props> = ({
   return (
     <>
       <MapContainer
-        center={dataCenter(redData?.concat(blueData, greenData))}
-        zoom={dataZoom(redData?.concat(blueData, greenData))}
-        style={{ width: '100%', height: 500 }}
+        center={dataCenter(redData)}
+        zoom={dataZoom(redData)}
+        style={{ width: '100%', height: 400 }}
       >
         <ChangeView />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />

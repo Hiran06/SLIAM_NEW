@@ -1,0 +1,26 @@
+.AddContractButton {
+  display: flex;
+  justify-content: flex-end;
+}
+.contractsTitle {
+}
+.gridHeader {
+  display: grid;
+  grid-gap: 20px;
+  grid-template-columns: 1fr 1fr;
+}
+.addContract {
+  display: none;
+}
+.xButton {
+  font-size: 30px;
+  display: flex;
+  margin-left: 140px;
+  color: #5a5a5a;
+  marginbottom: 1px;
+  background: none;
+  border: none;
+}
+.xButton:hover {
+  color: #000000;
+}
