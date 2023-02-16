@@ -83,12 +83,13 @@ const AssetTable = () => {
       key: 'retired',
       render: (text, { retired, id }) => {
         let color = 'green';
-        if (retired === false) {
+        const retiredText = retired ? 'Retired' : 'Not Retired';
+        if (retired === true) {
           color = 'volcano';
         }
         return (
           <Tag color={color} key={id}>
-            {text}
+            {retiredText}
           </Tag>
         );
       },
@@ -135,12 +136,13 @@ const AssetTable = () => {
       key: 'active',
       render: (text, { active, id }) => {
         let color = 'green';
+        const activeText = active ? 'Active' : 'Inactive';
         if (active === false) {
           color = 'volcano';
         }
         return (
           <Tag color={color} key={id}>
-            {text}
+            {activeText}
           </Tag>
         );
       },

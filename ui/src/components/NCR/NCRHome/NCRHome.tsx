@@ -19,7 +19,7 @@ const NCRHome = () => {
     <>
       <Row gutter={16}>
         <Col span={24}>
-          <h1 className="page-title">Welcome Username</h1>
+          <h1 className="page-title">Welcome Michael</h1>
         </Col>
       </Row>
       <Row gutter={16}>
