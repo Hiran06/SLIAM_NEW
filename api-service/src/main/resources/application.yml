@@ -1,7 +1,7 @@
 
 spring:
   application:
-    name: manawan-api
+    name: ncr-app
 
   liquibase:
     enabled: true
@@ -22,9 +22,10 @@ spring:
 
 # default is to use a local keycloak instance
 keycloak:
-  auth-server-url: http://keycloak:8180
-  realm: "Manawan"
-  resource: "manawan-client"
+  auth-server-url: http://localhost:8280
+  realm: "ncr"
+  resource: "ncr-client"
+  credentials.secret: "PStw8R67RvtuYAqE4SOgF3AjoFDlIl7L"
   disable-trust-manager: true
   public-client: true
 
@@ -41,19 +42,14 @@ corda-rpc:
     port: 6000
     username: corda
     password: test
-  manawan:
+  ncr:
     host: localhost
     port: 6001
     username: corda
     password: test
-  originator:
+  customer:
     host: localhost
     port: 6002
-    username: corda
-    password: test
-  investor:
-    host: localhost
-    port: 6003
     username: corda
     password: test
 
@@ -70,7 +66,7 @@ management:
       show-details: always
       group:
         nodes:
-          include: node-health-manawan, node-health-investor, node-health-originator
+          include: node-health-ncr, node-health-customer
           status:
             http-mapping:
               down: 200
@@ -84,8 +80,8 @@ spring:
   datasource:
     driverClassName: org.postgresql.Driver
     url:      jdbc:postgresql://postgres:5432/postgres
-    username: "manawan"
-    password: "test"
+    username: "ncr-user"
+    password: "ncr-pass"
 
 keycloak:
   auth-server-url: http://keycloak:8180
@@ -110,24 +106,19 @@ server:
     basedir: ./logs/access/
 
 keycloak:
-  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:http://keycloak.manawan-sandbox.com}
+  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:https://keycloak.ncr-nonprod.r3-ps.co.uk}
 
 corda-rpc:
-  manawan:
-    host: ${NODE_manawan_HOST}
-    port: ${NODE_manawan_PORT}
-    username: ${NODE_manawan_USERNAME}
-    password: ${NODE_manawan_PASSWORD}
-  originator:
-    host: ${NODE_ORIGINATOR_HOST}
-    port: ${NODE_ORIGINATOR_PORT}
-    username: ${NODE_ORIGINATOR_USERNAME}
-    password: ${NODE_ORIGINATOR_PASSWORD}
-  investor:
-    host: ${NODE_INVESTOR_HOST}
-    port: ${NODE_INVESTOR_PORT}
-    username: ${NODE_INVESTOR_USERNAME}
-    password: ${NODE_INVESTOR_PASSWORD}
+  ncr:
+    host: ${NODE_NCR_HOST}
+    port: ${NODE_NCR_PORT}
+    username: ${NODE_NCR_USERNAME}
+    password: ${NODE_NCR_PASSWORD}
+  customer:
+    host: ${NODE_CUSTOMER_HOST}
+    port: ${NODE_CUSTOMER_PORT}
+    username: ${NODE_CUSTOMER_USERNAME}
+    password: ${NODE_CUSTOMER_PASSWORD}
   notary:
     host: ${NODE_NOTARY_HOST}
     port: ${NODE_NOTARY_PORT}
