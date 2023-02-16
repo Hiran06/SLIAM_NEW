@@ -59,7 +59,7 @@ allprojects { //Properties that you need to compile your project (The applicatio
     apply plugin: "kotlin-jpa"
     apply plugin: "kotlin-allopen"
 
-    group = "com.r3.manawan"
+    group = "com.r3.ncr"
     version = "0.1.0"
 
     tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile) {
@@ -117,7 +117,7 @@ build.dependsOn(copyToLib)
 
 cordapp {
     info {
-        name "Gtreenium Cordapp"
+        name "Ncr Cordapp"
         vendor "R3"
         targetPlatformVersion corda_platform_version
         minimumPlatformVersion corda_platform_version
@@ -160,7 +160,7 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
     }
 
     node {
-        name "O=Manawan,L=Manawan,C=DE"
+        name "O=NCR,L=NCR,C=DE"
         p2pPort 10002
         rpcSettings {
             address("localhost:10003")
@@ -172,14 +172,14 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/postgres",
-                "dataSourceProperties.dataSource.user"    : 'manawan_node',
+                "dataSourceProperties.dataSource.user"    : 'ncr_node',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
     }
 
     node {
-        name "O=Originator,L=Manawan,C=DE"
+        name "O=Customer,L=NCR,C=DE"
         p2pPort 10002
         rpcSettings {
             address("localhost:10003")
@@ -191,28 +191,10 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/postgres",
-                "dataSourceProperties.dataSource.user"    : 'originator_node',
+                "dataSourceProperties.dataSource.user"    : 'customer_node',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
     }
 
-    node {
-        name "O=Investor,L=Manawan,C=DE"
-        p2pPort 10002
-        rpcSettings {
-            address("localhost:10003")
-            adminAddress("localhost:10023")
-        }
-        rpcUsers = [[ user: "corda", "password": "test", "permissions": ["ALL"]]]
-        sshdPort 2225
-        useTestClock true
-        extraConfig = [
-                "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
-                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/postgres",
-                "dataSourceProperties.dataSource.user"    : 'investor_node',
-                "dataSourceProperties.dataSource.password": 'test',
-                "jarDirs"                                 : ['../../../postgres/drivers']
-        ]
-    }
 }
