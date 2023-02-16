@@ -19,6 +19,7 @@ class AssetController(private var assetService: AssetService) {
 
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
+    @CrossOrigin
     @PostMapping
     //@PreAuthorize("hasAuthority('ncr')")
     fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
@@ -26,9 +27,9 @@ class AssetController(private var assetService: AssetService) {
             val assetId = assetService.createAsset(assetDto.toModel(principal.getName()))
             ResponseEntity(assetService.getAssetById(assetId).toAssetDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.BAD_REQUEST)
         }
     }
 
@@ -40,7 +41,7 @@ class AssetController(private var assetService: AssetService) {
             val assetList = assetService.listActiveAsset()
             ResponseEntity(assetList.map { it.toAssetDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
@@ -52,7 +53,7 @@ class AssetController(private var assetService: AssetService) {
             val assetList = assetService.getAssetByContractId(contract)
             ResponseEntity(assetList.map { it.toAssetDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
@@ -64,7 +65,7 @@ class AssetController(private var assetService: AssetService) {
             val asset = assetService.getAssetById(assetId)
             ResponseEntity(asset.toAssetDto(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.NOT_FOUND)
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.NOT_FOUND)
         }
     }
 
@@ -78,9 +79,9 @@ class AssetController(private var assetService: AssetService) {
         } catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
             }
         }
     }
@@ -95,9 +96,9 @@ class AssetController(private var assetService: AssetService) {
         } catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
             }
         }
     }
