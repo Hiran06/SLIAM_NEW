@@ -52,21 +52,21 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
 
     override fun configure(http: HttpSecurity) {
         super.configure(http)
-
-        http.authorizeRequests()
+        http.csrf().disable().cors().configurationSource(configurationSource()).and()
+            .authorizeRequests()
             .antMatchers("/","/login", "/refreshAccessToken").permitAll()
             //.anyRequest().authenticated()
-            .and().csrf().disable().cors()
     }
 
-    @Bean
-    open fun corsConfigurationSource(): CorsConfigurationSource? {
-        val configuration = CorsConfiguration()
-        configuration.allowedOrigins = listOf("*")
-        configuration.allowedMethods = listOf("GET", "POST","PUT","DELETE")
+    private fun configurationSource(): CorsConfigurationSource {
         val source = UrlBasedCorsConfigurationSource()
-        source.registerCorsConfiguration("/**", configuration)
-        return source
+        val config = CorsConfiguration()
+        config.allowedOrigins = listOf ("*", "localhost:3000");
+        config.allowCredentials = true
+        config.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With")
+        config.allowedMethods = listOf<String>("POST")
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 
 }
