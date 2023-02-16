@@ -15,9 +15,7 @@ data class CodeLookupDto(
     val updatedBy: String,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
-    val isactive: Boolean = true,
-    val isdeleted: Boolean = false
-
+    val active: Boolean = true
 ){
     constructor(category: String, key: String, value: String): this("", category, key, value, 1, "0", "0", LocalDateTime.now(), LocalDateTime.now())
 }
@@ -32,7 +30,7 @@ fun CodeLookupDto.toModel(createdBy: String) = CodeLookup(
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = isactive?: true,
+    isactive = active?: true,
     isdeleted = false
 )
 
@@ -47,5 +45,5 @@ fun CodeLookup.toCodeLookupDto() : CodeLookupDto = CodeLookupDto(
     updatedBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
-    isactive = isactive
+    active = isactive
 )

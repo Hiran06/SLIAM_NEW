@@ -1,6 +1,7 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.SiteDto
+import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -22,16 +23,16 @@ class SiteControllerTest : BaseController() {
 
     @Test
     fun should_no_authentication_fails() {
-        RestAssured.given().`when`().get("/v1/sites").then().statusCode(200)
+        RestAssured.given().`when`().get("/sites").then().statusCode(200)
     }
 
     @Test
     fun should_create_site() {
         // Given & When
         val site = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(createSiteDto())
-            .post("/v1/sites")
+            .post("/sites")
             .then().log().all()
             .statusCode(200).extract().body().`as`(SiteDto::class.java)
         // Then
@@ -42,16 +43,16 @@ class SiteControllerTest : BaseController() {
     fun should_get_site() {
         // Given
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(createSiteDto())
-            .post("/v1/sites")
+            .post("/sites")
             .then().log().all()
             .statusCode(200)
         // When
         val result = RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/sites")
+            .get("/sites")
             .then()
             .statusCode(200).extract().body().`as`(Array<SiteDto>::class.java)
         // Then
@@ -63,9 +64,9 @@ class SiteControllerTest : BaseController() {
     fun should_get_site_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/sites/"+UUID.randomUUID())
+            .get("/sites/"+UUID.randomUUID())
             .then()
             .statusCode(404)
     }
@@ -76,16 +77,16 @@ class SiteControllerTest : BaseController() {
         val siteDto = createSiteDto()
         val customerId = "e4125-12g512w-54y7w32g14e12e"
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(siteDto.copy(customer = customerId))
-            .post("/v1/sites")
+            .post("/sites")
             .then().log().all()
             .statusCode(200)
         // When
         val site = RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/sites/findByCustomer?customer=$customerId")
+            .get("/sites/findByCustomer?customer=$customerId")
             .then()
             .statusCode(200).extract().body().`as`(Array<SiteDto>::class.java)
         // Then
@@ -96,9 +97,9 @@ class SiteControllerTest : BaseController() {
     fun should_delete_not_existing_site() {
         // Given & When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .delete("/v1/sites/${UUID.randomUUID()}")
+            .delete("/sites/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
     }
@@ -107,17 +108,17 @@ class SiteControllerTest : BaseController() {
     fun should_delete_existing_site() {
         // Given
         val site = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(createSiteDto())
-            .post("/v1/sites")
+            .post("/sites")
             .then().log().all()
             .statusCode(200).extract().body().`as`(SiteDto::class.java)
 
         // When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .delete("/v1/sites/${site.id}")
+            .delete("/sites/${site.id}")
             .then()
             .statusCode(200)
     }
@@ -128,17 +129,17 @@ class SiteControllerTest : BaseController() {
         val siteDto = createSiteDto()
 
         val site = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(siteDto)
-            .post("/v1/sites")
+            .post("/sites")
             .then().log().all()
             .statusCode(200).extract().body().`as`(SiteDto::class.java)
         // When
         val result = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
             .body(siteDto.copy(name = "Site-001"))
-            .put("/v1/sites/${site.id}")
+            .put("/sites/${site.id}")
             .then()
             .statusCode(200).extract().body().`as`(SiteDto::class.java)
         // Then
@@ -150,10 +151,10 @@ class SiteControllerTest : BaseController() {
     fun should_update_not_existing_sites() {
         // Given & When & Then
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
             .body(createSiteDto())
-            .put("/v1/sites/${UUID.randomUUID()}")
+            .put("/sites/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
     }

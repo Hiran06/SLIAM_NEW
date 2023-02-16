@@ -15,7 +15,7 @@ import java.security.Principal
 import java.util.UUID
 
 @RestController
-@RequestMapping("/v1/sites")
+@RequestMapping("/sites")
 class SiteController(private var siteService: SiteService) {
 
     private val logger: Logger = LoggerFactory.getLogger(SiteController::class.java)
