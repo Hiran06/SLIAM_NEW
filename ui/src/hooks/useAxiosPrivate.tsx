@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 
 import useAuth from './useAuth';
 import useRefreshToken from './useRefreshToken';
-import { axiosPrivate } from '../api/axios';
+import { axiosPrivate } from '../API/axios';
 
 const useAxiosPrivate = () => {
   const { auth } = useAuth();

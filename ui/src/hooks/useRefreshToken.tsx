@@ -3,7 +3,7 @@ import jwt from 'jwt-decode';
 
 import useAuth from './useAuth';
 import useLogout from './useLogout';
-import axios from '../api/axios';
+import axios from '../API/axios';
 
 const useRefreshToken = () => {
   const { setAuth } = useAuth();
