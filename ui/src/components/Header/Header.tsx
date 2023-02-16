@@ -6,7 +6,6 @@ import { Layout, Menu, MenuProps } from 'antd';
 import { useLocation, Link } from 'react-router-dom';
 
 import NCR from '../../assets/images/NCR_logo_without_background.png';
-import * as ROUTES from '../../routes/Routes';
 
 const { SubMenu } = Menu;
 const MenuItemGroup = Menu.ItemGroup;
