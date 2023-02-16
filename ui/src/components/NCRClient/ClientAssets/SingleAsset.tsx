@@ -18,32 +18,20 @@ import {
   TabsProps,
 } from 'antd';
 import { LatLngTuple } from 'leaflet';
+import { Link } from 'react-router-dom';
 
+import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
 import './SingleAsset.scss';
-import {
-  Asset,
-  asset1,
-  asset1MoveHistory,
-  asset2,
-  asset2MoveHistory,
-  asset3,
-  asset3MoveHistory,
-  asset4,
-  asset4MoveHistory,
-} from './SampleAssetData/SampleAssets';
+import { AssetType } from '../../../models/AssetType';
+import * as ROUTES from '../../../routes/Routes';
+import AssetsService from '../../../services/AssetsService';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import AssetServices from '../../AssetServices/AssetServices';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 
 const SingleAsset = () => {
-  const fetchCustomerData = () => {
-    fetch('http://localhost:3000/api/ncrclient/customer').then((response) =>
-      response.json()
-    );
-  };
   const [current, setCurrent] = useState('mail');
-
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
@@ -51,10 +39,9 @@ const SingleAsset = () => {
     useState(false);
   const [openUpdateAssetLocationModal, setOpenUpdateAssetLocationModal] =
     useState(false);
-  const singleAssetInfo = asset1;
-
+  const [singleAsset, setSingleAsset] = useState<AssetType>()!;
+  const assetID: string = window.location.pathname.split('/').pop()!;
   const moveHistory = asset1MoveHistory;
-
   const items: TabsProps['items'] = [
     {
       label: 'Asset Pending Tasks',
@@ -69,9 +56,20 @@ const SingleAsset = () => {
   ];
 
   const onChange = (e: any) => {
-    console.log('click ', e);
     setCurrent(e.key);
   };
+  useEffect(() => {
+    const fetchSingleAsset = async () => {
+      try {
+        const response = await AssetsService.getAssetByID(assetID);
+        setSingleAsset(response.data);
+        console.log(response);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchSingleAsset();
+  }, [assetID, setSingleAsset]);
 
   useEffect(() => {
     setMapData(mapData);
@@ -81,9 +79,13 @@ const SingleAsset = () => {
     <Row gutter={20} className="h-full">
       <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
-          <Breadcrumb.Item>Home</Breadcrumb.Item>
-          <Breadcrumb.Item>Assets</Breadcrumb.Item>
-          <Breadcrumb.Item>Asset Name</Breadcrumb.Item>
+          <Breadcrumb.Item>
+            <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
+          </Breadcrumb.Item>
+          <Breadcrumb.Item>
+            <Link to={ROUTES.ASSETS}>Assets</Link>
+          </Breadcrumb.Item>
+          <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
         </Breadcrumb>
       </Col>
       <Col span={24}>
@@ -94,7 +96,7 @@ const SingleAsset = () => {
             type="default"
             size="large"
           >
-            Back
+            <Link to={ROUTES.ASSETS}>Back</Link>
           </Button>
           <div className="asset-action-buttons">
             <Button
@@ -138,80 +140,80 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>ID: </span>
-                {singleAssetInfo.id}
+                {singleAsset?.id}
               </p>
             </li>
             <li>
               <p>
                 <span>Item Instance: </span>
-                {singleAssetInfo.itemInstance}
+                {singleAsset?.itemInstance}
               </p>
             </li>
             <li>
               <p>
                 <span>Manufacturer: </span>
-                {singleAssetInfo.manufacturer}
+                {singleAsset?.manufacturer}
               </p>
             </li>
             <li>
               <p>
                 <span>Product ID: </span>
-                {singleAssetInfo.productId}
+                {singleAsset?.productId}
               </p>
             </li>
             <li>
               <p>
                 <span>Serial Number: </span>
-                {singleAssetInfo.serialNumber}
+                {singleAsset?.serialNbr}
               </p>
             </li>
             <li>
               <p>
                 <span>Software Key ID: </span>
-                {singleAssetInfo.softwareKeyId}
+                {singleAsset?.softwareKeyId}
               </p>
             </li>
             <li>
               <p>
                 <span>Owner: </span>
-                {singleAssetInfo.owner}
+                {singleAsset?.owner}
               </p>
             </li>
             <li>
               <p>
                 <span>Retired: </span>
-                {singleAssetInfo.isRetired}
+                {singleAsset?.isretired.toString()}
               </p>
             </li>
             <li>
               <p>
                 <span>Contract ID: </span>
-                {singleAssetInfo.contractId}
+                {singleAsset?.contract}
               </p>
             </li>
             <li>
               <p>
                 {' '}
                 <span>Status: </span>
-                {singleAssetInfo.status}
+                {singleAsset?.status}
               </p>
             </li>
             <li>
               <p>
                 <span>Created: </span>
-                {singleAssetInfo.createdAt}
+                {singleAsset?.createdAt}
               </p>
             </li>
             <li>
               <p>
-                <span>Updated: </span>
-                {singleAssetInfo.updatedAt}
+                <span>Last Updated: </span>
+                {singleAsset?.updatedAt}
               </p>
             </li>
             <li>
               <p>
                 <span>Active: </span>
-                {singleAssetInfo.isActive.toString()}
+                {singleAsset?.isactive.toString()}
               </p>
             </li>
           </ul>

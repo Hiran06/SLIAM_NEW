@@ -1,0 +1,20 @@
+export type AssetType = {
+  id?: string;
+  assetType: string;
+  itemInstance: string;
+  manufacturer: string;
+  productId: string;
+  serialNbr: string;
+  softwareKeyId: string;
+  owner: string;
+  geotag: string;
+  contract: string;
+  status: string;
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  isactive: boolean;
+  isdeleted?: boolean;
+  isretired: boolean;
+};

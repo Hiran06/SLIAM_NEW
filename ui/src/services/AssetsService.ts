@@ -1,5 +1,6 @@
 /* eslint-disable no-useless-catch */
 import axios from '../api/axios';
+import { AssetType } from '../models/AssetType';
 
 /**
  * @remarks
@@ -24,10 +25,10 @@ const getAssets = async () => {
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
-const createNewAsset = async (name: string) => {
+const createNewAsset = async (asset: AssetType) => {
   try {
     const response = await axios.post(`assets`, {
-      name,
+      asset,
     });
     return response;
   } catch (error) {

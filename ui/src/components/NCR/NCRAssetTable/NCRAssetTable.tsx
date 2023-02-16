@@ -14,18 +14,9 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
+import { AssetType } from '../../../models/AssetType';
 import AssetsService from '../../../services/AssetsService';
 
-interface ContractType {
-  key: string;
-  serialNumber: string;
-  productID: string;
-  address: string;
-  owner: string;
-  lastUpdate: string;
-  status: string;
-  attachedContract: string;
-}
 interface TableParams {
   pagination?: TablePaginationConfig;
   sortField?: string;
@@ -34,7 +25,7 @@ interface TableParams {
 }
 
 const AssetTable = () => {
-  const [data, setData] = useState<ContractType[]>();
+  const [data, setData] = useState<AssetType[]>();
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -43,55 +34,69 @@ const AssetTable = () => {
     },
   });
   const navigate = useNavigate();
-  // const fillInAssetData = () => {
-  //   const assetTableInfo: ContractType[] = [];
-  //   for (let i = 0; i < assetsList.length; i += 1) {
-  //     const assetInfo: ContractType = {
-  //       key: (i + 1).toString(),
-  //       serialNumber: assetsList[i].serialNumber,
-  //       productID: assetsList[i].productId,
-  //       address: assetMoveList[i].currentCity,
-  //       owner: assetsList[i].owner,
-  //       lastUpdate: assetsList[i].updatedAt,
-  //       status: assetsList[i].status,
-  //       attachedContract: 'true',
-  //     };
-  //     assetTableInfo.push(assetInfo);
-  //   }
-  //   return assetTableInfo;
-  // };
 
   const getSingleContractView = (assetID: string) => {
     navigate(`/ncr/assets/${assetID}`);
   };
 
-  const columns: ColumnsType<ContractType> = [
-    {
-      title: 'Serial Number',
-      dataIndex: 'serialNumber',
-      key: 'serialNumber',
-      render: (text) => <p>{text}</p>,
-    },
+  const columns: ColumnsType<AssetType> = [
+    // {
+    //   title: 'Item Instance',
+    //   dataIndex: 'itemInstance',
+    //   key: 'itemInstance',
+    //   render: (text) => <p>{text}</p>,
+    // },
     {
       title: 'Product ID',
-      dataIndex: 'productID',
-      key: 'productID',
+      dataIndex: 'productId',
+      key: 'productId',
     },
     {
-      title: 'Address',
-      dataIndex: 'address',
-      key: 'address',
+      title: 'Manufacturer',
+      dataIndex: 'manufacturer',
+      key: 'manufacturer',
     },
 
+    {
+      title: 'Serial Number',
+      dataIndex: 'serialNbr',
+      key: 'serialNbr',
+    },
+    // {
+    //   title: 'Software Key Id',
+    //   dataIndex: 'softwareKeyId',
+    //   key: 'softwareKeyId',
+    // },
     {
       title: 'Owner',
       dataIndex: 'owner',
       key: 'owner',
     },
+    // {
+    //   title: 'Geotag',
+    //   dataIndex: 'geotag',
+    //   key: 'geotag',
+    // },
     {
-      title: 'Last Update',
-      dataIndex: 'lastUpdate',
-      key: 'lastUpdate',
+      title: 'Is Retired',
+      dataIndex: 'isretired',
+      key: 'isretired',
+      render: (_, { isretired, id }) => {
+        let color = 'green';
+        if (isretired === false) {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={id}>
+            {isretired.toString().toUpperCase()}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Contract',
+      dataIndex: 'contract',
+      key: 'contract',
     },
     {
       title: 'Status',
@@ -113,17 +118,29 @@ const AssetTable = () => {
       },
     },
     {
-      title: 'Attached Contract',
-      key: 'attachedContract',
-      dataIndex: 'attachedContract',
-      render: (_, { attachedContract }) => {
+      title: 'Created At',
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+      render: (text) => <p>{text}</p>,
+    },
+    {
+      title: 'Updated At',
+      dataIndex: 'updatedAt',
+      key: 'updatedAt',
+      render: (text) => <p>{text}</p>,
+    },
+    {
+      title: 'Active',
+      dataIndex: 'isactive',
+      key: 'isactive',
+      render: (_, { isactive, id }) => {
         let color = 'green';
-        if (attachedContract === 'false') {
+        if (isactive === false) {
           color = 'volcano';
         }
         return (
-          <Tag color={color} key={attachedContract}>
-            {attachedContract.toString().toUpperCase()}
+          <Tag color={color} key={id}>
+            {isactive.toString().toUpperCase()}
           </Tag>
         );
       },
@@ -133,7 +150,7 @@ const AssetTable = () => {
       key: 'action',
       render: (_, record) => (
         <Space size="middle">
-          <Button onClick={() => getSingleContractView(record.serialNumber)}>
+          <Button onClick={() => getSingleContractView(record.id!)}>
             View
           </Button>
         </Space>
@@ -142,27 +159,25 @@ const AssetTable = () => {
   ];
 
   const fetchAssetTableData = async () => {
+    setLoading(true);
     try {
       const response = await AssetsService.getAssets();
-      console.log(response, 'reponse');
+      console.log(response);
+      setData(response.data);
+      setTableParams({
+        ...tableParams,
+        pagination: {
+          ...tableParams.pagination,
+          total: 10,
+          // 200 is mock data, you should read it from server
+          // total: data.totalCount,
+        },
+      });
+      setLoading(false);
     } catch (error: any) {
       console.log(error);
+      setLoading(false);
     }
-
-    // setLoading(true);
-    // setTimeout(() => {
-    //   setData(fillInAssetData());
-    //   setLoading(false);
-    //   setTableParams({
-    //     ...tableParams,
-    //     pagination: {
-    //       ...tableParams.pagination,
-    //       total: 10,
-    //       // 200 is mock data, you should read it from server
-    //       // total: data.totalCount,
-    //     },
-    //   });
-    // }, 1000);
   };
 
   useEffect(() => {
@@ -175,7 +190,7 @@ const AssetTable = () => {
         <Card title="Assets" className="h-full">
           <Table
             columns={columns}
-            rowKey={(record) => record.key}
+            rowKey={(record) => record.id!}
             dataSource={data}
             pagination={tableParams.pagination}
             loading={loading}

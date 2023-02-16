@@ -20,6 +20,8 @@ import {
   Space,
 } from 'antd';
 
+import { AssetType } from '../../../models/AssetType';
+import AssetsService from '../../../services/AssetsService';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import './NCRAssets.scss';
 
@@ -53,6 +55,7 @@ const NCRAssets = () => {
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [newAsset, setNewAsset] = useState<AssetType>();
 
   const [api, contextHolder] = notification.useNotification();
 
@@ -67,22 +70,34 @@ const NCRAssets = () => {
     });
   };
 
-  const onCreateAsset = () => {
+  const onCreateAsset = async () => {
     setLoading(true);
     try {
-      setTimeout(() => {
-        setSuccessfulAssetCreation(true);
-        setLoading(false);
-        openNotificationWithIcon(
-          'success',
-          'Success',
-          'Asset created successfully'
-        );
-      }, 1000);
-      setSuccessfulAssetCreation(false);
+      const response = await AssetsService.createNewAsset({
+        assetType: 'ATM',
+        itemInstance: '3388-36326-36d123',
+        productId: '3675-3253-3562d1423',
+        manufacturer: 'NCR Corporationd',
+        serialNbr: '98235-35-12451223',
+        softwareKeyId: 'dfjkghjt34df223',
+        owner: 'NCR Corporation',
+        geotag: '',
+        isretired: false,
+        contract: '121212',
+        status: 'US',
+        isactive: true,
+      });
+      console.log(response);
+      setSuccessfulAssetCreation(true);
+      // openNotificationWithIcon(
+      //   'success',
+      //   'Success',
+      //   'Asset created successfully'
+      // );
+      setLoading(false);
     } catch (error) {
       setErrorAssetCreation(true);
-      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
+      // openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
       setLoading(false);
     }
   };
@@ -118,7 +133,113 @@ const NCRAssets = () => {
           </>
         )}
 
-        <h3>Upload ATM</h3>
+        <Form>
+          <Form.Item label="Asset Type">
+            <Select
+              placeholder="Select Asset Type"
+              onChange={(e) =>
+                setNewAsset({
+                  ...newAsset!,
+                  assetType: e.target.value,
+                })
+              }
+            >
+              <Select.Option value="ATM">ATM</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item label="Manufacturer">
+            <Input
+              placeholder="Enter Manufacturer Name"
+              value={newAsset?.manufacturer}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, manufacturer: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Product ID">
+            <Input
+              placeholder="Product ID"
+              value={newAsset?.productId}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, productId: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Serial Number">
+            <Input
+              placeholder="Enter Serial Number"
+              value={newAsset?.serialNbr}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, serialNbr: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Owner">
+            <Input
+              placeholder="Enter Owner"
+              value={newAsset?.owner}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, owner: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Contract">
+            <Input
+              placeholder="Enter Contract Number"
+              value={newAsset?.contract}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, contract: e.target.value });
+              }}
+            />
+          </Form.Item>
+
+          {/* <Form.Item label="Expected Address">
+            <Input placeholder="Address 1" />
+            <Input placeholder="Address 2" />
+            <Input placeholder="City" />
+            <Select placeholder="State">
+              <Select.Option value="1">State</Select.Option>
+              <Select.Option value="2">Option 2</Select.Option>
+              <Select.Option value="3">Option 3</Select.Option>
+            </Select>
+            <Input placeholder="Zip" />
+          </Form.Item> */}
+          {/* <Form.Item label="Currently at destination?">
+            <Radio.Group>
+              <Radio value="1">Yes</Radio>
+              <Radio value="2">No</Radio>
+            </Radio.Group>
+          </Form.Item> */}
+          <Form.Item label="Is it retired?">
+            <Radio.Group
+              onChange={(e) =>
+                setNewAsset({ ...newAsset!, isretired: e.target.value })
+              }
+            >
+              <Radio value="true">Yes</Radio>
+              <Radio value="false">No</Radio>
+            </Radio.Group>
+          </Form.Item>
+          <Form.Item label="Is it active">
+            <Radio.Group
+              onChange={(e) =>
+                setNewAsset({ ...newAsset!, isactive: e.target.value })
+              }
+            >
+              <Radio value="true">Yes</Radio>
+              <Radio value="false">No</Radio>
+            </Radio.Group>
+          </Form.Item>
+          <Button
+            onClick={() => onCreateAsset()}
+            loading={loading}
+            type="primary"
+          >
+            Initialize ATM
+          </Button>
+        </Form>
+        {/* <Divider>or </Divider>
+         <h3>Upload ATM</h3>
         <p>
           Upload a CSV file with the following headers: Manufacturer, Product
           ID, Serial Number, Service Provider, Expected Address, Currently at
@@ -135,46 +256,7 @@ const NCRAssets = () => {
             Support for a single or bulk upload. Strictly prohibit from
             uploading company data or other band files
           </p>
-        </Dragger>
-        <Divider>or </Divider>
-        <Form>
-          <Form.Item label="Manufacturer">
-            <Input placeholder="Enter Manufacturer Name" />
-          </Form.Item>
-          <Form.Item label="Product ID">
-            <Input placeholder="Product ID" />
-          </Form.Item>
-          <Form.Item label="Serial Number">
-            <Input placeholder="Enter Serial Number" />
-          </Form.Item>
-          <Form.Item label="Service Provider">
-            <Input placeholder="Enter Service Provider" />
-          </Form.Item>
-          <Form.Item label="Expected Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item>
-          <Form.Item label="Currently at destination?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
-            </Radio.Group>
-          </Form.Item>
-          <Button
-            onClick={() => onCreateAsset()}
-            loading={loading}
-            type="primary"
-          >
-            Initialize ATM
-          </Button>
-        </Form>
+        </Dragger> */}
       </Drawer>
     </Row>
   );
