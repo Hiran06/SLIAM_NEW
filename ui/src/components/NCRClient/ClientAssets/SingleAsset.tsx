@@ -43,11 +43,11 @@ const SingleAsset = () => {
   const assetID: string = window.location.pathname.split('/').pop()!;
   const moveHistory = asset1MoveHistory;
   const items: TabsProps['items'] = [
-    {
-      label: 'Asset Pending Tasks',
-      key: 'pending-tasks',
-      children: <AssetPendingTasks />,
-    },
+    // {
+    //   label: 'Asset Pending Tasks',
+    //   key: 'pending-tasks',
+    //   children: <AssetPendingTasks />,
+    // },
     {
       label: 'Asset Services',
       key: 'asset-services',
@@ -71,6 +71,51 @@ const SingleAsset = () => {
     fetchSingleAsset();
   }, [assetID, setSingleAsset]);
 
+  const deleteAsset = async () => {
+    try {
+      const response = await AssetsService.deleteAsset(assetID);
+      console.log(response);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const updateAsset = async () => {
+    try {
+      const response = await AssetsService.updateAsset(assetID, {
+        id: 'd89262f2-4f41-4f44-b118-c183b9052b28',
+        assetType: 'ATM',
+        itemInstance: '3388-36326-36d1323',
+        manufacturer: 'NCR Corporationd',
+        productId: '3675-3253-3562d12323',
+        serialNbr: '98235-35-1245122323',
+        softwareKeyId: 'dfjkghjt34df22323',
+        owner: 'NCR Corporation',
+        address: {
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          state: '',
+          province: '',
+          postalCode: '',
+          country: '',
+        },
+        geotag: '',
+        retired: false,
+        contract: '12121223',
+        status: 'US',
+        createdBy: 'unknown',
+        updatedBy: 'unknown',
+        createdAt: '2023-02-16T13:10:28.455',
+        updatedAt: '2023-02-16T13:10:28.456',
+        active: true,
+      });
+      console.log(response);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   useEffect(() => {
     setMapData(mapData);
   }, [mapData, setMapData]);
@@ -83,30 +128,22 @@ const SingleAsset = () => {
             <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link to={ROUTES.ASSETS}>Assets</Link>
+            <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`}>Assets</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
         </Breadcrumb>
       </Col>
       <Col span={24}>
         <div className="asset-cta-toolbar">
-          <Button
-            className="updateAssetButton"
-            icon={<ArrowLeftOutlined />}
-            type="default"
-            size="large"
-          >
-            <Link to={ROUTES.ASSETS}>Back</Link>
-          </Button>
           <div className="asset-action-buttons">
-            <Button
+            {/* <Button
               className="updateAssetButton"
               type="primary"
               size="large"
               onClick={() => setOpenPendingTaskAssetsModal(true)}
             >
               Pending Tasks
-            </Button>
+            </Button> */}
             <Button
               className="updateAssetButton"
               type="primary"
@@ -182,7 +219,7 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>Retired: </span>
-                {singleAsset?.isretired.toString()}
+                {singleAsset?.retired}
               </p>
             </li>
             <li>
@@ -213,7 +250,7 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>Active: </span>
-                {singleAsset?.isactive.toString()}
+                {singleAsset?.active}
               </p>
             </li>
           </ul>
@@ -250,7 +287,12 @@ const SingleAsset = () => {
           >
             Cancel
           </Button>,
-          <Button key="submit" type="primary" size="large">
+          <Button
+            key="submit"
+            type="primary"
+            size="large"
+            onClick={() => updateAsset()}
+          >
             Update Asset
           </Button>,
         ]}
@@ -309,7 +351,12 @@ const SingleAsset = () => {
           >
             Cancel
           </Button>,
-          <Button key="submit" type="primary" size="large">
+          <Button
+            key="submit"
+            type="primary"
+            size="large"
+            onClick={() => deleteAsset()}
+          >
             Retire Asset
           </Button>,
         ]}

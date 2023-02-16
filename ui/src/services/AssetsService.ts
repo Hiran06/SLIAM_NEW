@@ -20,7 +20,7 @@ const getAssets = async () => {
 
 /**
  * @remarks
- * Used for creating a new project.
+ * Used for creating a new Asset.
  *
  * @returns
  * AxiosResponse which resolves either in an error or response data
@@ -38,7 +38,7 @@ const createNewAsset = async (asset: AssetType) => {
 
 /**
  * @remarks
- * Used for getting singular project.
+ * Used for getting singular Asset.
  *
  * @returns
  * AxiosResponse which resolves either in an error or response data
@@ -54,7 +54,7 @@ const getAssetByID = async (assetID: string) => {
 
 /**
  * @remarks
- * Used for deleting a selected project.
+ * Used for deleting a selected Assets.
  *
  * @returns
  * AxiosResponse which resolves either in an error or response data
@@ -68,4 +68,26 @@ const deleteAsset = async (assetID: string) => {
   }
 };
 
-export default { getAssets, createNewAsset, getAssetByID, deleteAsset };
+/**
+ * @remarks
+ * Used for updating a selected Asset.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+const updateAsset = async (assetID: string, asset: AssetType) => {
+  try {
+    const response = await axios.put(`assets/${assetID}`, { asset });
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export default {
+  getAssets,
+  createNewAsset,
+  getAssetByID,
+  deleteAsset,
+  updateAsset,
+};

@@ -74,18 +74,32 @@ const NCRAssets = () => {
     setLoading(true);
     try {
       const response = await AssetsService.createNewAsset({
+        id: 'd89262f2-4f41-4f44-b118-c183b9052b28',
         assetType: 'ATM',
-        itemInstance: '3388-36326-36d123',
-        productId: '3675-3253-3562d1423',
+        itemInstance: '3388-36326-36d1323',
         manufacturer: 'NCR Corporationd',
-        serialNbr: '98235-35-12451223',
-        softwareKeyId: 'dfjkghjt34df223',
+        productId: '3675-3253-3562d12323',
+        serialNbr: '98235-35-1245122323',
+        softwareKeyId: 'dfjkghjt34df22323',
         owner: 'NCR Corporation',
+        address: {
+          addressLine1: '',
+          addressLine2: '',
+          city: '',
+          state: '',
+          province: '',
+          postalCode: '',
+          country: '',
+        },
         geotag: '',
-        isretired: false,
-        contract: '121212',
+        retired: false,
+        contract: '12121223',
         status: 'US',
-        isactive: true,
+        createdBy: 'unknown',
+        updatedBy: 'unknown',
+        createdAt: '2023-02-16T13:10:28.455',
+        updatedAt: '2023-02-16T13:10:28.456',
+        active: true,
       });
       console.log(response);
       setSuccessfulAssetCreation(true);
@@ -213,7 +227,7 @@ const NCRAssets = () => {
           <Form.Item label="Is it retired?">
             <Radio.Group
               onChange={(e) =>
-                setNewAsset({ ...newAsset!, isretired: e.target.value })
+                setNewAsset({ ...newAsset!, retired: e.target.value })
               }
             >
               <Radio value="true">Yes</Radio>
@@ -223,7 +237,7 @@ const NCRAssets = () => {
           <Form.Item label="Is it active">
             <Radio.Group
               onChange={(e) =>
-                setNewAsset({ ...newAsset!, isactive: e.target.value })
+                setNewAsset({ ...newAsset!, active: e.target.value })
               }
             >
               <Radio value="true">Yes</Radio>

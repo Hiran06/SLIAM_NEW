@@ -1,4 +1,3 @@
-
 spring:
   application:
     name: ncr-app
@@ -59,8 +58,8 @@ management:
   health:
     jms:
       enabled: false
-#    db:
-#      enabled: false
+  #    db:
+  #      enabled: false
   endpoint:
     health:
       show-details: always
@@ -79,7 +78,7 @@ spring:
 
   datasource:
     driverClassName: org.postgresql.Driver
-    url:      jdbc:postgresql://postgres:5432/postgres
+    url: jdbc:postgresql://postgres:5432/postgres
     username: "ncr-user"
     password: "ncr-pass"
 
@@ -94,7 +93,7 @@ spring:
 
   datasource:
     driverClassName: org.postgresql.Driver
-    url:      ${DB_URL}
+    url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
 
@@ -124,5 +123,5 @@ corda-rpc:
     port: ${NODE_NOTARY_PORT}
     username: ${NODE_NOTARY_USERNAME}
     password: ${NODE_NOTARY_PASSWORD}
- 
+
 uploads-dir: /home/spring/csv-files

@@ -7,6 +7,15 @@ export type AssetType = {
   serialNbr: string;
   softwareKeyId: string;
   owner: string;
+  address: {
+    addressLine1: '';
+    addressLine2: '';
+    city: '';
+    state: '';
+    province: '';
+    postalCode: '';
+    country: '';
+  };
   geotag: string;
   contract: string;
   status: string;
@@ -14,7 +23,7 @@ export type AssetType = {
   updatedBy?: string;
   createdAt?: string;
   updatedAt?: string;
-  isactive: boolean;
+  active: boolean;
   isdeleted?: boolean;
-  isretired: boolean;
+  retired: boolean;
 };

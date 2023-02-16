@@ -28,7 +28,7 @@ interface CustomerType {
   hqCountry: string;
   createdAt: string;
   updatedAt: string;
-  isactive: boolean;
+  active: boolean;
 }
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -52,7 +52,7 @@ const customerData: CustomerType[] = [
     hqCountry: 'US',
     createdAt: '21/01/2022',
     updatedAt: '8/02/2023',
-    isactive: false,
+    active: false,
   },
   {
     customerNo: '5345345',
@@ -68,7 +68,7 @@ const customerData: CustomerType[] = [
     hqCountry: 'US',
     createdAt: '21/01/2022',
     updatedAt: '8/02/2023',
-    isactive: false,
+    active: false,
   },
 ];
 
@@ -151,10 +151,10 @@ const NCRClientTable = () => {
     },
     {
       title: 'Active',
-      dataIndex: 'isactive',
-      key: 'isactive',
-      render: (isactive: boolean) => {
-        return isactive ? (
+      dataIndex: 'active',
+      key: 'active',
+      render: (active: boolean) => {
+        return active ? (
           <Tag color="green">Active</Tag>
         ) : (
           <Tag color="red">Inactive</Tag>

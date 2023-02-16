@@ -79,16 +79,16 @@ const AssetTable = () => {
     // },
     {
       title: 'Is Retired',
-      dataIndex: 'isretired',
-      key: 'isretired',
-      render: (_, { isretired, id }) => {
+      dataIndex: 'retired',
+      key: 'retired',
+      render: (text, { retired, id }) => {
         let color = 'green';
-        if (isretired === false) {
+        if (retired === false) {
           color = 'volcano';
         }
         return (
           <Tag color={color} key={id}>
-            {isretired.toString().toUpperCase()}
+            {text}
           </Tag>
         );
       },
@@ -102,7 +102,7 @@ const AssetTable = () => {
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-      render: (_, { status }) => {
+      render: (text, { status }) => {
         let color = 'green';
         if (status === 'pending approval') {
           color = 'volcano';
@@ -112,7 +112,7 @@ const AssetTable = () => {
         }
         return (
           <Tag color={color} key={status}>
-            {status.toUpperCase()}
+            {text}
           </Tag>
         );
       },
@@ -131,16 +131,16 @@ const AssetTable = () => {
     },
     {
       title: 'Active',
-      dataIndex: 'isactive',
-      key: 'isactive',
-      render: (_, { isactive, id }) => {
+      dataIndex: 'active',
+      key: 'active',
+      render: (text, { active, id }) => {
         let color = 'green';
-        if (isactive === false) {
+        if (active === false) {
           color = 'volcano';
         }
         return (
           <Tag color={color} key={id}>
-            {isactive.toString().toUpperCase()}
+            {text}
           </Tag>
         );
       },

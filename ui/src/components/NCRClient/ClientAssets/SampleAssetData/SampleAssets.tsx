@@ -10,12 +10,12 @@ export type Asset = {
   serialNumber: string;
   softwareKeyId: string;
   owner: string;
-  isRetired: string;
+  retired: string;
   contractId: string;
   status: string;
   createdAt: string;
   updatedAt: string;
-  isActive: boolean;
+  active: boolean;
 };
 
 export type AssetMoveHistory = {
@@ -33,12 +33,12 @@ export const asset1: Asset = {
   serialNumber: 'NYC-12345678',
   softwareKeyId: '123456',
   owner: 'NCR',
-  isRetired: 'False',
+  retired: 'False',
   contractId: '9876-5432-1111',
   status: 'pending approval',
   createdAt: '2020-01-01',
   updatedAt: '2023-02-01',
-  isActive: true,
+  active: true,
 };
 
 export const asset1MoveHistory: AssetMoveHistory = {
@@ -67,12 +67,12 @@ export const asset2: Asset = {
   serialNumber: 'NYC-87654321',
   softwareKeyId: '123456',
   owner: 'NCR',
-  isRetired: 'False',
+  retired: 'False',
   contractId: '1234-5678-9101',
   status: 'pending approval',
   createdAt: '2022-01-01',
   updatedAt: '2023-02-08',
-  isActive: true,
+  active: true,
 };
 
 export const asset2MoveHistory: AssetMoveHistory = {
@@ -111,12 +111,12 @@ export const asset3: Asset = {
   serialNumber: 'ATL-12345678',
   softwareKeyId: '123456',
   owner: 'Bank of America',
-  isRetired: 'False',
+  retired: 'False',
   contractId: '5665-7483-9201',
   status: 'service change',
   createdAt: '2022-01-01',
   updatedAt: '2023-02-08',
-  isActive: true,
+  active: true,
 };
 
 export const asset3MoveHistory: AssetMoveHistory = {
@@ -150,12 +150,12 @@ export const asset4: Asset = {
   serialNumber: 'ATL-4444444',
   softwareKeyId: '123456',
   owner: 'Wells Fargo',
-  isRetired: 'False',
+  retired: 'False',
   contractId: '1111-1111-1111',
   status: 'approved',
   createdAt: '2022-01-01',
   updatedAt: '2023-02-08',
-  isActive: true,
+  active: true,
 };
 
 export const asset4MoveHistory: AssetMoveHistory = {
