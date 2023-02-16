@@ -1,6 +1,7 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.AssetDto
+import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -23,16 +24,16 @@ class AssetControllerTest : BaseController() {
 
     @Test
     fun should_no_authentication_fails() {
-        RestAssured.given().`when`().get("/v1/assets").then().statusCode(200)
+        RestAssured.given().`when`().get("/assets").then().statusCode(200)
     }
 
     @Test
     fun should_create_Asset() {
         // Given & When
         val asset = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(createAssetDto())
-            .post("/v1/assets")
+            .post("/assets")
             .then().log().all()
             .statusCode(200).extract().body().`as`(AssetDto::class.java)
         // Then
@@ -43,16 +44,16 @@ class AssetControllerTest : BaseController() {
     fun should_get_asset() {
         // Given
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(createAssetDto())
-            .post("/v1/assets")
+            .post("/assets")
             .then().log().all()
             .statusCode(200)
         // When
         val result = RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/assets")
+            .get("/assets")
             .then()
             .statusCode(200).extract().body().`as`(Array<AssetDto>::class.java)
         // Then
@@ -64,9 +65,9 @@ class AssetControllerTest : BaseController() {
     fun should_get_asset_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/assets/"+UUID.randomUUID())
+            .get("/assets/"+UUID.randomUUID())
             .then()
             .statusCode(404)
     }
@@ -79,14 +80,14 @@ class AssetControllerTest : BaseController() {
         RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(assetDto.copy(contract = contractId))
-            .post("/v1/assets")
+            .post("/assets")
             .then().log().all()
             .statusCode(200)
         // When
         val asset = RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/assets/findByContract?contract=$contractId")
+            .get("/assets/findByContract?contract=$contractId")
             .then()
             .statusCode(200).extract().body().`as`(Array<AssetDto>::class.java)
         // Then
@@ -99,7 +100,7 @@ class AssetControllerTest : BaseController() {
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .delete("/v1/assets/${UUID.randomUUID()}")
+            .delete("/assets/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
     }
@@ -110,7 +111,7 @@ class AssetControllerTest : BaseController() {
         val asset = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(createAssetDto())
-            .post("/v1/assets")
+            .post("/assets")
             .then().log().all()
             .statusCode(200).extract().body().`as`(AssetDto::class.java)
 
@@ -118,7 +119,7 @@ class AssetControllerTest : BaseController() {
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .delete("/v1/assets/${asset.id}")
+            .delete("/assets/${asset.id}")
             .then()
             .statusCode(200)
     }
@@ -131,7 +132,7 @@ class AssetControllerTest : BaseController() {
         val asset = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(assetDto)
-            .post("/v1/assets")
+            .post("/assets")
             .then().log().all()
             .statusCode(200).extract().body().`as`(AssetDto::class.java)
         // When
@@ -139,7 +140,7 @@ class AssetControllerTest : BaseController() {
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
             .body(assetDto.copy(manufacturer = "Test Manufacturer"))
-            .put("/v1/assets/${asset.id}")
+            .put("/assets/${asset.id}")
             .then()
             .statusCode(200).extract().body().`as`(AssetDto::class.java)
         // Then
@@ -154,7 +155,7 @@ class AssetControllerTest : BaseController() {
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
             .body(createAssetDto().copy(owner = "Test Owner"))
-            .put("/v1/assets/${UUID.randomUUID()}")
+            .put("/assets/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
     }

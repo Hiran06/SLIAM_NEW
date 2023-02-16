@@ -19,7 +19,7 @@ data class ContractDto(
     val updatedBy: String?,
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val isactive: Boolean = true
+    val active: Boolean = true
 
 ){
     constructor(contractNbr: String, customer: String, ncrId: String) : this("", contractNbr, "", customer, ncrId, "", LocalDate.now(), LocalDate.now(), "0", "0", LocalDateTime.now(), LocalDateTime.now())
@@ -38,7 +38,7 @@ fun ContractDto.toModel(createdBy: String) = Contract(
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = isactive?: true,
+    isactive = active?: true,
     isdeleted = false
 )
 
@@ -56,5 +56,5 @@ fun Contract.toContractDto() : ContractDto = ContractDto(
     updatedBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
-    isactive = isactive
+    active = isactive
 )

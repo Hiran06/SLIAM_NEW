@@ -1,6 +1,7 @@
 package com.r3.ncr.api.config
 
-import org.jboss.resteasy.client.jaxrs.ResteasyClientBuilder
+import com.r3.ncr.api.service.KeycloakManagementService
+import com.r3.ncr.api.service.KeycloakManagementServiceImpl
 import org.keycloak.OAuth2Constants
 import org.keycloak.adapters.springboot.KeycloakSpringBootConfigResolver
 import org.keycloak.admin.client.Keycloak
@@ -33,6 +34,11 @@ open class KeycloakConfig(
         return KeycloakSpringBootConfigResolver()
     }
 
+    @Bean
+    open fun keycloakManagementService() : KeycloakManagementService {
+        return KeycloakManagementServiceImpl(keycloak())
+    }
+
     /**
         TODO::Client "ncr-client" needs service-account with at least
         "manage-realm", "manage-users" roles for "realm-management"
@@ -43,8 +49,13 @@ open class KeycloakConfig(
             .serverUrl(authServerUrl)
             .realm(realm)
             .clientId(clientId)
+
             .clientSecret(clientSecret)
             .grantType(OAuth2Constants.CLIENT_CREDENTIALS)
+            /*
+            .username("ncr-admin")
+            .password("password")
+            */
             .build()
     }
 

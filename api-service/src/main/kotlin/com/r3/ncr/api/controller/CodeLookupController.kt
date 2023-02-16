@@ -14,7 +14,7 @@ import java.lang.IllegalStateException
 import java.security.Principal
 
 @RestController
-@RequestMapping("/v1/code-lookups")
+@RequestMapping("/code-lookups")
 class CodeLookupController(private var codeLookupService: CodeLookupService) {
 
     private val logger: Logger = LoggerFactory.getLogger(CodeLookupController::class.java)
