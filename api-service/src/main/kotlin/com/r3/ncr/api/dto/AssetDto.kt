@@ -7,7 +7,7 @@ import java.time.LocalDateTime
 data class AssetDto(
 
     val id: String? = null,
-    val assetType: String,
+    val assetType: String? = "ATM",
     val itemInstance: String,
     val manufacturer: String,
     val productId: String,
