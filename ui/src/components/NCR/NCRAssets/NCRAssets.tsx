@@ -74,7 +74,6 @@ const NCRAssets = () => {
     setLoading(true);
     try {
       const response = await AssetsService.createNewAsset({
-        assetType: 'ATM',
         itemInstance: '3388-36326-36',
         productId: '3675-3253-3562',
         manufacturer: 'NCR Corporation',

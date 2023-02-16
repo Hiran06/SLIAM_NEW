@@ -84,7 +84,6 @@ const SingleAsset = () => {
     try {
       const response = await AssetsService.updateAsset(assetID, {
         id: 'd89262f2-4f41-4f44-b118-c183b9052b28',
-        assetType: 'ATM',
         itemInstance: '3388-36326-36d1323',
         manufacturer: 'NCR Corporationd',
         productId: '3675-3253-3562d12323',

@@ -4,6 +4,7 @@ import { BellOutlined, UserOutlined } from '@ant-design/icons';
 import { Layout, Menu, Row, Col } from 'antd';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
+import * as ROUTES from '../../../routes/Routes';
 import Footer from '../../Footer/Footer';
 import MainHeader from '../../Header/Header';
 
@@ -20,7 +21,7 @@ const DashboardNCR: React.FC = () => {
         <Row>
           <Col span={24}>
             <MainHeader />
-            {/* <Menu mode="horizontal" theme="light" className="main-nav">
+            <Menu mode="horizontal" theme="light" className="main-nav">
               <Menu.Item key="home">
                 <Link
                   className={
@@ -63,7 +64,7 @@ const DashboardNCR: React.FC = () => {
                   Clients
                 </Link>
               </Menu.Item>
-            </Menu> */}
+            </Menu>
           </Col>
         </Row>
       </Header>
