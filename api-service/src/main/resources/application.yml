@@ -22,10 +22,10 @@ spring:
 
 # default is to use a local keycloak instance
 keycloak:
-  auth-server-url: http://keycloak:8280
+  auth-server-url: http://localhost:8280
   realm: "ncr"
   resource: "ncr-client"
-  credentials.secret: "xIEYISpq0w1K2xPGtfgYVwl9BEfDKELv"
+  credentials.secret: "PStw8R67RvtuYAqE4SOgF3AjoFDlIl7L"
   disable-trust-manager: true
   public-client: true
 

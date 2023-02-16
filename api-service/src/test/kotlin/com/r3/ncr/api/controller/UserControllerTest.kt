@@ -1,14 +1,15 @@
 /*
+
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.UserDto
+import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.Random
 import java.util.UUID
 
 class UserControllerTest : BaseController() {
@@ -22,16 +23,16 @@ class UserControllerTest : BaseController() {
 
     @Test
     fun should_no_authentication_fails() {
-        RestAssured.given().`when`().get("/v1/users").then().statusCode(200)
+        RestAssured.given().`when`().get("/users").then().statusCode(200)
     }
 
     @Test
     fun should_create_User() {
         // Given & When
         val user = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(createUserDto())
-            .post("/v1/users")
+            .post("/users")
             .then().log().all()
             .statusCode(200).extract().body().`as`(UserDto::class.java)
         // Then
@@ -44,14 +45,14 @@ class UserControllerTest : BaseController() {
         RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(createUserDto())
-            .post("/v1/users")
+            .post("/users")
             .then().log().all()
             .statusCode(200)
         // When
         val result = RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/users")
+            .get("/users")
             .then()
             .statusCode(200).extract().body().`as`(Array<UserDto>::class.java)
         // Then
@@ -65,7 +66,7 @@ class UserControllerTest : BaseController() {
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/users/"+UUID.randomUUID())
+            .get("/users/"+UUID.randomUUID())
             .then()
             .statusCode(404)
     }
@@ -76,7 +77,7 @@ class UserControllerTest : BaseController() {
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .delete("/v1/users/${UUID.randomUUID()}")
+            .delete("/users/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
     }
@@ -87,7 +88,7 @@ class UserControllerTest : BaseController() {
         val user = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(createUserDto())
-            .post("/v1/users")
+            .post("/users")
             .then().log().all()
             .statusCode(200).extract().body().`as`(UserDto::class.java)
 
@@ -95,7 +96,7 @@ class UserControllerTest : BaseController() {
         RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .delete("/v1/users/${user.id}")
+            .delete("/users/${user.id}")
             .then()
             .statusCode(200)
     }
@@ -108,7 +109,7 @@ class UserControllerTest : BaseController() {
         val user = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(userDto)
-            .post("/v1/users")
+            .post("/users")
             .then().log().all()
             .statusCode(200).extract().body().`as`(UserDto::class.java)
         // When
@@ -116,7 +117,7 @@ class UserControllerTest : BaseController() {
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
             .body(userDto.copy(firstName = "Hardew"))
-            .put("/v1/users/${user.id}")
+            .put("/users/${user.id}")
             .then()
             .statusCode(200).extract().body().`as`(UserDto::class.java)
         // Then
@@ -131,7 +132,7 @@ class UserControllerTest : BaseController() {
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
             .body(createUserDto())
-            .put("/v1/users/${UUID.randomUUID()}")
+            .put("/users/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
     }

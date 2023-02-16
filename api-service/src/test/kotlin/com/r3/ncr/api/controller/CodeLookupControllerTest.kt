@@ -1,6 +1,7 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.CodeLookupDto
+import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -18,16 +19,16 @@ class CodeLookupControllerTest : BaseController() {
 
     @Test
     fun no_authentication_fails() {
-        RestAssured.given().`when`().get("/v1/code-lookups").then().statusCode(200)
+        RestAssured.given().`when`().get("/code-lookups").then().statusCode(200)
     }
 
     @Test
     fun create_CodeLookup() {
         // Given & When
         val codeLookup = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(CodeLookupDto("country", "UK", "United Kingdom"))
-            .post("/v1/code-lookups")
+            .post("/code-lookups")
             .then().log().all()
             .statusCode(200).extract().body().`as`(CodeLookupDto::class.java)
         // Then
@@ -38,16 +39,16 @@ class CodeLookupControllerTest : BaseController() {
     fun get_CodeLookup() {
         // Given
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(CodeLookupDto("country", "CN", "Canada"))
-            .post("/v1/code-lookups")
+            .post("/code-lookups")
             .then().log().all()
             .statusCode(200)
         // When
         val result = RestAssured.given()
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/code-lookups")
+            .get("/code-lookups")
             .then()
             .statusCode(200).extract().body().`as`(Array<CodeLookupDto>::class.java)
         // Then
@@ -59,9 +60,9 @@ class CodeLookupControllerTest : BaseController() {
     fun get_codeLookup_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/v1/code-lookups/"+UUID.randomUUID())
+            .get("/code-lookups/"+UUID.randomUUID())
             .then()
             .statusCode(404)
     }
@@ -70,9 +71,9 @@ class CodeLookupControllerTest : BaseController() {
     fun delete_not_existing_code_lookup() {
         // Given & When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .delete("/v1/code-lookups/${UUID.randomUUID()}")
+            .delete("/code-lookups/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
     }
@@ -81,17 +82,17 @@ class CodeLookupControllerTest : BaseController() {
     fun delete_existing_code_lookup() {
         // Given
         val codeLookup = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(CodeLookupDto("country", "IN", "India"))
-            .post("/v1/code-lookups")
+            .post("/code-lookups")
             .then().log().all()
             .statusCode(200).extract().body().`as`(CodeLookupDto::class.java)
 
         // When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .delete("/v1/code-lookups/${codeLookup.id}")
+            .delete("/code-lookups/${codeLookup.id}")
             .then()
             .statusCode(200)
     }
@@ -102,17 +103,17 @@ class CodeLookupControllerTest : BaseController() {
         val codeLookupDto = createCodeLookupDto()
 
         val codeLookup = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(codeLookupDto)
-            .post("/v1/code-lookups")
+            .post("/code-lookups")
             .then().log().all()
             .statusCode(200).extract().body().`as`(CodeLookupDto::class.java)
         // When
         val result = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
             .body(codeLookupDto.copy(value = "USA"))
-            .put("/v1/code-lookups/${codeLookup.id}")
+            .put("/code-lookups/${codeLookup.id}")
             .then()
             .statusCode(200).extract().body().`as`(CodeLookupDto::class.java)
         // Then
@@ -124,10 +125,10 @@ class CodeLookupControllerTest : BaseController() {
     fun update_not_existing_codeLookups() {
         // Given & When & Then
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
             .body(CodeLookupDto("country", "JP", "Japan"))
-            .put("/v1/code-lookups/${UUID.randomUUID()}")
+            .put("/code-lookups/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
     }

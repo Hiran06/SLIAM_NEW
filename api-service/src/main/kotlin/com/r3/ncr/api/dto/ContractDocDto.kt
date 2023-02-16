@@ -14,7 +14,7 @@ data class ContractDocDto(
     val updatedBy: String?,
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val isactive: Boolean = true
+    val active: Boolean = true
 
 )
 
@@ -27,7 +27,7 @@ fun ContractDocDto.toModel(createdBy: String) = ContractDoc (
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = isactive?: true,
+    isactive = active?: true,
     isdeleted = false
 )
 
@@ -41,5 +41,5 @@ fun ContractDoc.toContractDocDto() : ContractDocDto = ContractDocDto(
     updatedBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
-    isactive = isactive
+    active = isactive
 )

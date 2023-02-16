@@ -1,13 +1,13 @@
 
 apply plugin: 'net.corda.plugins.cordapp'
 
-archivesBaseName = "manawan-cordapp-contracts"
+archivesBaseName = "ncr-cordapp-contracts"
 
 cordapp {
     targetPlatformVersion corda_platform_version
     minimumPlatformVersion corda_platform_version
     contract {
-        name "Manawan Contracts"
+        name "Ncr Contracts"
         vendor "R3"
         licence "Apache License, Version 2.0"
         versionId 1

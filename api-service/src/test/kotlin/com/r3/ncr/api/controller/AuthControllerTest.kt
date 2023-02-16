@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Test
 
 class AuthControllerTest : BaseController() {
 
-   /*@Test
+    @Test
     fun login() {
         // Given & When & Then
         val response = RestAssured.given().contentType(ContentType.JSON)
-            .body(LoginDto("admin", "admin"))
+            .body(LoginDto("admin", "admin123"))
             .post("/login")
             .then().log().all()
             .statusCode(200).extract().body().asString()
@@ -23,13 +23,13 @@ class AuthControllerTest : BaseController() {
         val jsonObj = JSONObject(response)
         Assertions.assertNotNull(jsonObj.getString("access_token"))
         Assertions.assertNotNull(jsonObj.getString("refresh_token"))
-    }*/
+    }
 
-    /*@Test
+    @Test
     fun refresh() {
         // Given & When & Then
         val loginResponse = RestAssured.given().contentType(ContentType.JSON)
-            .body(LoginDto("admin", "admin"))
+            .body(LoginDto("admin", "admin123"))
             .post("/login")
             .then().log().all()
             .statusCode(200).extract().body().asString()
@@ -54,5 +54,5 @@ class AuthControllerTest : BaseController() {
         val refreshJsonObj = JSONObject(refreshResponse)
         Assertions.assertNotNull(refreshJsonObj.getString("access_token"))
         Assertions.assertNotNull(refreshJsonObj.getString("refresh_token"))
-    }*/
+    }
 }
