@@ -1,9 +1,20 @@
 import React, { useEffect, useState } from 'react';
 
-import { Button, Card, Space, Table, TablePaginationConfig, Tag } from 'antd';
+import {
+  Button,
+  Card,
+  Col,
+  Input,
+  Row,
+  Space,
+  Table,
+  TablePaginationConfig,
+  Tag,
+} from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
+import './NCRContracts.scss';
 
 interface ContractType {
   key: string;
@@ -146,16 +157,108 @@ const ClientContracts: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const [tableSpan, setSpan] = useState<number>(24);
+
+  const toggleAddContract = (showAdd: boolean) => {
+    const addContract = document.getElementById('addContract')!;
+    if (showAdd) {
+      addContract.style.display = 'block';
+      setSpan(18);
+    } else {
+      addContract.style.display = 'none';
+      setSpan(24);
+    }
+  };
+
   return (
-    <Card title="Contracts" className="h-full">
-      <Table
-        columns={columns}
-        rowKey={(record) => record.key}
-        dataSource={data}
-        pagination={tableParams.pagination}
-        loading={loading}
-      />
-    </Card>
+    <Row gutter={20} className="h-full">
+      <Col span={24}>
+        <Row gutter={25}>
+          <Col span={tableSpan}>
+            <Card className="h-full">
+              <div className="gridHeader">
+                <h1 className="contractsTitle">Contracts</h1>
+                <div className="AddContractButton">
+                  <Button
+                    type="primary"
+                    onClick={() => toggleAddContract(true)}
+                  >
+                    Add Contract
+                  </Button>
+                </div>
+              </div>
+              <Table
+                columns={columns}
+                rowKey={(record) => record.key}
+                dataSource={data}
+                pagination={tableParams.pagination}
+                loading={loading}
+              />
+            </Card>
+          </Col>
+          <Col span={6} className="addContract" id="addContract">
+            <Card className="h-full">
+              <div className="gridHeader">
+                <h1 className="contractsTitle">Add Contract</h1>
+                <div className="AddContractButton">
+                  <button
+                    className="xButton"
+                    onClick={() => toggleAddContract(false)}
+                  >
+                    ⨉
+                  </button>
+                </div>
+              </div>
+              <ul className="UpdatePropsList">
+                <li>Quote ID</li>
+                <li>
+                  <Input placeholder="Quote ID" />
+                </li>
+                <li>Contract Number</li>
+                <li>
+                  <Input placeholder="Contract Number" />
+                </li>
+                <li>Customer ID</li>
+                <li>
+                  <Input placeholder="Customer ID" />
+                </li>
+                <li>Category</li>
+                <li>
+                  <Input placeholder="Category" />
+                </li>
+                <li>Customer</li>
+                <li>
+                  <Input placeholder="Customer" />
+                </li>
+                <li>NCR ID</li>
+                <li>
+                  <Input placeholder="NCR ID" />
+                </li>
+                <li>Status</li>
+                <li>
+                  <Input placeholder="Status" />
+                </li>
+                <li>Start Date</li>
+                <li>
+                  <Input placeholder="Start Date" />
+                </li>
+                <li>End Date</li>
+                <li>
+                  <Input placeholder="End Date" />
+                </li>
+                <li>Active</li>
+              </ul>
+              <button
+                className="saveButton"
+                onClick={() => toggleAddContract(false)}
+              >
+                Save
+              </button>
+            </Card>
+          </Col>
+        </Row>
+      </Col>
+    </Row>
   );
 };
 
