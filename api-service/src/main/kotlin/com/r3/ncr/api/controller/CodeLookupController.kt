@@ -26,9 +26,9 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
             val codeLookupId = codeLookupService.createCodeLookup(codeLookupDto.toModel(principal.getName()))
             ResponseEntity(codeLookupService.getCodeLookupById (codeLookupId).toCodeLookupDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
@@ -40,7 +40,7 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
             val codeLookupList = codeLookupService.listActiveCodeLookup()
             ResponseEntity(codeLookupList.map { it.toCodeLookupDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
@@ -52,7 +52,7 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
             val codeLookupList = codeLookupService.getCodeLookupByCategory(category)
             ResponseEntity(codeLookupList.map { it.toCodeLookupDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
@@ -64,7 +64,7 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
             val codeLookup = codeLookupService.getCodeLookupById(codeLookupId)
             ResponseEntity(codeLookup.toCodeLookupDto(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.NOT_FOUND)
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.NOT_FOUND)
         }
     }
 
@@ -78,9 +78,9 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
         } catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
             }
         }
     }
@@ -95,9 +95,9 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
         } catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
             }
         }
     }
