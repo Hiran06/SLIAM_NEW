@@ -23,7 +23,7 @@ data class CustomerDto(
     val createdBy: String = "0",
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val isactive: Boolean = true
+    val active: Boolean = true
 
 ){
     constructor(customerNbr: String, customerName: String) : this("", customerNbr, customerName, "", "", "", "", "", "", "", "", "", "0", LocalDateTime.now(), LocalDateTime.now())
@@ -46,7 +46,7 @@ fun CustomerDto.toModel(createdBy: String) = Customer(
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = isactive?: true,
+    isactive = active?: true,
     isdeleted = false
 )
 
@@ -65,6 +65,6 @@ fun Customer.toCustomerDto(): CustomerDto = CustomerDto(id = id,
     createdAt = createdAt,
     createdBy = createdBy,
     updatedAt = updatedAt,
-    isactive = isactive
+    active = isactive
 )
 

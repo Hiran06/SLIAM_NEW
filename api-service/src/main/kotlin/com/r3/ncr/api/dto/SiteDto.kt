@@ -33,7 +33,7 @@ data class SiteDto(
     val updatedBy: String,
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val isactive: Boolean
+    val active: Boolean
 ){
     constructor(ncrSiteId: String, customer: String, name: String) : this("", ncrSiteId, customer, name, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now(), true)
 }
@@ -64,7 +64,7 @@ fun SiteDto.toModel(createdBy: String) = Site(
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = isactive?: true,
+    isactive = active?: true,
     isdeleted = false
 
 )
@@ -94,5 +94,5 @@ fun Site.toSiteDto(): SiteDto = SiteDto(id = id,
     updatedBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
-    isactive = isactive
+    active = isactive
 )

@@ -4,7 +4,9 @@ import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
 import com.r3.ncr.api.dto.UserDto
 import com.r3.ncr.api.dto.toUserDto
-import com.r3.ncr.api.service.UserService
+import com.r3.ncr.api.exception.KeycloakUserCreationFailedException
+import com.r3.ncr.api.exception.UserAlreadyExistException
+import com.r3.ncr.api.service.KeycloakManagementService
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.authorization.client.util.HttpResponseException
 import org.keycloak.representations.idm.UserRepresentation
@@ -20,8 +22,8 @@ import java.lang.IllegalStateException
 import java.security.Principal
 
 @RestController
-@RequestMapping("/v1/users")
-class UserController(private var userService: UserService) {
+@RequestMapping("/users")
+class UserController(private var userService: KeycloakManagementService) {
 
     private val logger: Logger = LoggerFactory.getLogger(UserController::class.java)
 
@@ -29,8 +31,15 @@ class UserController(private var userService: UserService) {
     //@PreAuthorize("hasAuthority('ncr')")
     fun createUser(principal: Principal?, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
         return try {
-            val userId = userService.createUser(userDto)
-            ResponseEntity(userService.getUserById(userId).toUserDto(), HttpStatus.OK)
+            if(userService.isUserExist(userDto.email)){
+                throw UserAlreadyExistException("User already exists with email ${userDto.email}")
+            }
+
+            val response = userService.createKeycloakUser(userDto)
+            if(response.status < 200 || response.status >= 300){
+                throw KeycloakUserCreationFailedException(response.status, response.statusInfo.toString(), "Keycloak user creation failed ${response.status} : ${response.statusInfo}")
+            }
+            ResponseEntity(userService.getUserById(org.keycloak.admin.client.CreatedResponseUtil.getCreatedId(response)).toUserDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
         }
@@ -41,7 +50,7 @@ class UserController(private var userService: UserService) {
     fun listActiveUser(): ResponseEntity<Any?> {
         logger.info("getting active user list")
         return try {
-            val userList: List<UserRepresentation> = userService.listActiveUser()
+            val userList: List<UserRepresentation> = userService.listActiveUser(0, 9999)
             val userDtoList = userList.map { it.toUserDto() }.toMutableList()
             ResponseEntity(userDtoList, HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {

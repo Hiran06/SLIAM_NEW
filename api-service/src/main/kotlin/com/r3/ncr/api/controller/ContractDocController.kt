@@ -14,7 +14,7 @@ import java.lang.IllegalStateException
 import java.security.Principal
 
 @RestController
-@RequestMapping("/v1/contract-docs")
+@RequestMapping("/contract-docs")
 class ContractDocController(private var contractDocService: ContractDocService) {
 
     private val logger: Logger = LoggerFactory.getLogger(ContractDocController::class.java)

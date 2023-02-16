@@ -14,7 +14,7 @@ import java.lang.IllegalStateException
 import java.security.Principal
 
 @RestController
-@RequestMapping("/v1/assets")
+@RequestMapping("/assets")
 class AssetController(private var assetService: AssetService) {
 
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
