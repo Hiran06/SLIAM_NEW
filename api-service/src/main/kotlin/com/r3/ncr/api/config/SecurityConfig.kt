@@ -5,6 +5,7 @@ import org.keycloak.adapters.springsecurity.authentication.KeycloakAuthenticatio
 import org.keycloak.adapters.springsecurity.config.KeycloakWebSecurityConfigurerAdapter
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
@@ -25,6 +26,7 @@ enum class SecurityRole(val roleName: String) {
 
 @KeycloakConfiguration
 @EnableWebSecurity
+@Configuration
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
 
@@ -52,19 +54,20 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
 
     override fun configure(http: HttpSecurity) {
         super.configure(http)
-        http.csrf().disable().cors().configurationSource(configurationSource()).and()
+        http.cors().and().csrf().disable().cors().configurationSource(corsConfigurationSource()).and()
             .authorizeRequests()
             .antMatchers("/","/login", "/refreshAccessToken").permitAll()
-            //.anyRequest().authenticated()
+            .anyRequest().permitAll()
     }
 
-    private fun configurationSource(): CorsConfigurationSource {
+    @Bean
+    open fun corsConfigurationSource(): CorsConfigurationSource {
         val source = UrlBasedCorsConfigurationSource()
         val config = CorsConfiguration()
-        config.allowedOrigins = listOf ("*", "localhost:3000");
+        config.allowedOrigins = listOf ("localhost:3000");
         config.allowCredentials = true
         config.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With")
-        config.allowedMethods = listOf<String>("POST")
+        config.allowedMethods = listOf<String>("POST", "PUT", "GET", "DELETE")
         source.registerCorsConfiguration("/**", config);
         return source;
     }
