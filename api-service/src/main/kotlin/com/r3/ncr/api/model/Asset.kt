@@ -33,6 +33,27 @@ data class Asset(
     @Column(name = "owner")
     val owner: String?,
 
+    @Column(name = "address_line1")
+    val addressLine1: String?,
+
+    @Column(name = "address_line2")
+    val addressLine2: String?,
+
+    @Column(name = "city")
+    val city: String,
+
+    @Column(name = "state")
+    val state: String,
+
+    @Column(name = "province")
+    val province: String,
+
+    @Column(name = "postal_code")
+    val postalCode: String,
+
+    @Column(name = "country")
+    val country: String,
+
     @Column(name = "geotag")
     val geotag: String?,
 
@@ -64,6 +85,6 @@ data class Asset(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(id: String?, serialNbr: String, productId: String): this(id, "", "", "", productId, serialNbr, "", "", "", false, "", "", "", "", LocalDateTime.now(), LocalDateTime.now())
+    constructor(id: String?, serialNbr: String, productId: String): this(id, "", "", "", productId, serialNbr, "", "", "", "", "", "", "", "", "", "", false, "", "", "", "", LocalDateTime.now(), LocalDateTime.now())
 
 }
