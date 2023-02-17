@@ -25,7 +25,7 @@ steps:
 - script: |
     echo "AZ_STORAGE_ACCOUNT_NAME = $(AZ_STORAGE_ACCOUNT_NAME)"
     echo "AZ_STORAGE_ACCOUNT_KEY = $(AZ_STORAGE_ACCOUNT_KEY)"
-    echo "AZ_STORAGE_ACCOUNT_CORDAPP_SHARE = $(AZ_STORAGE_ACCOUNT_CORDAPP_SHARE)/$(Build.SourceBranchName)"
+    echo "AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE = $(AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE)/$(Build.SourceBranchName)"
     version=`./gradlew properties -q | grep ^version: | awk '{print $2}'` ;
     echo $version
     echo "##vso[task.setvariable variable=version]$version"
@@ -42,7 +42,7 @@ steps:
     jdkArchitectureOption: 'x64'
     publishJUnitResults: true
     testResultsFiles: '**/TEST-*.xml'
-    tasks: 'clean api-service:build -x test'
+    tasks: 'clean api-service:build --parallel -x test'
 
 - task: Docker@2
   displayName: Build and push api-service image to container registry
@@ -56,6 +56,7 @@ steps:
 
 - task: AzureCLI@2
   displayName: Remove Agent IP from ACR
+  condition: always()
   inputs:
     azureSubscription: Professional-Services-Shared-SP
     scriptType: bash
@@ -76,38 +77,48 @@ steps:
       kubectl rollout restart deployment/api-service -n api-service
     readyTimeout: '20000'
 
-#- task: Gradle@2
-#  displayName: Gradle build Cordapp jars
-#  inputs:
-#    workingDirectory: ''
-#    gradleWrapperFile: 'gradlew'
-#    gradleOptions: '-Xmx3072m'
-#    javaHomeOption: 'JDKVersion'
-#    jdkVersionOption: '1.8.0_302'
-#    jdkArchitectureOption: 'x64'
-#    publishJUnitResults: true
-#    testResultsFiles: '**/TEST-*.xml'
-#    tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib'
+- task: Gradle@2
+  displayName: Gradle build Cordapp jars
+  inputs:
+    workingDirectory: ''
+    gradleWrapperFile: 'gradlew'
+    gradleOptions: '-Xmx3072m'
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.8.0_302'
+    jdkArchitectureOption: 'x64'
+    publishJUnitResults: true
+    testResultsFiles: '**/TEST-*.xml'
+    tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel -x test'
 
-#- task: AzureCLI@2
-#  displayName: Upload cordapp to Azure Storage
-#  inputs:
-#    azureSubscription: Professional-Services-Shared-SP
-#    scriptType: bash
-#    scriptLocation: inlineScript
-#    inlineScript: |
-#      az storage directory create \
-#      --account-name \$(AZ_STORAGE_ACCOUNT_NAME) \
-#      --account-key \$(AZ_STORAGE_ACCOUNT_KEY) \
-#      --share-name \$(AZ_STORAGE_ACCOUNT_CORDAPP_SHARE)-${{ parameters.workspace }}-staging \
-#      --name $(version)
-#
-#      az storage file upload-batch \
-#      --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
-#      --account-key $(AZ_STORAGE_ACCOUNT_KEY) \
-#      --destination $(AZ_STORAGE_ACCOUNT_CORDAPP_SHARE)-${{ parameters.workspace }}-staging/$(version) \
-#      --source build/libs
+- task: AzureCLI@2
+  displayName: Upload cordapps to Azure Storage
+  inputs:
+    azureSubscription: Professional-Services-Shared-SP
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      #az storage directory create \
+      #--account-name \$(AZ_STORAGE_ACCOUNT_NAME) \
+      #--account-key \$(AZ_STORAGE_ACCOUNT_KEY) \
+      #--share-name \$(AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE)-${{ parameters.workspace }} \
+      #--name $(version)
 
+      az storage file upload-batch \
+      --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+      --account-key $(AZ_STORAGE_ACCOUNT_KEY) \
+      --destination $(AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE)-${{ parameters.workspace }} \
+      --source build/libs
+
+- task: SSH@0
+  displayName: Restart worker nodes in Kubernetes
+  inputs:
+    sshEndpoint: 'ncr-nonprod-bastion'
+    runOptions: 'inline'
+    inline: |
+      for NODE in $(WORKER_NODES); do
+        kubectl rollout restart deployment/$NODE -n $NODE
+      done
+    readyTimeout: '20000'
 - task: NodeTool@0
   inputs:
     versionSpec: '16.16.x'
@@ -124,7 +135,7 @@ steps:
   displayName: 'npm build'
 
 - task: AzureCLI@2
-  displayName: Upload cordapp to Azure Storage
+  displayName: Upload UI to Azure Storage
   inputs:
     azureSubscription: Professional-Services-Shared-SP
     scriptType: bash
