@@ -26,6 +26,7 @@ import * as ROUTES from '../../routes/Routes';
 import ContractsService from '../../services/ContractsService';
 import AssetMap from '../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../AssetMap/SampleData';
+import NCRAssetTable from '../NCR/NCRAssetTable/NCRAssetTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const SingleContract = () => {
@@ -35,7 +36,9 @@ const SingleContract = () => {
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [openDeleteContractModal, setOpenDeleteContractModal] = useState(false);
   const [openUpdateContractModal, setOpenUpdateContractModal] = useState(false);
-  const [newContract, setNewContract] = useState<ContractType>();
+  const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
+  const [errorAssetCreation, setErrorAssetCreation] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [deleteMessage, setDeleteMessage] = useState(
     ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
@@ -72,14 +75,15 @@ const SingleContract = () => {
     fetchSingleContract();
   }, [contractID, setSingleContract]);
 
-  const deleteAsset = async () => {
+  const deleteContract = async () => {
+    setLoading(true);
     try {
       const response = await ContractsService.deleteContract(contractID);
       setLoading(false);
       setDeleteMessage('Contract deleted successfully');
       setTimeout(() => {
         navigate(`/ncr/contracts/`);
-      }, 3000);
+      }, 5000);
       return response;
     } catch (error) {
       setLoading(false);
@@ -89,18 +93,22 @@ const SingleContract = () => {
 
   const updateContract = async () => {
     try {
-      const response = await ContractsService.updateContract(contractID, {
-        contractNbr: 'CTR-8924',
-        category: 'Service',
-        customer: '2178421',
-        ncrId: 'NCR-131984',
-        status: 'Active',
-        startDate: '2023-02-15T00:00:00',
-        endDate: '2024-02-15T00:00:00',
-      });
+      const response = await ContractsService.updateContract(
+        contractID,
+        singleContract!
+      );
       console.log(response);
+
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Contract update successfully'
+      );
+      setLoading(false);
+      return response;
     } catch (error) {
-      console.log(error);
+      openNotificationWithIcon('error', 'Failed', 'Contract update failed');
+      setLoading(false);
     }
   };
 
@@ -232,6 +240,12 @@ const SingleContract = () => {
           <AssetMap redData={moveHistory} />
         </Card>
       </Col>
+      <Col span={24}>
+        <br />
+        <Card title="Contract Assets">
+          <NCRAssetTable />
+        </Card>
+      </Col>
       <Modal
         title="Delete Contract"
         open={openDeleteContractModal}
@@ -249,7 +263,8 @@ const SingleContract = () => {
             type="primary"
             size="large"
             danger
-            onClick={() => deleteAsset()}
+            loading
+            onClick={() => deleteContract()}
           >
             Delete Contract
           </Button>,
@@ -258,7 +273,7 @@ const SingleContract = () => {
         {deleteMessage}
       </Modal>{' '}
       <Drawer
-        title="Update Asset"
+        title="Update Contract"
         open={openUpdateContractModal}
         placement="right"
         size="large"
@@ -273,6 +288,7 @@ const SingleContract = () => {
             Cancel
           </Button>,
           <Button
+            style={{ marginLeft: '10px' }}
             key="submit"
             type="primary"
             size="large"
@@ -283,13 +299,19 @@ const SingleContract = () => {
         ]}
       >
         <Form>
+          {successfulAssetCreation && (
+            <>
+              {contextHolder}
+              <br />
+            </>
+          )}
           <Form.Item label="Contract Number">
             <Input
               placeholder="Enter Contract Number"
-              value={newContract?.contractNbr}
+              value={singleContract?.contractNbr}
               onChange={(e) => {
-                setNewContract({
-                  ...newContract!,
+                setSingleContract({
+                  ...singleContract!,
                   contractNbr: e.target.value,
                 });
               }}
@@ -298,35 +320,48 @@ const SingleContract = () => {
           <Form.Item label="Category">
             <Input
               placeholder="Enter Category"
-              value={newContract?.category}
+              value={singleContract?.category}
               onChange={(e) => {
-                setNewContract({ ...newContract!, category: e.target.value });
+                setSingleContract({
+                  ...singleContract!,
+                  category: e.target.value,
+                });
               }}
             />
           </Form.Item>
           <Form.Item label="Customer">
             <Input
               placeholder="Enter Customer Number"
-              value={newContract?.customer}
+              value={singleContract?.customer}
               onChange={(e) => {
-                setNewContract({ ...newContract!, customer: e.target.value });
+                setSingleContract({
+                  ...singleContract!,
+                  customer: e.target.value,
+                });
               }}
             />
           </Form.Item>
           <Form.Item label="NCR ID">
             <Input
               placeholder="Enter NCR ID"
-              value={newContract?.ncrId}
+              value={singleContract?.ncrId}
               onChange={(e) => {
-                setNewContract({ ...newContract!, ncrId: e.target.value });
+                setSingleContract({
+                  ...singleContract!,
+                  ncrId: e.target.value,
+                });
               }}
             />
           </Form.Item>
 
           <Form.Item label="Is the contract active?">
             <Radio.Group
+              value={singleContract?.status}
               onChange={(e) =>
-                setNewContract({ ...newContract!, status: e.target.value })
+                setSingleContract({
+                  ...singleContract!,
+                  status: e.target.value,
+                })
               }
             >
               <Radio value="true">Yes</Radio>
@@ -335,26 +370,21 @@ const SingleContract = () => {
           </Form.Item>
           <Form.Item label="Start Date">
             <DatePicker
+              placeholder={singleContract?.startDate}
               onChange={(date, dateString) =>
-                setNewContract({ ...newContract!, startDate: dateString })
+                setSingleContract({ ...singleContract!, startDate: dateString })
               }
             />
           </Form.Item>
           <Form.Item label="End Date">
             <DatePicker
+              placeholder={singleContract?.endDate}
               onChange={(date, dateString) =>
-                setNewContract({ ...newContract!, endDate: dateString })
+                setSingleContract({ ...singleContract!, endDate: dateString })
               }
             />
           </Form.Item>
           <br />
-          <Button
-            onClick={() => updateContract()}
-            loading={loading}
-            type="primary"
-          >
-            Initialize Contract
-          </Button>
         </Form>
       </Drawer>
     </Row>

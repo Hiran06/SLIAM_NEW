@@ -122,13 +122,11 @@ const AssetTable = () => {
       title: 'Created At',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      render: (text) => <p>{text}</p>,
     },
     {
       title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
-      render: (text) => <p>{text}</p>,
     },
     {
       title: 'Active',

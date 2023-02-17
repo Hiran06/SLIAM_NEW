@@ -189,6 +189,15 @@ const ClientContracts: React.FC = () => {
             onClick={() => onCreateContract()}
             loading={loading}
             type="primary"
+            disabled={
+              newContract?.contractNbr === ' ' &&
+              newContract?.category === '' &&
+              newContract?.customer === '' &&
+              newContract?.ncrId === '' &&
+              newContract?.status === '' &&
+              newContract?.startDate === '' &&
+              newContract?.endDate === ''
+            }
           >
             Initialize Contract
           </Button>

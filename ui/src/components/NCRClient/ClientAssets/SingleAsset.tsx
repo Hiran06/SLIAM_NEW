@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from 'react';
 
 import { ArrowLeftOutlined } from '@ant-design/icons';
@@ -16,11 +17,13 @@ import {
   Drawer,
   Tabs,
   TabsProps,
+  notification,
 } from 'antd';
 import { LatLngTuple } from 'leaflet';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
+import states from '../../../assets/dataStates';
 import './SingleAsset.scss';
 import { AssetType } from '../../../models/AssetType';
 import * as ROUTES from '../../../routes/Routes';
@@ -29,6 +32,8 @@ import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import AssetServices from '../../AssetServices/AssetServices';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
+
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleAsset = () => {
   const [current, setCurrent] = useState('mail');
@@ -42,6 +47,11 @@ const SingleAsset = () => {
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
   const assetID: string = window.location.pathname.split('/').pop()!;
   const moveHistory = asset1MoveHistory;
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+  const [deleteMessage, setDeleteMessage] = useState(
+    ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
+  );
   const items: TabsProps['items'] = [
     // {
     //   label: 'Asset Pending Tasks',
@@ -55,64 +65,63 @@ const SingleAsset = () => {
     },
   ];
 
+  const [api, contextHolder] = notification.useNotification();
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
+
   const onChange = (e: any) => {
     setCurrent(e.key);
   };
+  const fetchSingleAsset = async () => {
+    try {
+      const response = await AssetsService.getAssetByID(assetID);
+      setSingleAsset(response.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
   useEffect(() => {
-    const fetchSingleAsset = async () => {
-      try {
-        const response = await AssetsService.getAssetByID(assetID);
-        setSingleAsset(response.data);
-        console.log(response);
-      } catch (error) {
-        console.log(error);
-      }
-    };
     fetchSingleAsset();
-  }, [assetID, setSingleAsset]);
+  }, []);
 
   const deleteAsset = async () => {
     try {
       const response = await AssetsService.deleteAsset(assetID);
-      console.log(response);
+      setLoading(true);
+      setDeleteMessage('Contract asset successfully');
+      setTimeout(() => {
+        navigate(`/ncr/assets/`);
+      }, 5000);
+      return response;
     } catch (error) {
+      setLoading(false);
       console.log(error);
     }
   };
 
   const updateAsset = async () => {
     try {
-      const response = await AssetsService.updateAsset(assetID, {
-        id: 'd89262f2-4f41-4f44-b118-c183b9052b28',
-        assetType: 'NCR 7167',
-        itemInstance: '3388-36326-36d1323',
-        manufacturer: 'NCR Corporationd',
-        productId: '3675-3253-3562d12323',
-        serialNbr: '98235-35-1245122323',
-        softwareKeyId: 'dfjkghjt34df22323',
-        owner: 'NCR Corporation',
-        address: {
-          addressLine1: '',
-          addressLine2: '',
-          city: '',
-          state: '',
-          province: '',
-          postalCode: '',
-          country: '',
-        },
-        geotag: '',
-        retired: false,
-        contract: '12121223',
-        status: 'US',
-        createdBy: 'unknown',
-        updatedBy: 'unknown',
-        createdAt: '2023-02-16T13:10:28.455',
-        updatedAt: '2023-02-16T13:10:28.456',
-        active: true,
-      });
-      console.log(response);
+      const response = await AssetsService.updateAsset(assetID, singleAsset!);
+      setSingleAsset(response.data);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Asset update successfully'
+      );
+      setLoading(false);
+      return response;
     } catch (error) {
-      console.log(error);
+      openNotificationWithIcon('error', 'Failed', 'Asset update failed');
+      setLoading(false);
     }
   };
 
@@ -136,14 +145,6 @@ const SingleAsset = () => {
       <Col span={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
-            {/* <Button
-              className="updateAssetButton"
-              type="primary"
-              size="large"
-              onClick={() => setOpenPendingTaskAssetsModal(true)}
-            >
-              Pending Tasks
-            </Button> */}
             <Button
               className="updateAssetButton"
               type="primary"
@@ -151,14 +152,6 @@ const SingleAsset = () => {
               onClick={() => setOpenUpdateAssetModal(true)}
             >
               Update Asset
-            </Button>
-            <Button
-              className="updateAssetButton"
-              type="primary"
-              size="large"
-              onClick={() => setOpenUpdateAssetLocationModal(true)}
-            >
-              Update Location
             </Button>
             <Button
               className="updateAssetButton"
@@ -218,6 +211,16 @@ const SingleAsset = () => {
             </li>
             <li>
               <p>
+                <span>Address: </span>
+                {singleAsset?.address?.addressLine1},
+                {singleAsset?.address?.addressLine2},
+                {singleAsset?.address?.city}, {singleAsset?.address?.state},
+                {singleAsset?.address?.postalCode},{' '}
+                {singleAsset?.address?.country}
+              </p>
+            </li>
+            <li>
+              <p>
                 <span>Retired: </span>
                 {singleAsset?.retired}
               </p>
@@ -250,7 +253,7 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>Active: </span>
-                {singleAsset?.active}
+                {singleAsset?.active ? 'Active' : 'Inactive'}
               </p>
             </li>
           </ul>
@@ -275,10 +278,13 @@ const SingleAsset = () => {
         />
         <br />
       </Col>
-      <Modal
+      <Drawer
         title="Update Asset"
         open={openUpdateAssetModal}
-        onCancel={() => setOpenUpdateAssetModal(false)}
+        placement="right"
+        size="large"
+        closable
+        onClose={() => setOpenUpdateAssetModal(false)}
         footer={[
           <Button
             key="back"
@@ -288,6 +294,7 @@ const SingleAsset = () => {
             Cancel
           </Button>,
           <Button
+            style={{ marginLeft: '10px' }}
             key="submit"
             type="primary"
             size="large"
@@ -299,10 +306,52 @@ const SingleAsset = () => {
       >
         <Form>
           <Form.Item label="Manufacturer">
-            <Input placeholder="Enter Manufacturer Name" />
+            <Input
+              placeholder="Enter Manufacturer Name"
+              value={singleAsset?.manufacturer}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  manufacturer: e.target.value,
+                })
+              }
+            />
           </Form.Item>
           <Form.Item label="Product ID">
-            <Input placeholder="Product ID" />
+            <Input
+              placeholder="Product ID"
+              value={singleAsset?.productId}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  productId: e.target.value,
+                })
+              }
+            />
+          </Form.Item>
+          <Form.Item label="Geo Tag">
+            <Input
+              placeholder="Geo Tag"
+              value={singleAsset?.geotag}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  geotag: e.target.value,
+                })
+              }
+            />
+          </Form.Item>
+          <Form.Item label="Owner">
+            <Input
+              placeholder="Owner"
+              value={singleAsset?.owner}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  owner: e.target.value,
+                })
+              }
+            />
           </Form.Item>
           <Form.Item label="Serial Number">
             <Input
@@ -311,34 +360,87 @@ const SingleAsset = () => {
               disabled
             />
           </Form.Item>
-          <Form.Item label="Service Provider">
-            <Input placeholder="Enter Service Provider" />
-          </Form.Item>
+
           <Form.Item label="Expected Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
+            <Input
+              placeholder="Address 1"
+              value={singleAsset?.address?.addressLine1}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  address: {
+                    ...singleAsset?.address,
+                    addressLine1: e.target.value,
+                  },
+                })
+              }
+            />
+            <Input
+              placeholder="Address 2"
+              value={singleAsset?.address?.addressLine2}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  address: {
+                    ...singleAsset?.address,
+                    addressLine2: e.target.value,
+                  },
+                })
+              }
+            />
+            <Input
+              placeholder="City"
+              value={singleAsset?.address?.city}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  address: {
+                    ...singleAsset?.address,
+                    city: e.target.value,
+                  },
+                })
+              }
+            />
+            <Select
+              placeholder="State"
+              value={singleAsset?.address?.state}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  address: {
+                    ...singleAsset?.address,
+                    state: e,
+                  },
+                })
+              }
+            >
+              {states.map((state: any) => (
+                <Select.Option
+                  key={state.abbreviation}
+                  value={state.abbreviation}
+                >
+                  {state.name}
+                </Select.Option>
+              ))}
             </Select>
             <Input placeholder="Zip" />
           </Form.Item>
-          <Form.Item label="Retire ATM?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
-            </Radio.Group>
-          </Form.Item>
-          <Form.Item label="Currently at destination?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
+          <Form.Item label="Is Active?">
+            <Radio.Group
+              value={singleAsset?.active}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  active: e.target.value,
+                })
+              }
+            >
+              <Radio value="true">Yes</Radio>
+              <Radio value="false">No</Radio>
             </Radio.Group>
           </Form.Item>
         </Form>
-      </Modal>
+      </Drawer>
       <Modal
         title="Retire Asset"
         open={openRetireAssetModal}
@@ -356,6 +458,7 @@ const SingleAsset = () => {
             type="primary"
             size="large"
             danger
+            loading={loading}
             onClick={() => deleteAsset()}
           >
             Retire Asset
@@ -367,7 +470,7 @@ const SingleAsset = () => {
         wish to Retire any ATMs, select Update ATM and set Retired to True. This
         action cannot be undone!
       </Modal>{' '}
-      <Modal
+      {/* <Modal
         title="Update Location"
         open={openUpdateAssetLocationModal}
         onCancel={() => setOpenUpdateAssetLocationModal(false)}
@@ -391,7 +494,7 @@ const SingleAsset = () => {
             <Input placeholder="Zip" />
           </Form.Item>
         </Form>
-      </Modal>
+      </Modal> */}
     </Row>
   );
 };

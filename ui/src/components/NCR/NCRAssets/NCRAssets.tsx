@@ -20,6 +20,7 @@ import {
   Space,
 } from 'antd';
 
+import states from '../../../assets/dataStates';
 import { AssetType } from '../../../models/AssetType';
 import AssetsService from '../../../services/AssetsService';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
@@ -73,29 +74,7 @@ const NCRAssets = () => {
   const onCreateAsset = async () => {
     setLoading(true);
     try {
-      const response = await AssetsService.createNewAsset({
-        assetType: 'ATM',
-        itemInstance: '3388-31125-36',
-        productId: '3675-1255-3562',
-        manufacturer: 'NCR Corporation',
-        serialNbr: '98235-15-15451',
-        softwareKeyId: 'v1.23',
-        owner: 'NCR Corporation',
-        geotag: '',
-        address: {
-          addressLine1: 'addressLine1',
-          addressLine2: 'addressLine2',
-          city: 'NY',
-          state: 'state',
-          province: 'province',
-          postalCode: '38453253',
-          country: 'US',
-        },
-        retired: false,
-        contract: null,
-        status: 'US',
-        active: true,
-      });
+      const response = await AssetsService.createNewAsset(newAsset!);
       console.log(response);
       setSuccessfulAssetCreation(true);
       openNotificationWithIcon(
@@ -134,6 +113,24 @@ const NCRAssets = () => {
         onClose={() => setAddNewAssetOpen(!addNewAssetOpen)}
         size="large"
         open={addNewAssetOpen}
+        footer={
+          <>
+            <Button
+              onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
+              type="default"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => onCreateAsset()}
+              loading={loading}
+              type="primary"
+              style={{ marginLeft: '10px' }}
+            >
+              Initialize ATM
+            </Button>
+          </>
+        }
       >
         {successfulAssetCreation && (
           <>
@@ -143,19 +140,6 @@ const NCRAssets = () => {
         )}
 
         <Form>
-          <Form.Item label="Asset Type">
-            <Select
-              placeholder="Select Asset Type"
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  assetType: e.target.value,
-                })
-              }
-            >
-              <Select.Option value="ATM">ATM</Select.Option>
-            </Select>
-          </Form.Item>
           <Form.Item label="Manufacturer">
             <Input
               placeholder="Enter Manufacturer Name"
@@ -192,15 +176,117 @@ const NCRAssets = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Contract">
-            {/* <Input
+          <Form.Item label="Expected Address">
+            <Input
+              placeholder="Address 1"
+              value={newAsset?.address?.addressLine1}
+              onChange={(e) =>
+                setNewAsset({
+                  ...newAsset!,
+                  address: {
+                    ...newAsset?.address,
+                    addressLine1: e.target.value,
+                  },
+                })
+              }
+            />
+            <Input
+              placeholder="Address 2"
+              value={newAsset?.address?.addressLine2}
+              onChange={(e) =>
+                setNewAsset({
+                  ...newAsset!,
+                  address: {
+                    ...newAsset?.address,
+                    addressLine2: e.target.value,
+                  },
+                })
+              }
+            />
+            <Input
+              placeholder="City"
+              value={newAsset?.address?.city}
+              onChange={(e) =>
+                setNewAsset({
+                  ...newAsset!,
+                  address: {
+                    ...newAsset?.address,
+                    city: e.target.value,
+                  },
+                })
+              }
+            />
+            <Select
+              placeholder="State"
+              value={newAsset?.address?.state}
+              onChange={(e) =>
+                setNewAsset({
+                  ...newAsset!,
+                  address: {
+                    ...newAsset?.address,
+                    state: e,
+                  },
+                })
+              }
+            >
+              {states.map((state: any) => (
+                <Select.Option
+                  key={state.abbreviation}
+                  value={state.abbreviation}
+                >
+                  {state.name}
+                </Select.Option>
+              ))}
+            </Select>
+            <Input
+              placeholder="Zip Code"
+              value={newAsset?.address?.postalCode}
+              onChange={(e) =>
+                setNewAsset({
+                  ...newAsset!,
+                  address: {
+                    ...newAsset?.address,
+                    postalCode: e.target.value,
+                  },
+                })
+              }
+            />
+            <Input
+              placeholder="Province"
+              value={newAsset?.address?.province}
+              onChange={(e) =>
+                setNewAsset({
+                  ...newAsset!,
+                  address: {
+                    ...newAsset?.address,
+                    province: e.target.value,
+                  },
+                })
+              }
+            />
+            <Input
+              placeholder="Country"
+              value={newAsset?.address?.country}
+              onChange={(e) =>
+                setNewAsset({
+                  ...newAsset!,
+                  address: {
+                    ...newAsset?.address,
+                    country: e.target.value,
+                  },
+                })
+              }
+            />
+          </Form.Item>
+          {/* <Form.Item label="Contract">
+            <Input
               placeholder="Enter Contract Number"
               value={newAsset?.contract}
               onChange={(e) => {
                 setNewAsset({ ...newAsset!, contract: e.target.value });
               }}
-            /> */}
-          </Form.Item>
+            />
+          </Form.Item> */}
 
           {/* <Form.Item label="Expected Address">
             <Input placeholder="Address 1" />
@@ -219,16 +305,6 @@ const NCRAssets = () => {
               <Radio value="2">No</Radio>
             </Radio.Group>
           </Form.Item> */}
-          <Form.Item label="Is it retired?">
-            <Radio.Group
-              onChange={(e) =>
-                setNewAsset({ ...newAsset!, retired: e.target.value })
-              }
-            >
-              <Radio value="true">Yes</Radio>
-              <Radio value="false">No</Radio>
-            </Radio.Group>
-          </Form.Item>
           <Form.Item label="Is it active">
             <Radio.Group
               onChange={(e) =>
@@ -239,13 +315,6 @@ const NCRAssets = () => {
               <Radio value="false">No</Radio>
             </Radio.Group>
           </Form.Item>
-          <Button
-            onClick={() => onCreateAsset()}
-            loading={loading}
-            type="primary"
-          >
-            Initialize ATM
-          </Button>
         </Form>
         {/* <Divider>or </Divider>
          <h3>Upload ATM</h3>
