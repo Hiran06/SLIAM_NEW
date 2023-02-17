@@ -5,7 +5,6 @@ keycloak:
   ssl-required: external
   realm: master
   resource: master
-  credentials.secret: ""
 
 spring:
   liquibase:

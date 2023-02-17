@@ -19,7 +19,6 @@ class AssetController(private var assetService: AssetService) {
 
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
-    @CrossOrigin
     @PostMapping
     //@PreAuthorize("hasAuthority('ncr')")
     fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
