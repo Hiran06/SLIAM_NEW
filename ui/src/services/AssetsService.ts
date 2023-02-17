@@ -27,9 +27,7 @@ const getAssets = async () => {
  */
 const createNewAsset = async (asset: AssetType) => {
   try {
-    const response = await axios.post(`assets`, {
-      asset,
-    });
+    const response = await axios.post(`assets`, asset);
     return response;
   } catch (error) {
     throw error;
@@ -77,7 +75,7 @@ const deleteAsset = async (assetID: string) => {
  */
 const updateAsset = async (assetID: string, asset: AssetType) => {
   try {
-    const response = await axios.put(`assets/${assetID}`, { asset });
+    const response = await axios.put(`assets/${assetID}`, asset);
     return response;
   } catch (error) {
     throw error;

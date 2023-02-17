@@ -84,6 +84,7 @@ const SingleAsset = () => {
     try {
       const response = await AssetsService.updateAsset(assetID, {
         id: 'd89262f2-4f41-4f44-b118-c183b9052b28',
+        assetType: 'NCR 7167',
         itemInstance: '3388-36326-36d1323',
         manufacturer: 'NCR Corporationd',
         productId: '3675-3253-3562d12323',
@@ -170,7 +171,7 @@ const SingleAsset = () => {
           </div>
         </div>
       </Col>
-      <Col span={6}>
+      <Col span={8}>
         <Card title="Asset Information">
           <ul className="AssetPropsList">
             <li>
@@ -255,7 +256,7 @@ const SingleAsset = () => {
           </ul>
         </Card>
       </Col>
-      <Col span={18}>
+      <Col span={16}>
         <Card title="Move History">
           <AssetMap
             redData={moveHistory.reconLocations}
@@ -354,6 +355,7 @@ const SingleAsset = () => {
             key="submit"
             type="primary"
             size="large"
+            danger
             onClick={() => deleteAsset()}
           >
             Retire Asset

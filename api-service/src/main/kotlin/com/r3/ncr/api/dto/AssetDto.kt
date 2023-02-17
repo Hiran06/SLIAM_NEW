@@ -8,7 +8,7 @@ data class AssetDto(
 
     val id: String? = null,
     val assetType: String? = "ATM",
-    val itemInstance: String,
+    val itemInstance: String = "Default",
     val manufacturer: String,
     val productId: String,
     val serialNbr: String,

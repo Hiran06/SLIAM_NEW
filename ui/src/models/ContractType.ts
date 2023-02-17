@@ -1,5 +1,5 @@
 export type ContractType = {
-  id: string;
+  id?: string;
   contractNbr: string;
   category: string;
   customer: string;
@@ -7,9 +7,9 @@ export type ContractType = {
   status: string;
   startDate: string;
   endDate: string;
-  createdBy: string;
-  updatedBy: string;
-  createdAt: string;
-  updatedAt: string;
-  active: true;
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  active?: true;
 };

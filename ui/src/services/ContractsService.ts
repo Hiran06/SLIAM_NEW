@@ -27,9 +27,7 @@ const getContracts = async () => {
  */
 const createNewContract = async (contract: ContractType) => {
   try {
-    const response = await axios.post(`contracts`, {
-      contract,
-    });
+    const response = await axios.post(`contracts`, contract);
     return response;
   } catch (error) {
     throw error;
@@ -77,7 +75,7 @@ const deleteContract = async (contractID: string) => {
  */
 const updateContract = async (contractID: string, contract: ContractType) => {
   try {
-    const response = await axios.put(`contracts/${contractID}`, { contract });
+    const response = await axios.put(`contracts/${contractID}`, contract);
     return response;
   } catch (error) {
     throw error;

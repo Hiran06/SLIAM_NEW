@@ -74,10 +74,11 @@ const NCRAssets = () => {
     setLoading(true);
     try {
       const response = await AssetsService.createNewAsset({
-        itemInstance: '3388-36326-36',
-        productId: '3675-3253-3562',
+        assetType: 'ATM',
+        itemInstance: '3388-31125-36',
+        productId: '3675-1255-3562',
         manufacturer: 'NCR Corporation',
-        serialNbr: '98235-35-12451',
+        serialNbr: '98235-15-15451',
         softwareKeyId: 'v1.23',
         owner: 'NCR Corporation',
         geotag: '',
@@ -97,15 +98,15 @@ const NCRAssets = () => {
       });
       console.log(response);
       setSuccessfulAssetCreation(true);
-      // openNotificationWithIcon(
-      //   'success',
-      //   'Success',
-      //   'Asset created successfully'
-      // );
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Asset created successfully'
+      );
       setLoading(false);
     } catch (error) {
       setErrorAssetCreation(true);
-      // openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
+      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
       setLoading(false);
     }
   };

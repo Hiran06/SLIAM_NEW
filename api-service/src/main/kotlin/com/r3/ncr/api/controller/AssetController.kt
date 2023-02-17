@@ -1,5 +1,6 @@
 package com.r3.ncr.api.controller
 
+import com.fasterxml.jackson.annotation.JsonCreator
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.AssetService
@@ -21,6 +22,7 @@ class AssetController(private var assetService: AssetService) {
 
     @CrossOrigin
     @PostMapping
+    @JsonCreator
     //@PreAuthorize("hasAuthority('ncr')")
     fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {

@@ -17,6 +17,7 @@ import org.springframework.security.web.authentication.session.SessionAuthentica
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+import org.springframework.web.filter.CommonsRequestLoggingFilter
 
 
 enum class SecurityRole(val roleName: String) {
@@ -64,12 +65,22 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
     open fun corsConfigurationSource(): CorsConfigurationSource {
         val source = UrlBasedCorsConfigurationSource()
         val config = CorsConfiguration()
-        config.allowedOrigins = listOf ("localhost:3000");
+        config.allowedOrigins = listOf ("localhost:3000","*");
         config.allowCredentials = true
         config.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With")
         config.allowedMethods = listOf<String>("POST", "PUT", "GET", "DELETE")
         source.registerCorsConfiguration("/**", config);
         return source;
+    }
+    @Bean
+    open fun logFilter(): CommonsRequestLoggingFilter? {
+        val filter = CommonsRequestLoggingFilter()
+        filter.setIncludeQueryString(true)
+        filter.setIncludePayload(true)
+        filter.setMaxPayloadLength(10000)
+        filter.isIncludeHeaders = false
+        filter.setAfterMessagePrefix("REQUEST DATA: ")
+        return filter
     }
 
 }

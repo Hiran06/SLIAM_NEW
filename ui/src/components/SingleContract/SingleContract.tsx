@@ -1,42 +1,109 @@
 import React, { useEffect, useState } from 'react';
 
-import { Breadcrumb, Button, Card, Col, Input, Row, Table } from 'antd';
+import {
+  Breadcrumb,
+  Button,
+  Card,
+  Col,
+  DatePicker,
+  Drawer,
+  Form,
+  Input,
+  Modal,
+  Radio,
+  Row,
+  Select,
+  Table,
+  notification,
+} from 'antd';
 import { LatLngTuple } from 'leaflet';
 import './SingleContract.scss';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
-import {
-  contract1,
-  contract1AssetLocations,
-} from './SampleContracts/SampleContractData';
+import { contract1AssetLocations } from './SampleContracts/SampleContractData';
+import { ContractType } from '../../models/ContractType';
+import * as ROUTES from '../../routes/Routes';
+import ContractsService from '../../services/ContractsService';
 import AssetMap from '../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../AssetMap/SampleData';
-import AssetTable from '../AssetTable/AssetTable';
 
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const SingleContract = () => {
-  const fetchCustomerData = () => {
-    fetch('http://localhost:3000/api/ncrclient/customer').then((response) =>
-      response.json()
-    );
-  };
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
-  const singleContractInfo = contract1;
   const moveHistory = contract1AssetLocations;
+  const [singleContract, setSingleContract] = useState<ContractType>()!;
+  const contractID: string = window.location.pathname.split('/').pop()!;
+  const [openDeleteContractModal, setOpenDeleteContractModal] = useState(false);
+  const [openUpdateContractModal, setOpenUpdateContractModal] = useState(false);
+  const [newContract, setNewContract] = useState<ContractType>();
+  const [loading, setLoading] = useState(false);
+  const [deleteMessage, setDeleteMessage] = useState(
+    ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
+  );
+  const [api, contextHolder] = notification.useNotification();
+
+  const navigate = useNavigate();
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
 
   useEffect(() => {
     setMapData(mapData);
   }, [mapData, setMapData]);
 
-  const [clientCustomer, setCustomer] = useState<string>(
-    singleContractInfo.customer
-  );
-  const handleChange = (e: any) => {
-    setCustomer(e.target.value);
-    console.log(e.target.value);
-    console.log('hi??');
+  useEffect(() => {
+    const fetchSingleContract = async () => {
+      try {
+        const response = await ContractsService.getContractByID(contractID);
+        setSingleContract(response.data);
+        console.log(response);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    fetchSingleContract();
+  }, [contractID, setSingleContract]);
+
+  const deleteAsset = async () => {
+    try {
+      const response = await ContractsService.deleteContract(contractID);
+      setLoading(false);
+      setDeleteMessage('Contract deleted successfully');
+      setTimeout(() => {
+        navigate(`/ncr/contracts/`);
+      }, 3000);
+      return response;
+    } catch (error) {
+      setLoading(false);
+      console.log(error);
+    }
   };
 
-  const navigate = useNavigate();
+  const updateContract = async () => {
+    try {
+      const response = await ContractsService.updateContract(contractID, {
+        contractNbr: 'CTR-8924',
+        category: 'Service',
+        customer: '2178421',
+        ncrId: 'NCR-131984',
+        status: 'Active',
+        startDate: '2023-02-15T00:00:00',
+        endDate: '2024-02-15T00:00:00',
+      });
+      console.log(response);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   const toggleUpdate = (showInput: boolean) => {
     const contractProps = document.getElementById('ContractProps')!;
     const updateProps = document.getElementById('UpdateProps')!;
@@ -53,108 +120,243 @@ const SingleContract = () => {
   return (
     <Row gutter={20} className="h-full">
       <Col span={24}>
-        <Row gutter={25}>
-          <Col span={6}>
-            <Breadcrumb>
-              <Breadcrumb.Item>Contracts</Breadcrumb.Item>
-              <Breadcrumb.Item>Single Contract View</Breadcrumb.Item>
-            </Breadcrumb>
-            <Button
-              className="backButton"
-              onClick={() => navigate(`/ncr/contracts`)}
-            >
-              ← Back
-            </Button>
-            <Card id="ContractProps">
-              <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                <b>Contract Information</b>
-              </h1>
-              <ul className="AssetPropsList">
-                <li>Quote ID: {singleContractInfo.id}</li>
-                <li>Contract Number: {singleContractInfo.contractNbr}</li>
-                <li>Customer ID: {singleContractInfo.customerId}</li>
-                <li>Category: {singleContractInfo.category}</li>
-                <li>Customer: {clientCustomer}</li>
-                <li>Asset Count: {singleContractInfo.assetCount}</li>
-                <li>NCR ID: {singleContractInfo.ncrId}</li>
-                <li>Status: {singleContractInfo.status}</li>
-                <li>Start Date: {singleContractInfo.startDate}</li>
-                <li>End Date: {singleContractInfo.endDate}</li>
-                <li>Created: {singleContractInfo.createdAt}</li>
-                <li>Updated: {singleContractInfo.updatedAt}</li>
-                <li>Active: {singleContractInfo.isActive.toString()}</li>
-              </ul>
-              <button
-                className="updateAssetButton"
-                onClick={() => toggleUpdate(true)}
-              >
-                Update Contract
-              </button>
-            </Card>
-            <Card className="updateProps" id="UpdateProps">
-              <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                <b>Update Contract</b>
-              </h1>
-              <ul className="UpdatePropsList">
-                <li>Quote ID</li>
-                <li>
-                  <Input placeholder={singleContractInfo.id} />
-                </li>
-                <li>Contract Number</li>
-                <li>
-                  <Input placeholder={singleContractInfo.contractNbr} />
-                </li>
-                <li>Customer ID</li>
-                <li>
-                  <Input placeholder={singleContractInfo.customerId} />
-                </li>
-                <li>Category</li>
-                <li>
-                  <Input placeholder={singleContractInfo.category} />
-                </li>
-                <li>Customer</li>
-                <li>
-                  <Input
-                    placeholder={singleContractInfo.customer}
-                    id="Customer"
-                  />
-                </li>
-                <li>NCR ID: {singleContractInfo.ncrId}</li>
-                <li>Status: {singleContractInfo.status}</li>
-                <li>Start Date: {singleContractInfo.startDate}</li>
-                <li>End Date: {singleContractInfo.endDate}</li>
-                <li>Active: {singleContractInfo.isActive.toString()}</li>
-              </ul>
-              <button
-                className="saveButton"
-                onClick={() => toggleUpdate(false)}
-              >
-                Save
-              </button>
-            </Card>
-          </Col>
-          <Col span={18}>
-            <div className="flex-end">
-              <Button
-                className="pendingTasksButton"
-                type="primary"
-                onClick={() => navigate(`/ncr/contracts/:id/pending-tasks`)}
-              >
-                Pending Tasks
-              </Button>
-            </div>
-            <Card>
-              <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                <b>Assets</b>
-              </h1>
-              <AssetMap redData={moveHistory} />
-            </Card>
-            <Card>
-              <AssetTable />
-            </Card>
-          </Col>
-        </Row>
+        <Breadcrumb style={{ margin: '16px 0' }}>
+          <Breadcrumb.Item>
+            <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
+          </Breadcrumb.Item>
+          <Breadcrumb.Item>
+            <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`}>
+              Contracts
+            </Link>
+          </Breadcrumb.Item>
+          <Breadcrumb.Item>Contract: {singleContract?.id}</Breadcrumb.Item>
+        </Breadcrumb>
       </Col>
+      <Col span={24}>
+        <div className="asset-cta-toolbar">
+          <div className="asset-action-buttons">
+            {/* <Button
+              className="updateAssetButton"
+              type="primary"
+              size="large"
+              onClick={() => setOpenPendingTaskAssetsModal(true)}
+            >
+              Pending Tasks
+            </Button> */}
+            <Button
+              className="updateAssetButton"
+              type="primary"
+              size="large"
+              onClick={() => setOpenUpdateContractModal(true)}
+            >
+              Update Contract
+            </Button>
+            <Button
+              className="updateAssetButton"
+              type="primary"
+              size="large"
+              onClick={() => setOpenDeleteContractModal(true)}
+            >
+              Delete Contract
+            </Button>
+          </div>
+        </div>
+      </Col>
+      <Col span={8}>
+        <Card id="ContractProps">
+          <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
+            <b>Contract Information</b>
+          </h1>
+          <ul className="AssetPropsList">
+            <li>
+              <p>
+                <span>Quote ID:</span> {singleContract?.id}{' '}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Contract Number:</span> {singleContract?.contractNbr}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Customer ID:</span> {singleContract?.customer}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Category:</span> {singleContract?.category}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>NCR ID: </span>
+                {singleContract?.ncrId}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Status:</span> {singleContract?.status}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Start Date:</span> {singleContract?.startDate}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>End Date:</span> {singleContract?.endDate}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Created: </span>
+                {singleContract?.createdAt}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Updated:</span> {singleContract?.updatedAt}
+              </p>
+            </li>
+            {/* <li>Active: {singleContract?.active}</li> */}
+          </ul>
+        </Card>
+      </Col>
+      <Col span={16}>
+        <Card>
+          <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
+            <b>Assets</b>
+          </h1>
+          <AssetMap redData={moveHistory} />
+        </Card>
+      </Col>
+      <Modal
+        title="Delete Contract"
+        open={openDeleteContractModal}
+        onCancel={() => setOpenDeleteContractModal(false)}
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenDeleteContractModal(false)}
+          >
+            Cancel
+          </Button>,
+          <Button
+            key="submit"
+            type="primary"
+            size="large"
+            danger
+            onClick={() => deleteAsset()}
+          >
+            Delete Contract
+          </Button>,
+        ]}
+      >
+        {deleteMessage}
+      </Modal>{' '}
+      <Drawer
+        title="Update Asset"
+        open={openUpdateContractModal}
+        placement="right"
+        size="large"
+        closable
+        onClose={() => setOpenUpdateContractModal(false)}
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenUpdateContractModal(false)}
+          >
+            Cancel
+          </Button>,
+          <Button
+            key="submit"
+            type="primary"
+            size="large"
+            onClick={() => updateContract()}
+          >
+            Update Contract
+          </Button>,
+        ]}
+      >
+        <Form>
+          <Form.Item label="Contract Number">
+            <Input
+              placeholder="Enter Contract Number"
+              value={newContract?.contractNbr}
+              onChange={(e) => {
+                setNewContract({
+                  ...newContract!,
+                  contractNbr: e.target.value,
+                });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Category">
+            <Input
+              placeholder="Enter Category"
+              value={newContract?.category}
+              onChange={(e) => {
+                setNewContract({ ...newContract!, category: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Customer">
+            <Input
+              placeholder="Enter Customer Number"
+              value={newContract?.customer}
+              onChange={(e) => {
+                setNewContract({ ...newContract!, customer: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="NCR ID">
+            <Input
+              placeholder="Enter NCR ID"
+              value={newContract?.ncrId}
+              onChange={(e) => {
+                setNewContract({ ...newContract!, ncrId: e.target.value });
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item label="Is the contract active?">
+            <Radio.Group
+              onChange={(e) =>
+                setNewContract({ ...newContract!, status: e.target.value })
+              }
+            >
+              <Radio value="true">Yes</Radio>
+              <Radio value="false">No</Radio>
+            </Radio.Group>
+          </Form.Item>
+          <Form.Item label="Start Date">
+            <DatePicker
+              onChange={(date, dateString) =>
+                setNewContract({ ...newContract!, startDate: dateString })
+              }
+            />
+          </Form.Item>
+          <Form.Item label="End Date">
+            <DatePicker
+              onChange={(date, dateString) =>
+                setNewContract({ ...newContract!, endDate: dateString })
+              }
+            />
+          </Form.Item>
+          <br />
+          <Button
+            onClick={() => updateContract()}
+            loading={loading}
+            type="primary"
+          >
+            Initialize Contract
+          </Button>
+        </Form>
+      </Drawer>
     </Row>
   );
 };

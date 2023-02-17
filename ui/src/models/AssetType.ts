@@ -1,6 +1,6 @@
 export type AssetType = {
   id?: string;
-  assetType?: string;
+  assetType: string;
   itemInstance?: string;
   manufacturer?: string;
   productId?: string;
