@@ -7,14 +7,20 @@ import java.time.LocalDateTime
 data class AssetDto(
 
     val id: String? = null,
-    val assetType: String? = "ATM",
+    val assetType: String?,
     val itemInstance: String,
     val manufacturer: String,
     val productId: String,
     val serialNbr: String,
     val softwareKeyId: String?,
     val owner: String?,
-    val address: Address?,
+    val addressLine1: String?,
+    val addressLine2: String?,
+    val city: String,
+    val state: String,
+    val province: String,
+    val postalCode: String,
+    val country: String,
     val geotag: String?,
     val retired: Boolean,
     val contract: String?,
@@ -26,7 +32,7 @@ data class AssetDto(
     val active: Boolean = true
 
 ){
-    constructor(itemInstance: String, productId: String, serialNbr: String, softwareKeyId: String?) : this("", "", itemInstance, "", productId, serialNbr, softwareKeyId, "", null,"", false, "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
+    constructor(itemInstance: String, productId: String, serialNbr: String, softwareKeyId: String?) : this("", "", itemInstance, "", productId, serialNbr, softwareKeyId, "", null,"", "","","","","","",false, "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
 }
 
 fun AssetDto.toModel(createdBy: String) = Asset(
@@ -38,6 +44,13 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     serialNbr = serialNbr,
     softwareKeyId = softwareKeyId,
     owner = owner,
+    addressLine1 = addressLine1,
+    addressLine2 = addressLine2,
+    city = city,
+    state = state,
+    province = province,
+    postalCode = postalCode,
+    country = country,
     geotag = geotag,
     isretired = retired,
     contract = contract,
@@ -60,7 +73,13 @@ fun Asset.toAssetDto() : AssetDto = AssetDto(
     serialNbr = serialNbr,
     softwareKeyId = softwareKeyId,
     owner = owner,
-    address = Address("","", "","","","",""),
+    addressLine1 = addressLine1,
+    addressLine2 = addressLine2,
+    city = city,
+    state = state,
+    province = province,
+    postalCode = postalCode,
+    country = country,
     geotag = geotag,
     retired = isretired,
     contract = contract,
