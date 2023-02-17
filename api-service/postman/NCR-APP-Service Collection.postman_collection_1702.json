@@ -12,6 +12,9 @@
 				{
 					"name": "/login",
 					"request": {
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "POST",
 						"header": [],
 						"body": {
@@ -31,7 +34,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"login"
 							]
 						}
@@ -59,7 +61,6 @@
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"login"
 									]
 								}
@@ -117,7 +118,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"refreshToken\": \"pramod.yadav@r3.com\"\n}",
+							"raw": "{\n    \"refreshToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJjMGE1OTMxNy04MWFiLTQzNGItOGVjOS0xMzAwZmJhNWIzNjUifQ.eyJleHAiOjE2NzU3Njc0MjEsImlhdCI6MTY3NTc2NTYyMSwianRpIjoiYmFjMGU4MzUtMTQ0Ni00MDc3LTlmMjEtNjVmOTMzMTc4ZmZkIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiI3MzAzMTIyNS02YjliLTRkNWUtYTI4Ny1kODI2MmFmMjJmZDIiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiJjYTJlNDc3MS02ODRiLTRhYTYtOTU0NS0zMTI2MDI0MjFmMzAiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiJjYTJlNDc3MS02ODRiLTRhYTYtOTU0NS0zMTI2MDI0MjFmMzAifQ.fOaBBnQcInGM6XTLJLrB7HB81Wp8oUlvt_5AFoZ69hU\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -132,7 +133,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"refreshAccessToken"
 							]
 						}
@@ -160,7 +160,6 @@
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"refreshAccessToken"
 									]
 								}
@@ -231,7 +230,7 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/users",
+							"raw": "http://localhost:8080/v1/users",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -243,79 +242,7 @@
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "/users",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"email\":\"john.depro@r3.com\",\n    \"firstName\": \"John\",\n    \"lastName\": \"Deprvkovitz\",\n    \"password\": \"password\",\n    \"phone\":\"214-214-252\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/users",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"v1",
-										"users"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "plain",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "text/plain;charset=UTF-8"
-								},
-								{
-									"key": "Content-Length",
-									"value": "36"
-								},
-								{
-									"key": "Date",
-									"value": "Tue, 07 Feb 2023 10:29:33 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "a8ff1766-3dca-44ea-bb19-f550d195dc0f"
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "Update User",
@@ -339,7 +266,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"users",
 								"73031225-6b9b-4d5e-a287-d8262af22fd2"
 							]
@@ -368,7 +294,6 @@
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"users",
 										"73031225-6b9b-4d5e-a287-d8262af22fd2"
 									]
@@ -437,7 +362,7 @@
 							}
 						],
 						"url": {
-							"raw": "http://localhost:8080/users",
+							"raw": "http://localhost:8080/v1/users",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -474,7 +399,6 @@
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"users"
 									]
 								}
@@ -528,6 +452,16 @@
 				{
 					"name": "Get User Profile",
 					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI0OHlUX2dvNjFtZWdwcUl2dFBUMVY4SnB3RXFndy1KT0ZuSi15Njg5dDB3In0.eyJleHAiOjE2NzU5NDQ0OTgsImlhdCI6MTY3NTk0NDE5OCwianRpIjoiMzZlODQwYzUtOGFjYi00NzBlLTgwMDUtOTgxMmNiZmQ1N2E5IiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiI3MzAzMTIyNS02YjliLTRkNWUtYTI4Ny1kODI2MmFmMjJmZDIiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6ImQwYTg5NGU5LWFjNWMtNDI4Ni1iZDkyLTRmOTQ1YzQ4NDVhZCIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiZDBhODk0ZTktYWM1Yy00Mjg2LWJkOTItNGY5NDVjNDg0NWFkIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.cO5E8uqniXD29s0QVkqDES_HOjRXTLuLDtNScRPK_HYzjepygwnGNg8LnJOUC72PeOII_WoUgGHwgiN43RM5K2DOgFeUtltXR--OZt1vpkqxstLIFG3HcedAMLQGfmVzyHdMllvey0YgsgD37GwQ3s_NrMDcOguHntX34VaOVO8hfVX01P5Sjf7aVG3cykdEFVqh8QxXr6Ck_HSCklb54X_rrZKXsqLA9teYGYaWnJGie8KtyVXtpWOQ-bjmjHyiAnYsckaS6g_cyyxkjWMFbGFKX0aLXZMYpxfxpMRq4-Bimb4NMTWnnRI-C0spDMw0y49aDWtrKJoPuhp6ZhOArA",
+									"type": "string"
+								}
+							]
+						},
 						"method": "GET",
 						"header": [
 							{
@@ -539,11 +473,6 @@
 								"key": "Content-Type",
 								"value": "application/json",
 								"type": "default"
-							},
-							{
-								"key": "Authorization",
-								"value": "Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI0OHlUX2dvNjFtZWdwcUl2dFBUMVY4SnB3RXFndy1KT0ZuSi15Njg5dDB3In0.eyJleHAiOjE2NzU3ODAzODMsImlhdCI6MTY3NTc4MDA4MywianRpIjoiNmIwYjY1NzgtNGUzNS00ZTY2LWFjMzctZDJiMjQ3YjU5Y2Q2IiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiI3MzAzMTIyNS02YjliLTRkNWUtYTI4Ny1kODI2MmFmMjJmZDIiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6IjhjMGFkMjE2LTZiYjItNDVhZi1iNDMyLTdiY2I3YTY0YTMwNiIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiOGMwYWQyMTYtNmJiMi00NWFmLWI0MzItN2JjYjdhNjRhMzA2IiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.DXa7bukRGc5BxccYgorTxao9IiaaVU0xXiNwcZSbEBOPIKn9WozZHTnOlnaMFvyvwITos1mIhPEUbfVF1nsLQ_OqE5TXWB7IP4cqAQKRjXbeEH_BE7kbinpSnUT0d5bbQh61BTUg5MZR7kK9xylYnwF3zeeVHynzgVILszrxigArlBRC7JLUQ9HKIG2uJn8k7NnPaKAJyCXIwPMn15WuDrkHQkOoeIaYu9qE3uHdoVUBavXPGJWJa3ocNpv3jwb7TjmZ9AVBq0RsSHC0NTzBEDo-Jnw90dJAnWXe_xeLxcs60bCjCfwbBuE5GATvhYNjKTR_6c2rrT163gvBYe02RA",
-								"type": "default"
 							}
 						],
 						"url": {
@@ -554,7 +483,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"users",
 								"profile"
 							]
@@ -585,7 +513,6 @@
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"users"
 									]
 								}
@@ -643,7 +570,7 @@
 						"header": [
 							{
 								"key": "Accept",
-								"value": "application/json",
+								"value": "application/plain",
 								"type": "default"
 							},
 							{
@@ -660,7 +587,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"users",
 								"73031225-6b9b-4d5e-a287-d8262af22fd2"
 							]
@@ -691,7 +617,6 @@
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"users",
 										"73031225-6b9b-4d5e-a287-d8262af22fd2"
 									]
@@ -760,16 +685,15 @@
 							}
 						],
 						"url": {
-							"raw": "http://localhost:8080/users/73031225-6b9b-4d5e-a287-d8262af22fd2",
+							"raw": "http://localhost:8080/users/787aa6ec-f85d-4435-82ae-3534d1a1c2f3",
 							"protocol": "http",
 							"host": [
 								"localhost"
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"users",
-								"73031225-6b9b-4d5e-a287-d8262af22fd2"
+								"787aa6ec-f85d-4435-82ae-3534d1a1c2f3"
 							]
 						}
 					},
@@ -798,7 +722,6 @@
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"users",
 										"73031225-6b9b-4d5e-a287-d8262af22fd2"
 									]
@@ -864,16 +787,15 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/customers/bb78e6c0-8159-48e7-90ec-e2ede8f70f1a",
+							"raw": "http://localhost:8080/customers/d2b61482-a256-44cb-a4df-d1cf64e36d9d",
 							"protocol": "http",
 							"host": [
 								"localhost"
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"customers",
-								"bb78e6c0-8159-48e7-90ec-e2ede8f70f1a"
+								"d2b61482-a256-44cb-a4df-d1cf64e36d9d"
 							]
 						}
 					},
@@ -884,16 +806,15 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "http://localhost:8080/customers/005c4017-4ecb-49ef-a9a3-9c68cb2f4776",
+									"raw": "http://localhost:8080/customers/d2b61482-a256-44cb-a4df-d1cf64e36d9d",
 									"protocol": "http",
 									"host": [
 										"localhost"
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"customers",
-										"005c4017-4ecb-49ef-a9a3-9c68cb2f4776"
+										"d2b61482-a256-44cb-a4df-d1cf64e36d9d"
 									]
 								}
 							},
@@ -935,11 +856,11 @@
 								},
 								{
 									"key": "Date",
-									"value": "Tue, 07 Feb 2023 17:08:52 GMT"
+									"value": "Thu, 16 Feb 2023 12:03:19 GMT"
 								}
 							],
 							"cookie": [],
-							"body": "{\n    \"id\": \"005c4017-4ecb-49ef-a9a3-9c68cb2f4776\",\n    \"customerNbr\": \"TB1-34219\",\n    \"name\": \"Test Bank 2\",\n    \"contactPersonName\": \"Mch Tetoew\",\n    \"primaryEmail\": \"customer2@ncr.com\",\n    \"primaryPhone\": \"+1 234-325-418\",\n    \"hqAddressline1\": \"10 Street\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"124-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"createdAt\": \"2023-02-07T22:38:15.935\",\n    \"updatedAt\": \"2023-02-07T22:38:15.936\",\n    \"isactive\": true,\n    \"isdeleted\": false\n}"
+							"body": "{\n    \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:32:52.014\",\n    \"active\": true\n}"
 						}
 					]
 				},
@@ -952,16 +873,15 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/customers/005c4017-4ecb-49ef-a9a3-9c68cb2f4776",
+							"raw": "http://localhost:8080/customers/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
 							"protocol": "http",
 							"host": [
 								"localhost"
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"customers",
-								"005c4017-4ecb-49ef-a9a3-9c68cb2f4776"
+								"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
 							]
 						}
 					},
@@ -972,16 +892,15 @@
 								"method": "DELETE",
 								"header": [],
 								"url": {
-									"raw": "http://localhost:8080/customers/005c4017-4ecb-49ef-a9a3-9c68cb2f4776",
+									"raw": "http://localhost:8080/customers/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
 									"protocol": "http",
 									"host": [
 										"localhost"
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"customers",
-										"005c4017-4ecb-49ef-a9a3-9c68cb2f4776"
+										"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
 									]
 								}
 							},
@@ -1023,11 +942,11 @@
 								},
 								{
 									"key": "Date",
-									"value": "Wed, 08 Feb 2023 11:09:17 GMT"
+									"value": "Thu, 16 Feb 2023 11:52:03 GMT"
 								}
 							],
 							"cookie": [],
-							"body": "Customer deleted by id 005c4017-4ecb-49ef-a9a3-9c68cb2f4776"
+							"body": "Customer deleted by id 13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
 						}
 					]
 				},
@@ -1047,7 +966,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"customers"
 							]
 						}
@@ -1066,7 +984,6 @@
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"customers"
 									]
 								}
@@ -1109,11 +1026,11 @@
 								},
 								{
 									"key": "Date",
-									"value": "Wed, 08 Feb 2023 11:05:19 GMT"
+									"value": "Thu, 16 Feb 2023 12:03:08 GMT"
 								}
 							],
 							"cookie": [],
-							"body": "[\n    {\n        \"id\": \"bb78e6c0-8159-48e7-90ec-e2ede8f70f1a\",\n        \"customerNbr\": \"TB1-34219\",\n        \"customerName\": \"Test Bank 2\",\n        \"contactPerson\": \"Mch Tetoew\",\n        \"primaryEmail\": \"customer2@ncr.com\",\n        \"primaryPhone\": \"+1 234-325-418\",\n        \"hqAddressline1\": \"10 Street\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"New York\",\n        \"hqPostalcode\": \"124-125\",\n        \"hqCountry\": \"US\",\n        \"createdBy\": \"0\",\n        \"updatedBy\": \"0\",\n        \"createdAt\": \"2023-02-08T15:48:11.547\",\n        \"updatedAt\": \"2023-02-08T15:48:11.547\",\n        \"isactive\": true,\n        \"isdeleted\": false\n    }\n]"
+							"body": "[\n    {\n        \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n        \"customerNbr\": \"TB3-34214\",\n        \"customerName\": \"Test Bank 6\",\n        \"contactPerson\": \"Mark Neumann\",\n        \"primaryEmail\": \"user@bank5.com\",\n        \"primaryPhone\": \"+1 124-325-6424\",\n        \"hqAddressline1\": \"12 Street Antill Tower\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"New York\",\n        \"hqPostalcode\": \"234-125\",\n        \"hqCountry\": \"US\",\n        \"createdBy\": \"unknown\",\n        \"createdAt\": \"2023-02-16T17:32:52.014\",\n        \"updatedAt\": \"2023-02-16T17:32:52.014\",\n        \"active\": true\n    }\n]"
 						}
 					]
 				},
@@ -1142,90 +1059,34 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"customers"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update Customer",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"customerNbr\": \"TB2-34217\",\n    \"customerName\": \"Test Bank 5s\",\n    \"contactPerson\": \"Markew Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 313-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"createdAt\": \"2023-02-08T16:41:43.372\",\n    \"updatedAt\": \"2023-02-08T16:41:43.372\",\n    \"isactive\": true,\n    \"isdeleted\": false\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:8080/customers/6807f6eb-0aa8-4c7c-9166-8f37f586a889",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"v1",
-								"customers",
-								"6807f6eb-0aa8-4c7c-9166-8f37f586a889"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Asset",
-			"item": [
-				{
-					"name": "get Asset by Id",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:8080/assets/5993d150-afd0-4304-b483-6036c4ed74c7",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"v1",
-								"assets",
-								"5993d150-afd0-4304-b483-6036c4ed74c7"
 							]
 						}
 					},
 					"response": [
 						{
-							"name": "get Asset by Id",
+							"name": "Create Customer",
 							"originalRequest": {
-								"method": "GET",
+								"method": "POST",
 								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"active\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
 								"url": {
-									"raw": "http://localhost:8080/assets/5993d150-afd0-4304-b483-6036c4ed74c7",
+									"raw": "http://localhost:8080/customers",
 									"protocol": "http",
 									"host": [
 										"localhost"
 									],
 									"port": "8080",
 									"path": [
-										"v1",
-										"assets",
-										"5993d150-afd0-4304-b483-6036c4ed74c7"
+										"customers"
 									]
 								}
 							},
@@ -1267,11 +1128,206 @@
 								},
 								{
 									"key": "Date",
-									"value": "Thu, 09 Feb 2023 13:26:44 GMT"
+									"value": "Thu, 16 Feb 2023 12:02:52 GMT"
 								}
 							],
 							"cookie": [],
-							"body": "{\n    \"id\": \"5993d150-afd0-4304-b483-6036c4ed74c7\",\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"3388-36326-36\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"productId\": \"3675-3253-3562\",\n    \"serialNbr\": \"98235-35-12451\",\n    \"softwareKeyId\": \"dfjkghjt347h234h5b253255n8u35i73v3b5\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"contract\": null,\n    \"status\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-09T18:55:44.29\",\n    \"updatedAt\": \"2023-02-09T18:55:44.291\",\n    \"isactive\": true,\n    \"isdeleted\": false,\n    \"retired\": false\n}"
+							"body": "{\n    \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:32:52.014\",\n    \"active\": true\n}"
+						}
+					]
+				},
+				{
+					"name": "Update Customer",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 7\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:32:52.014\",\n    \"active\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/customers/d2b61482-a256-44cb-a4df-d1cf64e36d9d",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"customers",
+								"d2b61482-a256-44cb-a4df-d1cf64e36d9d"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Update Customer",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 7\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:32:52.014\",\n    \"active\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/customers/d2b61482-a256-44cb-a4df-d1cf64e36d9d",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"customers",
+										"d2b61482-a256-44cb-a4df-d1cf64e36d9d"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Thu, 16 Feb 2023 12:04:31 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 7\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:34:31.021\",\n    \"active\": true\n}"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Asset",
+			"item": [
+				{
+					"name": "get Asset by Id",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/assets/282eb971-f31e-4016-a774-dccca9414a21",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"assets",
+								"282eb971-f31e-4016-a774-dccca9414a21"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "get Asset by Id",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/assets/8cf7c8a2-4165-4e7f-bd7a-4ec90406dd5a",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"assets",
+										"8cf7c8a2-4165-4e7f-bd7a-4ec90406dd5a"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 17 Feb 2023 16:38:14 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"id\": \"8cf7c8a2-4165-4e7f-bd7a-4ec90406dd5a\",\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"4278578\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"productId\": \"3675-3253-3s562\",\n    \"serialNbr\": \"98235-35s-12451\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"addressLine1\": \"10 Street\",\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"geotag\": \"\",\n    \"retired\": false,\n    \"status\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-17T21:26:21.043\",\n    \"updatedAt\": \"2023-02-17T21:26:21.043\",\n    \"active\": true\n}"
 						}
 					]
 				},
@@ -1291,7 +1347,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"assets",
 								"5993d150-afd0-4304-b483-6036c4ed74c7"
 							]
@@ -1311,7 +1366,6 @@
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"assets",
 										"4ac0000f-c256-4322-bd39-a1348ded6c4c"
 									]
@@ -1379,88 +1433,16 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
-								"assets"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Find All by Contract Id",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:8080/assets/findByContract?contract=3287589325-32523-326",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"v1",
-								"assets",
-								"findByContract"
-							],
-							"query": [
-								{
-									"key": "contract",
-									"value": "3287589325-32523-326"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Create Asset",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"3388-36326-36\",\n    \"productId\": \"3675-3253-3562\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"serialNbr\": \"98235-35-12451\",\n    \"softwareKeyId\": \"dfjkghjt347h234h5b253255n8u35i73v3b5\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"isRetired\": false,\n    \"contract\": null,\n    \"status\": \"US\",\n    \"isactive\": true\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:8080/assets",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"v1",
 								"assets"
 							]
 						}
 					},
 					"response": [
 						{
-							"name": "Create Asset",
+							"name": "List All Active Asset",
 							"originalRequest": {
-								"method": "POST",
+								"method": "GET",
 								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"3388-36326-36\",\n    \"productId\": \"3675-3253-3562\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"serialNbr\": \"98235-35-12451\",\n    \"softwareKeyId\": \"dfjkghjt347h234h5b253255n8u35i73v3b5\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"isRetired\": false,\n    \"contract\": null,\n    \"status\": \"US\",\n    \"isactive\": true\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
 								"url": {
 									"raw": "http://localhost:8080/assets",
 									"protocol": "http",
@@ -1469,14 +1451,13 @@
 									],
 									"port": "8080",
 									"path": [
-										"v1",
 										"assets"
 									]
 								}
 							},
 							"status": "OK",
 							"code": 200,
-							"_postman_previewlanguage": "plain",
+							"_postman_previewlanguage": "json",
 							"header": [
 								{
 									"key": "X-Content-Type-Options",
@@ -1504,19 +1485,150 @@
 								},
 								{
 									"key": "Content-Type",
-									"value": "text/plain;charset=UTF-8"
+									"value": "application/json;charset=UTF-8"
 								},
 								{
-									"key": "Content-Length",
-									"value": "36"
+									"key": "Transfer-Encoding",
+									"value": "chunked"
 								},
 								{
 									"key": "Date",
-									"value": "Wed, 08 Feb 2023 11:50:41 GMT"
+									"value": "Fri, 17 Feb 2023 16:38:56 GMT"
 								}
 							],
 							"cookie": [],
-							"body": "0636a806-41b3-4d98-8484-1ed3f02d5686"
+							"body": "[\n    {\n        \"id\": \"8cf7c8a2-4165-4e7f-bd7a-4ec90406dd5a\",\n        \"assetType\": \"ATM\",\n        \"itemInstance\": \"4278578\",\n        \"manufacturer\": \"NCR Corporation\",\n        \"productId\": \"3675-3253-3s562\",\n        \"serialNbr\": \"98235-35s-12451\",\n        \"softwareKeyId\": \"v1.23\",\n        \"owner\": \"NCR Corporation\",\n        \"addressLine1\": \"10 Street\",\n        \"city\": \"NY\",\n        \"state\": \"\",\n        \"province\": \"\",\n        \"postalCode\": \"\",\n        \"country\": \"US\",\n        \"geotag\": \"\",\n        \"retired\": false,\n        \"status\": \"US\",\n        \"createdBy\": \"unknown\",\n        \"updatedBy\": \"unknown\",\n        \"createdAt\": \"2023-02-17T21:26:21.043\",\n        \"updatedAt\": \"2023-02-17T21:26:21.043\",\n        \"active\": true\n    }\n]"
+						}
+					]
+				},
+				{
+					"name": "Find All by Contract Id",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/assets/findByContract?contract=3287589325-32523-326",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"assets",
+								"findByContract"
+							],
+							"query": [
+								{
+									"key": "contract",
+									"value": "3287589325-32523-326"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Asset",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"itemInstance\":\"\",\n    \"productId\": \"3675-3253-3s562\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"serialNbr\": \"98235-35s-12451\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"addressLine2\": null,\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"retired\": false,\n    \"contract\": null,\n    \"status\": \"US\",\n    \"active\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/assets",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"assets"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Create Asset",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"assetType\": \"ATM\",\n    \"itemInstance\":\"4278578\",\n    \"productId\": \"3675-3253-3s562\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"serialNbr\": \"98235-35s-12451\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"addressLine2\": null,\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"retired\": false,\n    \"contract\": null,\n    \"status\": \"US\",\n    \"active\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/assets",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"assets"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 17 Feb 2023 15:56:21 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"id\": \"8cf7c8a2-4165-4e7f-bd7a-4ec90406dd5a\",\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"4278578\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"productId\": \"3675-3253-3s562\",\n    \"serialNbr\": \"98235-35s-12451\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"addressLine1\": \"10 Street\",\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"geotag\": \"\",\n    \"retired\": false,\n    \"status\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-17T21:26:21.043\",\n    \"updatedAt\": \"2023-02-17T21:26:21.043\",\n    \"active\": true\n}"
 						}
 					]
 				},
@@ -1530,7 +1642,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"4378-36326-36\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"productId\": \"3675-3253-3562\",\n    \"serialNbr\": \"9832-35-12451\",\n    \"softwareKeyId\": \"hgh234h5b253255n8u35i73v3b532\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"isRetired\": false,\n    \"contract\": null,\n    \"status\": \"US\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"createdAt\": \"2023-02-07T22:37:55.94\",\n    \"updatedAt\": \"2023-02-07T22:37:55.94\",\n    \"isactive\": true\n}",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"3388-36326-36\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"productId\": \"3675-3253-3562\",\n    \"serialNbr\": \"98235-35-12451\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"address\": {\n        \"addressLine1\": \"tmp1\",\n        \"addressLine2\": \"tmp2\",\n        \"city\": \"NY\",\n        \"state\": \"\",\n        \"province\": \"\",\n        \"postalCode\": \"DD-3515\",\n        \"country\": \"US\"\n    },\n    \"geotag\": \"\",\n    \"retired\": false,\n    \"status\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:24:20.381\",\n    \"updatedAt\": \"2023-02-16T17:24:20.381\",\n    \"active\": true\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1538,20 +1650,91 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/assets/2475a009-18ca-4715-aaeb-6ca30c7452d5",
+							"raw": "http://localhost:8080/assets/282eb971-f31e-4016-a774-dccca9414a21",
 							"protocol": "http",
 							"host": [
 								"localhost"
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"assets",
-								"2475a009-18ca-4715-aaeb-6ca30c7452d5"
+								"282eb971-f31e-4016-a774-dccca9414a21"
 							]
 						}
 					},
-					"response": []
+					"response": [
+						{
+							"name": "Update Asset",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"assetType\": \"ATM\",\n    \"itemInstance\":\"4278578\",\n    \"productId\": \"3675-3253-3s562\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"serialNbr\": \"98235-35s-12451\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"addressLine2\": null,\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"retired\": false,\n    \"contract\": null,\n    \"status\": \"US\",\n    \"active\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/assets/8cf7c8a2-4165-4e7f-bd7a-4ec90406dd5a",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"assets",
+										"8cf7c8a2-4165-4e7f-bd7a-4ec90406dd5a"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 17 Feb 2023 16:42:00 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"id\": \"8cf7c8a2-4165-4e7f-bd7a-4ec90406dd5a\",\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"4278578\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"productId\": \"3675-3253-3s562\",\n    \"serialNbr\": \"98235-35s-12451\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"addressLine1\": \"10 Street\",\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"geotag\": \"\",\n    \"retired\": false,\n    \"status\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-17T21:26:21.043\",\n    \"updatedAt\": \"2023-02-17T22:12:00.685\",\n    \"active\": true\n}"
+						}
+					]
 				}
 			]
 		},
@@ -1567,7 +1750,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/sites/a61187d6-67f3-496f-a046-193c9266ee43",
+							"raw": "http://localhost:8080/v1/sites/a61187d6-67f3-496f-a046-193c9266ee43",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -1587,7 +1770,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "http://localhost:8080/sites/920e009d-faea-4cfa-b003-4295617d2569",
+									"raw": "http://localhost:8080/v1/sites/920e009d-faea-4cfa-b003-4295617d2569",
 									"protocol": "http",
 									"host": [
 										"localhost"
@@ -1652,7 +1835,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/sites/42fd51e7-6455-4829-bfd4-8000fa9b739d",
+							"raw": "http://localhost:8080/v1/sites/42fd51e7-6455-4829-bfd4-8000fa9b739d",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -1676,7 +1859,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/sites",
+							"raw": "http://localhost:8080/v1/sites",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -1695,7 +1878,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "http://localhost:8080/sites",
+									"raw": "http://localhost:8080/v1/sites",
 									"protocol": "http",
 									"host": [
 										"localhost"
@@ -1762,7 +1945,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/sites/findByCustomer?customer=3388-36326-36",
+							"raw": "http://localhost:8080/v1/sites/findByCustomer?customer=3388-36326-36",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -1788,7 +1971,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "http://localhost:8080/sites/findByCustomer?customer=3388-36326-36",
+									"raw": "http://localhost:8080/v1/sites/findByCustomer?customer=3388-36326-36",
 									"protocol": "http",
 									"host": [
 										"localhost"
@@ -1871,7 +2054,7 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/sites",
+							"raw": "http://localhost:8080/v1/sites",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -1899,7 +2082,7 @@
 									}
 								},
 								"url": {
-									"raw": "http://localhost:8080/sites",
+									"raw": "http://localhost:8080/v1/sites",
 									"protocol": "http",
 									"host": [
 										"localhost"
@@ -1975,7 +2158,7 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/sites/85cc8ce5-44dd-4ac8-b78c-73b5cd49344b",
+							"raw": "http://localhost:8080/v1/sites/85cc8ce5-44dd-4ac8-b78c-73b5cd49344b",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -2011,7 +2194,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"contracts",
 								"4ac0000f-c256-4322-bd39-a1348ded6c4c"
 							]
@@ -2032,7 +2214,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"contracts",
 								"42fd51e7-6455-4829-bfd4-8000fa9b739d"
 							]
@@ -2056,7 +2237,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"contracts"
 							]
 						}
@@ -2073,7 +2253,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "",
+							"raw": "{\n    \"contractNbr\":\"CTR-8924\",\n    \"category\": \"Service\",\n    \"customer\": \"2178421\",\n    \"ncrId\": \"NCR-131984\",\n    \"status\": \"Active\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2088,7 +2268,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"contracts"
 							]
 						}
@@ -2120,7 +2299,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"contracts",
 								"2475a009-18ca-4715-aaeb-6ca30c7452d5"
 							]
@@ -2149,7 +2327,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"services",
 								"4ac0000f-c256-4322-bd39-a1348ded6c4c"
 							]
@@ -2163,7 +2340,7 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/services/42fd51e7-6455-4829-bfd4-8000fa9b739d",
+							"raw": "http://localhost:8080/v1/services/42fd51e7-6455-4829-bfd4-8000fa9b739d",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -2194,7 +2371,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"services"
 							]
 						}
@@ -2211,7 +2387,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"3388-36326-36\",\n    \"productId\": \"3675-3253-3562\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"serialNbr\": \"98235-35-12451\",\n    \"softwareKeyId\": \"dfjkghjt347h234h5b253255n8u35i73v3b5\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"isRetired\": false,\n    \"contractId\": null,\n    \"status\": \"US\",\n    \"isactive\": true\n}",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"3388-36326-36\",\n    \"productId\": \"3675-3253-3562\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"serialNbr\": \"98235-35-12451\",\n    \"contractNbr\": \"CTR-32895823\",\n    \"serviceCategory\": \"ATM_RELOC\",\n    \"serviceNbr\": \"SERV-2148129\",\n    \"serviceDesc\": \"ATM Relocation Service\",\n    \"softwareKeyId\": \"dfjkghjt347h234h5b253255n8u35i73v3b5\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"isRetired\": false,\n    \"contractId\": null,\n    \"status\": \"US\",\n    \"isactive\": true\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2226,7 +2402,6 @@
 							],
 							"port": "8080",
 							"path": [
-								"v1",
 								"services"
 							]
 						}
@@ -2251,7 +2426,7 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/services/2475a009-18ca-4715-aaeb-6ca30c7452d5",
+							"raw": "http://localhost:8080/v1/services/2475a009-18ca-4715-aaeb-6ca30c7452d5",
 							"protocol": "http",
 							"host": [
 								"localhost"
