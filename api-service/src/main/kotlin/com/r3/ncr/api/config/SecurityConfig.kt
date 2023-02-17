@@ -20,6 +20,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 import org.springframework.web.filter.CommonsRequestLoggingFilter
 
 
+
+
+
 enum class SecurityRole(val roleName: String) {
     NCR_ADMIN("ncr-admin"),
     NCR_CUSTOMER("ncr-customer")
@@ -58,7 +61,6 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
         http.cors().and().csrf().disable()
             .cors().configurationSource(corsConfigurationSource()).and()
             .authorizeRequests()
-            .antMatchers("/","/login", "/refreshAccessToken").permitAll()
             .anyRequest().permitAll()
     }
     @Bean

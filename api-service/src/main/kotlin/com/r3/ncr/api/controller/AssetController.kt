@@ -20,7 +20,6 @@ class AssetController(private var assetService: AssetService) {
 
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
-    @CrossOrigin
     @PostMapping
     @JsonCreator
     //@PreAuthorize("hasAuthority('ncr')")
