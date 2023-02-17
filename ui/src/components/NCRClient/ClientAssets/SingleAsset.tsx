@@ -212,11 +212,9 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>Address: </span>
-                {singleAsset?.address?.addressLine1},
-                {singleAsset?.address?.addressLine2},
-                {singleAsset?.address?.city}, {singleAsset?.address?.state},
-                {singleAsset?.address?.postalCode},{' '}
-                {singleAsset?.address?.country}
+                {singleAsset?.addressLine1},{singleAsset?.city},{' '}
+                {singleAsset?.state},{singleAsset?.postalCode},{' '}
+                {singleAsset?.country}
               </p>
             </li>
             <li>
@@ -364,53 +362,31 @@ const SingleAsset = () => {
           <Form.Item label="Expected Address">
             <Input
               placeholder="Address 1"
-              value={singleAsset?.address?.addressLine1}
+              value={singleAsset?.addressLine1}
               onChange={(e) =>
                 setSingleAsset({
                   ...singleAsset!,
-                  address: {
-                    ...singleAsset?.address,
-                    addressLine1: e.target.value,
-                  },
-                })
-              }
-            />
-            <Input
-              placeholder="Address 2"
-              value={singleAsset?.address?.addressLine2}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  address: {
-                    ...singleAsset?.address,
-                    addressLine2: e.target.value,
-                  },
+                  addressLine1: e.target.value,
                 })
               }
             />
             <Input
               placeholder="City"
-              value={singleAsset?.address?.city}
+              value={singleAsset?.city}
               onChange={(e) =>
                 setSingleAsset({
                   ...singleAsset!,
-                  address: {
-                    ...singleAsset?.address,
-                    city: e.target.value,
-                  },
+                  city: e.target.value,
                 })
               }
             />
             <Select
               placeholder="State"
-              value={singleAsset?.address?.state}
+              value={singleAsset?.state}
               onChange={(e) =>
                 setSingleAsset({
                   ...singleAsset!,
-                  address: {
-                    ...singleAsset?.address,
-                    state: e,
-                  },
+                  state: e,
                 })
               }
             >

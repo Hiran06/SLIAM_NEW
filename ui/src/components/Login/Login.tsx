@@ -55,7 +55,7 @@ const Login = () => {
         ) : (
           <div className="form">
             <h1 className="text-2xl font-bold mb-4 text-center">
-              Welcome to SLAM
+              Welcome to SLiAM
             </h1>
             <p
               ref={errRef}

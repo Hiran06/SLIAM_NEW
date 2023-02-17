@@ -179,53 +179,31 @@ const NCRAssets = () => {
           <Form.Item label="Expected Address">
             <Input
               placeholder="Address 1"
-              value={newAsset?.address?.addressLine1}
+              value={newAsset?.addressLine1}
               onChange={(e) =>
                 setNewAsset({
                   ...newAsset!,
-                  address: {
-                    ...newAsset?.address,
-                    addressLine1: e.target.value,
-                  },
-                })
-              }
-            />
-            <Input
-              placeholder="Address 2"
-              value={newAsset?.address?.addressLine2}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  address: {
-                    ...newAsset?.address,
-                    addressLine2: e.target.value,
-                  },
+                  addressLine1: e.target.value,
                 })
               }
             />
             <Input
               placeholder="City"
-              value={newAsset?.address?.city}
+              value={newAsset?.city}
               onChange={(e) =>
                 setNewAsset({
                   ...newAsset!,
-                  address: {
-                    ...newAsset?.address,
-                    city: e.target.value,
-                  },
+                  city: e.target.value,
                 })
               }
             />
             <Select
               placeholder="State"
-              value={newAsset?.address?.state}
+              value={newAsset?.state}
               onChange={(e) =>
                 setNewAsset({
                   ...newAsset!,
-                  address: {
-                    ...newAsset?.address,
-                    state: e,
-                  },
+                  state: e,
                 })
               }
             >
@@ -240,40 +218,31 @@ const NCRAssets = () => {
             </Select>
             <Input
               placeholder="Zip Code"
-              value={newAsset?.address?.postalCode}
+              value={newAsset?.postalCode}
               onChange={(e) =>
                 setNewAsset({
                   ...newAsset!,
-                  address: {
-                    ...newAsset?.address,
-                    postalCode: e.target.value,
-                  },
+                  postalCode: e.target.value,
                 })
               }
             />
             <Input
               placeholder="Province"
-              value={newAsset?.address?.province}
+              value={newAsset?.province}
               onChange={(e) =>
                 setNewAsset({
                   ...newAsset!,
-                  address: {
-                    ...newAsset?.address,
-                    province: e.target.value,
-                  },
+                  province: e.target.value,
                 })
               }
             />
             <Input
               placeholder="Country"
-              value={newAsset?.address?.country}
+              value={newAsset?.country}
               onChange={(e) =>
                 setNewAsset({
                   ...newAsset!,
-                  address: {
-                    ...newAsset?.address,
-                    country: e.target.value,
-                  },
+                  country: e.target.value,
                 })
               }
             />

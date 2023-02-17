@@ -7,15 +7,12 @@ export type AssetType = {
   serialNbr?: string;
   softwareKeyId?: string;
   owner?: string;
-  address?: {
-    addressLine1?: string | undefined;
-    addressLine2?: string | undefined;
-    city?: string | undefined;
-    state?: string | undefined;
-    province?: string | undefined;
-    postalCode?: string | undefined;
-    country?: string | undefined;
-  };
+  addressLine1?: string | undefined;
+  city?: string | undefined;
+  state?: string | undefined;
+  province?: string | undefined;
+  postalCode?: string | undefined;
+  country?: string | undefined;
   geotag?: string;
   contract?: string | null;
   status?: string;
