@@ -1,7 +1,7 @@
 export type AssetType = {
   id?: string;
   assetType: string;
-  itemInstance?: string;
+  itemInstance?: string | '';
   manufacturer?: string;
   productId?: string;
   serialNbr?: string;
@@ -14,7 +14,7 @@ export type AssetType = {
   postalCode?: string | undefined;
   country?: string | undefined;
   geotag?: string;
-  contract?: string | null;
+  contract?: string;
   status?: string;
   createdBy?: string;
   updatedBy?: string;

@@ -120,11 +120,6 @@ const NCRClientTable = () => {
       key: 'hqAddressLine1',
     },
     {
-      title: 'HQ Address Line 2',
-      dataIndex: 'hqAddressLine2',
-      key: 'hqAddressLine2',
-    },
-    {
       title: 'HQ State',
       dataIndex: 'hqState',
       key: 'hqState',
@@ -148,18 +143,6 @@ const NCRClientTable = () => {
       title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
-    },
-    {
-      title: 'Active',
-      dataIndex: 'active',
-      key: 'active',
-      render: (active: boolean) => {
-        return active ? (
-          <Tag color="green">Active</Tag>
-        ) : (
-          <Tag color="red">Inactive</Tag>
-        );
-      },
     },
     {
       title: 'Action',

@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import { InboxOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
@@ -57,7 +57,7 @@ const NCRAssets = () => {
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loading, setLoading] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
-
+  const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
 
   const openNotificationWithIcon = (
@@ -70,6 +70,19 @@ const NCRAssets = () => {
       description,
     });
   };
+
+  const fetchAssetTableData = async () => {
+    try {
+      const response = await AssetsService.getAssets();
+      setData(response.data);
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssetTableData();
+  }, []);
 
   const onCreateAsset = async () => {
     setLoading(true);
@@ -104,7 +117,7 @@ const NCRAssets = () => {
       </Col>
 
       <Col span={24}>
-        <NCRAssetTable />
+        <NCRAssetTable tableData={data!} />
       </Col>
       <Drawer
         title="Create New Asset"

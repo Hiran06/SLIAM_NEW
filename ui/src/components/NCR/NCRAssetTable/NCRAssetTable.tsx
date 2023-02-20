@@ -24,8 +24,13 @@ interface TableParams {
   filters?: Record<string, FilterValue>;
 }
 
-const AssetTable = () => {
-  const [data, setData] = useState<AssetType[]>();
+interface tableDataProps {
+  tableData: AssetType[];
+  columnParams?: ColumnsType<AssetType>;
+}
+
+const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
+  const [data, setData] = useState<AssetType[]>(tableData!);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -189,7 +194,7 @@ const AssetTable = () => {
       <Col span={24}>
         <Card title="Assets" className="h-full">
           <Table
-            columns={columns}
+            columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={data}
             pagination={tableParams.pagination}

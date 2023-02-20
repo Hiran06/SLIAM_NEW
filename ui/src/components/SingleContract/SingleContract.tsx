@@ -240,12 +240,12 @@ const SingleContract = () => {
           <AssetMap redData={moveHistory} />
         </Card>
       </Col>
-      <Col span={24}>
+      {/* <Col span={24}>
         <br />
         <Card title="Contract Assets">
           <NCRAssetTable />
         </Card>
-      </Col>
+      </Col> */}
       <Modal
         title="Delete Contract"
         open={openDeleteContractModal}

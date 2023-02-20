@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 import { Row, Col, Card, List, Tooltip } from 'antd';
 import { Link, useLocation } from 'react-router-dom';
 
-import AssetTable from '../../AssetTable/AssetTable';
+import { AssetType } from '../../../models/AssetType';
+import AssetsService from '../../../services/AssetsService';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
+import NCRClientTable from '../NCRClientTable/NCRClientTable';
 
 import './NCRHome.scss';
 
@@ -13,6 +15,21 @@ const customers = ['Customer 1', 'Customer 2', 'Customer 3'];
 
 const NCRHome = () => {
   const location = useLocation();
+  const [tableData, setTableData] = useState<AssetType[]>();
+
+  const fetchAssetTableData = async () => {
+    try {
+      const response = await AssetsService.getAssets();
+      setTableData(response.data);
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssetTableData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <>
@@ -41,7 +58,13 @@ const NCRHome = () => {
       <br />
       <Row gutter={16}>
         <Col span={24}>
-          <NCRAssetTable />
+          <NCRClientTable />
+        </Col>
+      </Row>
+      <br />
+      <Row gutter={16}>
+        <Col span={24}>
+          <NCRAssetTable tableData={tableData!} />
         </Col>
       </Row>
     </>

@@ -27,9 +27,6 @@ interface TableParams {
 
 interface tableDataProps {
   tableData: ContractType[];
-  loading?: boolean;
-  tableParams?: TableParams;
-  setTableParams?: React.Dispatch<React.SetStateAction<TableParams>>;
 }
 
 const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
