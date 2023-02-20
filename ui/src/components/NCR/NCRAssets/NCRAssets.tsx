@@ -96,6 +96,7 @@ const NCRAssets = () => {
         'Asset created successfully'
       );
       setLoading(false);
+      fetchAssetTableData();
     } catch (error) {
       setErrorAssetCreation(true);
       openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
@@ -162,6 +163,52 @@ const NCRAssets = () => {
               }}
             />
           </Form.Item>
+          <Form.Item label="Item Instance">
+            <Input
+              placeholder="Enter Item Instance"
+              value={newAsset?.itemInstance}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, itemInstance: e.target.value });
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item label="Asset Type">
+            <Select
+              placeholder="Select Asset Type"
+              value={newAsset?.assetType}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, assetType: 'ATM' });
+              }}
+            >
+              <Select.Option value="ATM">ATM</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item label="Geo Tag">
+            <Input
+              placeholder="Enter Geo Tag"
+              value={newAsset?.geotag}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, geotag: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Software Key ID">
+            <Input
+              placeholder="Enter Software Key ID"
+              value={newAsset?.softwareKeyId}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, softwareKeyId: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Retired" hidden>
+            <Input
+              value={newAsset?.retired === false ? 'false' : 'true'}
+              hidden
+            />
+          </Form.Item>
+
           <Form.Item label="Product ID">
             <Input
               placeholder="Product ID"
@@ -186,6 +233,33 @@ const NCRAssets = () => {
               value={newAsset?.owner}
               onChange={(e) => {
                 setNewAsset({ ...newAsset!, owner: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Contract">
+            <Input
+              placeholder="Enter Contract ID"
+              value={newAsset?.contract}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, contract: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Status">
+            <Input
+              placeholder="Enter Status"
+              value={newAsset?.status}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, status: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Geo Tag">
+            <Input
+              placeholder="Enter Geo Tag"
+              value={newAsset?.geotag}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, geotag: e.target.value });
               }}
             />
           </Form.Item>

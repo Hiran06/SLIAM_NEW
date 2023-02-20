@@ -188,7 +188,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
   useEffect(() => {
     fetchAssetTableData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tableData]);
   return (
     <Row className="h-full">
       <Col span={24}>

@@ -44,10 +44,16 @@ const SingleAsset = () => {
     useState(false);
   const [openUpdateAssetLocationModal, setOpenUpdateAssetLocationModal] =
     useState(false);
+
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
   const assetID: string = window.location.pathname.split('/').pop()!;
   const moveHistory = asset1MoveHistory;
+  const [successfulAlert, setSuccessfulAlert] = useState(false);
+  const [errorAlert, setErrorAlert] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadingDelete, setLoadingDelete] = useState(false);
+  const [api, contextHolder] = notification.useNotification();
+
   const navigate = useNavigate();
   const [deleteMessage, setDeleteMessage] = useState(
     ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
@@ -64,8 +70,6 @@ const SingleAsset = () => {
       children: <AssetServices />,
     },
   ];
-
-  const [api, contextHolder] = notification.useNotification();
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -94,16 +98,24 @@ const SingleAsset = () => {
   }, []);
 
   const deleteAsset = async () => {
+    setLoadingDelete(true);
     try {
       const response = await AssetsService.deleteAsset(assetID);
-      setLoading(true);
-      setDeleteMessage('Contract asset successfully');
+      console.log(response);
+      setSuccessfulAlert(true);
       setTimeout(() => {
         navigate(`/ncr/assets/`);
       }, 5000);
-      return response;
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Asset deletion successful'
+      );
+      setLoadingDelete(false);
     } catch (error) {
-      setLoading(false);
+      setLoadingDelete(false);
+      openNotificationWithIcon('error', 'Failed', 'Asset deletion failed');
+      setErrorAlert(true);
       console.log(error);
     }
   };
@@ -112,14 +124,15 @@ const SingleAsset = () => {
     try {
       const response = await AssetsService.updateAsset(assetID, singleAsset!);
       setSingleAsset(response.data);
+      setSuccessfulAlert(true);
       openNotificationWithIcon(
         'success',
         'Success',
         'Asset update successfully'
       );
       setLoading(false);
-      return response;
     } catch (error) {
+      setErrorAlert(true);
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
       setLoading(false);
     }
@@ -131,6 +144,7 @@ const SingleAsset = () => {
 
   return (
     <Row gutter={20} className="h-full">
+      {contextHolder}
       <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
@@ -307,58 +321,120 @@ const SingleAsset = () => {
             <Input
               placeholder="Enter Manufacturer Name"
               value={singleAsset?.manufacturer}
-              onChange={(e) =>
+              onChange={(e) => {
                 setSingleAsset({
                   ...singleAsset!,
                   manufacturer: e.target.value,
-                })
-              }
+                });
+              }}
             />
           </Form.Item>
+          <Form.Item label="Item Instance">
+            <Input
+              placeholder="Enter Item Instance"
+              value={singleAsset?.itemInstance}
+              onChange={(e) => {
+                setSingleAsset({
+                  ...singleAsset!,
+                  itemInstance: e.target.value,
+                });
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item label="Asset Type">
+            <Select
+              placeholder="Select Asset Type"
+              value={singleAsset?.assetType}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, assetType: 'ATM' });
+              }}
+            >
+              <Select.Option value="ATM">ATM</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item label="Geo Tag">
+            <Input
+              placeholder="Enter Geo Tag"
+              value={singleAsset?.geotag}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, geotag: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Software Key ID">
+            <Input
+              placeholder="Enter Software Key ID"
+              value={singleAsset?.softwareKeyId}
+              onChange={(e) => {
+                setSingleAsset({
+                  ...singleAsset!,
+                  softwareKeyId: e.target.value,
+                });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Retired" hidden>
+            <Input
+              value={singleAsset?.retired === false ? 'false' : 'true'}
+              hidden
+            />
+          </Form.Item>
+
           <Form.Item label="Product ID">
             <Input
               placeholder="Product ID"
               value={singleAsset?.productId}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  productId: e.target.value,
-                })
-              }
-            />
-          </Form.Item>
-          <Form.Item label="Geo Tag">
-            <Input
-              placeholder="Geo Tag"
-              value={singleAsset?.geotag}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  geotag: e.target.value,
-                })
-              }
-            />
-          </Form.Item>
-          <Form.Item label="Owner">
-            <Input
-              placeholder="Owner"
-              value={singleAsset?.owner}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  owner: e.target.value,
-                })
-              }
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, productId: e.target.value });
+              }}
             />
           </Form.Item>
           <Form.Item label="Serial Number">
             <Input
               placeholder="Enter Serial Number"
-              value="NYC-12345678"
-              disabled
+              value={singleAsset?.serialNbr}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, serialNbr: e.target.value });
+              }}
             />
           </Form.Item>
-
+          <Form.Item label="Owner">
+            <Input
+              placeholder="Enter Owner"
+              value={singleAsset?.owner}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, owner: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Contract">
+            <Input
+              placeholder="Enter Contract ID"
+              value={singleAsset?.contract}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, contract: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Status">
+            <Input
+              placeholder="Enter Status"
+              value={singleAsset?.status}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, status: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Geo Tag">
+            <Input
+              placeholder="Enter Geo Tag"
+              value={singleAsset?.geotag}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, geotag: e.target.value });
+              }}
+            />
+          </Form.Item>
           <Form.Item label="Expected Address">
             <Input
               placeholder="Address 1"
@@ -399,16 +475,68 @@ const SingleAsset = () => {
                 </Select.Option>
               ))}
             </Select>
-            <Input placeholder="Zip" />
-          </Form.Item>
-          <Form.Item label="Is Active?">
-            <Radio.Group
-              value={singleAsset?.active}
+            <Input
+              placeholder="Zip Code"
+              value={singleAsset?.postalCode}
               onChange={(e) =>
                 setSingleAsset({
                   ...singleAsset!,
-                  active: e.target.value,
+                  postalCode: e.target.value,
                 })
+              }
+            />
+            <Input
+              placeholder="Province"
+              value={singleAsset?.province}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  province: e.target.value,
+                })
+              }
+            />
+            <Input
+              placeholder="Country"
+              value={singleAsset?.country}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  country: e.target.value,
+                })
+              }
+            />
+          </Form.Item>
+          {/* <Form.Item label="Contract">
+            <Input
+              placeholder="Enter Contract Number"
+              value={singleAsset?.contract}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, contract: e.target.value });
+              }}
+            />
+          </Form.Item> */}
+
+          {/* <Form.Item label="Expected Address">
+            <Input placeholder="Address 1" />
+            <Input placeholder="Address 2" />
+            <Input placeholder="City" />
+            <Select placeholder="State">
+              <Select.Option value="1">State</Select.Option>
+              <Select.Option value="2">Option 2</Select.Option>
+              <Select.Option value="3">Option 3</Select.Option>
+            </Select>
+            <Input placeholder="Zip" />
+          </Form.Item> */}
+          {/* <Form.Item label="Currently at destination?">
+            <Radio.Group>
+              <Radio value="1">Yes</Radio>
+              <Radio value="2">No</Radio>
+            </Radio.Group>
+          </Form.Item> */}
+          <Form.Item label="Is it active">
+            <Radio.Group
+              onChange={(e) =>
+                setSingleAsset({ ...singleAsset!, active: e.target.value })
               }
             >
               <Radio value="true">Yes</Radio>
@@ -434,7 +562,7 @@ const SingleAsset = () => {
             type="primary"
             size="large"
             danger
-            loading={loading}
+            loading={loadingDelete}
             onClick={() => deleteAsset()}
           >
             Retire Asset

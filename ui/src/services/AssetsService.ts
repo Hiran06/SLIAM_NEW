@@ -59,7 +59,7 @@ const getAssetByID = async (assetID: string) => {
  */
 const deleteAsset = async (assetID: string) => {
   try {
-    const response = await axios.delete(`assets/${assetID}`, {});
+    const response = await axios.delete(`assets/${assetID}`);
     return response;
   } catch (error) {
     throw error;

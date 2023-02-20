@@ -5,10 +5,9 @@ import {
   MailOutlined,
   SettingOutlined,
 } from '@ant-design/icons';
-import { Menu, TabsProps, Tabs, Breadcrumb, Row, Col, Card } from 'antd';
-import { Link, useLocation } from 'react-router-dom';
+import type { TabsProps } from 'antd';
+import { Tabs, Breadcrumb, Row, Col, Card } from 'antd';
 
-import * as ROUTES from '../../../routes/Routes';
 import './NCRClientDashboard.scss';
 import ClientAssets from '../../NCRClient/ClientAssets/ClientAssets';
 import ClientContracts from '../../NCRClient/ClientContracts/ClientContracts';
@@ -16,8 +15,41 @@ import ClientInfo from '../../NCRClient/ClientInfo/ClientInfo';
 import ClientServices from '../../NCRClient/ClientServices/ClientServices';
 import NCRClientHome from '../../NCRClient/NCRClientHome/NCRClientHome';
 
+const items: TabsProps['items'] = [
+  {
+    label: 'Client Home',
+    key: 'client-home',
+    children: <NCRClientHome />,
+  },
+  {
+    label: 'Assets',
+    key: 'assets',
+    children: <ClientAssets />,
+  },
+  {
+    label: 'Contracts',
+    key: 'contracts',
+    children: <ClientContracts />,
+  },
+  // {
+  //   label: 'Services',
+  //   key: 'services',
+  //   children: <ClientServices />,
+  // },
+  // {
+  //   label: 'Client Information',
+  //   key: 'client-information',
+  //   children: <ClientInfo />,
+  // },
+];
+
 const NCRClientDashboard: React.FC = () => {
-  const location = useLocation();
+  const [current, setCurrent] = useState('mail');
+
+  const onChange = (e: any) => {
+    console.log('click ', e);
+    setCurrent(e.key);
+  };
 
   return (
     <div className="client-dashboard">
@@ -33,54 +65,12 @@ const NCRClientDashboard: React.FC = () => {
       <Row gutter={20} className="h-full">
         <Col span={24}>
           <h1 className="page-title">Customer Account Name</h1>
-          <Menu mode="horizontal" theme="light" className="main-nav">
-            <Menu.Item key="home">
-              <Link
-                className={
-                  location.pathname === `${ROUTES.CLIENT_PROFILE}`
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CLIENT_PROFILE}
-              >
-                Client Home
-              </Link>
-            </Menu.Item>
-            <Menu.Item key="assets">
-              <Link
-                className={
-                  location.pathname === `${ROUTES.CLIENT_PROFILE_ASSETS}`
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CLIENT_PROFILE_ASSETS}
-              >
-                Assets
-              </Link>
-            </Menu.Item>
-            <Menu.Item key="contracts">
-              <Link
-                className={
-                  location.pathname === `${ROUTES.CLIENT_PROFILE_CONTRACTS}`
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CLIENT_PROFILE_CONTRACTS}
-              >
-                Contracts
-              </Link>
-            </Menu.Item>
-            {/* <Menu.Item key="clients">
-                <Link
-                  className={
-                    location.pathname === `${ROUTES.CLIENTS}` ? 'active' : ''
-                  }
-                  to={ROUTES.CLIENTS}
-                >
-                  Clients
-                </Link>
-              </Menu.Item> */}
-          </Menu>
+          <Tabs
+            defaultActiveKey="1"
+            className="light-tabs"
+            items={items}
+            onChange={(e) => onChange}
+          />
         </Col>
       </Row>
     </div>
