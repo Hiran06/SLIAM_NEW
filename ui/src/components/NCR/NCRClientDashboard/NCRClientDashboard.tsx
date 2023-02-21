@@ -7,15 +7,13 @@ import {
 } from '@ant-design/icons';
 import type { TabsProps } from 'antd';
 import { Tabs, Breadcrumb, Row, Col, Card } from 'antd';
-import './NCRClientDashboard.scss';
-import { Outlet } from 'react-router-dom';
 
+import './NCRClientDashboard.scss';
 import ClientAssets from '../../NCRClient/ClientAssets/ClientAssets';
 import ClientContracts from '../../NCRClient/ClientContracts/ClientContracts';
 import ClientInfo from '../../NCRClient/ClientInfo/ClientInfo';
 import ClientServices from '../../NCRClient/ClientServices/ClientServices';
 import NCRClientHome from '../../NCRClient/NCRClientHome/NCRClientHome';
-import NCRContracts from '../NCRContracts/NCRContracts';
 
 const items: TabsProps['items'] = [
   {
@@ -31,7 +29,7 @@ const items: TabsProps['items'] = [
   {
     label: 'Contracts',
     key: 'contracts',
-    children: <NCRContracts />,
+    children: <ClientContracts />,
   },
   // {
   //   label: 'Services',
@@ -55,18 +53,24 @@ const NCRClientDashboard: React.FC = () => {
 
   return (
     <div className="client-dashboard">
+      <Row gutter={20} className="breadcrumb">
+        <Col span={24}>
+          <Breadcrumb>
+            <Breadcrumb.Item>Home</Breadcrumb.Item>
+            <Breadcrumb.Item>Bank of America</Breadcrumb.Item>
+          </Breadcrumb>
+        </Col>
+      </Row>
+
       <Row gutter={20} className="h-full">
         <Col span={24}>
-          <h1 className="page-title" style={{ marginTop: '20px' }}>
-            Bank of America
-          </h1>
-          {/* <Tabs
+          <h1 className="page-title">Bank of America</h1>
+          <Tabs
             defaultActiveKey="1"
             className="light-tabs"
             items={items}
             onChange={(e) => onChange}
-          /> */}
-          <Outlet />
+          />
         </Col>
       </Row>
     </div>

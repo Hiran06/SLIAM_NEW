@@ -31,19 +31,6 @@ const App = () => {
                     />
                   );
               })}
-              {/* NESTED PROJECT ROUTES */}
-              <Route path={ROUTES.CLIENTS} element={<NCRClientDashboard />}>
-                {NCRRoutes.map((route, index: any) => {
-                  if (route.routeType === routeType.ncrClient)
-                    return (
-                      <Route
-                        key={routeType.ncrClient}
-                        path={route.path}
-                        element={route.element}
-                      />
-                    );
-                })}
-              </Route>
             </Route>
             <Route path="/dashboard" element={<DashboardNCRClient />}>
               {NCRClientRoutes.map((route) => {

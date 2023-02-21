@@ -12,14 +12,7 @@ const SingleClientView: React.FC = () => {
       <div className="client-dashboard" style={{ marginTop: '20px' }}>
         <Row>
           <Col span={24}>
-            <h1 className="page-title customer-name-container">
-              Customer Account Name
-            </h1>
-          </Col>
-        </Row>
-        <Row>
-          <Col span={24}>
-            <Menu mode="horizontal" theme="light" className="main-nav">
+            {/* <Menu mode="horizontal" theme="light" className="main-nav">
               <Menu.Item key="home">
                 <Link
                   className={
@@ -44,7 +37,7 @@ const SingleClientView: React.FC = () => {
                   Assets
                 </Link>
               </Menu.Item>
-            </Menu>
+            </Menu> */}
           </Col>
         </Row>
         <Outlet />

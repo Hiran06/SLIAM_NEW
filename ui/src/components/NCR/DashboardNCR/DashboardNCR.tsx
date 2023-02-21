@@ -15,9 +15,6 @@ const { Header, Content } = Layout;
 const DashboardNCR: React.FC = () => {
   const location = useLocation();
 
-  console.log('location', location.pathname);
-  console.log('location', location.pathname.includes(ROUTES.CLIENTS));
-
   return (
     <div className="site-layout">
       <Header>
