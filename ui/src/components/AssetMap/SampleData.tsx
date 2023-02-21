@@ -11,102 +11,142 @@ export type samplePinDataObj = {
 export const sampleBreakFixData1: samplePinDataObj[] = [
   {
     address: '130 Wayne St #2, Jersey City, NJ 07302',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.720679750881, -74.0480462437725],
   },
   {
     address: '2300 42nd St, North Bergen, NJ 07047',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7831653243243, -74.0364177647002],
   },
   {
     address: '1500 43rd St, North Bergen, NJ 07047',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7820710413189, -74.031961110552],
   },
   {
     address: 'RXJC+9RW Ridgefield, New Jersey 07047',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.8309947349125, -74.027930309498],
   },
   {
     address: '123 Weehawken Cove, New Jersey 07047',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7567109493948, -74.0272516829075],
   },
   {
     address: '6900 Anpesil Dr, North Bergen, NJ 07047',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.8010895517892, -74.0231570625645],
   },
   {
     address: '12345 East River, New York, NY, 10001',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7813595884116, -73.8816047580234],
   },
   {
     address: '123 Cypress Hills, Brooklyn, NY 11208',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.6924913994002, -73.8744922979777],
   },
   {
     address: 'Flushing, NY 11355',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7464165164441, -73.8196631433224],
   },
   {
     address: '58-79-58-41 197th St, Fresh Meadows, NY 11365',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7439471532555, -73.7790575736326],
   },
   {
     address: '214-20 104th Ave, Queens, NY 11429',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7117992617008, -73.7438229403433],
   },
   {
     address: 'Manhasset Bay, North Hempstead, NY',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.8402700878978, -73.7367391221177],
   },
   {
     address: '123 Winchester Blvd, Queens, NY 11426',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7406360555677, -73.7328217698405],
   },
   {
     address: '53-31-53-21 Concord St, Queens, NY 11020',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7674729478303, -73.7264482010167],
   },
   {
     address: '12345 Fairway Dr, Lake Success, NY 11019',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7685905449951, -73.7138859373308],
   },
   {
     address: '1585 Dutch Broadway, Valley Stream, NY 11580',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.6869629878966, -73.6997975419299],
   },
   {
     address: '145 Stonytown Rd, Plandome, NY 11030',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.8177247498164, -73.6925114939077],
   },
   {
     address: '637 10th Ave, New Hyde Park, NY 11040',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7247706979691, -73.6887187308245],
   },
   {
     address: '403 Lucille Ave, Elmont, NY 11003',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.6975006629643, -73.6852480259283],
   },
   {
     address: '15 Hilltop Dr, Manhasset, NY 11030',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7927778374631, -73.680944343327],
   },
 ];
@@ -137,92 +177,128 @@ export const sampleBreakFixData: LatLngTuple[] = [
 export const sampleSoftwareUpdateData1: samplePinDataObj[] = [
   {
     address: '5400 Ocean Dr, Avalon, NJ 08202',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.0837465589866, -74.738984243013],
   },
   {
     address: '1326 Atlantic Ave, Atlantic City, NJ 08401',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.36215527122065, -74.42805628744401],
   },
   {
     address: '302 Burley Rd, Marmora, NJ 08223',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.264593760222915, -74.66444844689947],
   },
   {
     address: '28 W 7th St, Barnegat Light, NJ 08006',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.76013938301786, -74.1095209990179],
   },
   {
     address: '364 E Main St, Tuckerton, NJ 08087',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.6095449589829, -74.32774801519062],
   },
   {
     address: '151 Philadelphia Ave, Egg Harbor City, NJ 08215',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.531103405092786, -74.64642534195727],
   },
   {
     address: '100 Ocean Terrace, Seaside Heights, NJ 08751',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.93836447233783, -74.07164314140117],
   },
   {
     address: '634 Avenue C, Southampton Township, NJ 08088',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.8802033097018, -74.663555407431],
   },
   {
     address: '444 NJ-37, Toms River, NJ 08753',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.95720238635255, -74.16371007783344],
   },
   {
     address: '592 Winks Ln, Bensalem, PA 19020',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.083765801508, -74.9207123592496],
   },
   {
     address: '750 Lido Blvd, Lido Beach, NY 11561',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.59116928236695, -73.61069856816957],
   },
   {
     address: '14 School House Rd, Somerset, NJ 08873',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.5272171935067, -74.5479227062315],
   },
   {
     address: '1 Aviation Rd, Brooklyn, NY 11234',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.58164452043177, -73.88332195775854],
   },
   {
     address: '39 Hillcrest Ave, Morristown, NJ 07960',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.7983305368107, -74.4934106706642],
   },
   {
     address: '962 McAfee Glenwood Rd, Glenwood, NJ 07418',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [41.250515546512055, -74.47812991719599],
   },
   {
     address: '264 Oxford Rd, Chester, NY 10918',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [41.372297519499504, -74.2224358020061],
   },
   {
     address: 'Woodbury Center, Woodbury, CT 06798',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [41.5353177424986, -73.2052125930786],
   },
   {
     address: '68 Mt Rutsen Rd, Rhinebeck, NY 12572',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [41.9519015781116, -73.9272025837563],
   },
 ];
@@ -250,223 +326,311 @@ export const sampleSoftwareUpdateData: LatLngTuple[] = [
 export const samplePartsReplacementData1: samplePinDataObj[] = [
   {
     address: 'Mulford Creek Meadow, Middle Township, NJ 08247',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.0670674315188, -74.7888174215332],
   },
   {
     address: '1 Commonwealth Ave, Strathmere, NJ 08248',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.199230946702805, -74.65453882262375],
   },
   {
     address: '864 Madison Ave, New York, NY 10021',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.770997404165996, -73.96635313456025],
   },
   {
     address: '724 Sterling Pl, Brooklyn, NY 11216',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.67316962785271, -73.95466008113308],
   },
   {
     address: '225 W 35th St A, New York, NY 10001',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.75246001659261, -73.99111283736333],
   },
   {
     address: '88 Madison Ave, New York, NY 10016',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.74480005183195, -73.98553521714508],
   },
   {
     address: '156 10th Ave, New York, NY 10011',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.74581717356833, -74.00563252311164],
   },
   {
     address: '63 Carmine St, New York, NY 10014',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.73012138152604, -74.0045322756792],
   },
   {
     address: 'Bass River Wetland Mitigation Site, Bass River, NJ',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.6097514634021, -74.4667183374986],
   },
   {
     address: '54 Pearl St, New York, NY 10004',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.70393743146999, -74.01113128223064],
   },
   {
     address: '99 Schermerhorn St, Brooklyn, NY 11201',
-    serial: 'S123456',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.69120895119814, -73.99013925765128],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [39.7078835447319, -73.6821961645037],
+    address: '208 NJ-70, Medford, NJ 08055',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [39.90668537387386, -74.82170582270172],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
+    address: 'Woodland Township School District, Woodland, NJ',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [39.8454531279858, -74.5252153091133],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [39.880258389283, -74.1528692347929],
+    address: '1131 Bayview Ave, Bayville, NJ 08721',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [39.87976518165457, -74.14632603260728],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [39.909218525514, -73.8429203149863],
+    address: '127 Carteret Ave, Seaside Heights, NJ 08751',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [39.94729572511924, -74.07378026107354],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [39.9234251158778, -74.0220039044507],
+    address: '1209 SW Central Ave, Seaside Park, NJ 08752',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [39.914618564730645, -74.08050882122738],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [39.9423687101807, -74.0572858601809],
+    address: '500 Boardwalk, Seaside Heights, NJ 08751',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [39.94114616991672, -74.07113192038976],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
+    address: '650 Rancocas Rd, Westampton, NJ 08060',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.0072817355394, -74.8476968277246],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [40.1646986547858, -74.5325963883661],
+    address: '173 County Rd 526, Allentown, NJ 08501',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [40.17059735590034, -74.53823573793447],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [40.278553362703, -73.251240065787],
+    address: '663 NY-109, West Babylon, NY 11704',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [40.71580719918439, -73.38103727396836],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
+    address: '2 Cornwall Dr, East Brunswick, NJ 08816',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.4112706887536, -74.4211663743481],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [40.4782736690249, -73.997062865179],
+    address: 'Hudson Rd, Sandy Hook, NJ 07732',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [40.46701637373315, -74.00194391064318],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
+    address: '65 Shady Ln, Bound Brook, NJ 08805',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.5771487061866, -74.5387106719427],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [40.6022732569836, -74.2483004056849],
+    address: '1293 Roosevelt Ave C#101, Carteret, NJ 07008',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [40.593413777111905, -74.24239339375629],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [40.6270595393144, -74.1344601083547],
+    address: '1351 Forest Ave, Staten Island, NY 10302',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [40.62623705125803, -74.13555445610577],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [40.8850684035569, -74.7036094013602],
+    address: '50-J International Dr S, Flanders, NJ 07836',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [40.88605793178388, -74.70805117545083],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [40.9198494523298, -73.5383886564523],
+    address: '333 Bayville Ave, Bayville, NY 11709',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [40.90957483288787, -73.54413090097991],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [40.9587409745436, -73.4463787591085],
+    address: '463 Elm St, Stamford, CT 06902',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.050558008866226, -73.52706476126006],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [40.967099038884, -74.5177446352318],
+    address: '5129 Berkshire Valley Rd, Oak Ridge, NJ 07438',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [40.98923424672743, -74.5374396312437],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
+    address: '2-12 Richard Ct, Butler, NJ 07405',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [40.995829916792, -74.3366590561345],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.0177279426716, -73.3707743119448],
+    address: '141 Washington St, South Norwalk, CT 06854',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.100742621369065, -73.4161430017659],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.267907283036, -73.3452797168866],
+    address: '5 River Rd, Wilton, CT 06897',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.1919164853321, -73.43183280054015],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
+    address: '72 Stable Ridge Rd, Monroe, CT 06468',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [41.346077030059, -73.1976555585861],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.3580898332875, -73.1431868812069],
+    address: '318 Roosevelt Dr, Seymour, CT 06483',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.363718615864116, -73.13922780203468],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.4015948898159, -74.4969259947538],
+    address: '25 Kinne Ln, Middletown, NY 10940',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.403665186956076, -74.50277069428518],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.4044797320385, -73.9543086462654],
+    address: '1 Depot Square, Cold Spring, NY 10516',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.417756307232224, -73.96013008371851],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.4384411508217, -74.7822952275164],
+    address: '267 Barnes Rd, Glen Spey, NY 12737',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.439977402814826, -74.78498815169203],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
+    address: '115 Chestnut Dr, New Windsor, NY 12553',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
     coords: [41.48524072906, -74.0182353961281],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.5338686923496, -73.3918828018941],
+    address: '135 Henry Sanford Rd, Bridgewater, CT 06752',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.53729876598417, -73.38960315235693],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.5956167040858, -73.5739670982584],
+    address: '998 NY-22, Pawling, NY 12564',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.59606559143534, -73.58660655708647],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.6982266914565, -73.5502229053527],
+    address: '196 E Duncan Hill Rd, Dover Plains, NY 12522',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.697084316038165, -73.57076245553831],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.7045596516691, -73.5595323322341],
+    address: '266 Berkshire Rd, Dover Plains, NY 12522',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.70675605480177, -73.56040114476937],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.8508028122596, -74.9934730054811],
+    address: '348 Co Rd 95, Obernburg, NY 12767',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.84589230644859, -75.01118139021021],
   },
   {
-    address: '12345 Broadway, New York, NY, 10001',
-    serial: 'S123456',
-    coords: [41.9710773720872, -73.8614602303132],
+    address: '9 Norton Rd, Red Hook, NY 12571',
+    serial: 'NYC-'.concat(
+      Math.floor(10000000 + Math.random() * 90000000).toString()
+    ),
+    coords: [41.970152838358224, -73.86472742775977],
   },
 ];
 

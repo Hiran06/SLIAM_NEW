@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   contract1,
   contract1AssetLocations,
+  contract1AssetLocations1,
 } from './SampleContracts/SampleContractData';
 import AssetMap from '../AssetMap/AssetMap';
 import {
@@ -24,7 +25,7 @@ const SingleContract = () => {
   };
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
   const singleContractInfo = contract1;
-  const moveHistory = samplePartsReplacementData1;
+  const moveHistory = contract1AssetLocations1;
 
   useEffect(() => {
     setMapData(mapData);
@@ -150,7 +151,7 @@ const SingleContract = () => {
               <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
                 <b>Assets</b>
               </h1>
-              <AssetMap redData={moveHistory} />
+              <AssetMap blueData={moveHistory} />
             </Card>
             <Card>
               <AssetTable />
