@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -21,8 +22,10 @@ import './SingleContract.scss';
 import { useNavigate, Link } from 'react-router-dom';
 
 import { contract1AssetLocations } from './SampleContracts/SampleContractData';
+import { AssetType } from '../../models/AssetType';
 import { ContractType } from '../../models/ContractType';
 import * as ROUTES from '../../routes/Routes';
+import AssetsService from '../../services/AssetsService';
 import ContractsService from '../../services/ContractsService';
 import AssetMap from '../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../AssetMap/SampleData';
@@ -38,6 +41,9 @@ const SingleContract = () => {
   const [openUpdateContractModal, setOpenUpdateContractModal] = useState(false);
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
+  const [loadingAssets, setLoadingAssets] = useState(false);
+  const [assetData, setAssetData] = useState<AssetType[]>();
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [deleteMessage, setDeleteMessage] = useState(
@@ -62,31 +68,63 @@ const SingleContract = () => {
     setMapData(mapData);
   }, [mapData, setMapData]);
 
+  const fetchContractData = async () => {
+    setLoadingAssets(true);
+    try {
+      await ContractsService.getContractByID(contractID)
+        .then((response) => {
+          console.log(response, 'res1');
+          setSuccessfulAssetCreation(true);
+          setErrorAssetCreation(false);
+          setSingleContract(response.data);
+        })
+        .then(async () => {
+          const contractNbr = singleContract?.contractNbr;
+          await AssetsService.getAssetsByContractID(contractNbr!).then(
+            (response) => {
+              console.log(response, 'res13');
+              if (response.data.length >= 0) {
+                setSuccessfulAssetCreation(true);
+                setErrorAssetCreation(false);
+                setAssetData(response.data);
+                setLoadingAssets(false);
+              } else {
+                setSuccessfulAssetCreation(false);
+                setErrorAssetCreation(true);
+                setLoadingAssets(false);
+              }
+            }
+          );
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   useEffect(() => {
-    const fetchSingleContract = async () => {
-      try {
-        const response = await ContractsService.getContractByID(contractID);
-        setSingleContract(response.data);
-        console.log(response);
-      } catch (error) {
-        console.log(error);
-      }
-    };
-    fetchSingleContract();
-  }, [contractID, setSingleContract]);
+    fetchContractData();
+  }, []);
 
   const deleteContract = async () => {
-    setLoading(true);
+    setDeleteLoading(true);
     try {
       const response = await ContractsService.deleteContract(contractID);
-      setLoading(false);
-      setDeleteMessage('Contract deleted successfully');
+      setDeleteLoading(false);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Contract deletion successful'
+      );
       setTimeout(() => {
         navigate(`/ncr/contracts/`);
       }, 5000);
       return response;
     } catch (error) {
-      setLoading(false);
+      setDeleteLoading(false);
+      openNotificationWithIcon('error', 'Error', 'Delete contract failed');
       console.log(error);
     }
   };
@@ -263,7 +301,7 @@ const SingleContract = () => {
             type="primary"
             size="large"
             danger
-            loading
+            loading={deleteLoading}
             onClick={() => deleteContract()}
           >
             Delete Contract
@@ -299,12 +337,9 @@ const SingleContract = () => {
         ]}
       >
         <Form>
-          {successfulAssetCreation && (
-            <>
-              {contextHolder}
-              <br />
-            </>
-          )}
+          {contextHolder}
+          <br />
+
           <Form.Item label="Contract Number">
             <Input
               placeholder="Enter Contract Number"
@@ -387,6 +422,10 @@ const SingleContract = () => {
           <br />
         </Form>
       </Drawer>
+      <Col span={24}>
+        <br />
+        <NCRAssetTable tableData={assetData!} />
+      </Col>
     </Row>
   );
 };

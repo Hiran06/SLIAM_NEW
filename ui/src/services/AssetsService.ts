@@ -82,7 +82,29 @@ const updateAsset = async (assetID: string, asset: AssetType) => {
   }
 };
 
+/**
+ * @remarks
+ * Used for getting all assets by contract id.
+ *
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const getAssetsByContractID = async (contractID: string) => {
+  try {
+    const response = await axios.get(
+      `/assets/findByContract?contract=${contractID}`,
+      {}
+    );
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export default {
+  getAssetsByContractID,
   getAssets,
   createNewAsset,
   getAssetByID,

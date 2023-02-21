@@ -127,11 +127,19 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
       title: 'Created At',
       dataIndex: 'createdAt',
       key: 'createdAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
     },
     {
       title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
     },
     {
       title: 'Active',
@@ -163,40 +171,14 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
     },
   ];
 
-  const fetchAssetTableData = async () => {
-    setLoading(true);
-    try {
-      const response = await AssetsService.getAssets();
-      console.log(response);
-      setData(response.data);
-      setTableParams({
-        ...tableParams,
-        pagination: {
-          ...tableParams.pagination,
-          total: 10,
-          // 200 is mock data, you should read it from server
-          // total: data.totalCount,
-        },
-      });
-      setLoading(false);
-    } catch (error: any) {
-      console.log(error);
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchAssetTableData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tableData]);
   return (
-    <Row className="h-full">
+    <Row>
       <Col span={24}>
         <Card title="Assets" className="h-full">
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
-            dataSource={data}
+            dataSource={tableData}
             pagination={tableParams.pagination}
             loading={loading}
           />

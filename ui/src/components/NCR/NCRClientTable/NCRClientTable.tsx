@@ -39,7 +39,7 @@ interface TableParams {
 
 const customerData: CustomerType[] = [
   {
-    customerNo: '123123',
+    customerNo: '567567',
     customerName: 'Bank of America',
     id: -49335600,
     contactName: 'James Smith',
@@ -49,22 +49,6 @@ const customerData: CustomerType[] = [
     hqAddressLine2: '',
     hqState: 'GA',
     hqCity: 'Atlanta',
-    hqCountry: 'US',
-    createdAt: '21/01/2022',
-    updatedAt: '8/02/2023',
-    active: false,
-  },
-  {
-    customerNo: '5345345',
-    customerName: 'Wells Fargo',
-    id: -49335600,
-    contactName: 'James Smith',
-    primaryEmail: 'james@wf.com',
-    primaryPhone: '+353829288902',
-    hqAddressLine1: '123 street name',
-    hqAddressLine2: '',
-    hqState: 'CA',
-    hqCity: 'Los Angeles',
     hqCountry: 'US',
     createdAt: '21/01/2022',
     updatedAt: '8/02/2023',
@@ -84,7 +68,6 @@ const NCRClientTable = () => {
   const navigate = useNavigate();
 
   const getSingleContractView = (customerID: string) => {
-    console.log('View Contract');
     navigate(`/ncr/clients/${customerID}`);
   };
 
@@ -138,11 +121,19 @@ const NCRClientTable = () => {
       title: 'Created At',
       dataIndex: 'createdAt',
       key: 'createdAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
     },
     {
       title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
     },
     {
       title: 'Action',

@@ -16,10 +16,14 @@ const customers = ['Customer 1', 'Customer 2', 'Customer 3'];
 const NCRHome = () => {
   const location = useLocation();
   const [tableData, setTableData] = useState<AssetType[]>();
+  const [assetLength, setAssetLength] = useState(0);
+  const [assetPending, setAssetPending] = useState(0);
+  const [assetChanges, setAssetChanges] = useState(0);
 
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssets();
+      setAssetLength(response.data.length);
       setTableData(response.data);
     } catch (error: any) {
       console.log(error);
@@ -41,17 +45,17 @@ const NCRHome = () => {
       <Row gutter={16}>
         <Col span={8}>
           <Card title="Assets Pending Approval">
-            <p className="status-title">3</p>
+            <p className="status-title">{assetPending}</p>
           </Card>
         </Col>
         <Col span={8}>
           <Card title="Assets Changes">
-            <p className="status-title">1</p>
+            <p className="status-title">{assetChanges}</p>
           </Card>
         </Col>
         <Col span={8}>
           <Card title="Assets Active">
-            <p className="status-title">10</p>
+            <p className="status-title">{assetLength}</p>
           </Card>
         </Col>
       </Row>

@@ -101,7 +101,6 @@ const SingleAsset = () => {
     setLoadingDelete(true);
     try {
       const response = await AssetsService.deleteAsset(assetID);
-      console.log(response);
       setSuccessfulAlert(true);
       setTimeout(() => {
         navigate(`/ncr/assets/`);
