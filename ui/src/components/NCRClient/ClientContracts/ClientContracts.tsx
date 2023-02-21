@@ -1,156 +1,208 @@
 import React, { useEffect, useState } from 'react';
 
-import { Button, Card, Space, Table, TablePaginationConfig, Tag } from 'antd';
+import {
+  Button,
+  Card,
+  Col,
+  DatePicker,
+  Drawer,
+  Form,
+  Input,
+  Radio,
+  Row,
+  Select,
+  Space,
+  Table,
+  TablePaginationConfig,
+  Tag,
+  notification,
+} from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useNavigate } from 'react-router-dom';
 
-interface ContractType {
-  key: string;
-  quoteId: string;
-  client: string;
-  numberOfAssets: number;
-  startDate: string;
-  endDate: string;
-  status: string;
-}
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
-}
+import { ContractType } from '../../../models/ContractType';
+import ContractsService from '../../../services/ContractsService';
+import NCRContractsTable from '../../NCR/NCRContractsTable/NCRContractsTable';
 
-const contractData: ContractType[] = [
-  {
-    key: '1',
-    client: 'Wells Fargo',
-    quoteId: '649305',
-    numberOfAssets: 10,
-    startDate: '01/01/2021',
-    endDate: '01/01/2024',
-    status: 'Accepted',
-  },
-  {
-    key: '2',
-    client: 'Chase',
-    quoteId: '12305',
-    numberOfAssets: 55,
-    startDate: '01/01/2021',
-    endDate: '01/01/2024',
-    status: 'Accepted',
-  },
-  {
-    key: '3',
-    client: 'Bank of America',
-    quoteId: '344305',
-    numberOfAssets: 12,
-    startDate: '01/01/2022',
-    endDate: '01/01/2024',
-    status: 'Accepted',
-  },
-];
-
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const ClientContracts: React.FC = () => {
-  const [data, setData] = useState<ContractType[]>();
+  const [addNewContractOpen, setAddNewContractOpen] = useState(false);
+  const [newContract, setNewContract] = useState<ContractType>();
+  const [successfulContractCreation, setSuccessfulContractCreation] =
+    useState(false);
+  const [errorContractCreation, setErrorContractCreation] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
+  const [data, setData] = useState<ContractType[]>();
+  const [form] = Form.useForm();
 
-  const getSingleContractView = () => {
-    console.log('View Contract');
+  const [api, contextHolder] = notification.useNotification();
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
   };
 
-  const columns: ColumnsType<ContractType> = [
-    {
-      title: 'Quote ID',
-      dataIndex: 'quoteId',
-      key: 'quoteId',
-      render: (text) => <p>{text}</p>,
-    },
-    {
-      title: 'Client',
-      dataIndex: 'client',
-      key: 'client',
-    },
-    {
-      title: 'Number of Assets',
-      dataIndex: 'numberOfAssets',
-      key: 'numberOfAssets',
-    },
+  const onReset = () => {
+    form.resetFields();
+  };
 
-    {
-      title: 'Start Date',
-      dataIndex: 'startDate',
-      key: 'startDate',
-    },
-    {
-      title: 'End Date',
-      dataIndex: 'endDate',
-      key: 'endDate',
-    },
-    {
-      title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
-      render: (_, { status }) => {
-        let color = 'green';
-        if (status === 'loser') {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {status.toUpperCase()}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => (
-        <Space size="middle">
-          <Button onClick={() => getSingleContractView()}>View</Button>
-        </Space>
-      ),
-    },
-  ];
-
-  const fetchData = () => {
+  const fetchAssetTableData = async () => {
     setLoading(true);
-    setTimeout(() => {
-      setData(contractData);
+    try {
+      const response = await ContractsService.getContracts();
+      console.log(response);
+      setData(response.data);
       setLoading(false);
-      setTableParams({
-        ...tableParams,
-        pagination: {
-          ...tableParams.pagination,
-          total: 10,
-          // 200 is mock data, you should read it from server
-          // total: data.totalCount,
-        },
-      });
-    }, 1000);
+    } catch (error: any) {
+      console.log(error);
+      setLoading(false);
+    }
   };
 
-  useEffect(() => {
-    fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const onCreateContract = async () => {
+    setLoading(true);
+    try {
+      const response = await ContractsService.createNewContract(newContract!);
+      console.log(response);
+      setSuccessfulContractCreation(true);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Contract created successfully'
+      );
+      setLoading(false);
+      fetchAssetTableData();
+      form.resetFields();
+    } catch (error) {
+      setErrorContractCreation(true);
+      openNotificationWithIcon('error', 'Failed', 'Contract creation failed');
+      setLoading(false);
+    }
+  };
 
   return (
-    <Card title="Contracts" className="h-full">
-      <Table
-        columns={columns}
-        rowKey={(record) => record.key}
-        dataSource={data}
-        pagination={tableParams.pagination}
-        loading={loading}
-      />
-    </Card>
+    <Row gutter={16}>
+      <Col span={24}>
+        <div className="cta-toolbar">
+          <Button
+            type="primary"
+            onClick={() => setAddNewContractOpen(!addNewContractOpen)}
+          >
+            Create New Contract
+          </Button>
+        </div>
+      </Col>
+
+      <Col span={24}>
+        <NCRContractsTable tableData={data!} />
+      </Col>
+      <Drawer
+        title="Create New Contract"
+        placement="right"
+        closable
+        onClose={() => setAddNewContractOpen(!addNewContractOpen)}
+        size="large"
+        open={addNewContractOpen}
+      >
+        {successfulContractCreation && (
+          <>
+            {contextHolder}
+            <br />
+          </>
+        )}
+
+        <Form initialValues={{ remember: true }}>
+          <Form.Item label="Contract Number">
+            <Input
+              placeholder="Enter Contract Number"
+              value={newContract?.contractNbr}
+              onChange={(e) => {
+                setNewContract({
+                  ...newContract!,
+                  contractNbr: e.target.value,
+                });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Category">
+            <Input
+              placeholder="Enter Category"
+              value={newContract?.category}
+              onChange={(e) => {
+                setNewContract({ ...newContract!, category: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Customer">
+            <Input
+              placeholder="Enter Customer Number"
+              value={newContract?.customer}
+              onChange={(e) => {
+                setNewContract({ ...newContract!, customer: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="NCR ID">
+            <Input
+              placeholder="Enter NCR ID"
+              value={newContract?.ncrId}
+              onChange={(e) => {
+                setNewContract({ ...newContract!, ncrId: e.target.value });
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item label="Is the contract active?">
+            <Radio.Group
+              onChange={(e) =>
+                setNewContract({ ...newContract!, status: e.target.value })
+              }
+            >
+              <Radio value="true">Yes</Radio>
+              <Radio value="false">No</Radio>
+            </Radio.Group>
+          </Form.Item>
+          <Form.Item label="Start Date">
+            <DatePicker
+              onChange={(date, dateString) =>
+                setNewContract({ ...newContract!, startDate: dateString })
+              }
+            />
+          </Form.Item>
+          <Form.Item label="End Date">
+            <DatePicker
+              onChange={(date, dateString) =>
+                setNewContract({ ...newContract!, endDate: dateString })
+              }
+            />
+          </Form.Item>
+          <br />
+          <Button
+            onClick={() => onCreateContract()}
+            loading={loading}
+            type="primary"
+            disabled={
+              newContract?.contractNbr === ' ' &&
+              newContract?.category === '' &&
+              newContract?.customer === '' &&
+              newContract?.ncrId === '' &&
+              newContract?.status === '' &&
+              newContract?.startDate === '' &&
+              newContract?.endDate === ''
+            }
+          >
+            Initialize Contract
+          </Button>
+        </Form>
+      </Drawer>
+    </Row>
   );
 };
 

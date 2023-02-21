@@ -136,3 +136,23 @@ tr.ant-table-row.ant-table-row-level-0 {
     }
   }
 }
+
+.single-asset-view-container {
+  position: relative;
+  .close-asset-view-btn {
+    position: absolute;
+    z-index: 1;
+    left: 10px;
+    top: 0px;
+    border-radius: 5px;
+    height: 40px;
+    padding: 6.4px 15px;
+    font-size: 16px;
+  }
+}
+
+.full-width-drawer {
+  .ant-drawer-content-wrapper {
+    width: 100% !important;
+  }
+}

@@ -141,6 +141,11 @@ const SingleAsset = () => {
     setMapData(mapData);
   }, [mapData, setMapData]);
 
+  const convertDate = (date: any) => {
+    const datetime = new Date(date);
+    return datetime.toLocaleDateString();
+  };
+
   return (
     <Row gutter={20} className="h-full">
       {contextHolder}
@@ -252,13 +257,13 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>Created: </span>
-                {singleAsset?.createdAt}
+                {convertDate(singleAsset?.createdAt)}
               </p>
             </li>
             <li>
               <p>
                 <span>Last Updated: </span>
-                {singleAsset?.updatedAt}
+                {convertDate(singleAsset?.updatedAt)}
               </p>
             </li>
             <li>

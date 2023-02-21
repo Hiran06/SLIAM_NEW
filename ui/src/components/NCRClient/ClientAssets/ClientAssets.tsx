@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
-import { InboxOutlined } from '@ant-design/icons';
+import { CloseOutlined, InboxOutlined } from '@ant-design/icons';
 import {
   Tag,
   UploadProps,
@@ -23,6 +23,7 @@ import {
 import { ColumnsType } from 'antd/lib/table';
 import { useNavigate } from 'react-router-dom';
 
+import SingleAssetClient from './SingleAssetClient';
 import states from '../../../assets/dataStates';
 import { AssetType } from '../../../models/AssetType';
 import AssetsService from '../../../services/AssetsService';
@@ -59,7 +60,12 @@ const ClientAssets = () => {
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loadingButton, setLoadingButton] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
+  const [clientAssetID, setClientAssetID] = useState<string>();
+  const clientID: string = window.location.pathname.split('/').pop()!;
   const [data, setData] = useState<AssetType[]>();
+  const [singleAssetSelected, setSingleAssetSelected] =
+    useState<boolean>(false);
+  const ref = React.useRef(null);
 
   const [api, contextHolder] = notification.useNotification();
   const navigate = useNavigate();
@@ -83,8 +89,13 @@ const ClientAssets = () => {
     }
   };
 
+  useEffect(() => {
+    fetchAssetTableData();
+  }, []);
+
   const getSingleAssetView = (customerID: string, assetID: string) => {
-    navigate(`/ncr/clients/${customerID}/assets/${assetID}`);
+    setClientAssetID(assetID);
+    setSingleAssetSelected(true);
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -208,6 +219,7 @@ const ClientAssets = () => {
 
   const onCreateAsset = async () => {
     setLoadingButton(true);
+    setNewAsset({ ...newAsset!, owner: clientID });
     try {
       const response = await AssetsService.createNewAsset(newAsset!);
       console.log(response);
@@ -229,18 +241,35 @@ const ClientAssets = () => {
   return (
     <Row gutter={16}>
       <Col span={24}>
-        <div className="cta-toolbar">
-          <Button
-            type="primary"
-            onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
-          >
-            Create New Asset
-          </Button>
-        </div>
-      </Col>
+        {!singleAssetSelected && (
+          <>
+            <Col span={24}>
+              <div className="cta-toolbar">
+                <Button
+                  type="primary"
+                  onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
+                >
+                  Create New Asset
+                </Button>
+              </div>
+            </Col>
+            <NCRAssetTable tableData={data!} columnParams={columns} />
+          </>
+        )}
 
-      <Col span={24}>
-        <NCRAssetTable tableData={data!} columnParams={columns} />
+        {singleAssetSelected && (
+          <div className="single-asset-view-container">
+            <Button
+              className="close-asset-view-btn"
+              type="default"
+              onClick={() => setSingleAssetSelected(false)}
+              icon={<CloseOutlined />}
+            >
+              Close
+            </Button>
+            <SingleAssetClient clientAssetID={clientAssetID!} />
+          </div>
+        )}
       </Col>
       <Drawer
         title="Create New Asset"
@@ -350,13 +379,7 @@ const ClientAssets = () => {
             />
           </Form.Item>
           <Form.Item label="Owner">
-            <Input
-              placeholder="Enter Owner"
-              value={newAsset?.owner}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, owner: e.target.value });
-              }}
-            />
+            <Input placeholder="Enter Owner" disabled value={clientID} />
           </Form.Item>
           <Form.Item label="Contract">
             <Input

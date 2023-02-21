@@ -129,13 +129,17 @@ const SingleContract = () => {
     }
   };
 
+  const convertDate = (date: any) => {
+    const datetime = new Date(date);
+    return datetime.toLocaleDateString();
+  };
+
   const updateContract = async () => {
     try {
       const response = await ContractsService.updateContract(
         contractID,
         singleContract!
       );
-      console.log(response);
 
       openNotificationWithIcon(
         'success',
@@ -258,12 +262,12 @@ const SingleContract = () => {
             <li>
               <p>
                 <span>Created: </span>
-                {singleContract?.createdAt}
+                {convertDate(singleContract?.createdAt)}
               </p>
             </li>
             <li>
               <p>
-                <span>Updated:</span> {singleContract?.updatedAt}
+                <span>Updated:</span> {convertDate(singleContract?.updatedAt)}
               </p>
             </li>
             {/* <li>Active: {singleContract?.active}</li> */}

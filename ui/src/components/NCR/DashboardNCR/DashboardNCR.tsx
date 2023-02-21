@@ -15,6 +15,9 @@ const { Header, Content } = Layout;
 const DashboardNCR: React.FC = () => {
   const location = useLocation();
 
+  console.log('location', location.pathname);
+  console.log('location', location.pathname.includes(ROUTES.CLIENTS));
+
   return (
     <div className="site-layout">
       <Header>
@@ -57,7 +60,9 @@ const DashboardNCR: React.FC = () => {
               <Menu.Item key="clients">
                 <Link
                   className={
-                    location.pathname === `${ROUTES.CLIENTS}` ? 'active' : ''
+                    location.pathname.includes(`${ROUTES.CLIENTS}`) === true
+                      ? 'active'
+                      : ''
                   }
                   to={ROUTES.CLIENTS}
                 >
