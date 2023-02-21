@@ -14,6 +14,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
+import { AssetType } from '../../models/AssetType';
+import AssetsService from '../../services/AssetsService';
 import {
   assetMoveList,
   assetsList,
@@ -37,7 +39,7 @@ interface TableParams {
 }
 
 const AssetTable = () => {
-  const [data, setData] = useState<ContractType[]>();
+  const [data, setData] = useState<AssetType[]>();
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -68,39 +70,71 @@ const AssetTable = () => {
     navigate(`/dashboard/assets/${assetID}`);
   };
 
-  const columns: ColumnsType<ContractType> = [
-    {
-      title: 'Serial Number',
-      dataIndex: 'serialNumber',
-      key: 'serialNumber',
-      render: (text) => <p>{text}</p>,
-    },
+  const columns: ColumnsType<AssetType> = [
+    // {
+    //   title: 'Item Instance',
+    //   dataIndex: 'itemInstance',
+    //   key: 'itemInstance',
+    //   render: (text) => <p>{text}</p>,
+    // },
     {
       title: 'Product ID',
-      dataIndex: 'productID',
-      key: 'productID',
+      dataIndex: 'productId',
+      key: 'productId',
     },
     {
-      title: 'Address',
-      dataIndex: 'address',
-      key: 'address',
+      title: 'Manufacturer',
+      dataIndex: 'manufacturer',
+      key: 'manufacturer',
     },
 
+    {
+      title: 'Serial Number',
+      dataIndex: 'serialNbr',
+      key: 'serialNbr',
+    },
+    // {
+    //   title: 'Software Key Id',
+    //   dataIndex: 'softwareKeyId',
+    //   key: 'softwareKeyId',
+    // },
     {
       title: 'Owner',
       dataIndex: 'owner',
       key: 'owner',
     },
+    // {
+    //   title: 'Geotag',
+    //   dataIndex: 'geotag',
+    //   key: 'geotag',
+    // },
     {
-      title: 'Last Update',
-      dataIndex: 'lastUpdate',
-      key: 'lastUpdate',
+      title: 'Is Retired',
+      dataIndex: 'retired',
+      key: 'retired',
+      render: (text, { retired, id }) => {
+        let color = 'green';
+        const retiredText = retired ? 'Retired' : 'Not Retired';
+        if (retired === true) {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={id}>
+            {retiredText}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Contract',
+      dataIndex: 'contract',
+      key: 'contract',
     },
     {
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-      render: (_, { status }) => {
+      render: (text, { status }) => {
         let color = 'green';
         if (status === 'pending approval') {
           color = 'volcano';
@@ -110,23 +144,42 @@ const AssetTable = () => {
         }
         return (
           <Tag color={color} key={status}>
-            {status.toUpperCase()}
+            {text}
           </Tag>
         );
       },
     },
     {
-      title: 'Attached Contract',
-      key: 'attachedContract',
-      dataIndex: 'attachedContract',
-      render: (_, { attachedContract }) => {
+      title: 'Created At',
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+    },
+    {
+      title: 'Updated At',
+      dataIndex: 'updatedAt',
+      key: 'updatedAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+    },
+    {
+      title: 'Active',
+      dataIndex: 'active',
+      key: 'active',
+      render: (text, { active, id }) => {
         let color = 'green';
-        if (attachedContract === 'false') {
+        const activeText = active ? 'Active' : 'Inactive';
+        if (active === false) {
           color = 'volcano';
         }
         return (
-          <Tag color={color} key={attachedContract}>
-            {attachedContract.toString().toUpperCase()}
+          <Tag color={color} key={id}>
+            {activeText}
           </Tag>
         );
       },
@@ -136,7 +189,7 @@ const AssetTable = () => {
       key: 'action',
       render: (_, record) => (
         <Space size="middle">
-          <Button onClick={() => getSingleContractView(record.serialNumber)}>
+          <Button onClick={() => getSingleContractView(record.id!)}>
             View
           </Button>
         </Space>
@@ -144,10 +197,11 @@ const AssetTable = () => {
     },
   ];
 
-  const fetchData = () => {
+  const fetchData = async () => {
     setLoading(true);
-    setTimeout(() => {
-      setData(fillInAssetData());
+    try {
+      const response = await AssetsService.getAssets();
+      setData(response.data);
       setLoading(false);
       setTableParams({
         ...tableParams,
@@ -158,7 +212,9 @@ const AssetTable = () => {
           // total: data.totalCount,
         },
       });
-    }, 1000);
+    } catch (error: any) {
+      console.log(error);
+    }
   };
 
   useEffect(() => {
@@ -166,12 +222,12 @@ const AssetTable = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
-    <Row className="h-full">
+    <Row>
       <Col span={24}>
         <Card title="Assets" className="h-full">
           <Table
             columns={columns}
-            rowKey={(record) => record.key}
+            rowKey={(record) => record.productId!}
             dataSource={data}
             pagination={tableParams.pagination}
             loading={loading}

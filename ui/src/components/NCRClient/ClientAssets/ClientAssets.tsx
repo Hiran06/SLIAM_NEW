@@ -227,7 +227,7 @@ const ClientAssets = () => {
 
   const onCreateAsset = async () => {
     setLoadingButton(true);
-    setNewAsset({ ...newAsset!, owner: clientID });
+    // setNewAsset({ ...newAsset!, owner: clientID });
     try {
       const response = await AssetsService.createNewAsset(newAsset!);
       console.log(response);
@@ -387,7 +387,13 @@ const ClientAssets = () => {
             />
           </Form.Item>
           <Form.Item label="Owner">
-            <Input placeholder="Enter Owner" disabled value={clientID} />
+            <Input
+              placeholder="Enter Owner"
+              value={newAsset?.owner}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, owner: e.target.value });
+              }}
+            />
           </Form.Item>
           <Form.Item label="Contract">
             <Input

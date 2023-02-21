@@ -107,7 +107,7 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
       setSuccessfulAlert(true);
       setTimeout(() => {
         navigate(`/ncr/assets/`);
-      }, 5000);
+      }, 1000);
       openNotificationWithIcon(
         'success',
         'Success',
