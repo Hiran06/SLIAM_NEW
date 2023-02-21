@@ -7,13 +7,14 @@ import './NCRClientHome.scss';
 
 import AssetMap from '../../AssetMap/AssetMap';
 import {
-  sampleBreakFixData,
-  samplePartsReplacementData,
-  sampleServiceAData,
-  sampleServiceBData,
-  sampleServiceCData,
-  sampleServiceDData,
-  sampleSoftwareUpdateData,
+  sampleBreakFixData1,
+  samplePartsReplacementData1,
+  samplePinDataObj,
+  sampleServiceAData1,
+  sampleServiceBData1,
+  sampleServiceCData1,
+  sampleServiceDData1,
+  sampleSoftwareUpdateData1,
 } from '../../AssetMap/SampleData';
 
 const NCRClientHome = () => {
@@ -23,7 +24,8 @@ const NCRClientHome = () => {
       response.json()
     );
   };
-  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [mapData, setMapData] =
+    useState<samplePinDataObj[]>(sampleBreakFixData1);
 
   useEffect(() => {
     setMapData(mapData);
@@ -44,12 +46,12 @@ const NCRClientHome = () => {
                     className="serviceButton"
                     type="button"
                     onClick={() => {
-                      setMapData(sampleBreakFixData);
+                      setMapData(sampleBreakFixData1);
                     }}
                   >
                     <b>
                       {}
-                      {sampleBreakFixData.length.toString().concat(' ')}
+                      {sampleBreakFixData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Break Fixes
@@ -60,12 +62,12 @@ const NCRClientHome = () => {
                     className="serviceButton"
                     type="button"
                     onClick={() => {
-                      setMapData(sampleSoftwareUpdateData);
+                      setMapData(sampleSoftwareUpdateData1);
                     }}
                   >
                     <b>
                       {}
-                      {sampleSoftwareUpdateData.length.toString().concat(' ')}
+                      {sampleSoftwareUpdateData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Software Update
@@ -76,12 +78,14 @@ const NCRClientHome = () => {
                     className="serviceButton"
                     type="button"
                     onClick={() => {
-                      setMapData(samplePartsReplacementData);
+                      setMapData(samplePartsReplacementData1);
                     }}
                   >
                     <b>
                       {}
-                      {samplePartsReplacementData.length.toString().concat(' ')}
+                      {samplePartsReplacementData1.length
+                        .toString()
+                        .concat(' ')}
                       {}
                     </b>
                     Parts Replacement
@@ -92,12 +96,12 @@ const NCRClientHome = () => {
                     className="serviceButton"
                     type="button"
                     onClick={() => {
-                      setMapData(sampleServiceAData);
+                      setMapData(sampleServiceAData1);
                     }}
                   >
                     <b>
                       {}
-                      {sampleServiceAData.length.toString().concat(' ')}
+                      {sampleServiceAData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Service A
@@ -108,12 +112,12 @@ const NCRClientHome = () => {
                     className="serviceButton"
                     type="button"
                     onClick={() => {
-                      setMapData(sampleServiceBData);
+                      setMapData(sampleServiceBData1);
                     }}
                   >
                     <b>
                       {}
-                      {sampleServiceBData.length.toString().concat(' ')}
+                      {sampleServiceBData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Service B
@@ -124,12 +128,12 @@ const NCRClientHome = () => {
                     className="serviceButton"
                     type="button"
                     onClick={() => {
-                      setMapData(sampleServiceCData);
+                      setMapData(sampleServiceCData1);
                     }}
                   >
                     <b>
                       {}
-                      {sampleServiceCData.length.toString().concat(' ')}
+                      {sampleServiceCData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Service C
@@ -140,12 +144,12 @@ const NCRClientHome = () => {
                     className="serviceButton"
                     type="button"
                     onClick={() => {
-                      setMapData(sampleServiceDData);
+                      setMapData(sampleServiceDData1);
                     }}
                   >
                     <b>
                       {}
-                      {sampleServiceDData.length.toString().concat(' ')}
+                      {sampleServiceDData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Service D

@@ -10,7 +10,10 @@ import {
   contract1AssetLocations,
 } from './SampleContracts/SampleContractData';
 import AssetMap from '../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../AssetMap/SampleData';
+import {
+  sampleBreakFixData,
+  samplePartsReplacementData1,
+} from '../AssetMap/SampleData';
 import AssetTable from '../AssetTable/AssetTable';
 
 const SingleContract = () => {
@@ -21,7 +24,7 @@ const SingleContract = () => {
   };
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
   const singleContractInfo = contract1;
-  const moveHistory = contract1AssetLocations;
+  const moveHistory = samplePartsReplacementData1;
 
   useEffect(() => {
     setMapData(mapData);

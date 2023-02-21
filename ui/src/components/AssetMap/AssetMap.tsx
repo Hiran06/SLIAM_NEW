@@ -5,30 +5,37 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 
 import 'leaflet/dist/leaflet.css';
 import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
+import { samplePinDataObj } from './SampleData';
 
 type Props = {
-  redData: LatLngTuple[];
+  redData?: samplePinDataObj[];
+  blueData?: samplePinDataObj[];
+  greenData?: samplePinDataObj[];
 };
 
-const AssetMap: React.FunctionComponent<Props> = ({ redData }) => {
-  const dataCenter = (data: LatLngTuple[]) => {
+const AssetMap: React.FunctionComponent<Props> = ({
+  redData = [],
+  greenData = [],
+  blueData = [],
+}) => {
+  const dataCenter = (data: samplePinDataObj[]) => {
     let sLat = 0;
     let sLong = 0;
     for (let i = 0; i < data.length; i += 1) {
-      sLat += data[i][0];
-      sLong += data[i][1];
+      sLat += data[i].coords[0];
+      sLong += data[i].coords[1];
     }
     const cLat = sLat / data.length;
     const cLong = sLong / data.length;
     const coords: LatLngTuple = [cLat, cLong];
     return coords;
   };
-  const dataZoom = (data: LatLngTuple[]) => {
+  const dataZoom = (data: samplePinDataObj[]) => {
     const lats: number[] = [];
     const longs: number[] = [];
     for (let i = 0; i < data.length; i += 1) {
-      lats.push(data[i][0]);
-      longs.push(data[i][1]);
+      lats.push(data[i].coords[0]);
+      longs.push(data[i].coords[1]);
     }
     const absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
     const absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
@@ -39,27 +46,95 @@ const AssetMap: React.FunctionComponent<Props> = ({ redData }) => {
   };
   const ChangeView = () => {
     const map = useMap();
-    map.setView(dataCenter(redData), dataZoom(redData));
+    map.setView(
+      dataCenter(redData?.concat(blueData, greenData)),
+      dataZoom(redData?.concat(blueData, greenData))
+    );
     return null;
+  };
+  const getCoords = (data: samplePinDataObj[]) => {
+    const latlon: LatLngTuple[] = [];
+    for (let i = 0; i < data.length; i += 1) {
+      latlon.push(data[i].coords);
+    }
+    return latlon;
   };
   return (
     <>
       <MapContainer
-        center={dataCenter(redData)}
-        zoom={dataZoom(redData)}
+        center={dataCenter(redData?.concat(blueData, greenData))}
+        zoom={dataZoom(redData?.concat(blueData, greenData))}
         style={{ width: '100%', height: 400 }}
       >
         <ChangeView />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        {redData.map((coord, index) => (
+        {getCoords(redData).map((coord, index) => (
           <Marker
             // eslint-disable-next-line react/no-array-index-key
             key={`landmark-${index}`}
             position={coord}
             icon={redIcon}
-            title={redData[index].toString()}
+            title={'Serial: '.concat(
+              redData[index].serial,
+              '\n',
+              'Address: ',
+              redData[index].address
+            )}
           >
-            <Popup>{redData[index].toString()}</Popup>
+            <Popup>
+              {'Serial: '.concat(
+                redData[index].serial,
+                '\n',
+                '\nAddress: ',
+                redData[index].address
+              )}
+            </Popup>
+          </Marker>
+        ))}
+        {getCoords(greenData).map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={greenIcon}
+            title={'Serial: '.concat(
+              greenData[index].serial,
+              '\n',
+              'Address: ',
+              greenData[index].address
+            )}
+          >
+            <Popup>
+              {'Serial: '.concat(
+                greenData[index].serial,
+                '\n',
+                'Address: ',
+                greenData[index].address
+              )}
+            </Popup>
+          </Marker>
+        ))}
+        {getCoords(blueData).map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={blueIcon}
+            title={'Serial: '.concat(
+              blueData[index].serial,
+              '\n',
+              'Address: ',
+              blueData[index].address
+            )}
+          >
+            <Popup>
+              {'Serial: '.concat(
+                blueData[index].serial,
+                '\n',
+                '\nAddress: ',
+                blueData[index].address
+              )}
+            </Popup>
           </Marker>
         ))}
       </MapContainer>
