@@ -15,7 +15,7 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import { AssetType } from '../../../models/AssetType';
-import AssetsService from '../../../Services/AssetsService';
+import AssetsService from '../../../services/AssetsService';
 
 interface TableParams {
   pagination?: TablePaginationConfig;

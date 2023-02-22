@@ -22,7 +22,7 @@ import {
 
 import states from '../../../assets/dataStates';
 import { AssetType } from '../../../models/AssetType';
-import AssetsService from '../../../Services/AssetsService';
+import AssetsService from '../../../services/AssetsService';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import './NCRAssets.scss';
 

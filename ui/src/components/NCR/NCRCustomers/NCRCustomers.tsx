@@ -22,7 +22,7 @@ import {
 
 import states from '../../../assets/dataStates';
 import { CustomerType } from '../../../models/CustomerType';
-import CustomerService from '../../../Services/CustomerService';
+import CustomerService from '../../../services/CustomerService';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';

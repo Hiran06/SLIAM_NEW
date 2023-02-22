@@ -23,7 +23,7 @@ import { useNavigate } from 'react-router-dom';
 
 import ClientContractsTable from './ClientContractsTable';
 import { ContractType } from '../../../models/ContractType';
-import ContractsService from '../../../Services/ContractsService';
+import ContractsService from '../../../services/ContractsService';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 

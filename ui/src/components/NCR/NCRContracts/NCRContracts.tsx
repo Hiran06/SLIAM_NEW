@@ -23,7 +23,7 @@ import { useNavigate } from 'react-router-dom';
 import './NCRContracts.scss';
 
 import { ContractType } from '../../../models/ContractType';
-import ContractsService from '../../../Services/ContractsService';
+import ContractsService from '../../../services/ContractsService';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';

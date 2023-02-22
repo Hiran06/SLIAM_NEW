@@ -27,7 +27,7 @@ import states from '../../../assets/dataStates';
 import './SingleAsset.scss';
 import { AssetType } from '../../../models/AssetType';
 import * as ROUTES from '../../../Routes/Routes';
-import AssetsService from '../../../Services/AssetsService';
+import AssetsService from '../../../services/AssetsService';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import AssetServices from '../../AssetServices/AssetServices';
