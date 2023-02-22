@@ -22,8 +22,8 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 import './NCRContracts.scss';
 
+import ContractsService from '../../../APIServices/ContractsService';
 import { ContractType } from '../../../models/ContractType';
-import ContractsService from '../../../services/ContractsService';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';

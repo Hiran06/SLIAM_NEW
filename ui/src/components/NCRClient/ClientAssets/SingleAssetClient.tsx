@@ -23,11 +23,11 @@ import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
+import AssetsService from '../../../APIServices/AssetsService';
 import states from '../../../assets/dataStates';
 import './SingleAssetClient.scss';
 import { AssetType } from '../../../models/AssetType';
 import * as ROUTES from '../../../Routes/Routes';
-import AssetsService from '../../../services/AssetsService';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import AssetServices from '../../AssetServices/AssetServices';

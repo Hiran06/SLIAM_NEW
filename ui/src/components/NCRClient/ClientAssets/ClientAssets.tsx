@@ -24,9 +24,9 @@ import { ColumnsType } from 'antd/lib/table';
 import { useNavigate } from 'react-router-dom';
 
 import SingleAssetClient from './SingleAssetClient';
+import AssetsService from '../../../APIServices/AssetsService';
 import states from '../../../assets/dataStates';
 import { AssetType } from '../../../models/AssetType';
-import AssetsService from '../../../services/AssetsService';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
 const { Dragger } = Upload;

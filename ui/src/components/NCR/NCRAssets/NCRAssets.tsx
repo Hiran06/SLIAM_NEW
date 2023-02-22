@@ -20,9 +20,9 @@ import {
   Space,
 } from 'antd';
 
+import AssetsService from '../../../APIServices/AssetsService';
 import states from '../../../assets/dataStates';
 import { AssetType } from '../../../models/AssetType';
-import AssetsService from '../../../services/AssetsService';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import './NCRAssets.scss';
 

@@ -20,9 +20,9 @@ import {
   Space,
 } from 'antd';
 
+import CustomerService from '../../../APIServices/CustomerService';
 import states from '../../../assets/dataStates';
 import { CustomerType } from '../../../models/CustomerType';
-import CustomerService from '../../../services/CustomerService';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';

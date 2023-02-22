@@ -22,11 +22,11 @@ import './SingleContract.scss';
 import { useNavigate, Link } from 'react-router-dom';
 
 import { contract1AssetLocations } from './SampleContracts/SampleContractData';
+import AssetsService from '../../../APIServices/AssetsService';
+import ContractsService from '../../../APIServices/ContractsService';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import * as ROUTES from '../../../Routes/Routes';
-import AssetsService from '../../../services/AssetsService';
-import ContractsService from '../../../services/ContractsService';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';

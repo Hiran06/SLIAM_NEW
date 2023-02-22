@@ -14,8 +14,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
+import AssetsService from '../../APIServices/AssetsService';
 import { AssetType } from '../../models/AssetType';
-import AssetsService from '../../services/AssetsService';
 import {
   assetMoveList,
   assetsList,
