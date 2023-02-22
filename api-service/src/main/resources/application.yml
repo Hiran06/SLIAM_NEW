@@ -122,5 +122,4 @@ corda-rpc:
     port: ${NODE_NOTARY_PORT}
     username: ${NODE_NOTARY_USERNAME}
     password: ${NODE_NOTARY_PASSWORD}
-
 uploads-dir: /home/spring/csv-files
