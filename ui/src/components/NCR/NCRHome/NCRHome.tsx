@@ -4,7 +4,7 @@ import { Row, Col, Card, List, Tooltip } from 'antd';
 import { Link, useLocation } from 'react-router-dom';
 
 import { AssetType } from '../../../models/AssetType';
-import AssetsService from '../../../services/AssetsService';
+import AssetsService from '../../../Services/AssetsService';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
 

@@ -26,7 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import SingleAssetClient from './SingleAssetClient';
 import states from '../../../assets/dataStates';
 import { AssetType } from '../../../models/AssetType';
-import AssetsService from '../../../services/AssetsService';
+import AssetsService from '../../../Services/AssetsService';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
 const { Dragger } = Upload;
