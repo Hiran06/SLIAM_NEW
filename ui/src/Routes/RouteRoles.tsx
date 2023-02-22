@@ -64,7 +64,7 @@ export const NCRRoutes: Routes[] = [
     routeType: routeType.client,
   },
   {
-    path: ROUTES.Customers,
+    path: ROUTES.CUSTOMERS,
     element: <NCRCustomers />,
     routeType: routeType.ncrClient,
   },

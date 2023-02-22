@@ -3,13 +3,13 @@
  */
 export const DASHBOARD_NCR = '/ncr';
 export const CLIENT_SEARCH = 'client-search';
-export const CLIENT_PROFILE = 'Customers/:id';
+export const CLIENT_PROFILE = 'customers/:id';
 export const CLIENT_OVERVIEW = 'overview';
 export const CLIENT_PROFILE_ASSETS = 'assets';
 export const CLIENT_PROFILE_ASSETS_SINGLE = 'assets/:id';
 export const CLIENT_PROFILE_CONTRACTS = 'contracts';
 export const CLIENT_PROFILE_CONTRACTS_SINGLE = 'contracts/:id';
-export const Customers = 'Customers';
+export const CUSTOMERS = 'Customers';
 export const CONTRACTS = 'contracts';
 export const SINGLE_CONTRACT = 'contracts/:id';
 export const ASSETS = 'assets';

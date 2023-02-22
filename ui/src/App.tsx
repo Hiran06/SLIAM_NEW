@@ -5,7 +5,6 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import Login from './components/Login/Login';
 import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
 import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
-import SingleClientView from './components/NCR/SingleClientView.tsx/SingleClientView';
 import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
 import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
 import * as ROUTES from './Routes/Routes';

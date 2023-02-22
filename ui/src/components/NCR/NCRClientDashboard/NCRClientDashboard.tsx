@@ -13,35 +13,31 @@ import * as ROUTES from '../../../Routes/Routes';
 
 const NCRClientDashboard: React.FC = () => {
   const [current, setCurrent] = useState('mail');
-
+  const customerID: string = window.location.pathname.split('/').slice(-2)[0];
   const location = useLocation();
-
-  const onChange = (e: any) => {
-    console.log('click ', e);
-    setCurrent(e.key);
-  };
 
   return (
     <div className="client-dashboard">
-      <Row gutter={20} className="breadcrumb">
+      {/* <Row gutter={20} className="breadcrumb">
         <Col span={24}>
           <Breadcrumb>
             <Breadcrumb.Item>Home</Breadcrumb.Item>
             <Breadcrumb.Item>Bank of America</Breadcrumb.Item>
           </Breadcrumb>
         </Col>
-      </Row>
+      </Row> */}
 
-      <Row gutter={20}>
+      <Row>
         <Col span={24} className="client-header">
           <h1 className="page-title">Bank of America</h1>
         </Col>
         <Col span={24}>
           <Menu mode="horizontal" theme="light" className="main-nav">
-            <Menu.Item key="home">
+            <Menu.Item key="overview">
               <Link
                 className={
-                  location.pathname === `${ROUTES.CLIENT_OVERVIEW}`
+                  location.pathname ===
+                  `${`${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_OVERVIEW}`}`
                     ? 'active'
                     : ''
                 }
