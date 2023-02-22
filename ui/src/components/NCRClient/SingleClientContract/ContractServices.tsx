@@ -2,16 +2,16 @@ import React, { useEffect, useState } from 'react';
 
 import { Breadcrumb, Button, Card, Col, Input, Menu, Row, Table } from 'antd';
 import { LatLngTuple } from 'leaflet';
-import './SingleContract.scss';
+import './SingleClientContract.scss';
 import { useNavigate } from 'react-router-dom';
 
 import {
   contract1,
   contract1AssetLocations,
 } from './SampleContracts/SampleContractData';
-import AssetMap from '../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../AssetMap/SampleData';
-import MiniAssetTable from '../AssetTable/MiniAssetTable';
+import AssetMap from '../../AssetMap/AssetMap';
+import { sampleBreakFixData } from '../../AssetMap/SampleData';
+import MiniAssetTable from '../../AssetTable/MiniAssetTable';
 
 const ContractServices = () => {
   const fetchCustomerData = () => {

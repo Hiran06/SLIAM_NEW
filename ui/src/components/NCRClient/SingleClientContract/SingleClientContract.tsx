@@ -18,21 +18,22 @@ import {
   notification,
 } from 'antd';
 import { LatLngTuple } from 'leaflet';
-import './SingleContract.scss';
+import './SingleClientContract.scss';
 import { useNavigate, Link } from 'react-router-dom';
 
 import { contract1AssetLocations } from './SampleContracts/SampleContractData';
-import { AssetType } from '../../models/AssetType';
-import { ContractType } from '../../models/ContractType';
-import * as ROUTES from '../../routes/Routes';
-import AssetsService from '../../services/AssetsService';
-import ContractsService from '../../services/ContractsService';
-import AssetMap from '../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../AssetMap/SampleData';
-import NCRAssetTable from '../NCR/NCRAssetTable/NCRAssetTable';
+import { AssetType } from '../../../models/AssetType';
+import { ContractType } from '../../../models/ContractType';
+import * as ROUTES from '../../../routes/Routes';
+import AssetsService from '../../../services/AssetsService';
+import ContractsService from '../../../services/ContractsService';
+import AssetMap from '../../AssetMap/AssetMap';
+import { sampleBreakFixData } from '../../AssetMap/SampleData';
+import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
-const SingleContract = () => {
+
+const SingleClientContract = () => {
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
   const moveHistory = contract1AssetLocations;
   const [singleContract, setSingleContract] = useState<ContractType>()!;
@@ -50,7 +51,6 @@ const SingleContract = () => {
     ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
   );
   const [api, contextHolder] = notification.useNotification();
-
   const navigate = useNavigate();
 
   const openNotificationWithIcon = (
@@ -72,7 +72,7 @@ const SingleContract = () => {
     setLoadingAssets(true);
     try {
       await ContractsService.getContractByID(contractID)
-        .then((response) => {
+        .then((response: { data: any }) => {
           console.log(response, 'res1');
           setSuccessfulAssetCreation(true);
           setErrorAssetCreation(false);
@@ -96,7 +96,7 @@ const SingleContract = () => {
             }
           );
         })
-        .catch((error) => {
+        .catch((error: any) => {
           console.log(error);
         });
     } catch (error) {
@@ -172,10 +172,12 @@ const SingleContract = () => {
       <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
-            <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
+            <Link to={ROUTES.DASHBOARD_NCR_CLIENT}>Home</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`}>
+            <Link
+              to={`${ROUTES.DASHBOARD_NCR_CLIENT}/${ROUTES.CLIENT_CONTRACTS}`}
+            >
               Contracts
             </Link>
           </Breadcrumb.Item>
@@ -434,4 +436,4 @@ const SingleContract = () => {
   );
 };
 
-export default SingleContract;
+export default SingleClientContract;

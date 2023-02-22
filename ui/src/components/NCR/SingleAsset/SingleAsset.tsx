@@ -40,11 +40,6 @@ const SingleAsset = () => {
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
-  const [openPendingTasksAssetsModal, setOpenPendingTaskAssetsModal] =
-    useState(false);
-  const [openUpdateAssetLocationModal, setOpenUpdateAssetLocationModal] =
-    useState(false);
-
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
   const assetID: string = window.location.pathname.split('/').pop()!;
   const moveHistory = asset1MoveHistory;
@@ -111,6 +106,7 @@ const SingleAsset = () => {
         'Asset deletion successful'
       );
       setLoadingDelete(false);
+      return response;
     } catch (error) {
       setLoadingDelete(false);
       openNotificationWithIcon('error', 'Failed', 'Asset deletion failed');
@@ -130,6 +126,8 @@ const SingleAsset = () => {
         'Asset update successfully'
       );
       setLoading(false);
+      setOpenUpdateAssetModal(false);
+      return response;
     } catch (error) {
       setErrorAlert(true);
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
@@ -238,7 +236,7 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>Retired: </span>
-                {singleAsset?.retired}
+                {singleAsset?.retired ? 'True' : 'False'}
               </p>
             </li>
             <li>
@@ -335,6 +333,7 @@ const SingleAsset = () => {
           </Form.Item>
           <Form.Item label="Item Instance">
             <Input
+              disabled
               placeholder="Enter Item Instance"
               value={singleAsset?.itemInstance}
               onChange={(e) => {
@@ -356,15 +355,6 @@ const SingleAsset = () => {
             >
               <Select.Option value="ATM">ATM</Select.Option>
             </Select>
-          </Form.Item>
-          <Form.Item label="Geo Tag">
-            <Input
-              placeholder="Enter Geo Tag"
-              value={singleAsset?.geotag}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, geotag: e.target.value });
-              }}
-            />
           </Form.Item>
           <Form.Item label="Software Key ID">
             <Input
@@ -388,6 +378,7 @@ const SingleAsset = () => {
           <Form.Item label="Product ID">
             <Input
               placeholder="Product ID"
+              disabled
               value={singleAsset?.productId}
               onChange={(e) => {
                 setSingleAsset({ ...singleAsset!, productId: e.target.value });
@@ -397,6 +388,7 @@ const SingleAsset = () => {
           <Form.Item label="Serial Number">
             <Input
               placeholder="Enter Serial Number"
+              disabled
               value={singleAsset?.serialNbr}
               onChange={(e) => {
                 setSingleAsset({ ...singleAsset!, serialNbr: e.target.value });
@@ -415,6 +407,7 @@ const SingleAsset = () => {
           <Form.Item label="Contract">
             <Input
               placeholder="Enter Contract ID"
+              disabled
               value={singleAsset?.contract}
               onChange={(e) => {
                 setSingleAsset({ ...singleAsset!, contract: e.target.value });

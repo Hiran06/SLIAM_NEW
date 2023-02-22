@@ -93,9 +93,8 @@ const ClientAssets = () => {
     fetchAssetTableData();
   }, []);
 
-  const getSingleAssetView = (customerID: string, assetID: string) => {
-    setClientAssetID(assetID);
-    setSingleAssetSelected(true);
+  const getSingleAssetView = (assetID: string) => {
+    navigate(`/dashboard/assets/${assetID}`);
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -217,9 +216,7 @@ const ClientAssets = () => {
       key: 'action',
       render: (_, record) => (
         <Space size="middle">
-          <Button onClick={() => getSingleAssetView(record.owner!, record.id!)}>
-            View
-          </Button>
+          <Button onClick={() => getSingleAssetView(record.id!)}>View</Button>
         </Space>
       ),
     },
@@ -249,35 +246,19 @@ const ClientAssets = () => {
   return (
     <Row gutter={16}>
       <Col span={24}>
-        {!singleAssetSelected && (
-          <>
-            <Col span={24}>
-              <div className="cta-toolbar">
-                <Button
-                  type="primary"
-                  onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
-                >
-                  Create New Asset
-                </Button>
-              </div>
-            </Col>
-            <NCRAssetTable tableData={data!} columnParams={columns} />
-          </>
-        )}
-
-        {singleAssetSelected && (
-          <div className="single-asset-view-container">
-            <Button
-              className="close-asset-view-btn"
-              type="default"
-              onClick={() => setSingleAssetSelected(false)}
-              icon={<CloseOutlined />}
-            >
-              Close
-            </Button>
-            <SingleAssetClient clientAssetID={clientAssetID!} />
-          </div>
-        )}
+        <>
+          <Col span={24}>
+            <div className="cta-toolbar">
+              <Button
+                type="primary"
+                onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
+              >
+                Create New Asset
+              </Button>
+            </div>
+          </Col>
+          <NCRAssetTable tableData={data!} columnParams={columns} />
+        </>
       </Col>
       <Drawer
         title="Create New Asset"

@@ -35,21 +35,13 @@ import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
-interface SingleAssetProps {
-  clientAssetID: string;
-}
-
-const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
+const SingleAssetClient = () => {
   const [current, setCurrent] = useState('mail');
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
-  const [openPendingTasksAssetsModal, setOpenPendingTaskAssetsModal] =
-    useState(false);
-  const [openUpdateAssetLocationModal, setOpenUpdateAssetLocationModal] =
-    useState(false);
-
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
+  const assetID: string = window.location.pathname.split('/').pop()!;
   const moveHistory = asset1MoveHistory;
   const [successfulAlert, setSuccessfulAlert] = useState(false);
   const [errorAlert, setErrorAlert] = useState(false);
@@ -90,7 +82,7 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
   };
   const fetchSingleAsset = async () => {
     try {
-      const response = await AssetsService.getAssetByID(clientAssetID);
+      const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
     } catch (error) {
       console.log(error);
@@ -98,22 +90,23 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
   };
   useEffect(() => {
     fetchSingleAsset();
-  }, [clientAssetID]);
+  }, []);
 
   const deleteAsset = async () => {
     setLoadingDelete(true);
     try {
-      const response = await AssetsService.deleteAsset(clientAssetID);
+      const response = await AssetsService.deleteAsset(assetID);
       setSuccessfulAlert(true);
       setTimeout(() => {
         navigate(`/ncr/assets/`);
-      }, 1000);
+      }, 5000);
       openNotificationWithIcon(
         'success',
         'Success',
         'Asset deletion successful'
       );
       setLoadingDelete(false);
+      return response;
     } catch (error) {
       setLoadingDelete(false);
       openNotificationWithIcon('error', 'Failed', 'Asset deletion failed');
@@ -124,10 +117,7 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
 
   const updateAsset = async () => {
     try {
-      const response = await AssetsService.updateAsset(
-        clientAssetID,
-        singleAsset!
-      );
+      const response = await AssetsService.updateAsset(assetID, singleAsset!);
       setSingleAsset(response.data);
       setSuccessfulAlert(true);
       openNotificationWithIcon(
@@ -136,6 +126,8 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
         'Asset update successfully'
       );
       setLoading(false);
+      setOpenUpdateAssetModal(false);
+      return response;
     } catch (error) {
       setErrorAlert(true);
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
@@ -146,6 +138,7 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
   useEffect(() => {
     setMapData(mapData);
   }, [mapData, setMapData]);
+
   const convertDate = (date: any) => {
     const datetime = new Date(date);
     return datetime.toLocaleDateString();
@@ -154,6 +147,19 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
   return (
     <Row gutter={20} className="h-full">
       {contextHolder}
+      <Col span={24}>
+        <Breadcrumb style={{ margin: '16px 0' }}>
+          <Breadcrumb.Item>
+            <Link to={ROUTES.DASHBOARD_NCR_CLIENT}>Home</Link>
+          </Breadcrumb.Item>
+          <Breadcrumb.Item>
+            <Link to={`${ROUTES.DASHBOARD_NCR_CLIENT}/${ROUTES.ASSETS}`}>
+              Assets
+            </Link>
+          </Breadcrumb.Item>
+          <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
+        </Breadcrumb>
+      </Col>
       <Col span={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
@@ -232,7 +238,7 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
             <li>
               <p>
                 <span>Retired: </span>
-                {singleAsset?.retired}
+                {singleAsset?.retired ? 'True' : 'False'}
               </p>
             </li>
             <li>
@@ -329,6 +335,7 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
           </Form.Item>
           <Form.Item label="Item Instance">
             <Input
+              disabled
               placeholder="Enter Item Instance"
               value={singleAsset?.itemInstance}
               onChange={(e) => {
@@ -350,15 +357,6 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
             >
               <Select.Option value="ATM">ATM</Select.Option>
             </Select>
-          </Form.Item>
-          <Form.Item label="Geo Tag">
-            <Input
-              placeholder="Enter Geo Tag"
-              value={singleAsset?.geotag}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, geotag: e.target.value });
-              }}
-            />
           </Form.Item>
           <Form.Item label="Software Key ID">
             <Input
@@ -382,6 +380,7 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
           <Form.Item label="Product ID">
             <Input
               placeholder="Product ID"
+              disabled
               value={singleAsset?.productId}
               onChange={(e) => {
                 setSingleAsset({ ...singleAsset!, productId: e.target.value });
@@ -391,6 +390,7 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
           <Form.Item label="Serial Number">
             <Input
               placeholder="Enter Serial Number"
+              disabled
               value={singleAsset?.serialNbr}
               onChange={(e) => {
                 setSingleAsset({ ...singleAsset!, serialNbr: e.target.value });
@@ -409,6 +409,7 @@ const SingleAssetClient: React.FC<SingleAssetProps> = ({ clientAssetID }) => {
           <Form.Item label="Contract">
             <Input
               placeholder="Enter Contract ID"
+              disabled
               value={singleAsset?.contract}
               onChange={(e) => {
                 setSingleAsset({ ...singleAsset!, contract: e.target.value });

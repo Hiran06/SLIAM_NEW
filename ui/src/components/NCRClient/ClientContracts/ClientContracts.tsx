@@ -21,11 +21,12 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
+import ClientContractsTable from './ClientContractsTable';
 import { ContractType } from '../../../models/ContractType';
 import ContractsService from '../../../services/ContractsService';
-import NCRContractsTable from '../../NCR/NCRContractsTable/NCRContractsTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
 const ClientContracts: React.FC = () => {
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
   const [newContract, setNewContract] = useState<ContractType>();
@@ -101,7 +102,7 @@ const ClientContracts: React.FC = () => {
       </Col>
 
       <Col span={24}>
-        <NCRContractsTable tableData={data!} />
+        <ClientContractsTable tableData={data!} />
       </Col>
       <Drawer
         title="Create New Contract"
