@@ -1,8 +1,6 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.UserDto
-import com.r3.ncr.api.exception.KeycloakUserCreationFailedException
-import com.r3.ncr.api.exception.UserAlreadyExistException
 import org.keycloak.admin.client.Keycloak
 import org.keycloak.representations.idm.CredentialRepresentation
 import org.keycloak.representations.idm.GroupRepresentation

@@ -1,9 +1,15 @@
 package com.r3.ncr.api.controller
 
+import com.r3.ncr.api.dto.AssetDto
+import com.r3.ncr.api.dto.ContractDto
+import com.r3.ncr.api.dto.CustomerDto
+import com.r3.ncr.api.dto.SiteDto
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
+import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
+import io.restassured.http.ContentType
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.extension.ExtendWith
@@ -15,6 +21,7 @@ import org.springframework.boot.web.server.LocalServerPort
 import org.springframework.context.annotation.Bean
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.junit.jupiter.SpringExtension
+import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @SpringBootTest(classes = [com.r3.ncr.api.NcrAppApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -41,6 +48,46 @@ abstract class BaseController {
         mock.stop()
     }
 
+    fun createContractDto(customerId: String): ContractDto {
+        return ContractDto(
+            contractNbr = "CTR-"+ Random().nextInt(),
+            customer = CustomerDto(customerId),
+            ncrId = "NCR-"+ Random().nextInt()
+        )
+    }
+
+    fun createCustomerDto(): CustomerDto {
+        return CustomerDto(
+            customerNbr = "CS-"+ Random().nextInt(),
+            customerName = "Test Bank 1"
+        )
+    }
+
+    fun createAssetDto(): AssetDto {
+        return AssetDto(
+            itemInstance = "IT-ATM" + Random().nextInt(),
+            productId = "PR-ATM-" + Random().nextInt(),
+            serialNbr = "#SR-ATM-" + Random().nextInt(),
+            softwareKeyId = "SW" + Random().nextInt()
+        )
+    }
+
+    fun createSiteDto(): SiteDto {
+        return SiteDto(
+            ncrSiteId = "SIT-"+Random().nextInt(),
+            customerId = UUID.randomUUID().toString(),
+            name = "Site "+Random().nextInt()
+        )
+    }
+
+    fun createTestCustomer(): CustomerDto {
+        return RestAssured.given().contentType(ContentType.JSON)
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(createCustomerDto())
+            .post("/customers")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(CustomerDto::class.java)
+    }
 }
 
 @TestConfiguration

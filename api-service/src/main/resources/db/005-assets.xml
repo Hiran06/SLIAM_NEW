@@ -35,12 +35,42 @@
                 <constraints nullable="false"/>
             </column>
 
+            <column name="ADDRESS_LINE1" type="VARCHAR2(80)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="ADDRESS_LINE2" type="VARCHAR2(80)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="CITY" type="VARCHAR2(10)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="STATE" type="VARCHAR2(10)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="PROVINCE" type="VARCHAR2(10)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="POSTAL_CODE" type="VARCHAR2(20)">
+                <constraints nullable="true"/>
+            </column>
+
+            <column name="COUNTRY" type="VARCHAR2(20)">
+                <constraints nullable="true"/>
+            </column>
+
             <column name="GEOTAG" type="VARCHAR2(100)">
                 <constraints nullable="false"/>
             </column>
 
             <column name="IS_RETIRED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="false"/>
+            </column>
+
+            <column name="CUSTOMER_ID" type="VARCHAR2(36)">
+                <constraints nullable="true"/>
             </column>
 
             <column name="CONTRACT_ID" type="VARCHAR2(36)">
@@ -75,10 +105,19 @@
                 <constraints nullable="true"/>
             </column>
         </createTable>
-        <addUniqueConstraint tableName="ASSETS" columnNames="ITEM_INSTANCE"/>
     </changeSet>
 
-    <!--<changeSet author="PRAMOD YADAV" id="add-contract-fk">
+    <changeSet author="PRAMOD YADAV" id="add-customer-fk">
+        <addForeignKeyConstraint baseColumnNames="CUSTOMER_ID"
+                                 baseTableName="ASSETS"
+                                 constraintName="fk_asset_customer"
+                                 onDelete="NO ACTION"
+                                 onUpdate="NO ACTION"
+                                 referencedColumnNames="ID"
+                                 referencedTableName="CUSTOMERS"/>
+    </changeSet>
+
+    <changeSet author="PRAMOD YADAV" id="add-contract-fk">
         <addForeignKeyConstraint baseColumnNames="CONTRACT_ID"
                                  baseTableName="ASSETS"
                                  constraintName="fk_asset_contract"
@@ -86,5 +125,5 @@
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"
                                  referencedTableName="CONTRACTS"/>
-    </changeSet>-->
+    </changeSet>
 </databaseChangeLog>

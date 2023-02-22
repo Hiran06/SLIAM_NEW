@@ -10,6 +10,11 @@ dist/
 # Compiled Java class files
 *.class
 
+# build files
+api-service/build/
+cordapp-contracts/build/
+cordapp-workflows/build/
+
 # Compiled Python bytecode
 *.py[cod]
 
