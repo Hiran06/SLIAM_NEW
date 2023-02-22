@@ -6,12 +6,15 @@ import com.r3.ncr.api.service.AssetService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
 import org.springframework.web.bind.annotation.*
-import java.lang.IllegalStateException
 import java.security.Principal
+import javax.ws.rs.PATCH
 
 @RestController
 @RequestMapping("/assets")
@@ -23,24 +26,60 @@ class AssetController(private var assetService: AssetService) {
     //@PreAuthorize("hasAuthority('ncr')")
     fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
+            //TODO:: If User is Customer then mark the Asset status as Pending for Approval
             val assetId = assetService.createAsset(assetDto.toModel(principal.getName()))
             ResponseEntity(assetService.getAssetById(assetId).toAssetDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.INTERNAL_SERVER_ERROR)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.BAD_REQUEST)
+            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.BAD_REQUEST)
         }
     }
 
     @GetMapping
     //@PreAuthorize("hasAuthority('ncr')")
-    fun listActiveAsset(): ResponseEntity<Any?> {
+    fun getAllActiveAsset(
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "50") size:Int): ResponseEntity<Any?> {
         logger.info("getting active asset list")
         return try {
-            val assetList = assetService.listActiveAsset()
-            ResponseEntity(assetList.map { it.toAssetDto() }.toMutableList(), HttpStatus.OK)
+            val pageable: Pageable = PageRequest.of(page, size)
+            val assetPage = assetService.listActiveAsset(pageable)
+
+            val headers = HttpHeaders()
+            headers.add("X-Total-Count", assetPage.totalElements.toString())
+            headers.add("X-PAGE-Count", assetPage.totalPages.toString())
+            ResponseEntity(assetPage.content.map { it.toAssetDto() }.toMutableList(), headers, HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.INTERNAL_SERVER_ERROR)
+        }
+    }
+
+    @GetMapping("/findByCustomer")
+    //@PreAuthorize("hasAuthority('ncr-customer')")
+    fun getAllByCustomer(@RequestParam customerId: String,
+                         @RequestParam(defaultValue = "0") page: Int,
+                         @RequestParam(defaultValue = "10") size:Int): ResponseEntity<Any?> {
+        logger.info("getting active asset list of Customer: $customerId")
+        return try {
+            //TODO:: get Customer Id implicitly using header/principal info
+            val pageable: Pageable = PageRequest.of(page, size)
+            val assetPage = assetService.listAssetByCustomerId (customerId, pageable)
+
+            val headers = HttpHeaders()
+            headers.add("X-Total-Count", assetPage.totalElements.toString())
+            headers.add("X-PAGE-Count", assetPage.totalPages.toString())
+            ResponseEntity(assetPage.content.map { it.toAssetDto() }.toMutableList(), headers, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
@@ -52,7 +91,9 @@ class AssetController(private var assetService: AssetService) {
             val assetList = assetService.getAssetByContractId(contract)
             ResponseEntity(assetList.map { it.toAssetDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
@@ -64,7 +105,37 @@ class AssetController(private var assetService: AssetService) {
             val asset = assetService.getAssetById(assetId)
             ResponseEntity(asset.toAssetDto(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.NOT_FOUND)
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.NOT_FOUND)
+        }
+    }
+
+    @PatchMapping("/{assetId}/accept")
+    //@PreAuthorize("hasAuthority('ncr')")
+    fun accept(@PathVariable assetId: String): ResponseEntity<Any?> {
+        logger.info("Accept asset by id $assetId")
+        return try {
+
+            ResponseEntity(null, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.NOT_FOUND)
+        }
+    }
+
+    @PatchMapping("/{assetId}/reject")
+    //@PreAuthorize("hasAuthority('ncr')")
+    fun reject(@PathVariable assetId: String): ResponseEntity<Any?> {
+        logger.info("Reject asset by id $assetId")
+        return try {
+
+            ResponseEntity(null, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.NOT_FOUND)
         }
     }
 
@@ -78,9 +149,9 @@ class AssetController(private var assetService: AssetService) {
         } catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
             }
         }
     }
@@ -95,9 +166,9 @@ class AssetController(private var assetService: AssetService) {
         } catch (ex: Exception) {
             when(ex) {
                 is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
             }
         }
     }

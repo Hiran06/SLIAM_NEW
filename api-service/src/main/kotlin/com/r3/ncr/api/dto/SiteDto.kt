@@ -1,8 +1,9 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
-import jdk.nashorn.internal.objects.NativeRegExp
+import com.r3.ncr.api.model.enum.SiteStatus
 import java.time.LocalDateTime
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -10,11 +11,11 @@ data class SiteDto(
 
     val id: String? = null,
     val ncrSiteId: String,
-    val customer: String,
+    val customerId: String?,
     val name: String,
-    val orginalCorp: String,
+    val originalCorp: String,
     val branchNo: String,
-    val siteStatus: String,
+    val siteStatus: SiteStatus,
     val sitePulse: String,
     val siteDuns: String,
     val addressLine1: String?,
@@ -25,9 +26,9 @@ data class SiteDto(
     val postalCode: String,
     val country: String,
     val geotag: String,
-    val serviceLocationcode: String,
+    val serviceLocationCode: String,
     val siteUsage: String?,
-    val channelOrgcode: String?,
+    val channelOrgCode: String?,
     val sitePrefLang: String?,
     val createdBy: String,
     val updatedBy: String,
@@ -35,15 +36,15 @@ data class SiteDto(
     val updatedAt: LocalDateTime?,
     val active: Boolean
 ){
-    constructor(ncrSiteId: String, customer: String, name: String) : this("", ncrSiteId, customer, name, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now(), true)
+    constructor(ncrSiteId: String, customerId: String, name: String) : this("", ncrSiteId, customerId, name, "", "", SiteStatus.Pending, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now(), true)
 }
 
 fun SiteDto.toModel(createdBy: String) = Site(
     id = id,
     ncrSiteId = ncrSiteId,
-    customer = customer,
+    customer = Customer(customerId),
     name = name,
-    orginalCorp = orginalCorp,
+    originalCorp = originalCorp,
     branchNo = branchNo,
     siteStatus = siteStatus,
     sitePulse = sitePulse,
@@ -56,9 +57,9 @@ fun SiteDto.toModel(createdBy: String) = Site(
     postalCode = postalCode,
     country = country,
     geotag = geotag,
-    serviceLocationcode = serviceLocationcode,
+    serviceLocationCode = serviceLocationCode,
     siteUsage = siteUsage,
-    channelOrgcode = channelOrgcode,
+    channelOrgCode = channelOrgCode,
     sitePrefLang = sitePrefLang,
     createdBy = createdBy,
     updatedBy = createdBy,
@@ -71,9 +72,9 @@ fun SiteDto.toModel(createdBy: String) = Site(
 
 fun Site.toSiteDto(): SiteDto = SiteDto(id = id,
     ncrSiteId = ncrSiteId,
-    customer = customer,
+    customerId = customer?.id,
     name = name,
-    orginalCorp = orginalCorp,
+    originalCorp = originalCorp,
     branchNo = branchNo,
     siteStatus = siteStatus,
     sitePulse = sitePulse,
@@ -86,9 +87,9 @@ fun Site.toSiteDto(): SiteDto = SiteDto(id = id,
     postalCode = postalCode,
     country = country,
     geotag = geotag,
-    serviceLocationcode = serviceLocationcode,
+    serviceLocationCode = serviceLocationCode,
     siteUsage = siteUsage,
-    channelOrgcode = channelOrgcode,
+    channelOrgCode = channelOrgCode,
     sitePrefLang = sitePrefLang,
     createdBy = createdBy,
     updatedBy = createdBy,

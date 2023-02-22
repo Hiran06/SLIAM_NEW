@@ -5,6 +5,7 @@ import org.keycloak.adapters.springsecurity.authentication.KeycloakAuthenticatio
 import org.keycloak.adapters.springsecurity.config.KeycloakWebSecurityConfigurerAdapter
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
@@ -16,6 +17,10 @@ import org.springframework.security.web.authentication.session.SessionAuthentica
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.CorsConfigurationSource
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
+import org.springframework.web.filter.CommonsRequestLoggingFilter
+
+
+
 
 
 enum class SecurityRole(val roleName: String) {
@@ -25,6 +30,7 @@ enum class SecurityRole(val roleName: String) {
 
 @KeycloakConfiguration
 @EnableWebSecurity
+@Configuration
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
 
@@ -52,21 +58,9 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
 
     override fun configure(http: HttpSecurity) {
         super.configure(http)
-
-        http.authorizeRequests()
-            .antMatchers("/","/login", "/refreshAccessToken").permitAll()
-            //.anyRequest().authenticated()
-            .and().csrf().disable().cors()
-    }
-
-    @Bean
-    open fun corsConfigurationSource(): CorsConfigurationSource? {
-        val configuration = CorsConfiguration()
-        configuration.allowedOrigins = listOf("*")
-        configuration.allowedMethods = listOf("GET", "POST","PUT","DELETE")
-        val source = UrlBasedCorsConfigurationSource()
-        source.registerCorsConfiguration("/**", configuration)
-        return source
+        http.csrf().disable()
+            .authorizeRequests()
+            .anyRequest().permitAll()
     }
 
 }

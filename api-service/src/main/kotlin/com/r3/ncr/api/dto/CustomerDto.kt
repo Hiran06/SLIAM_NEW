@@ -9,39 +9,41 @@ import java.util.*
 data class CustomerDto(
 
     val id: String? = null,
-    val customerNbr: String,
-    val customerName: String,
-    val contactPerson: String,
-    val primaryEmail: String,
-    val primaryPhone: String,
-    val hqAddressline1: String,
-    val hqAddressline2: String,
+    val customerNbr: String?,
+    val customerName: String?,
+    val contactPerson: String?,
+    val primaryEmail: String?,
+    val primaryPhone: String?,
+    val hqAddressline1: String?,
+    val hqAddressline2: String?,
     val hqState: String?,
     val hqCity: String?,
-    val hqPostalcode: String,
-    val hqCountry: String,
-    val createdBy: String = "0",
+    val hqPostalcode: String?,
+    val hqCountry: String?,
+    val createdBy: String? = "0",
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val active: Boolean = true
+    val active: Boolean? = true
 
 ){
     constructor(customerNbr: String, customerName: String) : this("", customerNbr, customerName, "", "", "", "", "", "", "", "", "", "0", LocalDateTime.now(), LocalDateTime.now())
+    constructor(id: String, customerNbr: String, customerName: String) : this(id, customerNbr, customerName, "", "", "", "", "", "", "", "", "", "0", LocalDateTime.now(), LocalDateTime.now())
+    constructor(id: String) : this(id, "", "", "", "", "", "", "", "", "", "", "", "0", LocalDateTime.now(), LocalDateTime.now())
 }
 
 fun CustomerDto.toModel(createdBy: String) = Customer(
     id = id,
-    customerNbr = customerNbr,
-    customerName = customerName,
-    contactPerson = contactPerson,
-    primaryEmail = primaryEmail,
-    primaryPhone = primaryPhone,
-    hqAddressline1 = hqAddressline1,
-    hqAddressline2 = hqAddressline2,
+    customerNbr = customerNbr!!,
+    customerName = customerName!!,
+    contactPerson = contactPerson!!,
+    primaryEmail = primaryEmail!!,
+    primaryPhone = primaryPhone!!,
+    hqAddressline1 = hqAddressline1!!,
+    hqAddressline2 = hqAddressline2!!,
     hqState = hqState,
     hqCity = hqCity,
-    hqPostalcode = hqPostalcode,
-    hqCountry = hqCountry,
+    hqPostalcode = hqPostalcode!!,
+    hqCountry = hqCountry!!,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
@@ -50,7 +52,8 @@ fun CustomerDto.toModel(createdBy: String) = Customer(
     isdeleted = false
 )
 
-fun Customer.toCustomerDto(): CustomerDto = CustomerDto(id = id,
+fun Customer.toCustomerDto(): CustomerDto = CustomerDto(
+    id = id,
     customerNbr = customerNbr,
     customerName = customerName,
     contactPerson = contactPerson,

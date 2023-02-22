@@ -7,9 +7,9 @@
     <include file="db/001-code_lookup.xml"/>
     <include file="db/002-customers.xml"/>
     <include file="db/003-users.xml"/>
-    <include file="db/004-assets.xml"/>
-    <include file="db/005-sites.xml"/>
-    <include file="db/006-contracts.xml"/>
+    <include file="db/004-contracts.xml"/>
+    <include file="db/005-assets.xml"/>
+    <include file="db/006-sites.xml"/>
     <include file="db/007-contract_docs.xml"/>
     <include file="db/008-services.xml"/>
 </databaseChangeLog>

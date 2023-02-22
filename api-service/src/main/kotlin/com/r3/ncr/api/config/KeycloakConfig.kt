@@ -21,10 +21,8 @@ open class KeycloakConfig(
     private val realm: String,
 
     @Value("\${keycloak.resource}")
-    private val clientId: String,
+    private val clientId: String
 
-    @Value("\${keycloak.credentials.secret}")
-    private val clientSecret: String
 ) {
 
     private val logger: Logger = LoggerFactory.getLogger(KeycloakConfig::class.java)
@@ -49,13 +47,8 @@ open class KeycloakConfig(
             .serverUrl(authServerUrl)
             .realm(realm)
             .clientId(clientId)
-
-            .clientSecret(clientSecret)
-            .grantType(OAuth2Constants.CLIENT_CREDENTIALS)
-            /*
             .username("ncr-admin")
             .password("password")
-            */
             .build()
     }
 
