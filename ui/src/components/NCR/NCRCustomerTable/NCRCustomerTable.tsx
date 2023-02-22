@@ -14,8 +14,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
+import CustomerService from '../../../APIServices/CustomerService';
 import { CustomerType } from '../../../models/CustomerType';
-import CustomerService from '../../../services/CustomerService';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
