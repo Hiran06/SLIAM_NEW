@@ -69,6 +69,10 @@
                 <constraints nullable="false"/>
             </column>
 
+            <column name="CUSTOMER_ID" type="VARCHAR2(36)">
+                <constraints nullable="true"/>
+            </column>
+
             <column name="CONTRACT_ID" type="VARCHAR2(36)">
                 <constraints nullable="true"/>
             </column>
@@ -101,10 +105,19 @@
                 <constraints nullable="true"/>
             </column>
         </createTable>
-        <addUniqueConstraint tableName="ASSETS" columnNames="ITEM_INSTANCE"/>
     </changeSet>
 
-    <!--<changeSet author="PRAMOD YADAV" id="add-contract-fk">
+    <changeSet author="PRAMOD YADAV" id="add-customer-fk">
+        <addForeignKeyConstraint baseColumnNames="CUSTOMER_ID"
+                                 baseTableName="ASSETS"
+                                 constraintName="fk_asset_customer"
+                                 onDelete="NO ACTION"
+                                 onUpdate="NO ACTION"
+                                 referencedColumnNames="ID"
+                                 referencedTableName="CUSTOMERS"/>
+    </changeSet>
+
+    <changeSet author="PRAMOD YADAV" id="add-contract-fk">
         <addForeignKeyConstraint baseColumnNames="CONTRACT_ID"
                                  baseTableName="ASSETS"
                                  constraintName="fk_asset_contract"
@@ -112,5 +125,5 @@
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"
                                  referencedTableName="CONTRACTS"/>
-    </changeSet>-->
+    </changeSet>
 </databaseChangeLog>

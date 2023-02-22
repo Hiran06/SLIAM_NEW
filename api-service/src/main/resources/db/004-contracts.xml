@@ -61,7 +61,7 @@
         <addUniqueConstraint tableName="CONTRACTS" columnNames="CONTRACT_NBR"/>
     </changeSet>
 
-    <!--<changeSet author="PY" id="add-customer-fk">
+    <changeSet author="PY" id="add-customer-fk">
         <addForeignKeyConstraint baseColumnNames="CUSTOMER_ID"
                                  baseTableName="CONTRACTS"
                                  constraintName="fk_contract_customer"
@@ -69,5 +69,5 @@
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"
                                  referencedTableName="CUSTOMERS"/>
-    </changeSet>-->
+    </changeSet>
 </databaseChangeLog>
