@@ -324,15 +324,6 @@ const ClientAssets = () => {
               <Select.Option value="ATM">ATM</Select.Option>
             </Select>
           </Form.Item>
-          <Form.Item label="Geo Tag">
-            <Input
-              placeholder="Enter Geo Tag"
-              value={newAsset?.geotag}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, geotag: e.target.value });
-              }}
-            />
-          </Form.Item>
           <Form.Item label="Software Key ID">
             <Input
               placeholder="Enter Software Key ID"

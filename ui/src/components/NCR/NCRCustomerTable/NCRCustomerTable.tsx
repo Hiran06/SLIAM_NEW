@@ -14,22 +14,9 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-interface CustomerType {
-  customerNo: string;
-  customerName: string;
-  id: number;
-  contactName: string;
-  primaryEmail: string;
-  primaryPhone: string;
-  hqAddressLine1: string;
-  hqAddressLine2: string;
-  hqState: string;
-  hqCity: string;
-  hqCountry: string;
-  createdAt: string;
-  updatedAt: string;
-  active: boolean;
-}
+import { CustomerType } from '../../../models/CustomerType';
+import CustomerService from '../../../services/CustomerService';
+
 interface TableParams {
   pagination?: TablePaginationConfig;
   sortField?: string;
@@ -37,28 +24,10 @@ interface TableParams {
   filters?: Record<string, FilterValue>;
 }
 
-const customerData: CustomerType[] = [
-  {
-    customerNo: '567567',
-    customerName: 'Bank of America',
-    id: -49335600,
-    contactName: 'James Smith',
-    primaryEmail: 'james@boa.com',
-    primaryPhone: '+353829288902',
-    hqAddressLine1: '123 street name',
-    hqAddressLine2: '',
-    hqState: 'GA',
-    hqCity: 'Atlanta',
-    hqCountry: 'US',
-    createdAt: '21/01/2022',
-    updatedAt: '8/02/2023',
-    active: false,
-  },
-];
-
-const NCRClientTable = () => {
+const NCRCustomerTable = () => {
   const [data, setData] = useState<CustomerType[]>();
   const [loading, setLoading] = useState(false);
+  const [loadingTable, setLoadingTable] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -67,15 +36,15 @@ const NCRClientTable = () => {
   });
   const navigate = useNavigate();
 
-  const getSingleContractView = (customerID: string) => {
-    navigate(`/ncr/clients/${customerID}`);
+  const getSingleCustomerView = (customerID: string) => {
+    navigate(`/ncr/customers/${customerID}/overview`);
   };
 
   const columns: ColumnsType<CustomerType> = [
     {
       title: 'Customer No',
-      dataIndex: 'customerNo',
-      key: 'customerNo',
+      dataIndex: 'customerNbr',
+      key: 'customerNbr',
     },
     {
       title: 'Customer Name',
@@ -84,8 +53,8 @@ const NCRClientTable = () => {
     },
     {
       title: 'Contact Name',
-      dataIndex: 'contactName',
-      key: 'contactName',
+      dataIndex: 'contactPerson',
+      key: 'contactPerson',
     },
     {
       title: 'Primary Email',
@@ -101,6 +70,11 @@ const NCRClientTable = () => {
       title: 'HQ Address Line 1',
       dataIndex: 'hqAddressLine1',
       key: 'hqAddressLine1',
+    },
+    {
+      title: 'HQ Address Line 2',
+      dataIndex: 'hqAddressLine2',
+      key: 'hqAddressLine2',
     },
     {
       title: 'HQ State',
@@ -121,11 +95,19 @@ const NCRClientTable = () => {
       title: 'Created At',
       dataIndex: 'createdAt',
       key: 'createdAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
     },
     {
       title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
     },
     {
       title: 'Action',
@@ -134,7 +116,7 @@ const NCRClientTable = () => {
         <Space size="middle">
           <Button
             type="primary"
-            onClick={() => getSingleContractView(record.customerNo)}
+            onClick={() => getSingleCustomerView(record.customerNbr)}
             size="small"
           >
             View
@@ -144,37 +126,33 @@ const NCRClientTable = () => {
     },
   ];
 
-  const fetchData = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setData(customerData);
-      setLoading(false);
-      setTableParams({
-        ...tableParams,
-        pagination: {
-          ...tableParams.pagination,
-          total: 10,
-          // 200 is mock data, you should read it from server
-          // total: data.totalCount,
-        },
-      });
-    }, 1000);
+  const fetchAssetTableData = async () => {
+    setLoadingTable(true);
+    try {
+      const response = await CustomerService.getCustomers();
+      setData(response.data);
+      setLoadingTable(false);
+    } catch (error: any) {
+      console.log(error);
+
+      setLoadingTable(false);
+    }
   };
 
   useEffect(() => {
-    fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    fetchAssetTableData();
   }, []);
+
   return (
     <Row className="h-full">
       <Col span={24}>
         <Card title="Customers" className="h-full">
           <Table
             columns={columns}
-            rowKey={(record) => record.customerNo}
+            rowKey={(record) => record.customerNbr}
             dataSource={data}
             pagination={tableParams.pagination}
-            loading={loading}
+            loading={loadingTable}
           />
         </Card>
       </Col>
@@ -182,4 +160,4 @@ const NCRClientTable = () => {
   );
 };
 
-export default NCRClientTable;
+export default NCRCustomerTable;

@@ -56,6 +56,7 @@ const NCRAssets = () => {
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [createLoading, setCreateLoading] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
@@ -85,7 +86,7 @@ const NCRAssets = () => {
   }, []);
 
   const onCreateAsset = async () => {
-    setLoading(true);
+    setCreateLoading(true);
     try {
       const response = await AssetsService.createNewAsset(newAsset!);
       console.log(response);
@@ -95,12 +96,18 @@ const NCRAssets = () => {
         'Success',
         'Asset created successfully'
       );
-      setLoading(false);
+      setCreateLoading(false);
       fetchAssetTableData();
-    } catch (error) {
+    } catch (error: any) {
+      console.log(error?.response.data);
       setErrorAssetCreation(true);
-      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
-      setLoading(false);
+      openNotificationWithIcon(
+        'error',
+        `${error?.response.data.message}`,
+        'Asset creation failed'
+      );
+      setCreateLoading(false);
+      return error;
     }
   };
 
@@ -137,7 +144,7 @@ const NCRAssets = () => {
             </Button>
             <Button
               onClick={() => onCreateAsset()}
-              loading={loading}
+              loading={createLoading}
               type="primary"
               style={{ marginLeft: '10px' }}
             >
@@ -146,12 +153,7 @@ const NCRAssets = () => {
           </>
         }
       >
-        {successfulAssetCreation && (
-          <>
-            {contextHolder}
-            <br />
-          </>
-        )}
+        {contextHolder}
 
         <Form>
           <Form.Item label="Manufacturer">
@@ -254,15 +256,7 @@ const NCRAssets = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Geo Tag">
-            <Input
-              placeholder="Enter Geo Tag"
-              value={newAsset?.geotag}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, geotag: e.target.value });
-              }}
-            />
-          </Form.Item>
+
           <Form.Item label="Expected Address">
             <Input
               placeholder="Address 1"

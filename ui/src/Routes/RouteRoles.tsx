@@ -3,8 +3,8 @@ import React from 'react';
 import * as ROUTES from './Routes';
 import NCRAssets from '../components/NCR/NCRAssets/NCRAssets';
 import NCRClientDashboard from '../components/NCR/NCRClientDashboard/NCRClientDashboard';
-import NCRClients from '../components/NCR/NCRClients/NCRClients';
 import NCRContracts from '../components/NCR/NCRContracts/NCRContracts';
+import NCRCustomers from '../components/NCR/NCRCustomers/NCRCustomers';
 import NCRHome from '../components/NCR/NCRHome/NCRHome';
 import SingleAssetNCR from '../components/NCR/SingleAsset/SingleAsset';
 import SingleContract from '../components/NCR/SingleContract/SingleContract';
@@ -64,8 +64,8 @@ export const NCRRoutes: Routes[] = [
     routeType: routeType.client,
   },
   {
-    path: ROUTES.CLIENTS,
-    element: <NCRClients />,
+    path: ROUTES.Customers,
+    element: <NCRCustomers />,
     routeType: routeType.ncrClient,
   },
   {
