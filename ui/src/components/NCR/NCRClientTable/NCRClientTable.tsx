@@ -9,10 +9,12 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
+  Input,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
+import './NCRClientTable.scss';
 
 interface CustomerType {
   customerNo: string;
@@ -199,10 +201,39 @@ const NCRClientTable = () => {
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const [tableSpan, setSpan] = useState<number>(24);
+  const [showAddContract, setShowAdd] = useState<boolean>(false);
+  if (showAddContract) {
+    document.getElementById('addContract')!.style.display = 'block';
+  } else {
+    document.getElementById('addContract')!.style.display = 'none';
+  }
+
+  const toggleAddCustomer = (showAdd: boolean) => {
+    const addContract = document.getElementById('addContract')!;
+    if (showAdd) {
+      addContract.style.display = 'block';
+      setShowAdd(true);
+      setSpan(18);
+    } else {
+      addContract.style.display = 'none';
+      setShowAdd(false);
+      setSpan(24);
+    }
+  };
   return (
     <Row className="h-full">
-      <Col span={24}>
-        <Card title="Customers" className="h-full">
+      <Col span={tableSpan}>
+        <Card className="h-full">
+          <div className="gridHeader">
+            <h1 className="customersTitle">Customers</h1>
+            <div className="AddContractButton">
+              <Button type="primary" onClick={() => toggleAddCustomer(true)}>
+                Add Customer
+              </Button>
+            </div>
+          </div>
           <Table
             columns={columns}
             rowKey={(record) => record.customerNo}
@@ -210,6 +241,66 @@ const NCRClientTable = () => {
             pagination={tableParams.pagination}
             loading={loading}
           />
+        </Card>
+      </Col>
+      <Col span={6} className="addContract" id="addContract">
+        <Card className="h-full">
+          <div className="gridHeader">
+            <h1 className="contractsTitle">Add Contract</h1>
+            <div className="AddContractButton">
+              <button
+                className="xButton"
+                onClick={() => toggleAddCustomer(false)}
+              >
+                ⨉
+              </button>
+            </div>
+          </div>
+          <ul className="UpdatePropsList">
+            <li>Quote ID</li>
+            <li>
+              <Input placeholder="Quote ID" />
+            </li>
+            <li>Contract Number</li>
+            <li>
+              <Input placeholder="Contract Number" />
+            </li>
+            <li>Customer ID</li>
+            <li>
+              <Input placeholder="Customer ID" />
+            </li>
+            <li>Category</li>
+            <li>
+              <Input placeholder="Category" />
+            </li>
+            <li>Customer</li>
+            <li>
+              <Input placeholder="Customer" />
+            </li>
+            <li>NCR ID</li>
+            <li>
+              <Input placeholder="NCR ID" />
+            </li>
+            <li>Status</li>
+            <li>
+              <Input placeholder="Status" />
+            </li>
+            <li>Start Date</li>
+            <li>
+              <Input placeholder="Start Date" />
+            </li>
+            <li>End Date</li>
+            <li>
+              <Input placeholder="End Date" />
+            </li>
+            <li>Active</li>
+          </ul>
+          <button
+            className="saveButton"
+            onClick={() => toggleAddCustomer(false)}
+          >
+            Save
+          </button>
         </Card>
       </Col>
     </Row>

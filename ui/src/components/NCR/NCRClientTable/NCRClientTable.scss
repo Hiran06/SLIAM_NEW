@@ -1,0 +1,12 @@
+.AddCustomerButton {
+  display: flex;
+  justify-content: flex-end;
+}
+.gridHeader {
+  display: grid;
+  grid-gap: 20px;
+  grid-template-columns: 1fr 1fr;
+}
+.addContract {
+  display: none;
+}

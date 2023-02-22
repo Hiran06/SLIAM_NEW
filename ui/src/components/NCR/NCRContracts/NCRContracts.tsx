@@ -158,14 +158,22 @@ const ClientContracts: React.FC = () => {
   }, []);
 
   const [tableSpan, setSpan] = useState<number>(24);
+  const [showAddContract, setShowAdd] = useState<boolean>(false);
+  if (showAddContract) {
+    document.getElementById('addContract')!.style.display = 'block';
+  } else {
+    document.getElementById('addContract')!.style.display = 'none';
+  }
 
   const toggleAddContract = (showAdd: boolean) => {
     const addContract = document.getElementById('addContract')!;
     if (showAdd) {
       addContract.style.display = 'block';
+      setShowAdd(true);
       setSpan(18);
     } else {
       addContract.style.display = 'none';
+      setShowAdd(false);
       setSpan(24);
     }
   };
