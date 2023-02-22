@@ -7,8 +7,8 @@ import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
 import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
 import SingleClientView from './components/NCR/SingleClientView.tsx/SingleClientView';
 import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
-import { NCRRoutes, routeType, NCRClientRoutes } from './routes/RouteRoles';
-import * as ROUTES from './routes/Routes';
+import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
+import * as ROUTES from './Routes/Routes';
 
 const App = () => {
   return (

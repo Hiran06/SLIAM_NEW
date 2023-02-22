@@ -4,7 +4,7 @@ import { BellOutlined, UserOutlined } from '@ant-design/icons';
 import { Col, Layout, Menu, Row } from 'antd';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
-import * as ROUTES from '../../../routes/Routes';
+import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
 import MainHeader from '../../Header/Header';
 

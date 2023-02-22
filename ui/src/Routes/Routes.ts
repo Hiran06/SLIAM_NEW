@@ -12,6 +12,7 @@ export const ASSETS = 'assets';
 export const DASHBOARD_NCR_CLIENT = '/dashboard';
 export const CLIENT_ASSETS = 'assets';
 export const CLIENT_CONTRACTS = 'contracts';
+export const CLIENT_CONTRACTS_SINGLE = 'contracts/:id';
 export const CLIENT_SERVICES = 'services';
 export const CLIENT_INFO = 'info';
 export const SINGLE_CLIENT_ASSETS = 'assets/:id';

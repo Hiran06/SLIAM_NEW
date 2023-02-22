@@ -9,7 +9,7 @@ import {
   contract1,
   contract1AssetLocations,
 } from './SampleContracts/SampleContractData';
-import * as ROUTES from '../../../routes/Routes';
+import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import MiniAssetTable from '../../AssetTable/MiniAssetTable';

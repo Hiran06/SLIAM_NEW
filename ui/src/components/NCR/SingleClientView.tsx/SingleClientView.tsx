@@ -3,7 +3,7 @@ import React from 'react';
 import { Breadcrumb, Col, Menu, Row } from 'antd';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
-import * as ROUTES from '../../../routes/Routes';
+import * as ROUTES from '../../../Routes/Routes';
 
 const SingleClientView: React.FC = () => {
   const location = useLocation();
