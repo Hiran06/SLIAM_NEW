@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import { InboxOutlined } from '@ant-design/icons';
 import type { UploadProps } from 'antd';
@@ -56,8 +56,9 @@ const NCRAssets = () => {
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [createLoading, setCreateLoading] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
-
+  const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
 
   const openNotificationWithIcon = (
@@ -71,8 +72,21 @@ const NCRAssets = () => {
     });
   };
 
+  const fetchAssetTableData = async () => {
+    try {
+      const response = await AssetsService.getAssets();
+      setData(response.data);
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssetTableData();
+  }, []);
+
   const onCreateAsset = async () => {
-    setLoading(true);
+    setCreateLoading(true);
     try {
       const response = await AssetsService.createNewAsset(newAsset!);
       console.log(response);
@@ -82,11 +96,18 @@ const NCRAssets = () => {
         'Success',
         'Asset created successfully'
       );
-      setLoading(false);
-    } catch (error) {
+      setCreateLoading(false);
+      fetchAssetTableData();
+    } catch (error: any) {
+      console.log(error?.response.data);
       setErrorAssetCreation(true);
-      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
-      setLoading(false);
+      openNotificationWithIcon(
+        'error',
+        `${error?.response.data.message}`,
+        'Asset creation failed'
+      );
+      setCreateLoading(false);
+      return error;
     }
   };
 
@@ -104,7 +125,7 @@ const NCRAssets = () => {
       </Col>
 
       <Col span={24}>
-        <NCRAssetTable />
+        <NCRAssetTable tableData={data!} />
       </Col>
       <Drawer
         title="Create New Asset"
@@ -123,7 +144,7 @@ const NCRAssets = () => {
             </Button>
             <Button
               onClick={() => onCreateAsset()}
-              loading={loading}
+              loading={createLoading}
               type="primary"
               style={{ marginLeft: '10px' }}
             >
@@ -132,12 +153,7 @@ const NCRAssets = () => {
           </>
         }
       >
-        {successfulAssetCreation && (
-          <>
-            {contextHolder}
-            <br />
-          </>
-        )}
+        {contextHolder}
 
         <Form>
           <Form.Item label="Manufacturer">
@@ -149,6 +165,52 @@ const NCRAssets = () => {
               }}
             />
           </Form.Item>
+          <Form.Item label="Item Instance">
+            <Input
+              placeholder="Enter Item Instance"
+              value={newAsset?.itemInstance}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, itemInstance: e.target.value });
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item label="Asset Type">
+            <Select
+              placeholder="Select Asset Type"
+              value={newAsset?.assetType}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, assetType: 'ATM' });
+              }}
+            >
+              <Select.Option value="ATM">ATM</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item label="Geo Tag">
+            <Input
+              placeholder="Enter Geo Tag"
+              value={newAsset?.geotag}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, geotag: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Software Key ID">
+            <Input
+              placeholder="Enter Software Key ID"
+              value={newAsset?.softwareKeyId}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, softwareKeyId: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Retired" hidden>
+            <Input
+              value={newAsset?.retired === false ? 'false' : 'true'}
+              hidden
+            />
+          </Form.Item>
+
           <Form.Item label="Product ID">
             <Input
               placeholder="Product ID"
@@ -176,6 +238,25 @@ const NCRAssets = () => {
               }}
             />
           </Form.Item>
+          <Form.Item label="Contract">
+            <Input
+              placeholder="Enter Contract ID"
+              value={newAsset?.contract}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, contract: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Status">
+            <Input
+              placeholder="Enter Status"
+              value={newAsset?.status}
+              onChange={(e) => {
+                setNewAsset({ ...newAsset!, status: e.target.value });
+              }}
+            />
+          </Form.Item>
+
           <Form.Item label="Expected Address">
             <Input
               placeholder="Address 1"

@@ -4,7 +4,7 @@ import { BellOutlined, UserOutlined } from '@ant-design/icons';
 import { Layout, Menu, Row, Col } from 'antd';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
-import * as ROUTES from '../../../routes/Routes';
+import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
 import MainHeader from '../../Header/Header';
 
@@ -54,16 +54,18 @@ const DashboardNCR: React.FC = () => {
                   Contracts
                 </Link>
               </Menu.Item>
-              {/* <Menu.Item key="clients">
+              <Menu.Item key="Customers">
                 <Link
                   className={
-                    location.pathname === `${ROUTES.CLIENTS}` ? 'active' : ''
+                    location.pathname.includes(`${ROUTES.CUSTOMERS}`) === true
+                      ? 'active'
+                      : ''
                   }
-                  to={ROUTES.CLIENTS}
+                  to={ROUTES.CUSTOMERS}
                 >
-                  Clients
+                  Customers
                 </Link>
-              </Menu.Item> */}
+              </Menu.Item>
             </Menu>
           </Col>
         </Row>

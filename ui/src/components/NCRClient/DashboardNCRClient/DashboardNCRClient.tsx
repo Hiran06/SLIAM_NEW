@@ -4,7 +4,7 @@ import { BellOutlined, UserOutlined } from '@ant-design/icons';
 import { Col, Layout, Menu, Row } from 'antd';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
-import * as ROUTES from '../../../routes/Routes';
+import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
 import MainHeader from '../../Header/Header';
 
@@ -25,7 +25,7 @@ const DashboardNCRClient: React.FC = () => {
             <MainHeader />
             <Menu mode="horizontal" theme="light" className="main-nav">
               <Menu.Item key="logo" disabled className="company-name">
-                Company Name
+                Bank of America
               </Menu.Item>
               <Menu.Item key="home">
                 <Link
@@ -61,30 +61,6 @@ const DashboardNCRClient: React.FC = () => {
                   to={ROUTES.CLIENT_CONTRACTS}
                 >
                   Contracts
-                </Link>
-              </Menu.Item>
-              <Menu.Item key="services">
-                <Link
-                  className={
-                    location.pathname === `${ROUTES.CLIENT_SERVICES}`
-                      ? 'active'
-                      : ''
-                  }
-                  to={ROUTES.CLIENT_SERVICES}
-                >
-                  Services
-                </Link>
-              </Menu.Item>
-              <Menu.Item key="client-info">
-                <Link
-                  className={
-                    location.pathname === `${ROUTES.CLIENT_INFO}`
-                      ? 'active'
-                      : ''
-                  }
-                  to={ROUTES.CLIENT_INFO}
-                >
-                  Client Information
                 </Link>
               </Menu.Item>
             </Menu>
