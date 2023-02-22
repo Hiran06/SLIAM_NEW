@@ -12,6 +12,8 @@ import NCRClientContracts from '../components/NCRClient/ClientContracts/ClientCo
 import NCRClientInfo from '../components/NCRClient/ClientInfo/ClientInfo';
 import NCRClientServices from '../components/NCRClient/ClientServices/ClientServices';
 import NCRClientHome from '../components/NCRClient/NCRClientHome/NCRClientHome';
+import ContractPendingTasks from '../components/SingleContract/ContractPendingTasks';
+import ContractServices from '../components/SingleContract/ContractServices';
 import SingleContract from '../components/SingleContract/SingleContract';
 
 export const routeType = {
@@ -59,6 +61,16 @@ export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.SINGLE_CONTRACT,
     element: <SingleContract />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.SINGLE_CONTRACT_PENDING_TASKS,
+    element: <ContractPendingTasks />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.SINGLE_CONTRACT_SERVICES,
+    element: <ContractServices />,
     routeType: routeType.ncrClient,
   },
 ];
