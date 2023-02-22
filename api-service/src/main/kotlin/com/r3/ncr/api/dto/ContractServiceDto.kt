@@ -1,14 +1,15 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.r3.ncr.api.model.Contractservice
+import com.r3.ncr.api.model.Service
+import com.r3.ncr.api.model.enum.ServiceCategory
 import java.time.LocalDateTime
 @JsonInclude(JsonInclude.Include.NON_NULL)
-data class ContractserviceDto(
+data class ContractServiceDto(
 
     val id: String? = null,
     val serviceNbr: String,
-    val serviceCategory: String,
+    val serviceCategory: ServiceCategory,
     val serviceDesc: String,
     val contractId: String?,
     val siteId: String?,
@@ -19,16 +20,16 @@ data class ContractserviceDto(
     val active: Boolean = true
 
 ){
-    constructor(serviceNbr: String, contractId: String, siteId: String): this("", serviceNbr, "", "", contractId, siteId, "0", "0", LocalDateTime.now(), LocalDateTime.now(), true)
+    constructor(serviceNbr: String, contractId: String, siteId: String): this("", serviceNbr, ServiceCategory.atm_installation, "", contractId, siteId, "0", "0", LocalDateTime.now(), LocalDateTime.now(), true)
 }
 
-fun ContractserviceDto.toModel(createdBy: String) = Contractservice(
+fun ContractServiceDto.toModel(createdBy: String) = Service(
     id = id,
     serviceNbr = serviceNbr,
-    serviceCategory = serviceCategory,
+    serviceCategory = ServiceCategory.atm_installation,
     serviceDesc = serviceDesc,
     contract = contractId,
-    site = siteId,
+    site = null,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
@@ -38,13 +39,13 @@ fun ContractserviceDto.toModel(createdBy: String) = Contractservice(
 )
 
 
-fun Contractservice.toContractserviceDto(): ContractserviceDto = ContractserviceDto(
+fun Service.toContractserviceDto(): ContractServiceDto = ContractServiceDto(
     id = id,
     serviceNbr = serviceNbr,
-    serviceCategory = serviceCategory,
+    serviceCategory = serviceCategory!!,
     serviceDesc = serviceDesc,
     contractId = contract,
-    siteId = site,
+    siteId = null,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt,

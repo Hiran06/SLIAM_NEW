@@ -20,7 +20,7 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="ORGINAL_CORP" type="VARCHAR2(20)">
+            <column name="ORIGINAL_CORP" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
 
@@ -113,7 +113,7 @@
         <addUniqueConstraint tableName="SITES" columnNames="NCR_SITE_ID"/>
     </changeSet>
 
-    <!--<changeSet author="PY" id="add-customer-fk">
+    <changeSet author="PRAMOD YADAV" id="add-customer-fk">
         <addForeignKeyConstraint baseColumnNames="CUSTOMER_ID"
                                  baseTableName="SITES"
                                  constraintName="fk_site_customer"
@@ -121,5 +121,6 @@
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"
                                  referencedTableName="CUSTOMERS"/>
-    </changeSet>-->
+    </changeSet>
+
 </databaseChangeLog>

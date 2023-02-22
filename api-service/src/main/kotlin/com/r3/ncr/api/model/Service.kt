@@ -1,11 +1,12 @@
 package com.r3.ncr.api.model
 
+import com.r3.ncr.api.model.enum.ServiceCategory
 import java.time.LocalDateTime
 import javax.persistence.*
 
 @Entity
 @Table(name = "services")
-data class Contractservice(
+data class Service(
 
     @Id
     @Column(name = "id")
@@ -15,7 +16,7 @@ data class Contractservice(
     val serviceNbr: String,
 
     @Column(name = "service_category")
-    val serviceCategory: String,
+    val serviceCategory: ServiceCategory?,
 
     @Column(name = "service_desc")
     val serviceDesc: String,
@@ -45,5 +46,5 @@ data class Contractservice(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(id: String?, serviceNbr: String): this(id, serviceNbr, "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now(), true, false)
+    constructor(id: String?, serviceNbr: String): this(id, serviceNbr, ServiceCategory.atm_installation, "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now(), true, false)
 }

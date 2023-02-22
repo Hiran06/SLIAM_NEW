@@ -2,12 +2,15 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.Contract
+import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.enum.AssetStatus
 import java.time.LocalDateTime
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class AssetDto(
 
     val id: String? = null,
-    val assetType: String?,
+    val assetType: String? = "ATM",
     val itemInstance: String,
     val manufacturer: String,
     val productId: String,
@@ -23,16 +26,18 @@ data class AssetDto(
     val country: String,
     val geotag: String?,
     val retired: Boolean,
-    val contract: String?,
-    val status: String,
+    val contract: ContractDto?,
+    val status: AssetStatus,
     val createdBy: String = "0",
     val updatedBy: String = "0",
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val active: Boolean = true
+    val active: Boolean = true,
+    val customer: CustomerDto?
 
 ){
-    constructor(itemInstance: String, productId: String, serialNbr: String, softwareKeyId: String?) : this("", "", itemInstance, "", productId, serialNbr, softwareKeyId, "", null,"", "","","","","","",false, "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
+    constructor(itemInstance: String, productId: String, serialNbr: String, softwareKeyId: String?) : this("", "", itemInstance, "", productId, serialNbr, softwareKeyId, "", "", "", "", "", "", "", "", "", false, null, AssetStatus.Pending, "0", "0", LocalDateTime.now(), LocalDateTime.now(), true, null)
+            //this("", "", itemInstance, "", productId, serialNbr, softwareKeyId, "", null,"", "","","","","","",false, "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now(), null)
 }
 
 fun AssetDto.toModel(createdBy: String) = Asset(
@@ -53,16 +58,16 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     country = country,
     geotag = geotag,
     isretired = retired,
-    contract = contract,
     status = status,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = active?: true,
-    isdeleted = false
+    isactive = active,
+    isdeleted = false,
+    customer = if(customer != null) Customer(id = customer.id) else null,
+    contract = if(contract != null) Contract(id = contract.id) else null
 )
-
 
 fun Asset.toAssetDto() : AssetDto = AssetDto(
     id = id,
@@ -82,11 +87,12 @@ fun Asset.toAssetDto() : AssetDto = AssetDto(
     country = country,
     geotag = geotag,
     retired = isretired,
-    contract = contract,
+    contract = contract?.toContractDto(),
     status = status,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
-    active = isactive
+    active = isactive,
+    customer = customer?.toCustomerDto()
 )
