@@ -26,7 +26,9 @@ class CustomerController(private var customerService: CustomerService) {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
             ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto() , HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
 
@@ -37,7 +39,9 @@ class CustomerController(private var customerService: CustomerService) {
             val customerList = customerService.listActiveCustomer()
             ResponseEntity(customerList.map { it.toCustomerDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.NOT_FOUND)
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.NOT_FOUND)
         }
     }
 
@@ -48,7 +52,9 @@ class CustomerController(private var customerService: CustomerService) {
             val customer = customerService.getCustomerById(customerId)
             ResponseEntity(customer.toCustomerDto(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.NOT_FOUND)
+            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ,
+                (" Cause: " + e.cause) ?: e.message
+            ), HttpStatus.NOT_FOUND)
         }
     }
 

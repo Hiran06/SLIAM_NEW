@@ -13,14 +13,6 @@ import java.util.UUID
 
 class SiteControllerTest : BaseController() {
 
-    fun createSiteDto(): SiteDto {
-        return SiteDto(
-            ncrSiteId = "SIT-"+Random().nextInt(),
-            customer = UUID.randomUUID().toString(),
-            name = "Site "+Random().nextInt()
-        )
-    }
-
     @Test
     fun should_no_authentication_fails() {
         RestAssured.given().`when`().get("/sites").then().statusCode(200)
@@ -78,7 +70,7 @@ class SiteControllerTest : BaseController() {
         val customerId = "e4125-12g512w-54y7w32g14e12e"
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
-            .body(siteDto.copy(customer = customerId))
+            .body(siteDto.copy(customerId = customerId))
             .post("/sites")
             .then().log().all()
             .statusCode(200)

@@ -1,5 +1,6 @@
 package com.r3.ncr.api.model
 
+import com.r3.ncr.api.model.enum.SiteStatus
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -14,20 +15,22 @@ data class Site(
     @Column(name = "ncr_site_id")
     val ncrSiteId: String,
 
-    @Column(name = "customer_id")
-    val customer: String,
+    @ManyToOne
+    @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = true)
+    val customer: Customer?,
 
     @Column(name = "name")
     val name: String,
 
-    @Column(name = "orginal_corp")
-    val orginalCorp: String,
+    @Column(name = "original_corp")
+    val originalCorp: String,
 
     @Column(name = "branch_no")
     val branchNo: String,
 
     @Column(name = "site_status")
-    val siteStatus: String,
+    @Enumerated(EnumType.STRING)
+    val siteStatus: SiteStatus = SiteStatus.Pending,
 
     @Column(name = "site_pulse")
     val sitePulse: String,
@@ -60,13 +63,13 @@ data class Site(
     val geotag: String,
 
     @Column(name = "service_locationcode")
-    val serviceLocationcode: String,
+    val serviceLocationCode: String,
 
     @Column(name = "site_usage")
     val siteUsage: String?,
 
     @Column(name = "channel_orgcode")
-    val channelOrgcode: String?,
+    val channelOrgCode: String?,
 
     @Column(name = "site_pref_lang")
     val sitePrefLang: String?,
@@ -90,5 +93,5 @@ data class Site(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(ncrSiteId: String, name: String):  this("", ncrSiteId, "", name, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
+    constructor(ncrSiteId: String, name: String):  this("", ncrSiteId, null, name, "", "", SiteStatus.Pending, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
 }
