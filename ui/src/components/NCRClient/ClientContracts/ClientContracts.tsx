@@ -36,8 +36,9 @@ const ClientContracts: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<ContractType[]>();
   const [form] = Form.useForm();
-
+  const customerID: string = window.location.pathname.split('/').slice(-2)[0];
   const [api, contextHolder] = notification.useNotification();
+  const [createLoading, setCreateLoading] = useState(false);
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -68,7 +69,7 @@ const ClientContracts: React.FC = () => {
   };
 
   const onCreateContract = async () => {
-    setLoading(true);
+    setCreateLoading(true);
     try {
       const response = await ContractsService.createNewContract(newContract!);
       console.log(response);
@@ -78,13 +79,13 @@ const ClientContracts: React.FC = () => {
         'Success',
         'Contract created successfully'
       );
-      setLoading(false);
+      setCreateLoading(false);
       fetchAssetTableData();
       form.resetFields();
     } catch (error) {
       setErrorContractCreation(true);
       openNotificationWithIcon('error', 'Failed', 'Contract creation failed');
-      setLoading(false);
+      setCreateLoading(false);
     }
   };
 
@@ -112,12 +113,7 @@ const ClientContracts: React.FC = () => {
         size="large"
         open={addNewContractOpen}
       >
-        {successfulContractCreation && (
-          <>
-            {contextHolder}
-            <br />
-          </>
-        )}
+        {contextHolder}
 
         <Form initialValues={{ remember: true }}>
           <Form.Item label="Contract Number">
@@ -144,9 +140,16 @@ const ClientContracts: React.FC = () => {
           <Form.Item label="Customer">
             <Input
               placeholder="Enter Customer Number"
-              value={newContract?.customer}
-              onChange={(e) => {
-                setNewContract({ ...newContract!, customer: e.target.value });
+              value="d2b61482-a256-44cb-a4df-d1cf64e36d9d"
+              disabled
+              onLoad={(e) => {
+                setNewContract({
+                  ...newContract!,
+                  customer: {
+                    ...newContract?.customer,
+                    id: 'd2b61482-a256-44cb-a4df-d1cf64e36d9d',
+                  },
+                });
               }}
             />
           </Form.Item>
@@ -160,15 +163,14 @@ const ClientContracts: React.FC = () => {
             />
           </Form.Item>
 
-          <Form.Item label="Is the contract active?">
-            <Radio.Group
-              onChange={(e) =>
-                setNewContract({ ...newContract!, status: e.target.value })
-              }
-            >
-              <Radio value="true">Yes</Radio>
-              <Radio value="false">No</Radio>
-            </Radio.Group>
+          <Form.Item label="Status">
+            <Input
+              placeholder="Enter status"
+              value={newContract?.status}
+              onChange={(e) => {
+                setNewContract({ ...newContract!, status: e.target.value });
+              }}
+            />
           </Form.Item>
           <Form.Item label="Start Date">
             <DatePicker
@@ -187,12 +189,12 @@ const ClientContracts: React.FC = () => {
           <br />
           <Button
             onClick={() => onCreateContract()}
-            loading={loading}
+            loading={createLoading}
             type="primary"
             disabled={
               newContract?.contractNbr === ' ' &&
               newContract?.category === '' &&
-              newContract?.customer === '' &&
+              newContract?.customer?.id === '' &&
               newContract?.ncrId === '' &&
               newContract?.status === '' &&
               newContract?.startDate === '' &&

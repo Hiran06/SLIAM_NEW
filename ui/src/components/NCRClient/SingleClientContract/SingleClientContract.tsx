@@ -232,7 +232,7 @@ const SingleClientContract = () => {
             </li>
             <li>
               <p>
-                <span>Customer ID:</span> {singleContract?.customer}
+                <span>Customer ID:</span> {singleContract?.customer.id}
               </p>
             </li>
             <li>
@@ -373,11 +373,11 @@ const SingleClientContract = () => {
           <Form.Item label="Customer">
             <Input
               placeholder="Enter Customer Number"
-              value={singleContract?.customer}
+              value={singleContract?.customer.id}
               onChange={(e) => {
                 setSingleContract({
                   ...singleContract!,
-                  customer: e.target.value,
+                  customer: { ...singleContract?.customer, id: e.target.value },
                 });
               }}
             />
