@@ -12,6 +12,8 @@ export const CLIENT_PROFILE_CONTRACTS_SINGLE = 'contracts/:id';
 export const CUSTOMERS = 'Customers';
 export const CONTRACTS = 'contracts';
 export const SINGLE_CONTRACT = 'contracts/:id';
+export const SINGLE_CONTRACT_PENDING_TASKS = 'contracts/:id/pending-tasks';
+export const SINGLE_CONTRACT_SERVICES = 'contracts/:id/services';
 export const ASSETS = 'assets';
 
 export const DASHBOARD_NCR_CLIENT = '/dashboard';

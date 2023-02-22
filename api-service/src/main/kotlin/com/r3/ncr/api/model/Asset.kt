@@ -15,7 +15,7 @@ data class Asset(
     @Column(name = "asset_type", nullable = false)
     val assetType: String? = "ATM",
 
-    @Column(name = "item_instance", nullable = true)
+    @Column(name = "item_instance", nullable = false)
     val itemInstance: String,
 
     @Column(name = "manufacturer")

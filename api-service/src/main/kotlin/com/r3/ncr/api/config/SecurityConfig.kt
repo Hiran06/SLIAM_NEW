@@ -58,31 +58,9 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
 
     override fun configure(http: HttpSecurity) {
         super.configure(http)
-        http.cors().and().csrf().disable()
-            .cors().configurationSource(corsConfigurationSource()).and()
+        http.csrf().disable()
             .authorizeRequests()
             .anyRequest().permitAll()
-    }
-    @Bean
-    open fun corsConfigurationSource(): CorsConfigurationSource {
-        val source = UrlBasedCorsConfigurationSource()
-        val config = CorsConfiguration()
-        config.allowedOrigins = listOf ("localhost:3000","*");
-        config.allowCredentials = true
-        config.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With")
-        config.allowedMethods = listOf<String>("POST", "PUT", "GET", "DELETE")
-        source.registerCorsConfiguration("/**", config);
-        return source;
-    }
-    @Bean
-    open fun logFilter(): CommonsRequestLoggingFilter? {
-        val filter = CommonsRequestLoggingFilter()
-        filter.setIncludeQueryString(true)
-        filter.setIncludePayload(true)
-        filter.setMaxPayloadLength(10000)
-        filter.isIncludeHeaders = false
-        filter.setAfterMessagePrefix("REQUEST DATA: ")
-        return filter
     }
 
 }

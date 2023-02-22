@@ -20,11 +20,11 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
+import './NCRContracts.scss';
 
 import { ContractType } from '../../../models/ContractType';
 import ContractsService from '../../../services/ContractsService';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
-import './NCRContracts.scss';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const ClientContracts: React.FC = () => {
@@ -86,6 +86,19 @@ const ClientContracts: React.FC = () => {
       setErrorContractCreation(true);
       openNotificationWithIcon('error', 'Failed', 'Contract creation failed');
       setCreateLoading(false);
+    }
+  };
+
+  const [tableSpan, setSpan] = useState<number>(24);
+
+  const toggleAddContract = (showAdd: boolean) => {
+    const addContract = document.getElementById('addContract')!;
+    if (showAdd) {
+      addContract.style.display = 'block';
+      setSpan(18);
+    } else {
+      addContract.style.display = 'none';
+      setSpan(24);
     }
   };
 

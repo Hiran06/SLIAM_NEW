@@ -1,6 +1,5 @@
 package com.r3.ncr.api.controller
 
-import com.fasterxml.jackson.annotation.JsonCreator
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.AssetService
@@ -24,7 +23,6 @@ class AssetController(private var assetService: AssetService) {
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
     @PostMapping
-    @JsonCreator
     //@PreAuthorize("hasAuthority('ncr')")
     fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
@@ -41,7 +39,6 @@ class AssetController(private var assetService: AssetService) {
             ), HttpStatus.BAD_REQUEST)
         }
     }
-    @CrossOrigin
     @GetMapping
     //@PreAuthorize("hasAuthority('ncr')")
     fun getAllActiveAsset(
@@ -84,7 +81,6 @@ class AssetController(private var assetService: AssetService) {
             ), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
-    @CrossOrigin
     @GetMapping("/findByContract")
     //@PreAuthorize("hasAuthority('ncr')")
     fun findAssetByContract(@RequestParam contract: String): ResponseEntity<Any?> {
@@ -98,7 +94,6 @@ class AssetController(private var assetService: AssetService) {
             ), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
-    @CrossOrigin
     @GetMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun getAssetById(@PathVariable assetId: String): ResponseEntity<Any?> {
@@ -140,7 +135,6 @@ class AssetController(private var assetService: AssetService) {
             ), HttpStatus.NOT_FOUND)
         }
     }
-    @CrossOrigin
     @PutMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun updateAsset(principal: Principal?, @PathVariable assetId: String, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
@@ -157,7 +151,6 @@ class AssetController(private var assetService: AssetService) {
             }
         }
     }
-    @CrossOrigin
     @DeleteMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun deleteAssetById(principal: Principal?, @PathVariable assetId: String): ResponseEntity<Any> {
