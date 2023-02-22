@@ -18,6 +18,7 @@ import SingleClientContract from '../components/NCRClient/SingleClientContract/S
 export const routeType = {
   ncr: 'NCR',
   ncrClient: 'NCR_Client',
+  client: 'Client',
 };
 
 type Routes = {
@@ -35,7 +36,32 @@ export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.CLIENT_PROFILE,
     element: <NCRClientDashboard />,
-    routeType: routeType.ncrClient,
+    routeType: routeType.client,
+  },
+  {
+    path: ROUTES.CLIENT_OVERVIEW,
+    element: <NCRClientHome />,
+    routeType: routeType.client,
+  },
+  {
+    path: ROUTES.CLIENT_PROFILE_ASSETS,
+    element: <ClientAssets />,
+    routeType: routeType.client,
+  },
+  {
+    path: ROUTES.CLIENT_PROFILE_ASSETS_SINGLE,
+    element: <SingleAssetNCR />,
+    routeType: routeType.client,
+  },
+  {
+    path: ROUTES.CLIENT_PROFILE_CONTRACTS,
+    element: <ClientContracts />,
+    routeType: routeType.client,
+  },
+  {
+    path: ROUTES.CLIENT_PROFILE_CONTRACTS_SINGLE,
+    element: <SingleClientContract />,
+    routeType: routeType.client,
   },
   {
     path: ROUTES.CLIENTS,
@@ -55,11 +81,6 @@ export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.SINGLE_CONTRACT,
     element: <SingleContract />,
-    routeType: routeType.ncrClient,
-  },
-  {
-    path: ROUTES.SINGLE_CLIENT_ASSETS,
-    element: <SingleAssetNCR />,
     routeType: routeType.ncrClient,
   },
 ];
