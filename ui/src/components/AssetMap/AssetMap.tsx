@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import L, { LatLngExpression, LatLngLiteral, LatLngTuple } from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
-
 import 'leaflet/dist/leaflet.css';
+import { useNavigate } from 'react-router-dom';
+
 import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
 import { samplePinDataObj } from './SampleData';
 
@@ -59,6 +60,7 @@ const AssetMap: React.FunctionComponent<Props> = ({
     }
     return latlon;
   };
+  const navigate = useNavigate();
   return (
     <>
       <MapContainer
@@ -80,6 +82,17 @@ const AssetMap: React.FunctionComponent<Props> = ({
               'Address: ',
               redData[index].address
             )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(`/ncr/assets/`.concat(redData[index].serial));
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
           >
             <Popup>
               {'Serial: '.concat(
@@ -103,6 +116,17 @@ const AssetMap: React.FunctionComponent<Props> = ({
               'Address: ',
               greenData[index].address
             )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(`/ncr/assets/`.concat(greenData[index].serial));
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
           >
             <Popup>
               {'Serial: '.concat(
@@ -126,6 +150,17 @@ const AssetMap: React.FunctionComponent<Props> = ({
               'Address: ',
               blueData[index].address
             )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(`/ncr/assets/`.concat(blueData[index].serial));
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
           >
             <Popup>
               {'Serial: '.concat(
