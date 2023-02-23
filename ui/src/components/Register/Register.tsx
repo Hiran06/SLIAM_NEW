@@ -79,7 +79,7 @@ const Register: React.FC<Props> = ({ backToLogin }) => {
         ) : (
           <div className="confirmation-container">
             <Confirmation
-              title="Welcome to SLAM"
+              title="Welcome to SLiAM"
               message="Thank you for requesting an account. You will receive an email once your account has been approved and you will be able to log into the system."
             />
             <Button

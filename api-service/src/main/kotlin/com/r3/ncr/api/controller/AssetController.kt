@@ -39,7 +39,6 @@ class AssetController(private var assetService: AssetService) {
             ), HttpStatus.BAD_REQUEST)
         }
     }
-
     @GetMapping
     //@PreAuthorize("hasAuthority('ncr')")
     fun getAllActiveAsset(
@@ -82,7 +81,6 @@ class AssetController(private var assetService: AssetService) {
             ), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
-
     @GetMapping("/findByContract")
     //@PreAuthorize("hasAuthority('ncr')")
     fun findAssetByContract(@RequestParam contract: String): ResponseEntity<Any?> {
@@ -96,7 +94,6 @@ class AssetController(private var assetService: AssetService) {
             ), HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }
-
     @GetMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun getAssetById(@PathVariable assetId: String): ResponseEntity<Any?> {
@@ -138,7 +135,6 @@ class AssetController(private var assetService: AssetService) {
             ), HttpStatus.NOT_FOUND)
         }
     }
-
     @PutMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun updateAsset(principal: Principal?, @PathVariable assetId: String, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
@@ -155,7 +151,6 @@ class AssetController(private var assetService: AssetService) {
             }
         }
     }
-
     @DeleteMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun deleteAssetById(principal: Principal?, @PathVariable assetId: String): ResponseEntity<Any> {

@@ -5,72 +5,78 @@ import {
   MailOutlined,
   SettingOutlined,
 } from '@ant-design/icons';
-import type { TabsProps } from 'antd';
-import { Tabs, Breadcrumb, Row, Col, Card } from 'antd';
-
+import { Menu, Breadcrumb, Row, Col } from 'antd';
 import './NCRClientDashboard.scss';
-import ClientAssets from '../../NCRClient/ClientAssets/ClientAssets';
-import ClientContracts from '../../NCRClient/ClientContracts/ClientContracts';
-import ClientInfo from '../../NCRClient/ClientInfo/ClientInfo';
-import ClientServices from '../../NCRClient/ClientServices/ClientServices';
-import NCRClientHome from '../../NCRClient/NCRClientHome/NCRClientHome';
+import { Link, useLocation, Outlet } from 'react-router-dom';
 
-const items: TabsProps['items'] = [
-  {
-    label: 'Client Home',
-    key: 'client-home',
-    children: <NCRClientHome />,
-  },
-  {
-    label: 'Assets',
-    key: 'assets',
-    children: <ClientAssets />,
-  },
-  {
-    label: 'Contracts',
-    key: 'contracts',
-    children: <ClientContracts />,
-  },
-  {
-    label: 'Services',
-    key: 'services',
-    children: <ClientServices />,
-  },
-  {
-    label: 'Client Information',
-    key: 'client-information',
-    children: <ClientInfo />,
-  },
-];
+import * as ROUTES from '../../../Routes/Routes';
 
 const NCRClientDashboard: React.FC = () => {
   const [current, setCurrent] = useState('mail');
-
-  const onChange = (e: any) => {
-    console.log('click ', e);
-    setCurrent(e.key);
-  };
+  const customerID: string = window.location.pathname.split('/').slice(-2)[0];
+  const location = useLocation();
 
   return (
     <div className="client-dashboard">
-      <Row gutter={20} className="breadcrumb">
+      {/* <Row gutter={20} className="breadcrumb">
         <Col span={24}>
           <Breadcrumb>
             <Breadcrumb.Item>Home</Breadcrumb.Item>
-            <Breadcrumb.Item>Customer Account</Breadcrumb.Item>
+            <Breadcrumb.Item>Bank of America</Breadcrumb.Item>
           </Breadcrumb>
         </Col>
-      </Row>
+      </Row> */}
 
-      <Row gutter={20} className="h-full">
+      <Row>
+        <Col span={24} className="client-header">
+          <h1 className="page-title">Bank of America</h1>
+        </Col>
         <Col span={24}>
-          <h1 className="page-title">Customer Account Name</h1>
-          <Tabs
-            defaultActiveKey="1"
-            className="light-tabs"
-            items={items}
-            onChange={(e) => onChange}
-          />
+          <Menu mode="horizontal" theme="light" className="main-nav">
+            <Menu.Item key="overview">
+              <Link
+                className={
+                  location.pathname ===
+                  `${`${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_OVERVIEW}`}`
+                    ? 'active'
+                    : ''
+                }
+                to={ROUTES.CLIENT_OVERVIEW}
+              >
+                Client Home
+              </Link>
+            </Menu.Item>
+            <Menu.Item key="client-assets">
+              <Link
+                className={
+                  location.pathname === `${ROUTES.CLIENT_PROFILE_ASSETS}`
+                    ? 'active'
+                    : ''
+                }
+                to={ROUTES.CLIENT_PROFILE_ASSETS}
+              >
+                Client Assets
+              </Link>
+            </Menu.Item>
+            <Menu.Item key="client-contracts">
+              <Link
+                className={
+                  location.pathname === `${ROUTES.CLIENT_PROFILE_CONTRACTS}`
+                    ? 'active'
+                    : ''
+                }
+                to={ROUTES.CLIENT_PROFILE_CONTRACTS}
+              >
+                Client Contracts
+              </Link>
+            </Menu.Item>
+          </Menu>
+        </Col>
+      </Row>
+      <Row>
+        <Col span={24}>
+          <br />
+          <Outlet />
         </Col>
       </Row>
     </div>

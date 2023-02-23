@@ -1,0 +1,155 @@
+/* eslint-disable react/no-unused-prop-types */
+import React, { useEffect, useState } from 'react';
+
+import {
+  Button,
+  Row,
+  Col,
+  Card,
+  Space,
+  Table,
+  TablePaginationConfig,
+  Tag,
+} from 'antd';
+import type { ColumnsType } from 'antd/es/table';
+import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useNavigate } from 'react-router-dom';
+
+import ContractService from '../../../APIServices/ContractsService';
+import { ContractType } from '../../../models/ContractType';
+
+interface TableParams {
+  pagination?: TablePaginationConfig;
+  sortField?: string;
+  sortOrder?: string;
+  filters?: Record<string, FilterValue>;
+}
+
+interface tableDataProps {
+  tableData: ContractType[];
+}
+
+const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
+  const [data, setData] = useState<ContractType[]>(tableData!);
+  const [addNewContractOpen, setAddNewContractOpen] = useState(false);
+
+  const [loading, setLoading] = useState(false);
+  const [tableParams, setTableParams] = useState<TableParams>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
+
+  const navigate = useNavigate();
+
+  const getSingleContractView = (contractID: string) => {
+    navigate(contractID);
+  };
+
+  const fetchAssetTableData = async () => {
+    setLoading(true);
+    try {
+      const response = await ContractService.getContracts();
+      console.log(response);
+      setData(response.data);
+      setTableParams({
+        ...tableParams,
+        pagination: {
+          ...tableParams.pagination,
+          total: 10,
+          // 200 is mock data, you should read it from server
+          // total: data.totalCount,
+        },
+      });
+      setLoading(false);
+    } catch (error: any) {
+      console.log(error);
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchAssetTableData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tableData]);
+
+  const columns: ColumnsType<ContractType> = [
+    {
+      title: 'Contract Number',
+      dataIndex: 'contractNbr',
+      key: 'contractNbr',
+      render: (text) => <p>{text}</p>,
+    },
+    {
+      title: 'Category',
+      dataIndex: 'category',
+      key: 'category',
+    },
+    {
+      title: 'Customer',
+      dataIndex: 'customer',
+      key: 'customer',
+    },
+    {
+      title: 'NCR ID',
+      dataIndex: 'ncrId',
+      key: 'ncrId',
+    },
+    {
+      title: 'Start Date',
+      dataIndex: 'startDate',
+      key: 'startDate',
+    },
+    {
+      title: 'End Date',
+      dataIndex: 'endDate',
+      key: 'endDate',
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      dataIndex: 'status',
+      render: (_, { status }) => {
+        let color = 'green';
+        if (status === 'loser') {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={status}>
+            {status.toUpperCase()}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_, record) => (
+        <Button
+          type="primary"
+          onClick={() => getSingleContractView(record.id!)}
+          size="small"
+        >
+          View
+        </Button>
+      ),
+    },
+  ];
+  return (
+    <Row className="h-full">
+      <Col span={24}>
+        <Card title="Contracts" className="h-full">
+          <Table
+            columns={columns}
+            rowKey={(record) => record.id!}
+            dataSource={data}
+            pagination={tableParams.pagination}
+            loading={loading}
+          />
+        </Card>
+      </Col>
+    </Row>
+  );
+};
+
+export default ClientContractsTable;
