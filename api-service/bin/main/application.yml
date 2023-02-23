@@ -1,0 +1,126 @@
+spring:
+  application:
+    name: ncr-app
+
+  liquibase:
+    enabled: true
+    change-log: classpath:db/databaseChangelog.xml
+
+  # default is to use a local H2 DB (unit testing, etc)
+  datasource:
+    username: sa
+    driverClassName: org.h2.Driver
+    url: jdbc:h2:mem:db1
+
+  jpa:
+    properties:
+      hibernate:
+        jdbc:
+          lob:
+            non_contextual_creation: true
+
+# default is to use a local keycloak instance
+keycloak:
+  auth-server-url: http://localhost:8280
+  realm: "ncr"
+  resource: "ncr-client"
+  disable-trust-manager: true
+  public-client: true
+
+server:
+  port: 8080
+  tomcat:
+    accesslog:
+      enabled: true
+    basedir: ./logs/access/
+
+corda-rpc:
+  notary:
+    host: localhost
+    port: 6000
+    username: corda
+    password: test
+  ncr:
+    host: localhost
+    port: 6001
+    username: corda
+    password: test
+  customer:
+    host: localhost
+    port: 6002
+    username: corda
+    password: test
+
+development: true
+
+management:
+  health:
+    jms:
+      enabled: false
+  #    db:
+  #      enabled: false
+  endpoint:
+    health:
+      show-details: always
+      group:
+        nodes:
+          include: node-health-ncr, node-health-customer
+          status:
+            http-mapping:
+              down: 200
+
+uploads-dir: ./csv-files/
+
+---
+spring:
+  profiles: local
+
+  datasource:
+    driverClassName: org.postgresql.Driver
+    url: jdbc:postgresql://postgres:5432/postgres
+    username: "ncr-user"
+    password: "ncr-pass"
+
+keycloak:
+  auth-server-url: http://keycloak:8180
+
+uploads-dir: ./csv-files/
+
+---
+spring:
+  profiles: dev
+
+  datasource:
+    driverClassName: org.postgresql.Driver
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+server:
+  port: 8080
+  tomcat:
+    accesslog:
+      enabled: true
+    basedir: ./logs/access/
+
+keycloak:
+  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:https://keycloak.ncr-nonprod.r3-ps.co.uk}
+
+corda-rpc:
+  ncr:
+    host: ${NODE_NCR_HOST}
+    port: ${NODE_NCR_PORT}
+    username: ${NODE_NCR_USERNAME}
+    password: ${NODE_NCR_PASSWORD}
+  customer:
+    host: ${NODE_CUSTOMER_HOST}
+    port: ${NODE_CUSTOMER_PORT}
+    username: ${NODE_CUSTOMER_USERNAME}
+    password: ${NODE_CUSTOMER_PASSWORD}
+  notary:
+    host: ${NODE_NOTARY_HOST}
+    port: ${NODE_NOTARY_PORT}
+    username: ${NODE_NOTARY_USERNAME}
+    password: ${NODE_NOTARY_PASSWORD}
+
+uploads-dir: /home/spring/csv-files

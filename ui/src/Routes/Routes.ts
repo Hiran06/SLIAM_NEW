@@ -3,18 +3,26 @@
  */
 export const DASHBOARD_NCR = '/ncr';
 export const CLIENT_SEARCH = 'client-search';
-export const CLIENT_PROFILE = 'clients/:id';
-export const CLIENTS = 'clients';
+export const CLIENT_PROFILE = 'customers/:id';
+export const CLIENT_OVERVIEW = 'overview';
+export const CLIENT_PROFILE_ASSETS = 'assets';
+export const CLIENT_PROFILE_ASSETS_SINGLE = 'assets/:id';
+export const CLIENT_PROFILE_CONTRACTS = 'contracts';
+export const CLIENT_PROFILE_CONTRACTS_SINGLE = 'contracts/:id';
+export const CUSTOMERS = 'Customers';
 export const CONTRACTS = 'contracts';
 export const SINGLE_CONTRACT = 'contracts/:id';
 export const SINGLE_CONTRACT_PENDING_TASKS = 'contracts/:id/pending-tasks';
 export const SINGLE_CONTRACT_SERVICES = 'contracts/:id/services';
 export const ASSETS = 'assets';
 export const USER_PROFILE = 'profile';
+export const ASSETS_SINGLE = 'assets/:id';
 
 export const DASHBOARD_NCR_CLIENT = '/dashboard';
 export const CLIENT_ASSETS = 'assets';
 export const CLIENT_CONTRACTS = 'contracts';
+export const CLIENT_CONTRACTS_SINGLE = 'contracts/:id';
 export const CLIENT_SERVICES = 'services';
 export const CLIENT_INFO = 'info';
 export const CLIENT_USER_PROFILE = 'profile';
+export const SINGLE_CLIENT_ASSETS = 'assets/:id';

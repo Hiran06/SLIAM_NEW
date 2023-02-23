@@ -114,11 +114,6 @@ const ContractServices = () => {
   const [clientCustomer, setCustomer] = useState<string>(
     singleContractInfo.customer
   );
-  const handleChange = (e: any) => {
-    setCustomer(e.target.value);
-    console.log(e.target.value);
-    console.log('hi??');
-  };
 
   const navigate = useNavigate();
   const toggleUpdate = (showInput: boolean) => {
