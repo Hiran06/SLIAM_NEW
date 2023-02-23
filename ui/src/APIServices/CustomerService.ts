@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import axios from '../API/axios';
+import axios from '../api/axios';
 import { CustomerType } from '../models/CustomerType';
 
 /**
