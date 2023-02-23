@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 
 import { BellOutlined, UserOutlined } from '@ant-design/icons';
-import { Layout, Menu, Row, Col } from 'antd';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Layout, Menu, Row, Col, Avatar, Dropdown, MenuProps } from 'antd';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
@@ -14,6 +14,17 @@ const { Header, Content } = Layout;
 
 const DashboardNCR: React.FC = () => {
   const location = useLocation();
+
+  const items: MenuProps['items'] = [
+    {
+      key: '1',
+      label: <a href="/ncr/profile">My Profile</a>,
+    },
+    {
+      key: '2',
+      label: <a href="/">Logout</a>,
+    },
+  ];
 
   return (
     <div className="site-layout">
@@ -63,6 +74,15 @@ const DashboardNCR: React.FC = () => {
                 >
                   Clients
                 </Link>
+              </Menu.Item>
+              <Menu.Item style={{ float: 'right' }}>
+                <Dropdown menu={{ items }} placement="bottomRight">
+                  <Avatar
+                    className="UserAvatar"
+                    size={45}
+                    icon={<UserOutlined />}
+                  />
+                </Dropdown>
               </Menu.Item>
             </Menu>
           </Col>

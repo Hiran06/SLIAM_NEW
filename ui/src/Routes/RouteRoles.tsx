@@ -7,6 +7,7 @@ import ClientSearch from '../components/NCR/NCRClients/NCRClients';
 import NCRClients from '../components/NCR/NCRClients/NCRClients';
 import NCRContracts from '../components/NCR/NCRContracts/NCRContracts';
 import NCRHome from '../components/NCR/NCRHome/NCRHome';
+import NCRUserProfile from '../components/NCR/NCRUserProfile/NCRUserProfile';
 import NCRClientAssets from '../components/NCRClient/ClientAssets/ClientAssets';
 import NCRClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
 import NCRClientInfo from '../components/NCRClient/ClientInfo/ClientInfo';
@@ -73,6 +74,11 @@ export const NCRRoutes: Routes[] = [
     element: <ContractServices />,
     routeType: routeType.ncrClient,
   },
+  {
+    path: ROUTES.USER_PROFILE,
+    element: <NCRUserProfile />,
+    routeType: routeType.ncrClient,
+  },
 ];
 
 export const NCRClientRoutes: Routes[] = [
@@ -99,6 +105,11 @@ export const NCRClientRoutes: Routes[] = [
   {
     path: ROUTES.CLIENT_INFO,
     element: <NCRClientInfo />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.CLIENT_USER_PROFILE,
+    element: <NCRUserProfile />,
     routeType: routeType.ncrClient,
   },
 ];
