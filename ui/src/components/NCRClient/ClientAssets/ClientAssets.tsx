@@ -94,7 +94,7 @@ const ClientAssets = () => {
   }, []);
 
   const getSingleAssetView = (assetID: string) => {
-    navigate(`/dashboard/assets/${assetID}`);
+    navigate(`${assetID}`);
   };
 
   const columns: ColumnsType<AssetType> = [

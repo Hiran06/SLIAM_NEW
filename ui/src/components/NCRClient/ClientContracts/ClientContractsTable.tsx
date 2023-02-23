@@ -43,8 +43,8 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
 
   const navigate = useNavigate();
 
-  const getSingleContractView = (customerID: string) => {
-    navigate(`/dashboard/contracts/${customerID}`);
+  const getSingleContractView = (contractID: string) => {
+    navigate(contractID);
   };
 
   const fetchAssetTableData = async () => {
