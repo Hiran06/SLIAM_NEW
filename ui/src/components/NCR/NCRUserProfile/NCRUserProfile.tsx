@@ -48,15 +48,11 @@ const NCRUserProfile = () => {
               <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
                 <b>Profile Photo</b>
               </h1>
-              <Avatar
-                className="UserAvatar"
-                size={200}
-                icon={<UserOutlined />}
-              />
+              <Avatar size={200} icon={<UserOutlined />} />
               <Button
                 type="primary"
                 size="middle"
-                style={{ marginLeft: '50px' }}
+                style={{ marginLeft: '50px', marginTop: '75px' }}
               >
                 <img src={uploadIcon} alt="uploadicon" width="25" height="20" />
                 Upload New
