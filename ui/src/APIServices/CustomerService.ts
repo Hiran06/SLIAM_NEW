@@ -27,7 +27,7 @@ const getCustomers = async () => {
  */
 const createNewCustomer = async (customer: CustomerType) => {
   try {
-    const response = await axios.post(`customer`, customer);
+    const response = await axios.post(`customers`, customer);
     return response;
   } catch (error) {
     throw error;
