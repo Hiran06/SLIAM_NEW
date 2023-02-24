@@ -248,11 +248,11 @@ const NCRCustomers = () => {
 
             <Input
               placeholder="Zip Code"
-              value={newCustomer?.hqCity}
+              value={newCustomer?.hqPostalcode}
               onChange={(e) =>
                 setNewCustomer({
                   ...newCustomer!,
-                  hqCity: e.target.value,
+                  hqPostalcode: e.target.value,
                 })
               }
             />
