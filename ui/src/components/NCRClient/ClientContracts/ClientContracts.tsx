@@ -140,14 +140,14 @@ const ClientContracts: React.FC = () => {
           <Form.Item label="Customer">
             <Input
               placeholder="Enter Customer Number"
-              value="d2b61482-a256-44cb-a4df-d1cf64e36d9d"
+              value={newContract?.customer?.id}
               disabled
-              onLoad={(e) => {
+              onChange={(e) => {
                 setNewContract({
                   ...newContract!,
                   customer: {
                     ...newContract?.customer,
-                    id: 'd2b61482-a256-44cb-a4df-d1cf64e36d9d',
+                    id: customerID,
                   },
                 });
               }}

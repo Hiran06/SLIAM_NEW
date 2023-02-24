@@ -24,7 +24,11 @@ interface TableParams {
   filters?: Record<string, FilterValue>;
 }
 
-const NCRCustomerTable = () => {
+interface tableData {
+  tableData?: CustomerType[];
+}
+
+const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
   const [data, setData] = useState<CustomerType[]>();
   const [loading, setLoading] = useState(false);
   const [loadingTable, setLoadingTable] = useState(false);
@@ -41,6 +45,11 @@ const NCRCustomerTable = () => {
   };
 
   const columns: ColumnsType<CustomerType> = [
+    {
+      title: 'Customer ID',
+      dataIndex: 'id',
+      key: 'id',
+    },
     {
       title: 'Customer No',
       dataIndex: 'customerNbr',
@@ -71,11 +80,7 @@ const NCRCustomerTable = () => {
       dataIndex: 'hqAddressLine1',
       key: 'hqAddressLine1',
     },
-    {
-      title: 'HQ Address Line 2',
-      dataIndex: 'hqAddressLine2',
-      key: 'hqAddressLine2',
-    },
+
     {
       title: 'HQ State',
       dataIndex: 'hqState',
@@ -116,7 +121,7 @@ const NCRCustomerTable = () => {
         <Space size="middle">
           <Button
             type="primary"
-            onClick={() => getSingleCustomerView(record.customerNbr)}
+            onClick={() => getSingleCustomerView(record.id)}
             size="small"
           >
             View
@@ -141,7 +146,7 @@ const NCRCustomerTable = () => {
 
   useEffect(() => {
     fetchAssetTableData();
-  }, []);
+  }, [tableData]);
 
   return (
     <Row className="h-full">

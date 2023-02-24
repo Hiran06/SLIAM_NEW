@@ -61,6 +61,7 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
         http.cors().and().csrf().disable()
             .cors().configurationSource(corsConfigurationSource()).and()
             .authorizeRequests()
+            .antMatchers("/","/login", "/refreshAccessToken").permitAll()
             .anyRequest().permitAll()
     }
     @Bean
@@ -74,15 +75,4 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
         source.registerCorsConfiguration("/**", config);
         return source;
     }
-    @Bean
-    open fun logFilter(): CommonsRequestLoggingFilter? {
-        val filter = CommonsRequestLoggingFilter()
-        filter.setIncludeQueryString(true)
-        filter.setIncludePayload(true)
-        filter.setMaxPayloadLength(10000)
-        filter.isIncludeHeaders = false
-        filter.setAfterMessagePrefix("REQUEST DATA: ")
-        return filter
-    }
-
 }

@@ -42,6 +42,7 @@ const SingleAsset = () => {
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
   const assetID: string = window.location.pathname.split('/').pop()!;
+  const customerID: string = window.location.pathname.split('/').slice(-3)[0];
   const moveHistory = asset1MoveHistory;
   const [successfulAlert, setSuccessfulAlert] = useState(false);
   const [errorAlert, setErrorAlert] = useState(false);
@@ -98,14 +99,15 @@ const SingleAsset = () => {
       const response = await AssetsService.deleteAsset(assetID);
       setSuccessfulAlert(true);
       setTimeout(() => {
-        navigate(`/ncr/assets/`);
-      }, 5000);
+        navigate(`/ncr/customers/${customerID}/assets/`);
+        setLoadingDelete(false);
+      }, 3000);
       openNotificationWithIcon(
         'success',
         'Success',
         'Asset deletion successful'
       );
-      setLoadingDelete(false);
+
       return response;
     } catch (error) {
       setLoadingDelete(false);
@@ -243,12 +245,12 @@ const SingleAsset = () => {
                 {singleAsset?.retired ? 'True' : 'False'}
               </p>
             </li>
-            <li>
+            {/* <li>
               <p>
                 <span>Contract ID: </span>
                 {singleAsset?.contract}
               </p>
-            </li>
+            </li> */}
             <li>
               <p>
                 {' '}
@@ -408,16 +410,7 @@ const SingleAsset = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract ID"
-              disabled
-              value={singleAsset?.contract}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, contract: e.target.value });
-              }}
-            />
-          </Form.Item>
+
           <Form.Item label="Status">
             <Input
               placeholder="Enter Status"

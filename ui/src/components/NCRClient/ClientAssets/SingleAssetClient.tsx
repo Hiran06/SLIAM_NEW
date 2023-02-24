@@ -406,16 +406,6 @@ const SingleAssetClient = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract ID"
-              disabled
-              value={singleAsset?.contract}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, contract: e.target.value });
-              }}
-            />
-          </Form.Item>
           <Form.Item label="Status">
             <Input
               placeholder="Enter Status"

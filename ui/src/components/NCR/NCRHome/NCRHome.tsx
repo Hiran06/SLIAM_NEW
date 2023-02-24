@@ -17,13 +17,13 @@ const NCRHome = () => {
   const location = useLocation();
   const [tableData, setTableData] = useState<AssetType[]>();
   const [assetLength, setAssetLength] = useState(0);
-  const [assetPending, setAssetPending] = useState(0);
+  const [assetPending, setAssetPending] = useState(2);
   const [assetChanges, setAssetChanges] = useState(0);
 
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssets();
-      setAssetLength(response.data.length);
+      // setAssetLength(response.data.length);
       setTableData(response.data);
     } catch (error: any) {
       console.log(error);

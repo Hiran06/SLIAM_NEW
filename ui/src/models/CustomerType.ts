@@ -12,7 +12,5 @@ export type CustomerType = {
   hqPostalcode: string;
   hqCountry: string;
   createdBy: string;
-  createdAt: string;
-  updatedAt: string;
-  active: boolean;
+  updatedBy: string;
 };

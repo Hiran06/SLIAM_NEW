@@ -27,7 +27,7 @@ const getAssets = async () => {
  */
 const createNewAsset = async (asset: AssetType) => {
   try {
-    const response = await axios.post(`assets`, asset);
+    const response = await axios.post(`assets`, { ...asset, contract: null });
     return response;
   } catch (error) {
     throw error;
