@@ -81,7 +81,7 @@ const NCRClientDashboard: React.FC = () => {
         </Col>
       </Row>
       <Row>
-        <Col span={24}>
+        <Col span={24} className="dashboard-outlet">
           <br />
           <Outlet />
         </Col>
