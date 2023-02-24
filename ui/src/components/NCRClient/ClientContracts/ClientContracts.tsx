@@ -74,6 +74,7 @@ const ClientContracts: React.FC = () => {
       const response = await ContractsService.createNewContract(newContract!);
       console.log(response);
       setSuccessfulContractCreation(true);
+      setAddNewContractOpen(false);
       openNotificationWithIcon(
         'success',
         'Success',
@@ -82,9 +83,13 @@ const ClientContracts: React.FC = () => {
       setCreateLoading(false);
       fetchAssetTableData();
       form.resetFields();
-    } catch (error) {
+    } catch (error: any) {
       setErrorContractCreation(true);
-      openNotificationWithIcon('error', 'Failed', 'Contract creation failed');
+      openNotificationWithIcon(
+        'error',
+        'Failed',
+        `${error?.response.data.message} : Contract created failed`
+      );
       setCreateLoading(false);
     }
   };
@@ -141,7 +146,6 @@ const ClientContracts: React.FC = () => {
             <Input
               placeholder="Enter Customer Number"
               value={newContract?.customer?.id}
-              disabled
               onChange={(e) => {
                 setNewContract({
                   ...newContract!,

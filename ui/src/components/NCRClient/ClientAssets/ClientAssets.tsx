@@ -229,7 +229,7 @@ const ClientAssets = () => {
       setLoadingButton(false);
       const response = await AssetsService.createNewAsset(newAsset!);
       console.log(response);
-
+      setAddNewAssetOpen(false);
       openNotificationWithIcon(
         'success',
         'Success',
@@ -295,7 +295,6 @@ const ClientAssets = () => {
             <Input
               placeholder="Enter Customer Number"
               value={customerID}
-              disabled
               onLoad={(e) => {
                 setNewAsset({
                   ...newAsset!,

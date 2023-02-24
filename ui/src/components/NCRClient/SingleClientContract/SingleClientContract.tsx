@@ -111,17 +111,17 @@ const SingleClientContract = () => {
     setDeleteLoading(true);
     try {
       const response = await ContractsService.deleteContract(contractID);
+      console.log(response);
       setDeleteLoading(false);
+      setTimeout(() => {
+        navigate(`/ncr/customers/${customerID}/contracts/`);
+        setDeleteLoading(false);
+      }, 3000);
       openNotificationWithIcon(
         'success',
         'Success',
         'Contract deletion successful'
       );
-      setTimeout(() => {
-        navigate(`/ncr/contracts/${customerID}/contracts/`);
-        setDeleteLoading(false);
-      }, 3000);
-      return response;
     } catch (error) {
       setDeleteLoading(false);
       openNotificationWithIcon('error', 'Error', 'Delete contract failed');

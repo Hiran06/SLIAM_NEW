@@ -51,7 +51,7 @@ const NCRClientHome = () => {
           </Card>
         </Col>
       </Row>
-      <Row gutter={20}>
+      <Row gutter={20} style={{ marginTop: '20px' }}>
         <Col span={8}>
           <Card>
             <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>

@@ -99,7 +99,7 @@ const SingleAssetClient = () => {
       setSuccessfulAlert(true);
       setTimeout(() => {
         navigate(`/ncr/assets/`);
-      }, 5000);
+      }, 3000);
       openNotificationWithIcon(
         'success',
         'Success',
@@ -445,25 +445,16 @@ const SingleAssetClient = () => {
                 })
               }
             />
-            <Select
+            <Input
               placeholder="State"
               value={singleAsset?.state}
               onChange={(e) =>
                 setSingleAsset({
                   ...singleAsset!,
-                  state: e,
+                  state: e.target.value,
                 })
               }
-            >
-              {states.map((state: any) => (
-                <Select.Option
-                  key={state.abbreviation}
-                  value={state.abbreviation}
-                >
-                  {state.name}
-                </Select.Option>
-              ))}
-            </Select>
+            />
             <Input
               placeholder="Zip Code"
               value={singleAsset?.postalCode}
