@@ -1,7 +1,7 @@
 import React from 'react';
 
-const NCRClientServices = () => {
-  return <div>NCRClientServices</div>;
+const NCRCustomerservices = () => {
+  return <div>NCRCustomerservices</div>;
 };
 
-export default NCRClientServices;
+export default NCRCustomerservices;

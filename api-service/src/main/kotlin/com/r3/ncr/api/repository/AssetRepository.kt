@@ -1,6 +1,8 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Asset
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -13,7 +15,8 @@ interface AssetRepository : JpaRepository<Asset, String?>{
 
     fun findByItemInstance(itemInstance: String): Optional<Asset>
 
-    fun findByContract(contractId: String): List<Asset>
+    @Query("select u from Asset u where u.contract.id=:contractId and u.isactive = true and isdeleted = false")
+    fun findByContractId(contractId: String): List<Asset>
 
     fun findByProductId(productId: String): Optional<Asset>
 
@@ -21,8 +24,11 @@ interface AssetRepository : JpaRepository<Asset, String?>{
 
     fun findBySerialNbr(serialNbr: String): Optional<Asset>
 
-    @Query("select u from Asset u where u.isactive = true and isdeleted = false")
-    fun listActiveAsset(): List<Asset>
+    @Query("from Asset u where u.isactive = true and u.isdeleted = false")
+    fun listActiveAssetWithPagination(pageable: Pageable): Page<Asset>
+
+    @Query("from Asset u where u.customer.id=:customerId and u.isactive = true and u.isdeleted = false")
+    fun listActiveAssetByCustomerWithPagination(customerId: String, pageable: Pageable): Page<Asset>
 
     @Modifying
     @Transactional

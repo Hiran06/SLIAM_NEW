@@ -1,9 +1,27 @@
 .client-dashboard {
-  .client-nav {
-    &.ant-menu {
+  .client-header {
+    padding: 1rem;
+    border-radius: 5px;
+    background-color: white;
+    box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+    margin-bottom: 1rem;
+
+    h1 {
+      margin-bottom: 0;
+      padding-left: 1rem;
     }
+  }
+  .main-nav {
+    border-radius: 5px;
+    background-color: white;
+    box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
   }
   .breadcrumb {
     margin-bottom: 1rem;
+  }
+  .dashboard-outlet {
+    .ant-breadcrumb {
+      display: none;
+    }
   }
 }
