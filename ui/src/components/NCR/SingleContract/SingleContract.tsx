@@ -41,6 +41,7 @@ const SingleContract = () => {
   const [openDeleteContractModal, setOpenDeleteContractModal] = useState(false);
   const [openUpdateContractModal, setOpenUpdateContractModal] = useState(false);
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
+  const customerID: string = window.location.pathname.split('/').slice(-3)[0];
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [assetData, setAssetData] = useState<AssetType[]>();
@@ -112,16 +113,19 @@ const SingleContract = () => {
   const deleteContract = async () => {
     setDeleteLoading(true);
     try {
-      const response = await ContractsService.deleteContract(contractID);
-      setDeleteLoading(false);
+      const response = await ContractsService.deleteContract(
+        contractID,
+        customerID
+      );
       openNotificationWithIcon(
         'success',
         'Success',
         'Contract deletion successful'
       );
       setTimeout(() => {
-        navigate(`/ncr/contracts/`);
-      }, 5000);
+        navigate(`/ncr/customers/${customerID}/contracts/`);
+        setDeleteLoading(false);
+      }, 3000);
       return response;
     } catch (error) {
       setDeleteLoading(false);
