@@ -30,12 +30,12 @@ import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
+import { contract1AssetLocations1 } from '../../SingleContract/SampleContracts/SampleContractData';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleClientContract = () => {
-  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
-  const moveHistory = contract1AssetLocations;
+  const moveHistory = contract1AssetLocations1;
   const [singleContract, setSingleContract] = useState<ContractType>()!;
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [openDeleteContractModal, setOpenDeleteContractModal] = useState(false);
@@ -63,10 +63,6 @@ const SingleClientContract = () => {
       description,
     });
   };
-
-  useEffect(() => {
-    setMapData(mapData);
-  }, [mapData, setMapData]);
 
   const fetchContractData = async () => {
     setLoadingAssets(true);
