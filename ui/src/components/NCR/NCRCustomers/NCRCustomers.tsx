@@ -66,7 +66,6 @@ const NCRCustomers = () => {
     setCreateLoading(true);
     try {
       const response = await CustomerService.createNewCustomer(newCustomer!);
-      console.log(response);
       setSuccessfulCustomerCreation(true);
       openNotificationWithIcon(
         'success',

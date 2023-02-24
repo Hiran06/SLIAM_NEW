@@ -51,7 +51,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
     setLoading(true);
     try {
       const response = await ContractService.getContracts();
-      console.log(response);
       setData(response.data);
       setTableParams({
         ...tableParams,

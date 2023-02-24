@@ -73,7 +73,6 @@ const SingleClientContract = () => {
     try {
       await ContractsService.getContractByID(contractID)
         .then((response: { data: any }) => {
-          console.log(response, 'res1');
           setSuccessfulAssetCreation(true);
           setErrorAssetCreation(false);
           setSingleContract(response.data);
@@ -82,7 +81,6 @@ const SingleClientContract = () => {
           const contractNbr = singleContract?.contractNbr;
           await AssetsService.getAssetsByContractID(contractNbr!).then(
             (response) => {
-              console.log(response, 'res13');
               if (response.data.length >= 0) {
                 setSuccessfulAssetCreation(true);
                 setErrorAssetCreation(false);

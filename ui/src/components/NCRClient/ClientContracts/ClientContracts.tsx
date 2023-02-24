@@ -59,7 +59,6 @@ const ClientContracts: React.FC = () => {
     setLoading(true);
     try {
       const response = await ContractsService.getContracts();
-      console.log(response);
       setData(response.data);
       setLoading(false);
     } catch (error: any) {
@@ -72,7 +71,6 @@ const ClientContracts: React.FC = () => {
     setCreateLoading(true);
     try {
       const response = await ContractsService.createNewContract(newContract!);
-      console.log(response);
       setSuccessfulContractCreation(true);
       openNotificationWithIcon(
         'success',
