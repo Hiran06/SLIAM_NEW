@@ -153,7 +153,11 @@ const SingleAsset = () => {
             <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`}>Assets</Link>
+            <Link
+              to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.CLIENT_PROFILE}/${ROUTES.CLIENT_PROFILE_ASSETS}`}
+            >
+              Assets
+            </Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
         </Breadcrumb>
