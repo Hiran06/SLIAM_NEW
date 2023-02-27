@@ -60,9 +60,12 @@ const deleteSiteByID = async (siteID: string) => {
  * AxiosResponse which resolves either in an error or response data
  */
 
-const getAllSitesByID = async (siteID: string) => {
+const getAllSitesByCustomerID = async (customerID: string) => {
   try {
-    const response = await axios.get(`sites/${siteID}`, {});
+    const response = await axios.get(
+      `sites/findByCustomer?customer=${customerID}`,
+      {}
+    );
     return response;
   } catch (error) {
     throw error;
@@ -141,7 +144,7 @@ export {
   getSites,
   getSiteByID,
   deleteSiteByID,
-  getAllSitesByID,
+  getAllSitesByCustomerID,
   createNewSite,
   updateSite,
   acceptSite,
