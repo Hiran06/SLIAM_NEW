@@ -138,9 +138,9 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
       setData(response.data);
       setLoadingTable(false);
     } catch (error: any) {
-      console.log(error);
-
+      setData([]);
       setLoadingTable(false);
+      console.log(error);
     }
   };
 

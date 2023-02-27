@@ -85,6 +85,7 @@ const ClientAssets = () => {
       const response = await AssetsService.getAssets();
       setData(response.data);
     } catch (error: any) {
+      setData([]);
       console.log(error);
     }
   };

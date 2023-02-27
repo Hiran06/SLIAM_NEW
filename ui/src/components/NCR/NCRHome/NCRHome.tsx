@@ -26,6 +26,7 @@ const NCRHome = () => {
       // setAssetLength(response.data.length);
       setTableData(response.data);
     } catch (error: any) {
+      setTableData([]);
       console.log(error);
     }
   };
