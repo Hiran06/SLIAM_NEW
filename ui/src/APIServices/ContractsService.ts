@@ -82,10 +82,66 @@ const updateContract = async (contractID: string, contract: ContractType) => {
   }
 };
 
+const getContractServiceByID = async (contractID: string) => {
+  try {
+    const response = await axios.get(`contracts/services/${contractID}`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+const getAllActiveContractServices = async (contractID: string) => {
+  try {
+    const response = await axios.get(`contracts/${contractID}/services`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+const deleteContractServiceById = async (
+  contractID: string,
+  serviceID: string
+) => {
+  try {
+    const response = await axios.delete(
+      `contracts/${contractID}/services/${serviceID}`,
+      {}
+    );
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+const acceptContract = async (contractID: string) => {
+  try {
+    const response = await axios.put(`contracts/${contractID}/accept`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+const rejectContract = async (contractID: string) => {
+  try {
+    const response = await axios.put(`contracts/${contractID}/reject`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export default {
   getContracts,
   createNewContract,
   getContractByID,
   deleteContract,
   updateContract,
+  getContractServiceByID,
+  getAllActiveContractServices,
+  deleteContractServiceById,
+  acceptContract,
+  rejectContract,
 };

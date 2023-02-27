@@ -1,0 +1,149 @@
+/* eslint-disable no-useless-catch */
+import axios from '../api/axios';
+import { SiteType } from '../models/SiteType';
+
+/**
+ * @remarks
+ * Used for getting list of Sites.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+const getSites = async () => {
+  try {
+    const response = await axios.get(`sites`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for getting Site by ID.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const getSiteByID = async (siteID: string) => {
+  try {
+    const response = await axios.get(`sites/${siteID}`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for delete Site by ID.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const deleteSiteByID = async (siteID: string) => {
+  try {
+    const response = await axios.delete(`sites/${siteID}`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for get all Sites by ID.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const getAllSitesByID = async (siteID: string) => {
+  try {
+    const response = await axios.get(`sites/${siteID}`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for create Site.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const createNewSite = async (site: SiteType) => {
+  try {
+    const response = await axios.post(`sites`, site);
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for update Site.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const updateSite = async (site: SiteType) => {
+  try {
+    const response = await axios.put(`sites`, site);
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for accepting new Site.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const acceptSite = async (siteID: SiteType) => {
+  try {
+    const response = await axios.put(`sites/${siteID}/accept`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for reject Site.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const rejectSite = async (siteID: SiteType) => {
+  try {
+    const response = await axios.put(`sites/${siteID}/reject`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export {
+  getSites,
+  getSiteByID,
+  deleteSiteByID,
+  getAllSitesByID,
+  createNewSite,
+  updateSite,
+  acceptSite,
+  rejectSite,
+};
