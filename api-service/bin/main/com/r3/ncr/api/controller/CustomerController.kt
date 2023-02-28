@@ -6,6 +6,9 @@ import com.r3.ncr.api.service.CustomerService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
@@ -24,20 +27,38 @@ class CustomerController(private var customerService: CustomerService) {
     fun createCustomer(principal: Principal?, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         return try {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
-            ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto() , HttpStatus.OK)
+            ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.INTERNAL_SERVER_ERROR
+            )
         }
     }
 
     @GetMapping
-    fun listActiveCustomer(): ResponseEntity<Any?> {
+    fun listActiveCustomer(
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "50") size: Int
+    ): ResponseEntity<Any?> {
         logger.info("getting active user list")
         return try {
-            val customerList = customerService.listActiveCustomer()
-            ResponseEntity(customerList.map { it.toCustomerDto() }.toMutableList(), HttpStatus.OK)
+            val pageable: Pageable = PageRequest.of(page, size)
+            val customerPage = customerService.listActiveCustomer(pageable)
+
+            val headers = HttpHeaders()
+            headers.add("X-Total-Count", customerPage.totalElements.toString())
+            headers.add("X-PAGE-Count", customerPage.totalPages.toString())
+            ResponseEntity(customerPage.map { it.toCustomerDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.NOT_FOUND)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.NOT_FOUND
+            )
         }
     }
 
@@ -48,7 +69,12 @@ class CustomerController(private var customerService: CustomerService) {
             val customer = customerService.getCustomerById(customerId)
             ResponseEntity(customer.toCustomerDto(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ," Cause: "+ e.cause ?: e.message), HttpStatus.NOT_FOUND)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.NOT_FOUND
+            )
         }
     }
 
@@ -59,11 +85,21 @@ class CustomerController(private var customerService: CustomerService) {
             val customer = customerService.updateCustomer(customerId, customerDto.toModel("0"))
             ResponseEntity(customer.toCustomerDto(), HttpStatus.OK)
         } catch (ex: Exception) {
-            when(ex) {
-                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+            when (ex) {
+                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
+                    ResponseEntity(
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        HttpStatus.NOT_FOUND
+                    )
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+
+                else -> ResponseEntity(
+                    ErrorResponse(
+                        ErrorCodes.INVALID_REQUEST_ERROR,
+                        ex.message,
+                        " Cause: " + ex.cause
+                    ), HttpStatus.BAD_REQUEST
+                )
             }
         }
     }
@@ -75,11 +111,21 @@ class CustomerController(private var customerService: CustomerService) {
             customerService.deleteCustomer(customerId)
             ResponseEntity("Customer deleted by id $customerId", HttpStatus.OK)
         } catch (ex: Exception) {
-            when(ex) {
-                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+            when (ex) {
+                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
+                    ResponseEntity(
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        HttpStatus.NOT_FOUND
+                    )
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+
+                else -> ResponseEntity(
+                    ErrorResponse(
+                        ErrorCodes.INVALID_REQUEST_ERROR,
+                        ex.message,
+                        " Cause: " + ex.cause
+                    ), HttpStatus.BAD_REQUEST
+                )
             }
         }
     }

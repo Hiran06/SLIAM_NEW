@@ -6,7 +6,7 @@ import org.keycloak.adapters.springsecurity.token.KeycloakAuthenticationToken
 
 fun Principal?.getName() = this?.let { (it as KeycloakAuthenticationToken).name } ?: "unknown"
 
-fun getOrganisation(principal: Principal?): String{
+fun getOrganisation(principal: Principal?): String {
     val keyCloakAuthToken = principal as KeycloakAuthenticationToken
     val keyCloakPrincipal = keyCloakAuthToken.principal as KeycloakPrincipal<*>
     val claims: MutableMap<String, Any> = keyCloakPrincipal.keycloakSecurityContext.token.otherClaims

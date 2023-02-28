@@ -39,5 +39,16 @@ data class ContractDoc(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(id: String?, docName: String, contractId: String): this(id, docName,  "",contractId, "0", "0", LocalDateTime.now(), LocalDateTime.now(), true, false)
+    constructor(id: String?, docName: String, contractId: String) : this(
+        id,
+        docName,
+        "",
+        contractId,
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false
+    )
 }

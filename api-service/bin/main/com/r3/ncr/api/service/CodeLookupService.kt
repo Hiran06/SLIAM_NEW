@@ -31,7 +31,8 @@ class CodeLookupServiceImpl(private val codeLookupRepository: CodeLookupReposito
 
     override fun getCodeLookupById(codeLookupId: String): CodeLookup = codeLookupRepository.findById(codeLookupId).get()
 
-    override fun getCodeLookupByCategory(category: String): List<CodeLookup> = codeLookupRepository.findByCategory(category)
+    override fun getCodeLookupByCategory(category: String): List<CodeLookup> =
+        codeLookupRepository.findByCategory(category)
 
     override fun listActiveCodeLookup(): List<CodeLookup> {
         return codeLookupRepository.listActiveCodeLookup().toList()
@@ -40,17 +41,19 @@ class CodeLookupServiceImpl(private val codeLookupRepository: CodeLookupReposito
     override fun updateCodeLookup(codeLookupId: String, modifiedCodeLookup: CodeLookup): CodeLookup {
         val codeLookup = codeLookupRepository.getOne(codeLookupId)
 
-        return codeLookupRepository.save(codeLookup.copy(
-            category = modifiedCodeLookup.category,
-            key = modifiedCodeLookup.key,
-            value = modifiedCodeLookup.value,
-            seq = modifiedCodeLookup.seq,
-            updatedAt = LocalDateTime.now()
-        ))
+        return codeLookupRepository.save(
+            codeLookup.copy(
+                category = modifiedCodeLookup.category,
+                key = modifiedCodeLookup.key,
+                value = modifiedCodeLookup.value,
+                seq = modifiedCodeLookup.seq,
+                updatedAt = LocalDateTime.now()
+            )
+        )
     }
 
     override fun deleteCodeLookup(codeLookupId: String) {
-        codeLookupRepository.findById(codeLookupId).orElseThrow{
+        codeLookupRepository.findById(codeLookupId).orElseThrow {
             error("CodeLookup record Id:$codeLookupId  does not exist")
         }
         codeLookupRepository.deleteCodeLookup(codeLookupId)
