@@ -23,6 +23,7 @@ const NCRHome = () => {
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssets();
+      console.log(response, 'assets');
       // setAssetLength(response.data.length);
       setTableData(response.data);
     } catch (error: any) {
