@@ -156,6 +156,21 @@ const NCRAssets = () => {
         {contextHolder}
 
         <Form>
+          <Form.Item label="Customer ID">
+            <Input
+              placeholder="Enter Customer Number"
+              value={newAsset?.customer?.id}
+              onChange={(e) => {
+                setNewAsset({
+                  ...newAsset!,
+                  customer: {
+                    ...newAsset?.customer,
+                    id: e.target.value,
+                  },
+                });
+              }}
+            />
+          </Form.Item>
           <Form.Item label="Manufacturer">
             <Input
               placeholder="Enter Manufacturer Name"
@@ -235,15 +250,6 @@ const NCRAssets = () => {
               value={newAsset?.owner}
               onChange={(e) => {
                 setNewAsset({ ...newAsset!, owner: e.target.value });
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract ID"
-              value={newAsset?.contract}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, contract: e.target.value });
               }}
             />
           </Form.Item>

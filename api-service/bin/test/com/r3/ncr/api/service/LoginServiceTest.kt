@@ -35,7 +35,6 @@ class LoginServiceTest {
         mock.stop()
     }
 
-    //- currently only works against a real Keycloak as KeycloakMock doesn't support uma2 configuration (https://github.com/TNG/keycloak-mock/issues/43)
     /*@Test
     fun testLogin() {
         val service = LoginService(

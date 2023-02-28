@@ -11,19 +11,6 @@ class FlowExecutorService(private val serviceHub: AppServiceHub) : SingletonSeri
 
     private val executor = Executors.newFixedThreadPool(5)
 
-//    init {
-//        serviceHub.register {
-//            val party = serviceHub.myInfo.legalIdentities[0]
-//            if (party.name.organisation.startsWith("Manawan")) {
-//                try {
-//                    startFlow(CreateNewManawanAccountFlow())
-//                } catch (e: Exception) {
-//                    // Ignore
-//                }
-//            }
-//        }
-//    }
-
     fun startFlow(flow: FlowLogic<*>) {
         val worker = Runnable { serviceHub.startFlow(flow) }
         executor.execute(worker)

@@ -110,7 +110,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
       dataIndex: 'status',
       render: (text, { status }) => {
         let color = 'green';
-        if (status === 'pending approval') {
+        if (status === 'Pending') {
           color = 'volcano';
         }
         if (status === 'service change') {
@@ -163,7 +163,11 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
       key: 'action',
       render: (_, record) => (
         <Space size="middle">
-          <Button onClick={() => getSingleContractView(record.id!)}>
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => getSingleContractView(record.id!)}
+          >
             View
           </Button>
         </Space>

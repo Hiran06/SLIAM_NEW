@@ -26,7 +26,7 @@ abstract class BaseInitiator<T> : FlowLogic<FlowResult<T>>() {
     }
 
     @Suspendable
-    fun lookupManawanAccountAndParty() : Pair<AccountInfo, AbstractParty> {
+    fun lookupCustomerAccountAndParty() : Pair<AccountInfo, AbstractParty> {
         return lookupAccountAndParty(Parties.ncr, Parties.ncr.partyName)
     }
 

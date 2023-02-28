@@ -58,15 +58,24 @@ const NCRCustomers = () => {
     }
   };
 
+  const setUserDetails = () => {
+    setNewCustomer({ ...newCustomer!, createdBy: '0' });
+    setNewCustomer({ ...newCustomer!, updatedBy: '0' });
+  };
+
+  useEffect(() => {
+    setUserDetails();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     fetchCustomerTableData();
-  }, []);
+  }, [successfulCustomerCreation]);
 
   const onCreateCustomer = async () => {
     setCreateLoading(true);
     try {
       const response = await CustomerService.createNewCustomer(newCustomer!);
-      console.log(response);
       setSuccessfulCustomerCreation(true);
       openNotificationWithIcon(
         'success',
@@ -74,7 +83,9 @@ const NCRCustomers = () => {
         'Customer created successfully'
       );
       setCreateLoading(false);
+      setAddNewCustomerOpen(false);
       fetchCustomerTableData();
+      return response;
     } catch (error: any) {
       console.log(error?.response.data);
       setErrorCustomerCreation(true);
@@ -102,7 +113,7 @@ const NCRCustomers = () => {
       </Col>
 
       <Col span={24}>
-        <NCRClientTable />
+        <NCRClientTable tableData={data!} />
       </Col>
       <Drawer
         title="Create New Customer"
@@ -216,7 +227,17 @@ const NCRCustomers = () => {
                 })
               }
             />
-            <Select
+            <Input
+              placeholder="State"
+              value={newCustomer?.hqState}
+              onChange={(e) =>
+                setNewCustomer({
+                  ...newCustomer!,
+                  hqState: e.target.value,
+                })
+              }
+            />
+            {/* <Select
               placeholder="State"
               value={newCustomer?.hqState}
               onChange={(e) =>
@@ -234,7 +255,7 @@ const NCRCustomers = () => {
                   {state.name}
                 </Select.Option>
               ))}
-            </Select>
+            </Select> */}
             <Input
               placeholder="City"
               value={newCustomer?.hqCity}
@@ -266,6 +287,26 @@ const NCRCustomers = () => {
                 })
               }
             />
+            {/* <Input
+              placeholder="Country"
+              value={newCustomer?.createdBy}
+              onLoad={(e) =>
+                setNewCustomer({
+                  ...newCustomer!,
+                  createdBy: e.target.value,',
+                })
+              }
+            />
+            <Input
+              placeholder="Country"
+              value={newCustomer?.hqCountry}
+              onLoad={(e) =>
+                setNewCustomer({
+                  ...newCustomer!,
+                  hqCountry: 'US',
+                })
+              }
+            /> */}
           </Form.Item>
         </Form>
       </Drawer>

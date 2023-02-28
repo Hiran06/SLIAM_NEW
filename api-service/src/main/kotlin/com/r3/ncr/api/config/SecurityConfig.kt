@@ -62,7 +62,6 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
             .authorizeRequests()
             .anyRequest().permitAll()
     }
-
     @Bean
     open fun corsConfigurationSource(): CorsConfigurationSource {
         val source = UrlBasedCorsConfigurationSource()
@@ -74,5 +73,4 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
         source.registerCorsConfiguration("/**", config);
         return source;
     }
-
 }

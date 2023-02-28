@@ -102,7 +102,7 @@ const PendingTasksTable = () => {
       dataIndex: 'status',
       render: (_, { status }) => {
         let color = 'green';
-        if (status === 'pending approval') {
+        if (status === 'Pending') {
           color = 'volcano';
         }
         if (status === 'service change') {

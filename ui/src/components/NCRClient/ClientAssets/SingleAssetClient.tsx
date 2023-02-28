@@ -99,7 +99,7 @@ const SingleAssetClient = () => {
       setSuccessfulAlert(true);
       setTimeout(() => {
         navigate(`/ncr/assets/`);
-      }, 5000);
+      }, 3000);
       openNotificationWithIcon(
         'success',
         'Success',
@@ -406,16 +406,6 @@ const SingleAssetClient = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract ID"
-              disabled
-              value={singleAsset?.contract}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, contract: e.target.value });
-              }}
-            />
-          </Form.Item>
           <Form.Item label="Status">
             <Input
               placeholder="Enter Status"
@@ -455,25 +445,16 @@ const SingleAssetClient = () => {
                 })
               }
             />
-            <Select
+            <Input
               placeholder="State"
               value={singleAsset?.state}
               onChange={(e) =>
                 setSingleAsset({
                   ...singleAsset!,
-                  state: e,
+                  state: e.target.value,
                 })
               }
-            >
-              {states.map((state: any) => (
-                <Select.Option
-                  key={state.abbreviation}
-                  value={state.abbreviation}
-                >
-                  {state.name}
-                </Select.Option>
-              ))}
-            </Select>
+            />
             <Input
               placeholder="Zip Code"
               value={singleAsset?.postalCode}
