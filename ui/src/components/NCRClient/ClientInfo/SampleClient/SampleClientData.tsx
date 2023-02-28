@@ -13,6 +13,7 @@ export type Customer = {
   hqAddressLine2: string;
   hqState: string;
   hqCity: string;
+  hqZip: string;
   hqCountry: string;
   createdAt: string;
   updatedAt: string;
@@ -30,6 +31,7 @@ export const customer1: Customer = {
   hqAddressLine2: 'Unit 2',
   hqState: 'NY',
   hqCity: 'New York',
+  hqZip: '10001',
   hqCountry: 'United States of America',
   createdAt: '2023-01-01',
   updatedAt: '2023-02-15',

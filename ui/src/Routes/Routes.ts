@@ -9,6 +9,7 @@ export const CLIENT_PROFILE_ASSETS = 'assets';
 export const CLIENT_PROFILE_ASSETS_SINGLE = 'assets/:id';
 export const CLIENT_PROFILE_CONTRACTS = 'contracts';
 export const CLIENT_PROFILE_CONTRACTS_SINGLE = 'contracts/:id';
+export const CLIENT_PROFILE_INFO = 'info';
 export const CUSTOMERS = 'customers';
 export const CONTRACTS = 'contracts';
 export const SINGLE_CONTRACT = 'contracts/:id';
