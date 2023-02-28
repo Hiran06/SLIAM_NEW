@@ -116,8 +116,6 @@ const ContractServices = () => {
   );
   const handleChange = (e: any) => {
     setCustomer(e.target.value);
-    console.log(e.target.value);
-    console.log('hi??');
   };
 
   const navigate = useNavigate();
