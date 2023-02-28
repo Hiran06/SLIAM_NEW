@@ -9,15 +9,15 @@ import org.springframework.beans.factory.annotation.Value
 import java.util.*
 import javax.ws.rs.core.Response
 
-open class KeycloakManagementServiceImpl (
+open class KeycloakManagementServiceImpl(
     private val keycloak: Keycloak,
 
     @Value("\${keycloak.realm}")
     private val realm: String = "ncr"
 
 ) : KeycloakManagementService {
-    override fun isUserExist(email: String): Boolean{
-        if(keycloak.realm(realm).users().search(email).size > 0){
+    override fun isUserExist(email: String): Boolean {
+        if (keycloak.realm(realm).users().search(email).size > 0) {
             return true
         }
         return false

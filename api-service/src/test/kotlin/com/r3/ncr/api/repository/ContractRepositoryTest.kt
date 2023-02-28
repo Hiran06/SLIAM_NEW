@@ -20,7 +20,7 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-open class ContractRepositoryTest {
+open class ContractRepositoryTest: BaseRepository() {
 
     @Autowired
     lateinit var contractRepository: ContractRepository
@@ -42,19 +42,18 @@ open class ContractRepositoryTest {
     @DirtiesContext
     fun should_get_all_active_contracts() {
         //Given
-        val customerId = UUID.randomUUID().toString()
-        val customer = Customer("CS-"+Random().nextInt(), "Jerome").copy(id = customerId)
+        val customer = createSampleCustomerModel()
         customerRepository.save(customer)
 
-        contractRepository.save(Contract("CR-"+Random().nextInt(),  customer).copy(id = UUID.randomUUID().toString()))
-        contractRepository.save(Contract("CR-"+Random().nextInt(),  customer).copy(id = UUID.randomUUID().toString()))
+        contractRepository.save(createSampleContractModel(customer))
+        contractRepository.save(createSampleContractModel(customer))
         //When
         val pageable: Pageable = PageRequest.of(0, 50)
         val contractPage: Page<Contract> = contractRepository.listActiveContractWithPagination(pageable)
         //Then
         assertThat(contractPage.content.size).isEqualTo(2)
         assertThat(contractPage.content[0].contractNbr).startsWith("CR")
-        assertThat(contractPage.content[0].customer?.id).isEqualTo(customerId)
+        assertThat(contractPage.content[0].customer?.id).isEqualTo(customer.id)
     }
 
     @Test
@@ -72,8 +71,7 @@ open class ContractRepositoryTest {
     @Test
     @DirtiesContext
     fun should_get_create_contract() {
-        val customerId = UUID.randomUUID().toString()
-        val customer = customerRepository.save(Customer("CS-"+Random().nextInt(), "Jerome").copy(id = customerId))
+        val customer = customerRepository.save(createSampleCustomerModel())
         val saved = Contract( "CR-"+Random().nextInt(), customer)
         val contractId = UUID.randomUUID().toString()
         val returned: Contract = contractRepository.save(saved.copy(id = contractId))
