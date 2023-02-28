@@ -93,5 +93,59 @@ data class Site(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(ncrSiteId: String, name: String):  this("", ncrSiteId, null, name, "", "", SiteStatus.Pending, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now())
+    constructor(ncrSiteId: String, name: String) : this(
+        "",
+        ncrSiteId,
+        null,
+        name,
+        "",
+        "",
+        SiteStatus.Pending,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now()
+    )
+
+    constructor(id: String?) : this(
+        id,
+        "",
+        null,
+        "",
+        "",
+        "",
+        SiteStatus.Pending,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now()
+    )
 }

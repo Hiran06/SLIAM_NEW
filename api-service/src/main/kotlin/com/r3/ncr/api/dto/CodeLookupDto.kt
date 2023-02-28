@@ -3,6 +3,7 @@ package com.r3.ncr.api.dto
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.CodeLookup
 import java.time.LocalDateTime
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class CodeLookupDto(
 
@@ -16,8 +17,18 @@ data class CodeLookupDto(
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
     val active: Boolean = true
-){
-    constructor(category: String, key: String, value: String): this("", category, key, value, 1, "0", "0", LocalDateTime.now(), LocalDateTime.now())
+) {
+    constructor(category: String, key: String, value: String) : this(
+        "",
+        category,
+        key,
+        value,
+        1,
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now()
+    )
 }
 
 fun CodeLookupDto.toModel(createdBy: String) = CodeLookup(
@@ -30,12 +41,12 @@ fun CodeLookupDto.toModel(createdBy: String) = CodeLookup(
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = active?: true,
+    isactive = active ?: true,
     isdeleted = false
 )
 
 
-fun CodeLookup.toCodeLookupDto() : CodeLookupDto = CodeLookupDto(
+fun CodeLookup.toCodeLookupDto(): CodeLookupDto = CodeLookupDto(
     id = id,
     category = category,
     key = key,

@@ -13,14 +13,6 @@ import java.util.UUID
 
 class SiteControllerTest : BaseController() {
 
-    fun createSiteDto(): SiteDto {
-        return SiteDto(
-            ncrSiteId = "SIT-"+Random().nextInt(),
-            customer = UUID.randomUUID().toString(),
-            name = "Site "+Random().nextInt()
-        )
-    }
-
     @Test
     fun should_no_authentication_fails() {
         RestAssured.given().`when`().get("/sites").then().statusCode(200)
@@ -29,9 +21,10 @@ class SiteControllerTest : BaseController() {
     @Test
     fun should_create_site() {
         // Given & When
+        val customer = createTestCustomer()
         val site = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
-            .body(createSiteDto())
+            .body(createSiteDto(customer.id!!))
             .post("/sites")
             .then().log().all()
             .statusCode(200).extract().body().`as`(SiteDto::class.java)
@@ -42,9 +35,10 @@ class SiteControllerTest : BaseController() {
     @Test
     fun should_get_site() {
         // Given
+        val customer = createTestCustomer()
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
-            .body(createSiteDto())
+            .body(createSiteDto(customer.id!!))
             .post("/sites")
             .then().log().all()
             .statusCode(200)
@@ -74,11 +68,11 @@ class SiteControllerTest : BaseController() {
     @Test
     fun should_get_site_by_customer() {
         // Given
-        val siteDto = createSiteDto()
-        val customerId = "e4125-12g512w-54y7w32g14e12e"
+        val customer = createTestCustomer()
+        val siteDto = createSiteDto(customer.id!!)
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
-            .body(siteDto.copy(customer = customerId))
+            .body(siteDto)
             .post("/sites")
             .then().log().all()
             .statusCode(200)
@@ -86,7 +80,7 @@ class SiteControllerTest : BaseController() {
         val site = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/sites/findByCustomer?customer=$customerId")
+            .get("/sites/findByCustomer?customer=${customer.id}")
             .then()
             .statusCode(200).extract().body().`as`(Array<SiteDto>::class.java)
         // Then
@@ -107,9 +101,10 @@ class SiteControllerTest : BaseController() {
     @Test
     fun should_delete_existing_site() {
         // Given
+        val customer = createTestCustomer()
         val site = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
-            .body(createSiteDto())
+            .body(createSiteDto(customer.id!!))
             .post("/sites")
             .then().log().all()
             .statusCode(200).extract().body().`as`(SiteDto::class.java)
@@ -126,7 +121,8 @@ class SiteControllerTest : BaseController() {
     @Test
     fun should_update_existing_site() {
         // Given
-        val siteDto = createSiteDto()
+        val customer = createTestCustomer()
+        val siteDto = createSiteDto(customer.id!!)
 
         val site = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -150,10 +146,12 @@ class SiteControllerTest : BaseController() {
     @Test
     fun should_update_not_existing_sites() {
         // Given & When & Then
+        val customer = createTestCustomer()
+
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .body(createSiteDto())
+            .body(createSiteDto(customer.id!!))
             .put("/sites/${UUID.randomUUID()}")
             .then()
             .statusCode(404)

@@ -35,8 +35,64 @@ data class SiteDto(
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
     val active: Boolean
-){
-    constructor(ncrSiteId: String, customerId: String, name: String) : this("", ncrSiteId, customerId, name, "", "", SiteStatus.Pending, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now(), true)
+) {
+    constructor(ncrSiteId: String, customerId: String, name: String) : this(
+        "",
+        ncrSiteId,
+        customerId,
+        name,
+        "",
+        "",
+        SiteStatus.Pending,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true
+    )
+
+    constructor(id: String?) : this(
+        id,
+        "",
+        "",
+        "",
+        "",
+        "",
+        SiteStatus.Pending,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true
+    )
 }
 
 fun SiteDto.toModel(createdBy: String) = Site(
@@ -48,7 +104,7 @@ fun SiteDto.toModel(createdBy: String) = Site(
     branchNo = branchNo,
     siteStatus = siteStatus,
     sitePulse = sitePulse,
-    siteDuns = geotag,
+    siteDuns = siteDuns,
     addressLine1 = addressLine1,
     addressLine2 = addressLine2,
     city = city,
@@ -65,12 +121,13 @@ fun SiteDto.toModel(createdBy: String) = Site(
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = active?: true,
+    isactive = active ?: true,
     isdeleted = false
 
 )
 
-fun Site.toSiteDto(): SiteDto = SiteDto(id = id,
+fun Site.toSiteDto(): SiteDto = SiteDto(
+    id = id,
     ncrSiteId = ncrSiteId,
     customerId = customer?.id,
     name = name,
@@ -78,7 +135,7 @@ fun Site.toSiteDto(): SiteDto = SiteDto(id = id,
     branchNo = branchNo,
     siteStatus = siteStatus,
     sitePulse = sitePulse,
-    siteDuns = geotag,
+    siteDuns = siteDuns,
     addressLine1 = addressLine1,
     addressLine2 = addressLine2,
     city = city,

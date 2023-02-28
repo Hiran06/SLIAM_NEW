@@ -57,7 +57,7 @@ data class Contract(
     val customer: Customer?
 
 ) {
-    constructor(contractNbr: String, customer: Customer): this(
+    constructor(contractNbr: String, customer: Customer) : this(
         "",
         contractNbr,
         ContractCategory.service,
@@ -74,7 +74,7 @@ data class Contract(
         customer
     )
 
-    constructor(id: String?): this(
+    constructor(id: String?) : this(
         id,
         "",
         ContractCategory.service,

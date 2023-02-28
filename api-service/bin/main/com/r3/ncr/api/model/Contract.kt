@@ -1,5 +1,7 @@
 package com.r3.ncr.api.model
 
+import com.r3.ncr.api.model.enum.ContractCategory
+import com.r3.ncr.api.model.enum.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
@@ -16,16 +18,15 @@ data class Contract(
     val contractNbr: String,
 
     @Column(name = "category")
-    val category: String,
-
-    @Column(name = "customer_id")
-    val customer: String,
+    @Enumerated(EnumType.STRING)
+    val category: ContractCategory = ContractCategory.service,
 
     @Column(name = "ncr_id")
     val ncrId: String,
 
     @Column(name = "status")
-    val status: String,
+    @Enumerated(EnumType.STRING)
+    val status: ContractStatus = ContractStatus.Pending,
 
     @Column(name = "start_date")
     val startDate: LocalDate,
@@ -49,9 +50,44 @@ data class Contract(
     val isactive: Boolean = true,
 
     @Column(name = "is_deleted")
-    val isdeleted: Boolean = false
+    val isdeleted: Boolean = false,
+
+    @ManyToOne
+    @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
+    val customer: Customer?
 
 ) {
-    constructor(contractNbr: String, customer: String): this("", contractNbr, "",customer, "", "", LocalDate.now(), LocalDate.now(), "0", "0",
-        LocalDateTime.now(), LocalDateTime.now(), true, false)
+    constructor(contractNbr: String, customer: Customer) : this(
+        "",
+        contractNbr,
+        ContractCategory.service,
+        "",
+        ContractStatus.Pending,
+        LocalDate.now(),
+        LocalDate.now(),
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false,
+        customer
+    )
+
+    constructor(id: String?) : this(
+        id,
+        "",
+        ContractCategory.service,
+        "",
+        ContractStatus.Pending,
+        LocalDate.now(),
+        LocalDate.now(),
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false,
+        null
+    )
 }

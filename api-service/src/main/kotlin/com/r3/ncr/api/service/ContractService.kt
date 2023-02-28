@@ -1,12 +1,15 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.model.Contract
+import com.r3.ncr.api.model.ContractDoc
+import com.r3.ncr.api.repository.ContractDocRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.ServiceRepository
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.web.multipart.MultipartFile
 import java.time.LocalDateTime
 import java.util.*
 
@@ -22,14 +25,23 @@ interface ContractService {
     fun getContractServiceById(contractServiceId: String): com.r3.ncr.api.model.Service
     fun listActiveContractService(): List<com.r3.ncr.api.model.Service>
     fun deleteContractService(contractServiceId: String)
-    fun updateContractService(contractServiceId: String, service: com.r3.ncr.api.model.Service): com.r3.ncr.api.model.Service
+    fun updateContractService(
+        contractServiceId: String,
+        service: com.r3.ncr.api.model.Service
+    ): com.r3.ncr.api.model.Service
+
     fun findByContractId(contractId: String): List<com.r3.ncr.api.model.Service>
+    fun createContractDoc(contractId: String, contractDocFile: MultipartFile): String
+    fun deleteContractDoc(contractDocId: String)
+    fun getContractDocByContractId(contractId: String): List<ContractDoc>
 }
 
 @Service
 class ContractServiceImpl(
     private val contractRepository: ContractRepository,
-    private val serviceRepository: ServiceRepository) : ContractService {
+    private val serviceRepository: ServiceRepository,
+    private val contractDocRepository: ContractDocRepository
+) : ContractService {
 
     override fun createContract(contract: Contract): String {
         if (contractRepository.findByContractNbr(contract.contractNbr).isPresent)
@@ -49,15 +61,17 @@ class ContractServiceImpl(
     override fun updateContract(contractId: String, modifiedContract: Contract): Contract {
         val contract = contractRepository.getOne(contractId)
 
-        return contractRepository.save(contract.copy(
-            category = modifiedContract.category,
-            ncrId = modifiedContract.ncrId,
-            status = modifiedContract.status,
-            startDate = modifiedContract.startDate,
-            endDate = modifiedContract.endDate,
-            updatedBy = modifiedContract.updatedBy,
-            updatedAt = LocalDateTime.now()
-        ))
+        return contractRepository.save(
+            contract.copy(
+                category = modifiedContract.category,
+                ncrId = modifiedContract.ncrId,
+                status = modifiedContract.status,
+                startDate = modifiedContract.startDate,
+                endDate = modifiedContract.endDate,
+                updatedBy = modifiedContract.updatedBy,
+                updatedAt = LocalDateTime.now()
+            )
+        )
     }
 
     override fun getContractByCustomer(customerId: String, pageable: Pageable): Page<Contract> {
@@ -66,7 +80,7 @@ class ContractServiceImpl(
 
 
     override fun deleteContract(contractId: String) {
-        contractRepository.findById(contractId).orElseThrow{
+        contractRepository.findById(contractId).orElseThrow {
             error("Contract Id:$contractId  does not exist")
         }
         contractRepository.deleteContract(contractId)
@@ -87,17 +101,22 @@ class ContractServiceImpl(
         return serviceRepository.listActiveContractservice().toList()
     }
 
-    override fun updateContractService(serviceId: String, modifiedService: com.r3.ncr.api.model.Service): com.r3.ncr.api.model.Service {
+    override fun updateContractService(
+        serviceId: String,
+        modifiedService: com.r3.ncr.api.model.Service
+    ): com.r3.ncr.api.model.Service {
         val contractService = serviceRepository.getOne(serviceId)
 
-        return serviceRepository.save(contractService.copy(
-            serviceCategory = modifiedService.serviceCategory,
-            serviceNbr = modifiedService.serviceNbr,
-            serviceDesc = modifiedService.serviceDesc,
-            contract = modifiedService.contract,
-            updatedBy = modifiedService.updatedBy,
-            updatedAt = LocalDateTime.now()
-        ))
+        return serviceRepository.save(
+            contractService.copy(
+                serviceCategory = modifiedService.serviceCategory,
+                serviceNbr = modifiedService.serviceNbr,
+                serviceDesc = modifiedService.serviceDesc,
+                contract = modifiedService.contract,
+                updatedBy = modifiedService.updatedBy,
+                updatedAt = LocalDateTime.now()
+            )
+        )
     }
 
     override fun findByContractId(contractId: String): List<com.r3.ncr.api.model.Service> {
@@ -105,10 +124,29 @@ class ContractServiceImpl(
     }
 
     override fun deleteContractService(contractserviceId: String) {
-        serviceRepository.findById(contractserviceId).orElseThrow{
+        serviceRepository.findById(contractserviceId).orElseThrow {
             error("Contract Service Id:$contractserviceId  does not exist")
         }
         serviceRepository.deleteContractservice(contractserviceId)
+    }
+
+    override fun createContractDoc(contractId: String, contractDocFile: MultipartFile): String {
+        val uuid = UUID.randomUUID().toString()
+        //TODO:: Upload Contract Doc and log it into db or On leadger db
+
+
+        //contractDocRepository.save(contractDoc.copy(id = uuid))
+        return uuid
+    }
+
+    override fun getContractDocByContractId(contractId: String): List<ContractDoc> =
+        contractDocRepository.findByContract(contractId)
+
+    override fun deleteContractDoc(contractDocId: String) {
+        contractDocRepository.findById(contractDocId).orElseThrow {
+            error("ContractDoc Id:$contractDocId  does not exist")
+        }
+        contractDocRepository.deleteContractDoc(contractDocId)
     }
 
 }

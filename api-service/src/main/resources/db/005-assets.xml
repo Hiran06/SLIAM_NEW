@@ -77,8 +77,12 @@
                 <constraints nullable="true"/>
             </column>
 
-            <column name="STATUS" type="VARCHAR2(10)">
+            <column name="STATUS" type="VARCHAR2(15)">
                 <constraints nullable="false"/>
+            </column>
+
+            <column name="AT_DESTINATION" type="BOOLEAN" defaultValueBoolean="false">
+                <constraints nullable="true"/>
             </column>
 
             <column name="CREATED_AT" type="TIMESTAMP">
@@ -98,11 +102,11 @@
             </column>
 
             <column name="IS_ACTIVE" type="BOOLEAN" defaultValueBoolean="true">
-                <constraints nullable="true"/>
+                <constraints nullable="false"/>
             </column>
 
             <column name="IS_DELETED" type="BOOLEAN" defaultValueBoolean="false">
-                <constraints nullable="true"/>
+                <constraints nullable="false"/>
             </column>
         </createTable>
     </changeSet>

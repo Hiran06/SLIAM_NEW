@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
 @Repository
-interface ContractRepository : JpaRepository<Contract, String?>{
+interface ContractRepository : JpaRepository<Contract, String?> {
 
     fun findByContractNbr(contractNbr: String): Optional<Contract>
 
