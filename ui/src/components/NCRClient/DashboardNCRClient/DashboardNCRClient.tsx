@@ -74,7 +74,7 @@ const DashboardNCRClient: React.FC = () => {
                   Contracts
                 </Link>
               </Menu.Item>
-              <Menu.Item style={{ float: 'right' }}>
+              <Menu.Item style={{ marginLeft: 'auto' }} className="avatarMenu">
                 <Dropdown menu={{ items }} placement="bottomRight">
                   <Avatar
                     className="UserAvatar"

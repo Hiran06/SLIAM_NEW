@@ -77,7 +77,7 @@ const DashboardNCR: React.FC = () => {
                   Customers
                 </Link>
               </Menu.Item>
-              <Menu.Item style={{ float: 'right' }}>
+              <Menu.Item style={{ marginLeft: 'auto' }}>
                 <Dropdown menu={{ items }} placement="bottomRight">
                   <Avatar
                     className="UserAvatar"

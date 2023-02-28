@@ -38,31 +38,26 @@ const NCRUserProfile = () => {
     <Row gutter={16} className="h-full">
       <Col span={24}>
         <Row gutter={25}>
-          <Col span={8}>
+          <Col span={24}>
             <Breadcrumb>
               <Breadcrumb.Item>Home</Breadcrumb.Item>
               <Breadcrumb.Item>User Profile</Breadcrumb.Item>
             </Breadcrumb>
             <h1 className="myProfileHeader">My Profile</h1>
-            <Card>
-              <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                <b>Profile Photo</b>
-              </h1>
-              <Avatar size={200} icon={<UserOutlined />} />
-              <Button
-                type="primary"
-                size="middle"
-                style={{ marginLeft: '50px', marginTop: '75px' }}
-              >
-                <img src={uploadIcon} alt="uploadicon" width="25" height="20" />
-                Upload New
-              </Button>
-            </Card>
-            <Card id="ContractProps" style={{ marginTop: '20px' }}>
-              <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                <b>My Info</b>
-              </h1>
-              <ul className="UserPropsList">
+            <Card id="ContractProps">
+              <div>
+                <h1
+                  style={{
+                    fontSize: 'xx-large',
+                    color: '#5a5a5a',
+                  }}
+                >
+                  <b>My Info</b>
+                </h1>
+                <Avatar size={200} icon={<UserOutlined />} />
+              </div>
+
+              <ul style={{ marginTop: '20px' }} className="UserPropsList">
                 <li>
                   <b>Name: </b> James Smith
                 </li>
@@ -111,23 +106,23 @@ const NCRUserProfile = () => {
               <ul className="UpdatePropsList">
                 <li>Name</li>
                 <li>
-                  <Input placeholder="James Smith" />
+                  <Input value="James Smith" />
                 </li>
                 <li>Email</li>
                 <li>
-                  <Input placeholder="james@ncr.com" />
+                  <Input value="james@ncr.com" />
                 </li>
                 <li>Password</li>
                 <li>
-                  <Input placeholder="******" />
+                  <Input value="******" />
                 </li>
                 <li>Customer</li>
                 <li>
-                  <Input placeholder="N/A" />
+                  <Input value="N/A" />
                 </li>
                 <li>Phone</li>
                 <li>
-                  <Input placeholder="(123) 456-7890" />
+                  <Input value="(123) 456-7890" />
                 </li>
                 <li>Active</li>
                 <li>
