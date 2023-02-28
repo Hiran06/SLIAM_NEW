@@ -135,6 +135,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
     setLoadingTable(true);
     try {
       const response = await CustomerService.getCustomers();
+      console.log(response, 'customers');
       setData(response.data);
       setLoadingTable(false);
     } catch (error: any) {
