@@ -16,16 +16,16 @@ services:
     - 10003
     - "2222:2222"
     image: corda/community:4.9-zulu-openjdk8
-  manawan:
+  ncr:
     volumes:
-    - ./Manawan/node.conf:/etc/corda/node.conf
-    - ./Manawan/certificates:/opt/corda/certificates
-    - ./Manawan/logs:/opt/corda/logs
-    - ./Manawan/persistence:/opt/corda/persistence
-    - ./Manawan/cordapps:/opt/corda/cordapps
-    - ./Manawan/network-parameters:/opt/corda/network-parameters
-    - ./Manawan/additional-node-infos:/opt/corda/additional-node-infos
-    - ./Manawan/drivers:/opt/corda/drivers
+    - ./Ncr/node.conf:/etc/corda/node.conf
+    - ./Ncr/certificates:/opt/corda/certificates
+    - ./Ncr/logs:/opt/corda/logs
+    - ./Ncr/persistence:/opt/corda/persistence
+    - ./Ncr/cordapps:/opt/corda/cordapps
+    - ./Ncr/network-parameters:/opt/corda/network-parameters
+    - ./Ncr/additional-node-infos:/opt/corda/additional-node-infos
+    - ./Ncr/drivers:/opt/corda/drivers
     environment:
     - ACCEPT_LICENSE=${ACCEPT_LICENSE}
     - APPLICATIONINSIGHTS_ROLE_NAME=Manawan
@@ -35,16 +35,16 @@ services:
     build: 
       context: .
       dockerfile: ./Dockerfile
-  originator:
+  customer:
     volumes:
-    - ./Originator/node.conf:/etc/corda/node.conf
-    - ./Originator/certificates:/opt/corda/certificates
-    - ./Originator/logs:/opt/corda/logs
-    - ./Originator/persistence:/opt/corda/persistence
-    - ./Originator/cordapps:/opt/corda/cordapps
-    - ./Originator/network-parameters:/opt/corda/network-parameters
-    - ./Originator/additional-node-infos:/opt/corda/additional-node-infos
-    - ./Originator/drivers:/opt/corda/drivers
+    - ./Customer/node.conf:/etc/corda/node.conf
+    - ./Customer/certificates:/opt/corda/certificates
+    - ./Customer/logs:/opt/corda/logs
+    - ./Customer/persistence:/opt/corda/persistence
+    - ./Customer/cordapps:/opt/corda/cordapps
+    - ./Customer/network-parameters:/opt/corda/network-parameters
+    - ./Customer/additional-node-infos:/opt/corda/additional-node-infos
+    - ./Customer/drivers:/opt/corda/drivers
     environment:
     - ACCEPT_LICENSE=${ACCEPT_LICENSE}
     - APPLICATIONINSIGHTS_ROLE_NAME=Originator
@@ -52,24 +52,5 @@ services:
     - "6002:10003"
     - "2224:2224"
     build:
-      context: .
-      dockerfile: ./Dockerfile
-  investor:
-    volumes:
-    - ./Investor/node.conf:/etc/corda/node.conf
-    - ./Investor/certificates:/opt/corda/certificates
-    - ./Investor/logs:/opt/corda/logs
-    - ./Investor/persistence:/opt/corda/persistence
-    - ./Investor/cordapps:/opt/corda/cordapps
-    - ./Investor/network-parameters:/opt/corda/network-parameters
-    - ./Investor/additional-node-infos:/opt/corda/additional-node-infos
-    - ./Investor/drivers:/opt/corda/drivers
-    environment:
-    - ACCEPT_LICENSE=${ACCEPT_LICENSE}
-    - APPLICATIONINSIGHTS_ROLE_NAME=Investor
-    ports:
-    - "6003:10003"
-    - "2225:2225"
-    build: 
       context: .
       dockerfile: ./Dockerfile

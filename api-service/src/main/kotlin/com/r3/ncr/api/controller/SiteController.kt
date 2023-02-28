@@ -21,7 +21,7 @@ class SiteController(private var siteService: SiteService) {
     private val logger: Logger = LoggerFactory.getLogger(SiteController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun createSite(principal: Principal?, @RequestBody siteDto: SiteDto): ResponseEntity<Any?> {
         return try {
             val siteId = siteService.createSite(siteDto.toModel(principal.getName()))
@@ -37,7 +37,7 @@ class SiteController(private var siteService: SiteService) {
     }
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun listActiveSite(@RequestParam customerId: UUID?): ResponseEntity<Any?> {
         logger.info("Getting active site list")
         return try {
@@ -54,7 +54,7 @@ class SiteController(private var siteService: SiteService) {
     }
 
     @GetMapping("/findByCustomer")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun findSiteByCustomerId(@RequestParam customer: String): ResponseEntity<Any?> {
         logger.info("getting active site list belonging to customer")
         return try {
@@ -71,7 +71,7 @@ class SiteController(private var siteService: SiteService) {
     }
 
     @GetMapping("/{siteId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun getSiteById(@PathVariable siteId: String): ResponseEntity<Any?> {
         logger.info("getting site by id $siteId")
         return try {
@@ -88,7 +88,7 @@ class SiteController(private var siteService: SiteService) {
     }
 
     @PutMapping("/{siteId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun updateSite(
         principal: Principal?,
         @PathVariable siteId: String,
@@ -120,7 +120,7 @@ class SiteController(private var siteService: SiteService) {
     }
 
     @PatchMapping("/{siteId}/accept")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun accept(@PathVariable siteId: String): ResponseEntity<Any?> {
         logger.info("Accept Contract by id $siteId")
         return try {
@@ -137,7 +137,7 @@ class SiteController(private var siteService: SiteService) {
     }
 
     @PatchMapping("/{siteId}/reject")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun reject(@PathVariable siteId: String): ResponseEntity<Any?> {
         logger.info("Reject Contract by id $siteId")
         return try {
@@ -154,7 +154,7 @@ class SiteController(private var siteService: SiteService) {
     }
 
     @DeleteMapping("/{siteId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun deleteSiteById(principal: Principal?, @PathVariable siteId: String): ResponseEntity<Any> {
         logger.info("Deleting site by id $siteId")
         return try {

@@ -23,7 +23,7 @@ class ContractController(private var contractService: ContractService) {
     private val logger: Logger = LoggerFactory.getLogger(ContractController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun createContract(principal: Principal?, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
         return try {
             val contractId = contractService.createContract(contractDto.toModel(principal.getName()))
@@ -46,7 +46,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @PostMapping("/{contractId}/docs")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun addContractDocs(principal: Principal?): ResponseEntity<Any?> {
         return try {
             ResponseEntity(null, HttpStatus.OK)
@@ -68,7 +68,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun listActiveContract(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
@@ -93,7 +93,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @GetMapping("/findByCustomer")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun findByCustomer(
         @RequestParam customer: String,
         @RequestParam(defaultValue = "0") page: Int,
@@ -119,7 +119,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @GetMapping("/{contractId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun getContractById(@PathVariable contractId: String): ResponseEntity<Any?> {
         logger.info("getting contract by id $contractId")
         return try {
@@ -136,7 +136,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @PutMapping("/{contractId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun updateContract(
         principal: Principal?,
         @PathVariable contractId: String,
@@ -168,7 +168,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @DeleteMapping("/{contractId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun deleteContractById(principal: Principal?, @PathVariable contractId: String): ResponseEntity<Any> {
         logger.info("Deleting contract by id $contractId")
         return try {
@@ -195,7 +195,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @DeleteMapping("/{contractId}/docs/{documentId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun deleteContractDocs(
         principal: Principal?,
         @PathVariable contractId: String,
@@ -228,7 +228,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @PatchMapping("/{contractId}/accept")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun accept(@PathVariable contractId: String): ResponseEntity<Any?> {
         logger.info("Accept Contract by id $contractId")
         return try {
@@ -246,7 +246,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @PatchMapping("/{assetId}/reject")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun reject(@PathVariable contractId: String): ResponseEntity<Any?> {
         logger.info("Reject Contract by id $contractId")
         return try {
@@ -264,7 +264,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @PostMapping("/{contractId}/services")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun createContractservice(
         principal: Principal?,
         @RequestBody contractserviceDto: ContractServiceDto
@@ -294,7 +294,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @GetMapping("/{contractId}/services")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun listActiveContractService(): ResponseEntity<Any?> {
         logger.info("getting active contract service list")
         return try {
@@ -311,7 +311,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @GetMapping("/services/{serviceId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun getContractserviceById(@PathVariable serviceId: String): ResponseEntity<Any?> {
         logger.info("getting Service by id $serviceId")
         return try {
@@ -328,7 +328,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @PutMapping("/{contractId}/services/{serviceId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun updateContract(
         principal: Principal?,
         @PathVariable serviceId: String,
@@ -360,7 +360,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @PatchMapping("/{contractId}/services/{serviceId}/accept")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun accept(@PathVariable contractId: String, @PathVariable serviceId: String): ResponseEntity<Any?> {
         logger.info("Accept Service: $serviceId")
         return try {
@@ -377,7 +377,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @PatchMapping("/{contractId}/services/{serviceId}/reject")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun reject(@PathVariable contractId: String, @PathVariable serviceId: String): ResponseEntity<Any?> {
         logger.info("Reject Service by id $serviceId")
         return try {
@@ -394,7 +394,7 @@ class ContractController(private var contractService: ContractService) {
     }
 
     @DeleteMapping("/{contractId}/services/{serviceId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun deleteContractserviceById(principal: Principal?, @PathVariable serviceId: String): ResponseEntity<Any> {
         logger.info("Deleting service by id $serviceId")
         return try {
