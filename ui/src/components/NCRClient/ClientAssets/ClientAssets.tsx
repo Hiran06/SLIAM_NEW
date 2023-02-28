@@ -61,7 +61,7 @@ const ClientAssets = () => {
   const [loadingButton, setLoadingButton] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [clientAssetID, setClientAssetID] = useState<string>();
-  const clientID: string = window.location.pathname.split('/').pop()!;
+  const customerID: string = window.location.pathname.split('/').slice(-2)[0];
   const [data, setData] = useState<AssetType[]>();
   const [singleAssetSelected, setSingleAssetSelected] =
     useState<boolean>(false);
@@ -85,6 +85,7 @@ const ClientAssets = () => {
       const response = await AssetsService.getAssets();
       setData(response.data);
     } catch (error: any) {
+      setData([]);
       console.log(error);
     }
   };
@@ -163,7 +164,7 @@ const ClientAssets = () => {
       dataIndex: 'status',
       render: (text, { status }) => {
         let color = 'green';
-        if (status === 'pending approval') {
+        if (status === 'Pending') {
           color = 'volcano';
         }
         if (status === 'service change') {
@@ -226,20 +227,22 @@ const ClientAssets = () => {
     setLoadingButton(true);
     // setNewAsset({ ...newAsset!, owner: clientID });
     try {
+      setLoadingButton(false);
       const response = await AssetsService.createNewAsset(newAsset!);
       console.log(response);
-      setSuccessfulAssetCreation(true);
+      setAddNewAssetOpen(false);
       openNotificationWithIcon(
         'success',
         'Success',
         'Asset created successfully'
       );
-      setLoadingButton(false);
+
       fetchAssetTableData();
+      return response;
     } catch (error) {
-      setErrorAssetCreation(true);
-      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
       setLoadingButton(false);
+      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
+      return error;
     }
   };
 
@@ -286,14 +289,24 @@ const ClientAssets = () => {
           </>
         }
       >
-        {successfulAssetCreation && (
-          <>
-            {contextHolder}
-            <br />
-          </>
-        )}
+        {contextHolder}
 
         <Form>
+          <Form.Item label="Customer ID">
+            <Input
+              placeholder="Enter Customer Number"
+              value={customerID}
+              onLoad={(e) => {
+                setNewAsset({
+                  ...newAsset!,
+                  customer: {
+                    ...newAsset?.customer,
+                    id: customerID,
+                  },
+                });
+              }}
+            />
+          </Form.Item>
           <Form.Item label="Manufacturer">
             <Input
               placeholder="Enter Manufacturer Name"
@@ -312,7 +325,6 @@ const ClientAssets = () => {
               }}
             />
           </Form.Item>
-
           <Form.Item label="Asset Type">
             <Select
               placeholder="Select Asset Type"
@@ -339,7 +351,6 @@ const ClientAssets = () => {
               hidden
             />
           </Form.Item>
-
           <Form.Item label="Product ID">
             <Input
               placeholder="Product ID"
@@ -367,7 +378,7 @@ const ClientAssets = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Contract">
+          {/* <Form.Item label="Contract">
             <Input
               placeholder="Enter Contract ID"
               value={newAsset?.contract}
@@ -375,7 +386,7 @@ const ClientAssets = () => {
                 setNewAsset({ ...newAsset!, contract: e.target.value });
               }}
             />
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item label="Status">
             <Input
               placeholder="Enter Status"
@@ -465,33 +476,7 @@ const ClientAssets = () => {
               }
             />
           </Form.Item>
-          {/* <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract Number"
-              value={newAsset?.contract}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, contract: e.target.value });
-              }}
-            />
-          </Form.Item> */}
 
-          {/* <Form.Item label="Expected Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item> */}
-          {/* <Form.Item label="Currently at destination?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
-            </Radio.Group>
-          </Form.Item> */}
           <Form.Item label="Is it active">
             <Radio.Group
               onChange={(e) =>

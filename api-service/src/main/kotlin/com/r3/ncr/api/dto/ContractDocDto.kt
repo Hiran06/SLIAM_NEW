@@ -3,6 +3,7 @@ package com.r3.ncr.api.dto
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.ContractDoc
 import java.time.LocalDateTime
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class ContractDocDto(
 
@@ -18,7 +19,7 @@ data class ContractDocDto(
 
 )
 
-fun ContractDocDto.toModel(createdBy: String) = ContractDoc (
+fun ContractDocDto.toModel(createdBy: String) = ContractDoc(
     id = id,
     docName = docName,
     docLocation = docLocation,
@@ -27,12 +28,12 @@ fun ContractDocDto.toModel(createdBy: String) = ContractDoc (
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = active?: true,
+    isactive = active ?: true,
     isdeleted = false
 )
 
 
-fun ContractDoc.toContractDocDto() : ContractDocDto = ContractDocDto(
+fun ContractDoc.toContractDocDto(): ContractDocDto = ContractDocDto(
     id = id,
     docName = docName,
     docLocation = docLocation,

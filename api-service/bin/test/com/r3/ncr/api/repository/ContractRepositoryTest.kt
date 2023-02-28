@@ -1,7 +1,7 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Contract
-import org.assertj.core.api.Assertions
+import com.r3.ncr.api.model.Customer
 import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -10,6 +10,9 @@ import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import java.util.*
@@ -17,10 +20,13 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-open class ContractRepositoryTest {
+open class ContractRepositoryTest: BaseRepository() {
 
     @Autowired
     lateinit var contractRepository: ContractRepository
+
+    @Autowired
+    lateinit var customerRepository: CustomerRepository
 
     @BeforeEach
     fun setUp() {
@@ -34,16 +40,20 @@ open class ContractRepositoryTest {
 
     @Test
     @DirtiesContext
-    fun should_get_all_contracts() {
+    fun should_get_all_active_contracts() {
         //Given
-        val customerId = UUID.randomUUID().toString()
-        contractRepository.save(Contract("CR-"+Random().nextInt(), customerId))
+        val customer = createSampleCustomerModel()
+        customerRepository.save(customer)
+
+        contractRepository.save(createSampleContractModel(customer))
+        contractRepository.save(createSampleContractModel(customer))
         //When
-        val contractList: List<Contract> = contractRepository.findAll()
+        val pageable: Pageable = PageRequest.of(0, 50)
+        val contractPage: Page<Contract> = contractRepository.listActiveContractWithPagination(pageable)
         //Then
-        assertThat(contractList.size).isEqualTo(1)
-        assertThat(contractList[0].contractNbr).startsWith("CR")
-        assertThat(contractList[0].customer).isEqualTo(customerId)
+        assertThat(contractPage.content.size).isEqualTo(2)
+        assertThat(contractPage.content[0].contractNbr).startsWith("CR")
+        assertThat(contractPage.content[0].customer?.id).isEqualTo(customer.id)
     }
 
     @Test
@@ -61,26 +71,34 @@ open class ContractRepositoryTest {
     @Test
     @DirtiesContext
     fun should_get_create_contract() {
-        val saved = Contract( "CR-32534674", "Test Contract 1")
-        val returned: Contract = contractRepository.save(saved)
+        val customer = customerRepository.save(createSampleCustomerModel())
+        val saved = Contract( "CR-"+Random().nextInt(), customer)
+        val contractId = UUID.randomUUID().toString()
+        val returned: Contract = contractRepository.save(saved.copy(id = contractId))
         assertThat(returned).isNotNull
+        assertThat(returned.id).isEqualTo(contractId)
         assertThat(returned.contractNbr).isNotEmpty()
-        assertThat(returned.customer).isNotEmpty()
+        assertThat(returned.customer).isNotNull
     }
 
     @Test
     @DirtiesContext
     fun should_delete_contract() {
-        val saved = Contract("CR-"+Random().nextInt(), "Test Contract 2")
+        val customerId = UUID.randomUUID().toString()
+        val customer = customerRepository.save(
+            Customer("CS-"+Random().nextInt(), "Jerome")
+            .copy(id = customerId))
+
+        val contractId = UUID.randomUUID().toString()
+        val saved = Contract("CR-"+Random().nextInt(), customer).copy(id = contractId)
         contractRepository.save(saved)
         contractRepository.delete(saved)
         val exception: NoSuchElementException = assertThrows {
-            contractRepository.findById(UUID.randomUUID().toString()).get()
+            contractRepository.findById(contractId).get()
         }
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
         assertThat(exception.message).isEqualTo("No value present")
     }
-
 
 }

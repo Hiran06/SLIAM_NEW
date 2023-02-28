@@ -62,16 +62,21 @@ class AuthController(private val loginService: LoginService) {
                 val token = kPrincipal.keycloakSecurityContext.token
                 ResponseEntity(UserInfo(token.givenName, token.familyName, token.email), HttpStatus.OK)
             } else
-                ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR,"Cannot verify user"), HttpStatus.UNAUTHORIZED)
+                ResponseEntity(
+                    ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, "Cannot verify user"),
+                    HttpStatus.UNAUTHORIZED
+                )
         } catch (e: HttpResponseException) {
             logger.warn("Cannot authenticate user", e)
             ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.message), HttpStatus.UNAUTHORIZED)
         } catch (e: Exception) {
             logger.warn("Cannot authenticate user", e)
             ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.UNAUTHORIZED)
-        }}
+        }
+}
 
 data class UserInfo(
     val firstName: String,
     val lastName: String,
-    val email: String)
+    val email: String
+)

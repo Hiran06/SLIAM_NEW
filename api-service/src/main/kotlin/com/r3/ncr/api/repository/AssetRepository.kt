@@ -11,11 +11,11 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
 @Repository
-interface AssetRepository : JpaRepository<Asset, String?>{
+interface AssetRepository : JpaRepository<Asset, String?> {
 
     fun findByItemInstance(itemInstance: String): Optional<Asset>
 
-    @Query("select u from Asset u where u.contract.id=:contractId and u.isactive = true and isdeleted = false")
+    @Query("from Asset u where u.contract.id=:contractId and u.isactive = true and isdeleted = false")
     fun findByContractId(contractId: String): List<Asset>
 
     fun findByProductId(productId: String): Optional<Asset>

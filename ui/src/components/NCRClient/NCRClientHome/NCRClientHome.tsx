@@ -18,6 +18,9 @@ import {
 } from '../../AssetMap/SampleData';
 
 const NCRClientHome = () => {
+  const [assetLength, setAssetLength] = useState(0);
+  const [assetPending, setAssetPending] = useState(0);
+  const [assetChanges, setAssetChanges] = useState(0);
   // fetch customer data from api
   const fetchCustomerData = () => {
     fetch('http://localhost:3000/api/ncrclient/customer').then((response) =>
