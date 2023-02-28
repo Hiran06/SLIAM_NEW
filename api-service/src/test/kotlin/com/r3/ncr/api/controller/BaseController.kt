@@ -4,6 +4,7 @@ import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.CustomerDto
 import com.r3.ncr.api.dto.SiteDto
+import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
@@ -21,6 +22,7 @@ import org.springframework.boot.web.server.LocalServerPort
 import org.springframework.context.annotation.Bean
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.junit.jupiter.SpringExtension
+import java.time.LocalDateTime
 import java.util.*
 
 @ExtendWith(SpringExtension::class)
@@ -65,17 +67,38 @@ abstract class BaseController {
 
     fun createAssetDto(): AssetDto {
         return AssetDto(
+            assetType = "ATM",
+            manufacturer = "NCR",
             itemInstance = "IT-ATM" + Random().nextInt(),
             productId = "PR-ATM-" + Random().nextInt(),
             serialNbr = "#SR-ATM-" + Random().nextInt(),
-            softwareKeyId = "SW" + Random().nextInt()
+            softwareKeyId = "v2.1",
+            owner = "NCR",
+            addressLine1 = "1, Peachtree Street",
+            addressLine2 = "",
+            city = "Atlanta",
+            state = "GA",
+            province = "",
+            postalCode = "",
+            country = "US",
+            geotag = "33.7673675,-84.42013",
+            retired = false,
+            contract = null,
+            status = AssetStatus.Initialized,
+            atDestination = false,
+            createdBy = "0",
+            updatedBy = "0",
+            createdAt = LocalDateTime.now(),
+            updatedAt = LocalDateTime.now(),
+            active = true,
+            customer = null
         )
     }
 
-    fun createSiteDto(): SiteDto {
+    fun createSiteDto(customerId: String): SiteDto {
         return SiteDto(
             ncrSiteId = "SIT-"+Random().nextInt(),
-            customerId = UUID.randomUUID().toString(),
+            customerId = customerId,
             name = "Site "+Random().nextInt()
         )
     }

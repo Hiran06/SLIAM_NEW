@@ -9,13 +9,13 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
 @Repository
-interface ServiceRepository : JpaRepository<Service, String?>{
+interface ServiceRepository : JpaRepository<Service, String?> {
 
     fun findByServiceNbr(serviceNbr: String): Optional<Service>
 
     fun findByContract(contractId: String): List<Service>
 
-    @Query("select u from Service u where u.isactive = true and isdeleted = false")
+    @Query("from Service u where u.isactive = true and isdeleted = false")
     fun listActiveContractservice(): List<Service>
 
     @Modifying

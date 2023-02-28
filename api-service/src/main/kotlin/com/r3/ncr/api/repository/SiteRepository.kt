@@ -10,13 +10,14 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
 @Repository
-interface SiteRepository : JpaRepository<Site, String?>{
+interface SiteRepository : JpaRepository<Site, String?> {
 
     fun findByNcrSiteId(ncrSiteId: String): Optional<Site>
 
+    @Query("from Site u where u.customer.id=:customerId and u.isactive = true and isdeleted = false")
     fun findByCustomer(customerId: String): List<Site>
 
-    @Query("select u from Site u where u.isactive = true and u.isdeleted = false")
+    @Query("from Site u where u.isactive = true and u.isdeleted = false")
     fun listActiveSite(): List<Site>
 
     @Modifying

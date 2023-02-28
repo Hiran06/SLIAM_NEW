@@ -25,10 +25,60 @@ data class CustomerDto(
     val updatedAt: LocalDateTime?,
     val active: Boolean? = true
 
-){
-    constructor(customerNbr: String, customerName: String) : this("", customerNbr, customerName, "", "", "", "", "", "", "", "", "", "0", LocalDateTime.now(), LocalDateTime.now())
-    constructor(id: String, customerNbr: String, customerName: String) : this(id, customerNbr, customerName, "", "", "", "", "", "", "", "", "", "0", LocalDateTime.now(), LocalDateTime.now())
-    constructor(id: String) : this(id, "", "", "", "", "", "", "", "", "", "", "", "0", LocalDateTime.now(), LocalDateTime.now())
+) {
+    constructor(customerNbr: String, customerName: String) : this(
+        "",
+        customerNbr,
+        customerName,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now()
+    )
+
+    constructor(id: String, customerNbr: String, customerName: String) : this(
+        id,
+        customerNbr,
+        customerName,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now()
+    )
+
+    constructor(id: String) : this(
+        id,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now()
+    )
 }
 
 fun CustomerDto.toModel(createdBy: String) = Customer(
@@ -48,7 +98,7 @@ fun CustomerDto.toModel(createdBy: String) = Customer(
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = active?: true,
+    isactive = active ?: true,
     isdeleted = false
 )
 
@@ -57,7 +107,7 @@ fun Customer.toCustomerDto(): CustomerDto = CustomerDto(
     customerNbr = customerNbr,
     customerName = customerName,
     contactPerson = contactPerson,
-    primaryEmail =  primaryEmail,
+    primaryEmail = primaryEmail,
     primaryPhone = primaryPhone,
     hqAddressline1 = hqAddressline1,
     hqAddressline2 = hqAddressline2,
