@@ -11,6 +11,6 @@ enum class Parties(val partyName: String) {
     }
 
     fun getAccountName(acctName: String) : String {
-        return partyName + ":" + acctName
+        return "$partyName:$acctName"
     }
 }

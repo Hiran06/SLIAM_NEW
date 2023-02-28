@@ -16,7 +16,7 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-open class SiteRepositoryTest {
+open class SiteRepositoryTest: BaseRepository() {
 
     @Autowired
     lateinit var siteRepository: SiteRepository
@@ -43,14 +43,13 @@ open class SiteRepositoryTest {
     @DirtiesContext
     fun should_get_all_sites() {
         //Given
-        siteRepository.save(Site("ST-"+Random().nextInt(), "GT Road").copy(id = UUID.randomUUID().toString()))
-        siteRepository.save(Site("ST-"+Random().nextInt(), "GT Road").copy(id = UUID.randomUUID().toString()))
+        siteRepository.save(createSampleSiteModel())
+        siteRepository.save(createSampleSiteModel())
         //When
         val siteList: List<Site> = siteRepository.findAll()
         //Then
         assertThat(siteList.size).isEqualTo(2)
         assertThat(siteList[0].ncrSiteId).startsWith("ST")
-        assertThat(siteList[0].name).isEqualTo("GT Road")
     }
 
     @Test

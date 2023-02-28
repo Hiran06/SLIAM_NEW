@@ -1,3 +1,2 @@
-
 int-test-api-url: http://ui.dev.ncr-sandbox.com/api
 #int-test-api-url: http://api-service.dev-api-service.svc.cluster.local

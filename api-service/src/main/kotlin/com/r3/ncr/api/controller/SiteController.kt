@@ -27,9 +27,12 @@ class SiteController(private var siteService: SiteService) {
             val siteId = siteService.createSite(siteDto.toModel(principal.getName()))
             ResponseEntity(siteService.getSiteById(siteId).toSiteDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message ,
-                (" Cause: " + e.cause) ?: e.message
-            ), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.INTERNAL_SERVER_ERROR
+            )
         }
     }
 
@@ -41,9 +44,12 @@ class SiteController(private var siteService: SiteService) {
             val siteList = siteService.listActiveSite()
             ResponseEntity(siteList.map { it.toSiteDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message ,
-                (" Cause: " + e.cause) ?: e.message
-            ), HttpStatus.BAD_REQUEST)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.BAD_REQUEST
+            )
         }
     }
 
@@ -53,11 +59,14 @@ class SiteController(private var siteService: SiteService) {
         logger.info("getting active site list belonging to customer")
         return try {
             val siteList = siteService.findSitesByCustomerId(customer)
-            ResponseEntity(siteList.map{it.toSiteDto()}.toMutableList(), HttpStatus.OK)
+            ResponseEntity(siteList.map { it.toSiteDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message ,
-                (" Cause: " + e.cause) ?: e.message
-            ), HttpStatus.BAD_REQUEST)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.BAD_REQUEST
+            )
         }
     }
 
@@ -69,25 +78,43 @@ class SiteController(private var siteService: SiteService) {
             val site = siteService.getSiteById(siteId)
             ResponseEntity(site.toSiteDto(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ,
-                (" Cause: " + e.cause) ?: e.message
-            ), HttpStatus.NOT_FOUND)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.NOT_FOUND
+            )
         }
     }
 
     @PutMapping("/{siteId}")
     //@PreAuthorize("hasAuthority('ncr')")
-    fun updateSite(principal: Principal?, @PathVariable siteId: String, @RequestBody siteDto: SiteDto): ResponseEntity<Any?> {
+    fun updateSite(
+        principal: Principal?,
+        @PathVariable siteId: String,
+        @RequestBody siteDto: SiteDto
+    ): ResponseEntity<Any?> {
         logger.info("Updating site by id $siteId")
-        return try {principal.getName()
+        return try {
+            principal.getName()
             val site = siteService.updateSite(siteId, siteDto.toModel(principal.getName()))
             ResponseEntity(site.toSiteDto(), HttpStatus.OK)
-        }  catch (ex: Exception) {
-            when(ex) {
-                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+        } catch (ex: Exception) {
+            when (ex) {
+                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
+                    ResponseEntity(
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        HttpStatus.NOT_FOUND
+                    )
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+
+                else -> ResponseEntity(
+                    ErrorResponse(
+                        ErrorCodes.INVALID_REQUEST_ERROR,
+                        ex.message,
+                        " Cause: " + ex.cause
+                    ), HttpStatus.BAD_REQUEST
+                )
             }
         }
     }
@@ -100,9 +127,12 @@ class SiteController(private var siteService: SiteService) {
 
             ResponseEntity(null, HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ,
-                (" Cause: " + e.cause) ?: e.message
-            ), HttpStatus.NOT_FOUND)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.NOT_FOUND
+            )
         }
     }
 
@@ -114,9 +144,12 @@ class SiteController(private var siteService: SiteService) {
 
             ResponseEntity(null, HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message ,
-                (" Cause: " + e.cause) ?: e.message
-            ), HttpStatus.NOT_FOUND)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.NOT_FOUND
+            )
         }
     }
 
@@ -127,12 +160,22 @@ class SiteController(private var siteService: SiteService) {
         return try {
             siteService.deleteSite(siteId)
             ResponseEntity("Site deleted by id $siteId", HttpStatus.OK)
-        }  catch (ex: Exception) {
-            when(ex) {
-                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+        } catch (ex: Exception) {
+            when (ex) {
+                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
+                    ResponseEntity(
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        HttpStatus.NOT_FOUND
+                    )
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message ," Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+
+                else -> ResponseEntity(
+                    ErrorResponse(
+                        ErrorCodes.INVALID_REQUEST_ERROR,
+                        ex.message,
+                        " Cause: " + ex.cause
+                    ), HttpStatus.BAD_REQUEST
+                )
             }
         }
     }

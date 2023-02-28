@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
 @Repository
-interface ContractDocRepository : JpaRepository<ContractDoc, String?>{
+interface ContractDocRepository : JpaRepository<ContractDoc, String?> {
 
     fun findByContract(contractId: String): List<ContractDoc>
 

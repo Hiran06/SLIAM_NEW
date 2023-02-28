@@ -64,5 +64,45 @@ data class Customer(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(customerNbr: String, customerName: String): this("", customerNbr, customerName, "", "", "", "", "", "", "", "", "", "", "", LocalDateTime.now(), LocalDateTime.now(), true, false)
+    constructor(customerNbr: String, customerName: String) : this(
+        "",
+        customerNbr,
+        customerName,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false
+    )
+
+    constructor(id: String?) : this(
+        id,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false
+    )
 }

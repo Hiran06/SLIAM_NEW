@@ -1,7 +1,6 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Customer
-import org.assertj.core.api.Assertions
 import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -17,7 +16,7 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-open class CustomerRepositoryTest {
+open class CustomerRepositoryTest : BaseRepository(){
 
     @Autowired
     lateinit var customerRepository: CustomerRepository
@@ -36,11 +35,12 @@ open class CustomerRepositoryTest {
     @DirtiesContext
     fun should_get_all_customers() {
         //Given
-        customerRepository.save(Customer("CS-"+Random().nextInt(), "Jerome"))
+        customerRepository.save(createSampleCustomerModel())
+        customerRepository.save(createSampleCustomerModel())
         //When
         val customerList: List<Customer> = customerRepository.findAll()
         //Then
-        assertThat(customerList.size).isEqualTo(1)
+        assertThat(customerList.size).isEqualTo(2)
         assertThat(customerList[0].customerNbr).startsWith("CS")
         assertThat(customerList[0].customerName).isEqualTo("Jerome")
     }
@@ -60,9 +60,11 @@ open class CustomerRepositoryTest {
     @Test
     @DirtiesContext
     fun testGetCreateCustomer() {
-        val saved = Customer( "CS-32534674", "Test Bank 1")
-        val returned: Customer = customerRepository.save(saved)
+        val saved = createSampleCustomerModel()
+        val customerId = UUID.randomUUID().toString()
+        val returned: Customer = customerRepository.save(saved.copy(id = customerId))
         assertThat(returned).isNotNull
+        assertThat(returned.id).isEqualTo(customerId)
         assertThat(returned.customerNbr).isNotEmpty()
         assertThat(returned.customerName).isNotEmpty()
     }
@@ -70,16 +72,16 @@ open class CustomerRepositoryTest {
     @Test
     @DirtiesContext
     fun testDeleteCustomer() {
-        val saved = Customer("CS-"+Random().nextInt(), "Test Bank 2")
+        val uuid = UUID.randomUUID().toString()
+        val saved = Customer("CS-"+Random().nextInt(), "Test Bank 2").copy(id = uuid)
         customerRepository.save(saved)
         customerRepository.delete(saved)
         val exception: NoSuchElementException = assertThrows {
-            customerRepository.findById(UUID.randomUUID().toString()).get()
+            customerRepository.findById(uuid).get()
         }
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
         assertThat(exception.message).isEqualTo("No value present")
     }
-
 
 }

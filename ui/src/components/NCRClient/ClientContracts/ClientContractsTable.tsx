@@ -64,6 +64,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       });
       setLoading(false);
     } catch (error: any) {
+      setData([]);
       console.log(error);
       setLoading(false);
     }

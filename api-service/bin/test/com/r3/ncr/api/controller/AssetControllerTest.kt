@@ -1,6 +1,8 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.AssetDto
+import com.r3.ncr.api.dto.ContractDto
+import com.r3.ncr.api.dto.CustomerDto
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
@@ -12,15 +14,6 @@ import java.util.Random
 import java.util.UUID
 
 class AssetControllerTest : BaseController() {
-
-    fun createAssetDto(): AssetDto {
-        return AssetDto(
-            itemInstance = "IT-ATM" + Random().nextInt(),
-            productId = "PR-ATM-" + Random().nextInt(),
-            serialNbr = "#SR-ATM-" + Random().nextInt(),
-            softwareKeyId = "SW" + Random().nextInt()
-        )
-    }
 
     @Test
     fun should_no_authentication_fails() {
@@ -75,19 +68,27 @@ class AssetControllerTest : BaseController() {
     @Test
     fun should_get_asset_by_contract() {
         // Given
+        val customer = createTestCustomer()
+
+        val contract = RestAssured.given().contentType(ContentType.JSON)
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(createContractDto(customer.id!!))
+            .post("/contracts")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(ContractDto::class.java)
+
         val assetDto = createAssetDto()
-        val contractId = "e4125-12g512w-54y7w32g14e12e"
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
-            .body(assetDto.copy(contract = contractId))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(assetDto.copy(contract = ContractDto(contract.id!!)))
             .post("/assets")
             .then().log().all()
             .statusCode(200)
         // When
         val asset = RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .get("/assets/findByContract?contract=$contractId")
+            .get("/assets/findByContract?contract=${contract.id}")
             .then()
             .statusCode(200).extract().body().`as`(Array<AssetDto>::class.java)
         // Then

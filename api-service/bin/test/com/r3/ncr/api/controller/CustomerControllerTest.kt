@@ -13,13 +13,6 @@ import java.util.UUID
 
 class CustomerControllerTest : BaseController() {
 
-    private fun createCustomerDto(): CustomerDto {
-        return CustomerDto(
-            customerNbr = "CS-"+Random().nextInt(),
-            customerName = "Test Bank 1"
-        )
-    }
-
     @Test
     fun should_no_authentication_fails() {
         RestAssured.given().`when`().get("/customers").then().statusCode(200)

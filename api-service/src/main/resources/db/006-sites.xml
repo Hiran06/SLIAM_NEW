@@ -13,7 +13,7 @@
             </column>
 
             <column name="CUSTOMER_ID" type="VARCHAR2(36)"  >
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="NAME" type="VARCHAR2(50)">
@@ -28,7 +28,7 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="SITE_STATUS" type="VARCHAR2(10)">
+            <column name="SITE_STATUS" type="VARCHAR2(15)">
                 <constraints nullable="false"/>
             </column>
 

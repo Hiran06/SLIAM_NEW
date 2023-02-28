@@ -1,7 +1,6 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Customer
-import org.assertj.core.api.Assertions
 import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -17,7 +16,7 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-open class CustomerRepositoryTest {
+open class CustomerRepositoryTest : BaseRepository(){
 
     @Autowired
     lateinit var customerRepository: CustomerRepository
@@ -36,8 +35,8 @@ open class CustomerRepositoryTest {
     @DirtiesContext
     fun should_get_all_customers() {
         //Given
-        customerRepository.save(Customer("CS-"+Random().nextInt(), "Jerome").copy(id = UUID.randomUUID().toString()))
-        customerRepository.save(Customer("CS-"+Random().nextInt(), "Jerome").copy(id = UUID.randomUUID().toString()))
+        customerRepository.save(createSampleCustomerModel())
+        customerRepository.save(createSampleCustomerModel())
         //When
         val customerList: List<Customer> = customerRepository.findAll()
         //Then
@@ -61,7 +60,7 @@ open class CustomerRepositoryTest {
     @Test
     @DirtiesContext
     fun testGetCreateCustomer() {
-        val saved = Customer( "CS-32534674", "Test Bank 1")
+        val saved = createSampleCustomerModel()
         val customerId = UUID.randomUUID().toString()
         val returned: Customer = customerRepository.save(saved.copy(id = customerId))
         assertThat(returned).isNotNull

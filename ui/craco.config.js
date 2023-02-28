@@ -4,9 +4,9 @@ module.exports = ({ env }) => {
   return {
     devServer: {
       proxy: {
-        '/api': {
+        '/': {
           target: process.env.REACT_APP_API_URL,
-          pathRewrite: { '^/api': '' },
+          pathRewrite: { '^/': '' },
           changeOrigin: true,
         },
       },
