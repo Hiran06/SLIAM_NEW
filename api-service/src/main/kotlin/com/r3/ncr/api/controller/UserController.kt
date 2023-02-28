@@ -31,17 +31,29 @@ class UserController(private var userService: KeycloakManagementService) {
     //@PreAuthorize("hasAuthority('ncr')")
     fun createUser(principal: Principal?, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
         return try {
-            if(userService.isUserExist(userDto.email)){
+            if (userService.isUserExist(userDto.email)) {
                 throw UserAlreadyExistException("User already exists with email ${userDto.email}")
             }
 
             val response = userService.createKeycloakUser(userDto)
-            if(response.status < 200 || response.status >= 300){
-                throw KeycloakUserCreationFailedException(response.status, response.statusInfo.toString(), "Keycloak user creation failed ${response.status} : ${response.statusInfo}")
+            if (response.status < 200 || response.status >= 300) {
+                throw KeycloakUserCreationFailedException(
+                    response.status,
+                    response.statusInfo.toString(),
+                    "Keycloak user creation failed ${response.status} : ${response.statusInfo}"
+                )
             }
-            ResponseEntity(userService.getUserById(org.keycloak.admin.client.CreatedResponseUtil.getCreatedId(response)).toUserDto(), HttpStatus.OK)
+            ResponseEntity(
+                userService.getUserById(org.keycloak.admin.client.CreatedResponseUtil.getCreatedId(response))
+                    .toUserDto(), HttpStatus.OK
+            )
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.INTERNAL_SERVER_ERROR
+            )
         }
     }
 
@@ -54,7 +66,12 @@ class UserController(private var userService: KeycloakManagementService) {
             val userDtoList = userList.map { it.toUserDto() }.toMutableList()
             ResponseEntity(userDtoList, HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.BAD_REQUEST)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.BAD_REQUEST
+            )
         }
     }
 
@@ -66,7 +83,12 @@ class UserController(private var userService: KeycloakManagementService) {
             val user = userService.getUserById(userId)
             ResponseEntity(user.toUserDto(), HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.NOT_FOUND)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.NOT_FOUND
+            )
         }
     }
 
@@ -79,31 +101,61 @@ class UserController(private var userService: KeycloakManagementService) {
 
             if (kPrincipal is KeycloakPrincipal<*>) {
                 val token = kPrincipal.keycloakSecurityContext.token
-                ResponseEntity(UserDto(token.id , token.email, token.givenName, token.familyName, "", null, true), HttpStatus.OK)
+                ResponseEntity(
+                    UserDto(token.id, token.email, token.givenName, token.familyName, "", null, true),
+                    HttpStatus.OK
+                )
             } else {
-                ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR,"Cannot verify user"), HttpStatus.UNAUTHORIZED)
+                ResponseEntity(
+                    ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, "Cannot verify user"),
+                    HttpStatus.UNAUTHORIZED
+                )
             }
         } catch (e: HttpResponseException) {
             logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.REFRESH_TOKEN_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.UNAUTHORIZED
+            )
         } catch (e: Exception) {
             logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message +" Cause: "+ e.cause), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.UNAUTHORIZED
+            )
         }
 
     @PutMapping("/{userId}")
     //@PreAuthorize("hasAuthority('ncr')")
-    fun updateUser(principal: Principal?, @PathVariable userId: String, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
+    fun updateUser(
+        principal: Principal?,
+        @PathVariable userId: String,
+        @RequestBody userDto: UserDto
+    ): ResponseEntity<Any?> {
         logger.info("Updating user by id $userId")
         return try {
             val user = userService.updateUser(userId, userDto)
             ResponseEntity(user.toUserDto(), HttpStatus.OK)
-        }  catch (ex: Exception) {
-            when(ex) {
-                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+        } catch (ex: Exception) {
+            when (ex) {
+                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
+                    ResponseEntity(
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        HttpStatus.NOT_FOUND
+                    )
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+
+                else -> ResponseEntity(
+                    ErrorResponse(
+                        ErrorCodes.INVALID_REQUEST_ERROR,
+                        ex.message,
+                        " Cause: " + ex.cause
+                    ), HttpStatus.BAD_REQUEST
+                )
             }
         }
     }
@@ -115,12 +167,22 @@ class UserController(private var userService: KeycloakManagementService) {
         return try {
             userService.deleteUser(userId)
             ResponseEntity("User deleted by id $userId", HttpStatus.OK)
-        }  catch (ex: Exception) {
-            when(ex) {
-                is IllegalAccessException, is IllegalStateException , is JpaObjectRetrievalFailureException-> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.NOT_FOUND)
+        } catch (ex: Exception) {
+            when (ex) {
+                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
+                    ResponseEntity(
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        HttpStatus.NOT_FOUND
+                    )
                 }
-                else-> ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message +" Cause: "+ ex.cause), HttpStatus.BAD_REQUEST)
+
+                else -> ResponseEntity(
+                    ErrorResponse(
+                        ErrorCodes.INVALID_REQUEST_ERROR,
+                        ex.message,
+                        " Cause: " + ex.cause
+                    ), HttpStatus.BAD_REQUEST
+                )
             }
         }
     }

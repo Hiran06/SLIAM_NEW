@@ -11,14 +11,12 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 
-private const val REFRESH_TOKEN_URL = "/realms/ncr/protocol/openid-connect/token"
-
 @Service
 class LoginService(
     @Value("\${keycloak.auth-server-url}") private val authServerUrl: String,
     @Value("\${keycloak.realm}") private val realm: String,
-    @Value("\${keycloak.resource}") private val clientId: String,
-    @Value("\${keycloak.credentials.secret}") private val clientSecret: String
+    @Value("\${keycloak.resource}") private val clientId: String
+    //@Value("\${keycloak.credentials.secret}") private val clientSecret: String
 ) {
 
     val logger: Logger = LoggerFactory.getLogger(LoginService::class.java)
@@ -26,25 +24,24 @@ class LoginService(
     fun login(loginDto: LoginDto): AccessTokenResponse {
         logger.info("Logging in user: ${loginDto.username}")
         val authClient: AuthzClient = AuthzClient.create(buildConfiguration())
-        val response = authClient.obtainAccessToken(
+        return authClient.obtainAccessToken(
             loginDto.username,
             loginDto.password
         )
-        return response
     }
 
     private fun buildConfiguration(): Configuration {
         val clientCredentials: MutableMap<String, Any> = HashMap()
         clientCredentials["grant_type"] = "password"
-        clientCredentials["secret"] = clientSecret
+        clientCredentials["secret"] = ""
         return Configuration(
             authServerUrl, realm, clientId, clientCredentials, null
         )
     }
 
     fun refreshAccessToken(refreshToken: String): AccessTokenResponse {
-        logger.info("Refreshing token : ${refreshToken}")
-        val url = authServerUrl + REFRESH_TOKEN_URL
+        logger.info("Refreshing token : $refreshToken")
+        val url = "$authServerUrl/realms/ncr/protocol/openid-connect/token"
         val http = Http(
             buildConfiguration()
         ) { _: Map<String?, List<String?>?>?, _: Map<String?, String?>? -> }
@@ -60,4 +57,5 @@ class LoginService(
             .json(AccessTokenResponse::class.java)
             .execute()
     }
+
 }

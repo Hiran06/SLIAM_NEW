@@ -1,0 +1,586 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+import React, { useEffect, useState } from 'react';
+
+import { ArrowLeftOutlined } from '@ant-design/icons';
+import {
+  Button,
+  Card,
+  Col,
+  Row,
+  Table,
+  Modal,
+  Form,
+  Input,
+  Radio,
+  Select,
+  Breadcrumb,
+  Drawer,
+  Tabs,
+  TabsProps,
+  notification,
+} from 'antd';
+import { LatLngTuple } from 'leaflet';
+import { Link, useNavigate } from 'react-router-dom';
+
+import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
+import AssetsService from '../../../APIServices/AssetsService';
+import states from '../../../assets/dataStates';
+import './SingleAssetClient.scss';
+import { AssetType } from '../../../models/AssetType';
+import * as ROUTES from '../../../Routes/Routes';
+import AssetMap from '../../AssetMap/AssetMap';
+import { sampleBreakFixData } from '../../AssetMap/SampleData';
+import AssetServices from '../../AssetServices/AssetServices';
+import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
+
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
+const SingleAssetClient = () => {
+  const [current, setCurrent] = useState('mail');
+  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
+  const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
+  const [singleAsset, setSingleAsset] = useState<AssetType>()!;
+  const assetID: string = window.location.pathname.split('/').pop()!;
+  const moveHistory = asset1MoveHistory;
+  const [successfulAlert, setSuccessfulAlert] = useState(false);
+  const [errorAlert, setErrorAlert] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [loadingDelete, setLoadingDelete] = useState(false);
+  const [api, contextHolder] = notification.useNotification();
+
+  const navigate = useNavigate();
+  const [deleteMessage, setDeleteMessage] = useState(
+    ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
+  );
+  const items: TabsProps['items'] = [
+    // {
+    //   label: 'Asset Pending Tasks',
+    //   key: 'pending-tasks',
+    //   children: <AssetPendingTasks />,
+    // },
+    {
+      label: 'Asset Services',
+      key: 'asset-services',
+      children: <AssetServices />,
+    },
+  ];
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
+
+  const onChange = (e: any) => {
+    setCurrent(e.key);
+  };
+  const fetchSingleAsset = async () => {
+    try {
+      const response = await AssetsService.getAssetByID(assetID);
+      setSingleAsset(response.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+  useEffect(() => {
+    fetchSingleAsset();
+  }, []);
+
+  const deleteAsset = async () => {
+    setLoadingDelete(true);
+    try {
+      const response = await AssetsService.deleteAsset(assetID);
+      setSuccessfulAlert(true);
+      setTimeout(() => {
+        navigate(`/ncr/assets/`);
+      }, 3000);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Asset deletion successful'
+      );
+      setLoadingDelete(false);
+      return response;
+    } catch (error) {
+      setLoadingDelete(false);
+      openNotificationWithIcon('error', 'Failed', 'Asset deletion failed');
+      setErrorAlert(true);
+      console.log(error);
+    }
+  };
+
+  const updateAsset = async () => {
+    try {
+      const response = await AssetsService.updateAsset(assetID, singleAsset!);
+      setSingleAsset(response.data);
+      setSuccessfulAlert(true);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Asset update successfully'
+      );
+      setLoading(false);
+      setOpenUpdateAssetModal(false);
+      return response;
+    } catch (error) {
+      setErrorAlert(true);
+      openNotificationWithIcon('error', 'Failed', 'Asset update failed');
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    setMapData(mapData);
+  }, [mapData, setMapData]);
+
+  const convertDate = (date: any) => {
+    const datetime = new Date(date);
+    return datetime.toLocaleDateString();
+  };
+
+  return (
+    <Row gutter={20} className="h-full">
+      {contextHolder}
+      <Col span={24}>
+        <Breadcrumb style={{ margin: '16px 0' }}>
+          <Breadcrumb.Item>
+            <Link to={ROUTES.DASHBOARD_NCR_CLIENT}>Home</Link>
+          </Breadcrumb.Item>
+          <Breadcrumb.Item>
+            <Link to={`${ROUTES.DASHBOARD_NCR_CLIENT}/${ROUTES.ASSETS}`}>
+              Assets
+            </Link>
+          </Breadcrumb.Item>
+          <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
+        </Breadcrumb>
+      </Col>
+      <Col span={24}>
+        <div className="asset-cta-toolbar">
+          <div className="asset-action-buttons">
+            <Button
+              className="updateAssetButton"
+              type="primary"
+              size="large"
+              onClick={() => setOpenUpdateAssetModal(true)}
+            >
+              Update Asset
+            </Button>
+            <Button
+              className="updateAssetButton"
+              type="primary"
+              size="large"
+              onClick={() => setOpenRetireAssetModal(true)}
+            >
+              Retire Asset
+            </Button>
+          </div>
+        </div>
+      </Col>
+      <Col span={8}>
+        <Card title="Asset Information">
+          <ul className="AssetPropsList">
+            <li>
+              <p>
+                <span>ID: </span>
+                {singleAsset?.id}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Item Instance: </span>
+                {singleAsset?.itemInstance}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Manufacturer: </span>
+                {singleAsset?.manufacturer}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Product ID: </span>
+                {singleAsset?.productId}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Serial Number: </span>
+                {singleAsset?.serialNbr}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Software Key ID: </span>
+                {singleAsset?.softwareKeyId}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Owner: </span>
+                {singleAsset?.owner}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Address: </span>
+                {singleAsset?.addressLine1},{singleAsset?.city},{' '}
+                {singleAsset?.state},{singleAsset?.postalCode},{' '}
+                {singleAsset?.country}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Retired: </span>
+                {singleAsset?.retired ? 'True' : 'False'}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Contract ID: </span>
+                {singleAsset?.contract}
+              </p>
+            </li>
+            <li>
+              <p>
+                {' '}
+                <span>Status: </span>
+                {singleAsset?.status}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Created: </span>
+                {convertDate(singleAsset?.createdAt)}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Last Updated: </span>
+                {convertDate(singleAsset?.updatedAt)}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Active: </span>
+                {singleAsset?.active ? 'Active' : 'Inactive'}
+              </p>
+            </li>
+          </ul>
+        </Card>
+      </Col>
+      <Col span={16}>
+        <Card title="Move History">
+          <AssetMap
+            redData={moveHistory.reconLocations}
+            blueData={moveHistory.pastLocations}
+            greenData={moveHistory.currentLocation}
+          />
+        </Card>
+      </Col>
+      <Col span={24}>
+        <br />
+        <Tabs
+          defaultActiveKey="1"
+          className="light-tabs"
+          items={items}
+          onChange={(e) => onChange}
+        />
+        <br />
+      </Col>
+      <Drawer
+        title="Update Asset"
+        open={openUpdateAssetModal}
+        placement="right"
+        size="large"
+        closable
+        onClose={() => setOpenUpdateAssetModal(false)}
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenUpdateAssetModal(false)}
+          >
+            Cancel
+          </Button>,
+          <Button
+            style={{ marginLeft: '10px' }}
+            key="submit"
+            type="primary"
+            size="large"
+            onClick={() => updateAsset()}
+          >
+            Update Asset
+          </Button>,
+        ]}
+      >
+        <Form>
+          <Form.Item label="Manufacturer">
+            <Input
+              placeholder="Enter Manufacturer Name"
+              value={singleAsset?.manufacturer}
+              onChange={(e) => {
+                setSingleAsset({
+                  ...singleAsset!,
+                  manufacturer: e.target.value,
+                });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Item Instance">
+            <Input
+              disabled
+              placeholder="Enter Item Instance"
+              value={singleAsset?.itemInstance}
+              onChange={(e) => {
+                setSingleAsset({
+                  ...singleAsset!,
+                  itemInstance: e.target.value,
+                });
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item label="Asset Type">
+            <Select
+              placeholder="Select Asset Type"
+              value={singleAsset?.assetType}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, assetType: 'ATM' });
+              }}
+            >
+              <Select.Option value="ATM">ATM</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item label="Software Key ID">
+            <Input
+              placeholder="Enter Software Key ID"
+              value={singleAsset?.softwareKeyId}
+              onChange={(e) => {
+                setSingleAsset({
+                  ...singleAsset!,
+                  softwareKeyId: e.target.value,
+                });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Retired" hidden>
+            <Input
+              value={singleAsset?.retired === false ? 'false' : 'true'}
+              hidden
+            />
+          </Form.Item>
+
+          <Form.Item label="Product ID">
+            <Input
+              placeholder="Product ID"
+              disabled
+              value={singleAsset?.productId}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, productId: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Serial Number">
+            <Input
+              placeholder="Enter Serial Number"
+              disabled
+              value={singleAsset?.serialNbr}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, serialNbr: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Owner">
+            <Input
+              placeholder="Enter Owner"
+              value={singleAsset?.owner}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, owner: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Status">
+            <Input
+              placeholder="Enter Status"
+              value={singleAsset?.status}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, status: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Geo Tag">
+            <Input
+              placeholder="Enter Geo Tag"
+              value={singleAsset?.geotag}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, geotag: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Expected Address">
+            <Input
+              placeholder="Address 1"
+              value={singleAsset?.addressLine1}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  addressLine1: e.target.value,
+                })
+              }
+            />
+            <Input
+              placeholder="City"
+              value={singleAsset?.city}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  city: e.target.value,
+                })
+              }
+            />
+            <Input
+              placeholder="State"
+              value={singleAsset?.state}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  state: e.target.value,
+                })
+              }
+            />
+            <Input
+              placeholder="Zip Code"
+              value={singleAsset?.postalCode}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  postalCode: e.target.value,
+                })
+              }
+            />
+            <Input
+              placeholder="Province"
+              value={singleAsset?.province}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  province: e.target.value,
+                })
+              }
+            />
+            <Input
+              placeholder="Country"
+              value={singleAsset?.country}
+              onChange={(e) =>
+                setSingleAsset({
+                  ...singleAsset!,
+                  country: e.target.value,
+                })
+              }
+            />
+          </Form.Item>
+          {/* <Form.Item label="Contract">
+            <Input
+              placeholder="Enter Contract Number"
+              value={singleAsset?.contract}
+              onChange={(e) => {
+                setSingleAsset({ ...singleAsset!, contract: e.target.value });
+              }}
+            />
+          </Form.Item> */}
+
+          {/* <Form.Item label="Expected Address">
+            <Input placeholder="Address 1" />
+            <Input placeholder="Address 2" />
+            <Input placeholder="City" />
+            <Select placeholder="State">
+              <Select.Option value="1">State</Select.Option>
+              <Select.Option value="2">Option 2</Select.Option>
+              <Select.Option value="3">Option 3</Select.Option>
+            </Select>
+            <Input placeholder="Zip" />
+          </Form.Item> */}
+          {/* <Form.Item label="Currently at destination?">
+            <Radio.Group>
+              <Radio value="1">Yes</Radio>
+              <Radio value="2">No</Radio>
+            </Radio.Group>
+          </Form.Item> */}
+          <Form.Item label="Is it active">
+            <Radio.Group
+              onChange={(e) =>
+                setSingleAsset({ ...singleAsset!, active: e.target.value })
+              }
+            >
+              <Radio value="true">Yes</Radio>
+              <Radio value="false">No</Radio>
+            </Radio.Group>
+          </Form.Item>
+        </Form>
+      </Drawer>
+      <Modal
+        title="Retire Asset"
+        open={openRetireAssetModal}
+        onCancel={() => setOpenRetireAssetModal(false)}
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenRetireAssetModal(false)}
+          >
+            Cancel
+          </Button>,
+          <Button
+            key="submit"
+            type="primary"
+            size="large"
+            danger
+            loading={loadingDelete}
+            onClick={() => deleteAsset()}
+          >
+            Retire Asset
+          </Button>,
+        ]}
+      >
+        Are you sure you want to Remove these ATM(s)? This action will remove
+        the selected ATMs and all associated information from the ledger. If you
+        wish to Retire any ATMs, select Update ATM and set Retired to True. This
+        action cannot be undone!
+      </Modal>{' '}
+      {/* <Modal
+        title="Update Location"
+        open={openUpdateAssetLocationModal}
+        onCancel={() => setOpenUpdateAssetLocationModal(false)}
+      >
+        <Form>
+          <Form.Item label="Location">
+            <Input placeholder="Enter Location" />
+          </Form.Item>
+          <Form.Item label="Geo Location Co-ordinates">
+            <Input placeholder="Enter Geo Co-Ordinates" />
+          </Form.Item>
+          <Form.Item label="Address">
+            <Input placeholder="Address 1" />
+            <Input placeholder="Address 2" />
+            <Input placeholder="City" />
+            <Select placeholder="State">
+              <Select.Option value="1">State</Select.Option>
+              <Select.Option value="2">Option 2</Select.Option>
+              <Select.Option value="3">Option 3</Select.Option>
+            </Select>
+            <Input placeholder="Zip" />
+          </Form.Item>
+        </Form>
+      </Modal> */}
+    </Row>
+  );
+};
+
+export default SingleAssetClient;

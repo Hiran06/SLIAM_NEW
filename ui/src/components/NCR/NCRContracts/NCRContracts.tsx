@@ -4,158 +4,88 @@ import {
   Button,
   Card,
   Col,
+  DatePicker,
+  Drawer,
+  Form,
   Input,
+  Radio,
   Row,
+  Select,
   Space,
   Table,
   TablePaginationConfig,
   Tag,
+  notification,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 import './NCRContracts.scss';
 
-interface ContractType {
-  key: string;
-  quoteId: string;
-  client: string;
-  numberOfAssets: number;
-  startDate: string;
-  endDate: string;
-  status: string;
-}
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
-}
+import ContractsService from '../../../APIServices/ContractsService';
+import { ContractType } from '../../../models/ContractType';
+import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 
-const contractData: ContractType[] = [
-  {
-    key: '1',
-    client: 'Wells Fargo',
-    quoteId: '649305',
-    numberOfAssets: 10,
-    startDate: '01/01/2021',
-    endDate: '01/01/2024',
-    status: 'Accepted',
-  },
-  {
-    key: '2',
-    client: 'Chase',
-    quoteId: '12305',
-    numberOfAssets: 55,
-    startDate: '01/01/2021',
-    endDate: '01/01/2024',
-    status: 'Accepted',
-  },
-  {
-    key: '3',
-    client: 'Bank of America',
-    quoteId: '344305',
-    numberOfAssets: 12,
-    startDate: '01/01/2022',
-    endDate: '01/01/2024',
-    status: 'Accepted',
-  },
-];
-
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const ClientContracts: React.FC = () => {
-  const [data, setData] = useState<ContractType[]>();
+  const [addNewContractOpen, setAddNewContractOpen] = useState(false);
+  const [newContract, setNewContract] = useState<ContractType>();
+  const [successfulContractCreation, setSuccessfulContractCreation] =
+    useState(false);
+  const [errorContractCreation, setErrorContractCreation] = useState(false);
+  const [createLoading, setCreateLoading] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
-  const navigate = useNavigate();
+  const [data, setData] = useState<ContractType[]>();
+  const [form] = Form.useForm();
+  const [api, contextHolder] = notification.useNotification();
 
-  const getSingleContractView = (customerID: string) => {
-    navigate(`/ncr/contracts/${customerID}`);
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
   };
-  const columns: ColumnsType<ContractType> = [
-    {
-      title: 'Quote ID',
-      dataIndex: 'quoteId',
-      key: 'quoteId',
-      render: (text) => <p>{text}</p>,
-    },
-    {
-      title: 'Client',
-      dataIndex: 'client',
-      key: 'client',
-    },
-    {
-      title: 'Number of Assets',
-      dataIndex: 'numberOfAssets',
-      key: 'numberOfAssets',
-    },
 
-    {
-      title: 'Start Date',
-      dataIndex: 'startDate',
-      key: 'startDate',
-    },
-    {
-      title: 'End Date',
-      dataIndex: 'endDate',
-      key: 'endDate',
-    },
-    {
-      title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
-      render: (_, { status }) => {
-        let color = 'green';
-        if (status === 'loser') {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {status.toUpperCase()}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => (
-        <Button
-          type="primary"
-          onClick={() => getSingleContractView(record.quoteId)}
-          size="small"
-        >
-          View
-        </Button>
-      ),
-    },
-  ];
+  const onReset = () => {
+    form.resetFields();
+  };
 
-  const fetchData = () => {
+  const fetchAssetTableData = async () => {
     setLoading(true);
-    setTimeout(() => {
-      setData(contractData);
+    try {
+      const response = await ContractsService.getContracts();
+      setData(response.data);
       setLoading(false);
-      setTableParams({
-        ...tableParams,
-        pagination: {
-          ...tableParams.pagination,
-          total: 10,
-          // 200 is mock data, you should read it from server
-          // total: data.totalCount,
-        },
-      });
-    }, 1000);
+    } catch (error: any) {
+      console.log(error);
+      setLoading(false);
+    }
   };
 
-  useEffect(() => {
-    fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const onCreateContract = async () => {
+    setCreateLoading(true);
+    try {
+      const response = await ContractsService.createNewContract(newContract!);
+      setSuccessfulContractCreation(true);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Contract created successfully'
+      );
+      setAddNewContractOpen(false);
+      setCreateLoading(false);
+      fetchAssetTableData();
+      return response;
+    } catch (error) {
+      setErrorContractCreation(true);
+      openNotificationWithIcon('error', 'Failed', 'Contract creation failed');
+      setCreateLoading(false);
+    }
+  };
 
   const [tableSpan, setSpan] = useState<number>(24);
   const [showAddContract, setShowAdd] = useState<boolean>(false);
@@ -179,93 +109,120 @@ const ClientContracts: React.FC = () => {
   };
 
   return (
-    <Row gutter={20} className="h-full">
+    <Row gutter={16}>
       <Col span={24}>
-        <Row gutter={25}>
-          <Col span={tableSpan}>
-            <Card className="h-full">
-              <div className="gridHeader">
-                <h1 className="contractsTitle">Contracts</h1>
-                <div className="AddContractButton">
-                  <Button
-                    type="primary"
-                    onClick={() => toggleAddContract(true)}
-                  >
-                    Add Contract
-                  </Button>
-                </div>
-              </div>
-              <Table
-                columns={columns}
-                rowKey={(record) => record.key}
-                dataSource={data}
-                pagination={tableParams.pagination}
-                loading={loading}
-              />
-            </Card>
-          </Col>
-          <Col span={6} className="addContract" id="addContract">
-            <Card className="h-full">
-              <div className="gridHeader">
-                <h1 className="contractsTitle">Add Contract</h1>
-                <div className="AddContractButton">
-                  <button
-                    className="xButton"
-                    onClick={() => toggleAddContract(false)}
-                  >
-                    ⨉
-                  </button>
-                </div>
-              </div>
-              <ul className="UpdatePropsList">
-                <li>Quote ID</li>
-                <li>
-                  <Input placeholder="Quote ID" />
-                </li>
-                <li>Contract Number</li>
-                <li>
-                  <Input placeholder="Contract Number" />
-                </li>
-                <li>Customer ID</li>
-                <li>
-                  <Input placeholder="Customer ID" />
-                </li>
-                <li>Category</li>
-                <li>
-                  <Input placeholder="Category" />
-                </li>
-                <li>Customer</li>
-                <li>
-                  <Input placeholder="Customer" />
-                </li>
-                <li>NCR ID</li>
-                <li>
-                  <Input placeholder="NCR ID" />
-                </li>
-                <li>Status</li>
-                <li>
-                  <Input placeholder="Status" />
-                </li>
-                <li>Start Date</li>
-                <li>
-                  <Input placeholder="Start Date" />
-                </li>
-                <li>End Date</li>
-                <li>
-                  <Input placeholder="End Date" />
-                </li>
-                <li>Active</li>
-              </ul>
-              <button
-                className="saveButton"
-                onClick={() => toggleAddContract(false)}
-              >
-                Save
-              </button>
-            </Card>
-          </Col>
-        </Row>
+        <div className="cta-toolbar">
+          <Button
+            type="primary"
+            onClick={() => setAddNewContractOpen(!addNewContractOpen)}
+          >
+            Create New Contract
+          </Button>
+        </div>
       </Col>
+
+      <Col span={24}>
+        <NCRContractsTable tableData={data!} />
+      </Col>
+      <Drawer
+        title="Create New Contract"
+        placement="right"
+        closable
+        onClose={() => setAddNewContractOpen(!addNewContractOpen)}
+        size="large"
+        open={addNewContractOpen}
+      >
+        {contextHolder}
+
+        <Form>
+          <Form.Item label="Contract Number">
+            <Input
+              placeholder="Enter Contract Number"
+              value={newContract?.contractNbr}
+              onChange={(e) => {
+                setNewContract({
+                  ...newContract!,
+                  contractNbr: e.target.value,
+                });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Category">
+            <Input
+              placeholder="Enter Category"
+              value={newContract?.category}
+              onChange={(e) => {
+                setNewContract({ ...newContract!, category: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Customer">
+            <Input
+              placeholder="Enter Customer Number"
+              value={newContract?.customer?.id}
+              onChange={(e) => {
+                setNewContract({
+                  ...newContract!,
+                  customer: {
+                    ...newContract?.customer,
+                    id: e.target.value,
+                  },
+                });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="NCR ID">
+            <Input
+              placeholder="Enter NCR ID"
+              value={newContract?.ncrId}
+              onChange={(e) => {
+                setNewContract({ ...newContract!, ncrId: e.target.value });
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item label="Status">
+            <Input
+              placeholder="Enter Status"
+              value={newContract?.status}
+              onChange={(e) => {
+                setNewContract({ ...newContract!, status: e.target.value });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Start Date">
+            <DatePicker
+              onChange={(date, dateString) =>
+                setNewContract({ ...newContract!, startDate: dateString })
+              }
+            />
+          </Form.Item>
+          <Form.Item label="End Date">
+            <DatePicker
+              onChange={(date, dateString) =>
+                setNewContract({ ...newContract!, endDate: dateString })
+              }
+            />
+          </Form.Item>
+          <br />
+          <Button
+            onClick={() => onCreateContract()}
+            loading={createLoading}
+            type="primary"
+            disabled={
+              newContract?.contractNbr === ' ' &&
+              newContract?.category === '' &&
+              newContract?.customer.id === '' &&
+              newContract?.ncrId === '' &&
+              newContract?.status === '' &&
+              newContract?.startDate === '' &&
+              newContract?.endDate === ''
+            }
+          >
+            Initialize Contract
+          </Button>
+        </Form>
+      </Drawer>
     </Row>
   );
 };

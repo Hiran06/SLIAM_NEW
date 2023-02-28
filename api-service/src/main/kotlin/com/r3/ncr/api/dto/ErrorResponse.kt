@@ -1,11 +1,15 @@
 package com.r3.ncr.api.dto
 
-import java.sql.Timestamp
 import java.time.LocalDateTime
 
 data class ErrorResponse(val code: Int, val message: String?, val timestamp: LocalDateTime?, val description: String?) {
     constructor(code: ErrorCodes, message: String?) : this(code.code, message, LocalDateTime.now(), "")
-    constructor(code: ErrorCodes, message: String?, description: String?) : this(code.code, message, LocalDateTime.now(), description)
+    constructor(code: ErrorCodes, message: String?, description: String?) : this(
+        code.code,
+        message,
+        LocalDateTime.now(),
+        description
+    )
 }
 
 enum class ErrorCodes(val code: Int) {
@@ -26,7 +30,6 @@ enum class ErrorCodes(val code: Int) {
 
     CUSTOMER_DOES_NOT_EXIST(5000),
     DUPLICATE_CUSTOMER(5001)
-
 
 
 }

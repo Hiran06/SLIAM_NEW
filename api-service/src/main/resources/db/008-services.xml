@@ -7,20 +7,25 @@
             <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
                 <constraints nullable="false" primaryKey="true"/>
             </column>
+
             <column name="SERVICE_NBR" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
+
             <column name="SERVICE_DESC" type="VARCHAR2(80)">
                 <constraints nullable="false"/>
             </column>
+
             <column name="SERVICE_CATEGORY" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
+
             <column name="CONTRACT_ID" type="VARCHAR2(36)">
                 <constraints nullable="true"/>
             </column>
+
             <column name="SITE_ID" type="VARCHAR2(36)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="CREATED_AT" type="TIMESTAMP">
@@ -46,7 +51,6 @@
             <column name="IS_DELETED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="true"/>
             </column>
-
         </createTable>
         <addUniqueConstraint tableName="SERVICES" columnNames="SERVICE_NBR"/>
     </changeSet>
