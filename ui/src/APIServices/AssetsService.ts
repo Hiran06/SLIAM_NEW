@@ -103,6 +103,52 @@ const getAssetsByContractID = async (contractID: string) => {
   }
 };
 
+const getAssetByCustomerID = async (customerID: string) => {
+  try {
+    const response = await axios.get(
+      `/assets/findByCustomer?customerId=${customerID}`,
+      {}
+    );
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for accept asset.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const acceptAsset = async (assetID: string) => {
+  try {
+    const response = await axios.put(`assets/${assetID}/accept`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
+ * Used for reject asset.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const rejectAsset = async (assetID: string) => {
+  try {
+    const response = await axios.put(`assets/${assetID}/reject`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export default {
   getAssetsByContractID,
   getAssets,
@@ -110,4 +156,7 @@ export default {
   getAssetByID,
   deleteAsset,
   updateAsset,
+  getAssetByCustomerID,
+  acceptAsset,
+  rejectAsset,
 };
