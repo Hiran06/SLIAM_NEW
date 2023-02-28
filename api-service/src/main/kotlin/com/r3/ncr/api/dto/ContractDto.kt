@@ -7,6 +7,7 @@ import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.model.enum.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
+
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class ContractDto(
 
@@ -24,10 +25,51 @@ data class ContractDto(
     val updatedAt: LocalDateTime?,
     val active: Boolean = true
 
-){
-    constructor(contractNbr: String, customer: CustomerDto, ncrId: String) : this("", contractNbr, ContractCategory.service, customer, ncrId, ContractStatus.Pending, LocalDate.now(), LocalDate.now(), "0", "0", LocalDateTime.now(), LocalDateTime.now())
-    constructor(id: String) : this(id, "", ContractCategory.service, null, "", ContractStatus.Pending, LocalDate.now(), LocalDate.now(), "0", "0", LocalDateTime.now(), LocalDateTime.now())
-    constructor(id: String, contractNbr: String, customer: CustomerDto?) : this(id, contractNbr, ContractCategory.service, customer, "", ContractStatus.Pending, LocalDate.now(), LocalDate.now(), "0", "0", LocalDateTime.now(), LocalDateTime.now())
+) {
+    constructor(contractNbr: String, customer: CustomerDto, ncrId: String) : this(
+        "",
+        contractNbr,
+        ContractCategory.service,
+        customer,
+        ncrId,
+        ContractStatus.Pending,
+        LocalDate.now(),
+        LocalDate.now(),
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now()
+    )
+
+    constructor(id: String?) : this(
+        id,
+        "",
+        ContractCategory.service,
+        null,
+        "",
+        ContractStatus.Pending,
+        LocalDate.now(),
+        LocalDate.now(),
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now()
+    )
+
+    constructor(id: String, contractNbr: String, customer: CustomerDto?) : this(
+        id,
+        contractNbr,
+        ContractCategory.service,
+        customer,
+        "",
+        ContractStatus.Pending,
+        LocalDate.now(),
+        LocalDate.now(),
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now()
+    )
 }
 
 fun ContractDto.toModel(createdBy: String) = Contract(
@@ -43,15 +85,15 @@ fun ContractDto.toModel(createdBy: String) = Contract(
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = active?: true,
+    isactive = active ?: true,
     isdeleted = false
 )
 
-fun Contract.toContractDto() : ContractDto = ContractDto(
+fun Contract.toContractDto(): ContractDto = ContractDto(
     id = id,
     contractNbr = contractNbr,
     category = category,
-    customer = customer?.toCustomerDto(),
+    customer = if (customer != null) CustomerDto(customer?.id!!, customer.customerNbr, customer.customerName) else null,
     ncrId = ncrId,
     status = status,
     startDate = startDate,

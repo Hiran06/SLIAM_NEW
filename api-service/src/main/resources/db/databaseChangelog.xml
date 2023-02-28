@@ -12,5 +12,6 @@
     <include file="db/006-sites.xml"/>
     <include file="db/007-contract_docs.xml"/>
     <include file="db/008-services.xml"/>
+    <include file="db/009-file_upload_logs.xml"/>
 </databaseChangeLog>
 

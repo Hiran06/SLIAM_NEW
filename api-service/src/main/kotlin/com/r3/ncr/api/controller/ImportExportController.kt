@@ -1,0 +1,191 @@
+package com.r3.ncr.api.controller
+
+import com.google.common.io.ByteStreams.toByteArray
+import com.r3.manawan.api.model.enum.FileType
+import com.r3.ncr.api.dto.ErrorCodes
+import com.r3.ncr.api.dto.ErrorResponse
+import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.model.FileUploadLog
+import com.r3.ncr.api.service.FileUploadLogService
+import com.r3.ncr.api.service.ImportExportService
+import com.r3.ncr.api.utils.ImpexUtil
+import java.nio.file.Files
+import java.nio.file.Paths
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.security.Principal
+import java.util.UUID
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.util.StringUtils
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.multipart.MultipartFile
+import java.time.LocalDateTime
+
+@RestController("/impex")
+open class ImportExportController(private val importExportService: ImportExportService,
+                                  private val fileUploadLogService: FileUploadLogService) {
+
+    val logger: Logger = LoggerFactory.getLogger(ImportExportController::class.java)
+
+    @Value("\${uploads-dir}")
+    private val downloadDir = "uploads"
+
+    @PostMapping("/import/customer")
+    //@PreAuthorize("hasAuthority('ncr-admin')")
+    open fun uploadCustomerBatchFIle(
+        principal: Principal?,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("User has requested to upload file.")
+        return try {
+            executeImport(principal, FileType.customer, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @PostMapping("/import/contract")
+    //@PreAuthorize("hasAuthority('ncr-admin')")
+    open fun uploadContractBatchFIle(
+        principal: Principal?,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("User has requested to upload file.")
+        return try {
+            executeImport(principal, FileType.contract, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.message
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @PostMapping("/import/asset")
+    //@PreAuthorize("hasAuthority('ncr-admin')")
+    open fun uploadAssetBatchFIle(
+        principal: Principal?,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("User has requested to upload file.")
+        return try {
+            executeImport(principal, FileType.asset, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.message
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @PostMapping("/import/site")
+    //@PreAuthorize("hasAuthority('ncr-admin')")
+    open fun uploadSiteBatchFIle(
+        principal: Principal?,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("User has requested to upload file.")
+        return try {
+            executeImport(principal, FileType.site, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.message
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @PostMapping("/import/service")
+    //@PreAuthorize("hasAuthority('ncr-admin')")
+    open fun uploadServiceBatchFIle(
+        principal: Principal?,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("User has requested to upload file.")
+        return try {
+            executeImport(principal, FileType.service, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.message
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    private fun executeImport(principal: Principal?, importType: FileType, file: MultipartFile): ResponseEntity<Any> {
+        if (ImpexUtil.hasCSVFormat(file)) {
+            return ResponseEntity(
+                ErrorResponse(ErrorCodes.FILE_UPLOAD_BAD_CONTENT_TYPE, "Only csv files allowed"),
+                HttpStatus.BAD_REQUEST
+            )
+        }
+
+        val fileStorageLocation = Paths.get("$downloadDir/$importType/csv").toAbsolutePath().normalize()
+
+        val fileName = StringUtils.cleanPath(file.originalFilename!!)
+        val fileChecksum = MessageDigest.getInstance("MD5").digest(toByteArray(file.inputStream))
+        val fileID = UUID.randomUUID().toString()
+        val newFileName = "$fileID.csv"
+
+        Files.createDirectories(fileStorageLocation)
+
+        // Check if the file's name contains invalid characters
+        if (fileName.contains("..")) {
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.FILE_UPLOAD_BAD_FILE_NAME,
+                    "Filename contains invalid path sequence $fileName"
+                ),
+                HttpStatus.BAD_REQUEST
+            )
+        }
+
+        // Copy file to the target location (Replacing existing file with the same name)
+        val targetLocation = fileStorageLocation.resolve(newFileName)
+        val fileSave = fileUploadLogService.saveFile(
+                FileUploadLog(
+                    fileID,
+                    fileChecksum.toString(),
+                    LocalDateTime.now(),
+                    LocalDateTime.now(),
+                    fileName,
+                    targetLocation.toString(),
+                    importType,
+                    principal?.name!!
+                )
+            )
+
+        Files.copy(file.inputStream, targetLocation, StandardCopyOption.REPLACE_EXISTING)
+
+        val executionResponse = importExportService.performImport(principal?.name!!, importType, file)
+        return ResponseEntity(executionResponse, HttpStatus.OK)
+
+    }
+
+}

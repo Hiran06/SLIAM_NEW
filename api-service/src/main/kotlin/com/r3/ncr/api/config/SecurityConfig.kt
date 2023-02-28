@@ -63,4 +63,16 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
             .anyRequest().permitAll()
     }
 
+    @Bean
+    open fun corsConfigurationSource(): CorsConfigurationSource {
+        val source = UrlBasedCorsConfigurationSource()
+        val config = CorsConfiguration()
+        config.allowedOrigins = listOf ("localhost:3000","*");
+        config.allowCredentials = true
+        config.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With")
+        config.allowedMethods = listOf<String>("POST", "PUT", "GET", "DELETE")
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+
 }
