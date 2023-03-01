@@ -1,8 +1,6 @@
 package com.r3.ncr.cordapp
 
-import com.r3.ncr.cordapp.states.Asset
 import com.r3.ncr.cordapp.states.AssetType
-import java.time.LocalDate
 import java.util.UUID
 import net.corda.core.identity.Party
 

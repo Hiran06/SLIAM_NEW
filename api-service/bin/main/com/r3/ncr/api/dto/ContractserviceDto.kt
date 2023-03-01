@@ -2,7 +2,6 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.ServiceCategory
@@ -12,11 +11,11 @@ import java.time.LocalDateTime
 data class ContractServiceDto(
 
     val id: String? = null,
-    val serviceNbr: String,
+    val serviceNbr: String?,
     val serviceCategory: ServiceCategory,
     val serviceDesc: String,
-    val contract: ContractDto,
-    val site: SiteDto,
+    val contract: ContractDto?,
+    val site: SiteDto?,
     val createdBy: String = "0",
     val updatedBy: String = "0",
     val createdAt: LocalDateTime?,
@@ -41,11 +40,11 @@ data class ContractServiceDto(
 
 fun ContractServiceDto.toModel(createdBy: String) = Service(
     id = id,
-    serviceNbr = serviceNbr,
+    serviceNbr = serviceNbr!!,
     serviceCategory = ServiceCategory.atm_installation,
     serviceDesc = serviceDesc,
-    contract = Contract(id = contract.id),
-    site = Site(id = site.id),
+    contract = Contract(id = contract?.id),
+    site = if (site != null) Site(id = site?.id) else null,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
@@ -54,13 +53,13 @@ fun ContractServiceDto.toModel(createdBy: String) = Service(
     isdeleted = false
 )
 
-fun Service.toContractserviceDto(): ContractServiceDto = ContractServiceDto(
+fun Service.toContractServiceDto(): ContractServiceDto = ContractServiceDto(
     id = id,
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory!!,
     serviceDesc = serviceDesc,
     contract = ContractDto(contract.id),
-    site = SiteDto(site.id),
+    site = SiteDto(site?.id),
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt,
