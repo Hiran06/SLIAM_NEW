@@ -26,6 +26,7 @@ import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
+import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
@@ -40,9 +41,11 @@ const SingleContract = () => {
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [openDeleteContractModal, setOpenDeleteContractModal] = useState(false);
   const [openUpdateContractModal, setOpenUpdateContractModal] = useState(false);
-  const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
+  const [openAddServiceContractModal, setOpenAddServiceContractModal] =
+    useState(false);
 
-  const [errorAssetCreation, setErrorAssetCreation] = useState(false);
+  const [contractService, setContractService] = useState<ServiceType>();
+
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [assetData, setAssetData] = useState<AssetType[]>();
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -75,8 +78,6 @@ const SingleContract = () => {
     try {
       await ContractsService.getContractByID(contractID)
         .then((response) => {
-          setSuccessfulAssetCreation(true);
-          setErrorAssetCreation(false);
           setSingleContract(response.data);
         })
         .then(async () => {
@@ -84,13 +85,9 @@ const SingleContract = () => {
           await AssetsService.getAssetsByContractID(contractNbr!).then(
             (response) => {
               if (response.data.length >= 0) {
-                setSuccessfulAssetCreation(true);
-                setErrorAssetCreation(false);
                 setAssetData(response.data);
                 setLoadingAssets(false);
               } else {
-                setSuccessfulAssetCreation(false);
-                setErrorAssetCreation(true);
                 setLoadingAssets(false);
               }
             }
@@ -135,6 +132,7 @@ const SingleContract = () => {
   };
 
   const updateContract = async () => {
+    setLoading(true);
     try {
       const response = await ContractsService.updateContract(
         contractID,
@@ -150,6 +148,27 @@ const SingleContract = () => {
       return response;
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Contract update failed');
+      setLoading(false);
+    }
+  };
+
+  const createContractService = async () => {
+    setLoading(true);
+    try {
+      const response = await ContractsService.createContractService(contractID);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Contract service creation successful'
+      );
+      setLoading(false);
+      return response;
+    } catch (error) {
+      openNotificationWithIcon(
+        'error',
+        'Failed',
+        'Contract service creation failed'
+      );
       setLoading(false);
     }
   };
@@ -200,6 +219,14 @@ const SingleContract = () => {
               onClick={() => setOpenUpdateContractModal(true)}
             >
               Update Contract
+            </Button>
+            <Button
+              className="updateAssetButton"
+              type="primary"
+              size="large"
+              onClick={() => setOpenAddServiceContractModal(true)}
+            >
+              Add Service
             </Button>
             <Button
               className="updateAssetButton"
@@ -314,6 +341,73 @@ const SingleContract = () => {
       >
         {deleteMessage}
       </Modal>{' '}
+      <Drawer
+        title="Add Service"
+        open={openAddServiceContractModal}
+        placement="right"
+        size="large"
+        closable
+        onClose={() => setOpenAddServiceContractModal(false)}
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenAddServiceContractModal(false)}
+          >
+            Cancel
+          </Button>,
+          <Button
+            style={{ marginLeft: '10px' }}
+            key="submit"
+            type="primary"
+            size="large"
+            onClick={() => createContractService()}
+          >
+            Add Service
+          </Button>,
+        ]}
+      >
+        <Form>
+          {contextHolder}
+          <br />
+          <Form.Item label="Service Number">
+            <Input
+              placeholder="Enter Service Number"
+              value={contractService?.serviceNbr}
+              onChange={(e) => {
+                setContractService({
+                  ...contractService!,
+                  serviceNbr: e.target.value,
+                });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Service Category">
+            <Input
+              placeholder="Enter Service Category"
+              value={contractService?.serviceCategory}
+              onChange={(e) =>
+                setContractService({
+                  ...contractService!,
+                  serviceCategory: e.target.value,
+                })
+              }
+            />
+          </Form.Item>
+          <Form.Item label="Service Description">
+            <Input
+              placeholder="Enter Service Description"
+              value={contractService?.serviceDesc}
+              onChange={(e) =>
+                setContractService({
+                  ...contractService!,
+                  serviceDesc: e.target.value,
+                })
+              }
+            />
+          </Form.Item>
+        </Form>
+      </Drawer>
       <Drawer
         title="Update Contract"
         open={openUpdateContractModal}

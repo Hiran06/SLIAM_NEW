@@ -133,6 +133,15 @@ const rejectContract = async (contractID: string) => {
   }
 };
 
+const createContractService = async (contractID: string) => {
+  try {
+    const response = await axios.post(`contracts/${contractID}/services`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export default {
   getContracts,
   createNewContract,
@@ -144,4 +153,5 @@ export default {
   deleteContractServiceById,
   acceptContract,
   rejectContract,
+  createContractService,
 };
