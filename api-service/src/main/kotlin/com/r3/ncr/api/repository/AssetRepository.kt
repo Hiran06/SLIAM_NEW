@@ -13,8 +13,6 @@ import java.util.*
 @Repository
 interface AssetRepository : JpaRepository<Asset, String?> {
 
-    fun findByItemInstance(itemInstance: String): Optional<Asset>
-
     @Query("from Asset u where u.contract.id=:contractId and u.isactive = true and isdeleted = false")
     fun findByContractId(contractId: String): List<Asset>
 
@@ -32,7 +30,7 @@ interface AssetRepository : JpaRepository<Asset, String?> {
 
     @Modifying
     @Transactional
-    @Query("update Asset set isdeleted = true where id = :assetId")
+    @Query("update Asset set contract = null, isactive = false, isdeleted = true where id = :assetId")
     fun deleteAsset(assetId: String)
 
 }

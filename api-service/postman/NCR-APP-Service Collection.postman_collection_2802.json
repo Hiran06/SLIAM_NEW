@@ -216,262 +216,6 @@
 			"name": "Customer",
 			"item": [
 				{
-					"name": "get Customer by Id",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:8080/customers/d2b61482-a256-44cb-a4df-d1cf64e36d9d",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"customers",
-								"d2b61482-a256-44cb-a4df-d1cf64e36d9d"
-							]
-						}
-					},
-					"response": [
-						{
-							"name": "get Customer by Id",
-							"originalRequest": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "http://localhost:8080/customers/d2b61482-a256-44cb-a4df-d1cf64e36d9d",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"customers",
-										"d2b61482-a256-44cb-a4df-d1cf64e36d9d"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Thu, 16 Feb 2023 12:03:19 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:32:52.014\",\n    \"active\": true\n}"
-						}
-					]
-				},
-				{
-					"name": "Delete Customer by Id",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:8080/customers/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"customers",
-								"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
-							]
-						}
-					},
-					"response": [
-						{
-							"name": "Delete Customer by Id",
-							"originalRequest": {
-								"method": "DELETE",
-								"header": [],
-								"url": {
-									"raw": "http://localhost:8080/customers/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"customers",
-										"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "plain",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "text/plain;charset=UTF-8"
-								},
-								{
-									"key": "Content-Length",
-									"value": "59"
-								},
-								{
-									"key": "Date",
-									"value": "Thu, 16 Feb 2023 11:52:03 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "Customer deleted by id 13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
-						}
-					]
-				},
-				{
-					"name": "List All Active Customer",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:8080/customers",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"customers"
-							]
-						}
-					},
-					"response": [
-						{
-							"name": "List All Active Customer",
-							"originalRequest": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "http://localhost:8080/customers",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"customers"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Thu, 16 Feb 2023 12:03:08 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "[\n    {\n        \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n        \"customerNbr\": \"TB3-34214\",\n        \"customerName\": \"Test Bank 6\",\n        \"contactPerson\": \"Mark Neumann\",\n        \"primaryEmail\": \"user@bank5.com\",\n        \"primaryPhone\": \"+1 124-325-6424\",\n        \"hqAddressline1\": \"12 Street Antill Tower\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"New York\",\n        \"hqPostalcode\": \"234-125\",\n        \"hqCountry\": \"US\",\n        \"createdBy\": \"unknown\",\n        \"createdAt\": \"2023-02-16T17:32:52.014\",\n        \"updatedAt\": \"2023-02-16T17:32:52.014\",\n        \"active\": true\n    }\n]"
-						}
-					]
-				},
-				{
 					"name": "Create Customer",
 					"request": {
 						"auth": {
@@ -481,7 +225,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"customerNbr\": \"TB3-34217\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\"\n}",
+							"raw": "{\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"active\": true\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -570,6 +314,176 @@
 							],
 							"cookie": [],
 							"body": "{\n    \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:32:52.014\",\n    \"active\": true\n}"
+						}
+					]
+				},
+				{
+					"name": "get Customer by Id",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/customers/d2b61482-a256-44cb-a4df-d1cf64e36d9d",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"customers",
+								"d2b61482-a256-44cb-a4df-d1cf64e36d9d"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "get Customer by Id",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/customers/d2b61482-a256-44cb-a4df-d1cf64e36d9d",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"customers",
+										"d2b61482-a256-44cb-a4df-d1cf64e36d9d"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Thu, 16 Feb 2023 12:03:19 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:32:52.014\",\n    \"active\": true\n}"
+						}
+					]
+				},
+				{
+					"name": "List All Active Customer",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/customers",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"customers"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "List All Active Customer",
+							"originalRequest": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/customers",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"customers"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Thu, 16 Feb 2023 12:03:08 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "[\n    {\n        \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n        \"customerNbr\": \"TB3-34214\",\n        \"customerName\": \"Test Bank 6\",\n        \"contactPerson\": \"Mark Neumann\",\n        \"primaryEmail\": \"user@bank5.com\",\n        \"primaryPhone\": \"+1 124-325-6424\",\n        \"hqAddressline1\": \"12 Street Antill Tower\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"New York\",\n        \"hqPostalcode\": \"234-125\",\n        \"hqCountry\": \"US\",\n        \"createdBy\": \"unknown\",\n        \"createdAt\": \"2023-02-16T17:32:52.014\",\n        \"updatedAt\": \"2023-02-16T17:32:52.014\",\n        \"active\": true\n    }\n]"
 						}
 					]
 				},
@@ -676,6 +590,92 @@
 							"body": "{\n    \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 7\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:34:31.021\",\n    \"active\": true\n}"
 						}
 					]
+				},
+				{
+					"name": "Delete Customer by Id",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/customers/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"customers",
+								"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Delete Customer by Id",
+							"originalRequest": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "http://localhost:8080/customers/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"customers",
+										"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "plain",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "text/plain;charset=UTF-8"
+								},
+								{
+									"key": "Content-Length",
+									"value": "59"
+								},
+								{
+									"key": "Date",
+									"value": "Thu, 16 Feb 2023 11:52:03 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "Customer deleted by id 13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
+						}
+					]
 				}
 			]
 		},
@@ -712,21 +712,23 @@
 					"response": []
 				},
 				{
-					"name": "Update User",
+					"name": "Get User By UserId",
 					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"email\": \"pramod.yadav@r3.com\",\n    \"firstName\": \"Pramod\",\n    \"lastName\": \"Yadav\",\n    \"isactive\": true\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "default"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "default"
 							}
-						},
+						],
 						"url": {
-							"raw": "http://localhost:8080/users/73031225-6b9b-4d5e-a287-d8262af22fd2",
+							"raw": "http://localhost:8080/users/787aa6ec-f85d-4435-82ae-3534d1a1c2f3",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -734,25 +736,27 @@
 							"port": "8080",
 							"path": [
 								"users",
-								"73031225-6b9b-4d5e-a287-d8262af22fd2"
+								"787aa6ec-f85d-4435-82ae-3534d1a1c2f3"
 							]
 						}
 					},
 					"response": [
 						{
-							"name": "Update User",
+							"name": "/users/{:id}",
 							"originalRequest": {
-								"method": "PUT",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"email\": \"pramod.yadav@r3.com\",\n    \"firstName\": \"Pramod\",\n    \"lastName\": \"Yadav\",\n    \"isactive\": true\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "default"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "default"
 									}
-								},
+								],
 								"url": {
 									"raw": "http://localhost:8080/users/73031225-6b9b-4d5e-a287-d8262af22fd2",
 									"protocol": "http",
@@ -804,11 +808,11 @@
 								},
 								{
 									"key": "Date",
-									"value": "Tue, 07 Feb 2023 14:20:17 GMT"
+									"value": "Sun, 05 Feb 2023 17:50:53 GMT"
 								}
 							],
 							"cookie": [],
-							"body": "{\n    \"id\": \"73031225-6b9b-4d5e-a287-d8262af22fd2\",\n    \"email\": \"pramod.yadav@r3.com\",\n    \"password\": \"\",\n    \"firstName\": \"Pramod\",\n    \"lastName\": \"Yadav\",\n    \"userType\": \"\",\n    \"phone\": \"\",\n    \"customerId\": null,\n    \"createdAt\": \"2023-02-05T20:36:15.884\",\n    \"updatedAt\": null,\n    \"createdBy\": \"\",\n    \"updatedBy\": \"\",\n    \"isactive\": true\n}"
+							"body": "{\n    \"id\": \"73031225-6b9b-4d5e-a287-d8262af22fd2\",\n    \"email\": \"pramod.yadav@r3.com\",\n    \"password\": null,\n    \"name\": \"Pramod Yadavnull\",\n    \"userType\": \"\",\n    \"phone\": \"\",\n    \"customerId\": \"\",\n    \"createdAt\": \"2023-02-05T20:36:15.884\",\n    \"updatedAt\": \"2023-02-05T20:36:15.884\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"isactive\": true\n}"
 						}
 					]
 				},
@@ -1026,7 +1030,108 @@
 								}
 							],
 							"cookie": [],
-							"body": "[\n    {\n        \"id\": \"a8ff1766-3dca-44ea-bb19-f550d195dc0f\",\n        \"email\": \"john.depro@r3.com\",\n        \"password\": \"\",\n        \"firstName\": \"johney\",\n        \"lastName\": \"Deprvkovitz\",\n        \"userType\": \"\",\n        \"phone\": \"\",\n        \"customerId\": null,\n        \"createdAt\": \"2023-02-07T15:59:33.193\",\n        \"updatedAt\": null,\n        \"createdBy\": \"\",\n        \"updatedBy\": \"\",\n        \"isactive\": true\n    },\n    {\n        \"id\": \"400b483d-d352-4a28-bc3d-036ac49a8390\",\n        \"email\": \"ravi.yadav@r3.com\",\n        \"password\": \"\",\n        \"firstName\": \"Ravi Yadav\",\n        \"lastName\": null,\n        \"userType\": \"\",\n        \"phone\": \"\",\n        \"customerId\": null,\n        \"createdAt\": \"2023-02-05T20:43:14.718\",\n        \"updatedAt\": null,\n        \"createdBy\": \"\",\n        \"updatedBy\": \"\",\n        \"isactive\": true\n    },\n    {\n        \"id\": \"4c9f03c9-d285-4581-a0a7-39591866b738\",\n        \"email\": \"sandip.yadav@r3.com\",\n        \"password\": \"\",\n        \"firstName\": \"Sandip Yadav\",\n        \"lastName\": null,\n        \"userType\": \"\",\n        \"phone\": \"\",\n        \"customerId\": null,\n        \"createdAt\": \"2023-02-05T23:10:15.273\",\n        \"updatedAt\": null,\n        \"createdBy\": \"\",\n        \"updatedBy\": \"\",\n        \"isactive\": true\n    },\n    {\n        \"id\": \"00dd822b-6472-4a32-b683-de1d22fb9dad\",\n        \"email\": null,\n        \"password\": \"\",\n        \"firstName\": null,\n        \"lastName\": null,\n        \"userType\": \"\",\n        \"phone\": \"\",\n        \"customerId\": null,\n        \"createdAt\": \"2023-02-05T19:58:20.991\",\n        \"updatedAt\": null,\n        \"createdBy\": \"\",\n        \"updatedBy\": \"\",\n        \"isactive\": true\n    },\n    {\n        \"id\": \"501de1d4-7231-4a24-8b00-1416bdaf9140\",\n        \"email\": null,\n        \"password\": \"\",\n        \"firstName\": null,\n        \"lastName\": null,\n        \"userType\": \"\",\n        \"phone\": \"\",\n        \"customerId\": null,\n        \"createdAt\": \"2023-02-05T20:26:54.269\",\n        \"updatedAt\": null,\n        \"createdBy\": \"\",\n        \"updatedBy\": \"\",\n        \"isactive\": true\n    }\n]"
+							"body": "[\n    {\n        \"id\": \"a8ff1766-3dca-44ea-bb19-f550d195dc0f\",\n        \"email\": \"pramod.yadav@r3.com\",\n        \"password\": \"\",\n        \"firstName\": \"Pramod\",\n        \"lastName\": \"Yadav\",\n        \"userType\": \"\",\n        \"phone\": \"\",\n        \"customerId\": null,\n        \"createdAt\": \"2023-02-07T15:59:33.193\",\n        \"updatedAt\": null,\n        \"createdBy\": \"\",\n        \"updatedBy\": \"\",\n        \"isactive\": true\n    },\n    {\n        \"id\": \"400b483d-d352-4a28-bc3d-036ac49a8390\",\n        \"email\": \"ravi.yadav@r3.com\",\n        \"password\": \"\",\n        \"firstName\": \"Ravi Yadav\",\n        \"lastName\": null,\n        \"userType\": \"\",\n        \"phone\": \"\",\n        \"customerId\": null,\n        \"createdAt\": \"2023-02-05T20:43:14.718\",\n        \"updatedAt\": null,\n        \"createdBy\": \"\",\n        \"updatedBy\": \"\",\n        \"isactive\": true\n    },\n    {\n        \"id\": \"4c9f03c9-d285-4581-a0a7-39591866b738\",\n        \"email\": \"sandip.yadav@r3.com\",\n        \"password\": \"\",\n        \"firstName\": \"Sandip Yadav\",\n        \"lastName\": null,\n        \"userType\": \"\",\n        \"phone\": \"\",\n        \"customerId\": null,\n        \"createdAt\": \"2023-02-05T23:10:15.273\",\n        \"updatedAt\": null,\n        \"createdBy\": \"\",\n        \"updatedBy\": \"\",\n        \"isactive\": true\n    },\n    {\n        \"id\": \"00dd822b-6472-4a32-b683-de1d22fb9dad\",\n        \"email\": null,\n        \"password\": \"\",\n        \"firstName\": null,\n        \"lastName\": null,\n        \"userType\": \"\",\n        \"phone\": \"\",\n        \"customerId\": null,\n        \"createdAt\": \"2023-02-05T19:58:20.991\",\n        \"updatedAt\": null,\n        \"createdBy\": \"\",\n        \"updatedBy\": \"\",\n        \"isactive\": true\n    },\n    {\n        \"id\": \"501de1d4-7231-4a24-8b00-1416bdaf9140\",\n        \"email\": null,\n        \"password\": \"\",\n        \"firstName\": null,\n        \"lastName\": null,\n        \"userType\": \"\",\n        \"phone\": \"\",\n        \"customerId\": null,\n        \"createdAt\": \"2023-02-05T20:26:54.269\",\n        \"updatedAt\": null,\n        \"createdBy\": \"\",\n        \"updatedBy\": \"\",\n        \"isactive\": true\n    }\n]"
+						}
+					]
+				},
+				{
+					"name": "Update User",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"pramod.yadav@r3.com\",\n    \"firstName\": \"Pramod\",\n    \"lastName\": \"Yadav\",\n    \"isactive\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/users/73031225-6b9b-4d5e-a287-d8262af22fd2",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"users",
+								"73031225-6b9b-4d5e-a287-d8262af22fd2"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Update User",
+							"originalRequest": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"pramod.yadav@r3.com\",\n    \"firstName\": \"Pramod\",\n    \"lastName\": \"Yadav\",\n    \"isactive\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/users/73031225-6b9b-4d5e-a287-d8262af22fd2",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"users",
+										"73031225-6b9b-4d5e-a287-d8262af22fd2"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Tue, 07 Feb 2023 14:20:17 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"id\": \"73031225-6b9b-4d5e-a287-d8262af22fd2\",\n    \"email\": \"pramod.yadav@r3.com\",\n    \"password\": \"\",\n    \"firstName\": \"Pramod\",\n    \"lastName\": \"Yadav\",\n    \"userType\": \"\",\n    \"phone\": \"\",\n    \"customerId\": null,\n    \"createdAt\": \"2023-02-05T20:36:15.884\",\n    \"updatedAt\": null,\n    \"createdBy\": \"\",\n    \"updatedBy\": \"\",\n    \"isactive\": true\n}"
 						}
 					]
 				},
@@ -1134,63 +1239,65 @@
 							"body": "{\n    \"id\": \"73031225-6b9b-4d5e-a287-d8262af22fd2\",\n    \"email\": \"pramod.yadav@r3.com\",\n    \"password\": null,\n    \"name\": \"Pramod Yadavnull\",\n    \"userType\": \"\",\n    \"phone\": \"\",\n    \"customerId\": \"\",\n    \"createdAt\": \"2023-02-05T20:36:15.884\",\n    \"updatedAt\": \"2023-02-05T20:36:15.884\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"isactive\": true\n}"
 						}
 					]
-				},
+				}
+			]
+		},
+		{
+			"name": "Contracts",
+			"item": [
 				{
-					"name": "Get User By UserId",
+					"name": "Create Contract",
 					"request": {
-						"method": "GET",
-						"header": [
-							{
-								"key": "Accept",
-								"value": "application/json",
-								"type": "default"
-							},
-							{
-								"key": "Content-Type",
-								"value": "application/json",
-								"type": "default"
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"contractNbr\":\"CTR-8924\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"d9552f0b-0731-4ede-8da7-d315cca8f615\"\n    },\n    \"ncrId\": \"NCR-131984\",\n    \"status\": \"Accepted\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
 							}
-						],
+						},
 						"url": {
-							"raw": "http://localhost:8080/users/787aa6ec-f85d-4435-82ae-3534d1a1c2f3",
+							"raw": "http://localhost:8080/contracts",
 							"protocol": "http",
 							"host": [
 								"localhost"
 							],
 							"port": "8080",
 							"path": [
-								"users",
-								"787aa6ec-f85d-4435-82ae-3534d1a1c2f3"
+								"contracts"
 							]
 						}
 					},
 					"response": [
 						{
-							"name": "/users/{:id}",
+							"name": "Create Contract",
 							"originalRequest": {
-								"method": "GET",
-								"header": [
-									{
-										"key": "Accept",
-										"value": "application/json",
-										"type": "default"
-									},
-									{
-										"key": "Content-Type",
-										"value": "application/json",
-										"type": "default"
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"contractNbr\":\"CTR-8924\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"7c266013-ab0f-46ae-afa5-679a4a8b7d86\"\n    },\n    \"ncrId\": \"NCR-131984\",\n    \"status\": \"Accepted\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
 									}
-								],
+								},
 								"url": {
-									"raw": "http://localhost:8080/users/73031225-6b9b-4d5e-a287-d8262af22fd2",
+									"raw": "http://localhost:8080/contracts",
 									"protocol": "http",
 									"host": [
 										"localhost"
 									],
 									"port": "8080",
 									"path": [
-										"users",
-										"73031225-6b9b-4d5e-a287-d8262af22fd2"
+										"contracts"
 									]
 								}
 							},
@@ -1232,19 +1339,190 @@
 								},
 								{
 									"key": "Date",
-									"value": "Sun, 05 Feb 2023 17:50:53 GMT"
+									"value": "Wed, 22 Feb 2023 09:49:23 GMT"
 								}
 							],
 							"cookie": [],
-							"body": "{\n    \"id\": \"73031225-6b9b-4d5e-a287-d8262af22fd2\",\n    \"email\": \"pramod.yadav@r3.com\",\n    \"password\": null,\n    \"name\": \"Pramod Yadavnull\",\n    \"userType\": \"\",\n    \"phone\": \"\",\n    \"customerId\": \"\",\n    \"createdAt\": \"2023-02-05T20:36:15.884\",\n    \"updatedAt\": \"2023-02-05T20:36:15.884\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"isactive\": true\n}"
+							"body": "{\n    \"id\": \"b8f14327-0f35-4901-a463-f2c5e700f84a\",\n    \"contractNbr\": \"CTR-8924\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"7c266013-ab0f-46ae-afa5-679a4a8b7d86\",\n        \"customerNbr\": \"TB3-34214\",\n        \"customerName\": \"Test Bank 6\",\n        \"contactPerson\": \"Mark Neumann\",\n        \"primaryEmail\": \"user@bank5.com\",\n        \"primaryPhone\": \"+1 124-325-6424\",\n        \"hqAddressline1\": \"12 Street Antill Tower\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"New York\",\n        \"hqPostalcode\": \"234-125\",\n        \"hqCountry\": \"US\",\n        \"createdBy\": \"unknown\",\n        \"createdAt\": \"2023-02-22T15:19:05.033\",\n        \"updatedAt\": \"2023-02-22T15:19:05.033\",\n        \"active\": true\n    },\n    \"ncrId\": \"NCR-131984\",\n    \"status\": \"Accepted\",\n    \"startDate\": \"2023-02-15\",\n    \"endDate\": \"2024-02-15\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-22T15:19:23.689\",\n    \"updatedAt\": \"2023-02-22T15:19:23.689\",\n    \"active\": true\n}"
+						},
+						{
+							"name": "Create Contract",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"contractNbr\":\"CTR-8924\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"d9552f0b-0731-4ede-8da7-d315cca8f615\"\n    },\n    \"ncrId\": \"NCR-131984\",\n    \"status\": \"Accepted\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/contracts",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"contracts"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Wed, 22 Feb 2023 16:13:48 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"id\": \"1b349f4d-c8d8-4bc0-9b1f-aa7b0e804689\",\n    \"contractNbr\": \"CTR-8924\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"d9552f0b-0731-4ede-8da7-d315cca8f615\",\n        \"customerNbr\": \"TB3-34214\",\n        \"customerName\": \"Test Bank 6\",\n        \"contactPerson\": \"Mark Neumann\",\n        \"primaryEmail\": \"user@bank5.com\",\n        \"primaryPhone\": \"+1 124-325-6424\",\n        \"hqAddressline1\": \"12 Street Antill Tower\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"New York\",\n        \"hqPostalcode\": \"234-125\",\n        \"hqCountry\": \"US\",\n        \"createdBy\": \"unknown\",\n        \"createdAt\": \"2023-02-22T21:37:11.927\",\n        \"updatedAt\": \"2023-02-22T21:37:11.927\",\n        \"active\": true\n    },\n    \"ncrId\": \"NCR-131984\",\n    \"status\": \"Accepted\",\n    \"startDate\": \"2023-02-15\",\n    \"endDate\": \"2024-02-15\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-22T21:43:48.723\",\n    \"updatedAt\": \"2023-02-22T21:43:48.723\",\n    \"active\": true\n}"
 						}
 					]
-				}
-			]
-		},
-		{
-			"name": "Contracts",
-			"item": [
+				},
+				{
+					"name": "Create Contract Service",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_reloc\",\n    \"serviceDesc\": \"\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"createdAt\": \"2023-02-07T22:37:55.94\",\n    \"updatedAt\": \"2023-02-07T22:37:55.94\",\n    \"active\": true\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/contracts/b8f14327-0f35-4901-a463-f2c5e700f84a/services",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"contracts",
+								"b8f14327-0f35-4901-a463-f2c5e700f84a",
+								"services"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Create Contract Service",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_reloc\",\n    \"serviceDesc\": \"\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"createdAt\": \"2023-02-07T22:37:55.94\",\n    \"updatedAt\": \"2023-02-07T22:37:55.94\",\n    \"active\": true\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/contracts/b8f14327-0f35-4901-a463-f2c5e700f84a/services",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"contracts",
+										"b8f14327-0f35-4901-a463-f2c5e700f84a",
+										"services"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Wed, 22 Feb 2023 10:06:24 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"id\": \"37f3b25a-a2df-47b9-99e6-a522453abe5c\",\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-07T22:37:55.94\",\n    \"updatedAt\": \"2023-02-07T22:37:55.94\",\n    \"active\": true\n}"
+						}
+					]
+				},
 				{
 					"name": "get Contract by Id",
 					"request": {
@@ -1360,7 +1638,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/contracts",
+							"raw": "http://localhost:8080/contracts?page=0&size=5",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -1368,6 +1646,16 @@
 							"port": "8080",
 							"path": [
 								"contracts"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "5"
+								}
 							]
 						}
 					},
@@ -1444,58 +1732,70 @@
 					]
 				},
 				{
-					"name": "Create Contract",
+					"name": "Find Contract by Customer",
 					"request": {
 						"auth": {
 							"type": "noauth"
 						},
-						"method": "POST",
+						"method": "GET",
 						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"contractNbr\":\"CTR-8924\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"d3b1e6d2-8dc1-4052-8fd2-7da54bf646e8\"\n    },\n    \"ncrId\": \"NCR-131984\",\n    \"status\": \"Accepted\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
 						"url": {
-							"raw": "http://localhost:8080/contracts",
+							"raw": "http://localhost:8080/contracts/findByCustomer?customer=3e984-242552f4-47267a0b-242&page=0&size=5",
 							"protocol": "http",
 							"host": [
 								"localhost"
 							],
 							"port": "8080",
 							"path": [
-								"contracts"
+								"contracts",
+								"findByCustomer"
+							],
+							"query": [
+								{
+									"key": "customer",
+									"value": "3e984-242552f4-47267a0b-242"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "5"
+								}
 							]
 						}
 					},
 					"response": [
 						{
-							"name": "Create Contract",
+							"name": "find contracts by Customer",
 							"originalRequest": {
-								"method": "POST",
+								"method": "GET",
 								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"contractNbr\":\"CTR-8924\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"7c266013-ab0f-46ae-afa5-679a4a8b7d86\"\n    },\n    \"ncrId\": \"NCR-131984\",\n    \"status\": \"Accepted\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
 								"url": {
-									"raw": "http://localhost:8080/contracts",
+									"raw": "http://localhost:8080/contracts/findByCustomer?customer=3e984-242552f4-47267a0b-242&page=0&size=5",
 									"protocol": "http",
 									"host": [
 										"localhost"
 									],
 									"port": "8080",
 									"path": [
-										"contracts"
+										"contracts",
+										"findByCustomer"
+									],
+									"query": [
+										{
+											"key": "customer",
+											"value": "3e984-242552f4-47267a0b-242"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "5"
+										}
 									]
 								}
 							},
@@ -1503,6 +1803,14 @@
 							"code": 200,
 							"_postman_previewlanguage": "json",
 							"header": [
+								{
+									"key": "X-Total-Count",
+									"value": "1"
+								},
+								{
+									"key": "X-PAGE-Count",
+									"value": "1"
+								},
 								{
 									"key": "X-Content-Type-Options",
 									"value": "nosniff"
@@ -1537,11 +1845,11 @@
 								},
 								{
 									"key": "Date",
-									"value": "Wed, 22 Feb 2023 09:49:23 GMT"
+									"value": "Wed, 22 Feb 2023 10:07:55 GMT"
 								}
 							],
 							"cookie": [],
-							"body": "{\n    \"id\": \"b8f14327-0f35-4901-a463-f2c5e700f84a\",\n    \"contractNbr\": \"CTR-8924\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"7c266013-ab0f-46ae-afa5-679a4a8b7d86\",\n        \"customerNbr\": \"TB3-34214\",\n        \"customerName\": \"Test Bank 6\",\n        \"contactPerson\": \"Mark Neumann\",\n        \"primaryEmail\": \"user@bank5.com\",\n        \"primaryPhone\": \"+1 124-325-6424\",\n        \"hqAddressline1\": \"12 Street Antill Tower\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"New York\",\n        \"hqPostalcode\": \"234-125\",\n        \"hqCountry\": \"US\",\n        \"createdBy\": \"unknown\",\n        \"createdAt\": \"2023-02-22T15:19:05.033\",\n        \"updatedAt\": \"2023-02-22T15:19:05.033\",\n        \"active\": true\n    },\n    \"ncrId\": \"NCR-131984\",\n    \"status\": \"Accepted\",\n    \"startDate\": \"2023-02-15\",\n    \"endDate\": \"2024-02-15\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-22T15:19:23.689\",\n    \"updatedAt\": \"2023-02-22T15:19:23.689\",\n    \"active\": true\n}"
+							"body": "[\n    {\n        \"id\": \"e3e3e66b-4290-440c-b8f8-42e722470c0e\",\n        \"contractNbr\": \"CTR-8924\",\n        \"category\": \"service\",\n        \"customer\": {\n            \"id\": \"d3b1e6d2-8dc1-4052-8fd2-7da54bf646e8\",\n            \"customerNbr\": \"TB3-34214\",\n            \"customerName\": \"Test Bank 6\",\n            \"contactPerson\": \"Mark Neumann\",\n            \"primaryEmail\": \"user@bank5.com\",\n            \"primaryPhone\": \"+1 124-325-6424\",\n            \"hqAddressline1\": \"12 Street Antill Tower\",\n            \"hqAddressline2\": \"\",\n            \"hqState\": \"\",\n            \"hqCity\": \"New York\",\n            \"hqPostalcode\": \"234-125\",\n            \"hqCountry\": \"US\",\n            \"createdBy\": \"unknown\",\n            \"createdAt\": \"2023-02-22T15:37:27.374\",\n            \"updatedAt\": \"2023-02-22T15:37:27.374\",\n            \"active\": true\n        },\n        \"ncrId\": \"NCR-131984\",\n        \"status\": \"Accepted\",\n        \"startDate\": \"2023-02-15\",\n        \"endDate\": \"2024-02-15\",\n        \"createdBy\": \"unknown\",\n        \"updatedBy\": \"unknown\",\n        \"createdAt\": \"2023-02-22T15:37:41.621\",\n        \"updatedAt\": \"2023-02-22T15:37:41.621\",\n        \"active\": true\n    }\n]"
 						}
 					]
 				},
@@ -1826,112 +2134,6 @@
 					]
 				},
 				{
-					"name": "Create Contract Service",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_reloc\",\n    \"serviceDesc\": \"\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"createdAt\": \"2023-02-07T22:37:55.94\",\n    \"updatedAt\": \"2023-02-07T22:37:55.94\",\n    \"active\": true\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:8080/contracts/b8f14327-0f35-4901-a463-f2c5e700f84a/services",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"contracts",
-								"b8f14327-0f35-4901-a463-f2c5e700f84a",
-								"services"
-							]
-						}
-					},
-					"response": [
-						{
-							"name": "Create Contract Service",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_reloc\",\n    \"serviceDesc\": \"\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"createdAt\": \"2023-02-07T22:37:55.94\",\n    \"updatedAt\": \"2023-02-07T22:37:55.94\",\n    \"active\": true\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/contracts/b8f14327-0f35-4901-a463-f2c5e700f84a/services",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"contracts",
-										"b8f14327-0f35-4901-a463-f2c5e700f84a",
-										"services"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Wed, 22 Feb 2023 10:06:24 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"id\": \"37f3b25a-a2df-47b9-99e6-a522453abe5c\",\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-07T22:37:55.94\",\n    \"updatedAt\": \"2023-02-07T22:37:55.94\",\n    \"active\": true\n}"
-						}
-					]
-				},
-				{
 					"name": "Update Contract Service",
 					"request": {
 						"auth": {
@@ -2114,6 +2316,108 @@
 		{
 			"name": "Asset",
 			"item": [
+				{
+					"name": "Create Asset",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"9302-25-124553\",\n    \"itemInstance\": \"6228578\",\n    \"productId\": \"365-0953-3s62\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"addressLine2\": null,\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"retired\": false,\n    \"contract\": null,\n    \"status\": \"Pending\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"d3b1e6d2-8dc1-4052-8fd2-7da54bf646e8\"\n    }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/assets",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"assets"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Create Asset",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"9302-25-124553\",\n    \"itemInstance\": \"6228578\",\n    \"productId\": \"365-0953-3s62\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"addressLine2\": null,\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"retired\": false,\n    \"contract\": null,\n    \"status\": \"Pending\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"7561955e-9e2b-4b29-8408-ec357eb54bf5\"\n    }\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/assets",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"assets"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Tue, 21 Feb 2023 17:11:09 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"id\": \"0aa7f246-45c8-468c-a105-cdcf27f6c708\",\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"6228578\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"productId\": \"365-0953-3s62\",\n    \"serialNbr\": \"9302-25-124553\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"addressLine1\": \"10 Street\",\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"geotag\": \"\",\n    \"retired\": false,\n    \"status\": \"Pending\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-21T22:40:13.907\",\n    \"updatedAt\": \"2023-02-21T22:40:13.909\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"7561955e-9e2b-4b29-8408-ec357eb54bf5\",\n        \"customerNbr\": \"TB3-34214\",\n        \"customerName\": \"Test Bank 6\",\n        \"contactPerson\": \"Mark Neumann\",\n        \"primaryEmail\": \"user@bank5.com\",\n        \"primaryPhone\": \"+1 124-325-6424\",\n        \"hqAddressline1\": \"12 Street Antill Tower\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"New York\",\n        \"hqPostalcode\": \"234-125\",\n        \"hqCountry\": \"US\",\n        \"createdBy\": \"unknown\",\n        \"createdAt\": \"2023-02-21T22:39:32.498\",\n        \"updatedAt\": \"2023-02-21T22:39:32.498\",\n        \"active\": true\n    }\n}"
+						}
+					]
+				},
 				{
 					"name": "get Asset by Id",
 					"request": {
@@ -2421,7 +2725,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/assets/findByCustomer?customerId=7561955e-9e2b-4b29-8408-ec357eb54bf5",
+							"raw": "http://localhost:8080/assets/findByCustomer?customerId=7561955e-9e2b-4b29-8408-ec357eb54bf5&page=0&size=5",
 							"protocol": "http",
 							"host": [
 								"localhost"
@@ -2435,113 +2739,19 @@
 								{
 									"key": "customerId",
 									"value": "7561955e-9e2b-4b29-8408-ec357eb54bf5"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "5"
 								}
 							]
 						}
 					},
 					"response": []
-				},
-				{
-					"name": "Create Asset",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"9302-25-124553\",\n    \"itemInstance\": \"6228578\",\n    \"productId\": \"365-0953-3s62\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"addressLine2\": null,\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"retired\": false,\n    \"contract\": null,\n    \"status\": \"Pending\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"d3b1e6d2-8dc1-4052-8fd2-7da54bf646e8\"\n    }\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:8080/assets",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"assets"
-							]
-						}
-					},
-					"response": [
-						{
-							"name": "Create Asset",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"9302-25-124553\",\n    \"itemInstance\": \"6228578\",\n    \"productId\": \"365-0953-3s62\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"geotag\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"addressLine2\": null,\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"retired\": false,\n    \"contract\": null,\n    \"status\": \"Pending\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"7561955e-9e2b-4b29-8408-ec357eb54bf5\"\n    }\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/assets",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"assets"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Tue, 21 Feb 2023 17:11:09 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"id\": \"0aa7f246-45c8-468c-a105-cdcf27f6c708\",\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"6228578\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"productId\": \"365-0953-3s62\",\n    \"serialNbr\": \"9302-25-124553\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"addressLine1\": \"10 Street\",\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"geotag\": \"\",\n    \"retired\": false,\n    \"status\": \"Pending\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-02-21T22:40:13.907\",\n    \"updatedAt\": \"2023-02-21T22:40:13.909\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"7561955e-9e2b-4b29-8408-ec357eb54bf5\",\n        \"customerNbr\": \"TB3-34214\",\n        \"customerName\": \"Test Bank 6\",\n        \"contactPerson\": \"Mark Neumann\",\n        \"primaryEmail\": \"user@bank5.com\",\n        \"primaryPhone\": \"+1 124-325-6424\",\n        \"hqAddressline1\": \"12 Street Antill Tower\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"New York\",\n        \"hqPostalcode\": \"234-125\",\n        \"hqCountry\": \"US\",\n        \"createdBy\": \"unknown\",\n        \"createdAt\": \"2023-02-21T22:39:32.498\",\n        \"updatedAt\": \"2023-02-21T22:39:32.498\",\n        \"active\": true\n    }\n}"
-						}
-					]
 				},
 				{
 					"name": "Update Asset",
@@ -2653,6 +2863,37 @@
 			"name": "Sites",
 			"item": [
 				{
+					"name": "Create Site",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ncrSiteId\": \"SITE-001\",\n    \"customerId\": \"d3b1e6d2-8dc1-4052-8fd2-7da54bf646e8\",\n    \"name\": \"Ncr site 1\",\n    \"originalCorp\": \"NCR Corporation\",\n    \"branchNo\": \"98235-35-12451\",\n    \"siteStatus\": \"closed\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"addressLine2\": null,\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"geotag\": \"\",\n    \"serviceLocationCode\": \"SERV-1242\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"\",\n    \"sitePrefLang\": \"\"\n }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8080/sites",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"sites"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "get Site by Id",
 					"request": {
 						"auth": {
@@ -2750,37 +2991,6 @@
 					"response": []
 				},
 				{
-					"name": "Create Site",
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"ncrSiteId\": \"SITE-001\",\n    \"customerId\": \"d3b1e6d2-8dc1-4052-8fd2-7da54bf646e8\",\n    \"name\": \"Ncr site 1\",\n    \"originalCorp\": \"NCR Corporation\",\n    \"branchNo\": \"98235-35-12451\",\n    \"siteStatus\": \"closed\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"addressLine2\": null,\n    \"city\": \"NY\",\n    \"state\": \"\",\n    \"province\": \"\",\n    \"postalCode\": \"\",\n    \"country\": \"US\",\n    \"geotag\": \"\",\n    \"serviceLocationCode\": \"SERV-1242\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"\",\n    \"sitePrefLang\": \"\"\n }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:8080/sites",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"sites"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Update Site",
 					"request": {
 						"auth": {
@@ -2862,6 +3072,142 @@
 								"sites",
 								"920e009d-faea-4cfa-b003-4295617d2569",
 								"reject"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Bulk Import Export",
+			"item": [
+				{
+					"name": "Customer Bulk Import",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"value": "",
+									"type": "default"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://localhost:8080/impex/import/customers",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"impex",
+								"import",
+								"customers"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Contract Bulk Import",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "file",
+							"file": {}
+						},
+						"url": {
+							"raw": "http://localhost:8080/impex/import/contracts",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"impex",
+								"import",
+								"contracts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Asset Bulk Import",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "file",
+							"file": {}
+						},
+						"url": {
+							"raw": "http://localhost:8080/impex/import/assets",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"impex",
+								"import",
+								"assets"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Service Bulk Import",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "file",
+							"file": {}
+						},
+						"url": {
+							"raw": "http://localhost:8080/impex/import/services",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"impex",
+								"import",
+								"services"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Site Bulk Import",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "file",
+							"file": {}
+						},
+						"url": {
+							"raw": "http://localhost:8080/impex/import/sites",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"impex",
+								"import",
+								"sites"
 							]
 						}
 					},

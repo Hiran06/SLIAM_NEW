@@ -13,7 +13,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 @BelongsToContract(AssetContract::class)
-class Asset(
+class AssetState(
     val id: UUID,
     val assetType: AssetType,
     val manufacturer: String,

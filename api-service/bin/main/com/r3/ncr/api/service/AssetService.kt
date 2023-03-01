@@ -79,7 +79,7 @@ class AssetServiceImpl(
     }
 
     override fun deleteAsset(assetId: String) {
-        assetRepository.findById(assetId).orElseThrow {
+        val optAsset = assetRepository.findById(assetId).orElseThrow {
             error("Asset Id:$assetId  does not exist")
         }
         assetRepository.deleteAsset(assetId)

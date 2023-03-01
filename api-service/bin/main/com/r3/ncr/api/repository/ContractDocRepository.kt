@@ -13,8 +13,8 @@ interface ContractDocRepository : JpaRepository<ContractDoc, String?> {
 
     fun findByContract(contractId: String): List<ContractDoc>
 
-    @Query("select u from ContractDoc u where u.isactive = true and isdeleted = false")
-    fun listActiveContractDoc(): List<ContractDoc>
+    @Query("from ContractDoc u where u.contract.id = :contractId and u.isactive = true and isdeleted = false")
+    fun listActiveContractDoc(contractId: String): List<ContractDoc>
 
     @Modifying
     @Transactional

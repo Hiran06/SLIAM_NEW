@@ -13,6 +13,7 @@ interface ServiceRepository : JpaRepository<Service, String?> {
 
     fun findByServiceNbr(serviceNbr: String): Optional<Service>
 
+    @Query("from Service u where u.contract.id = :contractId and u.isactive = true and isdeleted = false")
     fun findByContract(contractId: String): List<Service>
 
     @Query("from Service u where u.isactive = true and isdeleted = false")
@@ -20,7 +21,7 @@ interface ServiceRepository : JpaRepository<Service, String?> {
 
     @Modifying
     @Transactional
-    @Query("update Service set isdeleted = true where id = :serviceId")
+    @Query("update Service set isactive = false, isdeleted = true where id = :serviceId")
     fun deleteContractservice(serviceId: String)
 
 }

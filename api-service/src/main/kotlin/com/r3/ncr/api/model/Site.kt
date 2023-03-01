@@ -23,7 +23,7 @@ data class Site(
     val name: String,
 
     @Column(name = "original_corp")
-    val originalCorp: String,
+    val originalCorp: String?,
 
     @Column(name = "branch_no")
     val branchNo: String,
@@ -48,10 +48,10 @@ data class Site(
     val city: String,
 
     @Column(name = "state")
-    val state: String,
+    val state: String?,
 
     @Column(name = "province")
-    val province: String,
+    val province: String?,
 
     @Column(name = "postal_code")
     val postalCode: String,
@@ -60,7 +60,7 @@ data class Site(
     val country: String,
 
     @Column(name = "geotag")
-    val geotag: String,
+    val geotag: String?,
 
     @Column(name = "service_locationcode")
     val serviceLocationCode: String,
