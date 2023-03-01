@@ -45,7 +45,6 @@ class AssetController(private val assetService: AssetService) {
             )
         }
     }
-
     @GetMapping
     //@PreAuthorize("hasAuthority('ncr_admin')")
     fun getAllActiveAsset(
@@ -97,7 +96,6 @@ class AssetController(private val assetService: AssetService) {
             )
         }
     }
-
     @GetMapping("/findByContract")
     //@PreAuthorize("hasAuthority('ncr_admin')")
     fun findAssetByContract(@RequestParam contract: String): ResponseEntity<Any?> {
@@ -114,7 +112,6 @@ class AssetController(private val assetService: AssetService) {
             )
         }
     }
-
     @GetMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr')")
     fun getAssetById(@PathVariable assetId: String): ResponseEntity<Any?> {
@@ -199,7 +196,6 @@ class AssetController(private val assetService: AssetService) {
             )
         }
     }
-
     @PutMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr_admin')")
     fun updateAsset(
@@ -230,7 +226,6 @@ class AssetController(private val assetService: AssetService) {
             }
         }
     }
-
     @DeleteMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr_admin')")
     fun deleteAssetById(principal: Principal?, @PathVariable assetId: String): ResponseEntity<Any> {

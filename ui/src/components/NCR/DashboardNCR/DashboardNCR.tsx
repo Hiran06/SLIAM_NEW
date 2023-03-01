@@ -54,14 +54,16 @@ const DashboardNCR: React.FC = () => {
                   Contracts
                 </Link>
               </Menu.Item>
-              <Menu.Item key="clients">
+              <Menu.Item key="Customers">
                 <Link
                   className={
-                    location.pathname === `${ROUTES.CLIENTS}` ? 'active' : ''
+                    location.pathname.includes(`${ROUTES.CUSTOMERS}`) === true
+                      ? 'active'
+                      : ''
                   }
-                  to={ROUTES.CLIENTS}
+                  to={ROUTES.CUSTOMERS}
                 >
-                  Clients
+                  Customers
                 </Link>
               </Menu.Item>
             </Menu>

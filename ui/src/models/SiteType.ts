@@ -1,0 +1,22 @@
+export type SiteType = {
+  ncrSiteId: string;
+  customerId: string;
+  name: string;
+  originalCorp: string;
+  branchNo: string;
+  siteStatus: string;
+  sitePulse: string;
+  siteDuns: string;
+  addressLine1: string;
+  addressLine2: null;
+  city: string;
+  state: string;
+  province: string;
+  postalCode: string;
+  country: string;
+  geotag: string;
+  serviceLocationCode: string;
+  siteUsage: string;
+  channelOrgCode: string;
+  sitePrefLang: string;
+};

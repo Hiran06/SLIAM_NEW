@@ -17,4 +17,3 @@ spring:
     url: jdbc:h2:mem:db1
 
 uploads-dir: ./build/uploads
-

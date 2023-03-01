@@ -4,8 +4,10 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 import Login from './components/Login/Login';
 import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
+import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
 import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
 import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
+import * as ROUTES from './Routes/Routes';
 
 const App = () => {
   return (
@@ -28,6 +30,22 @@ const App = () => {
                     />
                   );
               })}
+              {/* NESTED PROJECT ROUTES */}
+              <Route
+                path={ROUTES.CLIENT_PROFILE}
+                element={<NCRClientDashboard />}
+              >
+                {NCRRoutes.map((route, index: any) => {
+                  if (route.routeType === routeType.client)
+                    return (
+                      <Route
+                        key={routeType.client}
+                        path={route.path}
+                        element={route.element}
+                      />
+                    );
+                })}
+              </Route>
             </Route>
             <Route path="/dashboard" element={<DashboardNCRClient />}>
               {NCRClientRoutes.map((route) => {
