@@ -27,7 +27,7 @@ data class Service(
 
     @ManyToOne
     @JoinColumn(name = "site_id", referencedColumnName = "id")
-    val site: Site,
+    val site: Site?,
 
     @Column(name = "created_by")
     val createdBy: String,
