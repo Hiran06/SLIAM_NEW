@@ -2,7 +2,6 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.ServiceCategory
