@@ -21,6 +21,7 @@ class Contract(
     val endDate: LocalDate?,
     //val assets: Set<Tuple<ContractId,LocationUUID>>?,
     //val locations: Set<Location>,
+    //val services: Set<Service>,
     val updatedAt: LocalDateTime,
     val createdAt: LocalDateTime,
 
