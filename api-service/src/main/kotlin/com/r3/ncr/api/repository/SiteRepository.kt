@@ -22,6 +22,6 @@ interface SiteRepository : JpaRepository<Site, String?> {
 
     @Modifying
     @Transactional
-    @Query("update Site set isdeleted = true where id = :siteId")
+    @Query("update Site set isactive = false, isdeleted = true where id = :siteId")
     fun deleteSite(siteId: String)
 }

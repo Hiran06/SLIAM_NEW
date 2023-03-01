@@ -142,7 +142,7 @@ class AssetController(private val assetService: AssetService) {
     ): ResponseEntity<Any?> {
         logger.info("getting active asset list of Customer: $customerId")
         return try {
-            //TODO:: get Customer Id implicitly using header/principal info
+            //TODO:: get Customer Id implicitly using header/principal info & fetch based on one or more status
             val pageable: Pageable = PageRequest.of(page, size)
             val assetPage = assetService.listAssetByCustomerId(customerId, pageable)
 
@@ -165,6 +165,9 @@ class AssetController(private val assetService: AssetService) {
     fun accept(@PathVariable assetId: String): ResponseEntity<Any?> {
         logger.info("Accept asset by id $assetId")
         return try {
+            //TODO:: Impl Accept Asset Functionality
+
+
 
             ResponseEntity(null, HttpStatus.OK)
         } catch (e: Exception) {
@@ -182,6 +185,9 @@ class AssetController(private val assetService: AssetService) {
     fun reject(@PathVariable assetId: String): ResponseEntity<Any?> {
         logger.info("Reject asset by id $assetId")
         return try {
+            //TODO:: Impl reject Asset Functionality
+
+
 
             ResponseEntity(null, HttpStatus.OK)
         } catch (e: Exception) {

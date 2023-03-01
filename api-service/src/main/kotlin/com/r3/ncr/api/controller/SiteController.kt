@@ -124,6 +124,7 @@ class SiteController(private var siteService: SiteService) {
     fun accept(@PathVariable siteId: String): ResponseEntity<Any?> {
         logger.info("Accept Contract by id $siteId")
         return try {
+            //TODO:: Impl Accept Site Functionality
 
             ResponseEntity(null, HttpStatus.OK)
         } catch (e: Exception) {
@@ -141,6 +142,7 @@ class SiteController(private var siteService: SiteService) {
     fun reject(@PathVariable siteId: String): ResponseEntity<Any?> {
         logger.info("Reject Contract by id $siteId")
         return try {
+            //TODO:: Impl reject Site Functionality
 
             ResponseEntity(null, HttpStatus.OK)
         } catch (e: Exception) {

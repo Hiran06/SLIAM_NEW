@@ -12,7 +12,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 
 @BelongsToContract(ContractContract::class)
-class Contract(
+class ContractState(
     val ncr: AbstractParty,
     val client: AbstractParty,
     val id: UUID,
