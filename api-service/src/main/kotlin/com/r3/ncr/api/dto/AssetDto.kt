@@ -5,13 +5,14 @@ import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.enum.AssetStatus
+import com.r3.ncr.api.model.enum.AssetType
 import java.time.LocalDateTime
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class AssetDto(
 
     val id: String? = null,
-    val assetType: String? = "ATM",
+    val assetType: AssetType? = AssetType.ATM,
     val itemInstance: String,
     val manufacturer: String,
     val productId: String,
@@ -39,7 +40,7 @@ data class AssetDto(
 ) {
     constructor(itemInstance: String, productId: String, serialNbr: String, softwareKeyId: String?) : this(
         "",
-        "",
+        AssetType.ATM,
         itemInstance,
         "",
         productId,

@@ -1,19 +1,13 @@
 package com.r3.ncr.api.service
 
-import com.r3.manawan.api.model.enum.FileType
-import com.r3.ncr.api.controller.AssetController
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.exception.InvalidUploadTypeException
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.import.*
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
-import java.security.Principal
-
 
 interface ImportExportService {
 

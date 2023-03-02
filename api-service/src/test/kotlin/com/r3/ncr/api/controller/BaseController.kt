@@ -5,6 +5,7 @@ import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.CustomerDto
 import com.r3.ncr.api.dto.SiteDto
 import com.r3.ncr.api.model.enum.AssetStatus
+import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
@@ -67,7 +68,7 @@ abstract class BaseController {
 
     fun createAssetDto(): AssetDto {
         return AssetDto(
-            assetType = "ATM",
+            assetType = AssetType.ATM,
             manufacturer = "NCR",
             itemInstance = "IT-ATM" + Random().nextInt(),
             productId = "PR-ATM-" + Random().nextInt(),

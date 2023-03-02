@@ -5,6 +5,7 @@ import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.enum.AssetStatus
+import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
@@ -29,7 +30,7 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
             try {
-                val assetType = csvRecord.get(0)
+                val assetType = AssetType.valueOf(csvRecord.get(0))
                 val itemInstance = csvRecord.get(1)
                 val manufacturer = csvRecord.get(2)
                 val productId = csvRecord.get(3)

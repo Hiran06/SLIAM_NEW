@@ -1,6 +1,6 @@
 package com.r3.ncr.api.service
 
-import com.r3.manawan.api.model.enum.FileType
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import java.net.MalformedURLException
@@ -8,12 +8,14 @@ import java.nio.file.Path
 import java.nio.file.Paths.get
 import org.springframework.core.io.Resource
 import org.springframework.core.io.UrlResource
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 
 interface FileUploadLogService {
     fun saveFile(file: FileUploadLog): FileUploadLog
     fun getById(id: String): FileUploadLog
-    fun listFile(): List<FileUploadLog>
+    fun listFile(pageable: Pageable): Page<FileUploadLog>
     fun listFile(fileType: FileType): List<FileUploadLog>
     fun loadFileAsResource(fileId: String):Resource?
 
@@ -26,7 +28,7 @@ class FileUploadLogServiceImpl(private val fileuploadLogRepository: FileUploadLo
 
     override fun getById(id: String): FileUploadLog = fileuploadLogRepository.findById(id).get()
 
-    override fun listFile(): List<FileUploadLog> = fileuploadLogRepository.findAll()
+    override fun listFile(pageable: Pageable): Page<FileUploadLog> = fileuploadLogRepository.findAll(pageable)
 
     override fun listFile(fileType: FileType): List<FileUploadLog> = fileuploadLogRepository.findAllByFileType(fileType)
 

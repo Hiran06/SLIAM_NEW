@@ -1,19 +1,12 @@
 package com.r3.ncr.api.model
 
-import com.fasterxml.jackson.annotation.JsonIgnore
-import com.r3.manawan.api.model.enum.FileType
-import java.time.LocalDate
-import javax.persistence.CascadeType
+import com.r3.ncr.api.enums.FileType
 import javax.persistence.Column
 import javax.persistence.Entity
 import javax.persistence.EnumType
 import javax.persistence.Enumerated
-import javax.persistence.FetchType
 import javax.persistence.GeneratedValue
 import javax.persistence.Id
-import javax.persistence.JoinColumn
-import javax.persistence.OneToMany
-import javax.persistence.OneToOne
 import javax.persistence.Table
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
@@ -28,28 +21,43 @@ data class FileUploadLog(
     @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String?,
 
-    @Column(name = "checksum")
-    val checkSum: String,
-
-    @Column(name = "created_date")
-    val createdDate: LocalDateTime,
-
-    @Column(name = "updated_date")
-    val updatedDate: LocalDateTime,
-
-    @Column(name = "file_name")
-    val fileName: String,
-
     @Column(name = "file_location")
     val fileLocation: String,
+
+    @Column(name = "src_file")
+    val srcFile: String,
+
+    @Column(name = "summary_file")
+    val summaryFile: String,
+
+    @Column(name = "src_checksum")
+    val srcCheckSum: String,
+
+    @Column(name = "summary_checksum")
+    val summaryCheckSum: String,
+
+    @Column(name = "new_count")
+    val newCount: Int,
+
+    @Column(name = "update_count")
+    val updateCount: Int,
+
+    @Column(name = "failed_count")
+    val failedCount: Int,
+
+    @Column(name = "execution_time")
+    val executionTime: Long,
 
     @Column(name = "file_type")
     @Enumerated(EnumType.STRING)
     val fileType: FileType,
 
     @Column(name = "uploaded_by")
-    var uploadedBy: String
+    var uploadedBy: String,
+
+    @Column(name = "uploaded_at")
+    val uploadedAt: LocalDateTime
 
 ) {
-    constructor() : this(null, "", LocalDateTime.now(), LocalDateTime.now(), "","", FileType.default, "0")
+    constructor( uuid: String, fileLocation: String, srcFile: String, srcChecksum: String, fileType: FileType, uploadedBy: String) : this(uuid, fileLocation, srcFile,"",srcChecksum,"",0,0,0,0L, fileType, uploadedBy, LocalDateTime.now())
 }

@@ -1,10 +1,8 @@
 package com.r3.ncr.api.controller
 
 import com.google.common.io.ByteStreams.toByteArray
-import com.r3.manawan.api.model.enum.FileType
-import com.r3.ncr.api.dto.ErrorCodes
-import com.r3.ncr.api.dto.ErrorResponse
-import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.ImportExportService
@@ -18,9 +16,13 @@ import java.util.UUID
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.util.StringUtils
+import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
@@ -138,6 +140,31 @@ open class ImportExportController(private val importExportService: ImportExportS
         }
     }
 
+    @GetMapping("/import/logs")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
+    fun listUploadLog(
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "50") size: Int
+    ): ResponseEntity<Any?> {
+        logger.info("getting Upload log list")
+        return try {
+            val pageable: Pageable = PageRequest.of(page, size)
+            val logPage = fileUploadLogService.listFile(pageable)
+
+            val headers = HttpHeaders()
+            headers.add("X-Total-Count", logPage.totalElements.toString())
+            headers.add("X-PAGE-Count", logPage.totalPages.toString())
+            ResponseEntity(logPage.content.map { it.toFileUploadLogDto() }.toMutableList(), headers, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
     private fun executeImport(principal: Principal?, importType: FileType, file: MultipartFile): ResponseEntity<Any> {
         if (ImpexUtil.hasCSVFormat(file)) {
             return ResponseEntity(
@@ -169,13 +196,11 @@ open class ImportExportController(private val importExportService: ImportExportS
         // Copy file to the target location (Replacing existing file with the same name)
         val targetLocation = fileStorageLocation.resolve(newFileName)
         val fileSave = fileUploadLogService.saveFile(
-                FileUploadLog(
+            FileUploadLog(
                     fileID,
-                    fileChecksum.toString(),
-                    LocalDateTime.now(),
-                    LocalDateTime.now(),
-                    fileName,
                     targetLocation.toString(),
+                    fileName,
+                    fileChecksum.toString(),
                     importType,
                     principal?.name!!
                 )

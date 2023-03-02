@@ -1,6 +1,7 @@
 package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.AssetStatus
+import com.r3.ncr.api.model.enum.AssetType
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -13,7 +14,7 @@ data class Asset(
     val id: String? = null,
 
     @Column(name = "asset_type", nullable = false)
-    val assetType: String? = "ATM",
+    val assetType: AssetType? = AssetType.ATM,
 
     @Column(name = "item_instance", nullable = false)
     val itemInstance: String,
@@ -96,7 +97,7 @@ data class Asset(
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
         id,
-        "ATM",
+        AssetType.ATM,
         "",
         "",
         productId,
