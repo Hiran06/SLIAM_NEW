@@ -204,7 +204,7 @@ const ClientContracts: React.FC = () => {
             disabled={
               newContract?.contractNbr === ' ' &&
               newContract?.category === '' &&
-              newContract?.customer.id === '' &&
+              newContract?.customer?.id === '' &&
               newContract?.ncrId === '' &&
               newContract?.status === '' &&
               newContract?.startDate === '' &&
