@@ -77,8 +77,8 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
     },
     {
       title: 'HQ Address Line 1',
-      dataIndex: 'hqAddressLine1',
-      key: 'hqAddressLine1',
+      dataIndex: 'hqAddressline1',
+      key: 'hqAddressline1',
     },
 
     {
