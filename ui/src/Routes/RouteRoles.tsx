@@ -7,6 +7,7 @@ import NCRContracts from '../components/NCR/NCRContracts/NCRContracts';
 import NCRCustomers from '../components/NCR/NCRCustomers/NCRCustomers';
 import NCRHome from '../components/NCR/NCRHome/NCRHome';
 import NCRUserProfile from '../components/NCR/NCRUserProfile/NCRUserProfile';
+import NCRUserProfileWrapper from '../components/NCR/NCRUserProfile/NCRUserProfileWrapper';
 import SingleAssetNCR from '../components/NCR/SingleAsset/SingleAsset';
 import SingleAsset from '../components/NCR/SingleAsset/SingleAsset';
 import SingleContract from '../components/NCR/SingleContract/SingleContract';
@@ -16,6 +17,8 @@ import SingleAssetClient from '../components/NCRClient/ClientAssets/SingleAssetC
 import NCRClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
 import ClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
 import NCRClientInfo from '../components/NCRClient/ClientInfo/ClientInfo';
+import ClientUserProfile from '../components/NCRClient/ClientUserProfile/ClientUserProfile';
+import ClientUserProfileWrapper from '../components/NCRClient/ClientUserProfile/ClientUserProfileWrapper';
 import NCRClientHome from '../components/NCRClient/NCRClientHome/NCRClientHome';
 import SingleClientContract from '../components/NCRClient/SingleClientContract/SingleClientContract';
 
@@ -94,7 +97,7 @@ export const NCRRoutes: Routes[] = [
   },
   {
     path: ROUTES.USER_PROFILE,
-    element: <NCRUserProfile />,
+    element: <NCRUserProfileWrapper />,
     routeType: routeType.ncrClient,
   },
 ];
@@ -132,7 +135,7 @@ export const NCRClientRoutes: Routes[] = [
   },
   {
     path: ROUTES.CLIENT_USER_PROFILE,
-    element: <NCRUserProfile />,
+    element: <ClientUserProfileWrapper />,
     routeType: routeType.ncrClient,
   },
 ];

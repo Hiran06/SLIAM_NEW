@@ -20,11 +20,26 @@ const DashboardNCRClient: React.FC = () => {
   const items: MenuProps['items'] = [
     {
       key: '1',
-      label: <a href="/dashboard/profile">My Profile</a>,
+      label: (
+        <Link
+          className={
+            location.pathname === `${ROUTES.CLIENT_USER_PROFILE}`
+              ? 'active'
+              : ''
+          }
+          to={ROUTES.CLIENT_USER_PROFILE}
+        >
+          My Profile
+        </Link>
+      ),
     },
     {
       key: '2',
-      label: <a href="/">Logout</a>,
+      label: (
+        <Link className={location.pathname === `${'/'}` ? 'active' : ''} to="/">
+          Logout
+        </Link>
+      ),
     },
   ];
 
