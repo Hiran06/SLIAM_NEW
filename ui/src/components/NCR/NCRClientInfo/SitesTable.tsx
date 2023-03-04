@@ -13,70 +13,14 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 
-interface SiteType {
-  key: string;
-  id: string;
-  branchNo: string;
-  address: string;
-  city: string;
-  state: string;
-  zip: string;
-  lastUpdated: string;
-  status: string;
-}
+import { SiteType } from '../../../models/SiteType';
+
 interface TableParams {
   pagination?: TablePaginationConfig;
   sortField?: string;
   sortOrder?: string;
   filters?: Record<string, FilterValue>;
 }
-
-const contractData: SiteType[] = [
-  {
-    key: '1',
-    id: 'Z123456',
-    branchNo: 'M1234',
-    address: '1088 Peachtree St NE',
-    city: 'Atlanta',
-    state: 'GA',
-    zip: '30309',
-    status: 'pending approval',
-    lastUpdated: '02/02/2023',
-  },
-  {
-    key: '2',
-    id: 'Z18756',
-    branchNo: 'R891234',
-    address: '35 Broad St NW',
-    city: 'Atlanta',
-    state: 'GA',
-    zip: '30303',
-    status: 'active',
-    lastUpdated: '02/02/2023',
-  },
-  {
-    key: '3',
-    id: 'U097877',
-    branchNo: 'T8984',
-    address: '115 W 42nd St',
-    city: 'New York',
-    state: 'NY',
-    zip: '10036',
-    status: 'inactive',
-    lastUpdated: '02/02/2023',
-  },
-  {
-    key: '4',
-    id: 'U097237',
-    branchNo: 'B898',
-    address: '800 6th Ave',
-    city: 'New York',
-    state: 'NY',
-    zip: '10001',
-    status: 'active',
-    lastUpdated: '02/02/2023',
-  },
-];
 
 const SitesTable = () => {
   const [data, setData] = useState<SiteType[]>();
@@ -88,7 +32,7 @@ const SitesTable = () => {
     },
   });
 
-  const getSingleContractView = () => {
+  const getSingleSiteView = () => {
     console.log('View Contract');
   };
 
@@ -128,17 +72,17 @@ const SitesTable = () => {
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-      render: (_, { status }) => {
+      render: (_, { siteStatus }) => {
         let color = 'green';
-        if (status === 'inactive') {
+        if (siteStatus === 'inactive') {
           color = 'volcano';
         }
-        if (status === 'pending approval') {
+        if (siteStatus === 'pending approval') {
           color = 'yellow';
         }
         return (
-          <Tag color={color} key={status}>
-            {status.toUpperCase()}
+          <Tag color={color} key={siteStatus}>
+            {siteStatus.toUpperCase()}
           </Tag>
         );
       },
@@ -153,7 +97,6 @@ const SitesTable = () => {
   const fetchData = () => {
     setLoading(true);
     setTimeout(() => {
-      setData(contractData);
       setLoading(false);
       setTableParams({
         ...tableParams,
@@ -177,7 +120,6 @@ const SitesTable = () => {
         <Card title="Site Locations" className="h-full">
           <Table
             columns={columns}
-            rowKey={(record) => record.key}
             dataSource={data}
             pagination={tableParams.pagination}
             loading={loading}
