@@ -15,6 +15,8 @@ import {
   Row,
   Select,
   Table,
+  Tabs,
+  TabsProps,
   notification,
 } from 'antd';
 import { LatLngTuple } from 'leaflet';
@@ -50,6 +52,8 @@ const SingleClientContract = () => {
   const [openAddService, setOpenAddService] = useState(false);
   const [contractService, setContractService] = useState<ServiceType>();
   const [loading, setLoading] = useState(false);
+  const [current, setCurrent] = useState('');
+
   const [deleteMessage, setDeleteMessage] = useState(
     ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
   );
@@ -66,6 +70,26 @@ const SingleClientContract = () => {
       description,
     });
   };
+  const onChange = (e: any) => {
+    setCurrent(e.key);
+  };
+  const items: TabsProps['items'] = [
+    // {
+    //   label: 'Asset Pending Tasks',
+    //   key: 'pending-tasks',
+    //   children: <AssetPendingTasks />,
+    // },
+    {
+      label: 'Services',
+      key: 'services',
+      children: <NCRAssetTable tableData={assetData!} />,
+    },
+    {
+      label: 'Assets',
+      key: 'assets',
+      children: <NCRAssetTable tableData={assetData!} />,
+    },
+  ];
 
   useEffect(() => {
     setMapData(mapData);
@@ -498,6 +522,16 @@ const SingleClientContract = () => {
           </Form.Item>
         </Form>
       </Drawer>
+      <Col span={24}>
+        <br />
+        <Tabs
+          defaultActiveKey="1"
+          className="light-tabs"
+          items={items}
+          onChange={(e) => onChange}
+        />
+        <br />
+      </Col>
       <Col span={24}>
         <br />
         <NCRAssetTable tableData={assetData!} />

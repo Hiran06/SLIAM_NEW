@@ -101,11 +101,20 @@ const NCRAssets = () => {
     } catch (error: any) {
       console.log(error?.response.data);
       setErrorAssetCreation(true);
-      openNotificationWithIcon(
-        'error',
-        `${error?.response.data.message}`,
-        'Asset creation failed'
-      );
+      if (error.response.data.status === 400) {
+        openNotificationWithIcon(
+          'error',
+          `Error please check your form fields`,
+          'Asset creation failed'
+        );
+      } else {
+        openNotificationWithIcon(
+          'error',
+          `${error?.response.data.message}`,
+          'Asset creation failed'
+        );
+      }
+
       setCreateLoading(false);
       return error;
     }

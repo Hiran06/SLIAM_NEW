@@ -1,4 +1,5 @@
 export type ServiceType = {
+  id: string;
   serviceNbr: string;
   serviceCategory: string;
   serviceDesc: string;
