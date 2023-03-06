@@ -26,6 +26,7 @@ import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
+import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
@@ -46,7 +47,8 @@ const SingleClientContract = () => {
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [assetData, setAssetData] = useState<AssetType[]>();
   const [deleteLoading, setDeleteLoading] = useState(false);
-
+  const [openAddService, setOpenAddService] = useState(false);
+  const [contractService, setContractService] = useState<ServiceType>();
   const [loading, setLoading] = useState(false);
   const [deleteMessage, setDeleteMessage] = useState(
     ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
@@ -154,16 +156,15 @@ const SingleClientContract = () => {
     }
   };
 
-  const toggleUpdate = (showInput: boolean) => {
-    const contractProps = document.getElementById('ContractProps')!;
-    const updateProps = document.getElementById('UpdateProps')!;
-
-    if (showInput) {
-      contractProps.style.display = 'none';
-      updateProps.style.display = 'block';
-    } else {
-      contractProps.style.display = 'block';
-      updateProps.style.display = 'none';
+  const addService = async () => {
+    try {
+      const response = await ContractsService.createContractService(
+        contractID,
+        contractService!
+      );
+      return response;
+    } catch (error) {
+      console.log(error);
     }
   };
 
@@ -202,6 +203,14 @@ const SingleClientContract = () => {
               onClick={() => setOpenUpdateContractModal(true)}
             >
               Update Contract
+            </Button>
+            <Button
+              className="updateAssetButton"
+              type="primary"
+              size="large"
+              onClick={() => setOpenAddService(true)}
+            >
+              Add Service
             </Button>
             <Button
               className="updateAssetButton"
@@ -284,12 +293,6 @@ const SingleClientContract = () => {
           <AssetMap redData={moveHistory} />
         </Card>
       </Col>
-      {/* <Col span={24}>
-        <br />
-        <Card title="Contract Assets">
-          <NCRAssetTable />
-        </Card>
-      </Col> */}
       <Modal
         title="Delete Contract"
         open={openDeleteContractModal}
@@ -426,6 +429,73 @@ const SingleClientContract = () => {
             />
           </Form.Item>
           <br />
+        </Form>
+      </Drawer>
+      <Drawer
+        title="Add Service"
+        open={openAddService}
+        placement="right"
+        size="large"
+        closable
+        onClose={() => setOpenAddService(false)}
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenAddService(false)}
+          >
+            Cancel
+          </Button>,
+          <Button
+            style={{ marginLeft: '10px' }}
+            key="submit"
+            type="primary"
+            size="large"
+            onClick={() => addService()}
+          >
+            Add Service
+          </Button>,
+        ]}
+      >
+        <Form>
+          {contextHolder}
+          <br />
+          <Form.Item label="Service Number">
+            <Input
+              placeholder="Enter Service Number"
+              value={contractService?.serviceNbr}
+              onChange={(e) => {
+                setContractService({
+                  ...contractService!,
+                  serviceNbr: e.target.value,
+                });
+              }}
+            />
+          </Form.Item>
+          <Form.Item label="Service Category">
+            <Input
+              placeholder="Enter Service Category"
+              value={contractService?.serviceCategory}
+              onChange={(e) =>
+                setContractService({
+                  ...contractService!,
+                  serviceCategory: e.target.value,
+                })
+              }
+            />
+          </Form.Item>
+          <Form.Item label="Service Description">
+            <Input
+              placeholder="Enter Service Description"
+              value={contractService?.serviceDesc}
+              onChange={(e) =>
+                setContractService({
+                  ...contractService!,
+                  serviceDesc: e.target.value,
+                })
+              }
+            />
+          </Form.Item>
         </Form>
       </Drawer>
       <Col span={24}>

@@ -155,7 +155,10 @@ const SingleContract = () => {
   const createContractService = async () => {
     setLoading(true);
     try {
-      const response = await ContractsService.createContractService(contractID);
+      const response = await ContractsService.createContractService(
+        contractID,
+        contractService!
+      );
       openNotificationWithIcon(
         'success',
         'Success',
@@ -170,19 +173,6 @@ const SingleContract = () => {
         'Contract service creation failed'
       );
       setLoading(false);
-    }
-  };
-
-  const toggleUpdate = (showInput: boolean) => {
-    const contractProps = document.getElementById('ContractProps')!;
-    const updateProps = document.getElementById('UpdateProps')!;
-
-    if (showInput) {
-      contractProps.style.display = 'none';
-      updateProps.style.display = 'block';
-    } else {
-      contractProps.style.display = 'block';
-      updateProps.style.display = 'none';
     }
   };
 
