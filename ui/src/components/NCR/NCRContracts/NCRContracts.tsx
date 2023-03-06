@@ -89,17 +89,6 @@ const ClientContracts: React.FC = () => {
 
   const [tableSpan, setSpan] = useState<number>(24);
 
-  const toggleAddContract = (showAdd: boolean) => {
-    const addContract = document.getElementById('addContract')!;
-    if (showAdd) {
-      addContract.style.display = 'block';
-      setSpan(18);
-    } else {
-      addContract.style.display = 'none';
-      setSpan(24);
-    }
-  };
-
   return (
     <Row gutter={16}>
       <Col span={24}>

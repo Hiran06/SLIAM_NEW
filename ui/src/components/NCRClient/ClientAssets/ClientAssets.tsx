@@ -61,7 +61,6 @@ const ClientAssets = () => {
   const [loadingButton, setLoadingButton] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [clientAssetID, setClientAssetID] = useState<string>();
-  const customerID: string = window.location.pathname.split('/').slice(-2)[0];
   const [data, setData] = useState<AssetType[]>();
   const [singleAssetSelected, setSingleAssetSelected] =
     useState<boolean>(false);
@@ -295,13 +294,13 @@ const ClientAssets = () => {
           <Form.Item label="Customer ID">
             <Input
               placeholder="Enter Customer Number"
-              value={customerID}
-              onLoad={(e) => {
+              value={newAsset?.customer?.id}
+              onChange={(e) => {
                 setNewAsset({
                   ...newAsset!,
                   customer: {
                     ...newAsset?.customer,
-                    id: customerID,
+                    id: e.target.value,
                   },
                 });
               }}
