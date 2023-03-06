@@ -1,41 +1,41 @@
 .AssetPropsList {
-  font-size: 24px;
+  font-size: 1rem;
   color: #5a5a5a;
-  background: #FFFFFF;
+  background: #ffffff;
   border: none;
   line-height: 130%;
 }
 .UpdatePropsList {
   font-size: 20px;
   color: #5a5a5a;
-  background: #FFFFFF;
+  background: #ffffff;
   border: none;
   line-height: 170%;
 }
 .updateAssetButton {
   font-size: 20px;
   text-align: center;
-  display:flex;
+  display: flex;
   margin-left: 95px;
   color: #5a5a5a;
-  marginBottom: 1px;
+  marginbottom: 1px;
   background: #e5e5e5;
   border: #5a5a5a;
 }
-.updateAssetButton:hover{
+.updateAssetButton:hover {
   background: #c5c5c5;
 }
 .saveButton {
   font-size: 20px;
   text-align: center;
-  display:flex;
+  display: flex;
   margin-left: 140px;
   color: #5a5a5a;
-  marginBottom: 1px;
+  marginbottom: 1px;
   background: #e5e5e5;
   border: #5a5a5a;
 }
-.saveButton:hover{
+.saveButton:hover {
   background: #c5c5c5;
 }
 .backButton {

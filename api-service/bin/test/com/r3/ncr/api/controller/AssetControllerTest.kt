@@ -2,7 +2,6 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.ContractDto
-import com.r3.ncr.api.dto.CustomerDto
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
@@ -10,7 +9,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.Random
 import java.util.UUID
 
 class AssetControllerTest : BaseController() {

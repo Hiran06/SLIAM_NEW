@@ -20,7 +20,7 @@ interface CustomerRepository : JpaRepository<Customer, String?> {
 
     @Modifying
     @Transactional
-    @Query("update Customer set isdeleted = true where id = :customerId")
+    @Query("update Customer set isactive = false, isdeleted = true where id = :customerId")
     fun deleteCustomer(customerId: String)
 
 }

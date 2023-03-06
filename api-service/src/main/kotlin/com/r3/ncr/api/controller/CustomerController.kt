@@ -23,7 +23,7 @@ class CustomerController(private var customerService: CustomerService) {
     private val logger: Logger = LoggerFactory.getLogger(CustomerController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun createCustomer(principal: Principal?, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         return try {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
@@ -39,6 +39,7 @@ class CustomerController(private var customerService: CustomerService) {
     }
 
     @GetMapping
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun listActiveCustomer(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
@@ -63,6 +64,7 @@ class CustomerController(private var customerService: CustomerService) {
     }
 
     @GetMapping("/{customerId}")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun getCustomerById(@PathVariable customerId: String): ResponseEntity<Any?> {
         logger.info("getting customer by id $customerId")
         return try {
@@ -79,6 +81,7 @@ class CustomerController(private var customerService: CustomerService) {
     }
 
     @PutMapping("/{customerId}")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun updateCustomer(@PathVariable customerId: String, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         logger.info("Updating customer by id $customerId")
         return try {
@@ -105,6 +108,7 @@ class CustomerController(private var customerService: CustomerService) {
     }
 
     @DeleteMapping("/{customerId}")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun deleteCustomerById(@PathVariable customerId: String): ResponseEntity<Any> {
         logger.info("Deleting customer by id $customerId")
         return try {

@@ -28,7 +28,7 @@ class UserController(private var userService: KeycloakManagementService) {
     private val logger: Logger = LoggerFactory.getLogger(UserController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun createUser(principal: Principal?, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
         return try {
             if (userService.isUserExist(userDto.email)) {
@@ -58,7 +58,7 @@ class UserController(private var userService: KeycloakManagementService) {
     }
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun listActiveUser(): ResponseEntity<Any?> {
         logger.info("getting active user list")
         return try {
@@ -76,7 +76,7 @@ class UserController(private var userService: KeycloakManagementService) {
     }
 
     @GetMapping("/{userId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun getUserById(@PathVariable userId: String): ResponseEntity<Any?> {
         logger.info("getting user by id $userId")
         return try {
@@ -93,7 +93,7 @@ class UserController(private var userService: KeycloakManagementService) {
     }
 
     @GetMapping("/profile")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin') or hasAuthority('customer_user')")
     fun getUserProfile(principal: Principal?): ResponseEntity<Any> =
         try {
             val authentication = SecurityContextHolder.getContext().authentication
@@ -130,7 +130,7 @@ class UserController(private var userService: KeycloakManagementService) {
         }
 
     @PutMapping("/{userId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun updateUser(
         principal: Principal?,
         @PathVariable userId: String,
@@ -161,7 +161,7 @@ class UserController(private var userService: KeycloakManagementService) {
     }
 
     @DeleteMapping("/{userId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
     fun deleteUserById(principal: Principal?, @PathVariable userId: String): ResponseEntity<Any> {
         logger.info("Deleting user by id $userId")
         return try {
