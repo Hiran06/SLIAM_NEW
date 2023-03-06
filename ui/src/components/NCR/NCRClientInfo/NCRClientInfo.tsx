@@ -28,59 +28,57 @@ const NCRClientInfoProps = () => {
   return (
     <Row gutter={20} className="h-full">
       <Col span={24}>
-        <Card id="ContractProps">
-          <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-            <b>Client Information</b>
-          </h1>
-          <ul className="AssetPropsList">
-            <li>
-              <b>ID:</b> {singleCustomerInfo.id}
-            </li>
-            <li>
-              <b>Customer Number:</b> {singleCustomerInfo.customerNo}
-            </li>
-            <li>
-              <b>Customer Name:</b> {singleCustomerInfo.customerName}
-            </li>
-            <li>
-              <b>Contact Name:</b> {singleCustomerInfo.contactName}
-            </li>
-            <li>
-              <b>Primary Email:</b> {singleCustomerInfo.primaryEmail}
-            </li>
-            <li>
-              <b>Primary Phone:</b> {singleCustomerInfo.primaryPhone}
-            </li>
-            <li>
-              <b>HQ Address:</b>
-              {' '.concat(
-                singleCustomerInfo.hqAddressLine1,
-                ' ',
-                singleCustomerInfo.hqAddressLine2
-              )}
-            </li>
-            <li style={{ textIndent: '126px' }}>
-              {singleCustomerInfo.hqCity.concat(
-                ', ',
-                singleCustomerInfo.hqState,
-                ' ',
-                singleCustomerInfo.hqZip
-              )}
-            </li>
-            <li style={{ textIndent: '126px' }}>
-              {singleCustomerInfo.hqCountry}
-            </li>
-            <li>
-              <b>Created:</b> {singleCustomerInfo.createdAt}
-            </li>
-            <li>
-              <b>Updated:</b> {singleCustomerInfo.updatedAt}
-            </li>
-            <li>
-              <b>Active:</b> {singleCustomerInfo.isactive.toString()}
-            </li>
-          </ul>
-        </Card>
+        <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
+          <b>Client Information</b>
+        </h1>
+        <ul className="AssetPropsList">
+          <li>
+            <b>ID:</b> {singleCustomerInfo.id}
+          </li>
+          <li>
+            <b>Customer Number:</b> {singleCustomerInfo.customerNo}
+          </li>
+          <li>
+            <b>Customer Name:</b> {singleCustomerInfo.customerName}
+          </li>
+          <li>
+            <b>Contact Name:</b> {singleCustomerInfo.contactName}
+          </li>
+          <li>
+            <b>Primary Email:</b> {singleCustomerInfo.primaryEmail}
+          </li>
+          <li>
+            <b>Primary Phone:</b> {singleCustomerInfo.primaryPhone}
+          </li>
+          <li>
+            <b>HQ Address:</b>
+            {' '.concat(
+              singleCustomerInfo.hqAddressLine1,
+              ' ',
+              singleCustomerInfo.hqAddressLine2
+            )}
+          </li>
+          <li style={{ textIndent: '126px' }}>
+            {singleCustomerInfo.hqCity.concat(
+              ', ',
+              singleCustomerInfo.hqState,
+              ' ',
+              singleCustomerInfo.hqZip
+            )}
+          </li>
+          <li style={{ textIndent: '126px' }}>
+            {singleCustomerInfo.hqCountry}
+          </li>
+          <li>
+            <b>Created:</b> {singleCustomerInfo.createdAt}
+          </li>
+          <li>
+            <b>Updated:</b> {singleCustomerInfo.updatedAt}
+          </li>
+          <li>
+            <b>Active:</b> {singleCustomerInfo.isactive.toString()}
+          </li>
+        </ul>
       </Col>
     </Row>
   );
@@ -96,112 +94,110 @@ const NCRClientInfoUpdateProps = () => {
   return (
     <Row gutter={20} className="h-full">
       <Col span={24}>
-        <Card>
-          <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-            <b>Update Information</b>
-          </h1>
-          <ul className="UpdatePropsList">
+        <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
+          <b>Update Information</b>
+        </h1>
+        <ul className="UpdatePropsList">
+          <li>
+            <b>ID:</b>
+          </li>
+          <li>
+            <Input value={singleCustomerInfo.id} />
+          </li>
+          <li>
+            <b>Customer Number:</b>
+          </li>
+          <li>
+            <Input value={singleCustomerInfo.customerNo} />
+          </li>
+          <li>
+            <b>Customer Name:</b>
+          </li>
+          <li>
+            <Input value={singleCustomerInfo.customerName} />
+          </li>
+          <li>
+            <b>Contact Name:</b>
+          </li>
+          <li>
+            <Input value={singleCustomerInfo.contactName} />
+          </li>
+          <li>
+            <b>Primary Email:</b>
+          </li>
+          <li>
+            <Input value={singleCustomerInfo.primaryEmail} />
+          </li>
+          <li>
+            <b>Primary Phone:</b>
+          </li>
+          <li>
+            <Input value={singleCustomerInfo.primaryPhone} />
+          </li>
+          <li>
+            <b>HQ Address:</b>
+          </li>
+          <li>
+            <Input
+              style={{ width: '49.3%', marginRight: '5px' }}
+              value={singleCustomerInfo.hqAddressLine1}
+            />
+            <Input
+              style={{ width: '49.3%' }}
+              value={singleCustomerInfo.hqAddressLine2}
+            />
+          </li>
+          <li>
+            <Input
+              style={{ width: '32.5%', marginRight: '5px' }}
+              value={singleCustomerInfo.hqCity}
+            />
+            <Select
+              placeholder="State"
+              style={{ width: '32.5%', marginRight: '5px' }}
+              value={singleCustomerInfo.hqState}
+            >
+              {states.map((state: any) => (
+                <Select.Option
+                  key={state.abbreviation}
+                  value={state.abbreviation}
+                >
+                  {state.name}
+                </Select.Option>
+              ))}
+            </Select>
+            <Input
+              style={{ width: '32.5%' }}
+              value={singleCustomerInfo.hqZip}
+            />
+          </li>
+          <li>
+            <Input value={singleCustomerInfo.hqCountry} />
+          </li>
+          <li>
+            <b>Created:</b>
+          </li>
+          <li>
+            <Input value={singleCustomerInfo.createdAt} />
+          </li>
+          <li>
+            <b>Updated:</b>
+          </li>
+          <li>
+            <Input value={singleCustomerInfo.updatedAt} />
+          </li>
+          <li>
+            <b>Active:</b>
+          </li>
+          <li>
             <li>
-              <b>ID:</b>
+              <Radio.Group onChange={onChange} value={value}>
+                <Radio value={1}>True</Radio>
+                <Radio value={2}>False</Radio>
+              </Radio.Group>
             </li>
-            <li>
-              <Input value={singleCustomerInfo.id} />
-            </li>
-            <li>
-              <b>Customer Number:</b>
-            </li>
-            <li>
-              <Input value={singleCustomerInfo.customerNo} />
-            </li>
-            <li>
-              <b>Customer Name:</b>
-            </li>
-            <li>
-              <Input value={singleCustomerInfo.customerName} />
-            </li>
-            <li>
-              <b>Contact Name:</b>
-            </li>
-            <li>
-              <Input value={singleCustomerInfo.contactName} />
-            </li>
-            <li>
-              <b>Primary Email:</b>
-            </li>
-            <li>
-              <Input value={singleCustomerInfo.primaryEmail} />
-            </li>
-            <li>
-              <b>Primary Phone:</b>
-            </li>
-            <li>
-              <Input value={singleCustomerInfo.primaryPhone} />
-            </li>
-            <li>
-              <b>HQ Address:</b>
-            </li>
-            <li>
-              <Input
-                style={{ width: '49.3%', marginRight: '5px' }}
-                value={singleCustomerInfo.hqAddressLine1}
-              />
-              <Input
-                style={{ width: '49.3%' }}
-                value={singleCustomerInfo.hqAddressLine2}
-              />
-            </li>
-            <li>
-              <Input
-                style={{ width: '32.5%', marginRight: '5px' }}
-                value={singleCustomerInfo.hqCity}
-              />
-              <Select
-                placeholder="State"
-                style={{ width: '32.5%', marginRight: '5px' }}
-                value={singleCustomerInfo.hqState}
-              >
-                {states.map((state: any) => (
-                  <Select.Option
-                    key={state.abbreviation}
-                    value={state.abbreviation}
-                  >
-                    {state.name}
-                  </Select.Option>
-                ))}
-              </Select>
-              <Input
-                style={{ width: '32.5%' }}
-                value={singleCustomerInfo.hqZip}
-              />
-            </li>
-            <li>
-              <Input value={singleCustomerInfo.hqCountry} />
-            </li>
-            <li>
-              <b>Created:</b>
-            </li>
-            <li>
-              <Input value={singleCustomerInfo.createdAt} />
-            </li>
-            <li>
-              <b>Updated:</b>
-            </li>
-            <li>
-              <Input value={singleCustomerInfo.updatedAt} />
-            </li>
-            <li>
-              <b>Active:</b>
-            </li>
-            <li>
-              <li>
-                <Radio.Group onChange={onChange} value={value}>
-                  <Radio value={1}>True</Radio>
-                  <Radio value={2}>False</Radio>
-                </Radio.Group>
-              </li>
-            </li>
-          </ul>
-        </Card>
+          </li>
+        </ul>
       </Col>
     </Row>
   );
@@ -219,16 +215,14 @@ const NCRClientInfo = () => {
   return (
     <Row gutter={20} className="h-full">
       <Col span={7}>
-        <div>
-          {showInput ? <NCRClientInfoUpdateProps /> : <NCRClientInfoProps />}
-        </div>
-        <Button
-          className="updateInfoButton"
-          type="primary"
-          onClick={() => setShowInput(!showInput)}
-        >
-          {showInput ? 'Save' : 'Update Info'}
-        </Button>
+        <Card>
+          <div>
+            {showInput ? <NCRClientInfoUpdateProps /> : <NCRClientInfoProps />}
+          </div>
+          <Button type="primary" onClick={() => setShowInput(!showInput)}>
+            {showInput ? 'Save' : 'Update Info'}
+          </Button>
+        </Card>
       </Col>
       <Col span={17}>
         <Card>
