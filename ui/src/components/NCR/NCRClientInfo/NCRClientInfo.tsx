@@ -216,9 +216,7 @@ const NCRClientInfo = () => {
     <Row gutter={20} className="h-full">
       <Col span={7}>
         <Card>
-          <div>
-            {showInput ? <NCRClientInfoUpdateProps /> : <NCRClientInfoProps />}
-          </div>
+          {showInput ? <NCRClientInfoUpdateProps /> : <NCRClientInfoProps />}
           <Button type="primary" onClick={() => setShowInput(!showInput)}>
             {showInput ? 'Save' : 'Update Info'}
           </Button>

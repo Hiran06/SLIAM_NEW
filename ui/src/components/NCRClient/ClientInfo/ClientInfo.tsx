@@ -216,9 +216,7 @@ const ClientInfo = () => {
     <Row gutter={20} className="h-full">
       <Col span={7}>
         <Card>
-          <div>
-            {showInput ? <ClientInfoUpdateProps /> : <ClientInfoProps />}
-          </div>
+          {showInput ? <ClientInfoUpdateProps /> : <ClientInfoProps />}
           <Button type="primary" onClick={() => setShowInput(!showInput)}>
             {showInput ? 'Save' : 'Update Info'}
           </Button>
