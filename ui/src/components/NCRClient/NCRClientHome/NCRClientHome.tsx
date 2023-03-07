@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import { Card, Col, Divider, Row } from 'antd';
+import { Button, Card, Col, Divider, Row } from 'antd';
 import { LatLngTuple } from 'leaflet';
 
 import './NCRClientHome.scss';
@@ -45,46 +45,61 @@ const NCRClientHome = () => {
               </h1>
               <ul className="buttonsList">
                 <li>
-                  <button
+                  <Button
                     className="serviceButton"
-                    type="button"
+                    type="text"
+                    style={{
+                      fontSize: '33px',
+                      textAlign: 'left',
+                      color: '#6b6b6b',
+                    }}
                     onClick={() => {
                       setMapData(sampleBreakFixData1);
                     }}
                   >
-                    <b>
+                    <b style={{ color: '#5a5a5a' }}>
                       {}
                       {sampleBreakFixData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Break Fixes
-                  </button>
+                  </Button>
                 </li>
                 <li>
-                  <button
+                  <Button
                     className="serviceButton"
-                    type="button"
+                    type="text"
+                    style={{
+                      fontSize: '33px',
+                      textAlign: 'left',
+                      color: '#6b6b6b',
+                    }}
                     onClick={() => {
                       setMapData(sampleSoftwareUpdateData1);
                     }}
                   >
-                    <b>
+                    <b style={{ color: '#5a5a5a' }}>
                       {}
                       {sampleSoftwareUpdateData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Software Update
-                  </button>
+                  </Button>
                 </li>
                 <li>
-                  <button
+                  <Button
                     className="serviceButton"
-                    type="button"
+                    type="text"
+                    style={{
+                      fontSize: '33px',
+                      textAlign: 'left',
+                      color: '#6b6b6b',
+                    }}
                     onClick={() => {
                       setMapData(samplePartsReplacementData1);
                     }}
                   >
-                    <b>
+                    <b style={{ color: '#5a5a5a' }}>
                       {}
                       {samplePartsReplacementData1.length
                         .toString()
@@ -92,71 +107,91 @@ const NCRClientHome = () => {
                       {}
                     </b>
                     Parts Replacement
-                  </button>
+                  </Button>
                 </li>
                 <li>
-                  <button
+                  <Button
                     className="serviceButton"
-                    type="button"
+                    type="text"
+                    style={{
+                      fontSize: '33px',
+                      textAlign: 'left',
+                      color: '#6b6b6b',
+                    }}
                     onClick={() => {
                       setMapData(sampleServiceAData1);
                     }}
                   >
-                    <b>
+                    <b style={{ color: '#5a5a5a' }}>
                       {}
                       {sampleServiceAData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Service A
-                  </button>
+                  </Button>
                 </li>
                 <li>
-                  <button
+                  <Button
                     className="serviceButton"
-                    type="button"
+                    type="text"
+                    style={{
+                      fontSize: '33px',
+                      textAlign: 'left',
+                      color: '#6b6b6b',
+                    }}
                     onClick={() => {
                       setMapData(sampleServiceBData1);
                     }}
                   >
-                    <b>
+                    <b style={{ color: '#5a5a5a' }}>
                       {}
                       {sampleServiceBData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Service B
-                  </button>
+                  </Button>
                 </li>
                 <li>
-                  <button
+                  <Button
                     className="serviceButton"
-                    type="button"
+                    type="text"
+                    style={{
+                      fontSize: '33px',
+                      textAlign: 'left',
+                      color: '#6b6b6b',
+                    }}
                     onClick={() => {
                       setMapData(sampleServiceCData1);
                     }}
                   >
-                    <b>
+                    <b style={{ color: '#5a5a5a' }}>
                       {}
                       {sampleServiceCData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Service C
-                  </button>
+                  </Button>
                 </li>
                 <li>
-                  <button
+                  <Button
                     className="serviceButton"
-                    type="button"
+                    type="text"
+                    style={{
+                      fontSize: '33px',
+                      textAlign: 'left',
+                      color: '#6b6b6b',
+                    }}
                     onClick={() => {
                       setMapData(sampleServiceDData1);
                     }}
                   >
-                    <b>
+                    <b style={{ color: '#5a5a5a' }}>
                       {}
                       {sampleServiceDData1.length.toString().concat(' ')}
                       {}
                     </b>
                     Service D
-                  </button>
+                  </Button>
                 </li>
               </ul>
             </Card>

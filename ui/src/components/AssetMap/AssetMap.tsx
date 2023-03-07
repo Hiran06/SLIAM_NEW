@@ -62,6 +62,8 @@ const AssetMap: React.FC<Props> = ({
   };
   const navigate = useNavigate();
   const origLocation = useLocation().pathname;
+  const customerID = window.location.pathname.split('/').slice(3)[0];
+  console.log(customerID);
 
   const getPath = () => {
     let location = origLocation;
@@ -69,11 +71,10 @@ const AssetMap: React.FC<Props> = ({
     if (location.includes('/dashboard')) {
       location = '/dashboard';
     } else if (location.includes('/customers')) {
-      location = '/ncr/customers/:id';
+      location = `/ncr/customers/${customerID}`;
     } else {
       location = '/ncr';
     }
-
     return location;
   };
 
