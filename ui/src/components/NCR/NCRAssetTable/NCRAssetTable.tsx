@@ -9,6 +9,7 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
+  TableProps,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -32,6 +33,17 @@ interface tableDataProps {
 const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
   const [data, setData] = useState<AssetType[]>(tableData!);
   const [loading, setLoading] = useState(false);
+  const [dropdownItems, setDropdownItems] = useState([
+    'Initialized',
+    'Pending',
+    'Agreed',
+    'ToBeDeleted',
+    'Accepted',
+    'Rejected',
+    'New',
+    'Used',
+    'Retired',
+  ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -42,6 +54,11 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
 
   const getSingleContractView = (assetID: string) => {
     navigate(`/ncr/assets/${assetID}`);
+  };
+
+  const convertDate = (d: string) => {
+    const p = d.split('/');
+    return +(p[2] + p[1] + p[0]);
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -108,10 +125,23 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
+      filters: [
+        ...dropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.status.startsWith(value),
       render: (text, { status }) => {
         let color = 'green';
-        if (status === 'Pending') {
+        if (status === 'Rejected') {
           color = 'volcano';
+        }
+        if (status === 'Pending') {
+          color = 'orange';
         }
         if (status === 'service change') {
           color = 'yellow';
@@ -123,15 +153,15 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
         );
       },
     },
-    {
-      title: 'Created At',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
+    // {
+    //   title: 'Created At',
+    //   dataIndex: 'createdAt',
+    //   key: 'createdAt',
+    //   render: (time) => {
+    //     const datetime = new Date(time);
+    //     return datetime.toLocaleDateString();
+    //   },
+    // },
     {
       title: 'Updated At',
       dataIndex: 'updatedAt',
@@ -140,6 +170,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
       },
+      sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
     },
     {
       title: 'Active',
@@ -175,6 +206,15 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
     },
   ];
 
+  const onChange: TableProps<AssetType>['onChange'] = (
+    pagination,
+    filters,
+    sorter,
+    extra
+  ) => {
+    console.log('params', pagination, filters, sorter, extra);
+  };
+
   return (
     <Row>
       <Col span={24}>
@@ -185,6 +225,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
             dataSource={tableData}
             pagination={tableParams.pagination}
             loading={loading}
+            onChange={onChange}
           />
         </Card>
       </Col>

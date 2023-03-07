@@ -43,33 +43,41 @@ const ServicesTable: React.FC<tableDataProps> = ({
   });
   const navigate = useNavigate();
 
-  const getSingleContractView = (assetID: string) => {
-    navigate(`/ncr/assets/${assetID}`);
-  };
-
   const columns: ColumnsType<ServiceType> = [
     {
-      title: 'Product ID',
-      dataIndex: 'productId',
-      key: 'productId',
+      title: 'Service Number',
+      dataIndex: 'serviceNbr',
+      key: 'serviceNbr',
     },
     {
-      title: 'Manufacturer',
-      dataIndex: 'manufacturer',
-      key: 'manufacturer',
+      title: 'Service Category',
+      dataIndex: 'serviceCategory',
+      key: 'serviceCategory',
     },
-
     {
-      title: 'Serial Number',
-      dataIndex: 'serialNbr',
-      key: 'serialNbr',
+      title: 'Service Description',
+      dataIndex: 'serviceDesc',
+      key: 'serviceDesc',
+    },
+    {
+      title: 'Service Site',
+      dataIndex: 'siteId',
+      key: 'siteId',
+    },
+    {
+      title: 'Service Status',
+      dataIndex: 'active',
+      key: 'active',
+      render: (text) => (
+        <Tag color={text ? 'green' : 'red'}>{text ? 'Active' : 'Inactive'}</Tag>
+      ),
     },
   ];
 
   return (
     <Row>
       <Col span={24}>
-        <Card title="Assets" className="h-full">
+        <Card title="Services" className="h-full">
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}

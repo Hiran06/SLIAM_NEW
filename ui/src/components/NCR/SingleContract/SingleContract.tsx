@@ -15,6 +15,8 @@ import {
   Row,
   Select,
   Table,
+  Tabs,
+  TabsProps,
   notification,
 } from 'antd';
 import { LatLngTuple } from 'leaflet';
@@ -31,6 +33,7 @@ import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
+import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -43,12 +46,15 @@ const SingleContract = () => {
   const [openUpdateContractModal, setOpenUpdateContractModal] = useState(false);
   const [openAddServiceContractModal, setOpenAddServiceContractModal] =
     useState(false);
-
+  const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
+  const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [contractService, setContractService] = useState<ServiceType>();
 
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [assetData, setAssetData] = useState<AssetType[]>();
+  const [serviceData, setServiceData] = useState<ServiceType[]>();
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [current, setCurrent] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [deleteMessage, setDeleteMessage] = useState(
@@ -69,37 +75,94 @@ const SingleContract = () => {
     });
   };
 
+  const onChange = (e: any) => {
+    setCurrent(e.key);
+  };
+  const items: TabsProps['items'] = [
+    // {
+    //   label: 'Asset Pending Tasks',
+    //   key: 'pending-tasks',
+    //   children: <AssetPendingTasks />,
+    // },
+    {
+      label: 'Services',
+      key: 'services',
+      children: <NCRServicesTable tableData={serviceData!} />,
+    },
+    {
+      label: 'Assets',
+      key: 'assets',
+      children: <NCRAssetTable tableData={assetData!} />,
+    },
+  ];
+
   useEffect(() => {
     setMapData(mapData);
   }, [mapData, setMapData]);
+
+  const fetchAssetTableData = async () => {
+    try {
+      const response = await AssetsService.getAssets();
+      setAssetData(response.data);
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
 
   const fetchContractData = async () => {
     setLoadingAssets(true);
     try {
       await ContractsService.getContractByID(contractID)
-        .then((response) => {
+        .then((response: { data: any }) => {
+          setSuccessfulAssetCreation(true);
+          setErrorAssetCreation(false);
           setSingleContract(response.data);
+          fetchAssetTableData();
         })
         .then(async () => {
           const contractNbr = singleContract?.contractNbr;
-          await AssetsService.getAssetsByContractID(contractNbr!).then(
+          await ContractsService.getAllActiveContractServices(contractID!).then(
             (response) => {
               if (response.data.length >= 0) {
-                setAssetData(response.data);
+                setSuccessfulAssetCreation(true);
+                setErrorAssetCreation(false);
+                setServiceData(response.data);
                 setLoadingAssets(false);
               } else {
+                setSuccessfulAssetCreation(false);
+                setErrorAssetCreation(true);
                 setLoadingAssets(false);
               }
             }
           );
         })
-        .catch((error) => {
+        // .then(async () => {
+        //   await AssetsService.getAssetsByContractID(contractID!).then(
+        //     (response) => {
+        //       if (response.data.length >= 0) {
+        //         setSuccessfulAssetCreation(true);
+        //         setErrorAssetCreation(false);
+        //         setAssetData(response.data);
+        //         setLoadingAssets(false);
+        //       } else {
+        //         setSuccessfulAssetCreation(false);
+        //         setErrorAssetCreation(true);
+        //         setLoadingAssets(false);
+        //       }
+        //     }
+        //   );
+        // })
+        .catch((error: any) => {
           console.log(error);
         });
     } catch (error) {
       console.log(error);
     }
   };
+
+  useEffect(() => {
+    fetchContractData();
+  }, []);
 
   useEffect(() => {
     fetchContractData();
@@ -512,7 +575,13 @@ const SingleContract = () => {
       </Drawer>
       <Col span={24}>
         <br />
-        <NCRAssetTable tableData={assetData!} />
+        <Tabs
+          defaultActiveKey="1"
+          className="light-tabs"
+          items={items}
+          onChange={(e) => onChange}
+        />
+        <br />
       </Col>
     </Row>
   );

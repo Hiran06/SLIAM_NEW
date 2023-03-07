@@ -33,6 +33,7 @@ import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
+import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -48,6 +49,7 @@ const SingleClientContract = () => {
   const customerID: string = window.location.pathname.split('/').slice(-3)[0];
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [assetData, setAssetData] = useState<AssetType[]>();
+  const [serviceData, setServiceData] = useState<ServiceType[]>();
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [openAddService, setOpenAddService] = useState(false);
   const [contractService, setContractService] = useState<ServiceType>();
@@ -82,7 +84,7 @@ const SingleClientContract = () => {
     {
       label: 'Services',
       key: 'services',
-      children: <NCRAssetTable tableData={assetData!} />,
+      children: <NCRServicesTable tableData={serviceData!} />,
     },
     {
       label: 'Assets',
@@ -95,6 +97,15 @@ const SingleClientContract = () => {
     setMapData(mapData);
   }, [mapData, setMapData]);
 
+  const fetchAssetTableData = async () => {
+    try {
+      const response = await AssetsService.getAssets();
+      setAssetData(response.data);
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
   const fetchContractData = async () => {
     setLoadingAssets(true);
     try {
@@ -103,15 +114,16 @@ const SingleClientContract = () => {
           setSuccessfulAssetCreation(true);
           setErrorAssetCreation(false);
           setSingleContract(response.data);
+          fetchAssetTableData();
         })
         .then(async () => {
           const contractNbr = singleContract?.contractNbr;
-          await AssetsService.getAssetsByContractID(contractNbr!).then(
+          await ContractsService.getAllActiveContractServices(contractID!).then(
             (response) => {
               if (response.data.length >= 0) {
                 setSuccessfulAssetCreation(true);
                 setErrorAssetCreation(false);
-                setAssetData(response.data);
+                setServiceData(response.data);
                 setLoadingAssets(false);
               } else {
                 setSuccessfulAssetCreation(false);
@@ -121,6 +133,22 @@ const SingleClientContract = () => {
             }
           );
         })
+        // .then(async () => {
+        //   await AssetsService.getAssetsByContractID(contractID!).then(
+        //     (response) => {
+        //       if (response.data.length >= 0) {
+        //         setSuccessfulAssetCreation(true);
+        //         setErrorAssetCreation(false);
+        //         setAssetData(response.data);
+        //         setLoadingAssets(false);
+        //       } else {
+        //         setSuccessfulAssetCreation(false);
+        //         setErrorAssetCreation(true);
+        //         setLoadingAssets(false);
+        //       }
+        //     }
+        //   );
+        // })
         .catch((error: any) => {
           console.log(error);
         });
@@ -531,10 +559,6 @@ const SingleClientContract = () => {
           onChange={(e) => onChange}
         />
         <br />
-      </Col>
-      <Col span={24}>
-        <br />
-        <NCRAssetTable tableData={assetData!} />
       </Col>
     </Row>
   );

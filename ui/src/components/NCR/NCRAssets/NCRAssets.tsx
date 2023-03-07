@@ -89,7 +89,6 @@ const NCRAssets = () => {
     setCreateLoading(true);
     try {
       const response = await AssetsService.createNewAsset(newAsset!);
-      console.log(response);
       setSuccessfulAssetCreation(true);
       openNotificationWithIcon(
         'success',
@@ -98,6 +97,7 @@ const NCRAssets = () => {
       );
       setCreateLoading(false);
       fetchAssetTableData();
+      return response;
     } catch (error: any) {
       console.log(error?.response.data);
       setErrorAssetCreation(true);
@@ -169,6 +169,11 @@ const NCRAssets = () => {
             <Input
               placeholder="Enter Customer Number"
               value={newAsset?.customer?.id}
+              status={
+                errorAssetCreation || newAsset?.customer?.id === ''
+                  ? 'error'
+                  : ''
+              }
               onChange={(e) => {
                 setNewAsset({
                   ...newAsset!,

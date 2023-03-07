@@ -72,8 +72,8 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
     },
     {
       title: 'HQ Address Line 1',
-      dataIndex: 'hqAddressLine1',
-      key: 'hqAddressLine1',
+      dataIndex: 'hqAddressline1',
+      key: 'hqAddressline1',
     },
 
     {
@@ -91,24 +91,24 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
       dataIndex: 'hqCountry',
       key: 'hqCountry',
     },
-    {
-      title: 'Created At',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
-    {
-      title: 'Updated At',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
+    // {
+    //   title: 'Created At',
+    //   dataIndex: 'createdAt',
+    //   key: 'createdAt',
+    //   render: (time) => {
+    //     const datetime = new Date(time);
+    //     return datetime.toLocaleDateString();
+    //   },
+    // },
+    // {
+    //   title: 'Updated At',
+    //   dataIndex: 'updatedAt',
+    //   key: 'updatedAt',
+    //   render: (time) => {
+    //     const datetime = new Date(time);
+    //     return datetime.toLocaleDateString();
+    //   },
+    // },
     {
       title: 'Action',
       key: 'action',
