@@ -16,17 +16,17 @@ import java.util.UUID
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.core.io.InputStreamResource
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.util.StringUtils
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.PostMapping
-import org.springframework.web.bind.annotation.RequestParam
-import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import java.io.FileInputStream
 import java.time.LocalDateTime
 
 @RestController("/impex")
@@ -161,6 +161,58 @@ open class ImportExportController(private val importExportService: ImportExportS
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
                     (" Cause: " + e.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @GetMapping("/import/logs/{logId}/srcfile")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
+    fun downloadIngestedSourceFile(@PathVariable logId: String) : ResponseEntity<Any?> {
+        logger.info("Downloading Ingested Source File for LogId: $logId")
+        return try {
+            val fileUploadLog = fileUploadLogService.getById(logId)
+            fileUploadLog.run {
+                val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
+                val targetLocation = fileStorageLocation.resolve(fileUploadLog.srcFile)
+                val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
+
+                ResponseEntity.ok()
+                    .contentLength(targetLocation.toFile().length())
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(resource)
+            }
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    @GetMapping("/import/logs/{logId}/summaryfile")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
+    fun downloadSummaryFile(@PathVariable logId: String) : ResponseEntity<Any?> {
+        logger.info("Downloading Summary File for LogId: $logId")
+        return try {
+            val fileUploadLog = fileUploadLogService.getById(logId)
+            fileUploadLog.run {
+                val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
+                val targetLocation = fileStorageLocation.resolve(fileUploadLog.summaryFile)
+                val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
+
+                ResponseEntity.ok()
+                    .contentLength(targetLocation.toFile().length())
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(resource)
+            }
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.BAD_REQUEST
             )
         }
     }

@@ -36,11 +36,8 @@ data class FileUploadLog(
     @Column(name = "summary_checksum")
     val summaryCheckSum: String,
 
-    @Column(name = "new_count")
+    @Column(name = "success_count")
     val newCount: Int,
-
-    @Column(name = "update_count")
-    val updateCount: Int,
 
     @Column(name = "failed_count")
     val failedCount: Int,
@@ -59,5 +56,5 @@ data class FileUploadLog(
     val uploadedAt: LocalDateTime
 
 ) {
-    constructor( uuid: String, fileLocation: String, srcFile: String, srcChecksum: String, fileType: FileType, uploadedBy: String) : this(uuid, fileLocation, srcFile,"",srcChecksum,"",0,0,0,0L, fileType, uploadedBy, LocalDateTime.now())
+    constructor( uuid: String, fileLocation: String, srcFile: String, srcChecksum: String, fileType: FileType, uploadedBy: String) : this(uuid, fileLocation, srcFile,"",srcChecksum,"",0,0,0L, fileType, uploadedBy, LocalDateTime.now())
 }

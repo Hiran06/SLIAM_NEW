@@ -22,15 +22,15 @@ interface FileUploadLogService {
 }
 
 @Service
-class FileUploadLogServiceImpl(private val fileuploadLogRepository: FileUploadLogRepository) : FileUploadLogService {
+class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLogRepository) : FileUploadLogService {
 
-    override fun saveFile(file: FileUploadLog): FileUploadLog = fileuploadLogRepository.save(file)
+    override fun saveFile(file: FileUploadLog): FileUploadLog = fileUploadLogRepository.save(file)
 
-    override fun getById(id: String): FileUploadLog = fileuploadLogRepository.findById(id).get()
+    override fun getById(id: String): FileUploadLog = fileUploadLogRepository.findById(id).get()
 
-    override fun listFile(pageable: Pageable): Page<FileUploadLog> = fileuploadLogRepository.findAll(pageable)
+    override fun listFile(pageable: Pageable): Page<FileUploadLog> = fileUploadLogRepository.findAll(pageable)
 
-    override fun listFile(fileType: FileType): List<FileUploadLog> = fileuploadLogRepository.findAllByFileType(fileType)
+    override fun listFile(fileType: FileType): List<FileUploadLog> = fileUploadLogRepository.findAllByFileType(fileType)
 
     override fun loadFileAsResource(fileId: String): Resource? =
         try {

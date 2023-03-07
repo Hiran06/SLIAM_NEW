@@ -11,9 +11,13 @@ dist/
 *.class
 
 # build files
+build/
 api-service/build/
 cordapp-contracts/build/
 cordapp-workflows/build/
+api-service/bin/
+cordapp-contracts/bin/
+cordapp-workflows/bin/
 
 # Compiled Python bytecode
 *.py[cod]
