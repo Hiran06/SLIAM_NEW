@@ -1,4 +1,5 @@
 export type SiteType = {
+  id: string;
   ncrSiteId: string;
   customerId: string;
   name: string;
@@ -19,4 +20,6 @@ export type SiteType = {
   siteUsage: string;
   channelOrgCode: string;
   sitePrefLang: string;
+  createdAt: string;
+  updatedAt: string;
 };

@@ -63,6 +63,18 @@ const DashboardNCRClient: React.FC = () => {
                   Contracts
                 </Link>
               </Menu.Item>
+              <Menu.Item key="sites">
+                <Link
+                  className={
+                    location.pathname === `${ROUTES.CLIENT_SITES}`
+                      ? 'active'
+                      : ''
+                  }
+                  to={ROUTES.CLIENT_SITES}
+                >
+                  Client Sites
+                </Link>
+              </Menu.Item>
             </Menu>
           </Col>
         </Row>

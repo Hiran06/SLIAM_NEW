@@ -140,7 +140,7 @@ const rejectSite = async (siteID: SiteType) => {
   }
 };
 
-export {
+export default {
   getSites,
   getSiteByID,
   deleteSiteByID,
