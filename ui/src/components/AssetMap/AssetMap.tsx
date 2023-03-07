@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import L, { LatLngExpression, LatLngLiteral, LatLngTuple } from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
 import { samplePinDataObj } from './SampleData';
@@ -14,7 +14,7 @@ type Props = {
   greenData?: samplePinDataObj[];
 };
 
-const AssetMap: React.FunctionComponent<Props> = ({
+const AssetMap: React.FC<Props> = ({
   redData = [],
   greenData = [],
   blueData = [],
@@ -61,12 +61,28 @@ const AssetMap: React.FunctionComponent<Props> = ({
     return latlon;
   };
   const navigate = useNavigate();
+  const origLocation = useLocation().pathname;
+
+  const getPath = () => {
+    let location = origLocation;
+
+    if (location.includes('/dashboard')) {
+      location = '/dashboard';
+    } else if (location.includes('/customers')) {
+      location = '/ncr/customers/:id';
+    } else {
+      location = '/ncr';
+    }
+
+    return location;
+  };
+
   return (
     <>
       <MapContainer
         center={dataCenter(redData?.concat(blueData, greenData))}
         zoom={dataZoom(redData?.concat(blueData, greenData))}
-        style={{ width: '100%', height: 400 }}
+        style={{ width: '100%', height: 576 }}
       >
         <ChangeView />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -84,7 +100,7 @@ const AssetMap: React.FunctionComponent<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(`/ncr/assets/`.concat(redData[index].serial));
+                navigate(getPath().concat('/assets/', redData[index].serial));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -118,7 +134,7 @@ const AssetMap: React.FunctionComponent<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(`/ncr/assets/`.concat(greenData[index].serial));
+                navigate(getPath().concat('/assets/', greenData[index].serial));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -152,7 +168,7 @@ const AssetMap: React.FunctionComponent<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(`/ncr/assets/`.concat(blueData[index].serial));
+                navigate(getPath().concat('/assets/', blueData[index].serial));
               },
               mouseover: (e) => {
                 e.target.openPopup();
