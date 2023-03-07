@@ -15,6 +15,7 @@ import {
   sampleServiceDData,
   sampleSoftwareUpdateData,
 } from '../../AssetMap/SampleData';
+import AssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
 const NCRClientHome = () => {
   const [assetLength, setAssetLength] = useState(0);
