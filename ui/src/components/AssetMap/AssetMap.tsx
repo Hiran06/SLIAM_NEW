@@ -1,23 +1,26 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
+import { Button } from 'antd';
 import L, { LatLngExpression, LatLngLiteral, LatLngTuple } from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
+import { blueIcon, greenIcon, redIcon, yellowIcon } from './PinMarkerIcons';
 import { samplePinDataObj } from './SampleData';
 
 type Props = {
   redData?: samplePinDataObj[];
   blueData?: samplePinDataObj[];
   greenData?: samplePinDataObj[];
+  yellowData?: samplePinDataObj[];
 };
 
 const AssetMap: React.FC<Props> = ({
   redData = [],
   greenData = [],
   blueData = [],
+  yellowData = [],
 }) => {
   const dataCenter = (data: samplePinDataObj[]) => {
     let sLat = 0;
@@ -48,8 +51,8 @@ const AssetMap: React.FC<Props> = ({
   const ChangeView = () => {
     const map = useMap();
     map.setView(
-      dataCenter(redData?.concat(blueData, greenData)),
-      dataZoom(redData?.concat(blueData, greenData))
+      dataCenter(redData?.concat(blueData, greenData, yellowData)),
+      dataZoom(redData?.concat(blueData, greenData, yellowData))
     );
     return null;
   };
@@ -81,8 +84,8 @@ const AssetMap: React.FC<Props> = ({
   return (
     <>
       <MapContainer
-        center={dataCenter(redData?.concat(blueData, greenData))}
-        zoom={dataZoom(redData?.concat(blueData, greenData))}
+        center={dataCenter(redData?.concat(blueData, greenData, yellowData))}
+        zoom={dataZoom(redData?.concat(blueData, greenData, yellowData))}
         style={{ width: '100%', height: 576 }}
       >
         <ChangeView />
@@ -94,10 +97,12 @@ const AssetMap: React.FC<Props> = ({
             position={coord}
             icon={redIcon}
             title={'Serial: '.concat(
-              redData[index].serial,
+              redData[0].serial,
               '\n',
-              'Address: ',
-              redData[index].address
+              'Logged Address: ',
+              redData[0].address,
+              ' Reported Address: ',
+              redData[1].address
             )}
             eventHandlers={{
               click: (e) => {
@@ -111,13 +116,22 @@ const AssetMap: React.FC<Props> = ({
               },
             }}
           >
-            <Popup>
+            <Popup
+              eventHandlers={{
+                mouseover: (e) => {
+                  e.target.openPopup();
+                },
+              }}
+            >
               {'Serial: '.concat(
-                redData[index].serial,
+                redData[0].serial,
                 '\n',
-                '\nAddress: ',
-                redData[index].address
+                'Logged Address: ',
+                redData[0].address,
+                ' Reported Address: ',
+                redData[1].address
               )}
+              <Button>Fix Reconciliation</Button>
             </Popup>
           </Marker>
         ))}
@@ -184,7 +198,46 @@ const AssetMap: React.FC<Props> = ({
                 blueData[index].serial,
                 '\n',
                 '\nAddress: ',
-                blueData[index].address
+                blueData[index].address,
+                '\n',
+                '\nMoved On: ',
+                blueData[index].moveDate!
+              )}
+            </Popup>
+          </Marker>
+        ))}
+        {getCoords(yellowData).map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={yellowIcon}
+            title={'Serial: '.concat(
+              yellowData[index].serial,
+              '\n',
+              'Address: ',
+              yellowData[index].address
+            )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(
+                  getPath().concat('/assets/', yellowData[index].serial)
+                );
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
+          >
+            <Popup>
+              {'Serial: '.concat(
+                yellowData[index].serial,
+                '\n',
+                'Address: ',
+                yellowData[index].address
               )}
             </Popup>
           </Marker>

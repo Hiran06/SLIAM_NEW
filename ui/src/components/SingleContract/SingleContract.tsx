@@ -151,7 +151,7 @@ const SingleContract = () => {
               <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
                 <b>Assets</b>
               </h1>
-              <AssetMap blueData={moveHistory} />
+              <AssetMap greenData={moveHistory} />
             </Card>
             <Card>
               <AssetTable />

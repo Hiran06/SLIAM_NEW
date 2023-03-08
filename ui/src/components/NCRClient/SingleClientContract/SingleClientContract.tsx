@@ -277,7 +277,7 @@ const SingleClientContract = () => {
           <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
             <b>Assets</b>
           </h1>
-          <AssetMap redData={moveHistory} />
+          <AssetMap greenData={moveHistory} />
         </Card>
       </Col>
       {/* <Col span={24}>

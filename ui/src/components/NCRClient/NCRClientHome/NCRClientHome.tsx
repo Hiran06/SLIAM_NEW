@@ -198,7 +198,7 @@ const NCRClientHome = () => {
           </Col>
           <Col span={16}>
             <Card>
-              <AssetMap redData={mapData} />
+              <AssetMap yellowData={mapData} />
             </Card>
           </Col>
         </Row>

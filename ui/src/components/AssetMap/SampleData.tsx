@@ -4,8 +4,10 @@ import { LatLngTuple } from 'leaflet';
 
 export type samplePinDataObj = {
   address: string;
+  loggedAddress?: string;
   serial: string;
   coords: LatLngTuple;
+  moveDate?: string;
 };
 
 export const sampleBreakFixData1: samplePinDataObj[] = [
