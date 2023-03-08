@@ -80,9 +80,9 @@ const getAllSitesByCustomerID = async (customerID: string) => {
  * AxiosResponse which resolves either in an error or response data
  */
 
-const createNewSite = async (site: SiteType) => {
+const createNewSite = async (siteID: string, site: SiteType) => {
   try {
-    const response = await axios.post(`sites`, site);
+    const response = await axios.put(`sites/${siteID}`, site);
     return response;
   } catch (error) {
     throw error;
@@ -97,9 +97,9 @@ const createNewSite = async (site: SiteType) => {
  * AxiosResponse which resolves either in an error or response data
  */
 
-const updateSite = async (site: SiteType) => {
+const updateSite = async (siteID: string, site: SiteType) => {
   try {
-    const response = await axios.put(`sites`, site);
+    const response = await axios.put(`sites/${siteID}`, site);
     return response;
   } catch (error) {
     throw error;

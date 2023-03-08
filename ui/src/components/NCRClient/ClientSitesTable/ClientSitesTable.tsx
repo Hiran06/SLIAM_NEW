@@ -36,6 +36,8 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
 }) => {
   const [data, setData] = useState<SiteType[]>(tableData!);
   const [loading, setLoading] = useState(false);
+  const customerID: string = window.location.pathname.split('/').slice(-2)[0];
+
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'Pending',
@@ -55,8 +57,8 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   });
   const navigate = useNavigate();
 
-  const getSingleContractView = (assetID: string) => {
-    navigate(`/ncr/assets/${assetID}`);
+  const getSingleSiteView = (siteID: string) => {
+    navigate(`/ncr/customers/${customerID}/sites/${siteID}`);
   };
 
   const convertDate = (d: string) => {
@@ -147,21 +149,21 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       },
       sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
     },
-    // {
-    //   title: 'Action',
-    //   key: 'action',
-    //   render: (_, record) => (
-    //     <Space size="middle">
-    //       <Button
-    //         size="small"
-    //         type="primary"
-    //         onClick={() => getSingleContractView(record.id!)}
-    //       >
-    //         View
-    //       </Button>
-    //     </Space>
-    //   ),
-    // },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_, record) => (
+        <Space size="middle">
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => getSingleSiteView(record.id!)}
+          >
+            View
+          </Button>
+        </Space>
+      ),
+    },
   ];
 
   const onChange: TableProps<SiteType>['onChange'] = (
