@@ -27,6 +27,7 @@ import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
 import states from '../../../assets/dataStates';
 import './SingleAsset.scss';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
@@ -39,6 +40,7 @@ import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleAsset = () => {
+  const { singleClient } = useClient();
   const [current, setCurrent] = useState('mail');
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);

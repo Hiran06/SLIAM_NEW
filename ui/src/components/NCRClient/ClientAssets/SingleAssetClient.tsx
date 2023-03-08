@@ -56,6 +56,7 @@ const SingleAssetClient = () => {
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [loadingServices, setLoadingServices] = useState(false);
+
   const navigate = useNavigate();
   const [deleteMessage, setDeleteMessage] = useState(
     ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'

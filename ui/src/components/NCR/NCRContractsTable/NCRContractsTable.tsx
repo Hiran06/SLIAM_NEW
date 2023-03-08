@@ -89,6 +89,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Customer',
       dataIndex: 'customer',
       key: 'customer',
+      render: (text) => <p>{text.customerName}</p>,
     },
     {
       title: 'NCR ID',

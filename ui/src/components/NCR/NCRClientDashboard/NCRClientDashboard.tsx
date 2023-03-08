@@ -9,6 +9,7 @@ import { Menu, Breadcrumb, Row, Col } from 'antd';
 import './NCRClientDashboard.scss';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 
+import { ClientProvider } from '../../../Context/ClientContextProvider';
 import * as ROUTES from '../../../Routes/Routes';
 
 const NCRClientDashboard: React.FC = () => {
@@ -17,86 +18,90 @@ const NCRClientDashboard: React.FC = () => {
   const location = useLocation();
 
   return (
-    <div className="client-dashboard">
-      <Row gutter={20} className="breadcrumb">
-        <Col span={24}>
-          <Breadcrumb style={{ margin: '16px 0' }}>
-            <Breadcrumb.Item>
-              <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMERS}`}>
-                Customers
-              </Link>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>Customer: Bank of America</Breadcrumb.Item>
-          </Breadcrumb>
-        </Col>
-      </Row>
+    <ClientProvider>
+      <div className="client-dashboard">
+        <Row gutter={20} className="breadcrumb">
+          <Col span={24}>
+            <Breadcrumb style={{ margin: '16px 0' }}>
+              <Breadcrumb.Item>
+                <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Item>
+                <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMERS}`}>
+                  Customers
+                </Link>
+              </Breadcrumb.Item>
+              <Breadcrumb.Item>Customer: Bank of America</Breadcrumb.Item>
+            </Breadcrumb>
+          </Col>
+        </Row>
 
-      <Row>
-        <Col span={24} className="client-header">
-          <h1 className="page-title">Bank of America</h1>
-        </Col>
-        <Col span={24}>
-          <Menu mode="horizontal" theme="light" className="main-nav">
-            <Menu.Item key="overview">
-              <Link
-                className={
-                  location.pathname ===
-                  `${`${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_OVERVIEW}`}`
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CLIENT_OVERVIEW}
-              >
-                Client Home
-              </Link>
-            </Menu.Item>
-            <Menu.Item key="client-assets">
-              <Link
-                className={
-                  location.pathname === `${ROUTES.CLIENT_PROFILE_ASSETS}`
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CLIENT_PROFILE_ASSETS}
-              >
-                Client Assets
-              </Link>
-            </Menu.Item>
-            <Menu.Item key="client-contracts">
-              <Link
-                className={
-                  location.pathname === `${ROUTES.CLIENT_PROFILE_CONTRACTS}`
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CLIENT_PROFILE_CONTRACTS}
-              >
-                Client Contracts
-              </Link>
-            </Menu.Item>
-            <Menu.Item key="sites">
-              <Link
-                className={
-                  location.pathname === `${ROUTES.CLIENT_SITES}` ? 'active' : ''
-                }
-                to={ROUTES.CLIENT_SITES}
-              >
-                Client Sites
-              </Link>
-            </Menu.Item>
-          </Menu>
-        </Col>
-      </Row>
-      <Row>
-        <Col span={24} className="dashboard-outlet">
-          <br />
-          <Outlet />
-        </Col>
-      </Row>
-    </div>
+        <Row>
+          <Col span={24} className="client-header">
+            <h1 className="page-title">Bank of America</h1>
+          </Col>
+          <Col span={24}>
+            <Menu mode="horizontal" theme="light" className="main-nav">
+              <Menu.Item key="overview">
+                <Link
+                  className={
+                    location.pathname ===
+                    `${`${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_OVERVIEW}`}`
+                      ? 'active'
+                      : ''
+                  }
+                  to={ROUTES.CLIENT_OVERVIEW}
+                >
+                  Client Home
+                </Link>
+              </Menu.Item>
+              <Menu.Item key="client-assets">
+                <Link
+                  className={
+                    location.pathname === `${ROUTES.CLIENT_PROFILE_ASSETS}`
+                      ? 'active'
+                      : ''
+                  }
+                  to={ROUTES.CLIENT_PROFILE_ASSETS}
+                >
+                  Client Assets
+                </Link>
+              </Menu.Item>
+              <Menu.Item key="client-contracts">
+                <Link
+                  className={
+                    location.pathname === `${ROUTES.CLIENT_PROFILE_CONTRACTS}`
+                      ? 'active'
+                      : ''
+                  }
+                  to={ROUTES.CLIENT_PROFILE_CONTRACTS}
+                >
+                  Client Contracts
+                </Link>
+              </Menu.Item>
+              <Menu.Item key="sites">
+                <Link
+                  className={
+                    location.pathname === `${ROUTES.CLIENT_SITES}`
+                      ? 'active'
+                      : ''
+                  }
+                  to={ROUTES.CLIENT_SITES}
+                >
+                  Client Sites
+                </Link>
+              </Menu.Item>
+            </Menu>
+          </Col>
+        </Row>
+        <Row>
+          <Col span={24} className="dashboard-outlet">
+            <br />
+            <Outlet />
+          </Col>
+        </Row>
+      </div>
+    </ClientProvider>
   );
 };
 

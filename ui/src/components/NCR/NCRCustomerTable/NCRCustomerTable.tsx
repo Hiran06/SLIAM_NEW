@@ -116,7 +116,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
         <Space size="middle">
           <Button
             type="primary"
-            onClick={() => getSingleCustomerView(record.id)}
+            onClick={() => getSingleCustomerView(record.id!)}
             size="small"
           >
             View
