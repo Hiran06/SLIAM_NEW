@@ -34,27 +34,6 @@ data class Asset(
     @Column(name = "owner")
     val owner: String?,
 
-    @Column(name = "address_line1")
-    val addressLine1: String?,
-
-    @Column(name = "address_line2")
-    val addressLine2: String?,
-
-    @Column(name = "city")
-    val city: String,
-
-    @Column(name = "state")
-    val state: String,
-
-    @Column(name = "province")
-    val province: String,
-
-    @Column(name = "postal_code")
-    val postalCode: String,
-
-    @Column(name = "country")
-    val country: String,
-
     @Column(name = "geotag")
     val geotag: String?,
 
@@ -92,7 +71,11 @@ data class Asset(
 
     @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = true)
-    val customer: Customer?
+    val customer: Customer?,
+
+    @ManyToOne
+    @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
+    val site: Site?
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
@@ -105,6 +88,23 @@ data class Asset(
         "",
         "",
         "",
+        false,
+        AssetStatus.Pending,
+        false,
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false,
+        null,
+        null,
+        null
+    )
+
+    constructor(id: String?) : this(
+        id,
+        AssetType.ATM,
         "",
         "",
         "",
@@ -121,6 +121,7 @@ data class Asset(
         LocalDateTime.now(),
         true,
         false,
+        null,
         null,
         null
     )

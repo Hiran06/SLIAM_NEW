@@ -66,7 +66,7 @@ abstract class BaseController {
         )
     }
 
-    fun createAssetDto(): AssetDto {
+    fun createAssetDto(customerId: String, siteId: String): AssetDto {
         return AssetDto(
             assetType = AssetType.ATM,
             manufacturer = "NCR",
@@ -92,7 +92,8 @@ abstract class BaseController {
             createdAt = LocalDateTime.now(),
             updatedAt = LocalDateTime.now(),
             active = true,
-            customer = null
+            customer = CustomerDto(customerId),
+            site = SiteDto(siteId)
         )
     }
 
@@ -111,6 +112,15 @@ abstract class BaseController {
             .post("/customers")
             .then().log().all()
             .statusCode(200).extract().body().`as`(CustomerDto::class.java)
+    }
+
+    fun createTestSite(customerId: String): SiteDto {
+        return RestAssured.given().contentType(ContentType.JSON)
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(createSiteDto(customerId))
+            .post("/sites")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(SiteDto::class.java)
     }
 }
 

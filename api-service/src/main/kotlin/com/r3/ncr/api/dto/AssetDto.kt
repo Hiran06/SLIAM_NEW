@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
 import java.time.LocalDateTime
@@ -21,11 +22,11 @@ data class AssetDto(
     val owner: String?,
     val addressLine1: String?,
     val addressLine2: String?,
-    val city: String,
-    val state: String,
-    val province: String,
-    val postalCode: String,
-    val country: String,
+    val city: String?,
+    val state: String?,
+    val province: String?,
+    val postalCode: String?,
+    val country: String?,
     val geotag: String?,
     val retired: Boolean,
     val contract: ContractDto?,
@@ -36,7 +37,9 @@ data class AssetDto(
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
     val active: Boolean = true,
-    val customer: CustomerDto?
+    val customer: CustomerDto?,
+    val site: SiteDto?
+
 ) {
     constructor(itemInstance: String, productId: String, serialNbr: String, softwareKeyId: String?) : this(
         "",
@@ -64,6 +67,37 @@ data class AssetDto(
         LocalDateTime.now(),
         LocalDateTime.now(),
         true,
+        null,
+        null
+    )
+
+    constructor(id: String?) : this(
+        id,
+        AssetType.ATM,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        false,
+        null,
+        AssetStatus.Pending,
+        false,
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        null,
         null
     )
 }
@@ -77,13 +111,6 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     serialNbr = serialNbr,
     softwareKeyId = softwareKeyId,
     owner = owner,
-    addressLine1 = addressLine1,
-    addressLine2 = addressLine2,
-    city = city,
-    state = state,
-    province = province,
-    postalCode = postalCode,
-    country = country,
     geotag = geotag,
     isretired = retired,
     status = status,
@@ -95,7 +122,8 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     isactive = active,
     isdeleted = false,
     customer = if (customer != null) Customer(id = customer.id) else null,
-    contract = if (contract != null) Contract(id = contract.id) else null
+    contract = if (contract != null) Contract(id = contract.id) else null,
+    site = if (site != null) Site(id = site.id) else null
 )
 
 fun Asset.toAssetDto(): AssetDto {
@@ -108,13 +136,13 @@ fun Asset.toAssetDto(): AssetDto {
         serialNbr = serialNbr,
         softwareKeyId = softwareKeyId,
         owner = owner,
-        addressLine1 = addressLine1,
-        addressLine2 = addressLine2,
-        city = city,
-        state = state,
-        province = province,
-        postalCode = postalCode,
-        country = country,
+        addressLine1 = site?.addressLine1,
+        addressLine2 = site?.addressLine2,
+        city = site?.city,
+        state = site?.state,
+        province = site?.province,
+        postalCode = site?.postalCode,
+        country = site?.country,
         geotag = geotag,
         retired = isretired,
         contract = if (contract != null) ContractDto(contract.id!!, contract.contractNbr, null) else null,
@@ -125,6 +153,7 @@ fun Asset.toAssetDto(): AssetDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        customer = if (customer != null) CustomerDto(customer?.id!!, customer.customerNbr, customer.customerName) else null
+        customer = if (customer != null) CustomerDto(customer?.id!!, customer.customerNbr, customer.customerName) else null,
+        site = site?.toSiteDto()
     )
 }

@@ -15,6 +15,7 @@ interface SiteService {
     fun deleteSite(siteId: String)
     fun updateSite(siteId: String, modifiedSite: Site): Site
     fun findSitesByCustomerId(customerId: String): List<Site>
+    fun isValidCustomerSite(siteId: String, customerId: String): Boolean
 }
 
 
@@ -22,7 +23,7 @@ interface SiteService {
 class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService {
 
     override fun createSite(site: Site): String {
-        if (siteRepository.findByNcrSiteId(site.ncrSiteId).isPresent)
+        if (siteRepository.findByNcrSiteId(site.ncrSiteId!!).isPresent)
             throw DataIntegrityViolationException("Site already exists with ncrSiteId ${site.ncrSiteId}")
 
         val newId = UUID.randomUUID().toString()
@@ -38,6 +39,10 @@ class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService 
 
     override fun findSitesByCustomerId(customerId: String): List<Site> {
         return siteRepository.findByCustomer(customerId).toList()
+    }
+
+    override fun isValidCustomerSite(siteId: String, customerId: String): Boolean {
+        return siteRepository.findCountByCustomerIdAndSiteId(siteId, customerId) > 0
     }
 
     override fun updateSite(siteId: String, modifiedSite: Site): Site {

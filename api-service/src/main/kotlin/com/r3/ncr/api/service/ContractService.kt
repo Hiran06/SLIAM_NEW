@@ -3,10 +3,7 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.exception.ContractNotExistException
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.ContractDoc
-import com.r3.ncr.api.repository.ContractDocRepository
-import com.r3.ncr.api.repository.ContractRepository
-import com.r3.ncr.api.repository.ServiceRepository
-import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.repository.*
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -44,7 +41,7 @@ class ContractServiceImpl(
     private val contractRepository: ContractRepository,
     private val serviceRepository: ServiceRepository,
     private val contractDocRepository: ContractDocRepository,
-    private val siteRepository: SiteRepository
+    private val assetRepository: AssetRepository
 ) : ContractService {
 
     override fun createContract(contract: Contract): String {
@@ -100,10 +97,10 @@ class ContractServiceImpl(
         if(!optionalContract.isPresent)
             throw ContractNotExistException("Contract Id:$contractId  does not exist")
 
-        if(service.site != null){
-            service.site.id?.let {
-                siteRepository.findById(it).orElseThrow {
-                    error("Site Id:$it  does not exist")
+        if(service.asset != null){
+            service.asset.id?.let {
+                assetRepository.findById(it).orElseThrow {
+                    error("Asset Id:$it  does not exist")
                 }
             }
         }

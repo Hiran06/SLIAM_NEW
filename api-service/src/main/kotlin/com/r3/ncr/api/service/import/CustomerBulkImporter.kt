@@ -1,12 +1,17 @@
 package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
-import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.service.import.data.CustomerRecord
+import com.r3.ncr.api.service.import.data.toModel
+import com.r3.ncr.api.service.import.data.toUpdatedModel
+import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.springframework.stereotype.Component
-import java.io.InputStream
+import java.io.File
+import java.io.FileInputStream
 import java.time.Duration
 import java.time.LocalDateTime
 import java.util.*
@@ -14,11 +19,13 @@ import java.util.*
 
 @Component
 class CustomerBulkImporter(private val customerRepository: CustomerRepository) : BaseBulkImporter() {
-    override fun processImportFile(modifiedBy: String, inputStream: InputStream): ImportExecutionResponse {
+    override fun processImportFile(modifiedBy: String, importFile: File): ImportExecutionResponse {
+        val inputStream = FileInputStream(importFile)
         val bufferedReader = inputStream.bufferedReader()
-        val csvParser = CSVParser(bufferedReader, CSVFormat.DEFAULT, 0, 4)
-        var newCount: Int = 0
-        var updateCount: Int = 0
+        skipLines(bufferedReader, 5) //To Skip Headers
+
+        val csvParser = CSVParser(bufferedReader, CSVFormat.DEFAULT)
+        var successCount: Int = 0
         var failedCount: Int = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
@@ -32,52 +39,24 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository) :
                 val hqAddressLine2 = csvRecord.get(6)
                 val hqState = csvRecord.get(7)
                 val hqCity = csvRecord.get(8)
-                val hqPostalCode = csvRecord.get(9)
-                val hqCountry = csvRecord.get(10)
+                val hqProvince = csvRecord.get(9)
+                val hqPostalCode = csvRecord.get(10)
+                val hqCounty = csvRecord.get(11)
+                val hqCountry = csvRecord.get(12)
+                val isActive = ImpexUtil.toBooleanVal(csvRecord.get(13))
 
-                val optionalCustomer = customerRepository.findByCustomerNbr(customerNbr)
+                val customerRecord = CustomerRecord(customerNbr, customerName, contactPerson, primaryEmail, primaryPhone, hqAddressLine1, hqAddressLine2, hqState, hqCity, hqPostalCode, hqCountry, isActive)
+                if( validateRecord(customerRecord) ){
+                    val optionalCustomer = customerRepository.findByCustomerNbr(customerNbr)
 
-                if (optionalCustomer.isPresent) {
-                    val customer = optionalCustomer.get()
-                    customerRepository.save(
-                        customer.copy(
-                            customerName = customerName,
-                            contactPerson = contactPerson,
-                            primaryEmail = primaryEmail,
-                            primaryPhone = primaryPhone,
-                            hqAddressline1 = hqAddressLine1,
-                            hqAddressline2 = hqAddressLine2,
-                            hqState = hqState,
-                            hqCity = hqCity,
-                            hqPostalcode = hqPostalCode,
-                            hqCountry = hqCountry,
-                            updatedBy = modifiedBy,
-                            updatedAt = LocalDateTime.now()
-                        )
-                    )
-                    updateCount++
-                } else {
-                    val uuid = UUID.randomUUID().toString()
-                    val customer = Customer(
-                        id = uuid,
-                        customerNbr = customerNbr,
-                        customerName = customerName,
-                        contactPerson = contactPerson,
-                        primaryEmail = primaryEmail,
-                        primaryPhone = primaryPhone,
-                        hqAddressline1 = hqAddressLine1,
-                        hqAddressline2 = hqAddressLine2,
-                        hqState = hqState,
-                        hqCity = hqCity,
-                        hqPostalcode = hqPostalCode,
-                        hqCountry = hqCountry,
-                        createdBy = modifiedBy,
-                        updatedBy = modifiedBy,
-                        createdAt = LocalDateTime.now(),
-                        updatedAt = LocalDateTime.now()
-                    )
-                    customerRepository.save(customer)
-                    newCount++
+                    if (optionalCustomer.isPresent) {
+                        val customer = optionalCustomer.get()
+                        customerRepository.save(customer.toUpdatedModel(modifiedBy, customerRecord))
+                    } else {
+                        val uuid = UUID.randomUUID().toString()
+                        customerRepository.save(customerRecord.toModel(modifiedBy))
+                    }
+                    successCount++
                 }
             } catch (e: Exception) {
                 failedCount++
@@ -85,13 +64,32 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository) :
         }
 
         return ImportExecutionResponse(
-            newCount,
-            updateCount,
+            successCount,
             failedCount,
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             ""
         )
     }
+
+    fun validateRecord(customerRecord: CustomerRecord): Boolean {
+        var isValidRecord = false
+        val errorMessage = StringBuilder()
+        try {
+            if(customerRecord.customerNbr.isNullOrBlank()){
+                errorMessage.append("Customer Nbr field can't be left blank")
+            }
+        } catch(e: Exception){
+            throw RecordValidationFailedException("")
+        }
+
+        if(errorMessage.isNotBlank()){
+            throw RecordValidationFailedException(errorMessage.toString())
+        }else{
+            isValidRecord = true
+        }
+        return isValidRecord
+    }
+
 
 }

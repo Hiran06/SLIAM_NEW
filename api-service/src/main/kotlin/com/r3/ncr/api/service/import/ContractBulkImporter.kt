@@ -9,8 +9,11 @@ import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
+import org.springframework.format.datetime.joda.DateTimeFormatterFactory
+import org.springframework.format.datetime.joda.DateTimeParser
 import org.springframework.stereotype.Component
-import java.io.InputStream
+import java.io.File
+import java.io.FileInputStream
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -18,11 +21,13 @@ import java.util.*
 
 @Component
 class ContractBulkImporter(private val contractRepository: ContractRepository, private val customerRepository: CustomerRepository) : BaseBulkImporter() {
-    override fun processImportFile(modifiedBy: String, inputStream: InputStream): ImportExecutionResponse {
+    override fun processImportFile(modifiedBy: String, importFile: File): ImportExecutionResponse {
+        val inputStream = FileInputStream(importFile)
         val bufferedReader = inputStream.bufferedReader()
-        val csvParser = CSVParser(bufferedReader, CSVFormat.DEFAULT, 0, 4)
-        var newCount: Int = 0
-        var updateCount: Int = 0
+        skipLines(bufferedReader, 5) //To Skip Headers
+
+        val csvParser = CSVParser(bufferedReader, CSVFormat.DEFAULT)
+        var successCount: Int = 0
         var failedCount: Int = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
@@ -58,7 +63,7 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
                             updatedAt = LocalDateTime.now()
                         )
                     )
-                    updateCount++
+                    successCount++
                 } else {
                     val uuid = UUID.randomUUID().toString()
                     val contract = Contract(
@@ -76,7 +81,7 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
                         customer = customer
                     )
                     contractRepository.save(contract)
-                    newCount++
+                    successCount++
                 }
             } catch (e: Exception) {
                 failedCount++
@@ -84,8 +89,7 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
         }
 
         return ImportExecutionResponse(
-            newCount,
-            updateCount,
+            successCount,
             failedCount,
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),

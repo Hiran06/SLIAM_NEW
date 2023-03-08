@@ -60,17 +60,11 @@ class AssetServiceImpl(
             asset.copy(
                 assetType = modifiedAsset.assetType,
                 manufacturer = modifiedAsset.manufacturer,
+                site = modifiedAsset.site,
                 geotag = modifiedAsset.geotag,
                 softwareKeyId = modifiedAsset.softwareKeyId,
                 owner = modifiedAsset.owner,
                 status = modifiedAsset.status,
-                addressLine1 = modifiedAsset.addressLine1,
-                addressLine2 = modifiedAsset.addressLine2,
-                city = modifiedAsset.city,
-                state = modifiedAsset.state,
-                province = modifiedAsset.province,
-                postalCode = modifiedAsset.postalCode,
-                country = modifiedAsset.country,
                 isretired = modifiedAsset.isretired,
                 updatedBy = modifiedAsset.updatedBy,
                 updatedAt = LocalDateTime.now()

@@ -7,12 +7,7 @@ import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.ImportExportService
 import com.r3.ncr.api.utils.ImpexUtil
-import java.nio.file.Files
-import java.nio.file.Paths
-import java.nio.file.StandardCopyOption
-import java.security.MessageDigest
-import java.security.Principal
-import java.util.UUID
+import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -26,10 +21,19 @@ import org.springframework.http.ResponseEntity
 import org.springframework.util.StringUtils
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
+import java.io.File
 import java.io.FileInputStream
-import java.time.LocalDateTime
+import java.nio.file.Files
+import java.nio.file.Paths
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.security.Principal
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.*
 
-@RestController("/impex")
+@RestController
+@RequestMapping("/impex")
 open class ImportExportController(private val importExportService: ImportExportService,
                                   private val fileUploadLogService: FileUploadLogService) {
 
@@ -38,13 +42,13 @@ open class ImportExportController(private val importExportService: ImportExportS
     @Value("\${uploads-dir}")
     private val downloadDir = "uploads"
 
-    @PostMapping("/import/customer")
+    @PostMapping("/import/customers")
     //@PreAuthorize("hasAuthority('ncr-admin')")
-    open fun uploadCustomerBatchFIle(
+    open fun uploadCustomerBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file.")
+        logger.info("User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.customer, file)
         } catch (e: Exception) {
@@ -56,9 +60,9 @@ open class ImportExportController(private val importExportService: ImportExportS
         }
     }
 
-    @PostMapping("/import/contract")
+    @PostMapping("/import/contracts")
     //@PreAuthorize("hasAuthority('ncr-admin')")
-    open fun uploadContractBatchFIle(
+    open fun uploadContractBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
@@ -77,9 +81,9 @@ open class ImportExportController(private val importExportService: ImportExportS
         }
     }
 
-    @PostMapping("/import/asset")
+    @PostMapping("/import/assets")
     //@PreAuthorize("hasAuthority('ncr-admin')")
-    open fun uploadAssetBatchFIle(
+    open fun uploadAssetBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
@@ -98,9 +102,9 @@ open class ImportExportController(private val importExportService: ImportExportS
         }
     }
 
-    @PostMapping("/import/site")
+    @PostMapping("/import/sites")
     //@PreAuthorize("hasAuthority('ncr-admin')")
-    open fun uploadSiteBatchFIle(
+    open fun uploadSiteBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
@@ -119,9 +123,9 @@ open class ImportExportController(private val importExportService: ImportExportS
         }
     }
 
-    @PostMapping("/import/service")
+    @PostMapping("/import/services")
     //@PreAuthorize("hasAuthority('ncr-admin')")
-    open fun uploadServiceBatchFIle(
+    open fun uploadServiceBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
@@ -225,12 +229,14 @@ open class ImportExportController(private val importExportService: ImportExportS
             )
         }
 
-        val fileStorageLocation = Paths.get("$downloadDir/$importType/csv").toAbsolutePath().normalize()
+        val fileStorageLocation = Paths.get("$downloadDir/$importType/"
+                +LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM")))
+            .toAbsolutePath().normalize()
 
         val fileName = StringUtils.cleanPath(file.originalFilename!!)
         val fileChecksum = MessageDigest.getInstance("MD5").digest(toByteArray(file.inputStream))
         val fileID = UUID.randomUUID().toString()
-        val newFileName = "$fileID.csv"
+        val newFileName = FilenameUtils.getBaseName(fileName)+"-"+fileID+"."+FilenameUtils.getExtension(fileName)
 
         Files.createDirectories(fileStorageLocation)
 
@@ -247,20 +253,21 @@ open class ImportExportController(private val importExportService: ImportExportS
 
         // Copy file to the target location (Replacing existing file with the same name)
         val targetLocation = fileStorageLocation.resolve(newFileName)
-        val fileSave = fileUploadLogService.saveFile(
+        val persistImportFile = File(targetLocation.toString())
+        file.transferTo(persistImportFile)
+
+        var saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
-                    fileID,
-                    targetLocation.toString(),
-                    fileName,
-                    fileChecksum.toString(),
-                    importType,
-                    principal?.name!!
-                )
+                fileID,
+                targetLocation.toString(),
+                fileName,
+                fileChecksum.toString(),
+                importType,
+                principal?.name!!
             )
+        )
 
-        Files.copy(file.inputStream, targetLocation, StandardCopyOption.REPLACE_EXISTING)
-
-        val executionResponse = importExportService.performImport(principal?.name!!, importType, file)
+        val executionResponse = importExportService.performImport(principal?.name!!, importType, persistImportFile)
         return ResponseEntity(executionResponse, HttpStatus.OK)
 
     }

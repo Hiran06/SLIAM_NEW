@@ -9,23 +9,27 @@ import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.springframework.stereotype.Component
-import java.io.InputStream
+import java.io.File
+import java.io.FileInputStream
 import java.time.Duration
 import java.time.LocalDateTime
 import java.util.*
 
 
 @Component
-class AssetBulkImporter(private val assetRepository: AssetRepository, private val customerRepository: CustomerRepository, private val contractRepository: ContractRepository) : BaseBulkImporter() {
-    override fun processImportFile(modifiedBy: String, inputStream: InputStream): ImportExecutionResponse {
+class AssetBulkImporter(private val assetRepository: AssetRepository, private val customerRepository: CustomerRepository, private val contractRepository: ContractRepository, private val siteRepository: SiteRepository) : BaseBulkImporter() {
+    override fun processImportFile(modifiedBy: String, importFile: File): ImportExecutionResponse {
+        val inputStream = FileInputStream(importFile)
         val bufferedReader = inputStream.bufferedReader()
-        val csvParser = CSVParser(bufferedReader, CSVFormat.DEFAULT, 0, 4)
-        var newCount: Int = 0
-        var updateCount: Int = 0
+        skipLines(bufferedReader, 5) //To Skip Headers
+
+        val csvParser = CSVParser(bufferedReader, CSVFormat.DEFAULT)
+        var successCount: Int = 0
         var failedCount: Int = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
@@ -37,19 +41,14 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                 val serialNbr = csvRecord.get(4)
                 val softwareKeyId = csvRecord.get(5)
                 val owner = csvRecord.get(6)
-                val addressLine1 = csvRecord.get(7)
-                val addressLine2 = csvRecord.get(8)
-                val city = csvRecord.get(9)
-                val state = csvRecord.get(10)
-                val province = csvRecord.get(11)
-                val postalCode = csvRecord.get(12)
-                val country = csvRecord.get(13)
-                val geoTag = csvRecord.get(14)
-                val isRetired = csvRecord.get(15)
-                val customerNo = csvRecord.get(16)
-                val contractNo = csvRecord.get(17)
-                val status = csvRecord.get(18)
-                val atDestination = csvRecord.get(19)
+                val geoTag = csvRecord.get(7)
+                val isRetired = csvRecord.get(8)
+                val customerNo = csvRecord.get(9)
+                val ncrSiteID = csvRecord.get(10)
+                val contractNo = csvRecord.get(11)
+                val status = csvRecord.get(12)
+                val atDestination = csvRecord.get(13)
+                val services = csvRecord.get(14)
 
                 val optionalContract = contractRepository.findByContractNbr(contractNo)
                 var customer: Customer? = null
@@ -65,6 +64,9 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                     customer = optCustomer.get()
                 }
 
+                val optionalSite = siteRepository.findByNcrSiteId(ncrSiteID)
+
+
                 val optionalAsset = assetRepository.findBySerialNbr(serialNbr)
                 if (optionalAsset.isPresent) {
                     val asset = optionalAsset.get()
@@ -77,13 +79,6 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                             serialNbr = serialNbr,
                             softwareKeyId = softwareKeyId,
                             owner = owner,
-                            addressLine1 = addressLine1,
-                            addressLine2 = addressLine2,
-                            city = city,
-                            state = state,
-                            province = province,
-                            postalCode = postalCode,
-                            country = country,
                             geotag = geoTag,
                             isretired = ImpexUtil.toBooleanVal(isRetired),
                             status = AssetStatus.valueOf(status),
@@ -91,13 +86,12 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                             createdBy = modifiedBy,
                             updatedBy = modifiedBy,
                             updatedAt = LocalDateTime.now(),
-                            //isactive = active,
-                            //isdeleted = false,
                             customer = customer,
-                            contract = contract
+                            contract = contract,
+                            site = optionalSite.get()
                         )
                     )
-                    updateCount++
+                    successCount++
                 } else {
                     val uuid = UUID.randomUUID().toString()
                     val asset = Asset(
@@ -109,13 +103,6 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                         serialNbr = serialNbr,
                         softwareKeyId = softwareKeyId,
                         owner = owner,
-                        addressLine1 = addressLine1,
-                        addressLine2 = addressLine2,
-                        city = city,
-                        state = state,
-                        province = province,
-                        postalCode = postalCode,
-                        country = country,
                         geotag = geoTag,
                         isretired = ImpexUtil.toBooleanVal(isRetired),
                         status = AssetStatus.valueOf(status),
@@ -127,10 +114,11 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                         isactive = true,
                         isdeleted = false,
                         customer = customer,
-                        contract = contract
+                        contract = contract,
+                        site    = optionalSite.get()
                     )
                     customerRepository.save(customer)
-                    newCount++
+                    successCount++
                 }
             } catch (e: Exception) {
                 failedCount++
@@ -138,8 +126,7 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
         }
 
         return ImportExecutionResponse(
-            newCount,
-            updateCount,
+            successCount,
             failedCount,
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),

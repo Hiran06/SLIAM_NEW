@@ -1,8 +1,11 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.exception.SiteNotExistException
 import com.r3.ncr.api.extensions.getName
+import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.service.AssetService
+import com.r3.ncr.api.service.SiteService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -18,7 +21,7 @@ import javax.ws.rs.PATCH
 
 @RestController
 @RequestMapping("/assets")
-class AssetController(private val assetService: AssetService) {
+class AssetController(private val assetService: AssetService, private val siteService: SiteService) {
 
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
@@ -27,6 +30,14 @@ class AssetController(private val assetService: AssetService) {
     fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
             //TODO:: If User is Customer then mark the Asset status as Pending for Approval
+            if(assetDto.site != null && assetDto.customer != null){
+                if(assetDto.site.id.isNullOrEmpty()){
+                    val siteId = siteService.createSite(assetDto.site.toModel(principal.getName()))
+                }else if(!siteService.isValidCustomerSite(assetDto.site.id!!, assetDto.customer.id!!)){
+                    throw SiteNotExistException("Not a valid customer site: "+assetDto.site.id)
+                }
+            }
+
             val assetId = assetService.createAsset(assetDto.toModel(principal.getName()))
             ResponseEntity(assetService.getAssetById(assetId).toAssetDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
@@ -45,6 +56,7 @@ class AssetController(private val assetService: AssetService) {
             )
         }
     }
+
     @GetMapping
     //@PreAuthorize("hasAuthority('ncr_admin')")
     fun getAllActiveAsset(

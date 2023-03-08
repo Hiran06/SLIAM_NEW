@@ -8,7 +8,6 @@ import org.springframework.web.multipart.MultipartFile
 object ImpexUtil {
 
     private val trueValSet = setOf<String>("true", "yes", "1")
-
     private const val EMAIL_REGEX = "^[A-Za-z](.*)([@]{1})(.{1,})(\\.)(.{1,})";
 
     fun hasCSVFormat(file: MultipartFile): Boolean {
