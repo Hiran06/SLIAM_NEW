@@ -141,47 +141,13 @@ const ClientAssets = () => {
     //   dataIndex: 'geotag',
     //   key: 'geotag',
     // },
-    {
-      title: 'Is Retired',
-      dataIndex: 'retired',
-      key: 'retired',
-      render: (text, { retired, id }) => {
-        let color = 'green';
-        const retiredText = retired ? 'Retired' : 'Not Retired';
-        if (retired === true) {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={id}>
-            {retiredText}
-          </Tag>
-        );
-      },
-    },
+
     {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
     },
-    {
-      title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
-      render: (text, { status }) => {
-        let color = 'green';
-        if (status === 'Pending') {
-          color = 'volcano';
-        }
-        if (status === 'service change') {
-          color = 'yellow';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
-      },
-    },
+
     {
       title: 'Created At',
       dataIndex: 'createdAt',
@@ -198,6 +164,45 @@ const ClientAssets = () => {
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
+      },
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      dataIndex: 'status',
+      render: (text, { status }) => {
+        let color = 'green';
+        if (status === 'Pending') {
+          color = 'blue';
+        }
+        if (status === 'Rejected') {
+          color = 'volcano';
+        }
+        if (status === 'service change') {
+          color = 'yellow';
+        }
+        return (
+          <Tag color={color} key={status}>
+            {text}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Is Retired',
+      dataIndex: 'retired',
+      key: 'retired',
+      render: (text, { retired, id }) => {
+        let color = 'green';
+        const retiredText = retired ? 'Retired' : 'Not Retired';
+        if (retired === true) {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={id}>
+            {retiredText}
+          </Tag>
+        );
       },
     },
     {
