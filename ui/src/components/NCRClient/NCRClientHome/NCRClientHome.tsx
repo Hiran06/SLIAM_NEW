@@ -46,18 +46,13 @@ const NCRClientHome = () => {
               <ul className="buttonsList">
                 <li>
                   <Button
-                    className="serviceButton"
+                    className="service-btn"
                     type="text"
-                    style={{
-                      fontSize: '33px',
-                      textAlign: 'left',
-                      color: '#6b6b6b',
-                    }}
                     onClick={() => {
                       setMapData(sampleBreakFixData1);
                     }}
                   >
-                    <b style={{ color: '#5a5a5a' }}>
+                    <b>
                       {}
                       {sampleBreakFixData1.length.toString().concat(' ')}
                       {}
@@ -67,18 +62,13 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <Button
-                    className="serviceButton"
+                    className="service-btn"
                     type="text"
-                    style={{
-                      fontSize: '33px',
-                      textAlign: 'left',
-                      color: '#6b6b6b',
-                    }}
                     onClick={() => {
                       setMapData(sampleSoftwareUpdateData1);
                     }}
                   >
-                    <b style={{ color: '#5a5a5a' }}>
+                    <b>
                       {}
                       {sampleSoftwareUpdateData1.length.toString().concat(' ')}
                       {}
@@ -88,18 +78,13 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <Button
-                    className="serviceButton"
+                    className="service-btn"
                     type="text"
-                    style={{
-                      fontSize: '33px',
-                      textAlign: 'left',
-                      color: '#6b6b6b',
-                    }}
                     onClick={() => {
                       setMapData(samplePartsReplacementData1);
                     }}
                   >
-                    <b style={{ color: '#5a5a5a' }}>
+                    <b>
                       {}
                       {samplePartsReplacementData1.length
                         .toString()
@@ -111,18 +96,13 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <Button
-                    className="serviceButton"
+                    className="service-btn"
                     type="text"
-                    style={{
-                      fontSize: '33px',
-                      textAlign: 'left',
-                      color: '#6b6b6b',
-                    }}
                     onClick={() => {
                       setMapData(sampleServiceAData1);
                     }}
                   >
-                    <b style={{ color: '#5a5a5a' }}>
+                    <b>
                       {}
                       {sampleServiceAData1.length.toString().concat(' ')}
                       {}
@@ -132,18 +112,13 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <Button
-                    className="serviceButton"
+                    className="service-btn"
                     type="text"
-                    style={{
-                      fontSize: '33px',
-                      textAlign: 'left',
-                      color: '#6b6b6b',
-                    }}
                     onClick={() => {
                       setMapData(sampleServiceBData1);
                     }}
                   >
-                    <b style={{ color: '#5a5a5a' }}>
+                    <b>
                       {}
                       {sampleServiceBData1.length.toString().concat(' ')}
                       {}
@@ -153,18 +128,13 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <Button
-                    className="serviceButton"
+                    className="service-btn"
                     type="text"
-                    style={{
-                      fontSize: '33px',
-                      textAlign: 'left',
-                      color: '#6b6b6b',
-                    }}
                     onClick={() => {
                       setMapData(sampleServiceCData1);
                     }}
                   >
-                    <b style={{ color: '#5a5a5a' }}>
+                    <b>
                       {}
                       {sampleServiceCData1.length.toString().concat(' ')}
                       {}
@@ -174,18 +144,13 @@ const NCRClientHome = () => {
                 </li>
                 <li>
                   <Button
-                    className="serviceButton"
+                    className="service-btn"
                     type="text"
-                    style={{
-                      fontSize: '33px',
-                      textAlign: 'left',
-                      color: '#6b6b6b',
-                    }}
                     onClick={() => {
                       setMapData(sampleServiceDData1);
                     }}
                   >
-                    <b style={{ color: '#5a5a5a' }}>
+                    <b>
                       {}
                       {sampleServiceDData1.length.toString().concat(' ')}
                       {}
