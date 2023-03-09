@@ -41,7 +41,7 @@ const NCRClientHome = () => {
   };
   const navigate = useNavigate();
   const getSingleAssetView = (assetID: string) => {
-    navigate(`assets/${assetID}`);
+    navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
   };
 
   const columns: ColumnsType<AssetType> = [
