@@ -27,7 +27,7 @@ interface ContractRepository : JpaRepository<Contract, String?> {
 
     @Modifying
     @Transactional
-    @Query("update Contract set isdeleted = true where id = :contractId")
+    @Query("update Contract set isactive = false, isdeleted = true where id = :contractId")
     fun deleteContract(contractId: String)
 
 }

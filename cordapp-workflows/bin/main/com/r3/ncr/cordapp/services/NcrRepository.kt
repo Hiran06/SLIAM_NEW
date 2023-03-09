@@ -1,7 +1,6 @@
 package com.r3.ncr.cordapp.services
 
-import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.states.Asset
+import com.r3.ncr.cordapp.states.AssetState
 import kotlin.reflect.KProperty1
 import net.corda.core.contracts.ContractState
 import net.corda.core.contracts.StateAndRef
@@ -9,8 +8,6 @@ import net.corda.core.node.AppServiceHub
 import net.corda.core.node.services.CordaService
 import net.corda.core.node.services.Vault
 import net.corda.core.node.services.queryBy
-import net.corda.core.node.services.vault.Builder.equal
-import net.corda.core.node.services.vault.Builder.notNull
 import net.corda.core.node.services.vault.PageSpecification
 import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.node.services.vault.builder
@@ -21,7 +18,7 @@ import net.corda.core.serialization.SingletonSerializeAsToken
 @CordaService
 class NcrRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken() {
 
-    fun findAllAssetStateAndRef(): List<StateAndRef<Asset>> = queryAll()
+    fun findAllAssetStateAndRef(): List<StateAndRef<AssetState>> = queryAll()
 
     inline fun <reified S : QueryableState, T : PersistentState, V : Any> customQuerySingle(
         column: KProperty1<T, V?>,

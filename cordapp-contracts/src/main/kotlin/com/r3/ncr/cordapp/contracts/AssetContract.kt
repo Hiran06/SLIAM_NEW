@@ -1,6 +1,6 @@
 package com.r3.ncr.cordapp.contracts
 
-import com.r3.ncr.cordapp.states.Asset
+import com.r3.ncr.cordapp.states.AssetState
 import net.corda.core.contracts.CommandData
 import net.corda.core.contracts.Contract
 import net.corda.core.contracts.requireSingleCommand
@@ -33,8 +33,8 @@ class AssetContract : Contract {
         when (command.value) {
             is Commands.UpdateContractDetails -> {
                 requireThat {
-                    tx.requireZeroInputsOfType<Asset>()
-                    tx.requireSingleOutputOfType<Asset>()
+                    tx.requireZeroInputsOfType<AssetState>()
+                    tx.requireSingleOutputOfType<AssetState>()
                 }
             }
         }

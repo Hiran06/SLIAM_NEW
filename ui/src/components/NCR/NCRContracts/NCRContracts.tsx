@@ -87,27 +87,6 @@ const ClientContracts: React.FC = () => {
     }
   };
 
-  const [tableSpan, setSpan] = useState<number>(24);
-  const [showAddContract, setShowAdd] = useState<boolean>(false);
-  if (showAddContract) {
-    document.getElementById('addContract')!.style.display = 'block';
-  } else {
-    document.getElementById('addContract')!.style.display = 'none';
-  }
-
-  const toggleAddContract = (showAdd: boolean) => {
-    const addContract = document.getElementById('addContract')!;
-    if (showAdd) {
-      addContract.style.display = 'block';
-      setShowAdd(true);
-      setSpan(18);
-    } else {
-      addContract.style.display = 'none';
-      setShowAdd(false);
-      setSpan(24);
-    }
-  };
-
   return (
     <Row gutter={16}>
       <Col span={24}>
@@ -212,7 +191,7 @@ const ClientContracts: React.FC = () => {
             disabled={
               newContract?.contractNbr === ' ' &&
               newContract?.category === '' &&
-              newContract?.customer.id === '' &&
+              newContract?.customer?.id === '' &&
               newContract?.ncrId === '' &&
               newContract?.status === '' &&
               newContract?.startDate === '' &&

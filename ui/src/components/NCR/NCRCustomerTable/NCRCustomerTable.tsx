@@ -45,11 +45,11 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
   };
 
   const columns: ColumnsType<CustomerType> = [
-    {
-      title: 'Customer ID',
-      dataIndex: 'id',
-      key: 'id',
-    },
+    // {
+    //   title: 'Customer ID',
+    //   dataIndex: 'id',
+    //   key: 'id',
+    // },
     {
       title: 'Customer No',
       dataIndex: 'customerNbr',
@@ -77,8 +77,8 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
     },
     {
       title: 'HQ Address Line 1',
-      dataIndex: 'hqAddressLine1',
-      key: 'hqAddressLine1',
+      dataIndex: 'hqAddressline1',
+      key: 'hqAddressline1',
     },
 
     {
