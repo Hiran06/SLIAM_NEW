@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import SingleAssetClient from './SingleAssetClient';
 import AssetsService from '../../../APIServices/AssetsService';
 import states from '../../../assets/dataStates';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
@@ -55,6 +56,7 @@ const props: UploadProps = {
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const ClientAssets = () => {
+  const { singleClient } = useClient();
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
@@ -81,7 +83,9 @@ const ClientAssets = () => {
 
   const fetchAssetTableData = async () => {
     try {
-      const response = await AssetsService.getAssets();
+      const response = await AssetsService.getAssetByCustomerID(
+        singleClient?.id as string
+      );
       setData(response.data);
     } catch (error: any) {
       setData([]);
@@ -91,6 +95,7 @@ const ClientAssets = () => {
 
   useEffect(() => {
     fetchAssetTableData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getSingleAssetView = (assetID: string) => {
@@ -135,47 +140,13 @@ const ClientAssets = () => {
     //   dataIndex: 'geotag',
     //   key: 'geotag',
     // },
-    {
-      title: 'Is Retired',
-      dataIndex: 'retired',
-      key: 'retired',
-      render: (text, { retired, id }) => {
-        let color = 'green';
-        const retiredText = retired ? 'Retired' : 'Not Retired';
-        if (retired === true) {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={id}>
-            {retiredText}
-          </Tag>
-        );
-      },
-    },
+
     {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
     },
-    {
-      title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
-      render: (text, { status }) => {
-        let color = 'green';
-        if (status === 'Pending') {
-          color = 'volcano';
-        }
-        if (status === 'service change') {
-          color = 'yellow';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
-      },
-    },
+
     {
       title: 'Created At',
       dataIndex: 'createdAt',
@@ -192,6 +163,45 @@ const ClientAssets = () => {
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
+      },
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      dataIndex: 'status',
+      render: (text, { status }) => {
+        let color = 'green';
+        if (status === 'Pending') {
+          color = 'blue';
+        }
+        if (status === 'Rejected') {
+          color = 'volcano';
+        }
+        if (status === 'service change') {
+          color = 'yellow';
+        }
+        return (
+          <Tag color={color} key={status}>
+            {text}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Is Retired',
+      dataIndex: 'retired',
+      key: 'retired',
+      render: (text, { retired, id }) => {
+        let color = 'green';
+        const retiredText = retired ? 'Retired' : 'Not Retired';
+        if (retired === true) {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={id}>
+            {retiredText}
+          </Tag>
+        );
       },
     },
     {
@@ -216,7 +226,13 @@ const ClientAssets = () => {
       key: 'action',
       render: (_, record) => (
         <Space size="middle">
-          <Button onClick={() => getSingleAssetView(record.id!)}>View</Button>
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => getSingleAssetView(record.id!)}
+          >
+            View
+          </Button>
         </Space>
       ),
     },

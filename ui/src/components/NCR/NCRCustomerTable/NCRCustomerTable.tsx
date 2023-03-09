@@ -96,24 +96,24 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
       dataIndex: 'hqCountry',
       key: 'hqCountry',
     },
-    {
-      title: 'Created At',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
-    {
-      title: 'Updated At',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
+    // {
+    //   title: 'Created At',
+    //   dataIndex: 'createdAt',
+    //   key: 'createdAt',
+    //   render: (time) => {
+    //     const datetime = new Date(time);
+    //     return datetime.toLocaleDateString();
+    //   },
+    // },
+    // {
+    //   title: 'Updated At',
+    //   dataIndex: 'updatedAt',
+    //   key: 'updatedAt',
+    //   render: (time) => {
+    //     const datetime = new Date(time);
+    //     return datetime.toLocaleDateString();
+    //   },
+    // },
     {
       title: 'Action',
       key: 'action',
@@ -121,7 +121,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
         <Space size="middle">
           <Button
             type="primary"
-            onClick={() => getSingleCustomerView(record.id)}
+            onClick={() => getSingleCustomerView(record.id!)}
             size="small"
           >
             View
@@ -135,7 +135,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
     setLoadingTable(true);
     try {
       const response = await CustomerService.getCustomers();
-      console.log(response, 'customers');
       setData(response.data);
       setLoadingTable(false);
     } catch (error: any) {
@@ -155,7 +154,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
         <Card title="Customers" className="h-full">
           <Table
             columns={columns}
-            rowKey={(record) => record.customerNbr}
+            rowKey={(record) => record.customerNbr!}
             dataSource={data}
             pagination={tableParams.pagination}
             loading={loadingTable}

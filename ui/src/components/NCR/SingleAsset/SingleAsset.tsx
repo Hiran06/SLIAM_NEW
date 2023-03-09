@@ -24,18 +24,23 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
 import AssetsService from '../../../APIServices/AssetsService';
+import ContractsService from '../../../APIServices/ContractsService';
 import states from '../../../assets/dataStates';
 import './SingleAsset.scss';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
+import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import AssetServices from '../../AssetServices/AssetServices';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
+import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleAsset = () => {
+  const { singleClient } = useClient();
   const [current, setCurrent] = useState('mail');
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
@@ -49,8 +54,11 @@ const SingleAsset = () => {
   const [loading, setLoading] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
   const [api, contextHolder] = notification.useNotification();
+  const [serviceData, setServiceData] = useState<ServiceType[]>();
+  const [loadingServices, setLoadingServices] = useState(false);
 
   const navigate = useNavigate();
+
   const [deleteMessage, setDeleteMessage] = useState(
     ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
   );
@@ -63,7 +71,7 @@ const SingleAsset = () => {
     {
       label: 'Asset Services',
       key: 'asset-services',
-      children: <AssetServices />,
+      children: <NCRServicesTable tableData={serviceData!} />,
     },
   ];
 
@@ -78,6 +86,24 @@ const SingleAsset = () => {
     });
   };
 
+  const fetchAssetData = async (contractID: string) => {
+    setLoadingServices(true);
+    try {
+      await ContractsService.getAllActiveContractServices(contractID).then(
+        (response) => {
+          if (response.data.length >= 0) {
+            setServiceData(response.data);
+            setLoadingServices(false);
+          } else {
+            setLoadingServices(false);
+          }
+        }
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   const onChange = (e: any) => {
     setCurrent(e.key);
   };
@@ -85,7 +111,7 @@ const SingleAsset = () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
-      return response;
+      fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
     }
@@ -245,12 +271,12 @@ const SingleAsset = () => {
                 {singleAsset?.retired ? 'True' : 'False'}
               </p>
             </li>
-            {/* <li>
+            <li>
               <p>
                 <span>Contract ID: </span>
-                {singleAsset?.contract}
+                {singleAsset?.contract?.contractNbr}
               </p>
-            </li> */}
+            </li>
             <li>
               <p>
                 {' '}

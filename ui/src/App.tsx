@@ -6,6 +6,7 @@ import Login from './components/Login/Login';
 import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
 import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
 import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
+import { ClientProvider } from './Context/ClientContextProvider';
 import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
 import * as ROUTES from './Routes/Routes';
 
@@ -14,52 +15,55 @@ const App = () => {
     <>
       <main>
         <Router>
-          <Routes>
-            <Route path="/" element={<Login />} />
-            <Route path="/ncr" element={<DashboardNCR />}>
-              {NCRRoutes.map((route) => {
-                if (
-                  route.routeType === routeType.ncr ||
-                  route.routeType === routeType.ncrClient
-                )
-                  return (
-                    <Route
-                      key={routeType.ncr}
-                      path={route.path}
-                      element={route.element}
-                    />
-                  );
-              })}
-              {/* NESTED PROJECT ROUTES */}
-              <Route
-                path={ROUTES.CLIENT_PROFILE}
-                element={<NCRClientDashboard />}
-              >
-                {NCRRoutes.map((route, index: any) => {
-                  if (route.routeType === routeType.client)
+          <ClientProvider>
+            <Routes>
+              <Route path="/" element={<Login />} />
+              <Route path="/ncr" element={<DashboardNCR />}>
+                {NCRRoutes.map((route) => {
+                  if (
+                    route.routeType === routeType.ncr ||
+                    route.routeType === routeType.ncrClient
+                  )
                     return (
                       <Route
-                        key={routeType.client}
+                        key={routeType.ncr}
+                        path={route.path}
+                        element={route.element}
+                      />
+                    );
+                })}
+                {/* NESTED PROJECT ROUTES */}
+
+                <Route
+                  path={ROUTES.CLIENT_PROFILE}
+                  element={<NCRClientDashboard />}
+                >
+                  {NCRRoutes.map((route, index: any) => {
+                    if (route.routeType === routeType.client)
+                      return (
+                        <Route
+                          key={routeType.client}
+                          path={route.path}
+                          element={route.element}
+                        />
+                      );
+                  })}
+                </Route>
+              </Route>
+              <Route path="/dashboard" element={<DashboardNCRClient />}>
+                {NCRClientRoutes.map((route) => {
+                  if (route.routeType === routeType.ncrClient)
+                    return (
+                      <Route
+                        key={routeType.ncrClient}
                         path={route.path}
                         element={route.element}
                       />
                     );
                 })}
               </Route>
-            </Route>
-            <Route path="/dashboard" element={<DashboardNCRClient />}>
-              {NCRClientRoutes.map((route) => {
-                if (route.routeType === routeType.ncrClient)
-                  return (
-                    <Route
-                      key={routeType.ncrClient}
-                      path={route.path}
-                      element={route.element}
-                    />
-                  );
-              })}
-            </Route>
-          </Routes>
+            </Routes>
+          </ClientProvider>
         </Router>
       </main>
     </>

@@ -1,6 +1,7 @@
 /* eslint-disable no-useless-catch */
 import axios from '../api/axios';
 import { ContractType } from '../models/ContractType';
+import { ServiceType } from '../models/ServiceType';
 
 /**
  * @remarks
@@ -133,6 +134,32 @@ const rejectContract = async (contractID: string) => {
   }
 };
 
+const createContractService = async (
+  contractID: string,
+  service: ServiceType
+) => {
+  try {
+    const response = await axios.post(
+      `contracts/${contractID}/services`,
+      service
+    );
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+const getAllContractsByCustomer = async (customerID: string) => {
+  try {
+    const response = await axios.get(
+      `contracts/findByCustomer?customer=${customerID}`
+    );
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export default {
   getContracts,
   createNewContract,
@@ -144,4 +171,6 @@ export default {
   deleteContractServiceById,
   acceptContract,
   rejectContract,
+  createContractService,
+  getAllContractsByCustomer,
 };
