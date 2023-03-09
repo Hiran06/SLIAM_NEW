@@ -1,8 +1,10 @@
 package com.r3.ncr.api.utils
 
+import org.apache.commons.lang3.time.DateUtils
 import org.springframework.web.multipart.MultipartFile
-
-
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.*
 
 
 object ImpexUtil {
@@ -22,5 +24,12 @@ object ImpexUtil {
         return EMAIL_REGEX.toRegex().matches(email);
     }
 
+    fun toLocalDateTime(
+        dateString: String,
+        dateFormats: Array<String> = arrayOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "yy/MM/dd")
+    ): LocalDateTime {
+        val date: Date = DateUtils.parseDate(dateString, *dateFormats)
+        return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
+    }
 
 }

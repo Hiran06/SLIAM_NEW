@@ -12,18 +12,20 @@ import java.time.LocalDateTime
 data class ContractDto(
 
     val id: String? = null,
-    val contractNbr: String,
-    val category: ContractCategory = ContractCategory.service,
+    val contractNbr: String?,
+    val category: ContractCategory? = ContractCategory.service,
     val customer: CustomerDto?,
-    val ncrId: String,
-    val status: ContractStatus,
-    val startDate: LocalDate,
-    val endDate: LocalDate,
+    val ncrId: String?,
+    val status: ContractStatus?,
+    val startDate: LocalDate?,
+    val endDate: LocalDate?,
     val createdBy: String?,
     val updatedBy: String?,
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val active: Boolean = true
+    val active: Boolean? = true,
+    val assets: List<AssetDto>?,
+    val services: List<ServiceDto>?
 
 ) {
     constructor(contractNbr: String, customer: CustomerDto, ncrId: String) : this(
@@ -38,7 +40,10 @@ data class ContractDto(
         "0",
         "0",
         LocalDateTime.now(),
-        LocalDateTime.now()
+        LocalDateTime.now(),
+        true,
+        null,
+        null
     )
 
     constructor(id: String?) : this(
@@ -53,7 +58,10 @@ data class ContractDto(
         "0",
         "0",
         LocalDateTime.now(),
-        LocalDateTime.now()
+        LocalDateTime.now(),
+        true,
+        null,
+        null
     )
 
     constructor(id: String, contractNbr: String, customer: CustomerDto?) : this(
@@ -68,25 +76,28 @@ data class ContractDto(
         "0",
         "0",
         LocalDateTime.now(),
-        LocalDateTime.now()
+        LocalDateTime.now(),
+        true,
+        null,
+        null
     )
 }
 
 fun ContractDto.toModel(createdBy: String) = Contract(
     id = id,
-    contractNbr = contractNbr,
-    category = category,
-    customer = Customer(customer?.id),
+    contractNbr = contractNbr!!,
+    category = category!!,
     ncrId = ncrId,
-    status = status,
-    startDate = startDate,
-    endDate = endDate,
+    status = status!!,
+    startDate = startDate!!,
+    endDate = endDate!!,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active ?: true,
-    isdeleted = false
+    isdeleted = false,
+    customer = if (customer != null) Customer(id = customer.id) else null
 )
 
 fun Contract.toContractDto(): ContractDto = ContractDto(
@@ -102,5 +113,7 @@ fun Contract.toContractDto(): ContractDto = ContractDto(
     updatedBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
-    active = isactive
+    active = isactive,
+    assets = null,
+    services = null
 )

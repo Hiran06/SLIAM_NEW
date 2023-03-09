@@ -24,7 +24,7 @@ class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService 
 
     override fun createSite(site: Site): String {
         if (siteRepository.findByNcrSiteId(site.ncrSiteId!!).isPresent)
-            throw DataIntegrityViolationException("Site already exists with ncrSiteId ${site.ncrSiteId}")
+            throw DataIntegrityViolationException("Site either deleted or exists with ncrSiteId ${site.ncrSiteId}")
 
         val newId = UUID.randomUUID().toString()
         siteRepository.save(site.copy(id = newId))
@@ -50,8 +50,6 @@ class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService 
 
         return siteRepository.save(
             site.copy(
-                ncrSiteId = modifiedSite.ncrSiteId,
-                customer = modifiedSite.customer,
                 name = modifiedSite.name,
                 originalCorp = modifiedSite.originalCorp,
                 branchNo = modifiedSite.branchNo,

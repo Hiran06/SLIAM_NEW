@@ -96,7 +96,6 @@ class SiteController(private var siteService: SiteService) {
     ): ResponseEntity<Any?> {
         logger.info("Updating site by id $siteId")
         return try {
-            principal.getName()
             val site = siteService.updateSite(siteId, siteDto.toModel(principal.getName()))
             ResponseEntity(site.toSiteDto(), HttpStatus.OK)
         } catch (ex: Exception) {

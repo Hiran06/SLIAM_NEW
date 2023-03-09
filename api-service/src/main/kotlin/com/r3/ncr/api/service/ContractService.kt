@@ -14,24 +14,14 @@ import java.util.*
 interface ContractService {
 
     fun createContract(contract: Contract): String
-    fun createContractService(contractId: String, service: com.r3.ncr.api.model.Service): String
     fun createContractDoc(contractDoc: ContractDoc): String
     fun getContractById(contractId: String): Contract
-    fun getContractServiceById(contractServiceId: String): com.r3.ncr.api.model.Service
     fun getContractDocById(contractDocId: String): ContractDoc
     fun listActiveContract(pageable: Pageable): Page<Contract>
     fun deleteContract(contractId: String)
     fun updateContract(contractId: String, contract: Contract): Contract
     fun getContractByCustomer(customerId: String, pageable: Pageable): Page<Contract>
-    fun listContractService(contractId: String): List<com.r3.ncr.api.model.Service>
-    fun listAllContractService(): List<com.r3.ncr.api.model.Service>
     fun listContractDocs(contractId: String): List<ContractDoc>
-    fun deleteContractService(contractServiceId: String)
-    fun updateContractService(
-        contractServiceId: String,
-        service: com.r3.ncr.api.model.Service
-    ): com.r3.ncr.api.model.Service
-
     fun deleteContractDoc(contractDocId: String)
 
 }
@@ -89,9 +79,9 @@ class ContractServiceImpl(
         contractRepository.deleteContract(contractId)
     }
 
-    override fun createContractService(contractId: String, service: com.r3.ncr.api.model.Service): String {
+    /*override fun createContractService(contractId: String, service: com.r3.ncr.api.model.Service): String {
         if (serviceRepository.findByServiceNbr(service.serviceNbr).isPresent)
-            throw DataIntegrityViolationException("ContractService already exists with serviceNbr: ${service.serviceNbr}")
+            throw DataIntegrityViolationException("ContractService either deleted or exists with serviceNbr: ${service.serviceNbr}")
 
         val optionalContract = contractRepository.findById(contractId)
         if(!optionalContract.isPresent)
@@ -108,42 +98,7 @@ class ContractServiceImpl(
         val uuid = UUID.randomUUID().toString()
         serviceRepository.save(service.copy(id = uuid, contract = optionalContract.get()))
         return uuid
-    }
-
-    override fun getContractServiceById(id: String): com.r3.ncr.api.model.Service = serviceRepository.findById(id).get()
-
-    override fun listAllContractService(): List<com.r3.ncr.api.model.Service> {
-        return serviceRepository.listActiveContractservice().toList()
-    }
-
-    override fun updateContractService(
-        serviceId: String,
-        modifiedService: com.r3.ncr.api.model.Service
-    ): com.r3.ncr.api.model.Service {
-        val contractService = serviceRepository.getOne(serviceId)
-
-        return serviceRepository.save(
-            contractService.copy(
-                serviceCategory = modifiedService.serviceCategory,
-                serviceNbr = modifiedService.serviceNbr,
-                serviceDesc = modifiedService.serviceDesc,
-                contract = modifiedService.contract,
-                updatedBy = modifiedService.updatedBy,
-                updatedAt = LocalDateTime.now()
-            )
-        )
-    }
-
-    override fun listContractService(contractId: String): List<com.r3.ncr.api.model.Service> {
-        return serviceRepository.findByContract(contractId).toList()
-    }
-
-    override fun deleteContractService(contractserviceId: String) {
-        serviceRepository.findById(contractserviceId).orElseThrow {
-            error("Contract Service Id:$contractserviceId  does not exist")
-        }
-        serviceRepository.deleteContractservice(contractserviceId)
-    }
+    }*/
 
     override fun createContractDoc(contractDoc: ContractDoc): String {
         contractDocRepository.save(contractDoc)

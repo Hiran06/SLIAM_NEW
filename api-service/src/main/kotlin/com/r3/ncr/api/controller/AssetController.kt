@@ -5,6 +5,7 @@ import com.r3.ncr.api.exception.SiteNotExistException
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.service.AssetService
+import com.r3.ncr.api.service.ServiceService
 import com.r3.ncr.api.service.SiteService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -21,7 +22,11 @@ import javax.ws.rs.PATCH
 
 @RestController
 @RequestMapping("/assets")
-class AssetController(private val assetService: AssetService, private val siteService: SiteService) {
+class AssetController(
+    private val assetService: AssetService,
+    private val siteService: SiteService,
+    private var serviceService: ServiceService
+) {
 
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
@@ -165,6 +170,23 @@ class AssetController(private val assetService: AssetService, private val siteSe
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
                     (" Cause: " + e.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @GetMapping("/{assetId}/services")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
+    fun listActiveAssetService(@PathVariable assetId: String): ResponseEntity<Any?> {
+        logger.info("getting active asset service list")
+        return try {
+            val serviceList = serviceService.findServiceByAsset(assetId)
+            ResponseEntity(serviceList.map { it.toServiceDto() }.toMutableList(), HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.BAD_REQUEST
             )
         }
     }

@@ -8,7 +8,7 @@ import com.r3.ncr.api.model.enum.ServiceCategory
 import java.time.LocalDateTime
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-data class ContractServiceDto(
+data class ServiceDto(
 
     val id: String? = null,
     val serviceNbr: String?,
@@ -18,9 +18,8 @@ data class ContractServiceDto(
     val updatedBy: String = "0",
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val active: Boolean = true,
-    val contract: ContractDto?,
-    val asset: AssetDto?
+    val active: Boolean = true
+
 ) {
     constructor(serviceNbr: String, contractId: String, assetId: String) : this(
         "",
@@ -31,28 +30,32 @@ data class ContractServiceDto(
         "0",
         LocalDateTime.now(),
         LocalDateTime.now(),
-        true,
-        ContractDto(contractId),
-        AssetDto(assetId)
+        true
     )
 }
 
-fun ContractServiceDto.toModel(createdBy: String) = Service(
+fun ServiceDto.toModel(createdBy: String) = toModel(createdBy, null, null)
+
+fun ServiceDto.toModelAsset(createdBy: String, assetId: String) = toModel(createdBy, assetId, null)
+
+fun ServiceDto.toModelContract(createdBy: String, contractId: String) = toModel(createdBy, null, contractId)
+
+fun ServiceDto.toModel(createdBy: String, assetId: String?, contractId: String?) = Service(
     id = id,
     serviceNbr = serviceNbr!!,
     serviceCategory = ServiceCategory.atm_installation,
     serviceDesc = serviceDesc,
-    contract = Contract(id = contract?.id),
-    asset = Asset(id = asset?.id),
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active ?: true,
-    isdeleted = false
+    isdeleted = false,
+    asset = if (!assetId.isNullOrEmpty()) Asset(id = assetId) else null,
+    contract = if (!contractId.isNullOrEmpty()) Contract(id = contractId) else null
 )
 
-fun Service.toContractServiceDto(): ContractServiceDto = ContractServiceDto(
+fun Service.toServiceDto(): ServiceDto = ServiceDto(
     id = id,
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory!!,
@@ -61,7 +64,5 @@ fun Service.toContractServiceDto(): ContractServiceDto = ContractServiceDto(
     updatedBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
-    active = isactive,
-    contract = ContractDto(contract?.id),
-    asset = AssetDto(asset?.id)
+    active = isactive
 )

@@ -14,12 +14,14 @@ data class AssetDto(
 
     val id: String? = null,
     val assetType: AssetType? = AssetType.ATM,
-    val itemInstance: String,
-    val manufacturer: String,
-    val productId: String,
-    val serialNbr: String,
+    val itemInstance: String?,
+    val manufacturer: String?,
+    val productId: String?,
+    val serialNbr: String?,
     val softwareKeyId: String?,
     val owner: String?,
+
+    //TODO:: Below variables till country, need to be removed as those are covered in Site
     val addressLine1: String?,
     val addressLine2: String?,
     val city: String?,
@@ -27,19 +29,20 @@ data class AssetDto(
     val province: String?,
     val postalCode: String?,
     val country: String?,
+
     val geotag: String?,
-    val retired: Boolean,
-    val contract: ContractDto?,
-    val status: AssetStatus,
+    val retired: Boolean?,
+    val status: AssetStatus?,
     val atDestination: Boolean = false,
     val createdBy: String = "0",
     val updatedBy: String = "0",
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val active: Boolean = true,
+    val active: Boolean? = true,
     val customer: CustomerDto?,
-    val site: SiteDto?
-
+    val site: SiteDto?,
+    val contract: ContractDto? = null,
+    val services: List<ServiceDto>?
 ) {
     constructor(itemInstance: String, productId: String, serialNbr: String, softwareKeyId: String?) : this(
         "",
@@ -59,7 +62,6 @@ data class AssetDto(
         "",
         "",
         false,
-        null,
         AssetStatus.Pending,
         false,
         "0",
@@ -67,6 +69,8 @@ data class AssetDto(
         LocalDateTime.now(),
         LocalDateTime.now(),
         true,
+        null,
+        null,
         null,
         null
     )
@@ -89,7 +93,6 @@ data class AssetDto(
         "",
         "",
         false,
-        null,
         AssetStatus.Pending,
         false,
         "0",
@@ -98,6 +101,8 @@ data class AssetDto(
         LocalDateTime.now(),
         true,
         null,
+        null,
+        null,
         null
     )
 }
@@ -105,21 +110,21 @@ data class AssetDto(
 fun AssetDto.toModel(createdBy: String) = Asset(
     id = id,
     assetType = assetType,
-    itemInstance = itemInstance,
-    manufacturer = manufacturer,
-    productId = productId,
-    serialNbr = serialNbr,
+    itemInstance = itemInstance!!,
+    manufacturer = manufacturer!!,
+    productId = productId!!,
+    serialNbr = serialNbr!!,
     softwareKeyId = softwareKeyId,
     owner = owner,
     geotag = geotag,
-    isretired = retired,
-    status = status,
+    isretired = retired!!,
+    status = status!!,
     atDestination = atDestination,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = active,
+    isactive = active!!,
     isdeleted = false,
     customer = if (customer != null) Customer(id = customer.id) else null,
     contract = if (contract != null) Contract(id = contract.id) else null,
@@ -154,6 +159,7 @@ fun Asset.toAssetDto(): AssetDto {
         updatedAt = updatedAt,
         active = isactive,
         customer = if (customer != null) CustomerDto(customer?.id!!, customer.customerNbr, customer.customerName) else null,
-        site = site?.toSiteDto()
+        site = site?.toSiteDto(),
+        services = null
     )
 }

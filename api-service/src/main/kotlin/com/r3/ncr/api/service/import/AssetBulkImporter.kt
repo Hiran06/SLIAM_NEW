@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
@@ -10,6 +11,8 @@ import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.service.import.data.AssetRecord
+import com.r3.ncr.api.service.import.data.CustomerRecord
 import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -42,36 +45,62 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                 val softwareKeyId = csvRecord.get(5)
                 val owner = csvRecord.get(6)
                 val geoTag = csvRecord.get(7)
-                val isRetired = csvRecord.get(8)
+                val isRetired = ImpexUtil.toBooleanVal(csvRecord.get(8))
                 val customerNo = csvRecord.get(9)
                 val ncrSiteID = csvRecord.get(10)
                 val contractNo = csvRecord.get(11)
-                val status = csvRecord.get(12)
-                val atDestination = csvRecord.get(13)
-                val services = csvRecord.get(14)
+                val status = AssetStatus.valueOf(csvRecord.get(12))
+                val atDestination = ImpexUtil.toBooleanVal(csvRecord.get(13))
+                val services = if (csvRecord.get(14).isNotEmpty()) csvRecord.get(14).split(",").toTypedArray() else null
 
-                val optionalContract = contractRepository.findByContractNbr(contractNo)
-                var customer: Customer? = null
-                var contract: Contract? = null
+                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId,serialNbr, softwareKeyId,owner, geoTag, isRetired, status, atDestination, customerNo, ncrSiteID, contractNo, services)
 
-                if (optionalContract.isPresent) {
-                    contract = optionalContract.get()
-                    customer = contract.customer
-                }
+                if(validateRecord(assetRecord)){
+                    val optionalContract = contractRepository.findByContractNbr(contractNo)
+                    var customer: Customer? = null
+                    var contract: Contract? = null
 
-                if(customer == null){
-                    val optCustomer = customerRepository.findByCustomerNbr(customerNo)
-                    customer = optCustomer.get()
-                }
+                    if (optionalContract.isPresent) {
+                        contract = optionalContract.get()
+                        customer = contract.customer
+                    }
 
-                val optionalSite = siteRepository.findByNcrSiteId(ncrSiteID)
+                    if(customer == null){
+                        val optCustomer = customerRepository.findByCustomerNbr(customerNo)
+                        customer = optCustomer.get()
+                    }
 
+                    val optionalSite = siteRepository.findByNcrSiteId(ncrSiteID)
 
-                val optionalAsset = assetRepository.findBySerialNbr(serialNbr)
-                if (optionalAsset.isPresent) {
-                    val asset = optionalAsset.get()
-                    assetRepository.save(
-                        asset.copy(
+                    val optionalAsset = assetRepository.findBySerialNbr(serialNbr)
+                    if (optionalAsset.isPresent) {
+                        val asset = optionalAsset.get()
+                        assetRepository.save(
+                            asset.copy(
+                                assetType = assetType,
+                                itemInstance = itemInstance,
+                                manufacturer = manufacturer,
+                                productId = productId,
+                                serialNbr = serialNbr,
+                                softwareKeyId = softwareKeyId,
+                                owner = owner,
+                                geotag = geoTag,
+                                isretired = isRetired,
+                                status = status,
+                                atDestination = atDestination,
+                                createdBy = modifiedBy,
+                                updatedBy = modifiedBy,
+                                updatedAt = LocalDateTime.now(),
+                                customer = customer,
+                                contract = contract,
+                                site = optionalSite.get()
+                            )
+                        )
+                        successCount++
+                    } else {
+                        val uuid = UUID.randomUUID().toString()
+                        val asset = Asset(
+                            id = uuid,
                             assetType = assetType,
                             itemInstance = itemInstance,
                             manufacturer = manufacturer,
@@ -80,45 +109,22 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                             softwareKeyId = softwareKeyId,
                             owner = owner,
                             geotag = geoTag,
-                            isretired = ImpexUtil.toBooleanVal(isRetired),
-                            status = AssetStatus.valueOf(status),
-                            atDestination = ImpexUtil.toBooleanVal(atDestination),
+                            isretired = isRetired,
+                            status = status,
+                            atDestination = atDestination,
                             createdBy = modifiedBy,
                             updatedBy = modifiedBy,
+                            createdAt = LocalDateTime.now(),
                             updatedAt = LocalDateTime.now(),
+                            isactive = true,
+                            isdeleted = false,
                             customer = customer,
                             contract = contract,
-                            site = optionalSite.get()
+                            site    = optionalSite.get()
                         )
-                    )
-                    successCount++
-                } else {
-                    val uuid = UUID.randomUUID().toString()
-                    val asset = Asset(
-                        id = uuid,
-                        assetType = assetType,
-                        itemInstance = itemInstance,
-                        manufacturer = manufacturer,
-                        productId = productId,
-                        serialNbr = serialNbr,
-                        softwareKeyId = softwareKeyId,
-                        owner = owner,
-                        geotag = geoTag,
-                        isretired = ImpexUtil.toBooleanVal(isRetired),
-                        status = AssetStatus.valueOf(status),
-                        atDestination = ImpexUtil.toBooleanVal(atDestination),
-                        createdBy = modifiedBy,
-                        updatedBy = modifiedBy,
-                        createdAt = LocalDateTime.now(),
-                        updatedAt = LocalDateTime.now(),
-                        isactive = true,
-                        isdeleted = false,
-                        customer = customer,
-                        contract = contract,
-                        site    = optionalSite.get()
-                    )
-                    customerRepository.save(customer)
-                    successCount++
+                        customerRepository.save(customer)
+                        successCount++
+                    }
                 }
             } catch (e: Exception) {
                 failedCount++
@@ -132,6 +138,25 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             ""
         )
+    }
+
+    fun validateRecord(assetRecord: AssetRecord): Boolean {
+        var isValidRecord = false
+        val errorMessage = StringBuilder()
+        try {
+            if(assetRecord.serialNbr.isNullOrBlank()){
+                errorMessage.append("Serial Nbr field can't be left blank")
+            }
+        } catch(e: Exception){
+            throw RecordValidationFailedException("")
+        }
+
+        if(errorMessage.isNotBlank()){
+            throw RecordValidationFailedException(errorMessage.toString())
+        }else{
+            isValidRecord = true
+        }
+        return isValidRecord
     }
 
 }

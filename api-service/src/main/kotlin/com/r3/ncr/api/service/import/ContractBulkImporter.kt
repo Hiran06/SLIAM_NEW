@@ -7,6 +7,7 @@ import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.model.enum.ContractStatus
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.springframework.format.datetime.joda.DateTimeFormatterFactory
@@ -37,8 +38,8 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
                 val customerNo = csvRecord.get(2)
                 val ncrId = csvRecord.get(3)
                 val status = csvRecord.get(4)
-                val startDate = csvRecord.get(5)
-                val endDate = csvRecord.get(6)
+                val startDate = ImpexUtil.toLocalDateTime(csvRecord.get(5))
+                val endDate = ImpexUtil.toLocalDateTime(csvRecord.get(6))
 
                 val optionalContract = contractRepository.findByContractNbr(contractNbr)
 
@@ -57,8 +58,8 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
                             customer = customer,
                             ncrId = ncrId,
                             status = ContractStatus.valueOf(status),
-                            //startDate = startDate,
-                            //endDate = endDate,
+                            startDate = startDate.toLocalDate(),
+                            endDate = endDate.toLocalDate(),
                             updatedBy = modifiedBy,
                             updatedAt = LocalDateTime.now()
                         )
@@ -72,8 +73,8 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
                         category = ContractCategory.valueOf(category),
                         ncrId = ncrId,
                         status = ContractStatus.valueOf(status),
-                        startDate = LocalDate.now(), //TODO:: Use generic formatter to accept any date string
-                        endDate = LocalDate.now(), //TODO:: Use generic formatter to accept any date string
+                        startDate = startDate.toLocalDate(),
+                        endDate = endDate.toLocalDate(),
                         createdBy = modifiedBy,
                         updatedBy = modifiedBy,
                         createdAt = LocalDateTime.now(),
