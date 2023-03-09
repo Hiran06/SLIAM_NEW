@@ -66,7 +66,6 @@ const AssetMap: React.FC<Props> = ({
   const navigate = useNavigate();
   const origLocation = useLocation().pathname;
   const customerID = window.location.pathname.split('/').slice(3)[0];
-  console.log(customerID);
 
   const getPath = () => {
     let location = origLocation;
