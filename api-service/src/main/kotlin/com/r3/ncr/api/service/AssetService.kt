@@ -73,7 +73,8 @@ class AssetServiceImpl(
                 country = modifiedAsset.country,
                 isretired = modifiedAsset.isretired,
                 updatedBy = modifiedAsset.updatedBy,
-                updatedAt = LocalDateTime.now()
+                updatedAt = LocalDateTime.now(),
+                contract = modifiedAsset.contract
             )
         )
     }
