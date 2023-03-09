@@ -33,11 +33,10 @@ const ClientContracts: React.FC = () => {
   const [successfulContractCreation, setSuccessfulContractCreation] =
     useState(false);
   const [errorContractCreation, setErrorContractCreation] = useState(false);
+  const [createLoading, setCreateLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<ContractType[]>();
   const [form] = Form.useForm();
-  const [createLoading, setCreateLoading] = useState(false);
-
   const [api, contextHolder] = notification.useNotification();
 
   const openNotificationWithIcon = (
@@ -59,7 +58,6 @@ const ClientContracts: React.FC = () => {
     setLoading(true);
     try {
       const response = await ContractsService.getContracts();
-      console.log(response);
       setData(response.data);
       setLoading(false);
     } catch (error: any) {
@@ -72,16 +70,16 @@ const ClientContracts: React.FC = () => {
     setCreateLoading(true);
     try {
       const response = await ContractsService.createNewContract(newContract!);
-      console.log(response);
       setSuccessfulContractCreation(true);
       openNotificationWithIcon(
         'success',
         'Success',
         'Contract created successfully'
       );
+      setAddNewContractOpen(false);
       setCreateLoading(false);
       fetchAssetTableData();
-      form.resetFields();
+      return response;
     } catch (error) {
       setErrorContractCreation(true);
       openNotificationWithIcon('error', 'Failed', 'Contract creation failed');
@@ -90,17 +88,6 @@ const ClientContracts: React.FC = () => {
   };
 
   const [tableSpan, setSpan] = useState<number>(24);
-
-  const toggleAddContract = (showAdd: boolean) => {
-    const addContract = document.getElementById('addContract')!;
-    if (showAdd) {
-      addContract.style.display = 'block';
-      setSpan(18);
-    } else {
-      addContract.style.display = 'none';
-      setSpan(24);
-    }
-  };
 
   return (
     <Row gutter={16}>
@@ -128,7 +115,7 @@ const ClientContracts: React.FC = () => {
       >
         {contextHolder}
 
-        <Form initialValues={{ remember: true }}>
+        <Form>
           <Form.Item label="Contract Number">
             <Input
               placeholder="Enter Contract Number"
@@ -153,11 +140,14 @@ const ClientContracts: React.FC = () => {
           <Form.Item label="Customer">
             <Input
               placeholder="Enter Customer Number"
-              value={newContract?.customer.id}
+              value={newContract?.customer?.id}
               onChange={(e) => {
                 setNewContract({
                   ...newContract!,
-                  customer: { ...newContract?.customer, id: e.target.value },
+                  customer: {
+                    ...newContract?.customer,
+                    id: e.target.value,
+                  },
                 });
               }}
             />
@@ -203,7 +193,7 @@ const ClientContracts: React.FC = () => {
             disabled={
               newContract?.contractNbr === ' ' &&
               newContract?.category === '' &&
-              newContract?.customer.id === '' &&
+              newContract?.customer?.id === '' &&
               newContract?.ncrId === '' &&
               newContract?.status === '' &&
               newContract?.startDate === '' &&

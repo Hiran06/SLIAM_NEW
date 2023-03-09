@@ -13,7 +13,7 @@
             </column>
 
             <column name="CUSTOMER_ID" type="VARCHAR2(36)"  >
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="NAME" type="VARCHAR2(50)">
@@ -21,14 +21,14 @@
             </column>
 
             <column name="ORIGINAL_CORP" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="BRANCH_NO" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="SITE_STATUS" type="VARCHAR2(10)">
+            <column name="SITE_STATUS" type="VARCHAR2(15)">
                 <constraints nullable="false"/>
             </column>
 
@@ -52,10 +52,10 @@
                 <constraints nullable="false"/>
             </column>
             <column name="STATE" type="VARCHAR2(10)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
             <column name="PROVINCE" type="VARCHAR2(10)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="POSTAL_CODE" type="VARCHAR2(20)">
@@ -67,7 +67,7 @@
             </column>
 
             <column name="GEOTAG" type="VARCHAR2(100)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="SERVICE_LOCATIONCODE" type="VARCHAR2(10)">

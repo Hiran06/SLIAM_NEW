@@ -32,7 +32,16 @@ interface tableDataProps {
 const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   const [data, setData] = useState<ContractType[]>(tableData!);
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
-
+  const [dropdownItems, setDropdownItems] = useState([
+    'Pending',
+    'Accepted',
+    'Rejected',
+    'InProgress',
+    'Completed',
+    'Aborted',
+    'NonStarted',
+    'EndOfLife',
+  ]);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -51,7 +60,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
     setLoading(true);
     try {
       const response = await ContractService.getContracts();
-      console.log(response);
       setData(response.data);
       setTableParams({
         ...tableParams,
@@ -64,6 +72,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       });
       setLoading(false);
     } catch (error: any) {
+      setData([]);
       console.log(error);
       setLoading(false);
     }
@@ -89,6 +98,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Customer',
       dataIndex: 'customer',
       key: 'customer',
+      render: (customer) => <span>{customer.customerName}</span>,
     },
     {
       title: 'NCR ID',
@@ -109,14 +119,30 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-      render: (_, { status }) => {
+      filters: [
+        ...dropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.status.startsWith(value),
+      render: (text, { status }) => {
         let color = 'green';
-        if (status === 'loser') {
+        if (status === 'Rejected') {
           color = 'volcano';
+        }
+        if (status === 'Pending') {
+          color = 'blue';
+        }
+        if (status === 'service change') {
+          color = 'yellow';
         }
         return (
           <Tag color={color} key={status}>
-            {status.toUpperCase()}
+            {text}
           </Tag>
         );
       },

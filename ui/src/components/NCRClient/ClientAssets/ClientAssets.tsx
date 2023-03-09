@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import SingleAssetClient from './SingleAssetClient';
 import AssetsService from '../../../APIServices/AssetsService';
 import states from '../../../assets/dataStates';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
@@ -55,13 +56,13 @@ const props: UploadProps = {
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const ClientAssets = () => {
+  const { singleClient } = useClient();
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loadingButton, setLoadingButton] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [clientAssetID, setClientAssetID] = useState<string>();
-  const clientID: string = window.location.pathname.split('/').pop()!;
   const [data, setData] = useState<AssetType[]>();
   const [singleAssetSelected, setSingleAssetSelected] =
     useState<boolean>(false);
@@ -82,15 +83,19 @@ const ClientAssets = () => {
 
   const fetchAssetTableData = async () => {
     try {
-      const response = await AssetsService.getAssets();
+      const response = await AssetsService.getAssetByCustomerID(
+        singleClient?.id as string
+      );
       setData(response.data);
     } catch (error: any) {
+      setData([]);
       console.log(error);
     }
   };
 
   useEffect(() => {
     fetchAssetTableData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getSingleAssetView = (assetID: string) => {
@@ -135,47 +140,13 @@ const ClientAssets = () => {
     //   dataIndex: 'geotag',
     //   key: 'geotag',
     // },
-    {
-      title: 'Is Retired',
-      dataIndex: 'retired',
-      key: 'retired',
-      render: (text, { retired, id }) => {
-        let color = 'green';
-        const retiredText = retired ? 'Retired' : 'Not Retired';
-        if (retired === true) {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={id}>
-            {retiredText}
-          </Tag>
-        );
-      },
-    },
+
     {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
     },
-    {
-      title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
-      render: (text, { status }) => {
-        let color = 'green';
-        if (status === 'pending approval') {
-          color = 'volcano';
-        }
-        if (status === 'service change') {
-          color = 'yellow';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
-      },
-    },
+
     {
       title: 'Created At',
       dataIndex: 'createdAt',
@@ -192,6 +163,45 @@ const ClientAssets = () => {
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
+      },
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      dataIndex: 'status',
+      render: (text, { status }) => {
+        let color = 'green';
+        if (status === 'Pending') {
+          color = 'blue';
+        }
+        if (status === 'Rejected') {
+          color = 'volcano';
+        }
+        if (status === 'service change') {
+          color = 'yellow';
+        }
+        return (
+          <Tag color={color} key={status}>
+            {text}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Is Retired',
+      dataIndex: 'retired',
+      key: 'retired',
+      render: (text, { retired, id }) => {
+        let color = 'green';
+        const retiredText = retired ? 'Retired' : 'Not Retired';
+        if (retired === true) {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={id}>
+            {retiredText}
+          </Tag>
+        );
       },
     },
     {
@@ -216,7 +226,13 @@ const ClientAssets = () => {
       key: 'action',
       render: (_, record) => (
         <Space size="middle">
-          <Button onClick={() => getSingleAssetView(record.id!)}>View</Button>
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => getSingleAssetView(record.id!)}
+          >
+            View
+          </Button>
         </Space>
       ),
     },
@@ -226,20 +242,22 @@ const ClientAssets = () => {
     setLoadingButton(true);
     // setNewAsset({ ...newAsset!, owner: clientID });
     try {
+      setLoadingButton(false);
       const response = await AssetsService.createNewAsset(newAsset!);
       console.log(response);
-      setSuccessfulAssetCreation(true);
+      setAddNewAssetOpen(false);
       openNotificationWithIcon(
         'success',
         'Success',
         'Asset created successfully'
       );
-      setLoadingButton(false);
+
       fetchAssetTableData();
+      return response;
     } catch (error) {
-      setErrorAssetCreation(true);
-      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
       setLoadingButton(false);
+      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
+      return error;
     }
   };
 
@@ -286,14 +304,24 @@ const ClientAssets = () => {
           </>
         }
       >
-        {successfulAssetCreation && (
-          <>
-            {contextHolder}
-            <br />
-          </>
-        )}
+        {contextHolder}
 
         <Form>
+          <Form.Item label="Customer ID">
+            <Input
+              placeholder="Enter Customer Number"
+              value={newAsset?.customer?.id}
+              onChange={(e) => {
+                setNewAsset({
+                  ...newAsset!,
+                  customer: {
+                    ...newAsset?.customer,
+                    id: e.target.value,
+                  },
+                });
+              }}
+            />
+          </Form.Item>
           <Form.Item label="Manufacturer">
             <Input
               placeholder="Enter Manufacturer Name"
@@ -312,7 +340,6 @@ const ClientAssets = () => {
               }}
             />
           </Form.Item>
-
           <Form.Item label="Asset Type">
             <Select
               placeholder="Select Asset Type"
@@ -339,7 +366,6 @@ const ClientAssets = () => {
               hidden
             />
           </Form.Item>
-
           <Form.Item label="Product ID">
             <Input
               placeholder="Product ID"
@@ -367,7 +393,7 @@ const ClientAssets = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Contract">
+          {/* <Form.Item label="Contract">
             <Input
               placeholder="Enter Contract ID"
               value={newAsset?.contract}
@@ -375,7 +401,7 @@ const ClientAssets = () => {
                 setNewAsset({ ...newAsset!, contract: e.target.value });
               }}
             />
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item label="Status">
             <Input
               placeholder="Enter Status"
@@ -465,33 +491,7 @@ const ClientAssets = () => {
               }
             />
           </Form.Item>
-          {/* <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract Number"
-              value={newAsset?.contract}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, contract: e.target.value });
-              }}
-            />
-          </Form.Item> */}
 
-          {/* <Form.Item label="Expected Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item> */}
-          {/* <Form.Item label="Currently at destination?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
-            </Radio.Group>
-          </Form.Item> */}
           <Form.Item label="Is it active">
             <Radio.Group
               onChange={(e) =>

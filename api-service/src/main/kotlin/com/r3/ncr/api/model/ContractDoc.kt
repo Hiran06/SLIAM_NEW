@@ -11,14 +11,18 @@ data class ContractDoc(
     @Column(name = "id")
     val id: String? = null,
 
-    @Column(name = "doc_name")
-    val docName: String,
+    @Column(name = "doc_file")
+    val docFile: String,
 
     @Column(name = "doc_location")
     val docLocation: String,
 
-    @Column(name = "contract_id")
-    val contract: String,
+    @Column(name = "checksum")
+    val checksum: String,
+
+    @ManyToOne
+    @JoinColumn(name = "contract_id", referencedColumnName = "id", nullable = true)
+    val contract: Contract?,
 
     @Column(name = "created_by")
     val createdBy: String?,
@@ -30,7 +34,7 @@ data class ContractDoc(
     val createdAt: LocalDateTime?,
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDateTime?,
+    val updatedAt: LocalDateTime? = LocalDateTime.now(),
 
     @Column(name = "is_active")
     val isactive: Boolean = true,
@@ -39,5 +43,18 @@ data class ContractDoc(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(id: String?, docName: String, contractId: String): this(id, docName,  "",contractId, "0", "0", LocalDateTime.now(), LocalDateTime.now(), true, false)
+    constructor(id: String?, docFile: String, docLocation: String, checkSum: String, contract: Contract, modifiedBy: String) : this(
+        id,
+        docFile,
+        docLocation,
+        checkSum,
+        contract,
+        modifiedBy,
+        modifiedBy,
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false
+    )
+
 }

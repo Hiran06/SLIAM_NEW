@@ -136,8 +136,8 @@ const AssetTable = () => {
       dataIndex: 'status',
       render: (text, { status }) => {
         let color = 'green';
-        if (status === 'pending approval') {
-          color = 'volcano';
+        if (status === 'Pending') {
+          color = 'blue';
         }
         if (status === 'service change') {
           color = 'yellow';

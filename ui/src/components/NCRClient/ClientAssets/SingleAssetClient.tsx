@@ -24,14 +24,17 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
 import AssetsService from '../../../APIServices/AssetsService';
+import ContractsService from '../../../APIServices/ContractsService';
 import states from '../../../assets/dataStates';
 import './SingleAssetClient.scss';
 import { AssetType } from '../../../models/AssetType';
+import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import AssetServices from '../../AssetServices/AssetServices';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
+import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -48,6 +51,11 @@ const SingleAssetClient = () => {
   const [loading, setLoading] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
   const [api, contextHolder] = notification.useNotification();
+  const [serviceData, setServiceData] = useState<ServiceType[]>();
+  const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
+  const [errorAssetCreation, setErrorAssetCreation] = useState(false);
+  const contractID: string = window.location.pathname.split('/').pop()!;
+  const [loadingServices, setLoadingServices] = useState(false);
 
   const navigate = useNavigate();
   const [deleteMessage, setDeleteMessage] = useState(
@@ -62,7 +70,7 @@ const SingleAssetClient = () => {
     {
       label: 'Asset Services',
       key: 'asset-services',
-      children: <AssetServices />,
+      children: <NCRServicesTable tableData={serviceData!} />,
     },
   ];
 
@@ -76,6 +84,27 @@ const SingleAssetClient = () => {
       description,
     });
   };
+  const fetchAssetData = async () => {
+    setLoadingServices(true);
+    try {
+      await ContractsService.getAllActiveContractServices(contractID!).then(
+        (response) => {
+          if (response.data.length >= 0) {
+            setSuccessfulAssetCreation(true);
+            setErrorAssetCreation(false);
+            setServiceData(response.data);
+            setLoadingServices(false);
+          } else {
+            setSuccessfulAssetCreation(false);
+            setErrorAssetCreation(true);
+            setLoadingServices(false);
+          }
+        }
+      );
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const onChange = (e: any) => {
     setCurrent(e.key);
@@ -84,6 +113,7 @@ const SingleAssetClient = () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
+      fetchAssetData();
     } catch (error) {
       console.log(error);
     }
@@ -99,7 +129,7 @@ const SingleAssetClient = () => {
       setSuccessfulAlert(true);
       setTimeout(() => {
         navigate(`/ncr/assets/`);
-      }, 5000);
+      }, 3000);
       openNotificationWithIcon(
         'success',
         'Success',
@@ -244,7 +274,7 @@ const SingleAssetClient = () => {
             <li>
               <p>
                 <span>Contract ID: </span>
-                {singleAsset?.contract}
+                {singleAsset?.contract?.contractNbr}
               </p>
             </li>
             <li>
@@ -286,12 +316,12 @@ const SingleAssetClient = () => {
       </Col>
       <Col span={24}>
         <br />
-        <Tabs
+        {/* <Tabs
           defaultActiveKey="1"
           className="light-tabs"
           items={items}
           onChange={(e) => onChange}
-        />
+        /> */}
         <br />
       </Col>
       <Drawer
@@ -406,16 +436,6 @@ const SingleAssetClient = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract ID"
-              disabled
-              value={singleAsset?.contract}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, contract: e.target.value });
-              }}
-            />
-          </Form.Item>
           <Form.Item label="Status">
             <Input
               placeholder="Enter Status"
@@ -455,25 +475,16 @@ const SingleAssetClient = () => {
                 })
               }
             />
-            <Select
+            <Input
               placeholder="State"
               value={singleAsset?.state}
               onChange={(e) =>
                 setSingleAsset({
                   ...singleAsset!,
-                  state: e,
+                  state: e.target.value,
                 })
               }
-            >
-              {states.map((state: any) => (
-                <Select.Option
-                  key={state.abbreviation}
-                  value={state.abbreviation}
-                >
-                  {state.name}
-                </Select.Option>
-              ))}
-            </Select>
+            />
             <Input
               placeholder="Zip Code"
               value={singleAsset?.postalCode}

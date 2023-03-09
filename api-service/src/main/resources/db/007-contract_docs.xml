@@ -9,11 +9,15 @@
                 <constraints nullable="false" primaryKey="true"/>
             </column>
 
-            <column name="doc_name" type="VARCHAR2(30)">
+            <column name="doc_file" type="VARCHAR2(30)">
                 <constraints nullable="false"/>
             </column>
 
             <column name="doc_location" type="VARCHAR2(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="checksum" type="VARCHAR2(100)">
                 <constraints nullable="false"/>
             </column>
 

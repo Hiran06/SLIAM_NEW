@@ -4,6 +4,7 @@ import { BellOutlined, UserOutlined } from '@ant-design/icons';
 import { Avatar, Col, Dropdown, Layout, Menu, MenuProps, Row } from 'antd';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
+import { useClient } from '../../../Context/ClientContextProvider';
 import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
 import MainHeader from '../../Header/Header';
@@ -16,6 +17,7 @@ const { Header, Content } = Layout;
 
 const DashboardNCRClient: React.FC = () => {
   const location = useLocation();
+  const { singleClient } = useClient();
 
   const items: MenuProps['items'] = [
     {
@@ -51,7 +53,7 @@ const DashboardNCRClient: React.FC = () => {
             <MainHeader />
             <Menu mode="horizontal" theme="light" className="main-nav">
               <Menu.Item key="logo" disabled className="company-name">
-                Bank of America
+                {singleClient?.customerName}
               </Menu.Item>
               <Menu.Item key="home">
                 <Link
@@ -87,6 +89,18 @@ const DashboardNCRClient: React.FC = () => {
                   to={ROUTES.CLIENT_CONTRACTS}
                 >
                   Contracts
+                </Link>
+              </Menu.Item>
+              <Menu.Item key="sites">
+                <Link
+                  className={
+                    location.pathname === `${ROUTES.CLIENT_SITES}`
+                      ? 'active'
+                      : ''
+                  }
+                  to={ROUTES.CLIENT_SITES}
+                >
+                  Sites
                 </Link>
               </Menu.Item>
               <Menu.Item style={{ marginLeft: 'auto' }} className="avatarMenu">

@@ -10,12 +10,14 @@ type Props = {
   redData?: LatLngTuple[];
   blueData?: LatLngTuple[];
   greenData?: LatLngTuple[];
+  singleTag?: LatLngTuple[];
 };
 
 const AssetMap: React.FunctionComponent<Props> = ({
   redData = [],
   blueData = [],
   greenData = [],
+  singleTag = [],
 }) => {
   const dataCenter = (data: LatLngTuple[]) => {
     let sLat = 0;
@@ -60,6 +62,17 @@ const AssetMap: React.FunctionComponent<Props> = ({
       >
         <ChangeView />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        {singleTag.map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={redIcon}
+            title={singleTag[index].toString()}
+          >
+            <Popup>{singleTag[index].toString()}</Popup>
+          </Marker>
+        ))}
         {redData.map((coord, index) => (
           <Marker
             // eslint-disable-next-line react/no-array-index-key

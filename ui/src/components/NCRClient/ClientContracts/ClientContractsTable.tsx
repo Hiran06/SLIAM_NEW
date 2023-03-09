@@ -16,6 +16,7 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import ContractService from '../../../APIServices/ContractsService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { ContractType } from '../../../models/ContractType';
 
 interface TableParams {
@@ -30,6 +31,7 @@ interface tableDataProps {
 }
 
 const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
+  const { singleClient } = useClient();
   const [data, setData] = useState<ContractType[]>(tableData!);
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
 
@@ -50,8 +52,9 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   const fetchAssetTableData = async () => {
     setLoading(true);
     try {
-      const response = await ContractService.getContracts();
-      console.log(response);
+      const response = await ContractService.getAllContractsByCustomer(
+        singleClient?.id as string
+      );
       setData(response.data);
       setTableParams({
         ...tableParams,
@@ -64,6 +67,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       });
       setLoading(false);
     } catch (error: any) {
+      setData([]);
       console.log(error);
       setLoading(false);
     }
@@ -78,7 +82,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Contract Number',
       dataIndex: 'contractNbr',
       key: 'contractNbr',
-      render: (text) => <p>{text}</p>,
+      render: (text) => <span>{text}</span>,
     },
     {
       title: 'Category',
@@ -89,6 +93,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Customer',
       dataIndex: 'customer',
       key: 'customer',
+      render: (customer) => <span>{customer.customerName}</span>,
     },
     {
       title: 'NCR ID',

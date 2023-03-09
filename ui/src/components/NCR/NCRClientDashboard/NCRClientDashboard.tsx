@@ -9,27 +9,38 @@ import { Menu, Breadcrumb, Row, Col } from 'antd';
 import './NCRClientDashboard.scss';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 
+import { useClient } from '../../../Context/ClientContextProvider';
 import * as ROUTES from '../../../Routes/Routes';
 
 const NCRClientDashboard: React.FC = () => {
   const [current, setCurrent] = useState('mail');
   const customerID: string = window.location.pathname.split('/').slice(-2)[0];
   const location = useLocation();
+  const { singleClient } = useClient();
 
   return (
     <div className="client-dashboard">
-      {/* <Row gutter={20} className="breadcrumb">
+      <Row gutter={20} className="breadcrumb">
         <Col span={24}>
-          <Breadcrumb>
-            <Breadcrumb.Item>Home</Breadcrumb.Item>
-            <Breadcrumb.Item>Bank of America</Breadcrumb.Item>
+          <Breadcrumb style={{ margin: '16px 0' }}>
+            <Breadcrumb.Item>
+              <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>
+              <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMERS}`}>
+                Customers
+              </Link>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>
+              Customer: {singleClient?.customerName}
+            </Breadcrumb.Item>
           </Breadcrumb>
         </Col>
-      </Row> */}
+      </Row>
 
       <Row>
         <Col span={24} className="client-header">
-          <h1 className="page-title">Bank of America</h1>
+          <h1 className="page-title">{singleClient?.customerName}</h1>
         </Col>
         <Col span={24}>
           <Menu mode="horizontal" theme="light" className="main-nav">
@@ -70,11 +81,21 @@ const NCRClientDashboard: React.FC = () => {
                 Client Contracts
               </Link>
             </Menu.Item>
+            <Menu.Item key="sites">
+              <Link
+                className={
+                  location.pathname === `${ROUTES.CLIENT_SITES}` ? 'active' : ''
+                }
+                to={ROUTES.CLIENT_SITES}
+              >
+                Client Sites
+              </Link>
+            </Menu.Item>
           </Menu>
         </Col>
       </Row>
       <Row>
-        <Col span={24}>
+        <Col span={24} className="dashboard-outlet">
           <br />
           <Outlet />
         </Col>

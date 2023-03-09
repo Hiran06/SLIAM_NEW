@@ -19,4 +19,9 @@
   .breadcrumb {
     margin-bottom: 1rem;
   }
+  .dashboard-outlet {
+    .ant-breadcrumb {
+      display: none;
+    }
+  }
 }

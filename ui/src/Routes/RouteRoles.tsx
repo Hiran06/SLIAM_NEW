@@ -9,7 +9,6 @@ import NCRHome from '../components/NCR/NCRHome/NCRHome';
 import NCRUserProfile from '../components/NCR/NCRUserProfile/NCRUserProfile';
 import NCRUserProfileWrapper from '../components/NCR/NCRUserProfile/NCRUserProfileWrapper';
 import SingleAssetNCR from '../components/NCR/SingleAsset/SingleAsset';
-import SingleAsset from '../components/NCR/SingleAsset/SingleAsset';
 import SingleContract from '../components/NCR/SingleContract/SingleContract';
 import NCRClientAssets from '../components/NCRClient/ClientAssets/ClientAssets';
 import ClientAssets from '../components/NCRClient/ClientAssets/ClientAssets';
@@ -17,7 +16,8 @@ import SingleAssetClient from '../components/NCRClient/ClientAssets/SingleAssetC
 import NCRClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
 import ClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
 import NCRClientInfo from '../components/NCRClient/ClientInfo/ClientInfo';
-import ClientUserProfile from '../components/NCRClient/ClientUserProfile/ClientUserProfile';
+import ClientSingleSite from '../components/NCRClient/ClientSingleSite/ClientSingleSite';
+import ClientSites from '../components/NCRClient/ClientSites/ClientSites';
 import ClientUserProfileWrapper from '../components/NCRClient/ClientUserProfile/ClientUserProfileWrapper';
 import NCRClientHome from '../components/NCRClient/NCRClientHome/NCRClientHome';
 import SingleClientContract from '../components/NCRClient/SingleClientContract/SingleClientContract';
@@ -71,6 +71,16 @@ export const NCRRoutes: Routes[] = [
     routeType: routeType.client,
   },
   {
+    path: ROUTES.CLIENT_SITES,
+    element: <ClientSites />,
+    routeType: routeType.client,
+  },
+  {
+    path: ROUTES.CLIENT_SINGLE_SITE,
+    element: <ClientSingleSite />,
+    routeType: routeType.client,
+  },
+  {
     path: ROUTES.CUSTOMERS,
     element: <NCRCustomers />,
     routeType: routeType.ncrClient,
@@ -92,7 +102,7 @@ export const NCRRoutes: Routes[] = [
   },
   {
     path: ROUTES.ASSETS_SINGLE,
-    element: <SingleAsset />,
+    element: <SingleAssetNCR />,
     routeType: routeType.ncrClient,
   },
   {
@@ -136,6 +146,16 @@ export const NCRClientRoutes: Routes[] = [
   {
     path: ROUTES.CLIENT_USER_PROFILE,
     element: <ClientUserProfileWrapper />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.SITES,
+    element: <ClientSites />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.SINGLE_SITE,
+    element: <ClientSingleSite />,
     routeType: routeType.ncrClient,
   },
 ];

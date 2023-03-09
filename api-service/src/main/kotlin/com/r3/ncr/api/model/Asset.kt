@@ -64,6 +64,9 @@ data class Asset(
     @Enumerated(EnumType.STRING)
     val status: AssetStatus = AssetStatus.Pending,
 
+    @Column(name = "at_destination")
+    val atDestination: Boolean = true,
+
     @Column(name = "created_by")
     val createdBy: String,
 
@@ -91,5 +94,33 @@ data class Asset(
     val customer: Customer?
 
 ) {
-    constructor(id: String?, serialNbr: String, productId: String): this(id, "ATM", "", "", productId, serialNbr, "", "", "", "", "", "", "", "", "", "", false, AssetStatus.Pending, "0", "0", LocalDateTime.now(), LocalDateTime.now(), true, false, null, null)
+    constructor(id: String?, serialNbr: String, productId: String) : this(
+        id,
+        "ATM",
+        "",
+        "",
+        productId,
+        serialNbr,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        false,
+        AssetStatus.Pending,
+        false,
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false,
+        null,
+        null
+    )
 }

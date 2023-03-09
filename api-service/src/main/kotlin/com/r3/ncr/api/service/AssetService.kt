@@ -23,17 +23,20 @@ interface AssetService {
 }
 
 @Service
-class AssetServiceImpl(private val assetRepository: AssetRepository,
-                       private val contractRepository: ContractRepository) : AssetService {
+class AssetServiceImpl(
+    private val assetRepository: AssetRepository,
+    private val contractRepository: ContractRepository
+) : AssetService {
 
     override fun createAsset(asset: Asset): String {
         if (assetRepository.findBySerialNbr(asset.serialNbr).isPresent)
             throw DataIntegrityViolationException("Asset already exists with serialNbr ${asset.serialNbr}")
 
         val uuid = UUID.randomUUID().toString()
-        asset.contract?.let {
-            assetRepository.save(asset.copy(id = uuid, customer = contractRepository.getCustomerByContractId(it.id!!)))
-        }?: run {
+        if(asset.contract?.id != null){
+            val customer = contractRepository.getCustomerByContractId(asset.contract.id)
+            assetRepository.save(asset.copy(id = uuid, customer = customer))
+        }else{
             assetRepository.save(asset.copy(id = uuid))
         }
         return uuid
@@ -53,28 +56,31 @@ class AssetServiceImpl(private val assetRepository: AssetRepository,
 
     override fun updateAsset(assetId: String, modifiedAsset: Asset): Asset {
         val asset = assetRepository.getOne(assetId)
-        return assetRepository.save(asset.copy(
-            assetType = modifiedAsset.assetType,
-            manufacturer = modifiedAsset.manufacturer,
-            geotag = modifiedAsset.geotag,
-            softwareKeyId = modifiedAsset.softwareKeyId,
-            owner = modifiedAsset.owner,
-            status = modifiedAsset.status,
-            addressLine1 = modifiedAsset.addressLine1,
-            addressLine2 = modifiedAsset.addressLine2,
-            city = modifiedAsset.city,
-            state = modifiedAsset.state,
-            province = modifiedAsset.province,
-            postalCode = modifiedAsset.postalCode,
-            country = modifiedAsset.country,
-            isretired = modifiedAsset.isretired,
-            updatedBy = modifiedAsset.updatedBy,
-            updatedAt = LocalDateTime.now()
-        ))
+        return assetRepository.save(
+            asset.copy(
+                assetType = modifiedAsset.assetType,
+                manufacturer = modifiedAsset.manufacturer,
+                geotag = modifiedAsset.geotag,
+                softwareKeyId = modifiedAsset.softwareKeyId,
+                owner = modifiedAsset.owner,
+                status = modifiedAsset.status,
+                addressLine1 = modifiedAsset.addressLine1,
+                addressLine2 = modifiedAsset.addressLine2,
+                city = modifiedAsset.city,
+                state = modifiedAsset.state,
+                province = modifiedAsset.province,
+                postalCode = modifiedAsset.postalCode,
+                country = modifiedAsset.country,
+                isretired = modifiedAsset.isretired,
+                updatedBy = modifiedAsset.updatedBy,
+                updatedAt = LocalDateTime.now(),
+                contract = modifiedAsset.contract
+            )
+        )
     }
 
     override fun deleteAsset(assetId: String) {
-        assetRepository.findById(assetId).orElseThrow{
+        val optAsset = assetRepository.findById(assetId).orElseThrow {
             error("Asset Id:$assetId  does not exist")
         }
         assetRepository.deleteAsset(assetId)

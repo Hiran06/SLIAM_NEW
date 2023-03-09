@@ -21,11 +21,13 @@ data class Service(
     @Column(name = "service_desc")
     val serviceDesc: String,
 
-    @Column(name = "contract_id")
-    val contract: String?,
+    @ManyToOne
+    @JoinColumn(name = "contract_id", referencedColumnName = "id")
+    val contract: Contract,
 
-    @Column(name = "site_id")
-    val site: String?,
+    @ManyToOne
+    @JoinColumn(name = "site_id", referencedColumnName = "id")
+    val site: Site?,
 
     @Column(name = "created_by")
     val createdBy: String,
@@ -46,5 +48,18 @@ data class Service(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(id: String?, serviceNbr: String): this(id, serviceNbr, ServiceCategory.atm_installation, "", "", "", "0", "0", LocalDateTime.now(), LocalDateTime.now(), true, false)
+    constructor(id: String?, serviceNbr: String, contract: Contract, site: Site) : this(
+        id,
+        serviceNbr,
+        ServiceCategory.atm_installation,
+        "",
+        contract,
+        site,
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false
+    )
 }

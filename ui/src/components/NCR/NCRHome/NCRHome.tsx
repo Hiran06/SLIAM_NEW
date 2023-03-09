@@ -26,15 +26,28 @@ const NCRHome = () => {
       setAssetLength(response.data.length);
       setTableData(response.data);
     } catch (error: any) {
+      setTableData([]);
+      console.log(error);
+    }
+  };
+
+  const fetchAssetByStatus = async (status: string) => {
+    try {
+      const response = await AssetsService.getAssetsByStatus(status);
+      if (status === 'Pending') {
+        setAssetPending(response.data.length);
+      }
+    } catch (error: any) {
       console.log(error);
     }
   };
 
   useEffect(() => {
     fetchAssetTableData();
+    fetchAssetByStatus('Pending');
+    fetchAssetByStatus('Changes');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
   return (
     <>
       <Row gutter={16}>

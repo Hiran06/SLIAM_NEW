@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
 @Repository
-interface CodeLookupRepository : JpaRepository<CodeLookup, String?>{
+interface CodeLookupRepository : JpaRepository<CodeLookup, String?> {
 
     fun findByCategory(category: String): List<CodeLookup>
 

@@ -19,7 +19,7 @@ parameters:
   - ncr
 
 pool:
-  vmImage: ubuntu-latest
+  name: "PS Agent"
 
 
 steps:

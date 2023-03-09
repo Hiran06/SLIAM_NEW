@@ -1,6 +1,6 @@
 package com.r3.ncr.api.utils
 
 enum class UserRole {
-    ncr,
-    customer
+    ncr_admin,
+    customer_user
 }

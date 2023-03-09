@@ -31,7 +31,7 @@ data class Customer(
     val hqAddressline1: String,
 
     @Column(name = "hq_addressline2")
-    val hqAddressline2: String,
+    val hqAddressline2: String?,
 
     @Column(name = "hq_state")
     val hqState: String?,
@@ -64,6 +64,45 @@ data class Customer(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(customerNbr: String, customerName: String): this("", customerNbr, customerName, "", "", "", "", "", "", "", "", "", "", "", LocalDateTime.now(), LocalDateTime.now(), true, false)
-    constructor(id: String?): this(id, "", "", "", "", "", "", "", "", "", "", "", "", "", LocalDateTime.now(), LocalDateTime.now(), true, false)
+    constructor(customerNbr: String, customerName: String) : this(
+        "",
+        customerNbr,
+        customerName,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false
+    )
+
+    constructor(id: String?) : this(
+        id,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false
+    )
 }

@@ -24,7 +24,11 @@ interface TableParams {
   filters?: Record<string, FilterValue>;
 }
 
-const NCRCustomerTable = () => {
+interface tableData {
+  tableData?: CustomerType[];
+}
+
+const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
   const [data, setData] = useState<CustomerType[]>();
   const [loading, setLoading] = useState(false);
   const [loadingTable, setLoadingTable] = useState(false);
@@ -41,6 +45,11 @@ const NCRCustomerTable = () => {
   };
 
   const columns: ColumnsType<CustomerType> = [
+    // {
+    //   title: 'Customer ID',
+    //   dataIndex: 'id',
+    //   key: 'id',
+    // },
     {
       title: 'Customer No',
       dataIndex: 'customerNbr',
@@ -68,14 +77,10 @@ const NCRCustomerTable = () => {
     },
     {
       title: 'HQ Address Line 1',
-      dataIndex: 'hqAddressLine1',
-      key: 'hqAddressLine1',
+      dataIndex: 'hqAddressline1',
+      key: 'hqAddressline1',
     },
-    {
-      title: 'HQ Address Line 2',
-      dataIndex: 'hqAddressLine2',
-      key: 'hqAddressLine2',
-    },
+
     {
       title: 'HQ State',
       dataIndex: 'hqState',
@@ -91,24 +96,24 @@ const NCRCustomerTable = () => {
       dataIndex: 'hqCountry',
       key: 'hqCountry',
     },
-    {
-      title: 'Created At',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
-    {
-      title: 'Updated At',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
+    // {
+    //   title: 'Created At',
+    //   dataIndex: 'createdAt',
+    //   key: 'createdAt',
+    //   render: (time) => {
+    //     const datetime = new Date(time);
+    //     return datetime.toLocaleDateString();
+    //   },
+    // },
+    // {
+    //   title: 'Updated At',
+    //   dataIndex: 'updatedAt',
+    //   key: 'updatedAt',
+    //   render: (time) => {
+    //     const datetime = new Date(time);
+    //     return datetime.toLocaleDateString();
+    //   },
+    // },
     {
       title: 'Action',
       key: 'action',
@@ -116,7 +121,7 @@ const NCRCustomerTable = () => {
         <Space size="middle">
           <Button
             type="primary"
-            onClick={() => getSingleCustomerView(record.customerNbr)}
+            onClick={() => getSingleCustomerView(record.id!)}
             size="small"
           >
             View
@@ -133,15 +138,15 @@ const NCRCustomerTable = () => {
       setData(response.data);
       setLoadingTable(false);
     } catch (error: any) {
-      console.log(error);
-
+      setData([]);
       setLoadingTable(false);
+      console.log(error);
     }
   };
 
   useEffect(() => {
     fetchAssetTableData();
-  }, []);
+  }, [tableData]);
 
   return (
     <Row className="h-full">
@@ -149,7 +154,7 @@ const NCRCustomerTable = () => {
         <Card title="Customers" className="h-full">
           <Table
             columns={columns}
-            rowKey={(record) => record.customerNbr}
+            rowKey={(record) => record.customerNbr!}
             dataSource={data}
             pagination={tableParams.pagination}
             loading={loadingTable}

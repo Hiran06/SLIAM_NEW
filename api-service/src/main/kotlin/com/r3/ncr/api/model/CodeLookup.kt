@@ -1,4 +1,3 @@
-
 package com.r3.ncr.api.model
 
 import java.time.LocalDate

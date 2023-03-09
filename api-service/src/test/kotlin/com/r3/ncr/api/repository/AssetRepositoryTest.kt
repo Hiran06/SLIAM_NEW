@@ -1,7 +1,6 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Customer
 import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -19,7 +18,7 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @DataJpaTest
-open class AssetRepositoryTest {
+open class AssetRepositoryTest: BaseRepository() {
 
     @Autowired
     lateinit var assetRepository: AssetRepository
@@ -28,9 +27,7 @@ open class AssetRepositoryTest {
     lateinit var customerRepository: CustomerRepository
 
     @BeforeEach
-    fun setUp() {
-
-    }
+    fun setUp() {}
 
     @AfterEach
     fun destroy() {
@@ -41,8 +38,8 @@ open class AssetRepositoryTest {
     @DirtiesContext
     fun should_get_all_active_assets() {
         //Given
-        assetRepository.save(Asset(UUID.randomUUID().toString(),"CR-"+ Random().nextInt(),  "PR-"+ Random().nextInt()))
-        assetRepository.save(Asset(UUID.randomUUID().toString(),"CR-"+ Random().nextInt(),  "PR-"+ Random().nextInt()))
+        assetRepository.save(createSampleAssetModel())
+        assetRepository.save(createSampleAssetModel())
         //When
         val pageable: Pageable = PageRequest.of(0, 50)
         val assetPage: Page<Asset> = assetRepository.listActiveAssetWithPagination(pageable)
@@ -68,7 +65,7 @@ open class AssetRepositoryTest {
     @DirtiesContext
     fun should_get_create_asset() {
         val customerId = UUID.randomUUID().toString()
-        val customer = customerRepository.save(Customer("CS-"+ Random().nextInt(), "Jerome").copy(id = customerId))
+        val customer = customerRepository.save(createSampleCustomerModel())
         val assetId = UUID.randomUUID().toString()
         val saved = Asset(assetId, "CR-"+Random().nextInt(), "PR-"+Random().nextInt()).copy(customer = customer)
         val returned: Asset = assetRepository.save(saved)
@@ -81,13 +78,10 @@ open class AssetRepositoryTest {
     @Test
     @DirtiesContext
     fun should_delete_asset() {
-        val customerId = UUID.randomUUID().toString()
-        val customer = customerRepository.save(
-            Customer("CS-"+ Random().nextInt(), "Jerome")
-                .copy(id = customerId))
+        customerRepository.save(createSampleCustomerModel())
 
-        val assetId = UUID.randomUUID().toString()
-        val saved = Asset(assetId,"CR-"+ Random().nextInt(),  "PR-"+ Random().nextInt())
+        val saved = createSampleAssetModel()
+        val assetId = saved.id
         assetRepository.save(saved)
         assetRepository.delete(saved)
         val exception: NoSuchElementException = assertThrows {
