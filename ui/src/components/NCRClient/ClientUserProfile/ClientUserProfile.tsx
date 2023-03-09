@@ -39,11 +39,12 @@ const ClientUserProfile = () => {
               User Info
             </Title>
           }
+          style={{ marginTop: '119px' }}
           id="ContractProps"
         >
-          <Avatar size={200} icon={<UserOutlined />} />
+          <Avatar size={100} icon={<UserOutlined />} />
 
-          <ul style={{ marginTop: '20px' }} className="UserPropsList">
+          <ul className="user-props-list">
             <li>
               <b>Name: </b> James Smith
             </li>
@@ -57,15 +58,6 @@ const ClientUserProfile = () => {
               <b>Phone: </b> (123) 456-7890
             </li>
           </ul>
-          <Button
-            type="primary"
-            size="middle"
-            style={{ marginLeft: '175px' }}
-            disabled={!itemDisabled}
-            onClick={() => setItemDisabled(false)}
-          >
-            Update Info
-          </Button>
         </Card>
       </Col>
       <Col span={16}>
@@ -82,11 +74,12 @@ const ClientUserProfile = () => {
               Update Info
             </Title>
           }
+          style={{ marginTop: '119px' }}
           id="UpdateProps"
         >
           <ul
             style={{
-              marginBottom: '133px',
+              marginBottom: '30px',
             }}
           >
             <li>Name</li>
@@ -109,11 +102,9 @@ const ClientUserProfile = () => {
           <Button
             type="primary"
             size="middle"
-            style={{ marginLeft: '400px' }}
-            disabled={itemDisabled}
-            onClick={() => setItemDisabled(true)}
+            onClick={() => setItemDisabled(!itemDisabled)}
           >
-            Save
+            {itemDisabled ? 'Update Info' : 'Save'}
           </Button>
         </Card>
       </Col>

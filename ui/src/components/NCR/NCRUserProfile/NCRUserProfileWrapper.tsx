@@ -34,7 +34,7 @@ const NCRUserProfileWrapper = () => {
           </Breadcrumb.Item>
           <Breadcrumb.Item>User Profile</Breadcrumb.Item>
         </Breadcrumb>
-        <h1 className="myProfileHeader">My Profile</h1>
+        <h1 className="my-profile-header">My Profile</h1>
         <Menu
           style={{
             width: 256,

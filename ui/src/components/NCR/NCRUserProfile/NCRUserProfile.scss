@@ -1,19 +1,17 @@
-.myProfileHeader {
+.my-profile-header {
   color: #5a5a5a;
   font-size: 40px;
   margin-top: 10px;
 }
-.UserPropsList {
-  font-size: 24px;
+.user-props-list {
+  font-size: 1rem;
   color: #5a5a5a;
   background: #FFFFFF;
   border: none;
   line-height: 130%;
   margin-left: 10px;
-}
-.UserAvatar {
-  margin-left: 10px;
-  margin-bottom: 140px;
+  margin-top: 40px;
+  margin-bottom: 64px;
 }
 
 li:not(:last-child) {

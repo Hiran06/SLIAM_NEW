@@ -38,9 +38,10 @@ const ClientUserProfileAccountInfo = () => {
               Account Info
             </Title>
           }
+          style={{ marginTop: '119px' }}
           id="ContractProps"
         >
-          <ul style={{ marginTop: '20px' }} className="UserPropsList">
+          <ul className="user-props-list">
             <li>
               <b>User ID: </b> 123456
             </li>
