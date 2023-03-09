@@ -137,7 +137,7 @@ const AssetTable = () => {
       render: (text, { status }) => {
         let color = 'green';
         if (status === 'Pending') {
-          color = 'volcano';
+          color = 'blue';
         }
         if (status === 'service change') {
           color = 'yellow';
