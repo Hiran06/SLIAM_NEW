@@ -15,14 +15,16 @@ data class CustomerRecord(
     val hqAddressLine2: String?,
     val hqState: String?,
     val hqCity: String?,
+    val hqProvince: String?,
     val hqPostalCode: String?,
+    val hqCounty: String?,
     val hqCountry: String?,
     val active: Boolean
 
 )
 
-fun CustomerRecord.toModel(createdBy: String) = Customer(
-    "",
+fun CustomerRecord.toModel(id: String, createdBy: String) = Customer(
+    id = id,
     customerNbr = customerNbr!!,
     customerName = customerName!!,
     contactPerson = contactPerson!!,
@@ -32,7 +34,9 @@ fun CustomerRecord.toModel(createdBy: String) = Customer(
     hqAddressline2 = hqAddressLine2!!,
     hqState = hqState,
     hqCity = hqCity,
+    hqProvince = hqProvince,
     hqPostalcode = hqPostalCode!!,
+    hqCounty = hqCounty!!,
     hqCountry = hqCountry!!,
     createdBy = createdBy,
     updatedBy = createdBy,
@@ -53,7 +57,9 @@ fun Customer.toUpdatedModel(modifiedBy: String, customerRecord: CustomerRecord) 
     hqAddressline2 = customerRecord.hqAddressLine2!!,
     hqState = customerRecord.hqState,
     hqCity = customerRecord.hqCity,
+    hqProvince = customerRecord.hqProvince,
     hqPostalcode = customerRecord.hqPostalCode!!,
+    hqCounty = customerRecord.hqCounty!!,
     hqCountry = customerRecord.hqCountry!!,
     createdBy = createdBy,
     updatedBy = modifiedBy,

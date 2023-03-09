@@ -5,6 +5,7 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
@@ -13,6 +14,8 @@ import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.import.data.CustomerRecord
+import com.r3.ncr.api.service.import.data.toModel
+import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -51,7 +54,7 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                 val contractNo = csvRecord.get(11)
                 val status = AssetStatus.valueOf(csvRecord.get(12))
                 val atDestination = ImpexUtil.toBooleanVal(csvRecord.get(13))
-                val services = if (csvRecord.get(14).isNotEmpty()) csvRecord.get(14).split(",").toTypedArray() else null
+                val services = ImpexUtil.splitToArray(csvRecord.get(14))
 
                 val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId,serialNbr, softwareKeyId,owner, geoTag, isRetired, status, atDestination, customerNo, ncrSiteID, contractNo, services)
 
@@ -59,72 +62,30 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                     val optionalContract = contractRepository.findByContractNbr(contractNo)
                     var customer: Customer? = null
                     var contract: Contract? = null
+                    var site: Site? = null
 
                     if (optionalContract.isPresent) {
                         contract = optionalContract.get()
                         customer = contract.customer
                     }
 
-                    if(customer == null){
+                    if(customer == null && customerNo.isNotEmpty()){
                         val optCustomer = customerRepository.findByCustomerNbr(customerNo)
                         customer = optCustomer.get()
                     }
 
-                    val optionalSite = siteRepository.findByNcrSiteId(ncrSiteID)
+                    if(ncrSiteID.isNotEmpty()){
+                        val optionalSite = siteRepository.findByNcrSiteId(ncrSiteID)
+                        site = optionalSite.get()
+                    }
 
                     val optionalAsset = assetRepository.findBySerialNbr(serialNbr)
                     if (optionalAsset.isPresent) {
-                        val asset = optionalAsset.get()
-                        assetRepository.save(
-                            asset.copy(
-                                assetType = assetType,
-                                itemInstance = itemInstance,
-                                manufacturer = manufacturer,
-                                productId = productId,
-                                serialNbr = serialNbr,
-                                softwareKeyId = softwareKeyId,
-                                owner = owner,
-                                geotag = geoTag,
-                                isretired = isRetired,
-                                status = status,
-                                atDestination = atDestination,
-                                createdBy = modifiedBy,
-                                updatedBy = modifiedBy,
-                                updatedAt = LocalDateTime.now(),
-                                customer = customer,
-                                contract = contract,
-                                site = optionalSite.get()
-                            )
-                        )
-                        successCount++
+                        assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, assetRecord, customer, site, contract))
                     } else {
-                        val uuid = UUID.randomUUID().toString()
-                        val asset = Asset(
-                            id = uuid,
-                            assetType = assetType,
-                            itemInstance = itemInstance,
-                            manufacturer = manufacturer,
-                            productId = productId,
-                            serialNbr = serialNbr,
-                            softwareKeyId = softwareKeyId,
-                            owner = owner,
-                            geotag = geoTag,
-                            isretired = isRetired,
-                            status = status,
-                            atDestination = atDestination,
-                            createdBy = modifiedBy,
-                            updatedBy = modifiedBy,
-                            createdAt = LocalDateTime.now(),
-                            updatedAt = LocalDateTime.now(),
-                            isactive = true,
-                            isdeleted = false,
-                            customer = customer,
-                            contract = contract,
-                            site    = optionalSite.get()
-                        )
-                        customerRepository.save(customer)
-                        successCount++
+                        assetRepository.save(assetRecord.toModel(UUID.randomUUID().toString(), modifiedBy, customer, site, contract))
                     }
+                    successCount++
                 }
             } catch (e: Exception) {
                 failedCount++
@@ -140,23 +101,20 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
         )
     }
 
-    fun validateRecord(assetRecord: AssetRecord): Boolean {
-        var isValidRecord = false
+    private fun validateRecord(assetRecord: AssetRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
             if(assetRecord.serialNbr.isNullOrBlank()){
                 errorMessage.append("Serial Nbr field can't be left blank")
             }
         } catch(e: Exception){
-            throw RecordValidationFailedException("")
+            throw RecordValidationFailedException("Record validation failed")
         }
 
         if(errorMessage.isNotBlank()){
             throw RecordValidationFailedException(errorMessage.toString())
-        }else{
-            isValidRecord = true
         }
-        return isValidRecord
+        return true
     }
 
 }

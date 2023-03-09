@@ -45,16 +45,14 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository) :
                 val hqCountry = csvRecord.get(12)
                 val isActive = ImpexUtil.toBooleanVal(csvRecord.get(13))
 
-                val customerRecord = CustomerRecord(customerNbr, customerName, contactPerson, primaryEmail, primaryPhone, hqAddressLine1, hqAddressLine2, hqState, hqCity, hqPostalCode, hqCountry, isActive)
+                val customerRecord = CustomerRecord(customerNbr, customerName, contactPerson, primaryEmail, primaryPhone, hqAddressLine1, hqAddressLine2, hqState, hqCity, hqProvince, hqPostalCode, hqCounty, hqCountry, isActive)
                 if( validateRecord(customerRecord) ){
                     val optionalCustomer = customerRepository.findByCustomerNbr(customerNbr)
 
                     if (optionalCustomer.isPresent) {
-                        val customer = optionalCustomer.get()
-                        customerRepository.save(customer.toUpdatedModel(modifiedBy, customerRecord))
+                        customerRepository.save(optionalCustomer.get().toUpdatedModel(modifiedBy, customerRecord))
                     } else {
-                        val uuid = UUID.randomUUID().toString()
-                        customerRepository.save(customerRecord.toModel(modifiedBy))
+                        customerRepository.save(customerRecord.toModel(UUID.randomUUID().toString(), modifiedBy))
                     }
                     successCount++
                 }
@@ -72,24 +70,20 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository) :
         )
     }
 
-    fun validateRecord(customerRecord: CustomerRecord): Boolean {
-        var isValidRecord = false
+    private fun validateRecord(customerRecord: CustomerRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
             if(customerRecord.customerNbr.isNullOrBlank()){
                 errorMessage.append("Customer Nbr field can't be left blank")
             }
         } catch(e: Exception){
-            throw RecordValidationFailedException("")
+            throw RecordValidationFailedException("Record validation failed")
         }
 
         if(errorMessage.isNotBlank()){
             throw RecordValidationFailedException(errorMessage.toString())
-        }else{
-            isValidRecord = true
         }
-        return isValidRecord
+        return true
     }
-
 
 }

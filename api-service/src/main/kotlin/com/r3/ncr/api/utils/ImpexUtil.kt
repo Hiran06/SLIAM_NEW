@@ -32,4 +32,6 @@ object ImpexUtil {
         return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
     }
 
+    fun splitToArray(inputString: String, delimiter: String = ","): Array<String> = inputString.split(delimiter).toTypedArray()
+
 }

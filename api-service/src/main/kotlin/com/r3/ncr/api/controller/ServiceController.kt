@@ -35,14 +35,14 @@ class ServiceController(private var serviceService: ServiceService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -59,7 +59,7 @@ class ServiceController(private var serviceService: ServiceService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -76,7 +76,7 @@ class ServiceController(private var serviceService: ServiceService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -93,7 +93,7 @@ class ServiceController(private var serviceService: ServiceService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -110,7 +110,7 @@ class ServiceController(private var serviceService: ServiceService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -132,7 +132,7 @@ class ServiceController(private var serviceService: ServiceService) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " +  ex.cause + " " + ex.cause?.cause),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -141,7 +141,7 @@ class ServiceController(private var serviceService: ServiceService) {
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause
+                        " Cause: " +  ex.cause + " " + ex.cause?.cause
                     ), HttpStatus.BAD_REQUEST
                 )
             }
@@ -159,7 +159,7 @@ class ServiceController(private var serviceService: ServiceService) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " +  ex.cause + " " + ex.cause?.cause),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -168,7 +168,7 @@ class ServiceController(private var serviceService: ServiceService) {
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause
+                        " Cause: " +  ex.cause + " " + ex.cause?.cause
                     ), HttpStatus.BAD_REQUEST
                 )
             }

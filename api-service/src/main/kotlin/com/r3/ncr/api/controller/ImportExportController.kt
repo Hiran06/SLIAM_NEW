@@ -54,7 +54,7 @@ open class ImportExportController(private val importExportService: ImportExportS
         } catch (e: Exception) {
             e.printStackTrace()
             return ResponseEntity(
-                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message),
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message + " "+e.cause?.cause),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -74,7 +74,7 @@ open class ImportExportController(private val importExportService: ImportExportS
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message
+                    e.message + " "+e.cause?.cause
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -95,7 +95,7 @@ open class ImportExportController(private val importExportService: ImportExportS
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message
+                    e.message + " "+e.cause?.cause
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -116,7 +116,7 @@ open class ImportExportController(private val importExportService: ImportExportS
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message
+                    e.message + " "+e.cause?.cause
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -137,7 +137,7 @@ open class ImportExportController(private val importExportService: ImportExportS
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message
+                    e.message + " "+e.cause?.cause
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -163,7 +163,7 @@ open class ImportExportController(private val importExportService: ImportExportS
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -189,7 +189,7 @@ open class ImportExportController(private val importExportService: ImportExportS
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -215,7 +215,7 @@ open class ImportExportController(private val importExportService: ImportExportS
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }

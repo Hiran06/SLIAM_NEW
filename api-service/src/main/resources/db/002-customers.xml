@@ -29,7 +29,7 @@
             <column name="hq_province" type="VARCHAR2(20)" />
             <column name="hq_postalcode" type="VARCHAR2(10)" />
             <column name="hq_county" type="VARCHAR2(20)" />
-            <column name="hq_country" type="VARCHAR2(5)" />
+            <column name="hq_country" type="VARCHAR2(20)" />
 
             <column name="CREATED_AT" type="TIMESTAMP">
                 <constraints nullable="false"/>

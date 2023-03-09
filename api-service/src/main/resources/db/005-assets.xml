@@ -26,15 +26,15 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="product_desc" type="VARCHAR2(30)">
+            <column name="PRODUCT_DESC" type="VARCHAR2(30)">
                 <constraints nullable="true"/>
             </column>
 
-            <column name="software_key_id" type="VARCHAR2(20)">
+            <column name="SOFTWARE_KEY_ID" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="owner" type="VARCHAR2(20)">
+            <column name="OWNER" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
 

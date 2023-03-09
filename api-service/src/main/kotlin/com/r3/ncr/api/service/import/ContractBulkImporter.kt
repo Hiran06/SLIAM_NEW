@@ -2,11 +2,16 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.CustomerNotFoundException
+import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.model.enum.ContractStatus
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.service.import.data.AssetRecord
+import com.r3.ncr.api.service.import.data.ContractRecord
+import com.r3.ncr.api.service.import.data.toModel
+import com.r3.ncr.api.service.import.data.toUpdateModel
 import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -34,54 +39,28 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
         for (csvRecord in csvParser) {
             try {
                 val contractNbr = csvRecord.get(0)
-                val category = csvRecord.get(1)
+                val category = ContractCategory.valueOf(csvRecord.get(1))
                 val customerNo = csvRecord.get(2)
                 val ncrId = csvRecord.get(3)
-                val status = csvRecord.get(4)
+                val status = ContractStatus.valueOf(csvRecord.get(4))
                 val startDate = ImpexUtil.toLocalDateTime(csvRecord.get(5))
                 val endDate = ImpexUtil.toLocalDateTime(csvRecord.get(6))
+                val assets = ImpexUtil.splitToArray(csvRecord.get(7))
+                val services = ImpexUtil.splitToArray(csvRecord.get(8))
 
-                val optionalContract = contractRepository.findByContractNbr(contractNbr)
+                val contractRecord = ContractRecord(contractNbr, category, customerNo, ncrId, status, startDate.toLocalDate(), endDate.toLocalDate(), assets, services)
 
-                val optCustomer = customerRepository.findByCustomerNbr(customerNo)
-                if(!optCustomer.isPresent){
-                    throw CustomerNotFoundException("Customer doesn't exist. customerNo: $customerNo")
-                }
+                if(validateRecord(contractRecord)){
+                    val customer = customerRepository.findByCustomerNbr(customerNo).orElseThrow {
+                        error("Customer doesn't exist. customerNo: $customerNo")
+                    }
 
-                val customer = optCustomer.get()
-
-                if (optionalContract.isPresent) {
-                    val contract = optionalContract.get()
-                    contractRepository.save(
-                        contract.copy(
-                            category = ContractCategory.valueOf(category),
-                            customer = customer,
-                            ncrId = ncrId,
-                            status = ContractStatus.valueOf(status),
-                            startDate = startDate.toLocalDate(),
-                            endDate = endDate.toLocalDate(),
-                            updatedBy = modifiedBy,
-                            updatedAt = LocalDateTime.now()
-                        )
-                    )
-                    successCount++
-                } else {
-                    val uuid = UUID.randomUUID().toString()
-                    val contract = Contract(
-                        id = uuid,
-                        contractNbr = contractNbr,
-                        category = ContractCategory.valueOf(category),
-                        ncrId = ncrId,
-                        status = ContractStatus.valueOf(status),
-                        startDate = startDate.toLocalDate(),
-                        endDate = endDate.toLocalDate(),
-                        createdBy = modifiedBy,
-                        updatedBy = modifiedBy,
-                        createdAt = LocalDateTime.now(),
-                        updatedAt = LocalDateTime.now(),
-                        customer = customer
-                    )
-                    contractRepository.save(contract)
+                    val optionalContract = contractRepository.findByContractNbr(contractNbr)
+                    if (optionalContract.isPresent) {
+                        contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, contractRecord, customer))
+                    } else {
+                        contractRepository.save(contractRecord.toModel(UUID.randomUUID().toString(), modifiedBy, customer))
+                    }
                     successCount++
                 }
             } catch (e: Exception) {
@@ -96,6 +75,22 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             ""
         )
+    }
+
+    private fun validateRecord(contractRecord: ContractRecord): Boolean {
+        val errorMessage = StringBuilder()
+        try {
+            if(contractRecord.contractNbr.isNullOrBlank()){
+                errorMessage.append("Contract Nbr field can't be left blank")
+            }
+        } catch(e: Exception){
+            throw RecordValidationFailedException("Record validation failed")
+        }
+
+        if(errorMessage.isNotBlank()){
+            throw RecordValidationFailedException(errorMessage.toString())
+        }
+        return true
     }
 
 }

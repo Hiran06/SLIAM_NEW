@@ -27,8 +27,8 @@ data class AssetRecord(
     val services: Array<String>? = null
 )
 
-fun AssetRecord.toModel(modifiedBy: String, assetRecord: AssetRecord, customer: Customer?, site: Site?, contract: Contract?) = Asset(
-    "",
+fun AssetRecord.toModel(id: String, modifiedBy: String, customer: Customer?, site: Site?, contract: Contract?) = Asset(
+    id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
     manufacturer = manufacturer!!,
