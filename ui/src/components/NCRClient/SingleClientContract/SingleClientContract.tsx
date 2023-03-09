@@ -99,7 +99,7 @@ const SingleClientContract = () => {
 
   const fetchAssetTableData = async () => {
     try {
-      const response = await AssetsService.getAssets();
+      const response = await AssetsService.getAssetsByContractID(contractID);
       setAssetData(response.data);
     } catch (error: any) {
       console.log(error);
