@@ -93,7 +93,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Customer',
       dataIndex: 'customer',
       key: 'customer',
-      render: (text) => <span>{text.customerName}</span>,
+      render: (customer) => <span>{customer.customerName}</span>,
     },
     {
       title: 'NCR ID',

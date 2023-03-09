@@ -127,7 +127,7 @@ const SingleAsset = () => {
       const response = await AssetsService.deleteAsset(assetID);
       setSuccessfulAlert(true);
       setTimeout(() => {
-        navigate(`/ncr/customers/${customerID}/assets/`);
+        navigate(`/ncr/assets/`);
         setLoadingDelete(false);
       }, 3000);
       openNotificationWithIcon(
@@ -156,12 +156,12 @@ const SingleAsset = () => {
         'Asset update successfully'
       );
       setLoading(false);
-      setOpenUpdateAssetModal(false);
-      return response;
     } catch (error) {
+      setSuccessfulAlert(false);
       setErrorAlert(true);
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
       setLoading(false);
+      console.log(error);
     }
   };
 
@@ -176,7 +176,6 @@ const SingleAsset = () => {
 
   return (
     <Row gutter={20} className="h-full">
-      {contextHolder}
       <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
@@ -209,7 +208,7 @@ const SingleAsset = () => {
               size="large"
               onClick={() => setOpenRetireAssetModal(true)}
             >
-              Retire Asset
+              Delete Asset
             </Button>
           </div>
         </div>
@@ -352,6 +351,7 @@ const SingleAsset = () => {
           </Button>,
         ]}
       >
+        {contextHolder}
         <Form>
           <Form.Item label="Manufacturer">
             <Input
@@ -557,6 +557,7 @@ const SingleAsset = () => {
           </Form.Item> */}
           <Form.Item label="Is it active">
             <Radio.Group
+              value={singleAsset?.active}
               onChange={(e) =>
                 setSingleAsset({ ...singleAsset!, active: e.target.value })
               }
