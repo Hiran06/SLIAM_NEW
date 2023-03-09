@@ -17,14 +17,13 @@ const NCRHome = () => {
   const location = useLocation();
   const [tableData, setTableData] = useState<AssetType[]>();
   const [assetLength, setAssetLength] = useState(0);
-  const [assetPending, setAssetPending] = useState(2);
+  const [assetPending, setAssetPending] = useState(0);
   const [assetChanges, setAssetChanges] = useState(0);
 
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssets();
-      console.log(response, 'assets');
-      // setAssetLength(response.data.length);
+      setAssetLength(response.data.length);
       setTableData(response.data);
     } catch (error: any) {
       setTableData([]);
@@ -32,8 +31,21 @@ const NCRHome = () => {
     }
   };
 
+  const fetchAssetByStatus = async (status: string) => {
+    try {
+      const response = await AssetsService.getAssetsByStatus(status);
+      if (status === 'Pending') {
+        setAssetPending(response.data.length);
+      }
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
   useEffect(() => {
     fetchAssetTableData();
+    fetchAssetByStatus('Pending');
+    fetchAssetByStatus('Changes');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

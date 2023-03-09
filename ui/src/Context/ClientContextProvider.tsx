@@ -27,7 +27,9 @@ export const ClientProvider = ({ children }: any) => {
 
   const getClientById = async (value: string) => {
     try {
-      const response = await CustomerService.getCustomerByID(value);
+      const response = await CustomerService.getCustomerByID(
+        '0da428de-b730-47f3-aa4d-c4ddc67e9e2c'
+      );
       setSingleClient(response.data);
     } catch (error) {
       console.log(error, 'error');
@@ -39,7 +41,12 @@ export const ClientProvider = ({ children }: any) => {
   };
 
   useLayoutEffect(() => {
-    getClientById(id);
+    if (id !== null) {
+      getClientById(id);
+    } else {
+      console.log('no id');
+    }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 

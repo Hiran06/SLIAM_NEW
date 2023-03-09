@@ -291,7 +291,7 @@ const ClientSingleSite = () => {
         </Card>
       </Col>
       <Col span={16}>
-        <Card title="Move History">
+        <Card title="Current Site Location">
           <AssetMap redData={[[40.7296371877748, -73.9893597123307]]} />
         </Card>
       </Col>

@@ -274,7 +274,7 @@ const SingleAssetClient = () => {
             <li>
               <p>
                 <span>Contract ID: </span>
-                {singleAsset?.contract}
+                {singleAsset?.contract?.contractNbr}
               </p>
             </li>
             <li>
@@ -316,12 +316,12 @@ const SingleAssetClient = () => {
       </Col>
       <Col span={24}>
         <br />
-        <Tabs
+        {/* <Tabs
           defaultActiveKey="1"
           className="light-tabs"
           items={items}
           onChange={(e) => onChange}
-        />
+        /> */}
         <br />
       </Col>
       <Drawer

@@ -14,18 +14,22 @@ import {
   Radio,
   Row,
   Select,
+  Space,
   Table,
   Tabs,
   TabsProps,
+  Tag,
   notification,
 } from 'antd';
+import { ColumnsType } from 'antd/lib/table';
 import { LatLngTuple } from 'leaflet';
 import './SingleClientContract.scss';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, redirect } from 'react-router-dom';
 
 import { contract1AssetLocations } from './SampleContracts/SampleContractData';
 import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
@@ -38,6 +42,7 @@ import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleClientContract = () => {
+  const { singleClient } = useClient();
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
   const moveHistory = contract1AssetLocations;
   const [singleContract, setSingleContract] = useState<ContractType>()!;
@@ -46,7 +51,6 @@ const SingleClientContract = () => {
   const [openUpdateContractModal, setOpenUpdateContractModal] = useState(false);
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
-  const customerID: string = window.location.pathname.split('/').slice(-3)[0];
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [assetData, setAssetData] = useState<AssetType[]>();
   const [serviceData, setServiceData] = useState<ServiceType[]>();
@@ -75,6 +79,143 @@ const SingleClientContract = () => {
   const onChange = (e: any) => {
     setCurrent(e.key);
   };
+
+  const getSingleAssetView = (assetID: string) => {
+    redirect(`ncr/customers/${singleClient?.id}/assets/${assetID}`);
+  };
+  const columns: ColumnsType<AssetType> = [
+    // {
+    //   title: 'Item Instance',
+    //   dataIndex: 'itemInstance',
+    //   key: 'itemInstance',
+    //   render: (text) => <p>{text}</p>,
+    // },
+    {
+      title: 'Product ID',
+      dataIndex: 'productId',
+      key: 'productId',
+    },
+    {
+      title: 'Manufacturer',
+      dataIndex: 'manufacturer',
+      key: 'manufacturer',
+    },
+
+    {
+      title: 'Serial Number',
+      dataIndex: 'serialNbr',
+      key: 'serialNbr',
+    },
+    // {
+    //   title: 'Software Key Id',
+    //   dataIndex: 'softwareKeyId',
+    //   key: 'softwareKeyId',
+    // },
+    {
+      title: 'Owner',
+      dataIndex: 'owner',
+      key: 'owner',
+    },
+    // {
+    //   title: 'Geotag',
+    //   dataIndex: 'geotag',
+    //   key: 'geotag',
+    // },
+
+    {
+      title: 'Contract',
+      dataIndex: 'contract',
+      key: 'contract',
+    },
+
+    {
+      title: 'Created At',
+      dataIndex: 'createdAt',
+      key: 'createdAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+    },
+    {
+      title: 'Updated At',
+      dataIndex: 'updatedAt',
+      key: 'updatedAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      dataIndex: 'status',
+      render: (text, { status }) => {
+        let color = 'green';
+        if (status === 'Pending') {
+          color = 'blue';
+        }
+        if (status === 'Rejected') {
+          color = 'volcano';
+        }
+        if (status === 'service change') {
+          color = 'yellow';
+        }
+        return (
+          <Tag color={color} key={status}>
+            {text}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Is Retired',
+      dataIndex: 'retired',
+      key: 'retired',
+      render: (text, { retired, id }) => {
+        let color = 'green';
+        const retiredText = retired ? 'Retired' : 'Not Retired';
+        if (retired === true) {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={id}>
+            {retiredText}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Active',
+      dataIndex: 'active',
+      key: 'active',
+      render: (text, { active, id }) => {
+        let color = 'green';
+        const activeText = active ? 'Active' : 'Inactive';
+        if (active === false) {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={id}>
+            {activeText}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_, record) => (
+        // <Space size="middle">
+        //   <Button onClick={() => getSingleAssetView(record.id!)}>View</Button>
+        // </Space>
+        <Link to={`/ncr/customers/${singleClient?.id}/assets/${record.id}`}>
+          VIEW
+        </Link>
+      ),
+    },
+  ];
+
   const items: TabsProps['items'] = [
     // {
     //   label: 'Asset Pending Tasks',
@@ -89,7 +230,7 @@ const SingleClientContract = () => {
     {
       label: 'Assets',
       key: 'assets',
-      children: <NCRAssetTable tableData={assetData!} />,
+      children: <NCRAssetTable tableData={assetData!} columnParams={columns} />,
     },
   ];
 
@@ -168,7 +309,7 @@ const SingleClientContract = () => {
       console.log(response);
       setDeleteLoading(false);
       setTimeout(() => {
-        navigate(`/ncr/customers/${customerID}/contracts/`);
+        navigate(`/ncr/customers/${singleClient?.id}/contracts/`);
         setDeleteLoading(false);
       }, 3000);
       openNotificationWithIcon(

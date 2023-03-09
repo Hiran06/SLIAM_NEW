@@ -1,3 +1,6 @@
+import { ContractType } from './ContractType';
+import { CustomerType } from './CustomerType';
+
 export type AssetType = {
   id?: string;
   assetType: string;
@@ -14,7 +17,7 @@ export type AssetType = {
   postalCode?: string | undefined;
   country?: string | undefined;
   geotag?: string;
-  contract?: string;
+  contract?: ContractType;
   status?: string;
   createdBy?: string;
   updatedBy?: string;
@@ -23,7 +26,5 @@ export type AssetType = {
   active?: boolean;
   isdeleted?: boolean;
   retired?: boolean;
-  customer?: {
-    id?: string;
-  };
+  customer?: CustomerType;
 };

@@ -55,7 +55,6 @@ const SingleAsset = () => {
   const [loadingDelete, setLoadingDelete] = useState(false);
   const [api, contextHolder] = notification.useNotification();
   const [serviceData, setServiceData] = useState<ServiceType[]>();
-  const contractID: string = window.location.pathname.split('/').pop()!;
   const [loadingServices, setLoadingServices] = useState(false);
 
   const navigate = useNavigate();
@@ -87,10 +86,10 @@ const SingleAsset = () => {
     });
   };
 
-  const fetchAssetData = async () => {
+  const fetchAssetData = async (contractID: string) => {
     setLoadingServices(true);
     try {
-      await ContractsService.getAllActiveContractServices(contractID!).then(
+      await ContractsService.getAllActiveContractServices(contractID).then(
         (response) => {
           if (response.data.length >= 0) {
             setServiceData(response.data);
@@ -112,7 +111,7 @@ const SingleAsset = () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
-      fetchAssetData();
+      fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
     }
@@ -275,7 +274,7 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>Contract ID: </span>
-                {singleAsset?.contract}
+                {singleAsset?.contract?.contractNbr}
               </p>
             </li>
             <li>
@@ -528,7 +527,7 @@ const SingleAsset = () => {
               }
             />
           </Form.Item>
-          <Form.Item label="Contract">
+          {/* <Form.Item label="Contract">
             <Input
               placeholder="Enter Contract Number"
               value={singleAsset?.contract}
@@ -536,7 +535,7 @@ const SingleAsset = () => {
                 setSingleAsset({ ...singleAsset!, contract: e.target.value });
               }}
             />
-          </Form.Item>
+          </Form.Item> */}
 
           {/* <Form.Item label="Expected Address">
             <Input placeholder="Address 1" />

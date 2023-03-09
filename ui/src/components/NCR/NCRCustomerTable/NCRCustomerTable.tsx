@@ -135,7 +135,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
     setLoadingTable(true);
     try {
       const response = await CustomerService.getCustomers();
-      console.log(response, 'customers');
       setData(response.data);
       setLoadingTable(false);
     } catch (error: any) {
@@ -155,7 +154,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
         <Card title="Customers" className="h-full">
           <Table
             columns={columns}
-            rowKey={(record) => record.customerNbr}
+            rowKey={(record) => record.customerNbr!}
             dataSource={data}
             pagination={tableParams.pagination}
             loading={loadingTable}
