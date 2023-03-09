@@ -1,4 +1,3 @@
-/*
 package com.r3.ncr.cordapp.contracts
 
 import com.r3.ncr.cordapp.states.AssetState
@@ -125,4 +124,4 @@ class AssetContract : Contract {
         }
 
     }
-}*/
+}

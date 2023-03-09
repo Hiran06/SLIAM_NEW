@@ -1,4 +1,3 @@
-/*
 package com.r3.ncr.cordapp.states
 
 import com.r3.ncr.cordapp.contracts.AssetContract
@@ -18,8 +17,8 @@ import java.time.LocalDateTime
 
 @BelongsToContract(AssetContract::class)
 class AssetState(
-
     val assetStatus: AssetStatus,
+
     val productId: String,
     val serialNbr: String,
     val serviceProviderId: String,
@@ -37,32 +36,15 @@ class AssetState(
     val client: AbstractParty,
 
     override val linearId: UniqueIdentifier = UniqueIdentifier()
-) : QueryableState, LinearState {
+) : LinearState {
 
     override val participants: List<AbstractParty> = listOf(owner, client)
 
-    override fun generateMappedObject(schema: MappedSchema): PersistentState =
-        when (schema) {
-            is NcrSchemaV1 -> NcrSchemaV1.PersistentAsset(
-                productId = productId,
-                serialNbr = serialNbr,
-                softwareKeyId = softwareKeyId,
-                owner = owner.nameOrNull()?.commonName,
-                client = client.nameOrNull()?.commonName,
-                serviceProviderId = serviceProviderId,
-                contractId = contractId,
-                atDestination = atDestination,
-                isRetired = isRetired,
-                updatedAt = updatedAt
-            )
-            else -> throw IllegalArgumentException("Unsupported Schema")
-        }
-
-    override fun supportedSchemas(): Iterable<MappedSchema> = listOf(NcrSchemaV1)
 }
 
 @CordaSerializable
 data class AssetData(
+    var status: AssetStatus,
     val softwareKeyId: String,
     val owner: AbstractParty,
     val client: AbstractParty,
@@ -80,7 +62,8 @@ data class AssetData(
 @CordaSerializable
 enum class AssetStatus {
     INITIALIZED,
+    REPROPOSED,
     PROPOSED,
     ACCEPTED,
     REJECTED
-}*/
+}
