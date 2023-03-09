@@ -202,24 +202,24 @@ const SingleClientContract = () => {
         );
       },
     },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => (
-        <Space size="middle">
-          <Button
-            type="primary"
-            size="small"
-            onClick={() => getSingleAssetView(record.id!)}
-          >
-            View
-          </Button>
-        </Space>
-        // <Link to={`/ncr/customers/${singleClient?.id}/assets/${record.id}`}>
-        //   VIEW
-        // </Link>
-      ),
-    },
+    // {
+    //   title: 'Action',
+    //   key: 'action',
+    //   render: (_, record) => (
+    //     <Space size="middle">
+    //       <Button
+    //         type="primary"
+    //         size="small"
+    //         onClick={() => getSingleAssetView(record.id!)}
+    //       >
+    //         View
+    //       </Button>
+    //     </Space>
+    //     // <Link to={`/ncr/customers/${singleClient?.id}/assets/${record.id}`}>
+    //     //   VIEW
+    //     // </Link>
+    //   ),
+    // },
   ];
 
   const items: TabsProps['items'] = [
@@ -234,7 +234,7 @@ const SingleClientContract = () => {
       children: <NCRServicesTable tableData={serviceData!} />,
     },
     {
-      label: 'Assets 3',
+      label: 'Assets',
       key: 'assets',
       children: <NCRAssetTable tableData={assetData!} columnParams={columns} />,
     },

@@ -74,7 +74,7 @@ const DashboardNCRClient: React.FC = () => {
                   }
                   to={ROUTES.CLIENT_SITES}
                 >
-                  Client Sites
+                  Sites
                 </Link>
               </Menu.Item>
             </Menu>
