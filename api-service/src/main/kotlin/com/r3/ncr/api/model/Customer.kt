@@ -30,7 +30,7 @@ data class Customer(
     val hqAddressline1: String,
 
     @Column(name = "hq_addressline2")
-    val hqAddressline2: String,
+    val hqAddressline2: String?,
 
     @Column(name = "hq_state")
     val hqState: String?,

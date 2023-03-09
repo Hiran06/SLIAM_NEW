@@ -1,9 +1,24 @@
 export type ContractType = {
-  id?: string;
+  id: string;
   contractNbr?: string;
   category: string;
-  customer: {
-    id: string;
+  customer?: {
+    id?: string;
+    customerNbr?: string;
+    customerName?: string;
+    contactPerson?: string;
+    primaryEmail?: string;
+    primaryPhone?: string;
+    hqAddressline1?: string;
+    hqAddressline2?: string;
+    hqState?: string;
+    hqCity?: string;
+    hqPostalcode?: string;
+    hqCountry?: string;
+    createdBy?: string;
+    createdAt?: string;
+    updatedAt?: string;
+    active?: boolean;
   };
   ncrId: string;
   status: string;

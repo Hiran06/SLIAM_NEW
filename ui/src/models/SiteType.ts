@@ -1,4 +1,5 @@
 export type SiteType = {
+  id: string;
   ncrSiteId: string;
   customerId: string;
   name: string;
@@ -14,9 +15,11 @@ export type SiteType = {
   province: string;
   postalCode: string;
   country: string;
-  geotag: string;
+  geotag?: string;
   serviceLocationCode: string;
   siteUsage: string;
   channelOrgCode: string;
   sitePrefLang: string;
+  createdAt: string;
+  updatedAt: string;
 };
