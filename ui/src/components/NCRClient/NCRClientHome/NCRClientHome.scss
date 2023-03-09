@@ -1,22 +1,20 @@
-.serviceButton {
-  font-size: 33px;
-  width: 450px;
-  text-align: left;
-  color: #5a5a5a;
-  marginBottom: 1px;
-  background: #FFFFFF;
-  border: none;
-}
-.serviceButton:hover {
-  background: #B8B8B8;
-  transition-duration: 0.2s;
-}
-.serviceButton:focus {
-  background: #B8B8B8;
-}
-.serviceButton b {
-  color: #000000;
-}
 .buttonsList {
   line-height: 378%;
+}
+.ant-btn {
+  &.service-btn {
+    font-size: 33px;
+    text-align: left;
+    color: #6b6b6b;
+    &:hover {
+      color: #000000;
+      background: transparent;
+    }
+    &:focus {
+      color: #000000;
+      background: transparent;
+      text-underline: #000000;
+      text-underline-position: auto;
+    }
+  }
 }
