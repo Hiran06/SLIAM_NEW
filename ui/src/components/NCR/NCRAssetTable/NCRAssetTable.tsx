@@ -55,7 +55,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
   const navigate = useNavigate();
 
   const getSingleContractView = (assetID: string) => {
-    navigate(`/ncr/assets/${assetID}`);
+    navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
   };
 
   const convertDate = (d: string) => {
