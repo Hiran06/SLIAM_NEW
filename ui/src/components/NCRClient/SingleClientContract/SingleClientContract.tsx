@@ -206,12 +206,18 @@ const SingleClientContract = () => {
       title: 'Action',
       key: 'action',
       render: (_, record) => (
-        // <Space size="middle">
-        //   <Button onClick={() => getSingleAssetView(record.id!)}>View</Button>
-        // </Space>
-        <Link to={`/ncr/customers/${singleClient?.id}/assets/${record.id}`}>
-          VIEW
-        </Link>
+        <Space size="middle">
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => getSingleAssetView(record.id!)}
+          >
+            View
+          </Button>
+        </Space>
+        // <Link to={`/ncr/customers/${singleClient?.id}/assets/${record.id}`}>
+        //   VIEW
+        // </Link>
       ),
     },
   ];
@@ -228,7 +234,7 @@ const SingleClientContract = () => {
       children: <NCRServicesTable tableData={serviceData!} />,
     },
     {
-      label: 'Assets',
+      label: 'Assets 3',
       key: 'assets',
       children: <NCRAssetTable tableData={assetData!} columnParams={columns} />,
     },

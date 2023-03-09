@@ -14,11 +14,14 @@ import {
   Radio,
   Row,
   Select,
+  Space,
   Table,
   Tabs,
   TabsProps,
+  Tag,
   notification,
 } from 'antd';
+import { ColumnsType } from 'antd/lib/table';
 import { LatLngTuple } from 'leaflet';
 import './SingleContract.scss';
 import { useNavigate, Link } from 'react-router-dom';
@@ -26,6 +29,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { contract1AssetLocations } from './SampleContracts/SampleContractData';
 import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
@@ -38,6 +42,7 @@ import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleContract = () => {
+  const { singleClient } = useClient();
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
   const moveHistory = contract1AssetLocations;
   const [singleContract, setSingleContract] = useState<ContractType>()!;

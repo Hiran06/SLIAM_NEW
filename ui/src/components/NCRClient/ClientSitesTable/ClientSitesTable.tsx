@@ -39,15 +39,13 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const customerID: string = window.location.pathname.split('/').slice(-2)[0];
 
   const [dropdownItems, setDropdownItems] = useState([
-    'Initialized',
     'Pending',
-    'Agreed',
-    'ToBeDeleted',
     'Accepted',
     'Rejected',
-    'New',
-    'Used',
-    'Retired',
+    'InProgress',
+    'Completed',
+    'Aborted',
+    'NonStarted',
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -58,7 +56,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const navigate = useNavigate();
 
   const getSingleSiteView = (siteID: string) => {
-    navigate(`/ncr/customers/${customerID}/sites/${siteID}`);
+    navigate(`${siteID}`);
   };
 
   const convertDate = (d: string) => {
@@ -96,19 +94,32 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     },
     {
       title: 'Site Status',
-      dataIndex: 'siteStatus',
       key: 'siteStatus',
-      render: (text, { siteStatus, id }) => {
+      dataIndex: 'siteStatus',
+      filters: [
+        ...dropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.siteStatus.startsWith(value),
+      render: (text, { siteStatus }) => {
         let color = 'green';
-        const retiredText = siteStatus ? 'Pending' : 'Active';
-        if (siteStatus === 'Pending') {
+        if (siteStatus === 'Rejected') {
           color = 'volcano';
-        } else {
-          color = 'green';
+        }
+        if (siteStatus === 'Pending') {
+          color = 'blue';
+        }
+        if (siteStatus === 'service change') {
+          color = 'yellow';
         }
         return (
-          <Tag color={color} key={id}>
-            {retiredText}
+          <Tag color={color} key={siteStatus}>
+            {text}
           </Tag>
         );
       },
@@ -150,8 +161,8 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
     },
     {
-      title: 'Action',
-      key: 'action',
+      title: 'View',
+      key: 'view',
       render: (_, record) => (
         <Space size="middle">
           <Button

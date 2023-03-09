@@ -133,4 +133,14 @@ export const NCRClientRoutes: Routes[] = [
     element: <SingleAssetClient />,
     routeType: routeType.ncrClient,
   },
+  {
+    path: ROUTES.SITES,
+    element: <ClientSites />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.SINGLE_SITE,
+    element: <ClientSingleSite />,
+    routeType: routeType.ncrClient,
+  },
 ];

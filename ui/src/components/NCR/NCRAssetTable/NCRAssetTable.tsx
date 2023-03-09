@@ -16,6 +16,7 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../../APIServices/AssetsService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 
 interface TableParams {
@@ -31,6 +32,7 @@ interface tableDataProps {
 }
 
 const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
+  const { singleClient } = useClient();
   const [data, setData] = useState<AssetType[]>(tableData!);
   const [loading, setLoading] = useState(false);
   const [dropdownItems, setDropdownItems] = useState([
@@ -120,6 +122,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
+      render: (text, { contract, id }) => <span>{contract?.contractNbr}</span>,
     },
     {
       title: 'Status',
@@ -141,7 +144,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
           color = 'volcano';
         }
         if (status === 'Pending') {
-          color = 'orange';
+          color = 'blue';
         }
         if (status === 'service change') {
           color = 'yellow';
@@ -166,6 +169,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
       title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
+      sortDirections: ['descend', 'ascend'],
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();

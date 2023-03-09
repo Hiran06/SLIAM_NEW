@@ -226,7 +226,13 @@ const ClientAssets = () => {
       key: 'action',
       render: (_, record) => (
         <Space size="middle">
-          <Button onClick={() => getSingleAssetView(record.id!)}>View</Button>
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => getSingleAssetView(record.id!)}
+          >
+            View
+          </Button>
         </Space>
       ),
     },

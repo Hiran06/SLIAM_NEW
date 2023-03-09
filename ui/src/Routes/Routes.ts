@@ -26,3 +26,5 @@ export const CLIENT_CONTRACTS_SINGLE = 'contracts/:id';
 export const CLIENT_SERVICES = 'services';
 export const CLIENT_INFO = 'info';
 export const SINGLE_CLIENT_ASSETS = 'assets/:id';
+export const SITES = 'sites';
+export const SINGLE_SITE = 'sites/:id';

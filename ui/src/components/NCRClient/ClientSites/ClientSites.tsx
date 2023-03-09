@@ -16,7 +16,6 @@ const ClientSites = () => {
           singleClient?.id as string
         );
         setSiteData(response.data);
-        console.log(response);
       } catch (error: any) {
         console.log(error);
       }

@@ -48,7 +48,6 @@ const NCRHome = () => {
     fetchAssetByStatus('Changes');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
   return (
     <>
       <Row gutter={16}>
