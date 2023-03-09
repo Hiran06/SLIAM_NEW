@@ -223,7 +223,7 @@ const ClientInfo = () => {
         </Card>
       </Col>
       <Col span={17}>
-        <Card>
+        <Card style={{ marginBottom: '20px' }}>
           <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
             <b>Locations</b>
           </h1>

@@ -174,15 +174,13 @@ const SitesTable = () => {
   return (
     <Row className="h-full">
       <Col span={24}>
-        <Card title="Locations" className="h-full">
-          <Table
-            columns={columns}
-            rowKey={(record) => record.key}
-            dataSource={data}
-            pagination={tableParams.pagination}
-            loading={loading}
-          />
-        </Card>
+        <Table
+          columns={columns}
+          rowKey={(record) => record.key}
+          dataSource={data}
+          pagination={tableParams.pagination}
+          loading={loading}
+        />
       </Col>
     </Row>
   );
