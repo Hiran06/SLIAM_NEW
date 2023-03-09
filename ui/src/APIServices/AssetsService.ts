@@ -149,10 +149,22 @@ const rejectAsset = async (assetID: string) => {
   }
 };
 
+const getAssetsByStatus = async (status: string, customerID?: string) => {
+  try {
+    const response = await axios.get(`assets/findByStatus?status=${status}`, {
+      params: { customerId: customerID },
+    });
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export default {
   getAssetsByContractID,
   getAssets,
   createNewAsset,
+  getAssetsByStatus,
   getAssetByID,
   deleteAsset,
   updateAsset,

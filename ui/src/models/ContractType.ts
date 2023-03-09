@@ -1,5 +1,5 @@
 export type ContractType = {
-  id?: string;
+  id: string;
   contractNbr?: string;
   category: string;
   customer?: {
