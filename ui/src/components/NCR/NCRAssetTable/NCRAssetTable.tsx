@@ -54,7 +54,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
   });
   const navigate = useNavigate();
 
-  const getSingleContractView = (assetID: string) => {
+  const getSingleAssetView = (assetID: string) => {
     navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
   };
 
@@ -201,7 +201,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
           <Button
             size="small"
             type="primary"
-            onClick={() => getSingleContractView(record.id!)}
+            onClick={() => getSingleAssetView(record.id!)}
           >
             View
           </Button>

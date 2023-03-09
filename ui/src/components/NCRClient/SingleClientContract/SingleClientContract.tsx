@@ -81,7 +81,7 @@ const SingleClientContract = () => {
   };
 
   const getSingleAssetView = (assetID: string) => {
-    redirect(`ncr/customers/${singleClient?.id}/assets/${assetID}`);
+    navigate(`ncr/customers/${singleClient?.id}/assets/${assetID}`);
   };
   const columns: ColumnsType<AssetType> = [
     // {
