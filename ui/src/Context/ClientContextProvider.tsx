@@ -27,9 +27,7 @@ export const ClientProvider = ({ children }: any) => {
 
   const getClientById = async (value: string) => {
     try {
-      const response = await CustomerService.getCustomerByID(
-        '0da428de-b730-47f3-aa4d-c4ddc67e9e2c'
-      );
+      const response = await CustomerService.getCustomerByID(value);
       setSingleClient(response.data);
     } catch (error) {
       console.log(error, 'error');
