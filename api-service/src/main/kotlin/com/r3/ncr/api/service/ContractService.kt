@@ -56,11 +56,11 @@ class ContractServiceImpl(
 
         return contractRepository.save(
             contract.copy(
-                category = modifiedContract.category,
-                ncrId = modifiedContract.ncrId,
-                status = modifiedContract.status,
-                startDate = modifiedContract.startDate,
-                endDate = modifiedContract.endDate,
+                category = modifiedContract.category?:contract.category,
+                ncrId = modifiedContract.ncrId?:contract.ncrId,
+                status = modifiedContract.status?:contract.status,
+                startDate = modifiedContract.startDate?:contract.startDate,
+                endDate = modifiedContract.endDate?:contract.endDate,
                 updatedBy = modifiedContract.updatedBy,
                 updatedAt = LocalDateTime.now()
             )

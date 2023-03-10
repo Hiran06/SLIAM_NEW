@@ -38,32 +38,32 @@ data class Asset(
     val geotag: String?,
 
     @Column(name = "is_retired")
-    val isretired: Boolean,
+    val isretired: Boolean?,
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: AssetStatus = AssetStatus.Pending,
+    val status: AssetStatus? = AssetStatus.Pending,
 
     @Column(name = "at_destination")
-    val atDestination: Boolean = true,
+    val atDestination: Boolean? = true,
 
     @Column(name = "created_by")
-    val createdBy: String,
+    val createdBy: String?,
 
     @Column(name = "updated_by")
-    val updatedBy: String,
+    val updatedBy: String?,
 
     @Column(name = "created_at")
-    val createdAt: LocalDateTime,
+    val createdAt: LocalDateTime?,
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDateTime,
+    val updatedAt: LocalDateTime?,
 
     @Column(name = "is_active")
-    val isactive: Boolean = true,
+    val isactive: Boolean? = true,
 
     @Column(name = "is_deleted")
-    val isdeleted: Boolean = false,
+    val isdeleted: Boolean? = false,
 
     @ManyToOne
     @JoinColumn(name = "contract_id", referencedColumnName = "id", nullable = true)
@@ -80,7 +80,7 @@ data class Asset(
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
         id,
-        AssetType.ATM,
+        null,
         "",
         "",
         productId,
@@ -104,7 +104,7 @@ data class Asset(
 
     constructor(id: String?) : this(
         id,
-        AssetType.ATM,
+        null,
         "",
         "",
         "",
@@ -112,13 +112,13 @@ data class Asset(
         "",
         "",
         "",
+        null,
+        null,
         false,
-        AssetStatus.Pending,
-        false,
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
+        null,
+        null,
+        null,
+        null,
         true,
         false,
         null,

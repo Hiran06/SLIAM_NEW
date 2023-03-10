@@ -1,9 +1,10 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
+import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -16,7 +17,7 @@ interface AssetService {
 
     fun createAsset(asset: Asset): String
     fun getAssetById(assetId: String): Asset
-    fun listActiveAsset(pageable: Pageable): Page<Asset>
+    fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset>
     fun listAssetByCustomerId(customerId: String, pageable: Pageable): Page<Asset>
     fun deleteAsset(assetId: String)
     fun updateAsset(assetId: String, asset: Asset): Asset
@@ -47,8 +48,8 @@ class AssetServiceImpl(
 
     override fun getAssetByContractId(contractId: String): List<Asset> = assetRepository.findByContractId(contractId)
 
-    override fun listActiveAsset(pageable: Pageable): Page<Asset> {
-        return assetRepository.listActiveAssetWithPagination(pageable)
+    override fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset> {
+        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(assetRequestFilter), pageable)
     }
 
     override fun listAssetByCustomerId(customerId: String, pageable: Pageable): Page<Asset> {
@@ -59,18 +60,18 @@ class AssetServiceImpl(
         val asset = assetRepository.getOne(assetId)
         return assetRepository.save(
             asset.copy(
-                assetType = modifiedAsset.assetType,
-                manufacturer = modifiedAsset.manufacturer,
-                site = modifiedAsset.site,
-                geotag = modifiedAsset.geotag,
-                softwareKeyId = modifiedAsset.softwareKeyId,
-                owner = modifiedAsset.owner,
-                status = modifiedAsset.status,
-                isretired = modifiedAsset.isretired,
-                atDestination = modifiedAsset.atDestination,
+                assetType = modifiedAsset.assetType ?: asset.assetType,
+                manufacturer = modifiedAsset.manufacturer?: asset.manufacturer,
+                site = modifiedAsset.site?: asset.site,
+                geotag = modifiedAsset.geotag?: asset.manufacturer,
+                softwareKeyId = modifiedAsset.softwareKeyId?: asset.manufacturer,
+                owner = modifiedAsset.owner?: asset.owner,
+                status = modifiedAsset.status?: asset.status,
+                isretired = modifiedAsset.isretired?: asset.isretired,
+                atDestination = modifiedAsset.atDestination?: asset.atDestination,
                 updatedBy = modifiedAsset.updatedBy,
                 updatedAt = LocalDateTime.now(),
-                contract = modifiedAsset.contract
+                contract = modifiedAsset.contract?: asset.contract
             )
         )
     }

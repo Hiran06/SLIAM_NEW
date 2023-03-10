@@ -1,10 +1,7 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
 import java.time.LocalDateTime
@@ -33,9 +30,9 @@ data class AssetDto(
     val geotag: String?,
     val retired: Boolean?,
     val status: AssetStatus?,
-    val atDestination: Boolean = false,
-    val createdBy: String = "0",
-    val updatedBy: String = "0",
+    val atDestination: Boolean? = false,
+    val createdBy: String?,
+    val updatedBy: String?,
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
     val active: Boolean? = true,
@@ -107,7 +104,9 @@ data class AssetDto(
     )
 }
 
-fun AssetDto.toModel(createdBy: String) = Asset(
+fun AssetDto.toModel(createdBy: String) = this.toModel(createdBy, null, null)
+
+fun AssetDto.toModel(createdBy: String, siteId: String?, contractId: String?) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -127,11 +126,13 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     isactive = active!!,
     isdeleted = false,
     customer = if (customer != null) Customer(id = customer.id) else null,
-    contract = if (contract != null) Contract(id = contract.id) else null,
-    site = if (site != null) Site(id = site.id) else null
+    contract = if (contract != null) Contract(id = contract.id ?: contractId) else null,
+    site = if (site != null) Site(id = site.id ?: siteId) else null
 )
 
-fun Asset.toAssetDto(): AssetDto {
+fun Asset.toAssetDto(): AssetDto = this.toAssetDto()
+
+fun Asset.toAssetDto(services: List<Service>?): AssetDto {
     return AssetDto(
         id = id,
         assetType = assetType,
@@ -160,6 +161,6 @@ fun Asset.toAssetDto(): AssetDto {
         active = isactive,
         customer = if (customer != null) CustomerDto(customer?.id!!, customer.customerNbr, customer.customerName) else null,
         site = site?.toSiteDto(),
-        services = null
+        services = services?.map { it.toServiceDto() }
     )
 }
