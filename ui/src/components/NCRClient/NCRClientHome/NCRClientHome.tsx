@@ -30,25 +30,38 @@ const NCRClientHome = () => {
   const [assetLength, setAssetLength] = useState(0);
   const [assetPending, setAssetPending] = useState(0);
   const [assetChanges, setAssetChanges] = useState(0);
-  // fetch customer data from api
-  const fetchCustomerData = () => {
-    fetch('http://localhost:3000/api/ncrclient/customer').then((response) =>
-      response.json()
-    );
-  };
+  const navigate = useNavigate();
+
   const [mapData, setMapData] =
     useState<samplePinDataObj[]>(sampleBreakFixData1);
   const [tableData, setTableData] = useState<AssetType[]>();
+
+  const fetchAssetByStatus = async (status: string) => {
+    try {
+      const response = await AssetsService.getAssetsByStatus(
+        status,
+        singleClient?.id as string
+      );
+      if (status === 'Pending') {
+        setAssetPending(response.data.length);
+      }
+      setTableData(response.data);
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssets();
       setAssetLength(response.data.length);
+      fetchAssetByStatus('Pending');
     } catch (error: any) {
       setTableData([]);
       console.log(error);
     }
   };
-  const navigate = useNavigate();
+
   const getSingleAssetView = (assetID: string) => {
     navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
   };
@@ -189,25 +202,9 @@ const NCRClientHome = () => {
     },
   ];
 
-  const fetchAssetByStatus = async (status: string) => {
-    try {
-      const response = await AssetsService.getAssetsByStatus(
-        status,
-        singleClient?.id as string
-      );
-      if (status === 'Pending') {
-        setAssetPending(response.data.length);
-      }
-      setTableData(response.data);
-    } catch (error: any) {
-      console.log(error);
-    }
-  };
-
   useEffect(() => {
     fetchAssetTableData();
-    fetchAssetByStatus('Pending');
-    fetchAssetByStatus('Changes');
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [singleClient]);
   useEffect(() => {
