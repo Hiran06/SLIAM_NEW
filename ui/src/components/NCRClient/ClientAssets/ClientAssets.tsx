@@ -145,6 +145,7 @@ const ClientAssets = () => {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
+      render: (text, { contract }) => <span>{contract?.contractNbr}</span>,
     },
 
     {
