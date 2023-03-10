@@ -42,6 +42,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
 
   const getSingleCustomerView = (customerID: string) => {
     navigate(`/ncr/customers/${customerID}/overview`);
+    sessionStorage.setItem('customer', customerID);
   };
 
   const columns: ColumnsType<CustomerType> = [
@@ -60,42 +61,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
       dataIndex: 'customerName',
       key: 'customerName',
     },
-    {
-      title: 'Contact Name',
-      dataIndex: 'contactPerson',
-      key: 'contactPerson',
-    },
-    {
-      title: 'Primary Email',
-      dataIndex: 'primaryEmail',
-      key: 'primaryEmail',
-    },
-    {
-      title: 'Primary Phone',
-      dataIndex: 'primaryPhone',
-      key: 'primaryPhone',
-    },
-    {
-      title: 'HQ Address Line 1',
-      dataIndex: 'hqAddressline1',
-      key: 'hqAddressline1',
-    },
 
-    {
-      title: 'HQ State',
-      dataIndex: 'hqState',
-      key: 'hqState',
-    },
-    {
-      title: 'HQ City',
-      dataIndex: 'hqCity',
-      key: 'hqCity',
-    },
-    {
-      title: 'HQ Country',
-      dataIndex: 'hqCountry',
-      key: 'hqCountry',
-    },
     // {
     //   title: 'Created At',
     //   dataIndex: 'createdAt',
