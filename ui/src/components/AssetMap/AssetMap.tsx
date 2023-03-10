@@ -19,6 +19,10 @@ const AssetMap: React.FC<Props> = ({
   greenData = [],
   blueData = [],
 }) => {
+  const navigate = useNavigate();
+  const origLocation = useLocation().pathname;
+  const customerID = window.location.pathname.split('/').slice(3)[0];
+
   const dataCenter = (data: samplePinDataObj[]) => {
     let sLat = 0;
     let sLong = 0;
@@ -60,9 +64,6 @@ const AssetMap: React.FC<Props> = ({
     }
     return latlon;
   };
-  const navigate = useNavigate();
-  const origLocation = useLocation().pathname;
-  const customerID = window.location.pathname.split('/').slice(3)[0];
 
   const getPath = () => {
     let location = origLocation;

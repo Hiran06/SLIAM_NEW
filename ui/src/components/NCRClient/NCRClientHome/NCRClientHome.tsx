@@ -23,6 +23,7 @@ import {
 } from '../../AssetMap/SampleData';
 import AssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
+import ClientAssets from '../ClientAssets/ClientAssets';
 
 const NCRClientHome = () => {
   const { singleClient } = useClient();
@@ -95,8 +96,8 @@ const NCRClientHome = () => {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
+      render: (text, { contract, id }) => <span>{contract?.contractNbr}</span>,
     },
-
     {
       title: 'Created At',
       dataIndex: 'createdAt',
@@ -232,140 +233,138 @@ const NCRClientHome = () => {
           </Card>
         </Col>
       </Row>
-      <Row gutter={20} className="h-full">
-        <Col span={24}>
-          <Row gutter={25}>
-            <Col span={8}>
-              <Card>
-                <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                  <b>Services</b>
-                </h1>
-                <ul className="buttonsList">
-                  <li>
-                    <Button
-                      className="service-btn"
-                      type="text"
-                      onClick={() => {
-                        setMapData(sampleBreakFixData1);
-                      }}
-                    >
-                      <b>
-                        {}
-                        {sampleBreakFixData1.length.toString().concat(' ')}
-                        {}
-                      </b>
-                      Break Fixes
-                    </Button>
-                  </li>
-                  <li>
-                    <Button
-                      className="service-btn"
-                      type="text"
-                      onClick={() => {
-                        setMapData(sampleSoftwareUpdateData1);
-                      }}
-                    >
-                      <b>
-                        {}
-                        {sampleSoftwareUpdateData1.length
-                          .toString()
-                          .concat(' ')}
-                        {}
-                      </b>
-                      Software Update
-                    </Button>
-                  </li>
-                  <li>
-                    <Button
-                      className="service-btn"
-                      type="text"
-                      onClick={() => {
-                        setMapData(samplePartsReplacementData1);
-                      }}
-                    >
-                      <b>
-                        {}
-                        {samplePartsReplacementData1.length
-                          .toString()
-                          .concat(' ')}
-                        {}
-                      </b>
-                      Parts Replacement
-                    </Button>
-                  </li>
-                  <li>
-                    <Button
-                      className="service-btn"
-                      type="text"
-                      onClick={() => {
-                        setMapData(sampleServiceAData1);
-                      }}
-                    >
-                      <b>
-                        {}
-                        {sampleServiceAData1.length.toString().concat(' ')}
-                        {}
-                      </b>
-                      Service A
-                    </Button>
-                  </li>
-                  <li>
-                    <Button
-                      className="service-btn"
-                      type="text"
-                      onClick={() => {
-                        setMapData(sampleServiceBData1);
-                      }}
-                    >
-                      <b>
-                        {}
-                        {sampleServiceBData1.length.toString().concat(' ')}
-                        {}
-                      </b>
-                      Service B
-                    </Button>
-                  </li>
-                  <li>
-                    <Button
-                      className="service-btn"
-                      type="text"
-                      onClick={() => {
-                        setMapData(sampleServiceCData1);
-                      }}
-                    >
-                      <b>
-                        {}
-                        {sampleServiceCData1.length.toString().concat(' ')}
-                        {}
-                      </b>
-                      Service C
-                    </Button>
-                  </li>
-                  <li>
-                    <Button
-                      className="service-btn"
-                      type="text"
-                      onClick={() => {
-                        setMapData(sampleServiceDData1);
-                      }}
-                    >
-                      <b>
-                        {}
-                        {sampleServiceDData1.length.toString().concat(' ')}
-                        {}
-                      </b>
-                      Service D
-                    </Button>
-                  </li>
-                </ul>
-              </Card>
-            </Col>
-            <Col span={16}>
-              <Card>
-                <AssetMap redData={mapData} />
-              </Card>
-            </Col>
-          </Row>
+      <br />
+      <NCRAssetTable
+        tableData={tableData!}
+        columnParams={columns}
+        tableTitle="Asset Updates"
+      />
+      <Row gutter={20} style={{ marginTop: '20px' }}>
+        <Col span={8}>
+          <Card>
+            <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
+              <b>Services</b>
+            </h1>
+            <ul className="buttonsList">
+              <li>
+                <Button
+                  className="service-btn"
+                  type="text"
+                  onClick={() => {
+                    setMapData(sampleBreakFixData1);
+                  }}
+                >
+                  <b>
+                    {}
+                    {sampleBreakFixData1.length.toString().concat(' ')}
+                    {}
+                  </b>
+                  Break Fixes
+                </Button>
+              </li>
+              <li>
+                <Button
+                  className="service-btn"
+                  type="text"
+                  onClick={() => {
+                    setMapData(sampleSoftwareUpdateData1);
+                  }}
+                >
+                  <b>
+                    {}
+                    {sampleSoftwareUpdateData1.length.toString().concat(' ')}
+                    {}
+                  </b>
+                  Software Update
+                </Button>
+              </li>
+              <li>
+                <Button
+                  className="service-btn"
+                  type="text"
+                  onClick={() => {
+                    setMapData(samplePartsReplacementData1);
+                  }}
+                >
+                  <b>
+                    {}
+                    {samplePartsReplacementData1.length.toString().concat(' ')}
+                    {}
+                  </b>
+                  Parts Replacement
+                </Button>
+              </li>
+              <li>
+                <Button
+                  className="service-btn"
+                  type="text"
+                  onClick={() => {
+                    setMapData(sampleServiceAData1);
+                  }}
+                >
+                  <b>
+                    {}
+                    {sampleServiceAData1.length.toString().concat(' ')}
+                    {}
+                  </b>
+                  Service A
+                </Button>
+              </li>
+              <li>
+                <Button
+                  className="service-btn"
+                  type="text"
+                  onClick={() => {
+                    setMapData(sampleServiceBData1);
+                  }}
+                >
+                  <b>
+                    {}
+                    {sampleServiceBData1.length.toString().concat(' ')}
+                    {}
+                  </b>
+                  Service B
+                </Button>
+              </li>
+              <li>
+                <Button
+                  className="service-btn"
+                  type="text"
+                  onClick={() => {
+                    setMapData(sampleServiceCData1);
+                  }}
+                >
+                  <b>
+                    {}
+                    {sampleServiceCData1.length.toString().concat(' ')}
+                    {}
+                  </b>
+                  Service C
+                </Button>
+              </li>
+              <li>
+                <Button
+                  className="service-btn"
+                  type="text"
+                  onClick={() => {
+                    setMapData(sampleServiceDData1);
+                  }}
+                >
+                  <b>
+                    {}
+                    {sampleServiceDData1.length.toString().concat(' ')}
+                    {}
+                  </b>
+                  Service D
+                </Button>
+              </li>
+            </ul>
+          </Card>
+        </Col>
+        <Col span={16}>
+          <Card>
+            <AssetMap redData={mapData} />
+          </Card>
         </Col>
       </Row>
     </>

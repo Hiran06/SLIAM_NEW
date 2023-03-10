@@ -82,7 +82,7 @@ const SingleClientContract = () => {
   };
 
   const getSingleAssetView = (assetID: string) => {
-    navigate(`ncr/customers/${singleClient?.id}/assets/${assetID}`);
+    navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
   };
   const columns: ColumnsType<AssetType> = [
     // {
@@ -127,6 +127,7 @@ const SingleClientContract = () => {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
+      render: (text, { contract, id }) => <span>{contract?.contractNbr}</span>,
     },
 
     {
@@ -203,24 +204,24 @@ const SingleClientContract = () => {
         );
       },
     },
-    // {
-    //   title: 'Action',
-    //   key: 'action',
-    //   render: (_, record) => (
-    //     <Space size="middle">
-    //       <Button
-    //         type="primary"
-    //         size="small"
-    //         onClick={() => getSingleAssetView(record.id!)}
-    //       >
-    //         View
-    //       </Button>
-    //     </Space>
-    //     // <Link to={`/ncr/customers/${singleClient?.id}/assets/${record.id}`}>
-    //     //   VIEW
-    //     // </Link>
-    //   ),
-    // },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_, record) => (
+        <Space size="middle">
+          <Button
+            type="primary"
+            size="small"
+            onClick={() => getSingleAssetView(record.id!)}
+          >
+            View
+          </Button>
+        </Space>
+        // <Link to={`/ncr/customers/${singleClient?.id}/assets/${record.id}`}>
+        //   VIEW
+        // </Link>
+      ),
+    },
   ];
 
   const items: TabsProps['items'] = [

@@ -58,7 +58,7 @@ const NCRHome = () => {
       <br />
       <Row gutter={16}>
         <Col span={24}>
-          <NCRAssetTable tableData={tableData!} />
+          <NCRAssetTable tableData={tableData!} tableTitle="Asset Updates" />
         </Col>
       </Row>
     </>
