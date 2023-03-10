@@ -3,7 +3,9 @@ package com.r3.ncr.api.controller
 import com.google.common.io.ByteStreams
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.getName
+import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.ContractDoc
+import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.ServiceService
 import org.slf4j.Logger
@@ -32,7 +34,7 @@ import java.util.*
 
 @RestController
 @RequestMapping("/contracts")
-class ContractController(private var contractService: ContractService, private var serviceService: ServiceService) {
+class ContractController(private val contractService: ContractService, private val assetService: AssetService, private val serviceService: ServiceService) {
 
     private val logger: Logger = LoggerFactory.getLogger(ContractController::class.java)
 
@@ -44,6 +46,23 @@ class ContractController(private var contractService: ContractService, private v
     fun createContract(principal: Principal?, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
         return try {
             val contractId = contractService.createContract(contractDto.toModel(principal.getName()))
+
+            if(contractDto.assets?.isNotEmpty()!!){
+                contractDto.assets.forEach {
+                    it.id?.let { assetId -> {
+                            val asset = assetService.getAssetById(assetId)
+                            assetService.updateAsset(assetId, asset.copy(contract = Contract(id = contractId)))
+                        }
+                    }
+                }
+            }
+
+            if(contractDto.services?.isNotEmpty()!!) {
+                contractDto.services.map { it.copy(contractId = contractId) }.forEach {
+                    serviceService.createService(it.toModel(principal.getName()))
+                }
+            }
+
             ResponseEntity(contractService.getContractById(contractId).toContractDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
@@ -211,7 +230,10 @@ class ContractController(private var contractService: ContractService, private v
         logger.info("getting contract by id $contractId")
         return try {
             val contract = contractService.getContractById(contractId)
-            ResponseEntity(contract.toContractDto(), HttpStatus.OK)
+            ResponseEntity(contract.toContractDto(
+                assetService.getAssetByContractId(contractId),
+                serviceService.findServiceByContract(contractId)
+            ), HttpStatus.OK )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(

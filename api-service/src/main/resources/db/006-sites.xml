@@ -24,9 +24,9 @@
             <column name="SITE_DUNS" type="VARCHAR2(15)" />
             <column name="ADDRESS_LINE1" type="VARCHAR2(80)" />
             <column name="ADDRESS_LINE2" type="VARCHAR2(80)" />
-            <column name="CITY" type="VARCHAR2(10)" />
-            <column name="STATE" type="VARCHAR2(10)" />
-            <column name="PROVINCE" type="VARCHAR2(20)" />
+            <column name="CITY" type="VARCHAR2(40)" />
+            <column name="STATE" type="VARCHAR2(40)" />
+            <column name="PROVINCE" type="VARCHAR2(40)" />
             <column name="POSTAL_CODE" type="VARCHAR2(20)" />
             <column name="COUNTY" type="VARCHAR2(20)" />
             <column name="COUNTRY" type="VARCHAR2(20)" />

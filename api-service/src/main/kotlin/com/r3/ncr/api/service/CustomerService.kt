@@ -39,16 +39,16 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
         val customer = customerRepository.getOne(customerId);
         return customerRepository.save(
             customer.copy(
-                customerName = modifiedCustomer.customerName,
-                contactPerson = modifiedCustomer.contactPerson,
-                primaryEmail = modifiedCustomer.primaryEmail,
-                primaryPhone = modifiedCustomer.primaryPhone,
-                hqAddressline1 = modifiedCustomer.hqAddressline1,
-                hqAddressline2 = modifiedCustomer.hqAddressline2,
-                hqState = modifiedCustomer.hqState,
-                hqCity = modifiedCustomer.hqCity,
-                hqPostalcode = modifiedCustomer.hqPostalcode,
-                hqCountry = modifiedCustomer.hqCountry,
+                customerName = modifiedCustomer.customerName?:customer.customerName,
+                contactPerson = modifiedCustomer.contactPerson?:customer.contactPerson,
+                primaryEmail = modifiedCustomer.primaryEmail?:customer.primaryEmail,
+                primaryPhone = modifiedCustomer.primaryPhone?:customer.primaryPhone,
+                hqAddressline1 = modifiedCustomer.hqAddressline1?:customer.hqAddressline1,
+                hqAddressline2 = modifiedCustomer.hqAddressline2?:customer.hqAddressline2,
+                hqState = modifiedCustomer.hqState?:customer.hqState,
+                hqCity = modifiedCustomer.hqCity?:customer.hqCity,
+                hqPostalcode = modifiedCustomer.hqPostalcode?:customer.hqPostalcode,
+                hqCountry = modifiedCustomer.hqCountry?:customer.hqCountry,
                 updatedBy = modifiedCustomer.updatedBy,
                 updatedAt = LocalDateTime.now()
             )
