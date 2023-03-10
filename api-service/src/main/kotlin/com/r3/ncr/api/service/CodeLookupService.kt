@@ -22,7 +22,7 @@ class CodeLookupServiceImpl(private val codeLookupRepository: CodeLookupReposito
 
     override fun createCodeLookup(codeLookup: CodeLookup): String {
         if (codeLookupRepository.findByCategoryAndKey(codeLookup.category, codeLookup.key).isPresent)
-            throw DataIntegrityViolationException("CodeLookup already exists with Category: ${codeLookup.category} and Key: ${codeLookup.key}")
+            throw DataIntegrityViolationException("CodeLookup either deleted or exists with Category: ${codeLookup.category} and Key: ${codeLookup.key}")
 
         val uuid = UUID.randomUUID().toString()
         codeLookupRepository.save(codeLookup.copy(id = uuid))

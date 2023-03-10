@@ -1,0 +1,19 @@
+﻿Asset Type,Item Instance,Manufacturer,Product Id,Serial Nbr,Product Desc,Software Key Id,Owner,GeoTag,Is Retired,Customer No,Current NCR Site id,Contract No,Status,At Destination,Services
+String,String,String,String,String,String,String,String,String,Boolean,String,String,String,String,Boolean,String
+10,20,50,20,20,20,20,20,20,1,36,10,20,10,1,
+Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Non-Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Non-Mandatory,Non-Mandatory,Non-Mandatory,Mandatory,Mandatory,Non-Mandatory
+Type of Asset: atm ,Unique Asset instance Id,The manufacturer of the asset,Product line ID (forms primary key together with the serial Number at NCR),"Serial number, unique per product line ID (forms primary key together with productId at NCR)",Product Description,Software identifier,The owner of the asset. ,Geotag,Flag whether the asset is retired (i.e. no longer in service),"Here, NULL value signifies the availability of Asset for the New Contract",Current NCR Site Id,"Here, NULL value signifies the availability of Asset for the New Contract",Flag to indicate whether the asset is present at Destination,Is present at Destination?,All the Associated Service No's in comma separated
+ATM,95970591,NCR,2016-0900-6000,94-49242566,SS16 Win7 Edge EMV 2H CEN1 Bundle,v1.01,NCR,"44.999901, -93.309073",FALSE,574,10006887,,Initialized,Yes,
+ATM,28702658,NCR,2016-2000-6000,94-45479466,SelfServ16 ATM,v1.12,NCR,"44.98703909046391, -93.27558207533349",FALSE,574,10006887,,New,Yes,
+ATM,35154049,NCR,2016-2000-6000,94-46870481,SelfServ16 ATM,v2.03,NCR,"44.98488401577413, -93.28013110168696",FALSE,574,10006887,,Used,Yes,
+ATM,37882159,NCR,2016-2000-6000,83-48146096,SelfServ16 ATM,v1.04,NCR,"44.980482555211566, -93.27266383201238",FALSE,574,10013844,,Initialized,Yes,
+ATM,37903278,NCR,2016-2000-6000,83-48146139,SelfServ16 ATM,v3.05,NCR,"44.97960222254917, -93.27631163616377",FALSE,574,10013948,,Used,Yes,
+ATM,37903439,NCR,2016-2000-6000,83-48146124,SelfServ16 ATM,v1.06,NCR,"44.9775438438621, -93.27543531065824",FALSE,574,10014051,,Initialized,Yes,
+ATM,37903441,NCR,2016-2000-6000,83-48146120,SelfServ16 ATM,v1.07,NCR,"44.9777020775622, -93.2739365950477",FALSE,574,10014055,,Used,Yes,
+ATM,37903445,NCR,2016-2000-6000,83-48146126,SelfServ16 ATM,v2.08,NCR,"44.999901, -93.309073",FALSE,574,10014064,,Used,Yes,
+ATM,37903448,NCR,2016-2000-6000,83-48146136,SelfServ16 ATM,v1.09,NCR,"44.98703909046391, -93.27558207533349",FALSE,574,10014069,,Used,Yes,
+ATM,37903449,NCR,2016-2000-6000,83-48146131,SelfServ16 ATM,v1.10,NCR,"44.98488401577413, -93.28013110168696",FALSE,574,10014069,,Initialized,Yes,
+ATM,37903450,NCR,2016-2000-6000,83-48146127,SelfServ16 ATM,v1.11,NCR,"44.980482555211566, -93.27266383201238",FALSE,574,10014055,,New,Yes,
+ATM,37903451,NCR,2016-2000-6000,83-48146128,SelfServ16 ATM,v2.12,NCR,"44.97960222254917, -93.27631163616377",FALSE,574,10014055,,New,Yes,
+ATM,37903452,NCR,2016-2000-6000,83-48146138,SelfServ16 ATM,v1.2,NCR,"44.9775438438621, -93.27543531065824",FALSE,574,10014051,,New,Yes,
+ATM,37903453,NCR,2016-2000-6000,83-48146113,SelfServ16 ATM,v5.2,NCR,"44.9777020775622, -93.2739365950477",FALSE,574,10013948,,New,Yes,

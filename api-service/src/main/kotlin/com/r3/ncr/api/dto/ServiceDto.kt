@@ -1,21 +1,19 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Service
-import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.ServiceCategory
 import java.time.LocalDateTime
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-data class ContractServiceDto(
+data class ServiceDto(
 
     val id: String? = null,
     val serviceNbr: String?,
     val serviceCategory: ServiceCategory,
     val serviceDesc: String,
-    val contract: ContractDto?,
-    val site: SiteDto?,
     val createdBy: String = "0",
     val updatedBy: String = "0",
     val createdAt: LocalDateTime?,
@@ -23,13 +21,11 @@ data class ContractServiceDto(
     val active: Boolean = true
 
 ) {
-    constructor(serviceNbr: String, contractId: String, siteId: String) : this(
+    constructor(serviceNbr: String, contractId: String, assetId: String) : this(
         "",
         serviceNbr,
         ServiceCategory.atm_installation,
         "",
-        ContractDto(contractId),
-        SiteDto(siteId),
         "0",
         "0",
         LocalDateTime.now(),
@@ -38,28 +34,32 @@ data class ContractServiceDto(
     )
 }
 
-fun ContractServiceDto.toModel(createdBy: String) = Service(
+fun ServiceDto.toModel(createdBy: String) = toModel(createdBy, null, null)
+
+fun ServiceDto.toModelAsset(createdBy: String, assetId: String) = toModel(createdBy, assetId, null)
+
+fun ServiceDto.toModelContract(createdBy: String, contractId: String) = toModel(createdBy, null, contractId)
+
+fun ServiceDto.toModel(createdBy: String, assetId: String?, contractId: String?) = Service(
     id = id,
     serviceNbr = serviceNbr!!,
-    serviceCategory = ServiceCategory.atm_installation,
+    serviceCategory = serviceCategory!!,
     serviceDesc = serviceDesc,
-    contract = Contract(id = contract?.id),
-    site = if (site != null) Site(id = site?.id) else null,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active ?: true,
-    isdeleted = false
+    isdeleted = false,
+    asset = if (!assetId.isNullOrEmpty()) Asset(id = assetId) else null,
+    contract = if (!contractId.isNullOrEmpty()) Contract(id = contractId) else null
 )
 
-fun Service.toContractServiceDto(): ContractServiceDto = ContractServiceDto(
+fun Service.toServiceDto(): ServiceDto = ServiceDto(
     id = id,
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory!!,
     serviceDesc = serviceDesc,
-    contract = ContractDto(contract.id),
-    site = SiteDto(site?.id),
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt,

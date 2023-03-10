@@ -23,7 +23,7 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
 
     override fun createCustomer(customer: Customer): String {
         if (customerRepository.findByCustomerNbr(customer.customerNbr).isPresent)
-            throw DataIntegrityViolationException("Customer already exists with customerNbr ${customer.customerNbr}")
+            throw DataIntegrityViolationException("Customer either deleted or exists with customerNbr ${customer.customerNbr}")
         val uuid = UUID.randomUUID().toString()
         customerRepository.save(customer.copy(id = uuid))
         return uuid

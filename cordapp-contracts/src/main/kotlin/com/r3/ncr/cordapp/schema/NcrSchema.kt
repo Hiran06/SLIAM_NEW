@@ -32,44 +32,29 @@ object NcrSchemaV1 : MappedSchema(
     @Table(name = "assets")
     class PersistentAsset(
 
-        @Column(name = "ID")
-        val uuid: UUID,
-
-        @Column(name = "ASSET_TYPE")
-        val assetType: String,
-
-        @Column(name = "manufacturer")
-        val manufacturer: String,
-
         @Column(name = "product_id")
         val productId: String,
 
         @Column(name = "serial_nbr")
         val serialNbr: String,
 
+        @Column(name = "service_provider")
+        val serviceProviderId: String?,
+
         @Column(name = "software_key_id")
         val softwareKeyId: String?,
-
-        @Column(name = "owner")
-        val owner: String?,
-
-        @Column(name = "customer_id")
-        val client: String?,
-
-        @Column(name = "service_provider")
-        val serviceProvider: String?,
 
         @Column(name = "contract_id")
         val contractId: String?,
 
-        @Column(name = "contract_hash")
-        val contractHash: String?,
+        @Column(name = "location_id")
+        val locationId: String?,
 
-        @Column(name = "address")
-        val address: String?,
+        @Column(name = "is_address_update")
+        val isAddressUpdate: Boolean,
 
-        @Column(name = "geotag")
-        val geoTag: String?,
+        @Column(name = "is_geotag_update")
+        val isGeotagUpdate: Boolean,
 
         @Column(name = "at_destination")
         val atDestination: Boolean = true,
@@ -77,14 +62,17 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "is_retired")
         val isRetired: Boolean,
 
-        @Column(name = "service_at")
-        val serviceAt: LocalDate,
+        @Column(name = "last_service")
+        val lastService: LocalDate,
 
         @Column(name = "updated_at")
         val updatedAt: LocalDateTime,
 
-        @Column(name = "created_at")
-        val createdAt: LocalDateTime
+        @Column(name = "owner")
+        val owner: String?,
+
+        @Column(name = "customer_id")
+        val client: String?
 
     ) : PersistentState(), Serializable
 
@@ -95,17 +83,11 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "ID")
         val uuid: UUID,
 
-        @Column(name = "contract_nbr")
-        val contractNbr: String,
-
         @Column(name = "start_date")
         val startDate: LocalDate?,
 
         @Column(name = "end_date")
         val endDate: LocalDate?,
-
-        @Column(name = "created_at")
-        val createdAt: LocalDateTime?,
 
         @Column(name = "updated_at")
         val updatedAt: LocalDateTime?

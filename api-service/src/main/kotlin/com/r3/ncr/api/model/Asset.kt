@@ -1,6 +1,7 @@
 package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.AssetStatus
+import com.r3.ncr.api.model.enum.AssetType
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -13,7 +14,7 @@ data class Asset(
     val id: String? = null,
 
     @Column(name = "asset_type", nullable = false)
-    val assetType: String? = "ATM",
+    val assetType: AssetType? = AssetType.ATM,
 
     @Column(name = "item_instance", nullable = false)
     val itemInstance: String,
@@ -32,27 +33,6 @@ data class Asset(
 
     @Column(name = "owner")
     val owner: String?,
-
-    @Column(name = "address_line1")
-    val addressLine1: String?,
-
-    @Column(name = "address_line2")
-    val addressLine2: String?,
-
-    @Column(name = "city")
-    val city: String,
-
-    @Column(name = "state")
-    val state: String,
-
-    @Column(name = "province")
-    val province: String,
-
-    @Column(name = "postal_code")
-    val postalCode: String,
-
-    @Column(name = "country")
-    val country: String,
 
     @Column(name = "geotag")
     val geotag: String?,
@@ -91,12 +71,16 @@ data class Asset(
 
     @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = true)
-    val customer: Customer?
+    val customer: Customer?,
+
+    @ManyToOne
+    @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
+    val site: Site?
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
         id,
-        "ATM",
+        AssetType.ATM,
         "",
         "",
         productId,
@@ -104,6 +88,23 @@ data class Asset(
         "",
         "",
         "",
+        false,
+        AssetStatus.Pending,
+        false,
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now(),
+        true,
+        false,
+        null,
+        null,
+        null
+    )
+
+    constructor(id: String?) : this(
+        id,
+        AssetType.ATM,
         "",
         "",
         "",
@@ -120,6 +121,7 @@ data class Asset(
         LocalDateTime.now(),
         true,
         false,
+        null,
         null,
         null
     )

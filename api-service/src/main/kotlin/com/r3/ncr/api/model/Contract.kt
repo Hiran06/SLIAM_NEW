@@ -22,7 +22,7 @@ data class Contract(
     val category: ContractCategory = ContractCategory.service,
 
     @Column(name = "ncr_id")
-    val ncrId: String,
+    val ncrId: String?,
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
