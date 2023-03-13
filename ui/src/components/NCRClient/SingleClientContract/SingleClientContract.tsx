@@ -231,7 +231,7 @@ const SingleClientContract = () => {
     //   children: <AssetPendingTasks />,
     // },
     {
-      label: 'Services',
+      label: 'Entitlements',
       key: 'services',
       children: <NCRServicesTable tableData={serviceData!} />,
     },

@@ -68,7 +68,7 @@ const SingleAssetClient = () => {
     //   children: <AssetPendingTasks />,
     // },
     {
-      label: 'Asset Services',
+      label: 'Asset Entitlements',
       key: 'asset-services',
       children: <NCRServicesTable tableData={serviceData!} />,
     },

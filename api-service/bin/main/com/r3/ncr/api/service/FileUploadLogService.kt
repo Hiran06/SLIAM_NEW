@@ -1,0 +1,47 @@
+package com.r3.ncr.api.service
+
+import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.model.FileUploadLog
+import com.r3.ncr.api.repository.FileUploadLogRepository
+import java.net.MalformedURLException
+import java.nio.file.Path
+import java.nio.file.Paths.get
+import org.springframework.core.io.Resource
+import org.springframework.core.io.UrlResource
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Service
+
+interface FileUploadLogService {
+    fun saveFile(file: FileUploadLog): FileUploadLog
+    fun getById(id: String): FileUploadLog
+    fun listFile(pageable: Pageable): Page<FileUploadLog>
+    fun listFile(fileType: FileType): List<FileUploadLog>
+    fun loadFileAsResource(fileId: String):Resource?
+
+}
+
+@Service
+class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLogRepository) : FileUploadLogService {
+
+    override fun saveFile(file: FileUploadLog): FileUploadLog = fileUploadLogRepository.save(file)
+
+    override fun getById(id: String): FileUploadLog = fileUploadLogRepository.findById(id).get()
+
+    override fun listFile(pageable: Pageable): Page<FileUploadLog> = fileUploadLogRepository.findAll(pageable)
+
+    override fun listFile(fileType: FileType): List<FileUploadLog> = fileUploadLogRepository.findAllByFileType(fileType)
+
+    override fun loadFileAsResource(fileId: String): Resource? =
+        try {
+            val filePath: Path = get(getById(fileId).fileLocation)
+            val resource: Resource = UrlResource(filePath.toUri())
+            if (!resource.exists())
+                throw IllegalArgumentException("File not found $fileId")
+            resource
+        } catch (ex: MalformedURLException) {
+            throw IllegalArgumentException("File not found $fileId", ex)
+        }
+
+}
+

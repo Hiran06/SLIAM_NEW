@@ -156,15 +156,15 @@ const ContractServices = () => {
                 key="services"
                 onClick={() => navigate(`/ncr/contracts/:id/services`)}
               >
-                Contract Services
+                Contract Entitlements
               </Menu.Item>
             </Menu>
             <Card>
               <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                <b>Services</b>
+                <b>Entitlements</b>
               </h1>
               <h2 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
-                Current Services
+                Current Entitlements
               </h2>
               <Table
                 dataSource={currentServices}
