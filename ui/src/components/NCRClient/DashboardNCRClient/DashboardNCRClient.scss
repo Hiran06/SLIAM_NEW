@@ -1,6 +1,9 @@
 .ant-menu {
   align-items: center;
   .ant-menu-item {
+    &:last-of-type{
+      margin-left: auto;
+    }
     &.company-name {
       pointer-events: none;
       cursor: pointer;
@@ -11,4 +14,10 @@
       }
     }
   }
+}
+.UserAvatar {
+  display: flex;
+  justify-content: flex-end;
+  float: right;
+  margin-left: 140px;
 }
