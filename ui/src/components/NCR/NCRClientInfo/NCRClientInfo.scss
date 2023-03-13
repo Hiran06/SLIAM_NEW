@@ -1,0 +1,48 @@
+.AssetPropsList {
+  font-size: 20px;
+  color: #5a5a5a;
+  background: #FFFFFF;
+  border: none;
+  line-height: 170%;
+}
+.UpdatePropsList {
+  font-size: 20px;
+  color: #5a5a5a;
+  background: #FFFFFF;
+  border: none;
+  line-height: 170%;
+}
+.updateInfoButton {
+  text-align: center;
+  display:flex;
+  margin-left: 10px;
+}
+.saveButton {
+  text-align: center;
+  display:flex;
+  margin-left: 10px;
+}
+.backButton {
+  margin-bottom: 15px;
+  margin-top: 10px;
+}
+.pendingTasksButton {
+  margin-bottom: 15px;
+  margin-top: 31px;
+}
+.updateProps {
+  display: none;
+}
+.updateInput {
+  margin-bottom: 5px;
+}
+.breadcrumb {
+  margin-bottom: 1rem;
+}
+.flex-end {
+  display: flex;
+  justify-content: flex-end;
+}
+.navMenu {
+  background: #5a5a5a;
+}

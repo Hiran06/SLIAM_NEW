@@ -360,7 +360,7 @@ const NCRClientHome = () => {
         </Col>
         <Col span={16}>
           <Card>
-            <AssetMap redData={mapData} />
+            <AssetMap redData={mapData} height={576} />
           </Card>
         </Col>
       </Row>

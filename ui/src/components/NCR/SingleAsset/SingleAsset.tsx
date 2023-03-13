@@ -311,6 +311,7 @@ const SingleAsset = () => {
             redData={moveHistory.reconLocations}
             blueData={moveHistory.pastLocations}
             greenData={moveHistory.currentLocation}
+            height={576}
           />
         </Card>
       </Col>

@@ -103,6 +103,18 @@ const DashboardNCRClient: React.FC = () => {
                   Sites
                 </Link>
               </Menu.Item>
+              <Menu.Item key="client-info">
+                <Link
+                  className={
+                    location.pathname === `${ROUTES.CLIENT_INFO}`
+                      ? 'active'
+                      : ''
+                  }
+                  to={ROUTES.CLIENT_INFO}
+                >
+                  Client Information
+                </Link>
+              </Menu.Item>
               <Menu.Item style={{ marginLeft: 'auto' }} className="avatarMenu">
                 <Dropdown menu={{ items }} placement="bottomRight">
                   <Avatar

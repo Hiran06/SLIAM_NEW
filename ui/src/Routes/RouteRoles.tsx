@@ -3,6 +3,7 @@ import React from 'react';
 import * as ROUTES from './Routes';
 import NCRAssets from '../components/NCR/NCRAssets/NCRAssets';
 import NCRClientDashboard from '../components/NCR/NCRClientDashboard/NCRClientDashboard';
+import NCRClientInfo from '../components/NCR/NCRClientInfo/NCRClientInfo';
 import NCRContracts from '../components/NCR/NCRContracts/NCRContracts';
 import NCRCustomers from '../components/NCR/NCRCustomers/NCRCustomers';
 import NCRHome from '../components/NCR/NCRHome/NCRHome';
@@ -13,7 +14,7 @@ import ClientAssets from '../components/NCRClient/ClientAssets/ClientAssets';
 import SingleAssetClient from '../components/NCRClient/ClientAssets/SingleAssetClient';
 import NCRClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
 import ClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
-import NCRClientInfo from '../components/NCRClient/ClientInfo/ClientInfo';
+import ClientInfo from '../components/NCRClient/ClientInfo/ClientInfo';
 import ClientSingleSite from '../components/NCRClient/ClientSingleSite/ClientSingleSite';
 import ClientSites from '../components/NCRClient/ClientSites/ClientSites';
 import ClientUserProfileWrapper from '../components/NCRClient/ClientUserProfile/ClientUserProfileWrapper';
@@ -68,6 +69,11 @@ export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.CLIENT_PROFILE_CONTRACTS_SINGLE,
     element: <SingleClientContract />,
+    routeType: routeType.client,
+  },
+  {
+    path: ROUTES.CLIENT_PROFILE_INFO,
+    element: <NCRClientInfo />,
     routeType: routeType.client,
   },
   {
@@ -135,7 +141,7 @@ export const NCRClientRoutes: Routes[] = [
   },
   {
     path: ROUTES.CLIENT_INFO,
-    element: <NCRClientInfo />,
+    element: <ClientInfo />,
     routeType: routeType.ncrClient,
   },
   {

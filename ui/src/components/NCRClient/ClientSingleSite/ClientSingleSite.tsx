@@ -300,6 +300,7 @@ const ClientSingleSite = () => {
                 coords: [40.7296371877748, -73.9893597123307],
               },
             ]}
+            height={576}
           />
         </Card>
       </Col>
