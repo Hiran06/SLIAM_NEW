@@ -1,3 +1,4 @@
+/*
 package com.r3.ncr.cordapp.services
 
 import com.r3.ncr.cordapp.states.AssetState
@@ -38,4 +39,4 @@ class NcrRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken()
         criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
     ): List<StateAndRef<S>> = serviceHub.vaultService.queryBy<S>(criteria = criteria).states
 
-}
+}*/

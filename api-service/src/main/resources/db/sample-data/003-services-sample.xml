@@ -1,0 +1,28 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <property name="now" value="now()" dbms="postgresql"/>
+    <property name="now" value="now()" dbms="h2"/>
+
+    <!--<property name="random_uuid" value="uid.uuid_generate_v4()" dbms="postgresql"/>
+    <property name="random_uuid" value="random_uuid()" dbms="h2"/>-->
+
+    <changeSet author="PRAMOD YADAV" id="insert-record-1">
+        <insert tableName="SERVICES">
+                <column name="ID" value="1d2345-77ab-4773-a97d-cdfe76265dcd" />
+                <column name="SERVICE_NBR" value="6681-SERV-0001"/>
+                <column name="SERVICE_DESC" value="ATM Installation Service" />
+                <column name="SERVICE_CATEGORY" value="atm_installation" />
+                <column name="CONTRACT_ID" value="" />
+                <column name="SITE_ID" value="" />
+                <column name="CREATED_AT" value="${now}" />
+                <column name="UPDATED_AT" value="${now}" />
+                <column name="CREATED_BY" value="0" />
+                <column name="UPDATED_BY" value="0" />
+                <column name="IS_ACTIVE" value="1"  />
+                <column name="IS_DELETED" value="0" />
+        </insert>
+    </changeSet>
+    
+</databaseChangeLog>

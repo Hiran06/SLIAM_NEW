@@ -15,6 +15,7 @@ interface SiteService {
     fun deleteSite(siteId: String)
     fun updateSite(siteId: String, modifiedSite: Site): Site
     fun findSitesByCustomerId(customerId: String): List<Site>
+    fun isValidCustomerSite(siteId: String, customerId: String): Boolean
 }
 
 
@@ -22,8 +23,8 @@ interface SiteService {
 class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService {
 
     override fun createSite(site: Site): String {
-        if (siteRepository.findByNcrSiteId(site.ncrSiteId).isPresent)
-            throw DataIntegrityViolationException("Site already exists with ncrSiteId ${site.ncrSiteId}")
+        if (siteRepository.findByNcrSiteId(site.ncrSiteId!!).isPresent)
+            throw DataIntegrityViolationException("Site either deleted or exists with ncrSiteId ${site.ncrSiteId}")
 
         val newId = UUID.randomUUID().toString()
         siteRepository.save(site.copy(id = newId))
@@ -40,31 +41,33 @@ class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService 
         return siteRepository.findByCustomer(customerId).toList()
     }
 
+    override fun isValidCustomerSite(siteId: String, customerId: String): Boolean {
+        return siteRepository.findCountByCustomerIdAndSiteId(siteId, customerId) > 0
+    }
+
     override fun updateSite(siteId: String, modifiedSite: Site): Site {
         val site = siteRepository.getOne(siteId);
 
         return siteRepository.save(
             site.copy(
-                ncrSiteId = modifiedSite.ncrSiteId,
-                customer = modifiedSite.customer,
-                name = modifiedSite.name,
-                originalCorp = modifiedSite.originalCorp,
-                branchNo = modifiedSite.branchNo,
-                siteStatus = modifiedSite.siteStatus,
-                sitePulse = modifiedSite.sitePulse,
-                siteDuns = modifiedSite.siteDuns,
-                addressLine1 = modifiedSite.addressLine1,
-                addressLine2 = modifiedSite.addressLine2,
-                city = modifiedSite.city,
-                state = modifiedSite.state,
-                province = modifiedSite.province,
-                postalCode = modifiedSite.postalCode,
-                country = modifiedSite.country,
-                geotag = modifiedSite.geotag,
-                serviceLocationCode = modifiedSite.serviceLocationCode,
-                siteUsage = modifiedSite.siteUsage,
-                channelOrgCode = modifiedSite.channelOrgCode,
-                sitePrefLang = modifiedSite.sitePrefLang,
+                name = modifiedSite.name ?: site.name,
+                originalCorp = modifiedSite.originalCorp ?: site.originalCorp,
+                branchNo = modifiedSite.branchNo ?: site.branchNo,
+                siteStatus = modifiedSite.siteStatus ?: site.siteStatus,
+                sitePulse = modifiedSite.sitePulse ?: site.sitePulse,
+                siteDuns = modifiedSite.siteDuns ?: site.siteDuns,
+                addressLine1 = modifiedSite.addressLine1 ?: site.addressLine1,
+                addressLine2 = modifiedSite.addressLine2 ?: site.addressLine2,
+                city = modifiedSite.city ?: site.city,
+                state = modifiedSite.state ?: site.state,
+                province = modifiedSite.province ?: site.province,
+                postalCode = modifiedSite.postalCode ?: site.postalCode,
+                country = modifiedSite.country ?: site.country,
+                geotag = modifiedSite.geotag ?: site.geotag,
+                serviceLocationCode = modifiedSite.serviceLocationCode ?: site.serviceLocationCode,
+                siteUsage = modifiedSite.siteUsage ?: site.siteUsage,
+                channelOrgCode = modifiedSite.channelOrgCode ?: site.channelOrgCode,
+                sitePrefLang = modifiedSite.sitePrefLang ?: site.sitePrefLang,
                 updatedBy = modifiedSite.updatedBy,
                 updatedAt = LocalDateTime.now()
             )

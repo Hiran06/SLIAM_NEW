@@ -4,30 +4,20 @@
 
     <changeSet author="Pramod Yadav" id="file_upload_logs">
         <createTable tableName="file_upload_logs">
-            <column name="id" type="VARCHAR2(36)">
+            <column name="ID" type="VARCHAR2(36)">
                 <constraints nullable="false" primaryKey="true"/>
             </column>
-            <column name="checksum" type="VARCHAR2(100)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="updated_date" type="TIMESTAMP">
-                <constraints nullable="false"/>
-            </column>
-            <column name="created_date" type="TIMESTAMP">
-                <constraints nullable="false"/>
-            </column>
-            <column name="file_name" type="VARCHAR2(100)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="file_location" type="VARCHAR2(200)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="file_type" type="VARCHAR2(200)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="uploaded_by" type="VARCHAR2(200)">
-                <constraints nullable="false"/>
-            </column>
+            <column name="FILE_LOCATION" type="VARCHAR2(200)" />
+            <column name="SRC_FILE" type="VARCHAR2(80)" />
+            <column name="SUMMARY_FILE" type="VARCHAR2(80)" />
+            <column name="SRC_CHECKSUM" type="VARCHAR2(100)" />
+            <column name="SUMMARY_CHECKSUM" type="VARCHAR2(100)" />
+            <column name="SUCCESS_COUNT" type="INTEGER" />
+            <column name="FAILED_COUNT" type="INTEGER" />
+            <column name="EXECUTION_TIME" type="INTEGER" />
+            <column name="FILE_TYPE" type="VARCHAR2(10)" />
+            <column name="UPLOADED_BY" type="VARCHAR2(20)" />
+            <column name="UPLOADED_AT" type="TIMESTAMP" />
         </createTable>
 
     </changeSet>
