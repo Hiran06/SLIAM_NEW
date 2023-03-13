@@ -20,10 +20,14 @@ class AssetControllerTest : BaseController() {
 
     @Test
     fun should_create_Asset() {
-        // Given & When
+        // Given
+        val customer = createTestCustomer()
+        val site = createTestSite(customer.id!!)
+
+        // When
         val asset = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
-            .body(createAssetDto())
+            .body(createAssetDto(customer.id!!,site.id!!))
             .post("/assets")
             .then().log().all()
             .statusCode(200).extract().body().`as`(AssetDto::class.java)
@@ -34,9 +38,12 @@ class AssetControllerTest : BaseController() {
     @Test
     fun should_get_asset() {
         // Given
+        val customer = createTestCustomer()
+        val site = createTestSite(customer.id!!)
+
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
-            .body(createAssetDto())
+            .body(createAssetDto(customer.id!!,site.id!!))
             .post("/assets")
             .then().log().all()
             .statusCode(200)
@@ -67,6 +74,7 @@ class AssetControllerTest : BaseController() {
     fun should_get_asset_by_contract() {
         // Given
         val customer = createTestCustomer()
+        val site = createTestSite(customer.id!!)
 
         val contract = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -75,7 +83,7 @@ class AssetControllerTest : BaseController() {
             .then().log().all()
             .statusCode(200).extract().body().`as`(ContractDto::class.java)
 
-        val assetDto = createAssetDto()
+        val assetDto = createAssetDto(customer.id!!,site.id!!)
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .body(assetDto.copy(contract = ContractDto(contract.id!!)))
@@ -107,9 +115,12 @@ class AssetControllerTest : BaseController() {
     @Test
     fun should_delete_existing_asset() {
         // Given
+        val customer = createTestCustomer()
+        val site = createTestSite(customer.id!!)
+
         val asset = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
-            .body(createAssetDto())
+            .body(createAssetDto(customer.id!!,site.id!!))
             .post("/assets")
             .then().log().all()
             .statusCode(200).extract().body().`as`(AssetDto::class.java)
@@ -126,7 +137,9 @@ class AssetControllerTest : BaseController() {
     @Test
     fun should_update_existing_asset() {
         // Given
-        val assetDto = createAssetDto()
+        val customer = createTestCustomer()
+        val site = createTestSite(customer.id!!)
+        val assetDto = createAssetDto(customer.id!!,site.id!!)
 
         val asset = RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
@@ -149,11 +162,15 @@ class AssetControllerTest : BaseController() {
 
     @Test
     fun should_update_not_existing_assets() {
-        // Given & When & Then
+        // Given
+        val customer = createTestCustomer()
+        val site = createTestSite(customer.id!!)
+
+        // When & Then
         RestAssured.given().contentType(ContentType.JSON)
             //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
             .`when`()
-            .body(createAssetDto().copy(owner = "Test Owner"))
+            .body(createAssetDto(customer.id!!, site.id!!).copy(owner = "Test Owner"))
             .put("/assets/${UUID.randomUUID()}")
             .then()
             .statusCode(404)

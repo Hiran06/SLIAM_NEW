@@ -1,23 +1,18 @@
 package com.r3.ncr.api.service
 
-import com.r3.manawan.api.model.enum.FileType
-import com.r3.ncr.api.controller.AssetController
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.exception.InvalidUploadTypeException
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.import.*
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import org.springframework.web.multipart.MultipartFile
-import java.security.Principal
-
+import java.io.File
 
 interface ImportExportService {
 
-    fun performImport(userId: String, uploadType: FileType, importFile: MultipartFile): ImportExecutionResponse
+    fun performImport(userId: String, uploadType: FileType, importFile: File): ImportExecutionResponse
 
 }
 
@@ -30,27 +25,27 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
 
     private val logger: Logger = LoggerFactory.getLogger(ImportExportService::class.java)
 
-    override fun performImport(userId: String, uploadType: FileType, importFile: MultipartFile): ImportExecutionResponse {
+    override fun performImport(userId: String, uploadType: FileType, importFile: File): ImportExecutionResponse {
 
         return when (uploadType) {
             FileType.customer -> {
-                customerBulkImporter.processImportFile(userId, importFile.inputStream)
+                customerBulkImporter.processImportFile(userId, importFile)
             }
 
             FileType.asset -> {
-                assetBulkImporter.processImportFile(userId, importFile.inputStream)
+                assetBulkImporter.processImportFile(userId, importFile)
             }
 
             FileType.service -> {
-                serviceBulkImporter.processImportFile(userId, importFile.inputStream)
+                serviceBulkImporter.processImportFile(userId, importFile)
             }
 
             FileType.contract -> {
-                contractBulkImporter.processImportFile(userId, importFile.inputStream)
+                contractBulkImporter.processImportFile(userId, importFile)
             }
 
             FileType.site -> {
-                siteBulkImporter.processImportFile(userId, importFile.inputStream)
+                siteBulkImporter.processImportFile(userId, importFile)
             }
 
             else -> {

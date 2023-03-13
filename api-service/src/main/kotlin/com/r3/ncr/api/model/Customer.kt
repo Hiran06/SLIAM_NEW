@@ -1,6 +1,5 @@
 package com.r3.ncr.api.model
 
-import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -39,8 +38,14 @@ data class Customer(
     @Column(name = "hq_city")
     val hqCity: String?,
 
+    @Column(name = "hq_province")
+    val hqProvince: String?,
+
     @Column(name = "hq_postalcode")
     val hqPostalcode: String,
+
+    @Column(name = "hq_county")
+    val hqCounty: String?,
 
     @Column(name = "hq_country")
     val hqCountry: String,
@@ -79,6 +84,8 @@ data class Customer(
         "",
         "",
         "",
+        "",
+        "",
         LocalDateTime.now(),
         LocalDateTime.now(),
         true,
@@ -87,6 +94,8 @@ data class Customer(
 
     constructor(id: String?) : this(
         id,
+        "",
+        "",
         "",
         "",
         "",

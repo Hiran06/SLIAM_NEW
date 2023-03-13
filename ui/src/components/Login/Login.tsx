@@ -35,6 +35,10 @@ const Login = () => {
     if (/@ncr.com\s*$/.test(username)) {
       navigate('/ncr');
     } else {
+      sessionStorage.setItem(
+        'customer',
+        '9cf16606-b322-4a92-9427-2ab221dc80d0'
+      );
       navigate('/dashboard');
     }
   };

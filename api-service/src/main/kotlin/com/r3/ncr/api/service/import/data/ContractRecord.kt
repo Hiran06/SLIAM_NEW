@@ -1,0 +1,57 @@
+package com.r3.ncr.api.service.import.data
+
+import com.r3.ncr.api.model.Contract
+import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.enum.ContractCategory
+import com.r3.ncr.api.model.enum.ContractStatus
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+data class ContractRecord(
+
+    val contractNbr: String?,
+    val category: ContractCategory?,
+    val customerNbr: String?,
+    val ncrId: String?,
+    val status: ContractStatus?,
+    val startDate: LocalDate,
+    val endDate: LocalDate,
+    val assets: Array<String>?,
+    val services: Array<String>?
+
+)
+
+
+fun ContractRecord.toModel(id: String, createdBy: String, customer: Customer) = Contract(
+    id = id,
+    contractNbr = contractNbr!!,
+    category = category!!,
+    ncrId = ncrId,
+    status = status!!,
+    startDate = startDate!!,
+    endDate = endDate!!,
+    createdBy = createdBy,
+    updatedBy = createdBy,
+    createdAt = LocalDateTime.now(),
+    updatedAt = LocalDateTime.now(),
+    isactive = true,
+    isdeleted = false,
+    customer = customer
+)
+
+fun Contract.toUpdateModel(createdBy: String, contractRecord: ContractRecord, customer: Customer) = Contract(
+    id = id,
+    contractNbr = contractRecord.contractNbr!!,
+    category = contractRecord.category!!,
+    ncrId = contractRecord.ncrId,
+    status = contractRecord.status!!,
+    startDate = contractRecord.startDate,
+    endDate = contractRecord.endDate,
+    createdBy = createdBy,
+    updatedBy = createdBy,
+    createdAt = createdAt,
+    updatedAt = updatedAt ?: LocalDateTime.now(),
+    isactive = true,
+    isdeleted = false,
+    customer = customer
+)

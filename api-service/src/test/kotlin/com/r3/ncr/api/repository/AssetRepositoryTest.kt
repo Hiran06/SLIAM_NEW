@@ -64,7 +64,6 @@ open class AssetRepositoryTest: BaseRepository() {
     @Test
     @DirtiesContext
     fun should_get_create_asset() {
-        val customerId = UUID.randomUUID().toString()
         val customer = customerRepository.save(createSampleCustomerModel())
         val assetId = UUID.randomUUID().toString()
         val saved = Asset(assetId, "CR-"+Random().nextInt(), "PR-"+Random().nextInt()).copy(customer = customer)
@@ -85,7 +84,7 @@ open class AssetRepositoryTest: BaseRepository() {
         assetRepository.save(saved)
         assetRepository.delete(saved)
         val exception: NoSuchElementException = assertThrows {
-            assetRepository.findById(assetId).get()
+            assetRepository.findById(assetId!!).get()
         }
         Assertions.assertThat(exception).isNotNull()
         Assertions.assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
