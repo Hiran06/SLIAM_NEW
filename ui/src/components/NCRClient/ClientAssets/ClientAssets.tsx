@@ -115,12 +115,6 @@ const ClientAssets = () => {
       key: 'productId',
     },
     {
-      title: 'Manufacturer',
-      dataIndex: 'manufacturer',
-      key: 'manufacturer',
-    },
-
-    {
       title: 'Serial Number',
       dataIndex: 'serialNbr',
       key: 'serialNbr',
