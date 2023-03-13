@@ -13,30 +13,30 @@ data class Site(
     val id: String? = null,
 
     @Column(name = "ncr_site_id")
-    val ncrSiteId: String,
+    val ncrSiteId: String?,
 
     @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = true)
     val customer: Customer?,
 
     @Column(name = "name")
-    val name: String,
+    val name: String?,
 
     @Column(name = "original_corp")
     val originalCorp: String?,
 
     @Column(name = "branch_no")
-    val branchNo: String,
+    val branchNo: String?,
 
     @Column(name = "site_status")
     @Enumerated(EnumType.STRING)
     val siteStatus: SiteStatus = SiteStatus.Pending,
 
     @Column(name = "site_pulse")
-    val sitePulse: String,
+    val sitePulse: String?,
 
     @Column(name = "site_duns")
-    val siteDuns: String,
+    val siteDuns: String?,
 
     @Column(name = "address_line1")
     val addressLine1: String?,
@@ -54,7 +54,10 @@ data class Site(
     val province: String?,
 
     @Column(name = "postal_code")
-    val postalCode: String,
+    val postalCode: String?,
+
+    @Column(name = "county")
+    val county: String?,
 
     @Column(name = "country")
     val country: String,
@@ -63,7 +66,7 @@ data class Site(
     val geotag: String?,
 
     @Column(name = "service_locationcode")
-    val serviceLocationCode: String,
+    val serviceLocationCode: String?,
 
     @Column(name = "site_usage")
     val siteUsage: String?,
@@ -115,6 +118,36 @@ data class Site(
         "",
         "",
         "",
+        "",
+        "0",
+        "0",
+        LocalDateTime.now(),
+        LocalDateTime.now()
+    )
+
+    constructor(ncrSiteId: String, addressLine1: String?, addressLine2: String?,city: String, state: String?, province: String?, postalCode: String?, country: String, county: String?, geotag: String?) : this(
+        "",
+        ncrSiteId,
+        null,
+        "",
+        "",
+        "",
+        SiteStatus.Pending,
+        "",
+        "",
+        addressLine1,
+        addressLine2,
+        city,
+        state,
+        province,
+        postalCode,
+        county,
+        country,
+        geotag,
+        "",
+        "",
+        "",
+        "",
         "0",
         "0",
         LocalDateTime.now(),
@@ -129,6 +162,7 @@ data class Site(
         "",
         "",
         SiteStatus.Pending,
+        "",
         "",
         "",
         "",

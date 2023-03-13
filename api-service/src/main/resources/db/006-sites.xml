@@ -9,82 +9,32 @@
             </column>
 
             <column name="NCR_SITE_ID" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="CUSTOMER_ID" type="VARCHAR2(36)"  >
                 <constraints nullable="true"/>
             </column>
 
-            <column name="NAME" type="VARCHAR2(50)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="ORIGINAL_CORP" type="VARCHAR2(20)">
-                <constraints nullable="true"/>
-            </column>
-
-            <column name="BRANCH_NO" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="SITE_STATUS" type="VARCHAR2(15)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="SITE_PULSE" type="CHAR(1)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="SITE_DUNS" type="VARCHAR2(15)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="ADDRESS_LINE1" type="VARCHAR2(80)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="ADDRESS_LINE2" type="VARCHAR2(80)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="CITY" type="VARCHAR2(10)">
-                <constraints nullable="false"/>
-            </column>
-            <column name="STATE" type="VARCHAR2(10)">
-                <constraints nullable="true"/>
-            </column>
-            <column name="PROVINCE" type="VARCHAR2(10)">
-                <constraints nullable="true"/>
-            </column>
-
-            <column name="POSTAL_CODE" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="COUNTRY" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="GEOTAG" type="VARCHAR2(100)">
-                <constraints nullable="true"/>
-            </column>
-
-            <column name="SERVICE_LOCATIONCODE" type="VARCHAR2(10)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="SITE_USAGE" type="VARCHAR2(30)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="CHANNEL_ORGCODE" type="VARCHAR2(10)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="SITE_PREF_LANG" type="VARCHAR2(5)">
-                <constraints nullable="false"/>
-            </column>
+            <column name="NAME" type="VARCHAR2(50)" />
+            <column name="ORIGINAL_CORP" type="VARCHAR2(20)" />
+            <column name="BRANCH_NO" type="VARCHAR2(20)" />
+            <column name="SITE_STATUS" type="VARCHAR2(15)" />
+            <column name="SITE_PULSE" type="CHAR(1)" />
+            <column name="SITE_DUNS" type="VARCHAR2(15)" />
+            <column name="ADDRESS_LINE1" type="VARCHAR2(80)" />
+            <column name="ADDRESS_LINE2" type="VARCHAR2(80)" />
+            <column name="CITY" type="VARCHAR2(40)" />
+            <column name="STATE" type="VARCHAR2(40)" />
+            <column name="PROVINCE" type="VARCHAR2(40)" />
+            <column name="POSTAL_CODE" type="VARCHAR2(20)" />
+            <column name="COUNTY" type="VARCHAR2(20)" />
+            <column name="COUNTRY" type="VARCHAR2(20)" />
+            <column name="GEOTAG" type="VARCHAR2(100)" />
+            <column name="SERVICE_LOCATIONCODE" type="VARCHAR2(10)" />
+            <column name="SITE_USAGE" type="VARCHAR2(30)" />
+            <column name="CHANNEL_ORGCODE" type="VARCHAR2(10)" />
+            <column name="SITE_PREF_LANG" type="VARCHAR2(5)" />
 
             <column name="CREATED_AT" type="TIMESTAMP">
                 <constraints nullable="false"/>
@@ -109,6 +59,7 @@
             <column name="IS_DELETED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="true"/>
             </column>
+
         </createTable>
         <addUniqueConstraint tableName="SITES" columnNames="NCR_SITE_ID"/>
     </changeSet>

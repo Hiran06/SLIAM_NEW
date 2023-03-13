@@ -22,7 +22,7 @@ export const ClientContext = createContext<ClientContextType | undefined>(
 
 export const ClientProvider = ({ children }: any) => {
   const navigate = useNavigate();
-  const id = window.location.pathname.split('/')[3];
+  const id = sessionStorage.getItem('customer');
   const [singleClient, setSingleClient] = useState<CustomerType>();
 
   const getClientById = async (value: string) => {

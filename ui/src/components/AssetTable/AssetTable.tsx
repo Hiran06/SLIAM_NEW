@@ -129,6 +129,7 @@ const AssetTable = () => {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
+      render: (text, { contract, id }) => <span>{contract?.contractNbr}</span>,
     },
     {
       title: 'Status',

@@ -20,7 +20,10 @@ import { customer1, customer1Locations } from './SampleClient/SampleClientData';
 import SitesTable from './SitesTable';
 import states from '../../../assets/dataStates';
 import AssetMap from '../../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../../AssetMap/SampleData';
+import {
+  sampleBreakFixData,
+  samplePinDataObj,
+} from '../../AssetMap/SampleData';
 
 const NCRClientInfoProps = () => {
   const singleCustomerInfo = customer1;
@@ -28,10 +31,10 @@ const NCRClientInfoProps = () => {
   return (
     <Row gutter={20} className="h-full">
       <Col span={24}>
-        <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
+        <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
           <b>Client Information</b>
         </h1>
-        <ul className="AssetPropsList">
+        <ul>
           <li>
             <b>ID:</b> {singleCustomerInfo.id}
           </li>
@@ -40,34 +43,6 @@ const NCRClientInfoProps = () => {
           </li>
           <li>
             <b>Customer Name:</b> {singleCustomerInfo.customerName}
-          </li>
-          <li>
-            <b>Contact Name:</b> {singleCustomerInfo.contactName}
-          </li>
-          <li>
-            <b>Primary Email:</b> {singleCustomerInfo.primaryEmail}
-          </li>
-          <li>
-            <b>Primary Phone:</b> {singleCustomerInfo.primaryPhone}
-          </li>
-          <li>
-            <b>HQ Address:</b>
-            {' '.concat(
-              singleCustomerInfo.hqAddressLine1,
-              ' ',
-              singleCustomerInfo.hqAddressLine2
-            )}
-          </li>
-          <li style={{ textIndent: '126px' }}>
-            {singleCustomerInfo.hqCity.concat(
-              ', ',
-              singleCustomerInfo.hqState,
-              ' ',
-              singleCustomerInfo.hqZip
-            )}
-          </li>
-          <li style={{ textIndent: '126px' }}>
-            {singleCustomerInfo.hqCountry}
           </li>
           <li>
             <b>Created:</b> {singleCustomerInfo.createdAt}
@@ -94,10 +69,10 @@ const NCRClientInfoUpdateProps = () => {
   return (
     <Row gutter={20} className="h-full">
       <Col span={24}>
-        <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
+        <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
           <b>Update Information</b>
         </h1>
-        <ul className="UpdatePropsList">
+        <ul style={{ marginBottom: '38px' }}>
           <li>
             <b>ID:</b>
           </li>
@@ -175,18 +150,6 @@ const NCRClientInfoUpdateProps = () => {
             <Input value={singleCustomerInfo.hqCountry} />
           </li>
           <li>
-            <b>Created:</b>
-          </li>
-          <li>
-            <Input value={singleCustomerInfo.createdAt} />
-          </li>
-          <li>
-            <b>Updated:</b>
-          </li>
-          <li>
-            <Input value={singleCustomerInfo.updatedAt} />
-          </li>
-          <li>
             <b>Active:</b>
           </li>
           <li>
@@ -206,7 +169,23 @@ const NCRClientInfoUpdateProps = () => {
 const NCRClientInfo = () => {
   const [showInput, setShowInput] = useState<boolean>(false);
   const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
-  const locations = customer1Locations;
+  const singleCustomerInfo = customer1;
+  const location: samplePinDataObj[] = [
+    {
+      address: singleCustomerInfo.hqAddressLine1.concat(
+        ' ',
+        singleCustomerInfo.hqAddressLine2,
+        ', ',
+        singleCustomerInfo.hqCity,
+        ', ',
+        singleCustomerInfo.hqState,
+        ' ',
+        singleCustomerInfo.hqZip
+      ),
+      serial: 'NYC-12345678',
+      coords: [40.70883762967066, -74.01100832100823],
+    },
+  ];
 
   useEffect(() => {
     setMapData(mapData);
@@ -224,13 +203,42 @@ const NCRClientInfo = () => {
       </Col>
       <Col span={17}>
         <Card style={{ marginBottom: '20px' }}>
-          <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-            <b>Locations</b>
+          <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
+            <b>Contact Info and Location</b>
           </h1>
-          <AssetMap redData={locations} />
+          <AssetMap redData={location} height={400} />
         </Card>
         <Card>
-          <SitesTable />
+          <ul>
+            <li>
+              <b>Contact Name:</b> {singleCustomerInfo.contactName}
+            </li>
+            <li>
+              <b>Primary Email:</b> {singleCustomerInfo.primaryEmail}
+            </li>
+            <li>
+              <b>Primary Phone:</b> {singleCustomerInfo.primaryPhone}
+            </li>
+            <li>
+              <b>HQ Address:</b>
+              {' '.concat(
+                singleCustomerInfo.hqAddressLine1,
+                ' ',
+                singleCustomerInfo.hqAddressLine2
+              )}
+            </li>
+            <li style={{ textIndent: '92px' }}>
+              {singleCustomerInfo.hqCity.concat(
+                ', ',
+                singleCustomerInfo.hqState,
+                ' ',
+                singleCustomerInfo.hqZip
+              )}
+            </li>
+            <li style={{ textIndent: '92px' }}>
+              {singleCustomerInfo.hqCountry}
+            </li>
+          </ul>
         </Card>
       </Col>
     </Row>

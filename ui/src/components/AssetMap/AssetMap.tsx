@@ -1,42 +1,48 @@
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import L, { LatLngExpression, LatLngLiteral, LatLngTuple } from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
-
 import 'leaflet/dist/leaflet.css';
+import { useLocation, useNavigate } from 'react-router-dom';
+
 import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
+import { samplePinDataObj } from './SampleData';
 
 type Props = {
-  redData?: LatLngTuple[];
-  blueData?: LatLngTuple[];
-  greenData?: LatLngTuple[];
-  singleTag?: LatLngTuple[];
+  redData?: samplePinDataObj[];
+  blueData?: samplePinDataObj[];
+  greenData?: samplePinDataObj[];
+  height: number;
 };
 
-const AssetMap: React.FunctionComponent<Props> = ({
+const AssetMap: React.FC<Props> = ({
   redData = [],
-  blueData = [],
   greenData = [],
-  singleTag = [],
+  blueData = [],
+  height,
 }) => {
-  const dataCenter = (data: LatLngTuple[]) => {
+  const navigate = useNavigate();
+  const origLocation = useLocation().pathname;
+  const customerID = window.location.pathname.split('/').slice(3)[0];
+
+  const dataCenter = (data: samplePinDataObj[]) => {
     let sLat = 0;
     let sLong = 0;
     for (let i = 0; i < data.length; i += 1) {
-      sLat += data[i][0];
-      sLong += data[i][1];
+      sLat += data[i].coords[0];
+      sLong += data[i].coords[1];
     }
     const cLat = sLat / data.length;
     const cLong = sLong / data.length;
     const coords: LatLngTuple = [cLat, cLong];
     return coords;
   };
-  const dataZoom = (data: LatLngTuple[]) => {
+  const dataZoom = (data: samplePinDataObj[]) => {
     const lats: number[] = [];
     const longs: number[] = [];
     for (let i = 0; i < data.length; i += 1) {
-      lats.push(data[i][0]);
-      longs.push(data[i][1]);
+      lats.push(data[i].coords[0]);
+      longs.push(data[i].coords[1]);
     }
     const absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
     const absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
@@ -53,57 +59,136 @@ const AssetMap: React.FunctionComponent<Props> = ({
     );
     return null;
   };
+  const getCoords = (data: samplePinDataObj[]) => {
+    const latlon: LatLngTuple[] = [];
+    for (let i = 0; i < data.length; i += 1) {
+      latlon.push(data[i].coords);
+    }
+    return latlon;
+  };
+
+  const getPath = () => {
+    let location = origLocation;
+
+    if (location.includes('/dashboard')) {
+      location = '/dashboard';
+    } else if (location.includes('/customers')) {
+      location = `/ncr/customers/${customerID}`;
+    } else {
+      location = '/ncr';
+    }
+    return location;
+  };
+
   return (
     <>
       <MapContainer
-        center={dataCenter(redData)}
-        zoom={dataZoom(redData)}
-        style={{ width: '100%', height: 400 }}
+        center={dataCenter(redData?.concat(blueData, greenData))}
+        zoom={dataZoom(redData?.concat(blueData, greenData))}
+        style={{ width: '100%', height }}
       >
         <ChangeView />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-        {singleTag.map((coord, index) => (
+        {getCoords(redData).map((coord, index) => (
           <Marker
             // eslint-disable-next-line react/no-array-index-key
             key={`landmark-${index}`}
             position={coord}
             icon={redIcon}
-            title={singleTag[index].toString()}
+            title={'Serial: '.concat(
+              redData[index].serial,
+              '\n',
+              'Address: ',
+              redData[index].address
+            )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(getPath().concat('/assets/', redData[index].serial));
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
           >
-            <Popup>{singleTag[index].toString()}</Popup>
+            <Popup>
+              {'Serial: '.concat(
+                redData[index].serial,
+                '\n',
+                '\nAddress: ',
+                redData[index].address
+              )}
+            </Popup>
           </Marker>
         ))}
-        {redData.map((coord, index) => (
-          <Marker
-            // eslint-disable-next-line react/no-array-index-key
-            key={`landmark-${index}`}
-            position={coord}
-            icon={redIcon}
-            title={redData[index].toString()}
-          >
-            <Popup>{redData[index].toString()}</Popup>
-          </Marker>
-        ))}
-        {blueData.map((coord, index) => (
-          <Marker
-            // eslint-disable-next-line react/no-array-index-key
-            key={`landmark-${index}`}
-            position={coord}
-            icon={blueIcon}
-            title={blueData[index].toString()}
-          >
-            <Popup>{blueData[index].toString()}</Popup>
-          </Marker>
-        ))}
-        {greenData.map((coord, index) => (
+        {getCoords(greenData).map((coord, index) => (
           <Marker
             // eslint-disable-next-line react/no-array-index-key
             key={`landmark-${index}`}
             position={coord}
             icon={greenIcon}
-            title={greenData[index].toString()}
+            title={'Serial: '.concat(
+              greenData[index].serial,
+              '\n',
+              'Address: ',
+              greenData[index].address
+            )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(getPath().concat('/assets/', greenData[index].serial));
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
           >
-            <Popup>{greenData[index].toString()}</Popup>
+            <Popup>
+              {'Serial: '.concat(
+                greenData[index].serial,
+                '\n',
+                'Address: ',
+                greenData[index].address
+              )}
+            </Popup>
+          </Marker>
+        ))}
+        {getCoords(blueData).map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={blueIcon}
+            title={'Serial: '.concat(
+              blueData[index].serial,
+              '\n',
+              'Address: ',
+              blueData[index].address
+            )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(getPath().concat('/assets/', blueData[index].serial));
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
+          >
+            <Popup>
+              {'Serial: '.concat(
+                blueData[index].serial,
+                '\n',
+                '\nAddress: ',
+                blueData[index].address
+              )}
+            </Popup>
           </Marker>
         ))}
       </MapContainer>

@@ -6,6 +6,7 @@ import Login from './components/Login/Login';
 import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
 import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
 import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
+import { ScrollToTop } from './components/ScrollToTop/ScrollToTop';
 import { ClientProvider } from './Context/ClientContextProvider';
 import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
 import * as ROUTES from './Routes/Routes';
@@ -16,6 +17,7 @@ const App = () => {
       <main>
         <Router>
           <ClientProvider>
+            <ScrollToTop />
             <Routes>
               <Route path="/" element={<Login />} />
               <Route path="/ncr" element={<DashboardNCR />}>

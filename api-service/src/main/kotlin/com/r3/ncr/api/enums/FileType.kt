@@ -1,4 +1,4 @@
-package com.r3.manawan.api.model.enum
+package com.r3.ncr.api.enums
 
 enum class FileType {
     customer,

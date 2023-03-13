@@ -19,7 +19,7 @@
             <column name="CUSTOMER_ID" type="VARCHAR2(36)"  />
 
             <column name="NCR_ID" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="STATUS" type="VARCHAR2(10)">

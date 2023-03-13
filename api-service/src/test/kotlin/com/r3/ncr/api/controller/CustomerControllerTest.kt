@@ -15,6 +15,7 @@ class CustomerControllerTest : BaseController() {
 
     @Test
     fun should_no_authentication_fails() {
+        //TODO:: Change this code once Authentication brought in place
         RestAssured.given().`when`().get("/customers").then().statusCode(200)
     }
 
