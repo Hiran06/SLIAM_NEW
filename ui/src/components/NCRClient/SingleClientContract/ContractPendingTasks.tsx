@@ -139,7 +139,7 @@ const ContractPendingTasks = () => {
                 key="services"
                 onClick={() => navigate(`/ncr/contracts/:id/services`)}
               >
-                Contract Services
+                Contract Entitlements
               </Menu.Item>
             </Menu>
             <Card>
