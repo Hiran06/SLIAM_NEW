@@ -297,6 +297,7 @@ const ClientSingleSite = () => {
               {
                 address: '29 3rd Ave, New York, NY 10003',
                 serial: 'NYC-12345678',
+                locationStatus: 'curr',
                 coords: [40.7296371877748, -73.9893597123307],
               },
             ]}

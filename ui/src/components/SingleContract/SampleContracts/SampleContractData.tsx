@@ -2,7 +2,7 @@ import React from 'react';
 
 import { LatLngTuple } from 'leaflet';
 
-import { samplePinDataObj } from '../../AssetMap/SampleData';
+import { samplePinDataObj } from '../../../models/PinDataType';
 
 export type Contract = {
   id: string;
@@ -42,6 +42,7 @@ export const contract1AssetLocations1: samplePinDataObj[] = [
     serial: 'NYC-'.concat(
       Math.floor(10000000 + Math.random() * 90000000).toString()
     ),
+    locationStatus: 'curr',
     coords: [40.71400065382827, -73.98988595909194],
   },
   {
@@ -49,6 +50,7 @@ export const contract1AssetLocations1: samplePinDataObj[] = [
     serial: 'NYC-'.concat(
       Math.floor(10000000 + Math.random() * 90000000).toString()
     ),
+    locationStatus: 'curr',
     coords: [40.7191121215421, -73.9820191941885],
   },
   {
@@ -56,6 +58,7 @@ export const contract1AssetLocations1: samplePinDataObj[] = [
     serial: 'NYC-'.concat(
       Math.floor(10000000 + Math.random() * 90000000).toString()
     ),
+    locationStatus: 'curr',
     coords: [40.7285069793247, -73.9838192603131],
   },
   {
@@ -63,6 +66,7 @@ export const contract1AssetLocations1: samplePinDataObj[] = [
     serial: 'NYC-'.concat(
       Math.floor(10000000 + Math.random() * 90000000).toString()
     ),
+    locationStatus: 'curr',
     coords: [40.731611213704, -73.9915352108115],
   },
   {
@@ -70,6 +74,7 @@ export const contract1AssetLocations1: samplePinDataObj[] = [
     serial: 'NYC-'.concat(
       Math.floor(10000000 + Math.random() * 90000000).toString()
     ),
+    locationStatus: 'curr',
     coords: [40.7565595663465, -73.9795967460771],
   },
   {
@@ -77,6 +82,7 @@ export const contract1AssetLocations1: samplePinDataObj[] = [
     serial: 'NYC-'.concat(
       Math.floor(10000000 + Math.random() * 90000000).toString()
     ),
+    locationStatus: 'curr',
     coords: [40.7622592130662, -73.9907657702498],
   },
   {
@@ -84,6 +90,7 @@ export const contract1AssetLocations1: samplePinDataObj[] = [
     serial: 'NYC-'.concat(
       Math.floor(10000000 + Math.random() * 90000000).toString()
     ),
+    locationStatus: 'curr',
     coords: [40.7622723316119, -73.9815215215743],
   },
   {
@@ -91,6 +98,7 @@ export const contract1AssetLocations1: samplePinDataObj[] = [
     serial: 'NYC-'.concat(
       Math.floor(10000000 + Math.random() * 90000000).toString()
     ),
+    locationStatus: 'curr',
     coords: [40.76697565853963, -73.98245919917527],
   },
   {
@@ -98,6 +106,7 @@ export const contract1AssetLocations1: samplePinDataObj[] = [
     serial: 'NYC-'.concat(
       Math.floor(10000000 + Math.random() * 90000000).toString()
     ),
+    locationStatus: 'curr',
     coords: [40.771219610136995, -73.98183611499518],
   },
   {
@@ -105,6 +114,7 @@ export const contract1AssetLocations1: samplePinDataObj[] = [
     serial: 'NYC-'.concat(
       Math.floor(10000000 + Math.random() * 90000000).toString()
     ),
+    locationStatus: 'curr',
     coords: [40.7703885939374, -73.9862545657374],
   },
 ];

@@ -7,7 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { blueIcon, greenIcon, redIcon, yellowIcon } from './PinMarkerIcons';
-import { samplePinDataObj } from './SampleData';
+import { samplePinDataObj } from '../../models/PinDataType';
 
 type Props = {
   redData?: samplePinDataObj[];
@@ -85,7 +85,7 @@ const AssetMap: React.FC<Props> = ({
       <MapContainer
         center={dataCenter(redData?.concat(blueData, greenData, yellowData))}
         zoom={dataZoom(redData?.concat(blueData, greenData, yellowData))}
-        style={{ width: '100%', height: 576 }}
+        style={{ width: '100%', height: 506 }}
       >
         <ChangeView />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -130,7 +130,6 @@ const AssetMap: React.FC<Props> = ({
                 ' Reported Address: ',
                 redData[1].address
               )}
-              <Button>Fix Reconciliation</Button>
             </Popup>
           </Marker>
         ))}

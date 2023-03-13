@@ -10,11 +10,11 @@ import './NCRClientHome.scss';
 import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
+import { samplePinDataObj } from '../../../models/PinDataType';
 import AssetMap from '../../AssetMap/AssetMap';
 import {
   sampleBreakFixData1,
   samplePartsReplacementData1,
-  samplePinDataObj,
   sampleServiceAData1,
   sampleServiceBData1,
   sampleServiceCData1,

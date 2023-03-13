@@ -22,6 +22,7 @@ import {
 import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
+import MoveHistoryTable from './MoveHistoryTable';
 import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
 import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
@@ -35,6 +36,7 @@ import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import AssetServices from '../../AssetServices/AssetServices';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
+import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
@@ -72,6 +74,25 @@ const SingleAsset = () => {
       label: 'Asset Services',
       key: 'asset-services',
       children: <NCRServicesTable tableData={serviceData!} />,
+    },
+  ];
+
+  const moveHistoryItems: TabsProps['items'] = [
+    {
+      label: 'Map View',
+      key: 'pending-tasks',
+      children: (
+        <AssetMap
+          redData={moveHistory.reconLocations}
+          blueData={moveHistory.pastLocations}
+          greenData={moveHistory.currentLocation}
+        />
+      ),
+    },
+    {
+      label: 'Table View',
+      key: 'asset-services',
+      children: <MoveHistoryTable tableData={serviceData!} />,
     },
   ];
 
@@ -307,10 +328,11 @@ const SingleAsset = () => {
       </Col>
       <Col span={16}>
         <Card title="Move History">
-          <AssetMap
-            redData={moveHistory.reconLocations}
-            blueData={moveHistory.pastLocations}
-            greenData={moveHistory.currentLocation}
+          <Tabs
+            defaultActiveKey="1"
+            className="light-tabs"
+            items={moveHistoryItems}
+            onChange={(e) => onChange}
           />
         </Card>
       </Col>
