@@ -1,14 +1,12 @@
 package com.r3.ncr.cordapp
 
-import com.r3.ncr.cordapp.states.AssetType
 import java.util.UUID
 import net.corda.core.identity.Party
 
 data class AssetBuilder(
     var owner: Party,
     var client: Party,
-    var id: UUID = UUID.randomUUID(),
-    var assetType: AssetType
+    var id: UUID = UUID.randomUUID()
 ) {
 
     fun withId(id: UUID): AssetBuilder {
