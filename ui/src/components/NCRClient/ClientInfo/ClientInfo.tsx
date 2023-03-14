@@ -34,7 +34,7 @@ const ClientInfoProps = () => {
         <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
           <b>Client Information</b>
         </h1>
-        <ul>
+        <ul style={{ marginBottom: '49px' }}>
           <li>
             <b>ID:</b> {singleCustomerInfo.id}
           </li>
@@ -44,6 +44,32 @@ const ClientInfoProps = () => {
           <li>
             <b>Customer Name:</b> {singleCustomerInfo.customerName}
           </li>
+          <li>
+            <b>Contact Name:</b> {singleCustomerInfo.contactName}
+          </li>
+          <li>
+            <b>Primary Email:</b> {singleCustomerInfo.primaryEmail}
+          </li>
+          <li>
+            <b>Primary Phone:</b> {singleCustomerInfo.primaryPhone}
+          </li>
+          <li>
+            <b>HQ Address:</b>
+            {' '.concat(
+              singleCustomerInfo.hqAddressLine1,
+              ' ',
+              singleCustomerInfo.hqAddressLine2
+            )}
+          </li>
+          <li style={{ textIndent: '92px' }}>
+            {singleCustomerInfo.hqCity.concat(
+              ', ',
+              singleCustomerInfo.hqState,
+              ' ',
+              singleCustomerInfo.hqZip
+            )}
+          </li>
+          <li style={{ textIndent: '92px' }}>{singleCustomerInfo.hqCountry}</li>
           <li>
             <b>Created:</b> {singleCustomerInfo.createdAt}
           </li>
@@ -182,7 +208,7 @@ const ClientInfo = () => {
         ' ',
         singleCustomerInfo.hqZip
       ),
-      serial: 'NYC-12345678',
+      serial: '00000000',
       coords: [40.70883762967066, -74.01100832100823],
     },
   ];
@@ -206,39 +232,7 @@ const ClientInfo = () => {
           <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
             <b>Contact Info and Location</b>
           </h1>
-          <AssetMap redData={location} height={400} />
-        </Card>
-        <Card>
-          <ul>
-            <li>
-              <b>Contact Name:</b> {singleCustomerInfo.contactName}
-            </li>
-            <li>
-              <b>Primary Email:</b> {singleCustomerInfo.primaryEmail}
-            </li>
-            <li>
-              <b>Primary Phone:</b> {singleCustomerInfo.primaryPhone}
-            </li>
-            <li>
-              <b>HQ Address:</b>
-              {' '.concat(
-                singleCustomerInfo.hqAddressLine1,
-                ' ',
-                singleCustomerInfo.hqAddressLine2
-              )}
-            </li>
-            <li style={{ textIndent: '92px' }}>
-              {singleCustomerInfo.hqCity.concat(
-                ', ',
-                singleCustomerInfo.hqState,
-                ' ',
-                singleCustomerInfo.hqZip
-              )}
-            </li>
-            <li style={{ textIndent: '92px' }}>
-              {singleCustomerInfo.hqCountry}
-            </li>
-          </ul>
+          <AssetMap siteData={location} height={400} />
         </Card>
       </Col>
     </Row>

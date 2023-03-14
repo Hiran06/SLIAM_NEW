@@ -293,10 +293,10 @@ const ClientSingleSite = () => {
       <Col span={16}>
         <Card title="Current Site Location">
           <AssetMap
-            redData={[
+            siteData={[
               {
                 address: '29 3rd Ave, New York, NY 10003',
-                serial: 'NYC-12345678',
+                serial: '00000000',
                 coords: [40.7296371877748, -73.9893597123307],
               },
             ]}
