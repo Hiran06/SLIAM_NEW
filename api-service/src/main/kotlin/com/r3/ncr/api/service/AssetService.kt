@@ -63,7 +63,6 @@ class AssetServiceImpl(
                 assetType = modifiedAsset.assetType ?: asset.assetType,
                 manufacturer = modifiedAsset.manufacturer?: asset.manufacturer,
                 site = modifiedAsset.site?: asset.site,
-                geotag = modifiedAsset.geotag?: asset.manufacturer,
                 softwareKeyId = modifiedAsset.softwareKeyId?: asset.manufacturer,
                 owner = modifiedAsset.owner?: asset.owner,
                 status = modifiedAsset.status?: asset.status,

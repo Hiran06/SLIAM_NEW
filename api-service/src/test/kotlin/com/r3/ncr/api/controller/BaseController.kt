@@ -76,16 +76,6 @@ abstract class BaseController {
             "#SR-ATM-" + Random().nextInt(),
             "v2.1",
             "NCR",
-
-            "1, Peachtree Street",
-            "",
-            "Atlanta",
-            "GA",
-            "",
-            "1243-56",
-            "US",
-
-            "33.7673675,-84.42013",
             false,
             AssetStatus.Initialized,
             false,

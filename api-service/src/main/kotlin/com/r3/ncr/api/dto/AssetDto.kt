@@ -17,17 +17,6 @@ data class AssetDto(
     val serialNbr: String?,
     val softwareKeyId: String?,
     val owner: String?,
-
-    //TODO:: Below variables till country, need to be removed as those are covered in Site
-    val addressLine1: String?,
-    val addressLine2: String?,
-    val city: String?,
-    val state: String?,
-    val province: String?,
-    val postalCode: String?,
-    val country: String?,
-
-    val geotag: String?,
     val retired: Boolean?,
     val status: AssetStatus?,
     val atDestination: Boolean? = false,
@@ -50,16 +39,8 @@ data class AssetDto(
         serialNbr,
         softwareKeyId,
         "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
         false,
-        AssetStatus.Pending,
+        AssetStatus.PendingApproval,
         false,
         "0",
         "0",
@@ -81,16 +62,8 @@ data class AssetDto(
         "",
         "",
         "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
         false,
-        AssetStatus.Pending,
+        AssetStatus.PendingApproval,
         false,
         "0",
         "0",
@@ -115,7 +88,6 @@ fun AssetDto.toModel(createdBy: String, siteId: String?, contractId: String?) = 
     serialNbr = serialNbr!!,
     softwareKeyId = softwareKeyId,
     owner = owner,
-    geotag = geotag,
     isretired = retired!!,
     status = status!!,
     atDestination = atDestination,
@@ -130,7 +102,7 @@ fun AssetDto.toModel(createdBy: String, siteId: String?, contractId: String?) = 
     site = if (site != null) Site(id = site.id ?: siteId) else null
 )
 
-fun Asset.toAssetDto(): AssetDto = this.toAssetDto()
+fun Asset.toAssetDto(): AssetDto = this.toAssetDto(null)
 
 fun Asset.toAssetDto(services: List<Service>?): AssetDto {
     return AssetDto(
@@ -142,14 +114,6 @@ fun Asset.toAssetDto(services: List<Service>?): AssetDto {
         serialNbr = serialNbr,
         softwareKeyId = softwareKeyId,
         owner = owner,
-        addressLine1 = site?.addressLine1,
-        addressLine2 = site?.addressLine2,
-        city = site?.city,
-        state = site?.state,
-        province = site?.province,
-        postalCode = site?.postalCode,
-        country = site?.country,
-        geotag = geotag,
         retired = isretired,
         contract = if (contract != null) ContractDto(contract.id!!, contract.contractNbr, null) else null,
         status = status,
