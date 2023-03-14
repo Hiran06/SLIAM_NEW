@@ -34,15 +34,12 @@ data class Asset(
     @Column(name = "owner")
     val owner: String?,
 
-    @Column(name = "geotag")
-    val geotag: String?,
-
     @Column(name = "is_retired")
     val isretired: Boolean?,
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: AssetStatus? = AssetStatus.Pending,
+    val status: AssetStatus? = AssetStatus.PendingApproval,
 
     @Column(name = "at_destination")
     val atDestination: Boolean? = true,
@@ -87,9 +84,8 @@ data class Asset(
         serialNbr,
         "",
         "",
-        "",
         false,
-        AssetStatus.Pending,
+        null,
         false,
         "0",
         "0",
@@ -105,7 +101,6 @@ data class Asset(
     constructor(id: String?) : this(
         id,
         null,
-        "",
         "",
         "",
         "",
