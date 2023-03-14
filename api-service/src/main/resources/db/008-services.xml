@@ -9,11 +9,11 @@
             </column>
 
             <column name="SERVICE_NBR" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="SERVICE_DESC" type="VARCHAR2(80)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="SERVICE_CATEGORY" type="VARCHAR2(20)">
@@ -52,7 +52,6 @@
                 <constraints nullable="true"/>
             </column>
         </createTable>
-        <addUniqueConstraint tableName="SERVICES" columnNames="SERVICE_NBR"/>
     </changeSet>
 
     <changeSet author="PRAMOD YADAV" id="add-contract-fk">

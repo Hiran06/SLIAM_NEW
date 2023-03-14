@@ -1,9 +1,6 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.dto.AssetDto
-import com.r3.ncr.api.dto.ContractDto
-import com.r3.ncr.api.dto.CustomerDto
-import com.r3.ncr.api.dto.SiteDto
+import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.service.KeycloakManagementService
@@ -66,7 +63,7 @@ abstract class BaseController {
         )
     }
 
-    fun createAssetDto(customerId: String, siteId: String): AssetDto {
+    fun createAssetDto(customerId: String, siteId: String, contracts: List<ContractDto>?, services: List<ServiceDto>?): AssetDto {
         return AssetDto(
             "",
             AssetType.ATM,
@@ -76,16 +73,6 @@ abstract class BaseController {
             "#SR-ATM-" + Random().nextInt(),
             "v2.1",
             "NCR",
-
-            "1, Peachtree Street",
-            "",
-            "Atlanta",
-            "GA",
-            "",
-            "1243-56",
-            "US",
-
-            "33.7673675,-84.42013",
             false,
             AssetStatus.Initialized,
             false,
@@ -96,8 +83,8 @@ abstract class BaseController {
             true,
             CustomerDto(customerId),
             SiteDto(siteId),
-            null,
-            null
+            contracts,
+            services
         )
     }
 

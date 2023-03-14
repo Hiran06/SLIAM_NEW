@@ -2,12 +2,11 @@ package com.r3.ncr.api.model.enum
 
 enum class AssetStatus {
     Initialized,
-    Pending,
-    Agreed,
-    ToBeDeleted,
+    PendingApproval,
     Accepted,
     Rejected,
     New,
     Used,
-    Retired
+    Retired,
+    ToBeDeleted
 }

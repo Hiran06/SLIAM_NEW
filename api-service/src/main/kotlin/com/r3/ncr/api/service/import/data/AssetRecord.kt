@@ -17,9 +17,7 @@ data class AssetRecord(
     val serialNbr: String,
     val softwareKeyId: String?,
     val owner: String?,
-    val geotag: String?,
     val retired: Boolean = false,
-    val status: AssetStatus,
     val atDestination: Boolean = false,
     val customerNbr: String?,
     val ncrSiteId: String?,
@@ -27,7 +25,7 @@ data class AssetRecord(
     val services: Array<String>? = null
 )
 
-fun AssetRecord.toModel(id: String, modifiedBy: String, customer: Customer?, site: Site?, contract: Contract?) = Asset(
+fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, site: Site?, contract: Contract?) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -36,7 +34,6 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, customer: Customer?, sit
     serialNbr = serialNbr,
     softwareKeyId = softwareKeyId,
     owner = owner,
-    geotag = geotag,
     isretired = retired,
     status = status,
     atDestination = atDestination,
@@ -51,7 +48,7 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, customer: Customer?, sit
     site = site
 )
 
-fun Asset.toUpdatedModel(modifiedBy: String, assetRecord: AssetRecord, customer: Customer?, site: Site?, contract: Contract?) = Asset(
+fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, site: Site?, contract: Contract?) = Asset(
     id = id,
     assetType = assetRecord.assetType,
     itemInstance = assetRecord.itemInstance!!,
@@ -60,9 +57,8 @@ fun Asset.toUpdatedModel(modifiedBy: String, assetRecord: AssetRecord, customer:
     serialNbr = assetRecord.serialNbr,
     softwareKeyId = assetRecord.softwareKeyId,
     owner = assetRecord.owner,
-    geotag = assetRecord.geotag,
     isretired = assetRecord.retired,
-    status = assetRecord.status!!,
+    status = status,
     atDestination = assetRecord.atDestination,
     createdBy = createdBy,
     updatedBy = modifiedBy,

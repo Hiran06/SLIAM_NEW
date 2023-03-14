@@ -1,7 +1,6 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.repository.*
-import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 import java.util.*
@@ -25,11 +24,24 @@ interface ServiceService {
 class ServiceServiceImpl (private val serviceRepository: ServiceRepository) : ServiceService {
 
     override fun createService(service: com.r3.ncr.api.model.Service): String {
-        if (serviceRepository.findByServiceNbr(service.serviceNbr).isPresent)
-            throw DataIntegrityViolationException("ContractService either deleted or exists with serviceNbr: ${service.serviceNbr}")
+        var uuid = ""
+        var serviceList : List<com.r3.ncr.api.model.Service>? = null
 
-        val uuid = UUID.randomUUID().toString()
-        serviceRepository.save(service.copy(id = uuid))
+        if(service.asset?.id != null && service.serviceCategory != null){
+            serviceList = serviceRepository.findByAssetAndServiceCategory(service.asset.id, service.serviceCategory)
+        }
+
+        if(service.contract?.id != null && service.serviceCategory != null){
+            serviceList = serviceRepository.findByContractAndServiceCategory(service.contract.id, service.serviceCategory)
+        }
+
+        if(serviceList == null || serviceList.isEmpty()){
+            uuid = UUID.randomUUID().toString()
+            serviceRepository.save(service.copy(id = uuid))
+            return uuid
+        }else{
+            uuid = serviceList.first().id.toString()
+        }
         return uuid
     }
 
@@ -43,14 +55,14 @@ class ServiceServiceImpl (private val serviceRepository: ServiceRepository) : Se
         serviceId: String,
         modifiedService: com.r3.ncr.api.model.Service
     ): com.r3.ncr.api.model.Service {
-        val contractService = serviceRepository.getOne(serviceId)
+        val service = serviceRepository.getOne(serviceId)
 
         return serviceRepository.save(
-            contractService.copy(
-                serviceCategory = modifiedService.serviceCategory,
-                serviceNbr = modifiedService.serviceNbr,
-                serviceDesc = modifiedService.serviceDesc,
-                contract = modifiedService.contract,
+            service.copy(
+                serviceCategory = modifiedService.serviceCategory?: service.serviceCategory,
+                serviceNbr = modifiedService.serviceNbr?: service.serviceNbr,
+                serviceDesc = modifiedService.serviceDesc?: service.serviceDesc,
+                contract = modifiedService.contract?: service.contract,
                 updatedBy = modifiedService.updatedBy,
                 updatedAt = LocalDateTime.now()
             )
@@ -67,7 +79,7 @@ class ServiceServiceImpl (private val serviceRepository: ServiceRepository) : Se
 
     override fun deleteService(serviceId: String) {
         serviceRepository.findById(serviceId).orElseThrow {
-            error("Contract Service Id:$serviceId  does not exist")
+            error("Service Id:$serviceId  does not exist")
         }
         serviceRepository.deleteService(serviceId)
     }

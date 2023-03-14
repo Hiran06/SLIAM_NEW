@@ -25,7 +25,12 @@ import org.springframework.web.filter.CommonsRequestLoggingFilter
 
 enum class SecurityRole(val roleName: String) {
     NCR_ADMIN("ncr-admin"),
-    NCR_CUSTOMER("ncr-customer")
+    NCR_CLIENT("ncr-client")
+}
+
+enum class UserGroup(val groupName: String) {
+    NCR_GROUP("ncr"),
+    NCR_CLIENT_GROUP("ncr-clients")
 }
 
 @KeycloakConfiguration
@@ -60,8 +65,11 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
         super.configure(http)
         http.csrf().disable()
             .authorizeRequests()
-            .anyRequest().permitAll()
+            .antMatchers("/login*").permitAll()
+            .antMatchers("/logout*").permitAll()
+            .anyRequest().authenticated()
     }
+
     @Bean
     open fun corsConfigurationSource(): CorsConfigurationSource {
         val source = UrlBasedCorsConfigurationSource()

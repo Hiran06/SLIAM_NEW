@@ -1,0 +1,121 @@
+package com.r3.ncr.api.service.criteria
+
+import com.r3.ncr.api.dto.filter.AssetRequestFilter
+import com.r3.ncr.api.dto.filter.ContractRequestFilter
+import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.Contract
+import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.enum.ContractCategory
+import com.r3.ncr.api.model.enum.ContractStatus
+import org.springframework.data.jpa.domain.Specification
+import java.time.LocalDate
+import java.util.*
+import javax.persistence.criteria.Predicate
+
+object CriteriaSpecBuilderUtil {
+
+    fun buildAssetSpecification(assetRequestFilter: AssetRequestFilter?): Specification<Asset?> {
+        return Specification<Asset?> { root, cq, criteriaBuilder ->
+            val predicates: MutableList<Predicate> = ArrayList()
+
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
+
+            assetRequestFilter?.let{
+                if (assetRequestFilter.status != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"), assetRequestFilter.status)))
+                }
+
+                if (assetRequestFilter.itemInstance != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("itemInstance"), assetRequestFilter.itemInstance)))
+                }
+
+                if (assetRequestFilter.productId != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("productId"), assetRequestFilter.productId)))
+                }
+
+                if (assetRequestFilter.manufacturer != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("manufacturer"), assetRequestFilter.manufacturer)))
+                }
+
+                if (assetRequestFilter.serialNbr != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("serialNbr"), assetRequestFilter.serialNbr)))
+                }
+
+                if (assetRequestFilter.retired != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isretired"), assetRequestFilter.retired)))
+                }
+
+                if (assetRequestFilter.contractId != null) {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.`in`(
+                                root.join<Asset, Contract>("asset").get<Any>("id")
+                            ).value(assetRequestFilter.contractId)
+                        )
+                    )
+                }
+
+                if (assetRequestFilter.atDestination != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("atDestination"), assetRequestFilter.atDestination)))
+                }
+
+            }
+
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    fun buildContractSpecification(contractRequestFilter: ContractRequestFilter?): Specification<Contract?> {
+        return Specification<Contract?> { root, cq, criteriaBuilder ->
+            val predicates: MutableList<Predicate> = ArrayList()
+
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
+
+            contractRequestFilter?.let{
+                if (contractRequestFilter.status != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"), contractRequestFilter.status)))
+                }
+
+                if (contractRequestFilter.contractNbr != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("contractNbr"), contractRequestFilter.contractNbr)))
+                }
+
+                if (contractRequestFilter.category != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("category"), contractRequestFilter.category)))
+                }
+
+                if (contractRequestFilter.ncrId != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("ncrId"), contractRequestFilter.ncrId)))
+                }
+
+                if (contractRequestFilter.status != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"), contractRequestFilter.status)))
+                }
+
+                if (contractRequestFilter.startDate != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.greaterThanOrEqualTo(root.get<LocalDate>("startDate"), contractRequestFilter.startDate)))
+                }
+
+                if (contractRequestFilter.endDate != null) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.lessThanOrEqualTo(root.get<LocalDate>("endDate"), contractRequestFilter.endDate)))
+                }
+
+                if (contractRequestFilter.customerId != null) {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.`in`(
+                                root.join<Customer, Contract>("customer").get<Any>("id")
+                            ).value(contractRequestFilter.customerId)
+                        )
+                    )
+                }
+
+            }
+
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+}

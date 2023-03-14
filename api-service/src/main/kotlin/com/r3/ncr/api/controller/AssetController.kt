@@ -1,9 +1,10 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.exception.SiteNotExistException
 import com.r3.ncr.api.extensions.getName
-import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ServiceService
 import com.r3.ncr.api.service.SiteService
@@ -18,7 +19,6 @@ import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
 import org.springframework.web.bind.annotation.*
 import java.security.Principal
-import javax.ws.rs.PATCH
 
 @RestController
 @RequestMapping("/assets")
@@ -35,16 +35,24 @@ class AssetController(
     fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
             //TODO:: If User is Customer then mark the Asset status as Pending for Approval
+            var siteId: String? = null
             if(assetDto.site != null && assetDto.customer != null){
                 if(assetDto.site.id.isNullOrEmpty()){
-                    val siteId = siteService.createSite(assetDto.site.toModel(principal.getName()))
+                    siteId = siteService.createSite(assetDto.site.toModel(principal.getName()))
                 }else if(!siteService.isValidCustomerSite(assetDto.site.id!!, assetDto.customer.id!!)){
                     throw SiteNotExistException("Not a valid customer site: "+assetDto.site.id)
                 }
             }
 
-            val assetId = assetService.createAsset(assetDto.toModel(principal.getName()))
-            ResponseEntity(assetService.getAssetById(assetId).toAssetDto(), HttpStatus.OK)
+            val assetId = assetService.createAsset(assetDto.toModel(principal.getName(), siteId))
+            if(assetDto.services?.isNotEmpty()!!){
+                val serviceList = assetDto.services.map{ it.copy(assetId = assetId) }
+                serviceList.forEach {
+                    serviceService.createService(it.toModel(principal.getName()))
+                }
+            }
+
+            ResponseEntity(assetService.getAssetById(assetId).toAssetDto(serviceService.findServiceByAsset(assetId)), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
@@ -65,13 +73,15 @@ class AssetController(
     @GetMapping
     //@PreAuthorize("hasAuthority('ncr_admin')")
     fun getAllActiveAsset(
+        @RequestParam status: String?,
+        @RequestParam contractId: String?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
         logger.info("getting active asset list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val assetPage = assetService.listActiveAsset(pageable)
+            val assetPage = assetService.listActiveAsset(AssetRequestFilter(status?.let { AssetStatus.valueOf(it) }, contractId), pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", assetPage.totalElements.toString())
@@ -135,7 +145,7 @@ class AssetController(
         logger.info("getting asset by id $assetId")
         return try {
             val asset = assetService.getAssetById(assetId)
-            ResponseEntity(asset.toAssetDto(), HttpStatus.OK)
+            ResponseEntity(asset.toAssetDto(serviceService.findServiceByAsset(assetId)), HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -230,6 +240,7 @@ class AssetController(
             )
         }
     }
+
     @PutMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr_admin')")
     fun updateAsset(
@@ -260,6 +271,7 @@ class AssetController(
             }
         }
     }
+
     @DeleteMapping("/{assetId}")
     //@PreAuthorize("hasAuthority('ncr_admin')")
     fun deleteAssetById(principal: Principal?, @PathVariable assetId: String): ResponseEntity<Any> {

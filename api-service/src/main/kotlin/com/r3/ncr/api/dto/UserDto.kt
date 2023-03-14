@@ -11,7 +11,7 @@ import java.util.TimeZone
 data class UserDto(
 
     val id: String?,
-    val email: String,
+    val email: String?,
     val password: String? = null,
     val firstName: String?,
     val lastName: String?,
@@ -27,7 +27,7 @@ data class UserDto(
 ) {
     constructor(
         id: String?,
-        email: String,
+        email: String?,
         firstName: String?,
         lastName: String?,
         customerId: String?,
@@ -57,7 +57,7 @@ fun UserRepresentation.toUserDto(): UserDto = UserDto(
     email = email,
     firstName = firstName,
     lastName = lastName,
-    customerId = null/*attributes.get("customerId")?.get(0)*/,
+    customerId = attributes?.let{ attributes["customerId"]?.get(0) },
     createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdTimestamp), TimeZone.getDefault().toZoneId()),
     isactive = isEnabled
 )

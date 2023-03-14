@@ -39,7 +39,7 @@ const NCRClientDashboard: React.FC = () => {
       </Row>
 
       <Row>
-        <Col span={24} className="client-header">
+        <Col span={24} className="client-header" id="clientNav">
           <h1 className="page-title">{singleClient?.customerName}</h1>
         </Col>
         <Col span={24}>

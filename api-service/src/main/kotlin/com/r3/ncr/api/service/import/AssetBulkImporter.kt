@@ -56,7 +56,7 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                 val atDestination = ImpexUtil.toBooleanVal(csvRecord.get(13))
                 val services = ImpexUtil.splitToArray(csvRecord.get(14))
 
-                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId,serialNbr, softwareKeyId,owner, geoTag, isRetired, status, atDestination, customerNo, ncrSiteID, contractNo, services)
+                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId,serialNbr, softwareKeyId,owner, isRetired, atDestination, customerNo, ncrSiteID, contractNo, services)
 
                 if(validateRecord(assetRecord)){
                     val optionalContract = contractRepository.findByContractNbr(contractNo)
@@ -81,9 +81,9 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
 
                     val optionalAsset = assetRepository.findBySerialNbr(serialNbr)
                     if (optionalAsset.isPresent) {
-                        assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, assetRecord, customer, site, contract))
+                        assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Initialized, assetRecord, customer, site, contract))
                     } else {
-                        assetRepository.save(assetRecord.toModel(UUID.randomUUID().toString(), modifiedBy, customer, site, contract))
+                        assetRepository.save(assetRecord.toModel(UUID.randomUUID().toString(), modifiedBy, AssetStatus.Initialized, customer, site, contract))
                     }
                     successCount++
                 }

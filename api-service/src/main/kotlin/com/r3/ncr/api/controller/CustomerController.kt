@@ -1,8 +1,10 @@
 package com.r3.ncr.api.controller
 
+import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.CustomerService
+import com.r3.ncr.api.service.KeycloakManagementService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -18,7 +20,7 @@ import java.security.Principal
 
 @RestController
 @RequestMapping("/customers")
-class CustomerController(private var customerService: CustomerService) {
+class CustomerController(private var customerService: CustomerService, private var userService: KeycloakManagementService) {
 
     private val logger: Logger = LoggerFactory.getLogger(CustomerController::class.java)
 
@@ -27,6 +29,9 @@ class CustomerController(private var customerService: CustomerService) {
     fun createCustomer(principal: Principal?, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         return try {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
+            customerId.let{
+                userService.createSubGroup(customerDto.customerNbr!!, customerDto.customerName!!, UserGroup.NCR_CLIENT_GROUP.groupName)
+            }
             ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(

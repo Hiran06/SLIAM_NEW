@@ -8,7 +8,7 @@ import java.io.Reader
 
 abstract class BaseBulkImporter {
 
-    abstract fun processImportFile(modifiedBy: String, file: File): ImportExecutionResponse
+    abstract fun processImportFile(modifiedBy: String, importFile: File): ImportExecutionResponse
 
     fun createSummaryFile(uploadFile: File): File {
         val summaryFileName = FilenameUtils.getBaseName(uploadFile.name)+"_Summary"+"."+FilenameUtils.getExtension(uploadFile.name)

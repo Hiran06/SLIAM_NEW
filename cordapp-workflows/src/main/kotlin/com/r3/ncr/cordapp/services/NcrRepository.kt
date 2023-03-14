@@ -1,7 +1,6 @@
-/*
 package com.r3.ncr.cordapp.services
 
-import com.r3.ncr.cordapp.states.AssetState
+import com.r3.ncr.cordapp.states.asset.AssetState
 import kotlin.reflect.KProperty1
 import net.corda.core.contracts.ContractState
 import net.corda.core.contracts.StateAndRef
@@ -39,4 +38,4 @@ class NcrRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken()
         criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
     ): List<StateAndRef<S>> = serviceHub.vaultService.queryBy<S>(criteria = criteria).states
 
-}*/
+}

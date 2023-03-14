@@ -52,36 +52,13 @@ const NCRHome = () => {
     <>
       <Row gutter={16}>
         <Col span={24}>
-          <h1 className="page-title">Welcome Michael</h1>
-        </Col>
-      </Row>
-      <Row gutter={16}>
-        <Col span={8}>
-          <Card title="Assets Pending Approval">
-            <p className="status-title">{assetPending}</p>
-          </Card>
-        </Col>
-        <Col span={8}>
-          <Card title="Assets Changes">
-            <p className="status-title">{assetChanges}</p>
-          </Card>
-        </Col>
-        <Col span={8}>
-          <Card title="Assets Active">
-            <p className="status-title">{assetLength}</p>
-          </Card>
-        </Col>
-      </Row>
-      <br />
-      <Row gutter={16}>
-        <Col span={24}>
           <NCRClientTable />
         </Col>
       </Row>
       <br />
       <Row gutter={16}>
         <Col span={24}>
-          <NCRAssetTable tableData={tableData!} />
+          <NCRAssetTable tableData={tableData!} tableTitle="Asset Updates" />
         </Col>
       </Row>
     </>

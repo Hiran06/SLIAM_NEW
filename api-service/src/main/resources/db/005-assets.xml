@@ -38,10 +38,6 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="GEOTAG" type="VARCHAR2(100)">
-                <constraints nullable="false"/>
-            </column>
-
             <column name="IS_RETIRED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="false"/>
             </column>

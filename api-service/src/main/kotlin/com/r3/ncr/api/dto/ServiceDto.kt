@@ -18,7 +18,9 @@ data class ServiceDto(
     val updatedBy: String = "0",
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val active: Boolean = true
+    val active: Boolean = true,
+    val assetId: String?,
+    val contractId: String?
 
 ) {
     constructor(serviceNbr: String, contractId: String, assetId: String) : this(
@@ -30,7 +32,9 @@ data class ServiceDto(
         "0",
         LocalDateTime.now(),
         LocalDateTime.now(),
-        true
+        true,
+        null,
+        null
     )
 }
 
@@ -55,7 +59,7 @@ fun ServiceDto.toModel(createdBy: String, assetId: String?, contractId: String?)
     contract = if (!contractId.isNullOrEmpty()) Contract(id = contractId) else null
 )
 
-fun Service.toServiceDto(): ServiceDto = ServiceDto(
+fun Service.toServiceDto(): ServiceDto = ServiceDto (
     id = id,
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory!!,
@@ -64,5 +68,7 @@ fun Service.toServiceDto(): ServiceDto = ServiceDto(
     updatedBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
-    active = isactive
+    active = isactive,
+    assetId = null,
+    contractId = null
 )

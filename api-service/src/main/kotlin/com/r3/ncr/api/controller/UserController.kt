@@ -31,7 +31,7 @@ class UserController(private var userService: KeycloakManagementService) {
     //@PreAuthorize("hasAuthority('ncr_admin')")
     fun createUser(principal: Principal?, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
         return try {
-            if (userService.isUserExist(userDto.email)) {
+            if (userService.isUserExist(userDto.email!!)) {
                 throw UserAlreadyExistException("User already exists with email ${userDto.email}")
             }
 
@@ -128,6 +128,29 @@ class UserController(private var userService: KeycloakManagementService) {
                 ), HttpStatus.UNAUTHORIZED
             )
         }
+
+    @GetMapping("/logout")
+    //@PreAuthorize("hasAuthority('ncr_admin')")
+    fun logoutUser(): ResponseEntity<Any?> {
+        logger.info("logout session")
+        return try {
+            val authentication = SecurityContextHolder.getContext().authentication
+            val kPrincipal = authentication.principal;
+
+            if (kPrincipal is KeycloakPrincipal<*>) {
+                val token = kPrincipal.keycloakSecurityContext.tokenString
+                val user = userService.logoutUserSession(token)
+            }
+            ResponseEntity("Session Expired", HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
+                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
+                ), HttpStatus.NOT_FOUND
+            )
+        }
+    }
 
     @PutMapping("/{userId}")
     //@PreAuthorize("hasAuthority('ncr_admin')")
