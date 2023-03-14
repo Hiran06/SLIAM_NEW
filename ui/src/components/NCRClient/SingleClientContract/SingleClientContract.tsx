@@ -231,7 +231,7 @@ const SingleClientContract = () => {
     //   children: <AssetPendingTasks />,
     // },
     {
-      label: 'Services',
+      label: 'Entitlements',
       key: 'services',
       children: <NCRServicesTable tableData={serviceData!} />,
     },
@@ -491,7 +491,7 @@ const SingleClientContract = () => {
           <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
             <b>Assets</b>
           </h1>
-          <AssetMap redData={moveHistory} />
+          <AssetMap redData={moveHistory} height={576} />
         </Card>
       </Col>
       <Modal

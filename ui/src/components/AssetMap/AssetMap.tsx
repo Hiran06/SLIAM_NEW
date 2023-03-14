@@ -12,12 +12,14 @@ type Props = {
   redData?: samplePinDataObj[];
   blueData?: samplePinDataObj[];
   greenData?: samplePinDataObj[];
+  height: number;
 };
 
 const AssetMap: React.FC<Props> = ({
   redData = [],
   greenData = [],
   blueData = [],
+  height,
 }) => {
   const navigate = useNavigate();
   const origLocation = useLocation().pathname;
@@ -83,7 +85,7 @@ const AssetMap: React.FC<Props> = ({
       <MapContainer
         center={dataCenter(redData?.concat(blueData, greenData))}
         zoom={dataZoom(redData?.concat(blueData, greenData))}
-        style={{ width: '100%', height: 576 }}
+        style={{ width: '100%', height }}
       >
         <ChangeView />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />

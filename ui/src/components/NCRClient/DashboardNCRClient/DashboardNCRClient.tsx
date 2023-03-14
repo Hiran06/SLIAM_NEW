@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 import { BellOutlined, UserOutlined } from '@ant-design/icons';
-import { Col, Layout, Menu, Row } from 'antd';
+import { Avatar, Col, Dropdown, Layout, Menu, MenuProps, Row } from 'antd';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
@@ -18,6 +18,32 @@ const { Header, Content } = Layout;
 const DashboardNCRClient: React.FC = () => {
   const location = useLocation();
   const { singleClient } = useClient();
+
+  const items: MenuProps['items'] = [
+    {
+      key: '1',
+      label: (
+        <Link
+          className={
+            location.pathname === `${ROUTES.CLIENT_USER_PROFILE}`
+              ? 'active'
+              : ''
+          }
+          to={ROUTES.CLIENT_USER_PROFILE}
+        >
+          My Profile
+        </Link>
+      ),
+    },
+    {
+      key: '2',
+      label: (
+        <Link className={location.pathname === `${'/'}` ? 'active' : ''} to="/">
+          Logout
+        </Link>
+      ),
+    },
+  ];
 
   return (
     <div className="site-layout">
@@ -76,6 +102,27 @@ const DashboardNCRClient: React.FC = () => {
                 >
                   Sites
                 </Link>
+              </Menu.Item>
+              <Menu.Item key="client-info">
+                <Link
+                  className={
+                    location.pathname === `${ROUTES.CLIENT_INFO}`
+                      ? 'active'
+                      : ''
+                  }
+                  to={ROUTES.CLIENT_INFO}
+                >
+                  Client Information
+                </Link>
+              </Menu.Item>
+              <Menu.Item style={{ marginLeft: 'auto' }} className="avatarMenu">
+                <Dropdown menu={{ items }} placement="bottomRight">
+                  <Avatar
+                    className="UserAvatar"
+                    size={45}
+                    icon={<UserOutlined />}
+                  />
+                </Dropdown>
               </Menu.Item>
             </Menu>
           </Col>

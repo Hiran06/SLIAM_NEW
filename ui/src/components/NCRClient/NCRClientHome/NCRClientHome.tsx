@@ -240,7 +240,7 @@ const NCRClientHome = () => {
         <Col span={8}>
           <Card>
             <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-              <b>Services</b>
+              <b>Entitlements</b>
             </h1>
             <ul className="buttonsList">
               <li>
@@ -360,7 +360,7 @@ const NCRClientHome = () => {
         </Col>
         <Col span={16}>
           <Card>
-            <AssetMap redData={mapData} />
+            <AssetMap redData={mapData} height={576} />
           </Card>
         </Col>
       </Row>
