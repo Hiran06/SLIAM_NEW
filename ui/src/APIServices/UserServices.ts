@@ -28,7 +28,14 @@ const getUsers = async () => {
 
 const createNewUser = async (user: UserType) => {
   try {
-    const response = await axios.post(`users`, user);
+    const response = await axios.post(`users`, {
+      email: 'john.depro@r3.com',
+      firstName: 'John',
+      lastName: 'Deprvkovitz',
+      userType: 'ncr',
+      password: 'password',
+      phone: '214-214-252',
+    });
     return response;
   } catch (error) {
     throw error;
@@ -86,4 +93,4 @@ const deleteUser = async (userID: UserType) => {
   }
 };
 
-export { getUsers, createNewUser, getUserProfile, getUserByID };
+export default { getUsers, createNewUser, getUserProfile, getUserByID };

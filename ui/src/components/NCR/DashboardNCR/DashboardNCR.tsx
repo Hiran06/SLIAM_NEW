@@ -7,6 +7,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
 import MainHeader from '../../Header/Header';
+import './DashboardNCR.scss';
 
 const { SubMenu } = Menu;
 const MenuItemGroup = Menu.ItemGroup;
@@ -25,7 +26,7 @@ const DashboardNCR: React.FC = () => {
           }
           to={ROUTES.USER_PROFILE}
         >
-          My Profile
+          My Account
         </Link>
       ),
     },
@@ -92,11 +93,7 @@ const DashboardNCR: React.FC = () => {
               </Menu.Item>
               <Menu.Item style={{ marginLeft: 'auto' }}>
                 <Dropdown menu={{ items }} placement="bottomRight">
-                  <Avatar
-                    className="UserAvatar"
-                    size={45}
-                    icon={<UserOutlined />}
-                  />
+                  <Avatar className="UserAvatar" icon={<UserOutlined />} />
                 </Dropdown>
               </Menu.Item>
             </Menu>

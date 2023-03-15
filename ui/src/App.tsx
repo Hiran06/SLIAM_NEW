@@ -5,6 +5,7 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import Login from './components/Login/Login';
 import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
 import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
+import NCRUserProfileWrapper from './components/NCR/NCRUserProfile/NCRUserProfileWrapper';
 import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
 import { ScrollToTop } from './components/ScrollToTop/ScrollToTop';
 import { ClientProvider } from './Context/ClientContextProvider';
@@ -39,6 +40,21 @@ const App = () => {
                 <Route
                   path={ROUTES.CLIENT_PROFILE}
                   element={<NCRClientDashboard />}
+                >
+                  {NCRRoutes.map((route, index: any) => {
+                    if (route.routeType === routeType.client)
+                      return (
+                        <Route
+                          key={routeType.client}
+                          path={route.path}
+                          element={route.element}
+                        />
+                      );
+                  })}
+                </Route>
+                <Route
+                  path={ROUTES.USER_PROFILE}
+                  element={<NCRUserProfileWrapper />}
                 >
                   {NCRRoutes.map((route, index: any) => {
                     if (route.routeType === routeType.client)

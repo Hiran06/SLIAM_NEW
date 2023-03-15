@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import './Register.scss';
 import { Button } from 'antd';
 
+import UserServices from '../../APIServices/UserServices';
 import Confirmation from '../Confirmation/Confirmation';
 import RegisterNCR from '../RegistrationForms/RegisterNCR';
 import RegisterNCRClient from '../RegistrationForms/RegisterNCRClient';
@@ -16,13 +17,19 @@ const Register: React.FC<Props> = ({ backToLogin }) => {
   const [registerNCRClient, setRegisterNCRClient] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
+  const [user, setUser] = useState<any>({});
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (value: any) => {
     setLoading(true);
-    setTimeout(() => {
+    console.log(value, user);
+    try {
+      const response = await UserServices.createNewUser(user);
       setLoading(false);
-      setShowConfirmation(true);
-    }, 3000);
+      return response;
+    } catch (error) {
+      console.log(error);
+      setLoading(false);
+    }
   };
 
   const showForm = (formName: string) => {
@@ -66,15 +73,16 @@ const Register: React.FC<Props> = ({ backToLogin }) => {
                 backToLogin={backToLogin}
                 handleSubmit={handleSubmit}
                 loading={loading}
+                setUser={setUser}
               />
             )}
-            {registerNCRClient && (
+            {/* {registerNCRClient && (
               <RegisterNCRClient
                 backToLogin={backToLogin}
                 handleSubmit={handleSubmit}
                 loading={loading}
               />
-            )}
+            )} */}
           </>
         ) : (
           <div className="confirmation-container">

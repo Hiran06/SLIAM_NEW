@@ -1,6 +1,7 @@
 import React from 'react';
 
 import * as ROUTES from './Routes';
+import CSVManagement from '../components/CSVManagement/CSVManagement';
 import NCRAssets from '../components/NCR/NCRAssets/NCRAssets';
 import NCRClientDashboard from '../components/NCR/NCRClientDashboard/NCRClientDashboard';
 import NCRClientInfo from '../components/NCR/NCRClientInfo/NCRClientInfo';
@@ -114,6 +115,11 @@ export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.USER_PROFILE,
     element: <NCRUserProfileWrapper />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.USER_PROFILE_DATA_MANAGEMENT,
+    element: <CSVManagement />,
     routeType: routeType.ncrClient,
   },
 ];

@@ -147,6 +147,22 @@ tr.ant-table-row.ant-table-row-level-0 {
 }
 
 .ant-tabs {
+  &.ant-tabs-left {
+    > .ant-tabs-nav {
+      border: 1px solid #2c9912;
+      background-color: #f5f5f5;
+      border-radius: 5px;
+      box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+      .ant-tabs-nav-wrap {
+        .ant-tabs-nav-list {
+          background-color: #fff;
+          .ant-tabs-ink-bar {
+            width: 5px;
+          }
+        }
+      }
+    }
+  }
   .ant-tabs-nav {
     &::before {
       border-bottom: none;

@@ -5,14 +5,16 @@ import { Button, Divider, Form, Input } from 'antd';
 
 interface Props {
   backToLogin: (value: boolean) => void;
-  handleSubmit: () => void;
+  handleSubmit: (value: any) => void;
   loading: boolean;
+  setUser: (value: any) => void;
 }
 
 const RegisterNCR: React.FC<Props> = ({
   backToLogin,
   handleSubmit,
   loading,
+  setUser,
 }) => {
   const userRef = useRef<any>(null);
   const errRef = useRef<HTMLParagraphElement>(null);
