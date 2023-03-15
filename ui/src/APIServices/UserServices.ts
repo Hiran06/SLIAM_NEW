@@ -26,7 +26,7 @@ const getUsers = async () => {
  * AxiosResponse which resolves either in an error or response data
  *  */
 
-const createNewUser = async (user: UserType) => {
+const createNewUser = async (user?: UserType) => {
   try {
     const response = await axios.post(`users`, {
       email: 'john.depro@r3.com',
