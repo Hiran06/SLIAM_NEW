@@ -7,7 +7,6 @@ import java.time.LocalDateTime
 data class AssetRequestFilter(
     val searchKeyword: String?,
     val status: AssetStatus?,
-    val contractId: String? = null,
     val assetType: AssetType?,
     val itemInstance: String?,
     val manufacturer: String?,
@@ -18,19 +17,43 @@ data class AssetRequestFilter(
     val geotag: String?,
     val retired: Boolean? = null,
     val atDestination: Boolean?,
+    val customerId: String?,
+    val siteId: String?,
+    val contractId: String? = null,
+    val contractNbr: String? = null,
+
     val createdBy: String?,
     val createdAtFrom: LocalDateTime?,
     val createdAtTo: LocalDateTime?,
     val updatedAtFrom: LocalDateTime?,
     val updatedAtTo: LocalDateTime?,
     val active: Boolean?,
-    val customerId: String?,
-    val siteId: String?,
 
-    val contractNbr: String? = null
+    val sort: List<String>?
+
 ){
-    constructor(status: AssetStatus?, contractId: String?): this(
+    constructor(status: AssetStatus?, contractId: String?, customerId: String?): this(
         null,
         status,
-        contractId, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, true, null, null)
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        customerId,
+        null,
+        contractId,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null)
 }

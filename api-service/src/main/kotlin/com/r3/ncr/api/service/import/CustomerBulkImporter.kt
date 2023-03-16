@@ -9,6 +9,8 @@ import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import java.io.File
 import java.io.FileInputStream
@@ -19,6 +21,7 @@ import java.util.*
 
 @Component
 class CustomerBulkImporter(private val customerRepository: CustomerRepository) : BaseBulkImporter() {
+    private val logger: Logger = LoggerFactory.getLogger(CustomerBulkImporter::class.java)
     override fun processImportFile(modifiedBy: String, importFile: File): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val bufferedReader = inputStream.bufferedReader()
@@ -58,6 +61,7 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository) :
                 }
             } catch (e: Exception) {
                 failedCount++
+                logger.info("Record failed: Cause: " + e.cause + " "+e.cause?.cause)
             }
         }
 

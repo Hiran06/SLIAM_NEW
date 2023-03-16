@@ -31,9 +31,9 @@ open class KeycloakManagementServiceImpl(
         return keycloak.realm(realm).users().search(null, firstResult, maxResult, true, null)
     }
 
-    override fun createSubGroup(name: String, parentGroupName: String) {
+    override fun createSubGroup(code: String, name: String, parentGroupName: String) {
         val group = GroupRepresentation()
-        group.name = name
+        group.name = code
         group.singleAttribute("organisation", name)
         val parentGroupId = findAllGroups().filter { it.name.equals(parentGroupName) }.get(0).id
         keycloak
@@ -93,6 +93,11 @@ open class KeycloakManagementServiceImpl(
         var user: UserRepresentation? = userResource.get(userId).toRepresentation()
         user?.isEnabled = false
         userResource.get(userId).update(user)
+    }
+
+    override fun logoutUserSession(token: String) {
+        //keycloak.tokenManager().invalidate(token)
+        // /auth/realms/{realmName}/protocol/openid-connect/revoke
     }
 
     /*override fun accessTokenByUsernameAndPassword(userName: String, password: String): AccessTokenResponse {

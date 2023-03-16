@@ -117,7 +117,7 @@ build.dependsOn(copyToLib)
 
 cordapp {
     info {
-        name "Ncr Cordapp"
+        name "NCR Cordapp"
         vendor "R3"
         targetPlatformVersion corda_platform_version
         minimumPlatformVersion corda_platform_version
@@ -160,7 +160,7 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
     }
 
     node {
-        name "O=NCR,L=NCR,C=DE"
+        name "O=NCR,L=NCR,C=US"
         p2pPort 10002
         rpcSettings {
             address("localhost:10003")
@@ -179,7 +179,7 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
     }
 
     node {
-        name "O=Customer,L=NCR,C=DE"
+        name "O=Client,L=NCR,C=US"
         p2pPort 10002
         rpcSettings {
             address("localhost:10003")

@@ -12,13 +12,11 @@
                 <constraints nullable="true"/>
             </column>
 
-            <column name="SERVICE_DESC" type="VARCHAR2(80)">
-                <constraints nullable="true"/>
-            </column>
-
             <column name="SERVICE_CATEGORY" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
+
+            <column name="SERVICE_DESC" type="VARCHAR2(80)"/>
 
             <column name="CONTRACT_ID" type="VARCHAR2(36)">
                 <constraints nullable="true"/>
@@ -54,20 +52,20 @@
         </createTable>
     </changeSet>
 
-    <changeSet author="PRAMOD YADAV" id="add-contract-fk">
+    <changeSet author="PRAMOD YADAV" id="add-service-contract-fk">
         <addForeignKeyConstraint baseColumnNames="CONTRACT_ID"
                                  baseTableName="SERVICES"
-                                 constraintName="fk_contract_id"
+                                 constraintName="fk_service_contract_id"
                                  onDelete="NO ACTION"
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"
                                  referencedTableName="CONTRACTS"/>
     </changeSet>
 
-    <changeSet author="PRAMOD YADAV" id="add-asset-fk">
+    <changeSet author="PRAMOD YADAV" id="add-service-asset-fk">
         <addForeignKeyConstraint baseColumnNames="ASSET_ID"
                                  baseTableName="SERVICES"
-                                 constraintName="fk_asset_id"
+                                 constraintName="fk_service_asset_id"
                                  onDelete="NO ACTION"
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"

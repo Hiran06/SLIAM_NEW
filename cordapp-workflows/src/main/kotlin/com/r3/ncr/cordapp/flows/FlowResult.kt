@@ -8,16 +8,14 @@ enum class StatusCode(val code: Int, val msg: String) {
 
     CONTRACT_VERIFICATION_FAILURE(1000, "EC-1000: Contract {{0}} failed to verify command {{1}}"),
 
-    // Asset errors
-    UNKNOWN_ACCOUNT(1200, "EC-1200: No account found with name {{0}}"),
+    NO_CUSTOMER_TO_ASSET(1100, "EC-1100: Customer must be present on Asset to initiate Update Proposal"),
 
-    // Contract errors
-    UNKNOWN_BASIS_TOKEN(1300, "EC-1300: BasisToken with id {{0}} not found."),
+    DUPLICATE_ASSET(1200, "EC-1200: Asset with SerialNbr {{0}} already exist"),
 
     // General errors
-    LIST_IS_EMPTY(1900, "The list should not be empty"),
+    LIST_IS_EMPTY(1300, "The list should not be empty"),
 
-    FLOW_CHECK_FAILURE(2000, "EC-1000: Contract {{0}} failed to verify command {{1}}");
+    FLOW_CHECK_FAILURE(1400, "EC-1400: Contract {{0}} failed to verify command {{1}}");
 
     fun resolveMessage(vararg args: String): String {
         var constructedMessage = msg

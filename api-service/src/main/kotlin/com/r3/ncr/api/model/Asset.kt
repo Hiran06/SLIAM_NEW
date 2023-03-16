@@ -11,13 +11,13 @@ data class Asset(
 
     @Id
     @Column(name = "id")
-    val id: String? = null,
+    val id: String?,
 
-    @Column(name = "asset_type", nullable = false)
+    @Column(name = "asset_type")
     val assetType: AssetType? = AssetType.ATM,
 
-    @Column(name = "item_instance", nullable = false)
-    val itemInstance: String,
+    @Column(name = "item_instance")
+    val itemInstance: String?,
 
     @Column(name = "manufacturer")
     val manufacturer: String,
@@ -39,10 +39,10 @@ data class Asset(
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: AssetStatus? = AssetStatus.PendingApproval,
+    val status: AssetStatus?,
 
     @Column(name = "at_destination")
-    val atDestination: Boolean? = true,
+    val atDestination: Boolean?,
 
     @Column(name = "created_by")
     val createdBy: String?,
@@ -63,21 +63,24 @@ data class Asset(
     val isdeleted: Boolean? = false,
 
     @ManyToOne
-    @JoinColumn(name = "contract_id", referencedColumnName = "id", nullable = true)
-    val contract: Contract?,
-
-    @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = true)
     val customer: Customer?,
 
     @ManyToOne
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
-    val site: Site?
+    val site: Site?,
+
+    @OneToMany(mappedBy = "contract")
+    val contracts: Set<ContractAsset>?,
+
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
+    @JoinColumn(name = "ASSET_ID")
+    val services: Set<Service>?
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
         id,
-        null,
+        AssetType.ATM,
         "",
         "",
         productId,
@@ -86,38 +89,18 @@ data class Asset(
         "",
         false,
         null,
-        false,
+        null,
         "0",
         "0",
         LocalDateTime.now(),
         LocalDateTime.now(),
         true,
         false,
+        null,
         null,
         null,
         null
     )
 
-    constructor(id: String?) : this(
-        id,
-        null,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        null,
-        null,
-        false,
-        null,
-        null,
-        null,
-        null,
-        true,
-        false,
-        null,
-        null,
-        null
-    )
+    constructor(id: String?) : this(id, "", "")
 }

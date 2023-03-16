@@ -27,11 +27,12 @@ data class AssetDto(
     val active: Boolean? = true,
     val customer: CustomerDto?,
     val site: SiteDto?,
-    val contract: ContractDto? = null,
-    val services: List<ServiceDto>?
+    val contracts: List<ContractDto>? = null,
+    val services: List<ServiceDto>? = null
+
 ) {
-    constructor(itemInstance: String, productId: String, serialNbr: String, softwareKeyId: String?) : this(
-        "",
+    constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?, softwareKeyId: String?) : this(
+        id,
         AssetType.ATM,
         itemInstance,
         "",
@@ -40,7 +41,7 @@ data class AssetDto(
         softwareKeyId,
         "",
         false,
-        AssetStatus.PendingApproval,
+        null,
         false,
         "0",
         "0",
@@ -53,33 +54,12 @@ data class AssetDto(
         null
     )
 
-    constructor(id: String?) : this(
-        id,
-        AssetType.ATM,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        false,
-        AssetStatus.PendingApproval,
-        false,
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        null,
-        null,
-        null,
-        null
-    )
+    constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?) : this(id, itemInstance, productId, serialNbr, "")
+
+    constructor(id: String?) : this(id, null, null, null, null)
 }
 
-fun AssetDto.toModel(createdBy: String) = this.toModel(createdBy, null, null)
-
-fun AssetDto.toModel(createdBy: String, siteId: String?, contractId: String?) = Asset(
+fun AssetDto.toModel(createdBy: String) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -97,14 +77,13 @@ fun AssetDto.toModel(createdBy: String, siteId: String?, contractId: String?) = 
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active!!,
     isdeleted = false,
-    customer = if (customer != null) Customer(id = customer.id) else null,
-    contract = if (contract != null) Contract(id = contract.id ?: contractId) else null,
-    site = if (site != null) Site(id = site.id ?: siteId) else null
+    customer = customer?.let{Customer(id = customer.id)},
+    site = if(site?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy) },
+    contracts = null,
+    services = null
 )
 
-fun Asset.toAssetDto(): AssetDto = this.toAssetDto(null)
-
-fun Asset.toAssetDto(services: List<Service>?): AssetDto {
+fun Asset.toAssetDto(): AssetDto {
     return AssetDto(
         id = id,
         assetType = assetType,
@@ -115,7 +94,6 @@ fun Asset.toAssetDto(services: List<Service>?): AssetDto {
         softwareKeyId = softwareKeyId,
         owner = owner,
         retired = isretired,
-        contract = if (contract != null) ContractDto(contract.id!!, contract.contractNbr, null) else null,
         status = status,
         atDestination = atDestination,
         createdBy = createdBy,
@@ -123,8 +101,9 @@ fun Asset.toAssetDto(services: List<Service>?): AssetDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        customer = if (customer != null) CustomerDto(customer?.id!!, customer.customerNbr, customer.customerName) else null,
+        customer = customer?.let{ CustomerDto(customer.id!!, customer.customerNbr, customer.customerName) },
         site = site?.toSiteDto(),
-        services = services?.map { it.toServiceDto() }
+        services = services?.map { it.toServiceDto() },
+        contracts = contracts?.map{ ContractDto(it.contract?.id!!, it.contract.contractNbr) }
     )
 }

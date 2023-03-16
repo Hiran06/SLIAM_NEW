@@ -14,16 +14,16 @@ interface ServiceRepository : JpaRepository<Service, String?> {
 
     fun findByServiceNbr(serviceNbr: String): Optional<Service>
 
-    @Query("from Service u where u.contract.id = :contractId and u.serviceCategory = :serviceCategory and u.isactive = true and isdeleted = false")
-    fun findByContractAndServiceCategory(contractId: String, serviceCategory: ServiceCategory): List<Service>
+    @Query("from Service u where u.contractId = :contractId and u.serviceCategory = :serviceCategory and u.isactive = true and isdeleted = false")
+    fun findOneByContractAndServiceCategory(contractId: String, serviceCategory: ServiceCategory): Optional<Service>
 
-    @Query("from Service u where u.asset.id = :assetId and u.serviceCategory = :serviceCategory and u.isactive = true and isdeleted = false")
-    fun findByAssetAndServiceCategory(assetId: String, serviceCategory: ServiceCategory): List<Service>
+    @Query("from Service u where u.assetId = :assetId and u.serviceCategory = :serviceCategory and u.isactive = true and isdeleted = false")
+    fun findOneByAssetAndServiceCategory(assetId: String, serviceCategory: ServiceCategory): Optional<Service>
 
-    @Query("from Service u where u.contract.id = :contractId and u.isactive = true and isdeleted = false")
+    @Query("from Service u where u.contractId = :contractId and u.isactive = true and isdeleted = false")
     fun findByContract(contractId: String): List<Service>
 
-    @Query("from Service u where u.asset.id = :assetId and u.isactive = true and isdeleted = false")
+    @Query("from Service u where u.assetId = :assetId and u.isactive = true and isdeleted = false")
     fun findByAsset(assetId: String): List<Service>
 
     @Query("from Service u where u.isactive = true and isdeleted = false")

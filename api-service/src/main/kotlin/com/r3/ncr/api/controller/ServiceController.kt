@@ -9,6 +9,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.security.Principal
 import java.util.*
@@ -20,7 +21,7 @@ class ServiceController(private var serviceService: ServiceService) {
     private val logger: Logger = LoggerFactory.getLogger(ServiceController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun createService(
         principal: Principal?,
         @RequestBody serviceDto: ServiceDto
@@ -49,7 +50,7 @@ class ServiceController(private var serviceService: ServiceService) {
     }
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listActiveService(): ResponseEntity<Any?> {
         logger.info("getting active service list")
         return try {
@@ -66,7 +67,7 @@ class ServiceController(private var serviceService: ServiceService) {
     }
 
     @GetMapping("/{serviceId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getServiceById(@PathVariable serviceId: String): ResponseEntity<Any?> {
         logger.info("getting active service list")
         return try {
@@ -83,7 +84,7 @@ class ServiceController(private var serviceService: ServiceService) {
     }
 
     @GetMapping("/findByContract")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getServiceByContract(@RequestParam contractId: String): ResponseEntity<Any?> {
         logger.info("getting active service by Contract")
         return try {
@@ -100,7 +101,7 @@ class ServiceController(private var serviceService: ServiceService) {
     }
 
     @GetMapping("/findByAsset")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getServiceByAsset(@RequestParam assetId: String): ResponseEntity<Any?> {
         logger.info("getting active service by Asset")
         return try {
@@ -117,7 +118,7 @@ class ServiceController(private var serviceService: ServiceService) {
     }
 
     @PutMapping("/{serviceId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun updateServices(
         principal: Principal?,
         @PathVariable serviceId: String,
@@ -149,7 +150,7 @@ class ServiceController(private var serviceService: ServiceService) {
     }
 
     @DeleteMapping("/{serviceId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun deleteContractServiceById(principal: Principal?, @PathVariable serviceId: String): ResponseEntity<Any> {
         logger.info("Deleting service by id $serviceId")
         return try {

@@ -11,7 +11,9 @@ spring:
     username: sa
     driverClassName: org.h2.Driver
     url: jdbc:h2:mem:db1
-
+  h2:
+    console:
+      enabled: true
   jpa:
     properties:
       hibernate:
@@ -104,7 +106,7 @@ server:
     basedir: ./logs/access/
 
 keycloak:
-  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:https://keycloak.ncr-nonprod.r3-ps.co.uk}
+  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:https://keycloak-dev.ncr-nonprod.r3-ps.co.uk/}
 
 corda-rpc:
   ncr:

@@ -38,19 +38,11 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="GEOTAG" type="VARCHAR2(100)">
-                <constraints nullable="false"/>
-            </column>
-
             <column name="IS_RETIRED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="false"/>
             </column>
 
             <column name="CUSTOMER_ID" type="VARCHAR2(36)">
-                <constraints nullable="true"/>
-            </column>
-
-            <column name="CONTRACT_ID" type="VARCHAR2(36)">
                 <constraints nullable="true"/>
             </column>
 
@@ -101,17 +93,6 @@
                                  referencedColumnNames="ID"
                                  referencedTableName="CUSTOMERS"/>
     </changeSet>
-
-    <changeSet author="PRAMOD YADAV" id="add-contract-fk">
-        <addForeignKeyConstraint baseColumnNames="CONTRACT_ID"
-                                 baseTableName="ASSETS"
-                                 constraintName="fk_asset_contract"
-                                 onDelete="NO ACTION"
-                                 onUpdate="NO ACTION"
-                                 referencedColumnNames="ID"
-                                 referencedTableName="CONTRACTS"/>
-    </changeSet>
-
 
     <changeSet author="PY" id="add-site-fk">
         <addForeignKeyConstraint baseColumnNames="SITE_ID"

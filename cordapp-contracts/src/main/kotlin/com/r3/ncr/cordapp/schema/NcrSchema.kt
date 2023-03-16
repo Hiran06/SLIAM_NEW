@@ -1,11 +1,15 @@
 package com.r3.ncr.cordapp.schema
 
+import com.r3.ncr.cordapp.states.ActionOwner
+import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.io.Serializable
 import java.time.LocalDate
 import java.util.UUID
 import net.corda.core.schemas.MappedSchema
 import net.corda.core.schemas.PersistentState
 import java.time.LocalDateTime
+import java.util.stream.Collectors
 import javax.persistence.*
 
 /**
@@ -32,47 +36,67 @@ object NcrSchemaV1 : MappedSchema(
     @Table(name = "assets")
     class PersistentAsset(
 
+        @Column(name = "id")
+        val id: UUID,
+
+        @Column(name = "status")
+        val status: AssetStatus,
+
         @Column(name = "product_id")
         val productId: String,
 
         @Column(name = "serial_nbr")
         val serialNbr: String,
 
-        @Column(name = "service_provider")
+        @Column(name = "owner")
+        val assetOwner: String?,
+
+        @Column(name = "service_provider_id")
         val serviceProviderId: String?,
+
+        @Column(name = "customer_id")
+        val customerId: String?,
 
         @Column(name = "software_key_id")
         val softwareKeyId: String?,
 
-        @Column(name = "contract_id")
-        val contractId: String?,
-
         @Column(name = "location_id")
         val locationId: String?,
 
-        @Column(name = "is_address_update")
-        val isAddressUpdate: Boolean,
-
-        @Column(name = "is_geotag_update")
-        val isGeotagUpdate: Boolean,
-
         @Column(name = "at_destination")
-        val atDestination: Boolean = true,
+        val atDestination: Boolean?,
 
-        @Column(name = "is_retired")
-        val isRetired: Boolean,
+        @Column(name = "location_updated")
+        val locationUpdated: Boolean?,
 
-        @Column(name = "last_service")
-        val lastService: LocalDate,
+        @Column(name = "retired")
+        val retired: Boolean?,
 
-        @Column(name = "updated_at")
-        val updatedAt: LocalDateTime,
+        @Column(name = "contract_updated")
+        val contractUpdated: Boolean?,
 
-        @Column(name = "owner")
-        val owner: String?,
+        @Column(name = "service_updated")
+        val serviceUpdated: Boolean?,
 
-        @Column(name = "customer_id")
-        val client: String?
+        @Column(name = "owner_updated")
+        val ownerUpdated: Boolean?,
+
+        @Column(name = "service_mismatched")
+        val serviceMismatched: Boolean = false,
+
+        @Column(name = "action_owner")
+        val actionOwner: ActionOwner,
+
+        @Column(name = "last_update")
+        val lastUpdate: LocalDateTime?,
+
+        @Column(name = "services")
+        @Convert(converter = SetStringConverter::class)
+        val services: Set<String>?,
+
+        @Column(name = "contracts")
+        @Convert(converter = SetStringConverter::class)
+        val contracts: Set<String>?
 
     ) : PersistentState(), Serializable
 
@@ -81,17 +105,47 @@ object NcrSchemaV1 : MappedSchema(
     class PersistentContract(
 
         @Column(name = "ID")
-        val uuid: UUID,
+        val id: UUID,
 
-        @Column(name = "start_date")
-        val startDate: LocalDate?,
+        @Column(name = "contract_nbr")
+        val contractNbr: String,
 
-        @Column(name = "end_date")
-        val endDate: LocalDate?,
+        @Column(name = "status")
+        val status: ContractStatus,
 
-        @Column(name = "updated_at")
-        val updatedAt: LocalDateTime?
+        @Column(name = "asset_updated")
+        val assetUpdated: Boolean?,
+
+        @Column(name = "service_updated")
+        val serviceUpdated: Boolean?,
+
+        @Column(name = "services")
+        @Convert(converter = SetStringConverter::class)
+        val services: Set<String>?,
+
+        @Column(name = "assets")
+        @Convert(converter = SetStringConverter::class)
+        val assets: Set<String>?,
+
+        @Column(name = "action_owner")
+        val actionOwner: ActionOwner,
+
+        @Column(name = "last_update")
+        val lastUpdate: LocalDateTime?
 
     ) : PersistentState(), Serializable
 
+}
+
+@Converter
+class SetStringConverter : AttributeConverter<Set<String>, String> {
+    override fun convertToDatabaseColumn(attribute: Set<String>): String {
+        return attribute.stream()
+            .map(String::toString)
+            .collect(Collectors.joining(","))
+    }
+
+    override fun convertToEntityAttribute(dbData: String): Set<String> {
+        return HashSet(dbData.split(","))
+    }
 }

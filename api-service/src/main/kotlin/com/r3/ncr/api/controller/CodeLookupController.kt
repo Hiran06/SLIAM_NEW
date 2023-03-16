@@ -9,6 +9,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.lang.IllegalStateException
 import java.security.Principal
@@ -20,7 +21,7 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
     private val logger: Logger = LoggerFactory.getLogger(CodeLookupController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun createCodeLookup(principal: Principal?, @RequestBody codeLookupDto: CodeLookupDto): ResponseEntity<Any?> {
         return try {
             val codeLookupId = codeLookupService.createCodeLookup(codeLookupDto.toModel(principal.getName()))
@@ -43,7 +44,7 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
     }
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listActiveCodeLookup(): ResponseEntity<Any?> {
         logger.info("getting active codeLookup list")
         return try {
@@ -60,7 +61,7 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
     }
 
     @GetMapping("/findByCategory")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun findCodeLookupByCategory(@RequestParam category: String): ResponseEntity<Any?> {
         logger.info("getting active codeLookup list belonging to Category")
         return try {
@@ -77,7 +78,7 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
     }
 
     @GetMapping("/{codeLookupId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getCodeLookupById(@PathVariable codeLookupId: String): ResponseEntity<Any?> {
         logger.info("getting codeLookup by id $codeLookupId")
         return try {
@@ -94,7 +95,7 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
     }
 
     @PutMapping("/{codeLookupId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun updateCodeLookup(
         principal: Principal?,
         @PathVariable codeLookupId: String,
@@ -126,7 +127,7 @@ class CodeLookupController(private var codeLookupService: CodeLookupService) {
     }
 
     @DeleteMapping("/{codeLookupId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun deleteCodeLookupById(principal: Principal?, @PathVariable codeLookupId: String): ResponseEntity<Any> {
         logger.info("Deleting codeLookup by id $codeLookupId")
         return try {

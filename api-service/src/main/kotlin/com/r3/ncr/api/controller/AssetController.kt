@@ -31,28 +31,22 @@ class AssetController(
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ncr_admin')")
-    fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
+    //@PreAuthorize("hasRole('ncr-client')")
+    public fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
             //TODO:: If User is Customer then mark the Asset status as Pending for Approval
-            var siteId: String? = null
-            if(assetDto.site != null && assetDto.customer != null){
-                if(assetDto.site.id.isNullOrEmpty()){
-                    siteId = siteService.createSite(assetDto.site.toModel(principal.getName()))
-                }else if(!siteService.isValidCustomerSite(assetDto.site.id!!, assetDto.customer.id!!)){
+            if(assetDto.site != null && assetDto.customer != null && assetDto.site.id != null
+                && !siteService.isValidCustomerSite(assetDto.site.id!!, assetDto.customer.id!!)){
                     throw SiteNotExistException("Not a valid customer site: "+assetDto.site.id)
-                }
             }
 
-            val assetId = assetService.createAsset(assetDto.toModel(principal.getName(), siteId, null))
-            if(assetDto.services?.isNotEmpty()!!){
-                val serviceList = assetDto.services.map{ it.copy(assetId = assetId) }
-                serviceList.forEach {
-                    serviceService.createService(it.toModel(principal.getName()))
-                }
+            val assetId = assetService.createAsset(assetDto.toModel(principal.getName()))
+
+            assetDto.services?.forEach {
+                serviceService.createService(it.toModelAssetService(principal.getName(), assetId))
             }
 
-            ResponseEntity(assetService.getAssetById(assetId).toAssetDto(serviceService.findServiceByAsset(assetId)), HttpStatus.OK)
+            ResponseEntity(assetService.getAssetById(assetId).toAssetDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
@@ -71,8 +65,9 @@ class AssetController(
     }
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getAllActiveAsset(
+        @RequestParam customerId: String?,
         @RequestParam status: String?,
         @RequestParam contractId: String?,
         @RequestParam(defaultValue = "0") page: Int,
@@ -81,7 +76,7 @@ class AssetController(
         logger.info("getting active asset list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val assetPage = assetService.listActiveAsset(AssetRequestFilter(status?.let { AssetStatus.valueOf(it) }, contractId), pageable)
+            val assetPage = assetService.listActiveAsset(AssetRequestFilter(status?.let { AssetStatus.valueOf(it) }, contractId, customerId), pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", assetPage.totalElements.toString())
@@ -98,7 +93,7 @@ class AssetController(
     }
 
     @GetMapping("/findByCustomer")
-    //@PreAuthorize("hasAuthority('ncr-customer') or hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getAllByCustomer(
         @RequestParam customerId: String,
         @RequestParam(defaultValue = "0") page: Int,
@@ -123,8 +118,10 @@ class AssetController(
             )
         }
     }
+
+    /*
     @GetMapping("/findByContract")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    @PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun findAssetByContract(@RequestParam contract: String): ResponseEntity<Any?> {
         logger.info("getting active asset list belonging to Contract")
         return try {
@@ -138,14 +135,15 @@ class AssetController(
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
-    }
+    }*/
+
     @GetMapping("/{assetId}")
-    //@PreAuthorize("hasAuthority('ncr')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getAssetById(@PathVariable assetId: String): ResponseEntity<Any?> {
         logger.info("getting asset by id $assetId")
         return try {
             val asset = assetService.getAssetById(assetId)
-            ResponseEntity(asset.toAssetDto(serviceService.findServiceByAsset(assetId)), HttpStatus.OK)
+            ResponseEntity(asset.toAssetDto(), HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -156,7 +154,7 @@ class AssetController(
         }
     }
 
-    @GetMapping("/findByStatus")
+    /*@GetMapping("/findByStatus")
     //@PreAuthorize("hasAuthority('customer_user')")
     fun getAllByStatus(
         @RequestParam customerId: String,
@@ -182,10 +180,10 @@ class AssetController(
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
-    }
+    }*/
 
     @GetMapping("/{assetId}/services")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listActiveAssetService(@PathVariable assetId: String): ResponseEntity<Any?> {
         logger.info("getting active asset service list")
         return try {
@@ -202,7 +200,7 @@ class AssetController(
     }
 
     @PatchMapping("/{assetId}/accept")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun accept(@PathVariable assetId: String): ResponseEntity<Any?> {
         logger.info("Accept asset by id $assetId")
         return try {
@@ -222,7 +220,7 @@ class AssetController(
     }
 
     @PatchMapping("/{assetId}/reject")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun reject(@PathVariable assetId: String): ResponseEntity<Any?> {
         logger.info("Reject asset by id $assetId")
         return try {
@@ -240,8 +238,9 @@ class AssetController(
             )
         }
     }
+
     @PutMapping("/{assetId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun updateAsset(
         principal: Principal?,
         @PathVariable assetId: String,
@@ -270,8 +269,9 @@ class AssetController(
             }
         }
     }
+
     @DeleteMapping("/{assetId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun deleteAssetById(principal: Principal?, @PathVariable assetId: String): ResponseEntity<Any> {
         logger.info("Deleting asset id: $assetId By $principal")
         return try {
