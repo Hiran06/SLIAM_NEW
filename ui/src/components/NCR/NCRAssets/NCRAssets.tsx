@@ -64,15 +64,9 @@ const NCRAssets = () => {
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
   const [dropdownItems, setDropdownItems] = useState([
-    'Initialized',
-    'Pending',
-    'Agreed',
-    'ToBeDeleted',
-    'Accepted',
-    'Rejected',
-    'New',
-    'Used',
-    'Retired',
+    'Active',
+    'Pending Approval',
+    'Issue',
   ]);
   const navigate = useNavigate();
   const openNotificationWithIcon = (
