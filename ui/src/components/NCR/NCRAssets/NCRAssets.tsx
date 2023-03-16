@@ -64,15 +64,9 @@ const NCRAssets = () => {
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
   const [dropdownItems, setDropdownItems] = useState([
-    'Initialized',
-    'Pending',
-    'Agreed',
-    'ToBeDeleted',
-    'Accepted',
-    'Rejected',
-    'New',
-    'Used',
-    'Retired',
+    'Active',
+    'Pending Approval',
+    'Issue',
   ]);
   const navigate = useNavigate();
   const openNotificationWithIcon = (
@@ -116,21 +110,7 @@ const NCRAssets = () => {
       dataIndex: 'serialNbr',
       key: 'serialNbr',
     },
-    // {
-    //   title: 'Software Key Id',
-    //   dataIndex: 'softwareKeyId',
-    //   key: 'softwareKeyId',
-    // },
-    {
-      title: 'Owner',
-      dataIndex: 'owner',
-      key: 'owner',
-    },
-    // {
-    //   title: 'Geotag',
-    //   dataIndex: 'geotag',
-    //   key: 'geotag',
-    // },
+
     {
       title: 'Is Retired',
       dataIndex: 'retired',

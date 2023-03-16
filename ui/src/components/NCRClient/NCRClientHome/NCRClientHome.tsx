@@ -94,11 +94,7 @@ const NCRClientHome = () => {
     //   dataIndex: 'softwareKeyId',
     //   key: 'softwareKeyId',
     // },
-    {
-      title: 'Owner',
-      dataIndex: 'owner',
-      key: 'owner',
-    },
+
     // {
     //   title: 'Geotag',
     //   dataIndex: 'geotag',

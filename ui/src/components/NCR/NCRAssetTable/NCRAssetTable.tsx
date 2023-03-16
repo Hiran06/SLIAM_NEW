@@ -41,15 +41,9 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [data, setData] = useState<AssetType[]>(tableData!);
   const [loading, setLoading] = useState(false);
   const [dropdownItems, setDropdownItems] = useState([
-    'Initialized',
-    'Pending',
-    'Agreed',
-    'ToBeDeleted',
-    'Accepted',
-    'Rejected',
-    'New',
-    'Used',
-    'Retired',
+    'Active',
+    'Pending Approval',
+    'Issue',
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -96,11 +90,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     //   dataIndex: 'softwareKeyId',
     //   key: 'softwareKeyId',
     // },
-    {
-      title: 'Owner',
-      dataIndex: 'owner',
-      key: 'owner',
-    },
+
     // {
     //   title: 'Geotag',
     //   dataIndex: 'geotag',

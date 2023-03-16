@@ -6,7 +6,7 @@ export type SiteType = {
   originalCorp: string;
   branchNo: string;
   siteStatus: string;
-  sitePulse: string;
+  sitePulse: boolean;
   siteDuns: string;
   addressLine1: string;
   addressLine2: null;
