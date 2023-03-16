@@ -110,21 +110,7 @@ const NCRAssets = () => {
       dataIndex: 'serialNbr',
       key: 'serialNbr',
     },
-    // {
-    //   title: 'Software Key Id',
-    //   dataIndex: 'softwareKeyId',
-    //   key: 'softwareKeyId',
-    // },
-    {
-      title: 'Owner',
-      dataIndex: 'owner',
-      key: 'owner',
-    },
-    // {
-    //   title: 'Geotag',
-    //   dataIndex: 'geotag',
-    //   key: 'geotag',
-    // },
+
     {
       title: 'Is Retired',
       dataIndex: 'retired',
