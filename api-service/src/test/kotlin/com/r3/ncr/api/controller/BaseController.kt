@@ -1,5 +1,6 @@
 package com.r3.ncr.api.controller
 
+import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
@@ -56,9 +57,9 @@ abstract class BaseController {
         )
     }
 
-    fun createCustomerDto(): CustomerDto {
+    fun createCustomerDto(customerNbr: String = "CS-" + Random().nextInt()): CustomerDto {
         return CustomerDto(
-            customerNbr = "CS-"+ Random().nextInt(),
+            customerNbr = customerNbr,
             customerName = "Test Bank 1"
         )
     }
@@ -88,9 +89,9 @@ abstract class BaseController {
         )
     }
 
-    fun createSiteDto(customerId: String): SiteDto {
+    fun createSiteDto(customerId: String, ncrSiteId: String = "SIT-"+Random().nextInt()): SiteDto {
         return SiteDto(
-            ncrSiteId = "SIT-"+Random().nextInt(),
+            ncrSiteId = ncrSiteId,
             customerId = customerId,
             name = "Site "+Random().nextInt()
         )
@@ -98,7 +99,7 @@ abstract class BaseController {
 
     fun createTestCustomer(): CustomerDto {
         return RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createCustomerDto())
             .post("/customers")
             .then().log().all()
@@ -107,7 +108,7 @@ abstract class BaseController {
 
     fun createTestSite(customerId: String): SiteDto {
         return RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createSiteDto(customerId))
             .post("/sites")
             .then().log().all()

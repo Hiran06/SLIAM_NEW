@@ -1,11 +1,10 @@
-package com.r3.ncr.cordapp.flows.asset
+package com.r3.ncr.cordapp.flows.contract
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
-import com.r3.ncr.cordapp.flows.localDate
-import com.r3.ncr.cordapp.states.asset.AssetProposalState
-import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
-import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.contracts.ContractProposalContract
+import com.r3.ncr.cordapp.states.contract.ContractProposalState
+import com.r3.ncr.cordapp.states.contract.ContractProposalStatus
 import net.corda.core.contracts.Command
 import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.flows.*
@@ -15,7 +14,7 @@ import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 
-object ProposalRejectionFlow {
+object ContractProposalRejectionFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(val proposalId: UniqueIdentifier, val rejectionReason: String?) : FlowLogic<Unit>() {
@@ -25,20 +24,22 @@ object ProposalRejectionFlow {
         override fun call() {
             // Retrieving the input from the vault.
             val inputCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(proposalId))
-            val inputStateAndRef = serviceHub.vaultService.queryBy<AssetProposalState>(inputCriteria).states.single()
-            val input = inputStateAndRef.state.data
+            val inputContractProposalStateAndRef = serviceHub.vaultService.queryBy<ContractProposalState>(inputCriteria).states.single()
+            val input = inputContractProposalStateAndRef.state.data
 
             // Creating the output.
-            val output = input.copy(assetStatus = AssetProposalStatus.REJECTED, rejectionReason = rejectionReason)
+            val output = input.copy(contractStateRef = inputContractProposalStateAndRef.ref,
+                status = ContractProposalStatus.REJECTED,
+                rejectionReason = rejectionReason)
 
             // Creating the command.
             val requiredSigners = listOf(input.proposer.owningKey, input.proposee.owningKey)
-            val command = Command(ContractContract.Commands.Accept(), requiredSigners)
+            val command = Command(ContractProposalContract.Commands.Reject(), requiredSigners)
 
             // Building the transaction.
-            val notary = inputStateAndRef.state.notary
+            val notary = inputContractProposalStateAndRef.state.notary
             val txBuilder = TransactionBuilder(notary)
-            txBuilder.addInputState(inputStateAndRef)
+            txBuilder.addInputState(inputContractProposalStateAndRef)
             txBuilder.addOutputState(output, ContractContract.ID)
             txBuilder.addCommand(command)
 
@@ -62,7 +63,7 @@ object ProposalRejectionFlow {
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
                 override fun checkTransaction(stx: SignedTransaction) {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
-                    val proposee = ledgerTx.inputsOfType<AssetProposalState>().single().proposee
+                    val proposee = ledgerTx.inputsOfType<ContractProposalState>().single().proposee
                     if (proposee != counterpartySession.counterparty) {
                         throw FlowException("Only the proposee can accept a proposal.")
                     }

@@ -5,7 +5,6 @@ import org.keycloak.adapters.springsecurity.authentication.KeycloakAuthenticatio
 import org.keycloak.adapters.springsecurity.config.KeycloakWebSecurityConfigurerAdapter
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
-import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
@@ -14,14 +13,6 @@ import org.springframework.security.core.authority.mapping.SimpleAuthorityMapper
 import org.springframework.security.core.session.SessionRegistryImpl
 import org.springframework.security.web.authentication.session.RegisterSessionAuthenticationStrategy
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy
-import org.springframework.web.cors.CorsConfiguration
-import org.springframework.web.cors.CorsConfigurationSource
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource
-import org.springframework.web.filter.CommonsRequestLoggingFilter
-
-
-
-
 
 enum class SecurityRole(val roleName: String) {
     NCR_ADMIN("ncr-admin"),
@@ -33,9 +24,9 @@ enum class UserGroup(val groupName: String) {
     NCR_CLIENT_GROUP("ncr-clients")
 }
 
+
 @KeycloakConfiguration
 @EnableWebSecurity
-@Configuration
 @EnableGlobalMethodSecurity(prePostEnabled = true)
 open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
 
@@ -48,10 +39,9 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
     }
 
     private fun getKeycloakAuthenticationProvider(): KeycloakAuthenticationProvider? {
+        val authenticationProvider = keycloakAuthenticationProvider()
         val mapper = SimpleAuthorityMapper()
         mapper.setPrefix("")
-
-        val authenticationProvider = keycloakAuthenticationProvider()
         authenticationProvider.setGrantedAuthoritiesMapper(mapper)
         return authenticationProvider
     }
@@ -63,22 +53,19 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
 
     override fun configure(http: HttpSecurity) {
         super.configure(http)
+
         http.csrf().disable()
             .authorizeRequests()
             .antMatchers("/login*").permitAll()
             .antMatchers("/logout*").permitAll()
             .anyRequest().authenticated()
+
+        //http.authorizeRequests()
+            //.antMatchers("/authenticated/admin*").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
+           // .antMatchers("/login**").permitAll()
+            //.and().authenticationProvider(getKeycloakAuthenticationProvider())
     }
 
-    @Bean
-    open fun corsConfigurationSource(): CorsConfigurationSource {
-        val source = UrlBasedCorsConfigurationSource()
-        val config = CorsConfiguration()
-        config.allowedOrigins = listOf ("localhost:3000","*");
-        config.allowCredentials = true
-        config.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With")
-        config.allowedMethods = listOf<String>("POST", "PUT", "GET", "DELETE")
-        source.registerCorsConfiguration("/**", config);
-        return source;
-    }
+
 }
+

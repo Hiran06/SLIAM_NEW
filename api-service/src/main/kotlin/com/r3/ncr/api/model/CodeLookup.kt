@@ -1,11 +1,9 @@
 package com.r3.ncr.api.model
 
+import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDate
 import java.time.LocalDateTime
-import javax.persistence.Column
-import javax.persistence.Entity
-import javax.persistence.Id
-import javax.persistence.Table
+import javax.persistence.*
 
 @Entity
 @Table(name = "code_lookup")
@@ -13,7 +11,9 @@ data class CodeLookup(
 
     @Id
     @Column(name = "id")
-    val id: String?,
+    @GeneratedValue(generator = "system-uuid")
+    @GenericGenerator(name = "system-uuid", strategy = "uuid2")
+    val id: String? = null,
 
     @Column(name = "category", nullable = false)
     val category: String,

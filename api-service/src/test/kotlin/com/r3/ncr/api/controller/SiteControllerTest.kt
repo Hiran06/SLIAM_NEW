@@ -1,5 +1,6 @@
 package com.r3.ncr.api.controller
 
+import com.r3.ncr. api.config.SecurityRole
 import com.r3.ncr.api.dto.SiteDto
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
@@ -23,7 +24,7 @@ class SiteControllerTest : BaseController() {
         // Given & When
         val customer = createTestCustomer()
         val site = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createSiteDto(customer.id!!))
             .post("/sites")
             .then().log().all()
@@ -37,14 +38,14 @@ class SiteControllerTest : BaseController() {
         // Given
         val customer = createTestCustomer()
         RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createSiteDto(customer.id!!))
             .post("/sites")
             .then().log().all()
             .statusCode(200)
         // When
         val result = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/sites")
             .then()
@@ -58,7 +59,7 @@ class SiteControllerTest : BaseController() {
     fun should_get_site_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/sites/"+UUID.randomUUID())
             .then()
@@ -71,14 +72,14 @@ class SiteControllerTest : BaseController() {
         val customer = createTestCustomer()
         val siteDto = createSiteDto(customer.id!!)
         RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(siteDto)
             .post("/sites")
             .then().log().all()
             .statusCode(200)
         // When
         val site = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/sites/findByCustomer?customer=${customer.id}")
             .then()
@@ -91,7 +92,7 @@ class SiteControllerTest : BaseController() {
     fun should_delete_not_existing_site() {
         // Given & When & Then
         RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/sites/${UUID.randomUUID()}")
             .then()
@@ -103,7 +104,7 @@ class SiteControllerTest : BaseController() {
         // Given
         val customer = createTestCustomer()
         val site = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createSiteDto(customer.id!!))
             .post("/sites")
             .then().log().all()
@@ -111,7 +112,7 @@ class SiteControllerTest : BaseController() {
 
         // When & Then
         RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/sites/${site.id}")
             .then()
@@ -125,14 +126,14 @@ class SiteControllerTest : BaseController() {
         val siteDto = createSiteDto(customer.id!!)
 
         val site = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(siteDto)
             .post("/sites")
             .then().log().all()
             .statusCode(200).extract().body().`as`(SiteDto::class.java)
         // When
         val result = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .body(siteDto.copy(name = "Site-001"))
             .put("/sites/${site.id}")
@@ -149,7 +150,7 @@ class SiteControllerTest : BaseController() {
         val customer = createTestCustomer()
 
         RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .body(createSiteDto(customer.id!!))
             .put("/sites/${UUID.randomUUID()}")

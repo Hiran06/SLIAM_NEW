@@ -1,7 +1,9 @@
 package com.r3.ncr.api.controller
 
+import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.ContractDto
+import com.r3.ncr.api.dto.CustomerDto
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
@@ -26,7 +28,7 @@ class AssetControllerTest : BaseController() {
 
         // When
         val asset = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createAssetDto(customer.id!!, site.id!!, null, null))
             .post("/assets")
             .then().log().all()
@@ -38,18 +40,24 @@ class AssetControllerTest : BaseController() {
     @Test
     fun should_get_asset() {
         // Given
-        val customer = createTestCustomer()
+        val customer = RestAssured.given().contentType(ContentType.JSON)
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .body(createCustomerDto())
+            .post("/customers")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(CustomerDto::class.java)
+
         val site = createTestSite(customer.id!!)
 
         RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createAssetDto(customer.id!!,site.id!!, null, null))
             .post("/assets")
             .then().log().all()
             .statusCode(200)
         // When
         val result = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/assets")
             .then()
@@ -63,7 +71,7 @@ class AssetControllerTest : BaseController() {
     fun should_get_asset_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/assets/"+UUID.randomUUID())
             .then()
@@ -77,7 +85,7 @@ class AssetControllerTest : BaseController() {
         val site = createTestSite(customer.id!!)
 
         val contract = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createContractDto(customer.id!!))
             .post("/contracts")
             .then().log().all()
@@ -85,14 +93,14 @@ class AssetControllerTest : BaseController() {
 
         val assetDto = createAssetDto(customer.id!!,site.id!!, listOf(ContractDto(contract.id!!)), null)
         RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(assetDto)
             .post("/assets")
             .then().log().all()
             .statusCode(200)
         // When
         val asset = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/assets?contractId=${contract.id}")
             .then()
@@ -105,7 +113,7 @@ class AssetControllerTest : BaseController() {
     fun should_delete_not_existing_asset() {
         // Given & When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/assets/${UUID.randomUUID()}")
             .then()
@@ -119,7 +127,7 @@ class AssetControllerTest : BaseController() {
         val site = createTestSite(customer.id!!)
 
         val asset = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createAssetDto(customer.id!!,site.id!!, null, null))
             .post("/assets")
             .then().log().all()
@@ -127,7 +135,7 @@ class AssetControllerTest : BaseController() {
 
         // When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/assets/${asset.id}")
             .then()
@@ -142,14 +150,14 @@ class AssetControllerTest : BaseController() {
         val assetDto = createAssetDto(customer.id!!,site.id!!, null, null)
 
         val asset = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(assetDto)
             .post("/assets")
             .then().log().all()
             .statusCode(200).extract().body().`as`(AssetDto::class.java)
         // When
         val result = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .body(assetDto.copy(manufacturer = "Test Manufacturer"))
             .put("/assets/${asset.id}")
@@ -168,7 +176,7 @@ class AssetControllerTest : BaseController() {
 
         // When & Then
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .body(createAssetDto(customer.id!!, site.id!!, null, null).copy(owner = "Test Owner"))
             .put("/assets/${UUID.randomUUID()}")

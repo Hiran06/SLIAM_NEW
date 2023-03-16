@@ -16,7 +16,7 @@
             <column name="FAILED_COUNT" type="INTEGER" />
             <column name="EXECUTION_TIME" type="INTEGER" />
             <column name="FILE_TYPE" type="VARCHAR2(10)" />
-            <column name="UPLOADED_BY" type="VARCHAR2(20)" />
+            <column name="UPLOADED_BY" type="VARCHAR2(36)" />
             <column name="UPLOADED_AT" type="TIMESTAMP" />
         </createTable>
 

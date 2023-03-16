@@ -1,6 +1,9 @@
+
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.flows.localDate
+import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.states.ActionOwner
 import com.r3.ncr.cordapp.states.contract.ContractData
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.states.contract.ContractStatus
@@ -8,46 +11,43 @@ import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.contracts.requireThat
 import net.corda.core.flows.*
-import net.corda.core.identity.AbstractParty
+import net.corda.core.identity.Party
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
-import java.time.LocalDate
 import java.util.*
 
 object IssueContractFlow {
     @InitiatingFlow
     @StartableByRPC
-    class IssueAssetInitiator(private val contractData: ContractData) : FlowLogic<UniqueIdentifier>() {
+    class IssueContractInitiator(private val contractData: ContractData) : FlowLogic<FlowResult<UniqueIdentifier>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): UniqueIdentifier {
+        override fun call(): FlowResult<UniqueIdentifier> {
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
-            val owner: AbstractParty = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
-            val client: AbstractParty = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
+            val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             //Building the output Contract state based on ContractData
-            val newAsset = ContractState(
+            val newContract = ContractState(
                 status = ContractStatus.INITIALIZED,
                 contractNbr = contractData.contractNbr,
-                startDate = contractData.startDate,
-                endDate = contractData.endDate,
                 //contractAttachmentHash = contractData.contractAttachmentHash,
-                lastUpdate = serviceHub.localDate(),
-                isAssetUpdated = contractData.isAssetUpdated,
-                isServiceUpdated = contractData.isServiceUpdated,
-                isContractPeriodUpdated = contractData.isContractPeriodUpdated,
+                lastUpdate = serviceHub.localDateTime(),
+                assetUpdated = contractData.assetUpdated,
+                serviceUpdated = contractData.serviceUpdated,
                 services = contractData.services,
                 assets = contractData.assets,
                 owner = owner,
-                client = client
+                client = client,
+                actionOwner = ActionOwner.valueOf(ourIdentity.name.organisation)
             )
 
             //Compositing the transaction
             val txBuilder = TransactionBuilder(notary)
-                .addOutputState(newAsset)
+                .addOutputState(newContract)
                 .addCommand(
                     AssetContract.Commands.Issue(),
                     listOf(ourIdentity.owningKey, client.owningKey)
@@ -70,12 +70,12 @@ object IssueContractFlow {
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))
 
-            return finalisedTx.tx.outputsOfType<ContractState>().single().linearId
+            return FlowResult.Success(finalisedTx.tx.outputsOfType<ContractState>().single().linearId)
         }
     }
 
-    @InitiatedBy(IssueAssetInitiator::class)
-    class IssueAssetResponder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
+    @InitiatedBy(IssueContractInitiator::class)
+    class IssueContractResponder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
         @Suspendable
         override fun call(): SignedTransaction {
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {

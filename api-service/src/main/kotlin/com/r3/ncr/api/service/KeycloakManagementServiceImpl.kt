@@ -96,7 +96,8 @@ open class KeycloakManagementServiceImpl(
     }
 
     override fun logoutUserSession(token: String) {
-        keycloak.tokenManager().invalidate(token)
+        //keycloak.tokenManager().invalidate(token)
+        // /auth/realms/{realmName}/protocol/openid-connect/revoke
     }
 
     /*override fun accessTokenByUsernameAndPassword(userName: String, password: String): AccessTokenResponse {

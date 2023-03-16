@@ -29,6 +29,7 @@ data class AssetDto(
     val site: SiteDto?,
     val contracts: List<ContractDto>? = null,
     val services: List<ServiceDto>? = null
+
 ) {
     constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?, softwareKeyId: String?) : this(
         id,
@@ -53,12 +54,12 @@ data class AssetDto(
         null
     )
 
+    constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?) : this(id, itemInstance, productId, serialNbr, "")
+
     constructor(id: String?) : this(id, null, null, null, null)
 }
 
-fun AssetDto.toModel(createdBy: String) = this.toModel(createdBy, null)
-
-fun AssetDto.toModel(createdBy: String, siteId: String?) = Asset(
+fun AssetDto.toModel(createdBy: String) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -77,13 +78,12 @@ fun AssetDto.toModel(createdBy: String, siteId: String?) = Asset(
     isactive = active!!,
     isdeleted = false,
     customer = customer?.let{Customer(id = customer.id)},
-    site = if(siteId != null) { Site(id = siteId) } else { site?.toModel(createdBy) },
-    contract = contracts?.let{contracts.first().toModel(createdBy)}
+    site = if(site?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy) },
+    contracts = null,
+    services = null
 )
 
-fun Asset.toAssetDto(): AssetDto = this.toAssetDto(null)
-
-fun Asset.toAssetDto(services: List<Service>?): AssetDto {
+fun Asset.toAssetDto(): AssetDto {
     return AssetDto(
         id = id,
         assetType = assetType,
@@ -103,7 +103,7 @@ fun Asset.toAssetDto(services: List<Service>?): AssetDto {
         active = isactive,
         customer = customer?.let{ CustomerDto(customer.id!!, customer.customerNbr, customer.customerName) },
         site = site?.toSiteDto(),
-        contracts = contract?.let{ listOf<ContractDto>(ContractDto(contract.id!!, contract.contractNbr, null)) },
-        services = services?.map { it.toServiceDto() }
+        services = services?.map { it.toServiceDto() },
+        contracts = contracts?.map{ ContractDto(it.contract?.id!!, it.contract.contractNbr) }
     )
 }

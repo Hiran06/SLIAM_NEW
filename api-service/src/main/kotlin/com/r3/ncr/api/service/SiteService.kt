@@ -26,9 +26,8 @@ class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService 
         if (siteRepository.findByNcrSiteId(site.ncrSiteId!!).isPresent)
             throw DataIntegrityViolationException("Site either deleted or exists with ncrSiteId ${site.ncrSiteId}")
 
-        val newId = UUID.randomUUID().toString()
-        siteRepository.save(site.copy(id = newId))
-        return newId
+        val savedEntity = siteRepository.save(site)
+        return savedEntity.id!!
     }
 
     override fun getSiteById(siteId: String): Site = siteRepository.findById(siteId).get()
@@ -62,7 +61,7 @@ class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService 
                 state = modifiedSite.state ?: site.state,
                 province = modifiedSite.province ?: site.province,
                 postalCode = modifiedSite.postalCode ?: site.postalCode,
-                country = modifiedSite.country ?: site.country,
+                country = modifiedSite.country,
                 geotag = modifiedSite.geotag ?: site.geotag,
                 serviceLocationCode = modifiedSite.serviceLocationCode ?: site.serviceLocationCode,
                 siteUsage = modifiedSite.siteUsage ?: site.siteUsage,

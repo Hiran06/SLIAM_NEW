@@ -3,10 +3,9 @@ package com.r3.ncr.cordapp.flows.asset
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.contracts.ContractContract
-import com.r3.ncr.cordapp.flows.localDate
 import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
-import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.asset.AssetState
 import net.corda.core.contracts.Command
 import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.flows.*
@@ -16,10 +15,10 @@ import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 
-object ProposalAcceptanceFlow {
+object AssetProposalRejectionFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: UniqueIdentifier) : FlowLogic<Unit>() {
+    class Initiator(val proposalId: UniqueIdentifier, val rejectionReason: String?) : FlowLogic<Unit>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
@@ -27,14 +26,19 @@ object ProposalAcceptanceFlow {
             // Retrieving the input from the vault.
             val inputCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(proposalId))
             val inputStateAndRef = serviceHub.vaultService.queryBy<AssetProposalState>(inputCriteria).states.single()
-            val input = inputStateAndRef.state.data
+            val inputProposalState = inputStateAndRef.state.data
+
+            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(inputProposalState.assetId)))
+            val inputAssetStateAndRef = serviceHub.vaultService.queryBy<AssetState>(inputAssetCriteria).states.single()
 
             // Creating the output.
-            val output = input.copy(assetStatus = AssetProposalStatus.ACCEPTED)
+            val output = inputProposalState.copy(assetStateRef = inputAssetStateAndRef.ref,
+                status = AssetProposalStatus.REJECTED,
+                rejectionReason = rejectionReason)
 
             // Creating the command.
-            val requiredSigners = listOf(input.proposer.owningKey, input.proposee.owningKey)
-            val command = Command(AssetProposalContract.Commands.Accept(), requiredSigners)
+            val requiredSigners = listOf(inputProposalState.proposer.owningKey, inputProposalState.proposee.owningKey)
+            val command = Command(AssetProposalContract.Commands.Reject(), requiredSigners)
 
             // Building the transaction.
             val notary = inputStateAndRef.state.notary
@@ -47,7 +51,7 @@ object ProposalAcceptanceFlow {
             val partStx = serviceHub.signInitialTransaction(txBuilder)
 
             // Gathering the counterparty's signature.
-            val counterparty = if (ourIdentity == input.proposer) input.proposee else input.proposer
+            val counterparty = if (ourIdentity == inputProposalState.proposer) inputProposalState.proposee else inputProposalState.proposer
             val counterpartySession = initiateFlow(counterparty)
             val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
 

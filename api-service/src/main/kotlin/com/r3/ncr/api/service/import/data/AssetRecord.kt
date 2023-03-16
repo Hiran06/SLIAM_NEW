@@ -18,14 +18,14 @@ data class AssetRecord(
     val softwareKeyId: String?,
     val owner: String?,
     val retired: Boolean = false,
-    val atDestination: Boolean = false,
     val customerNbr: String?,
     val ncrSiteId: String?,
-    val contractNbr: String? = null,
+    val atDestination: Boolean = false,
     val services: Array<String>? = null
+
 )
 
-fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, site: Site?, contract: Contract?) = Asset(
+fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, site: Site?) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -43,12 +43,13 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, cus
     updatedAt = LocalDateTime.now(),
     isactive = true,
     isdeleted = false,
-    contract = contract,
     customer = customer,
-    site = site
+    site = site,
+    contracts = null,
+    services = null
 )
 
-fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, site: Site?, contract: Contract?) = Asset(
+fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, site: Site?) = Asset(
     id = id,
     assetType = assetRecord.assetType,
     itemInstance = assetRecord.itemInstance!!,
@@ -64,7 +65,10 @@ fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: A
     updatedBy = modifiedBy,
     createdAt = createdAt,
     updatedAt = LocalDateTime.now(),
+    isactive = true,
+    isdeleted = false,
     customer = customer,
-    contract = contract,
-    site = site
+    site = site,
+    contracts = null,
+    services = null
 )

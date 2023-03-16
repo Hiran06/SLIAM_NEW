@@ -1,5 +1,6 @@
 package com.r3.ncr.api.model
 
+import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -9,6 +10,8 @@ data class Customer(
 
     @Id
     @Column(name = "id")
+    @GeneratedValue(generator = "system-uuid")
+    @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
     @Column(name = "customer_nbr")
@@ -18,16 +21,16 @@ data class Customer(
     val customerName: String,
 
     @Column(name = "contact_person")
-    val contactPerson: String,
+    val contactPerson: String?,
 
     @Column(name = "primary_email")
-    val primaryEmail: String,
+    val primaryEmail: String?,
 
     @Column(name = "primary_phone")
-    val primaryPhone: String,
+    val primaryPhone: String?,
 
     @Column(name = "hq_addressline1")
-    val hqAddressline1: String,
+    val hqAddressline1: String?,
 
     @Column(name = "hq_addressline2")
     val hqAddressline2: String?,
@@ -42,13 +45,13 @@ data class Customer(
     val hqProvince: String?,
 
     @Column(name = "hq_postalcode")
-    val hqPostalcode: String,
+    val hqPostalcode: String?,
 
     @Column(name = "hq_county")
     val hqCounty: String?,
 
     @Column(name = "hq_country")
-    val hqCountry: String,
+    val hqCountry: String?,
 
     @Column(name = "created_by")
     val createdBy: String,

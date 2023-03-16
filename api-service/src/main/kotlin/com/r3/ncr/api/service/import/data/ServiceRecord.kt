@@ -15,9 +15,8 @@ data class ServiceRecord (
 
 )
 
-fun ServiceRecord.toModel(id: String, modifiedBy: String, asset: Asset?, contract: Contract?) = Service(
-    id = id,
-    serviceNbr = serviceNbr!!,
+fun ServiceRecord.toModel(modifiedBy: String, assetId: String?, contractId: String?) = Service(
+    serviceNbr = serviceNbr,
     serviceCategory = serviceCategory,
     serviceDesc = serviceDesc,
     createdBy = modifiedBy,
@@ -26,13 +25,13 @@ fun ServiceRecord.toModel(id: String, modifiedBy: String, asset: Asset?, contrac
     updatedAt = LocalDateTime.now(),
     isactive = true,
     isdeleted = false,
-    asset = asset,
-    contract = contract
+    assetId = assetId,
+    contractId = contractId
 )
 
-fun Service.toUpdateModel(modifiedBy: String, serviceRecord: ServiceRecord, asset: Asset?, contract: Contract?) = Service(
+fun Service.toUpdateModel(modifiedBy: String, serviceRecord: ServiceRecord, assetId: String?, contractId: String?) = Service(
     id = id,
-    serviceNbr = serviceRecord.serviceNbr!!,
+    serviceNbr = serviceRecord.serviceNbr,
     serviceCategory = serviceRecord.serviceCategory,
     serviceDesc = serviceRecord.serviceDesc,
     createdBy = modifiedBy,
@@ -41,6 +40,6 @@ fun Service.toUpdateModel(modifiedBy: String, serviceRecord: ServiceRecord, asse
     updatedAt = LocalDateTime.now(),
     isactive = true,
     isdeleted = false,
-    asset = asset,
-    contract = contract
+    assetId = assetId,
+    contractId = contractId
 )

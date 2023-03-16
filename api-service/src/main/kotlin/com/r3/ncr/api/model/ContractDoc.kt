@@ -1,5 +1,6 @@
 package com.r3.ncr.api.model
 
+import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -9,6 +10,8 @@ data class ContractDoc(
 
     @Id
     @Column(name = "id")
+    @GeneratedValue(generator = "system-uuid")
+    @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
     @Column(name = "doc_file")

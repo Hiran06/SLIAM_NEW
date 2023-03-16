@@ -11,13 +11,13 @@ data class Asset(
 
     @Id
     @Column(name = "id")
-    val id: String? = null,
+    val id: String?,
 
     @Column(name = "asset_type")
     val assetType: AssetType? = AssetType.ATM,
 
     @Column(name = "item_instance")
-    val itemInstance: String,
+    val itemInstance: String?,
 
     @Column(name = "manufacturer")
     val manufacturer: String,
@@ -63,21 +63,24 @@ data class Asset(
     val isdeleted: Boolean? = false,
 
     @ManyToOne
-    @JoinColumn(name = "contract_id", referencedColumnName = "id", nullable = true)
-    val contract: Contract?,
-
-    @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = true)
     val customer: Customer?,
 
     @ManyToOne
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
-    val site: Site?
+    val site: Site?,
+
+    @OneToMany(mappedBy = "contract")
+    val contracts: Set<ContractAsset>?,
+
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
+    @JoinColumn(name = "ASSET_ID")
+    val services: Set<Service>?
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
         id,
-        null,
+        AssetType.ATM,
         "",
         "",
         productId,
@@ -93,6 +96,7 @@ data class Asset(
         LocalDateTime.now(),
         true,
         false,
+        null,
         null,
         null,
         null

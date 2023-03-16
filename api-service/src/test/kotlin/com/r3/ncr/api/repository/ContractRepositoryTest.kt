@@ -43,17 +43,17 @@ open class ContractRepositoryTest: BaseRepository() {
     fun should_get_all_active_contracts() {
         //Given
         val customer = createSampleCustomerModel()
-        customerRepository.save(customer)
+        val savedCustomer = customerRepository.save(customer)
 
-        contractRepository.save(createSampleContractModel(customer))
-        contractRepository.save(createSampleContractModel(customer))
+        contractRepository.save(createSampleContractModel(savedCustomer))
+        contractRepository.save(createSampleContractModel(savedCustomer))
         //When
         val pageable: Pageable = PageRequest.of(0, 50)
         val contractPage: Page<Contract> = contractRepository.listActiveContractWithPagination(pageable)
         //Then
         assertThat(contractPage.content.size).isEqualTo(2)
         assertThat(contractPage.content[0].contractNbr).startsWith("CR")
-        assertThat(contractPage.content[0].customer?.id).isEqualTo(customer.id)
+        assertThat(contractPage.content[0].customer?.id).isEqualTo(savedCustomer.id)
     }
 
     @Test
@@ -84,10 +84,7 @@ open class ContractRepositoryTest: BaseRepository() {
     @Test
     @DirtiesContext
     fun should_delete_contract() {
-        val customerId = UUID.randomUUID().toString()
-        val customer = customerRepository.save(
-            Customer("CS-"+Random().nextInt(), "Jerome")
-            .copy(id = customerId))
+        val customer = customerRepository.save(Customer("CS-"+Random().nextInt(), "Jerome"))
 
         val contractId = UUID.randomUUID().toString()
         val saved = Contract("CR-"+Random().nextInt(), customer).copy(id = contractId)

@@ -1,6 +1,7 @@
 package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.SiteStatus
+import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -10,6 +11,8 @@ data class Site(
 
     @Id
     @Column(name = "id")
+    @GeneratedValue(generator = "system-uuid")
+    @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
     @Column(name = "ncr_site_id")
@@ -30,10 +33,10 @@ data class Site(
 
     @Column(name = "site_status")
     @Enumerated(EnumType.STRING)
-    val siteStatus: SiteStatus = SiteStatus.Pending,
+    val siteStatus: SiteStatus?,
 
     @Column(name = "site_pulse")
-    val sitePulse: String?,
+    val sitePulse: Boolean?,
 
     @Column(name = "site_duns")
     val siteDuns: String?,
@@ -45,7 +48,7 @@ data class Site(
     val addressLine2: String?,
 
     @Column(name = "city")
-    val city: String,
+    val city: String?,
 
     @Column(name = "state")
     val state: String?,
@@ -104,7 +107,7 @@ data class Site(
         "",
         "",
         SiteStatus.Pending,
-        "",
+        false,
         "",
         "",
         "",
@@ -133,7 +136,7 @@ data class Site(
         "",
         "",
         SiteStatus.Pending,
-        "",
+        false,
         "",
         addressLine1,
         addressLine2,
@@ -162,7 +165,7 @@ data class Site(
         "",
         "",
         SiteStatus.Pending,
-        "",
+        false,
         "",
         "",
         "",

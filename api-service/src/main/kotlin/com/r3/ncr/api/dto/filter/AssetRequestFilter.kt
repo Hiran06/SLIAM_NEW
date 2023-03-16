@@ -32,7 +32,7 @@ data class AssetRequestFilter(
     val sort: List<String>?
 
 ){
-    constructor(status: AssetStatus?, contractId: String?): this(
+    constructor(status: AssetStatus?, contractId: String?, customerId: String?): this(
         null,
         status,
         null,
@@ -45,7 +45,7 @@ data class AssetRequestFilter(
         null,
         null,
         null,
-        null,
+        customerId,
         null,
         contractId,
         null,

@@ -1,32 +1,28 @@
 package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
-import com.r3.ncr.api.exception.AssetNotExistException
-import com.r3.ncr.api.exception.ContractNotExistException
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.exception.SiteNotExistException
-import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.model.enum.ServiceCategory
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.ServiceRepository
-import com.r3.ncr.api.repository.SiteRepository
-import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.ServiceRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdateModel
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import java.io.File
 import java.io.FileInputStream
-import java.io.InputStream
 import java.time.Duration
 import java.time.LocalDateTime
-import java.util.*
 
 @Component
 class ServiceBulkImporter(private val serviceRepository: ServiceRepository, private val contractRepository: ContractRepository,private val assetRepository: AssetRepository) : BaseBulkImporter() {
+    private val logger: Logger = LoggerFactory.getLogger(ServiceBulkImporter::class.java)
+
     override fun processImportFile(modifiedBy: String, importFile: File): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val bufferedReader = inputStream.bufferedReader()
@@ -40,7 +36,7 @@ class ServiceBulkImporter(private val serviceRepository: ServiceRepository, priv
             try {
                 val serviceNbr = csvRecord.get(0)
                 val serviceCategory = ServiceCategory.valueOf(csvRecord.get(1))
-                val serviceDesc = csvRecord.get(2)
+                val serviceDesc = serviceCategory.description
                 val contractNbr = csvRecord.get(3)
                 val assetSerialNo = csvRecord.get(4)
 
@@ -57,14 +53,15 @@ class ServiceBulkImporter(private val serviceRepository: ServiceRepository, priv
                     }
 
                     if (optionalService.isPresent) {
-                        serviceRepository.save(optionalService.get().toUpdateModel(modifiedBy, serviceRecord, asset, contract))
+                        serviceRepository.save(optionalService.get().toUpdateModel(modifiedBy, serviceRecord, asset.id, contract.id))
                     } else {
-                        serviceRepository.save(serviceRecord.toModel(UUID.randomUUID().toString(), modifiedBy, asset, contract))
+                        serviceRepository.save(serviceRecord.toModel(modifiedBy, asset.id, contract.id))
                     }
                     successCount++
                 }
             } catch (e: Exception) {
                 failedCount++
+                logger.info("Record failed: Cause: " + e.cause + " "+e.cause?.cause)
             }
         }
 

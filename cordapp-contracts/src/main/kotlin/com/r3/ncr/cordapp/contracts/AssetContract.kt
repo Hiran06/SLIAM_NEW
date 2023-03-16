@@ -16,6 +16,7 @@ class AssetContract : Contract {
     interface Commands : CommandData {
         class Issue : Commands
         class Updated : Commands
+        class AutoUpdate : Commands
         class Delete : Commands
 
     }
@@ -35,6 +36,15 @@ class AssetContract : Contract {
             }
 
             is Commands.Updated -> {
+                requireThat {
+                    "This transaction should only input one state".using(tx.inputs.size == 1)
+                    "This transaction should have one input AssetState".using(tx.inputsOfType<AssetProposalState>().size == 1)
+                    "This transaction should only output one state".using(tx.outputs.size == 1)
+                    "This transaction should output one AssetState".using(tx.outputsOfType<AssetProposalState>().size == 1)
+                }
+            }
+
+            is Commands.AutoUpdate -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
                     "This transaction should have one input AssetState".using(tx.inputsOfType<AssetProposalState>().size == 1)

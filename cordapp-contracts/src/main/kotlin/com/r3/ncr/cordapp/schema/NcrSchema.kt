@@ -1,6 +1,8 @@
 package com.r3.ncr.cordapp.schema
 
+import com.r3.ncr.cordapp.states.ActionOwner
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.io.Serializable
 import java.time.LocalDate
 import java.util.UUID
@@ -62,36 +64,39 @@ object NcrSchemaV1 : MappedSchema(
         val locationId: String?,
 
         @Column(name = "at_destination")
-        val atDestination: Boolean = true,
+        val atDestination: Boolean?,
 
-        @Column(name = "is_location_update")
-        val isLocationUpdate: Boolean,
+        @Column(name = "location_updated")
+        val locationUpdated: Boolean?,
 
-        @Column(name = "is_retired")
-        val isRetired: Boolean,
+        @Column(name = "retired")
+        val retired: Boolean?,
 
-        @Column(name = "is_contract_updated")
-        val isContractUpdated: Boolean,
+        @Column(name = "contract_updated")
+        val contractUpdated: Boolean?,
 
-        @Column(name = "is_service_updated")
-        val isServiceUpdated: Boolean,
+        @Column(name = "service_updated")
+        val serviceUpdated: Boolean?,
 
-        @Column(name = "is_owner_updated")
-        val isOwnerUpdated: Boolean,
+        @Column(name = "owner_updated")
+        val ownerUpdated: Boolean?,
 
-        @Column(name = "last_service")
-        val lastService: LocalDate?,
+        @Column(name = "service_mismatched")
+        val serviceMismatched: Boolean = false,
+
+        @Column(name = "action_owner")
+        val actionOwner: ActionOwner,
 
         @Column(name = "last_update")
-        val lastUpdate: LocalDate?,
+        val lastUpdate: LocalDateTime?,
 
-        @Column(name = "service_ids")
+        @Column(name = "services")
         @Convert(converter = SetStringConverter::class)
-        val serviceIds: Set<String>?,
+        val services: Set<String>?,
 
-        @Column(name = "contract_ids")
+        @Column(name = "contracts")
         @Convert(converter = SetStringConverter::class)
-        val contractIds: Set<String>?
+        val contracts: Set<String>?
 
     ) : PersistentState(), Serializable
 
@@ -102,24 +107,33 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "ID")
         val id: UUID,
 
-        @Column(name = "start_date")
-        val startDate: LocalDate?,
+        @Column(name = "contract_nbr")
+        val contractNbr: String,
 
-        @Column(name = "end_date")
-        val endDate: LocalDate?,
+        @Column(name = "status")
+        val status: ContractStatus,
 
-        @Column(name = "updated_at")
-        val updatedAt: LocalDateTime?,
+        @Column(name = "asset_updated")
+        val assetUpdated: Boolean?,
 
-        @Column(name = "service_ids")
+        @Column(name = "service_updated")
+        val serviceUpdated: Boolean?,
+
+        @Column(name = "services")
         @Convert(converter = SetStringConverter::class)
-        val serviceIds: Set<String>?,
+        val services: Set<String>?,
 
-        @Column(name = "asset_ids")
+        @Column(name = "assets")
         @Convert(converter = SetStringConverter::class)
-        val assetIds: Set<String>?
+        val assets: Set<String>?,
 
-        ) : PersistentState(), Serializable
+        @Column(name = "action_owner")
+        val actionOwner: ActionOwner,
+
+        @Column(name = "last_update")
+        val lastUpdate: LocalDateTime?
+
+    ) : PersistentState(), Serializable
 
 }
 

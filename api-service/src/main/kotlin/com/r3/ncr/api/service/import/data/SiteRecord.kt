@@ -16,7 +16,7 @@ data class SiteRecord(
     val originalCorp: String?,
     val branchNo: String?,
     val siteStatus: SiteStatus?,
-    val sitePulse: String?,
+    val sitePulse: Boolean?,
     val siteDuns: String?,
     val addressLine1: String?,
     val addressLine2: String?,
@@ -33,8 +33,7 @@ data class SiteRecord(
     val sitePrefLang: String?
 )
 
-fun SiteRecord.toModel(id: String, modifiedBy: String, customer: Customer?) = Site(
-    id = id,
+fun SiteRecord.toModel(modifiedBy: String, customer: Customer?) = Site(
     ncrSiteId = ncrSiteId!!,
     customer = customer,
     name = siteName!!,

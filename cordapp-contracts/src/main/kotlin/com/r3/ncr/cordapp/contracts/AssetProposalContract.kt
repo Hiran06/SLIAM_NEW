@@ -16,6 +16,8 @@ class AssetProposalContract : Contract {
     interface Commands : CommandData {
         class ProposeUpdate : Commands
         class Accept : Commands
+        class AutoAccept : Commands
+
         class Reject : Commands
         class Repropose : Commands
 

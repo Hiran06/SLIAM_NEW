@@ -24,14 +24,13 @@ interface AssetService {
     fun listAssetByCustomerId(customerId: String, pageable: Pageable): Page<Asset>
     fun deleteAsset(assetId: String)
     fun updateAsset(assetId: String, asset: Asset): Asset
-    fun getAssetByContractId(contractId: String): List<Asset>
+
 }
 
 @Service
 class AssetServiceImpl(
     private val assetRepository: AssetRepository,
-    private val contractRepository: ContractRepository,
-    val cordaConProxy: CordaRPCConnection
+    private val contractRepository: ContractRepository
 ) : AssetService {
 
     override fun createAsset(asset: Asset): String {
@@ -44,18 +43,11 @@ class AssetServiceImpl(
         // Wait for the flow to complete
         val uuid = flow.returnValue.get()*/
 
-        if(asset.contract?.id != null){
-            val customer = contractRepository.getCustomerByContractId(asset.contract.id)
-            assetRepository.save(asset.copy(id = uuid, customer = customer))
-        }else{
-            assetRepository.save(asset.copy(id = uuid))
-        }
+        assetRepository.save(asset.copy(id = uuid))
         return uuid
     }
 
     override fun getAssetById(assetId: String): Asset = assetRepository.findById(assetId).get()
-
-    override fun getAssetByContractId(contractId: String): List<Asset> = assetRepository.findByContractId(contractId)
 
     override fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset> {
         return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(assetRequestFilter), pageable)
@@ -79,7 +71,7 @@ class AssetServiceImpl(
                 atDestination = modifiedAsset.atDestination?: asset.atDestination,
                 updatedBy = modifiedAsset.updatedBy,
                 updatedAt = LocalDateTime.now(),
-                contract = modifiedAsset.contract?: asset.contract
+                contracts = modifiedAsset.contracts
             )
         )
     }

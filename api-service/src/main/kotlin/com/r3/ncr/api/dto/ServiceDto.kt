@@ -12,8 +12,8 @@ data class ServiceDto(
 
     val id: String? = null,
     val serviceNbr: String?,
-    val serviceCategory: ServiceCategory,
-    val serviceDesc: String,
+    val serviceCategory: ServiceCategory?,
+    val serviceDesc: String?,
     val createdBy: String = "0",
     val updatedBy: String = "0",
     val createdAt: LocalDateTime?,
@@ -23,11 +23,11 @@ data class ServiceDto(
     val contractId: String?
 
 ) {
-    constructor(serviceNbr: String, contractId: String, assetId: String) : this(
+    constructor(serviceCategory: ServiceCategory, contractId: String, assetId: String) : this(
         "",
-        serviceNbr,
-        ServiceCategory.atm_installation,
         "",
+        serviceCategory,
+        serviceCategory.description,
         "0",
         "0",
         LocalDateTime.now(),
@@ -40,35 +40,35 @@ data class ServiceDto(
 
 fun ServiceDto.toModel(createdBy: String) = toModel(createdBy, null, null)
 
-fun ServiceDto.toModelAsset(createdBy: String, assetId: String) = toModel(createdBy, assetId, null)
+fun ServiceDto.toModelAssetService(createdBy: String, assetId: String) = toModel(createdBy, assetId, null)
 
-fun ServiceDto.toModelContract(createdBy: String, contractId: String) = toModel(createdBy, null, contractId)
+fun ServiceDto.toModelContractService(createdBy: String, contractId: String) = toModel(createdBy, null, contractId)
 
 fun ServiceDto.toModel(createdBy: String, assetId: String?, contractId: String?) = Service(
     id = id,
-    serviceNbr = serviceNbr!!,
-    serviceCategory = serviceCategory!!,
-    serviceDesc = serviceDesc,
+    serviceNbr = serviceNbr,
+    serviceCategory = serviceCategory,
+    serviceDesc = serviceCategory?.description,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active ?: true,
     isdeleted = false,
-    asset = if (!assetId.isNullOrEmpty()) Asset(id = assetId) else null,
-    contract = if (!contractId.isNullOrEmpty()) Contract(id = contractId) else null
+    assetId = assetId,
+    contractId = contractId
 )
 
 fun Service.toServiceDto(): ServiceDto = ServiceDto (
     id = id,
     serviceNbr = serviceNbr,
-    serviceCategory = serviceCategory!!,
-    serviceDesc = serviceDesc,
+    serviceCategory = serviceCategory,
+    serviceDesc = serviceCategory?.description,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt,
     updatedAt = updatedAt,
     active = isactive,
-    assetId = null,
-    contractId = null
+    assetId = assetId,
+    contractId = contractId
 )
