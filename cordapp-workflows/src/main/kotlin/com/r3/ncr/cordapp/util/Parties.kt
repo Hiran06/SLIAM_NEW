@@ -4,7 +4,7 @@ import net.corda.core.identity.CordaX500Name
 
 enum class Parties(val partyName: String) {
     NCR("NCR"),
-    CUSTOMER("Customer");
+    CLIENT("Client");
 
     fun getX500Name() : CordaX500Name{
         return CordaX500Name(partyName, "NCR", "US")

@@ -61,10 +61,9 @@ open class CustomerRepositoryTest : BaseRepository(){
     @DirtiesContext
     fun testGetCreateCustomer() {
         val saved = createSampleCustomerModel()
-        val customerId = UUID.randomUUID().toString()
-        val returned: Customer = customerRepository.save(saved.copy(id = customerId))
+        val returned: Customer = customerRepository.save(saved)
         assertThat(returned).isNotNull
-        assertThat(returned.id).isEqualTo(customerId)
+        //assertThat(returned.id).isEqualTo(customerId)
         assertThat(returned.customerNbr).isNotEmpty()
         assertThat(returned.customerName).isNotEmpty()
     }
@@ -72,12 +71,11 @@ open class CustomerRepositoryTest : BaseRepository(){
     @Test
     @DirtiesContext
     fun testDeleteCustomer() {
-        val uuid = UUID.randomUUID().toString()
-        val saved = Customer("CS-"+Random().nextInt(), "Test Bank 2").copy(id = uuid)
-        customerRepository.save(saved)
+        val saved = Customer("CS-"+Random().nextInt(), "Test Bank 2")
+        val savedCustomer = customerRepository.save(saved)
         customerRepository.delete(saved)
         val exception: NoSuchElementException = assertThrows {
-            customerRepository.findById(uuid).get()
+            customerRepository.findById(savedCustomer.id!!).get()
         }
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)

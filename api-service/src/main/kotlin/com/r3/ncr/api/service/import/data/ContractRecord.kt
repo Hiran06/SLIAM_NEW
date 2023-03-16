@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.import.data
 
 import com.r3.ncr.api.model.Contract
+import com.r3.ncr.api.model.ContractAsset
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.model.enum.ContractStatus
@@ -22,24 +23,26 @@ data class ContractRecord(
 )
 
 
-fun ContractRecord.toModel(id: String, createdBy: String, customer: Customer) = Contract(
+fun ContractRecord.toModel(id: String, createdBy: String, customer: Customer, contractAssets: Set<ContractAsset>?) = Contract(
     id = id,
     contractNbr = contractNbr!!,
     category = category!!,
     ncrId = ncrId,
     status = status!!,
-    startDate = startDate!!,
-    endDate = endDate!!,
+    startDate = startDate,
+    endDate = endDate,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = LocalDateTime.now(),
     updatedAt = LocalDateTime.now(),
     isactive = true,
     isdeleted = false,
-    customer = customer
+    customer = customer,
+    assets = contractAssets,
+    services = null
 )
 
-fun Contract.toUpdateModel(createdBy: String, contractRecord: ContractRecord, customer: Customer) = Contract(
+fun Contract.toUpdateModel(createdBy: String, contractRecord: ContractRecord, customer: Customer, contractAssets: Set<ContractAsset>?) = Contract(
     id = id,
     contractNbr = contractRecord.contractNbr!!,
     category = contractRecord.category!!,
@@ -53,5 +56,7 @@ fun Contract.toUpdateModel(createdBy: String, contractRecord: ContractRecord, cu
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = true,
     isdeleted = false,
-    customer = customer
+    customer = customer,
+    assets = contractAssets,
+    services = null
 )

@@ -18,6 +18,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.util.StringUtils
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
@@ -43,7 +44,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     private val downloadDir = "uploads"
 
     @PostMapping("/import/customers")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     open fun uploadCustomerBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
@@ -61,7 +62,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @PostMapping("/import/contracts")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     open fun uploadContractBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
@@ -82,7 +83,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @PostMapping("/import/assets")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     open fun uploadAssetBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
@@ -103,7 +104,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @PostMapping("/import/sites")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     open fun uploadSiteBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
@@ -124,7 +125,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @PostMapping("/import/services")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     open fun uploadServiceBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
@@ -145,7 +146,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @GetMapping("/import/logs")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listUploadLog(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
@@ -170,7 +171,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @GetMapping("/import/logs/{logId}/srcfile")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun downloadIngestedSourceFile(@PathVariable logId: String) : ResponseEntity<Any?> {
         logger.info("Downloading Ingested Source File for LogId: $logId")
         return try {
@@ -196,7 +197,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @GetMapping("/import/logs/{logId}/summaryfile")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun downloadSummaryFile(@PathVariable logId: String) : ResponseEntity<Any?> {
         logger.info("Downloading Summary File for LogId: $logId")
         return try {
@@ -222,7 +223,8 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     private fun executeImport(principal: Principal?, importType: FileType, file: MultipartFile): ResponseEntity<Any> {
-        if (ImpexUtil.hasCSVFormat(file)) {
+        //TODO:: Validate the file for csv format
+        if (!ImpexUtil.hasCSVFormat(file)) {
             return ResponseEntity(
                 ErrorResponse(ErrorCodes.FILE_UPLOAD_BAD_CONTENT_TYPE, "Only csv files allowed"),
                 HttpStatus.BAD_REQUEST
@@ -267,7 +269,7 @@ open class ImportExportController(private val importExportService: ImportExportS
             )
         )
 
-        val executionResponse = importExportService.performImport(principal?.name!!, importType, persistImportFile)
+        val executionResponse = importExportService.performImport(principal.name!!, importType, persistImportFile)
         return ResponseEntity(executionResponse, HttpStatus.OK)
 
     }

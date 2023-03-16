@@ -42,7 +42,7 @@ fun CustomerRecord.toModel(id: String, createdBy: String) = Customer(
     updatedBy = createdBy,
     createdAt = LocalDateTime.now(),
     updatedAt = LocalDateTime.now(),
-    isactive = active ?: true,
+    isactive = active,
     isdeleted = false
 )
 
@@ -65,6 +65,6 @@ fun Customer.toUpdatedModel(modifiedBy: String, customerRecord: CustomerRecord) 
     updatedBy = modifiedBy,
     createdAt = createdAt,
     updatedAt = LocalDateTime.now(),
-    isactive = customerRecord.active ?: true,
+    isactive = customerRecord.active,
     isdeleted = false
 )

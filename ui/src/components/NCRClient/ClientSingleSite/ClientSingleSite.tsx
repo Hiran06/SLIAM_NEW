@@ -224,12 +224,12 @@ const ClientSingleSite = () => {
                 {singleSite?.branchNo}
               </p>
             </li>
-            <li>
+            {/* <li>
               <p>
                 <span>Site Pulse: </span>
                 {singleSite?.sitePulse}
               </p>
-            </li>
+            </li> */}
             <li>
               <p>
                 <span>Site Duns: </span>
@@ -371,14 +371,15 @@ const ClientSingleSite = () => {
           </Form.Item>
 
           <Form.Item label="Site Pulse">
-            <Input
-              placeholder="Enter Site Pulse"
-              disabled
+            <Radio.Group
               value={singleSite?.sitePulse}
-              onChange={(e) => {
-                setSingleSite({ ...singleSite!, sitePulse: e.target.value });
-              }}
-            />
+              onChange={(e) =>
+                setSingleSite({ ...singleSite!, sitePulse: e.target.value })
+              }
+            >
+              <Radio value="true">Yes</Radio>
+              <Radio value="false">No</Radio>
+            </Radio.Group>
           </Form.Item>
           <Form.Item label="Geo Tag">
             <Input

@@ -5,7 +5,7 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
 
     <changeSet author="PRAMOD YADAV" id="create_asset_state">
-        <createTable tableName="ASSETS">
+        <createTable tableName="ASSET_STATES">
             <column name="OUTPUT_INDEX" type="INT">
                 <constraints nullable="false"/>
             </column>
@@ -14,11 +14,10 @@
             </column>
 
             <column name="ID" type="UUID"/>
-            <column name="ASSET_TYPE" type="VARCHAR2(10)">
+            <column name="STATUS" type="VARCHAR2(10)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="MANUFACTURER" type="VARCHAR2(200)" />
             <column name="PRODUCT_ID" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
@@ -27,32 +26,23 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="software_key_id" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="owner" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="SERVICE_PROVIDER" type="VARCHAR2(20)"/>
-            <column name="ADDRESS" type="VARCHAR2(150)"/>
-            <column name="GEOTAG" type="VARCHAR2(100)" />
-            <column name="IS_RETIRED" type="BOOLEAN" defaultValueBoolean="false" />
+            <column name="OWNER" type="VARCHAR2(20)"/>
+            <column name="SERVICE_PROVIDER_ID" type="VARCHAR2(36)"/>
             <column name="CUSTOMER_ID" type="VARCHAR2(36)" />
-            <column name="CONTRACT_ID" type="VARCHAR2(36)" />
-            <column name="CONTRACT_ID" type="VARCHAR2(100)" />
-            <column name="AT_DESTINATION" type="BOOLEAN" defaultValueBoolean="false" />
-
-            <column name="CREATED_AT" type="TIMESTAMP">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="UPDATED_AT" type="TIMESTAMP">
-                <constraints nullable="false"/>
-            </column>
-
-            <column name="SERVICE_AT" type="DATE" />
+            <column name="SOFTWARE_KEY_ID" type="VARCHAR2(20)" />
+            <column name="LOCATION_ID" type="VARCHAR2(20)" />
+            <column name="AT_DESTINATION" type="BOOLEAN" />
+            <column name="LOCATION_UPDATED" type="BOOLEAN" />
+            <column name="RETIRED" type="BOOLEAN" />
+            <column name="CONTRACT_UPDATED" type="BOOLEAN" />
+            <column name="SERVICE_UPDATED" type="BOOLEAN" />
+            <column name="OWNER_UPDATED" type="BOOLEAN" />
+            <column name="SERVICE_MISMATCHED" type="BOOLEAN" />
+            <column name="ACTION_OWNER" type="VARCHAR2(10)" />
+            <column name="UPDATED_BY" type="VARCHAR2(20)" />
+            <column name="LAST_UPDATE" type="TIMESTAMP" />
+            <column name="SERVICES" type="NVARCHAR2(100)" />
+            <column name="CONTRACTS" type="NVARCHAR2(200)" />
         </createTable>
     </changeSet>
 

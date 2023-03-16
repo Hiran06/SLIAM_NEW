@@ -1,5 +1,6 @@
 package com.r3.ncr.api.controller
 
+import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.CustomerDto
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
@@ -23,7 +24,7 @@ class CustomerControllerTest : BaseController() {
     fun should_create_customer() {
         // Given & When
         val customer = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createCustomerDto())
             .post("/customers")
             .then().log().all()
@@ -36,14 +37,14 @@ class CustomerControllerTest : BaseController() {
     fun should_get_customer() {
         // Given
         RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createCustomerDto())
             .post("/customers")
             .then().log().all()
             .statusCode(200)
         // When
         val result = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/customers")
             .then()
@@ -56,7 +57,7 @@ class CustomerControllerTest : BaseController() {
     fun should_get_customer_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/customers/"+UUID.randomUUID())
             .then()
@@ -67,7 +68,7 @@ class CustomerControllerTest : BaseController() {
     fun should_delete_not_existing_customer() {
         // Given & When & Then
         RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/customers/${UUID.randomUUID()}")
             .then()
@@ -78,7 +79,7 @@ class CustomerControllerTest : BaseController() {
     fun should_delete_existing_customer() {
         // Given
         val customer = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createCustomerDto())
             .post("/customers")
             .then().log().all()
@@ -86,7 +87,7 @@ class CustomerControllerTest : BaseController() {
 
         // When & Then
         RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/customers/${customer.id}")
             .then()
@@ -99,14 +100,14 @@ class CustomerControllerTest : BaseController() {
         val customerDto = createCustomerDto()
 
         val customer = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(customerDto)
             .post("/customers")
             .then().log().all()
             .statusCode(200).extract().body().`as`(CustomerDto::class.java)
         // When
         val result = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .body(customerDto.copy(customerName = "Test Customer 1"))
             .put("/customers/${customer.id}")
@@ -121,7 +122,7 @@ class CustomerControllerTest : BaseController() {
     fun should_update_not_existing_customers() {
         // Given & When & Then
         RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .body(createCustomerDto())
             .put("/customers/${UUID.randomUUID()}")

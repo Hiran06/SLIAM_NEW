@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.import
 
+import com.r3.ncr.api.controller.CustomerController
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.CustomerNotFoundException
 import com.r3.ncr.api.exception.RecordValidationFailedException
@@ -11,8 +12,11 @@ import com.r3.ncr.api.service.import.data.CustomerRecord
 import com.r3.ncr.api.service.import.data.SiteRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
+import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import java.io.File
 import java.io.FileInputStream
@@ -23,6 +27,8 @@ import java.util.*
 
 @Component
 class SiteBulkImporter(private val siteRepository: SiteRepository, private val customerRepository: CustomerRepository) : BaseBulkImporter() {
+    private val logger: Logger = LoggerFactory.getLogger(SiteBulkImporter::class.java)
+
     override fun processImportFile(modifiedBy: String, importFile: File): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val bufferedReader = inputStream.bufferedReader()
@@ -40,7 +46,7 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
                 val originalCorp = csvRecord.get(3)
                 val branchNo = csvRecord.get(4)
                 val siteStatus = SiteStatus.valueOf(csvRecord.get(5))
-                val sitePulse = csvRecord.get(6)
+                val sitePulse = ImpexUtil.toBooleanVal(csvRecord.get(6))
                 val siteDuns = csvRecord.get(7)
                 val addressLine1 = csvRecord.get(8)
                 val addressLine2 = csvRecord.get(9)
@@ -68,13 +74,14 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
                     if (optionalSite.isPresent) {
                         siteRepository.save(optionalSite.get().toUpdatedModel(modifiedBy, siteRecord, customer))
                     } else {
-                        siteRepository.save(siteRecord.toModel(UUID.randomUUID().toString(), modifiedBy, customer))
+                        siteRepository.save(siteRecord.toModel(modifiedBy, customer))
                     }
                     successCount++
                 }
 
             } catch (e: Exception) {
                 failedCount++
+                logger.info("Record failed: Cause: " + e.cause + " "+e.cause?.cause)
             }
         }
 

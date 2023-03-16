@@ -2,9 +2,10 @@ package com.r3.ncr.api.controller
 
 import com.google.common.io.ByteStreams
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.dto.filter.ContractRequestFilter
 import com.r3.ncr.api.extensions.getName
-import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.ContractDoc
+import com.r3.ncr.api.model.enum.ContractStatus
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.ServiceService
@@ -42,20 +43,10 @@ class ContractController(private val contractService: ContractService, private v
     private val downloadDir = "uploads"
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun createContract(principal: Principal?, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
         return try {
             val contractId = contractService.createContract(contractDto.toModel(principal.getName()))
-
-            if(contractDto.assets?.isNotEmpty()!!){
-                contractDto.assets.forEach {
-                    it.id?.let { assetId -> {
-                            val asset = assetService.getAssetById(assetId)
-                            assetService.updateAsset(assetId, asset.copy(contract = Contract(id = contractId)))
-                        }
-                    }
-                }
-            }
 
             if(contractDto.services?.isNotEmpty()!!) {
                 contractDto.services.map { it.copy(contractId = contractId) }.forEach {
@@ -82,14 +73,14 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @PostMapping("/{contractId}/services")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun createContractService(
         principal: Principal?,
         @PathVariable contractId: String,
         @RequestBody serviceDto: ServiceDto
     ): ResponseEntity<Any?> {
         return try {
-            val serviceId = serviceService.createService(serviceDto.toModelContract(principal.getName(), contractId))
+            val serviceId = serviceService.createService(serviceDto.toModelContractService(principal.getName(), contractId))
             ResponseEntity(serviceService.getServiceById(serviceId).toServiceDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
@@ -109,7 +100,7 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @PostMapping("/{contractId}/docs")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun uploadContractDoc(
         principal: Principal?,
         @PathVariable contractId: String,
@@ -174,15 +165,18 @@ class ContractController(private val contractService: ContractService, private v
 
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listActiveContract(
+        @RequestParam status: String?,
+        @RequestParam customerId: String?,
+        @RequestParam assetId: String?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
         logger.info("getting active contract list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val contractPage = contractService.listActiveContract(pageable)
+            val contractPage = contractService.listActiveContract(ContractRequestFilter(status?.let { ContractStatus.valueOf(it) }, assetId, customerId), pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", contractPage.totalElements.toString())
@@ -199,7 +193,7 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @GetMapping("/findByCustomer")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun findByCustomer(
         @RequestParam customer: String,
         @RequestParam(defaultValue = "0") page: Int,
@@ -225,15 +219,12 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @GetMapping("/{contractId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getContractById(@PathVariable contractId: String): ResponseEntity<Any?> {
         logger.info("getting contract by id $contractId")
         return try {
             val contract = contractService.getContractById(contractId)
-            ResponseEntity(contract.toContractDto(
-                assetService.getAssetByContractId(contractId),
-                serviceService.findServiceByContract(contractId)
-            ), HttpStatus.OK )
+            ResponseEntity(contract.toContractDto( serviceService.findServiceByContract(contractId)), HttpStatus.OK )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -245,7 +236,7 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @GetMapping("/{contractId}/docs")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getContractDocs(@PathVariable contractId: String): ResponseEntity<Any?> {
         logger.info("fetching contract documents for ContractId: $contractId")
         return try {
@@ -262,7 +253,7 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @GetMapping("/{contractId}/docs/{documentId}/download")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun downloadContractDoc(
         @PathVariable contractId: String,
         @PathVariable documentId: String) : ResponseEntity<Any?> {
@@ -290,7 +281,7 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @PutMapping("/{contractId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun updateContract(
         principal: Principal?,
         @PathVariable contractId: String,
@@ -321,7 +312,7 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @PatchMapping("/{contractId}/accept")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun accept(@PathVariable contractId: String): ResponseEntity<Any?> {
         logger.info("Accept Contract by id $contractId")
         return try {
@@ -339,7 +330,7 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @PatchMapping("/{assetId}/reject")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun reject(@PathVariable contractId: String): ResponseEntity<Any?> {
         logger.info("Reject Contract by id $contractId")
         return try {
@@ -357,7 +348,7 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @GetMapping("/{contractId}/services")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listActiveContractService(@PathVariable contractId: String): ResponseEntity<Any?> {
         logger.info("getting active contract service list")
         return try {
@@ -374,7 +365,7 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @DeleteMapping("/{contractId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun deleteContractById(principal: Principal?, @PathVariable contractId: String): ResponseEntity<Any> {
         logger.info("Deleting contract by id $contractId")
         return try {
@@ -401,7 +392,7 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @DeleteMapping("/{contractId}/docs/{documentId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun deleteContractDocs(
         principal: Principal?,
         @PathVariable contractId: String,

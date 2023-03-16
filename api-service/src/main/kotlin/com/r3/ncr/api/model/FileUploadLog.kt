@@ -19,7 +19,7 @@ data class FileUploadLog(
     @Column(name = "id")
     @GeneratedValue(generator = "system-uuid")
     @GenericGenerator(name = "system-uuid", strategy = "uuid2")
-    val id: String?,
+    val id: String? = null,
 
     @Column(name = "file_location")
     val fileLocation: String,

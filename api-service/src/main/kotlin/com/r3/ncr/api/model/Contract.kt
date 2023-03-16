@@ -12,7 +12,7 @@ data class Contract(
 
     @Id
     @Column(name = "id")
-    val id: String? = null,
+    val id: String?,
 
     @Column(name = "contract_nbr")
     val contractNbr: String,
@@ -26,7 +26,7 @@ data class Contract(
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: ContractStatus = ContractStatus.Pending,
+    val status: ContractStatus?,
 
     @Column(name = "start_date")
     val startDate: LocalDate,
@@ -54,15 +54,22 @@ data class Contract(
 
     @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
-    val customer: Customer?
+    val customer: Customer?,
+
+    @OneToMany(mappedBy = "asset")
+    val assets: Set<ContractAsset>?,
+
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
+    @JoinColumn(name = "CONTRACT_ID")
+    val services: Set<Service>?
 
 ) {
-    constructor(contractNbr: String, customer: Customer) : this(
-        "",
+    constructor(id: String?, contractNbr: String, customer: Customer?) : this(
+        id,
         contractNbr,
         ContractCategory.service,
         "",
-        ContractStatus.Pending,
+        null,
         LocalDate.now(),
         LocalDate.now(),
         "0",
@@ -71,23 +78,11 @@ data class Contract(
         LocalDateTime.now(),
         true,
         false,
-        customer
-    )
-
-    constructor(id: String?) : this(
-        id,
-        "",
-        ContractCategory.service,
-        "",
-        ContractStatus.Pending,
-        LocalDate.now(),
-        LocalDate.now(),
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        false,
+        customer,
+        null,
         null
     )
+
+    constructor(contractNbr: String, customer: Customer) : this("", contractNbr, customer)
+    constructor(id: String?) : this(id, "", null)
 }
