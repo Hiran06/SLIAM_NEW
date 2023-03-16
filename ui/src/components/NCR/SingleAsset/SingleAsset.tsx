@@ -69,7 +69,7 @@ const SingleAsset = () => {
     //   children: <AssetPendingTasks />,
     // },
     {
-      label: 'Asset Services',
+      label: 'Asset Entitlements',
       key: 'asset-services',
       children: <NCRServicesTable tableData={serviceData!} />,
     },
@@ -311,6 +311,7 @@ const SingleAsset = () => {
             redData={moveHistory.reconLocations}
             blueData={moveHistory.pastLocations}
             greenData={moveHistory.currentLocation}
+            height={576}
           />
         </Card>
       </Col>

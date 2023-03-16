@@ -87,11 +87,6 @@ const PendingTasksTable = () => {
     },
 
     {
-      title: 'Owner',
-      dataIndex: 'owner',
-      key: 'owner',
-    },
-    {
       title: 'Last Update',
       dataIndex: 'lastUpdate',
       key: 'lastUpdate',

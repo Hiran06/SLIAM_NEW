@@ -87,8 +87,6 @@ const ClientContracts: React.FC = () => {
     }
   };
 
-  const [tableSpan, setSpan] = useState<number>(24);
-
   return (
     <Row gutter={16}>
       <Col span={24}>

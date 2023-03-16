@@ -45,27 +45,27 @@ const ServicesTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<ServiceType> = [
     {
-      title: 'Service Number',
+      title: 'Entitlements Number',
       dataIndex: 'serviceNbr',
       key: 'serviceNbr',
     },
     {
-      title: 'Service Category',
+      title: 'Entitlements Category',
       dataIndex: 'serviceCategory',
       key: 'serviceCategory',
     },
     {
-      title: 'Service Description',
+      title: 'Entitlements Description',
       dataIndex: 'serviceDesc',
       key: 'serviceDesc',
     },
     {
-      title: 'Service Site',
+      title: 'Entitlements Site',
       dataIndex: 'siteId',
       key: 'siteId',
     },
     {
-      title: 'Service Status',
+      title: 'Entitlements Status',
       dataIndex: 'active',
       key: 'active',
       render: (text) => (
@@ -77,7 +77,7 @@ const ServicesTable: React.FC<tableDataProps> = ({
   return (
     <Row>
       <Col span={24}>
-        <Card title="Services" className="h-full">
+        <Card title="Entitlements" className="h-full">
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}

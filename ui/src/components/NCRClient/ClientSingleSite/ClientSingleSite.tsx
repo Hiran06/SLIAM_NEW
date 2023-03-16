@@ -224,12 +224,12 @@ const ClientSingleSite = () => {
                 {singleSite?.branchNo}
               </p>
             </li>
-            <li>
+            {/* <li>
               <p>
                 <span>Site Pulse: </span>
                 {singleSite?.sitePulse}
               </p>
-            </li>
+            </li> */}
             <li>
               <p>
                 <span>Site Duns: </span>
@@ -293,13 +293,14 @@ const ClientSingleSite = () => {
       <Col span={16}>
         <Card title="Current Site Location">
           <AssetMap
-            redData={[
+            siteData={[
               {
                 address: '29 3rd Ave, New York, NY 10003',
-                serial: 'NYC-12345678',
+                serial: '00000000',
                 coords: [40.7296371877748, -73.9893597123307],
               },
             ]}
+            height={576}
           />
         </Card>
       </Col>
@@ -370,14 +371,15 @@ const ClientSingleSite = () => {
           </Form.Item>
 
           <Form.Item label="Site Pulse">
-            <Input
-              placeholder="Enter Site Pulse"
-              disabled
+            <Radio.Group
               value={singleSite?.sitePulse}
-              onChange={(e) => {
-                setSingleSite({ ...singleSite!, sitePulse: e.target.value });
-              }}
-            />
+              onChange={(e) =>
+                setSingleSite({ ...singleSite!, sitePulse: e.target.value })
+              }
+            >
+              <Radio value="true">Yes</Radio>
+              <Radio value="false">No</Radio>
+            </Radio.Group>
           </Form.Item>
           <Form.Item label="Geo Tag">
             <Input

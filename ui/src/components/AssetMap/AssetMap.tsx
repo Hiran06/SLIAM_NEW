@@ -12,12 +12,16 @@ type Props = {
   redData?: samplePinDataObj[];
   blueData?: samplePinDataObj[];
   greenData?: samplePinDataObj[];
+  siteData?: samplePinDataObj[];
+  height: number;
 };
 
 const AssetMap: React.FC<Props> = ({
   redData = [],
   greenData = [],
   blueData = [],
+  siteData = [],
+  height,
 }) => {
   const navigate = useNavigate();
   const origLocation = useLocation().pathname;
@@ -52,8 +56,8 @@ const AssetMap: React.FC<Props> = ({
   const ChangeView = () => {
     const map = useMap();
     map.setView(
-      dataCenter(redData?.concat(blueData, greenData)),
-      dataZoom(redData?.concat(blueData, greenData))
+      dataCenter(redData?.concat(blueData, greenData, siteData)),
+      dataZoom(redData?.concat(blueData, greenData, siteData))
     );
     return null;
   };
@@ -81,9 +85,9 @@ const AssetMap: React.FC<Props> = ({
   return (
     <>
       <MapContainer
-        center={dataCenter(redData?.concat(blueData, greenData))}
-        zoom={dataZoom(redData?.concat(blueData, greenData))}
-        style={{ width: '100%', height: 576 }}
+        center={dataCenter(redData?.concat(blueData, greenData, siteData))}
+        zoom={dataZoom(redData?.concat(blueData, greenData, siteData))}
+        style={{ width: '100%', height }}
       >
         <ChangeView />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -185,6 +189,40 @@ const AssetMap: React.FC<Props> = ({
                 '\n',
                 '\nAddress: ',
                 blueData[index].address
+              )}
+            </Popup>
+          </Marker>
+        ))}
+        {getCoords(siteData).map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={redIcon}
+            title={'Site No.: '.concat(
+              siteData[index].serial,
+              '\n',
+              'Address: ',
+              siteData[index].address
+            )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(getPath().concat('/sites/', siteData[index].serial));
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
+          >
+            <Popup>
+              {'Site No.: '.concat(
+                siteData[index].serial,
+                '\n',
+                '\nAddress: ',
+                siteData[index].address
               )}
             </Popup>
           </Marker>
