@@ -1,9 +1,19 @@
 import React, { useState } from 'react';
 
 import { BellOutlined, UserOutlined } from '@ant-design/icons';
-import { Layout, Menu, Row, Col, Avatar, Dropdown, MenuProps } from 'antd';
+import {
+  Layout,
+  Menu,
+  Row,
+  Col,
+  Avatar,
+  Dropdown,
+  MenuProps,
+  Button,
+} from 'antd';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
+import AuthServices from '../../../APIServices/AuthServices';
 import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
 import MainHeader from '../../Header/Header';
@@ -15,6 +25,16 @@ const { Header, Content } = Layout;
 
 const DashboardNCR: React.FC = () => {
   const location = useLocation();
+
+  const logout = async () => {
+    try {
+      const response = await AuthServices.logoutUser();
+      sessionStorage.removeItem('token');
+      return response;
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const items: MenuProps['items'] = [
     {
@@ -33,9 +53,9 @@ const DashboardNCR: React.FC = () => {
     {
       key: '2',
       label: (
-        <Link className={location.pathname === `${'/'}` ? 'active' : ''} to="/">
+        <Button type="link" size="small" onClick={() => logout()}>
           Logout
-        </Link>
+        </Button>
       ),
     },
   ];

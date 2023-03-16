@@ -18,4 +18,21 @@ const loginUser = async (user: any) => {
   }
 };
 
-export default { loginUser };
+/**
+ * @remarks
+ * Used to logout a user
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+
+const logoutUser = async () => {
+  try {
+    const response = await axios.get(`logout`);
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export default { loginUser, logoutUser };

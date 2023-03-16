@@ -44,8 +44,8 @@ const NCRHome = () => {
 
   useEffect(() => {
     fetchAssetTableData();
-    fetchAssetByStatus('Pending');
-    fetchAssetByStatus('Changes');
+    // fetchAssetByStatus('Pending');
+    // fetchAssetByStatus('Changes');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (

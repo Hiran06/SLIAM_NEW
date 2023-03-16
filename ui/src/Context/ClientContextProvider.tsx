@@ -39,7 +39,7 @@ export const ClientProvider = ({ children }: any) => {
   };
 
   useLayoutEffect(() => {
-    if (id !== null) {
+    if (id !== null && id !== undefined) {
       getClientById(id);
     } else {
       console.log('no id');

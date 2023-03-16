@@ -39,7 +39,8 @@ const Login = () => {
       console.log(response);
       setLoading(false);
       if (response.status === 200) {
-        sessionStorage.setItem('customer', response.data.access_token);
+        sessionStorage.setItem('token', response.data.access_token);
+        navigate('ncr');
       }
     } catch (error) {
       setLoading(false);
