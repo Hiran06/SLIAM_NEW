@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import axios from '../api/axios';
+import { axiosDefault } from '../api/axios';
 import { UserType } from '../models/UserType';
 
 /**
@@ -11,7 +11,7 @@ import { UserType } from '../models/UserType';
  */
 const getUsers = async () => {
   try {
-    const response = await axios.get(`users`, {});
+    const response = await axiosDefault.get(`users`, {});
     return response;
   } catch (error) {
     throw error;
@@ -28,7 +28,7 @@ const getUsers = async () => {
 
 const createNewUser = async (user?: UserType) => {
   try {
-    const response = await axios.post(`users`, {
+    const response = await axiosDefault.post(`users`, {
       email: 'john.depro@r3.com',
       firstName: 'John',
       lastName: 'Deprvkovitz',
@@ -52,7 +52,7 @@ const createNewUser = async (user?: UserType) => {
 
 const getUserProfile = async (user: UserType) => {
   try {
-    const response = await axios.post(`users/profile`, user);
+    const response = await axiosDefault.post(`users/profile`, user);
     return response;
   } catch (error) {
     throw error;
@@ -69,7 +69,7 @@ const getUserProfile = async (user: UserType) => {
 
 const getUserByID = async (userID: UserType) => {
   try {
-    const response = await axios.post(`users`, userID);
+    const response = await axiosDefault.post(`users`, userID);
     return response;
   } catch (error) {
     throw error;
@@ -86,7 +86,7 @@ const getUserByID = async (userID: UserType) => {
 
 const deleteUser = async (userID: UserType) => {
   try {
-    const response = await axios.delete(`users/${userID}`, {});
+    const response = await axiosDefault.delete(`users/${userID}`, {});
     return response;
   } catch (error) {
     throw error;

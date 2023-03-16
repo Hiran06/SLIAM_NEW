@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import axios from '../api/axios';
+import { axiosDefault } from '../api/axios';
 import { AssetType } from '../models/AssetType';
 
 /**
@@ -11,7 +11,7 @@ import { AssetType } from '../models/AssetType';
  */
 const getAssets = async () => {
   try {
-    const response = await axios.get(`assets`, {});
+    const response = await axiosDefault.get(`assets`, {});
     return response;
   } catch (error) {
     throw error;
@@ -27,7 +27,10 @@ const getAssets = async () => {
  */
 const createNewAsset = async (asset: AssetType) => {
   try {
-    const response = await axios.post(`assets`, { ...asset, contract: null });
+    const response = await axiosDefault.post(`assets`, {
+      ...asset,
+      contract: null,
+    });
     return response;
   } catch (error) {
     throw error;
@@ -43,7 +46,7 @@ const createNewAsset = async (asset: AssetType) => {
  */
 const getAssetByID = async (assetID: string) => {
   try {
-    const response = await axios.get(`assets/${assetID}`, {});
+    const response = await axiosDefault.get(`assets/${assetID}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -59,7 +62,7 @@ const getAssetByID = async (assetID: string) => {
  */
 const deleteAsset = async (assetID: string) => {
   try {
-    const response = await axios.delete(`assets/${assetID}`);
+    const response = await axiosDefault.delete(`assets/${assetID}`);
     return response;
   } catch (error) {
     throw error;
@@ -75,7 +78,7 @@ const deleteAsset = async (assetID: string) => {
  */
 const updateAsset = async (assetID: string, asset: AssetType) => {
   try {
-    const response = await axios.put(`assets/${assetID}`, asset);
+    const response = await axiosDefault.put(`assets/${assetID}`, asset);
     return response;
   } catch (error) {
     throw error;
@@ -93,7 +96,7 @@ const updateAsset = async (assetID: string, asset: AssetType) => {
 
 const getAssetsByContractID = async (contractID: string) => {
   try {
-    const response = await axios.get(
+    const response = await axiosDefault.get(
       `/assets/findByContract?contract=${contractID}`,
       {}
     );
@@ -105,7 +108,7 @@ const getAssetsByContractID = async (contractID: string) => {
 
 const getAssetByCustomerID = async (customerID: string) => {
   try {
-    const response = await axios.get(
+    const response = await axiosDefault.get(
       `/assets/findByCustomer?customerId=${customerID}`,
       {}
     );
@@ -125,7 +128,7 @@ const getAssetByCustomerID = async (customerID: string) => {
 
 const acceptAsset = async (assetID: string) => {
   try {
-    const response = await axios.put(`assets/${assetID}/accept`, {});
+    const response = await axiosDefault.put(`assets/${assetID}/accept`, {});
     return response;
   } catch (error) {
     throw error;
@@ -142,7 +145,7 @@ const acceptAsset = async (assetID: string) => {
 
 const rejectAsset = async (assetID: string) => {
   try {
-    const response = await axios.put(`assets/${assetID}/reject`, {});
+    const response = await axiosDefault.put(`assets/${assetID}/reject`, {});
     return response;
   } catch (error) {
     throw error;
@@ -151,9 +154,12 @@ const rejectAsset = async (assetID: string) => {
 
 const getAssetsByStatus = async (status: string, customerID?: string) => {
   try {
-    const response = await axios.get(`assets/findByStatus?status=${status}`, {
-      params: { customerId: customerID },
-    });
+    const response = await axiosDefault.get(
+      `assets/findByStatus?status=${status}`,
+      {
+        params: { customerId: customerID },
+      }
+    );
     return response;
   } catch (error) {
     throw error;

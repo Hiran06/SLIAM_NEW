@@ -1,79 +1,231 @@
-/* eslint-disable react/jsx-props-no-spreading */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
-import { InboxOutlined } from '@ant-design/icons';
-import { UploadProps, message, Select } from 'antd';
-import Dragger from 'antd/lib/upload/Dragger';
+import {
+  Button,
+  Row,
+  Col,
+  Card,
+  Space,
+  Table,
+  TablePaginationConfig,
+  Tag,
+  Drawer,
+} from 'antd';
+import type { ColumnsType } from 'antd/es/table';
+import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useNavigate } from 'react-router-dom';
 
 import CSVServices from '../../../APIServices/CSVServices';
+import { LogType } from '../../../models/LogType';
+
+interface TableParams {
+  pagination?: TablePaginationConfig;
+  sortField?: string;
+  sortOrder?: string;
+  filters?: Record<string, FilterValue>;
+}
 
 const CSVUploads = () => {
-  const [uploadFileType, setUploadFileType] = React.useState('asset');
-  const props: UploadProps = {
-    name: 'file',
-    multiple: false,
-    accept: '.csv',
-    action: `http://localhost:8080/impex/import/${uploadFileType}`,
-    onChange(info) {
-      const { status } = info.file;
-      if (status !== 'uploading') {
-        console.log(info.file, info.fileList);
-      }
-      if (status === 'done') {
-        message.success(`${info.file.name} file uploaded successfully.`);
-        CSVServices.uploadCSV(uploadFileType, info.file.originFileObj).then(
-          (res) => {
-            console.log(res);
-            console.log(uploadFileType, 'file type');
-          }
+  const [data, setData] = useState<LogType[]>();
+  const [loading, setLoading] = useState(false);
+  const [exeUploadButtonLoading, setExeUploadButtonLoading] = useState(false);
+  const [downloadSourceFileButtonLoading, setUploadsourceFileButtonLoading] =
+    useState(false);
+  const [disableExeUploadButton, setDisableExeUploadButton] = useState(false);
+  const [disableUploadSourceFileButton, setDisableUploadSourceFileButton] =
+    useState(false);
+
+  const [tableParams, setTableParams] = useState<TableParams>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
+
+  const downloadExecutionSummaryFile = (log: LogType, fileName: string) => {
+    setExeUploadButtonLoading(true);
+    setDisableUploadSourceFileButton(true);
+    try {
+      CSVServices.downloadExecutionSummary(log.id).then((response) => {
+        const downloadUrl = window.URL.createObjectURL(
+          new Blob([response.data])
         );
-      } else if (status === 'error') {
-        message.error(`${info.file.name} file upload failed.`);
-      }
-    },
-    onDrop(e) {
-      console.log('Dropped files', e.dataTransfer.files);
-    },
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.setAttribute('download', fileName); // any other extension
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      });
+
+      setExeUploadButtonLoading(false);
+      setDisableUploadSourceFileButton(false);
+    } catch (error: any) {
+      console.log(error);
+      setExeUploadButtonLoading(false);
+      setDisableUploadSourceFileButton(false);
+    }
   };
 
-  return (
-    <>
-      <Select
-        defaultValue="Assets"
-        value={uploadFileType}
-        onChange={(e) => setUploadFileType(e)}
-        style={{ width: 120 }}
-      >
-        <Select.Option value="assets">Assets</Select.Option>
-        <Select.Option value="contracts">Contracts</Select.Option>
-        <Select.Option value="customers">Customers</Select.Option>
-        <Select.Option value="sites">Sites</Select.Option>
-        <Select.Option value="services">Services</Select.Option>
-      </Select>
-      <br />
-      <h3
-        style={{
-          textAlign: 'center',
-          marginTop: '1rem',
-          textTransform: 'capitalize',
-        }}
-      >
-        Upload {uploadFileType} data
-      </h3>
+  const downloadSourceFile = (log: LogType, fileName: string) => {
+    setUploadsourceFileButtonLoading(true);
+    setDisableExeUploadButton(true);
+    try {
+      CSVServices.downloadIngestedSourceData(log.id).then((response) => {
+        const downloadUrl = window.URL.createObjectURL(
+          new Blob([response.data])
+        );
 
-      <Dragger {...props} height={200}>
-        <p className="ant-upload-drag-icon">
-          <InboxOutlined />
-        </p>
-        <p className="ant-upload-text">
-          Click or drag file to this area to upload {uploadFileType}
-        </p>
-        <p className="ant-upload-hint">
-          Support for a single or bulk upload. Strictly prohibit from uploading
-          company data or other band files
-        </p>
-      </Dragger>
-    </>
+        const link = document.createElement('a');
+
+        link.href = downloadUrl;
+
+        link.setAttribute('download', fileName); // any other extension
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+      });
+      setUploadsourceFileButtonLoading(false);
+      setDisableExeUploadButton(false);
+    } catch (error: any) {
+      console.log(error);
+      setUploadsourceFileButtonLoading(false);
+      setDisableExeUploadButton(false);
+    }
+  };
+
+  const columns: ColumnsType<LogType> = [
+    {
+      title: 'File Name',
+      dataIndex: 'srcFile',
+      key: 'srcFile',
+    },
+    {
+      title: 'Summary',
+      dataIndex: 'summaryFile',
+      key: 'summaryFile',
+    },
+    {
+      title: 'Success Count',
+      dataIndex: 'successCount',
+      key: 'successCount',
+    },
+    {
+      title: 'Failed Count',
+      dataIndex: 'failedCount',
+      key: 'failedCount',
+    },
+    {
+      title: 'Execution Time',
+      dataIndex: 'executionTime',
+      key: 'executionTime',
+    },
+    {
+      title: 'File Type',
+      dataIndex: 'fileType',
+      key: 'fileType',
+    },
+    {
+      title: 'Uploaded By',
+      dataIndex: 'uploadedBy',
+      key: 'uploadedBy',
+    },
+    {
+      title: 'Updated At',
+      dataIndex: 'uploadedAt',
+      key: 'uploadedAt',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+    },
+
+    {
+      title: 'Source File',
+      key: 'action',
+      render: (_, record) => (
+        <>
+          <Space size="middle">
+            <Button
+              size="small"
+              type="primary"
+              loading={downloadSourceFileButtonLoading}
+              disabled={disableUploadSourceFileButton}
+              onClick={() =>
+                downloadExecutionSummaryFile(record!, record.srcFile)
+              }
+            >
+              Download
+            </Button>
+          </Space>
+        </>
+      ),
+    },
+    // {
+    //   title: 'Execution Summary',
+    //   key: 'action',
+    //   render: (_, record) => (
+    //     <>
+    //       <Space size="middle">
+    //         <Button
+    //           size="small"
+    //           type="primary"
+    //           loading={exeUploadButtonLoading}
+    //           disabled={disableExeUploadButton}
+    //           onClick={() =>
+    //             downloadExecutionSummaryFile(record!, record.srcFile)
+    //           }
+    //         >
+    //           Upload
+    //         </Button>
+    //       </Space>
+    //     </>
+    //   ),
+    // },
+  ];
+
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const response = await CSVServices.getUploadList();
+      setData(response.data);
+      setLoading(false);
+      setTableParams({
+        ...tableParams,
+        pagination: {
+          ...tableParams.pagination,
+          total: 10,
+          // 200 is mock data, you should read it from server
+          // total: data.totalCount,
+        },
+      });
+    } catch (error: any) {
+      console.log(error);
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <Row>
+      <Col span={24}>
+        <Card title="CSV Uploads" className="h-full">
+          <Table
+            columns={columns}
+            rowKey={(record) => record.id!}
+            dataSource={data}
+            pagination={tableParams.pagination}
+            loading={loading}
+          />
+        </Card>
+      </Col>
+    </Row>
   );
 };
 

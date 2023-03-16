@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import { InboxOutlined } from '@ant-design/icons';
 import {
@@ -13,9 +13,10 @@ import {
   message,
 } from 'antd';
 
-import CSVDownloads from './CSVDownloads/CSVDownloads';
+import CSVUploader from './CSVUploader/CSVUploader';
 import CSVUploads from './CSVUploads/CSVUploads';
 import CSVSevices from '../../APIServices/CSVServices';
+import CSVServices from '../../APIServices/CSVServices';
 import NCRUserProfile from '../NCR/NCRUserProfile/NCRUserProfile';
 
 const { Dragger } = Upload;
@@ -25,16 +26,22 @@ const CSVManagement = () => {
 
   const items: TabsProps['items'] = [
     {
-      label: 'Uploads',
-      key: 'uploads',
-      children: <CSVUploads />,
+      label: 'Uploader',
+      key: 'uploader',
+      children: <CSVUploader />,
     },
     {
-      label: 'Downloads',
-      key: 'downloads',
-      children: <CSVDownloads />,
+      label: 'Uploads History',
+      key: 'upload-history',
+      children: <CSVUploads />,
     },
   ];
+
+  useEffect(() => {
+    CSVServices.getUploadList().then((res) => {
+      console.log(res, 'response');
+    });
+  }, []);
 
   return (
     <Card title="CSV Management">

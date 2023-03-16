@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import axios from '../api/axios';
+import { axiosMultipart, axiosDefault } from '../api/axios';
 
 /**
  * @remarks
@@ -8,9 +8,22 @@ import axios from '../api/axios';
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
+
 const uploadCSV = async (csvRoute: string, file: any) => {
+  const formData = new FormData();
+  formData.append(csvRoute, file[0]);
+  //  formData.append('organizationId', organizationId);
+  //  formData.append('description', description);
   try {
-    const response = await axios.post(`/impex/import/${csvRoute}`, file);
+    const response = await axiosMultipart.post(
+      `/impex/import/${csvRoute}`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      }
+    );
     return response;
   } catch (error) {
     throw error;
@@ -27,7 +40,9 @@ const uploadCSV = async (csvRoute: string, file: any) => {
 
 const getUploadList = async () => {
   try {
-    const response = await axios.get('/impex/import/logs?page=0&size=50');
+    const response = await axiosDefault.get(
+      '/impex/import/logs?page=0&size=50'
+    );
     return response;
   } catch (error) {
     throw error;
@@ -44,7 +59,9 @@ const getUploadList = async () => {
 
 const downloadIngestedSourceData = async (jobId: string) => {
   try {
-    const response = await axios.get(`/impex/import/logs/${jobId}/srcfile`);
+    const response = await axiosDefault.get(
+      `/impex/import/logs/${jobId}/srcfile`
+    );
     return response;
   } catch (error) {
     throw error;
@@ -61,7 +78,9 @@ const downloadIngestedSourceData = async (jobId: string) => {
 
 const downloadExecutionSummary = async (jobId: string) => {
   try {
-    const response = await axios.get(`/impex/import/logs/${jobId}/summaryfile`);
+    const response = await axiosDefault.get(
+      `/impex/import/logs/${jobId}/summaryfile`
+    );
     return response;
   } catch (error) {
     throw error;

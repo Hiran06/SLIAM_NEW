@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import axios from '../api/axios';
+import { axiosDefault } from '../api/axios';
 import { SiteType } from '../models/SiteType';
 
 /**
@@ -11,7 +11,7 @@ import { SiteType } from '../models/SiteType';
  */
 const getSites = async () => {
   try {
-    const response = await axios.get(`sites`, {});
+    const response = await axiosDefault.get(`sites`, {});
     return response;
   } catch (error) {
     throw error;
@@ -28,7 +28,7 @@ const getSites = async () => {
 
 const getSiteByID = async (siteID: string) => {
   try {
-    const response = await axios.get(`sites/${siteID}`, {});
+    const response = await axiosDefault.get(`sites/${siteID}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -45,7 +45,7 @@ const getSiteByID = async (siteID: string) => {
 
 const deleteSiteByID = async (siteID: string) => {
   try {
-    const response = await axios.delete(`sites/${siteID}`, {});
+    const response = await axiosDefault.delete(`sites/${siteID}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -62,7 +62,7 @@ const deleteSiteByID = async (siteID: string) => {
 
 const getAllSitesByCustomerID = async (customerID: string) => {
   try {
-    const response = await axios.get(
+    const response = await axiosDefault.get(
       `sites/findByCustomer?customer=${customerID}`,
       {}
     );
@@ -82,7 +82,7 @@ const getAllSitesByCustomerID = async (customerID: string) => {
 
 const createNewSite = async (siteID: string, site: SiteType) => {
   try {
-    const response = await axios.put(`sites/${siteID}`, site);
+    const response = await axiosDefault.put(`sites/${siteID}`, site);
     return response;
   } catch (error) {
     throw error;
@@ -99,7 +99,7 @@ const createNewSite = async (siteID: string, site: SiteType) => {
 
 const updateSite = async (siteID: string, site: SiteType) => {
   try {
-    const response = await axios.put(`sites/${siteID}`, site);
+    const response = await axiosDefault.put(`sites/${siteID}`, site);
     return response;
   } catch (error) {
     throw error;
@@ -116,7 +116,7 @@ const updateSite = async (siteID: string, site: SiteType) => {
 
 const acceptSite = async (siteID: SiteType) => {
   try {
-    const response = await axios.put(`sites/${siteID}/accept`, {});
+    const response = await axiosDefault.put(`sites/${siteID}/accept`, {});
     return response;
   } catch (error) {
     throw error;
@@ -133,7 +133,7 @@ const acceptSite = async (siteID: SiteType) => {
 
 const rejectSite = async (siteID: SiteType) => {
   try {
-    const response = await axios.put(`sites/${siteID}/reject`, {});
+    const response = await axiosDefault.put(`sites/${siteID}/reject`, {});
     return response;
   } catch (error) {
     throw error;

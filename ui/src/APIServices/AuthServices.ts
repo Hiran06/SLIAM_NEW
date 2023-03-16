@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import axios from '../api/axios';
+import { axiosDefault } from '../api/axios';
 
 /**
  * @remarks
@@ -11,7 +11,7 @@ import axios from '../api/axios';
 
 const loginUser = async (user: any) => {
   try {
-    const response = await axios.post(`login`, user);
+    const response = await axiosDefault.post(`login`, user);
     return response;
   } catch (error) {
     throw error;
@@ -28,7 +28,7 @@ const loginUser = async (user: any) => {
 
 const logoutUser = async () => {
   try {
-    const response = await axios.get(`logout`);
+    const response = await axiosDefault.get(`logout`);
     return response;
   } catch (error) {
     throw error;
