@@ -95,7 +95,6 @@ data class AssetData(
     val serviceMismatched: Boolean = false,
 
     val lastService: LocalDateTime?,
-    val lastUpdate: LocalDateTime,
     val services: Set<String>?,
     val contracts: Set<String>?
   )

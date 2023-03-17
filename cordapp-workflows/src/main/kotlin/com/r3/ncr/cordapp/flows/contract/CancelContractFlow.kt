@@ -1,3 +1,4 @@
+package com.r3.ncr.cordapp.flows.contract
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
@@ -50,7 +51,7 @@ object CancelContractFlow {
                 .addOutputState(outputContractState)
                 .addCommand(
                     ContractContract.Commands.Issue(),
-                    listOf(ourIdentity.owningKey, client.owningKey)
+                    listOf(owner.owningKey, client.owningKey)
                 )
 
             // Verify that the transaction is valid.

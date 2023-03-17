@@ -1,3 +1,5 @@
+package com.r3.ncr.cordapp.flows.asset
+
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.FlowResult
@@ -46,7 +48,7 @@ object CancelAssetFlow {
                 .addOutputState(outputAssetState)
                 .addCommand(
                     AssetContract.Commands.Delete(),
-                    listOf(ourIdentity.owningKey, client.owningKey)
+                    listOf(owner.owningKey, client.owningKey)
                 )
 
             // Verify that the transaction is valid.
@@ -56,13 +58,9 @@ object CancelAssetFlow {
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
 
             // Send the state to the counterparty, and receive it back with their signature.
-
-            // Send the state to the counterparty, and receive it back with their signature.
             val counterparty = if (ourIdentity == owner) client else owner
             val otherPartySession = initiateFlow(counterparty)
-            val fullySignedTx = subFlow(
-                CollectSignaturesFlow(partSignedTx, listOf(otherPartySession))
-            )
+            val fullySignedTx = subFlow(CollectSignaturesFlow(partSignedTx, listOf(otherPartySession)))
 
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))

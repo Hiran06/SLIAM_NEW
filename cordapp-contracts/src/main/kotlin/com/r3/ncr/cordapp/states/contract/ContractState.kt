@@ -21,7 +21,7 @@ data class ContractState(
     val services: Set<String>,
 
     val actionOwner: String,
-    val lastUpdate: LocalDateTime,
+    val lastUpdate: LocalDateTime?,
     val assetUpdated: Boolean? = false,
     val serviceUpdated: Boolean? = false,
 
@@ -62,7 +62,6 @@ data class ContractData(
     //val contractAttachmentHash: AttachmentHash?,
     val assets: Set<String>?,
     val services: Set<String>,
-    val updatedAt: LocalDateTime,
     val assetUpdated: Boolean?,
     val serviceUpdated: Boolean?
 )

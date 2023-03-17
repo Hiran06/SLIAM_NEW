@@ -100,7 +100,7 @@ object AutomatedAssetUpdateFlow {
             txBuilder.addOutputState(outputAssetState, AssetContract.ID)
 
             txBuilder.addCommand(Command(AssetProposalContract.Commands.AutoAccept(), listOf(proposer.owningKey, proposee.owningKey)))
-            txBuilder.addCommand(Command(AssetContract.Commands.AutoUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
+            txBuilder.addCommand(Command(AssetContract.Commands.AutoUpdate(), listOf(owner.owningKey, client.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)

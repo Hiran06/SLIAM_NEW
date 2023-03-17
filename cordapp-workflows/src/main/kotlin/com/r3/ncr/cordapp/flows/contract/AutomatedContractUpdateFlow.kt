@@ -79,7 +79,7 @@ object AutomatedContractUpdateFlow {
             txBuilder.addOutputState(outputProposalState, ContractProposalContract.ID)
             txBuilder.addOutputState(outputContractState, ContractContract.ID)
             txBuilder.addCommand(Command(ContractProposalContract.Commands.AutoAccept(), listOf(proposer.owningKey, proposee.owningKey)))
-            txBuilder.addCommand(Command(ContractContract.Commands.AutoUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
+            txBuilder.addCommand(Command(ContractContract.Commands.AutoUpdate(), listOf(owner.owningKey, client.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)
