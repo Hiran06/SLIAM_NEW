@@ -25,7 +25,6 @@ class AssetContract : Contract {
 
         when (tx.commands[0].value) {
             is Commands.Issue -> {
-                val inputAssetState: AssetState = tx.inputsOfType<AssetState>()[0]
                 val outputAssetState: AssetState = tx.outputsOfType<AssetState>()[0]
 
                 requireThat {

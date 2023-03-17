@@ -4,7 +4,6 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.states.ActionOwner
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
@@ -81,7 +80,7 @@ object AutomatedAssetUpdateFlow {
                 lastUpdate = serviceHub.localDateTime(),
                 services = if(serviceUpdated) outputProposalState.services else outputProposalState.services,
                 contracts = if(contractUpdated) outputProposalState.contracts else outputProposalState.contracts,
-                actionOwner = ActionOwner.valueOf(ourIdentity.name.organisation),
+                actionOwner = ourIdentity.name.organisation,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
                 serviceUpdated  = serviceUpdated,
@@ -101,7 +100,7 @@ object AutomatedAssetUpdateFlow {
             txBuilder.addOutputState(outputAssetState, AssetContract.ID)
 
             txBuilder.addCommand(Command(AssetProposalContract.Commands.AutoAccept(), listOf(proposer.owningKey, proposee.owningKey)))
-            txBuilder.addCommand(Command(AssetContract.Commands.AutoUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
+            txBuilder.addCommand(Command(AssetContract.Commands.AutoUpdate(), listOf(owner.owningKey, client.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)

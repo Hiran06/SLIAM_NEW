@@ -1,7 +1,6 @@
 package com.r3.ncr.cordapp.states.contract
 
 import com.r3.ncr.cordapp.contracts.ContractContract
-import com.r3.ncr.cordapp.states.ActionOwner
 import net.corda.core.contracts.BelongsToContract
 import net.corda.core.contracts.LinearState
 import net.corda.core.contracts.StateRef

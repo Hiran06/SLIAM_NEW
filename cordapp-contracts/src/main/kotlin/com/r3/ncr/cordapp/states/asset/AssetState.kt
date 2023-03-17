@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.states.asset
 
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.states.ActionOwner
 import net.corda.core.contracts.BelongsToContract
 import net.corda.core.contracts.LinearState
 import net.corda.core.contracts.UniqueIdentifier
@@ -33,7 +32,7 @@ data class AssetState(
     val ownerUpdated: Boolean = false,
     val serviceMismatched: Boolean = false,
 
-    val actionOwner: ActionOwner,
+    val actionOwner: String,
     val lastUpdate: LocalDateTime?,
     val services: Set<String>?,
     val contracts: Set<String>?,
@@ -96,7 +95,6 @@ data class AssetData(
     val serviceMismatched: Boolean = false,
 
     val lastService: LocalDateTime?,
-    val lastUpdate: LocalDateTime,
     val services: Set<String>?,
     val contracts: Set<String>?
   )

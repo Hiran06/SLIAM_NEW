@@ -14,7 +14,7 @@
 
             <column name="ID" type="UUID"/>
             <column name="CONTRACT_NBR" type="VARCHAR2(20)" />
-            <column name="STATUS" type="VARCHAR2(10)">
+            <column name="STATUS" type="INT">
                 <constraints nullable="false"/>
             </column>
             <column name="ASSET_UPDATED" type="BOOLEAN" />

@@ -1,6 +1,5 @@
 package com.r3.ncr.api.service
 
-import IssueAssetFlow
 import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.repository.AssetRepository
