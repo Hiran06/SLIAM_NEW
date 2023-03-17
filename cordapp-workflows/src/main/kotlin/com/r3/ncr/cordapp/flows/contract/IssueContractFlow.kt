@@ -1,9 +1,8 @@
 
 import co.paralleluniverse.fibers.Suspendable
-import com.r3.ncr.cordapp.contracts.AssetContract
+import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.states.ActionOwner
 import com.r3.ncr.cordapp.states.contract.ContractData
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.states.contract.ContractStatus
@@ -20,7 +19,7 @@ import java.util.*
 object IssueContractFlow {
     @InitiatingFlow
     @StartableByRPC
-    class IssueContractInitiator(private val contractData: ContractData) : FlowLogic<FlowResult<UniqueIdentifier>>() {
+    class Initiator(private val contractData: ContractData) : FlowLogic<FlowResult<UniqueIdentifier>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
@@ -42,14 +41,14 @@ object IssueContractFlow {
                 assets = contractData.assets,
                 owner = owner,
                 client = client,
-                actionOwner = ActionOwner.valueOf(ourIdentity.name.organisation)
+                actionOwner = ourIdentity.name.organisation
             )
 
             //Compositing the transaction
             val txBuilder = TransactionBuilder(notary)
                 .addOutputState(newContract)
                 .addCommand(
-                    AssetContract.Commands.Issue(),
+                    ContractContract.Commands.Issue(),
                     listOf(ourIdentity.owningKey, client.owningKey)
                 )
 
@@ -74,8 +73,8 @@ object IssueContractFlow {
         }
     }
 
-    @InitiatedBy(IssueContractInitiator::class)
-    class IssueContractResponder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
+    @InitiatedBy(Initiator::class)
+    class Responder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
         @Suspendable
         override fun call(): SignedTransaction {
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {

@@ -5,7 +5,6 @@ import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.states.ActionOwner
 import com.r3.ncr.cordapp.states.asset.*
 import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.flows.*
@@ -52,7 +51,7 @@ object AssetProposalAcceptanceFlow {
                 lastUpdate = serviceHub.localDateTime(),
                 services = if(serviceUpdated) inputProposalState.services else inputAssetState.services,
                 contracts = if(contractUpdated) inputProposalState.contracts else inputAssetState.contracts,
-                actionOwner = ActionOwner.valueOf(ourIdentity.name.organisation),
+                actionOwner = ourIdentity.name.organisation,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
                 serviceUpdated  = serviceUpdated,
