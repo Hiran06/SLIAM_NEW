@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.UserDto
+import org.keycloak.adapters.springsecurity.authentication.KeycloakLogoutHandler
 import org.keycloak.admin.client.Keycloak
 import org.keycloak.representations.idm.CredentialRepresentation
 import org.keycloak.representations.idm.GroupRepresentation
@@ -95,40 +96,4 @@ open class KeycloakManagementServiceImpl(
         userResource.get(userId).update(user)
     }
 
-    override fun logoutUserSession(token: String) {
-        //keycloak.tokenManager().invalidate(token)
-        // /auth/realms/{realmName}/protocol/openid-connect/revoke
-    }
-
-    /*override fun accessTokenByUsernameAndPassword(userName: String, password: String): AccessTokenResponse {
-        val authClient: AuthzClient = AuthzClient.create(buildConfiguration())
-        return authClient.obtainAccessToken(userName,password)
-    }
-
-    private fun buildConfiguration(): org.keycloak.authorization.client.Configuration {
-        val clientCredentials: MutableMap<String, Any> = HashMap()
-        clientCredentials["grant_type"] = "password"
-        clientCredentials["secret"] = clientSecret
-        return org.keycloak.authorization.client.Configuration (
-            authServerUrl, realm, clientId, clientCredentials, null
-        )
-    }
-
-    override fun refreshAccessToken(refreshToken: String): AccessTokenResponse {
-        val url = authServerUrl + "/realms/${realm}/protocol/openid-connect/token"
-        val http = Http(
-            buildConfiguration()
-        ) { _: Map<String?, List<String?>?>?, _: Map<String?, String?>? -> }
-        return http.post<AccessTokenResponse>(url)
-            .authentication()
-            .client()
-            .form()
-            .param("grant_type", "refresh_token")
-            .param("refresh_token", refreshToken)
-            .param("client_id", clientId)
-            .param("client_secret", clientSecret)
-            .response()
-            .json(AccessTokenResponse::class.java)
-            .execute()
-    }*/
 }

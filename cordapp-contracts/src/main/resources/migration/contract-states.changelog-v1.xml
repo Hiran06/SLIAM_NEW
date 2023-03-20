@@ -14,6 +14,7 @@
 
             <column name="ID" type="UUID"/>
             <column name="CONTRACT_NBR" type="VARCHAR2(20)" />
+            <column name="CUSTOMER_ID" type="UUID" />
             <column name="STATUS" type="INT">
                 <constraints nullable="false"/>
             </column>
@@ -22,7 +23,7 @@
             <column name="SERVICES" type="NVARCHAR2(100)" />
             <column name="ASSETS" type="NVARCHAR2(200)" />
             <column name="ACTION_OWNER" type="VARCHAR2(10)" />
-            <column name="LAST_UPDATE" type="TIMESTAMP" />
+            <column name="UPDATED_AT" type="TIMESTAMP" />
 
         </createTable>
     </changeSet>

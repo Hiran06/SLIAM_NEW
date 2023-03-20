@@ -17,19 +17,19 @@ import net.corda.core.utilities.ProgressTracker
 object ContractProposalRejectionFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: UniqueIdentifier, val rejectionReason: String?) : FlowLogic<Unit>() {
+    class Initiator(val proposalId: String, val rejectionReason: String?) : FlowLogic<Unit>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call() {
             // Retrieving the input from the vault.
-            val inputCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(proposalId))
+            val inputCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputContractProposalStateAndRef = serviceHub.vaultService.queryBy<ContractProposalState>(inputCriteria).states.single()
             val input = inputContractProposalStateAndRef.state.data
 
             // Creating the output.
             val output = input.copy(contractStateRef = inputContractProposalStateAndRef.ref,
-                status = ContractProposalStatus.REJECTED,
+                status = ContractProposalStatus.Rejected,
                 rejectionReason = rejectionReason)
 
             // Creating the command.

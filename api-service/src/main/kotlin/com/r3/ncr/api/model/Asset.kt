@@ -1,7 +1,7 @@
 package com.r3.ncr.api.model
 
-import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
 import javax.persistence.*
 

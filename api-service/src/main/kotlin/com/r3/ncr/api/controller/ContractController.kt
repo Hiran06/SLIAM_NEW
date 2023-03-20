@@ -5,10 +5,10 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.ContractRequestFilter
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.model.ContractDoc
-import com.r3.ncr.api.model.enum.ContractStatus
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.ServiceService
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -46,7 +46,7 @@ class ContractController(private val contractService: ContractService, private v
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun createContract(principal: Principal?, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
         return try {
-            val contractId = contractService.createContract(contractDto.toModel(principal.getName()))
+            val contractId = contractService.createContract(contractDto, principal.getName())
 
             if(contractDto.services?.isNotEmpty()!!) {
                 contractDto.services.map { it.copy(contractId = contractId) }.forEach {
@@ -289,8 +289,8 @@ class ContractController(private val contractService: ContractService, private v
     ): ResponseEntity<Any?> {
         logger.info("Updating contract by id $contractId")
         return try {
-            val contract = contractService.updateContract(contractId, contractDto.toModel(principal.getName()))
-            ResponseEntity(contract.toContractDto(), HttpStatus.OK)
+            val proposalId = contractService.proposeUpdate(contractId, contractDto, principal.getName())
+            ResponseEntity(proposalId, HttpStatus.OK)
         } catch (ex: Exception) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {

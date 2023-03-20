@@ -63,7 +63,7 @@ Then type: (to run the nodes)
 ## Asset 
  # IssueAssetFlow
 ```
- flow start com.r3.ncr.cordapp.flows.asset.IssueAssetFlow$Initiator assetData: {"productId":"PR-2142521","serialNbr":"SR-512985","serviceProviderId":"NCR","owner":"NCR","softwareKeyId":"v2.251222.","locationId":"3425","customerId":"1213","retired":false, "services": ["atm_reloca","atm_repairs"]}
+flow start com.r3.ncr.cordapp.flows.asset.IssueAssetFlow$Initiator assetData: {"productId":"PR-2142521","serialNbr":"SR-512985","serviceProviderId":"NCR","owner":"NCR","softwareKeyId":"v2.251222.","locationId":"3425","customerId":"1213","retired":false, "services": ["atm_reloca","atm_repairs"]}
 ```
 
 # ProposeUpdateFlow

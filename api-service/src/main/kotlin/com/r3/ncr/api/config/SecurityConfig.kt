@@ -13,6 +13,9 @@ import org.springframework.security.core.authority.mapping.SimpleAuthorityMapper
 import org.springframework.security.core.session.SessionRegistryImpl
 import org.springframework.security.web.authentication.session.RegisterSessionAuthenticationStrategy
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy
+import org.springframework.web.cors.CorsConfiguration
+import org.springframework.web.cors.CorsConfigurationSource
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
 enum class SecurityRole(val roleName: String) {
     NCR_ADMIN("ncr-admin"),
@@ -51,21 +54,37 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
         return RegisterSessionAuthenticationStrategy(SessionRegistryImpl())
     }
 
+    /*override fun configure(http: HttpSecurity) {
+        super.configure(http)
+        http.authorizeRequests()
+            .antMatchers("/authenticated/admin*").hasAuthority(SecurityRole.manawan_ADMIN.roleName)
+            .antMatchers("/authenticated/onboarder*").hasAuthority(SecurityRole.manawan_ONBOARDER.roleName)
+            .antMatchers("/authenticated/investor*").hasAuthority(SecurityRole.manawan_INVESTOR.roleName)
+            .anyRequest().permitAll()
+            .and().csrf().disable()
+    }*/
+
     override fun configure(http: HttpSecurity) {
         super.configure(http)
-
-        http.csrf().disable()
+        http.cors()
+            .configurationSource(corsConfigurationSource()).and()
             .authorizeRequests()
-            .antMatchers("/login*").permitAll()
-            .antMatchers("/logout*").permitAll()
-            .anyRequest().authenticated()
-
-        //http.authorizeRequests()
-            //.antMatchers("/authenticated/admin*").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
-           // .antMatchers("/login**").permitAll()
-            //.and().authenticationProvider(getKeycloakAuthenticationProvider())
+            .antMatchers("/","/login", "/refreshAccessToken").permitAll()
+            .anyRequest().permitAll()
+            .and().csrf().disable()
     }
 
+    @Bean
+    open fun corsConfigurationSource(): CorsConfigurationSource {
+        val source = UrlBasedCorsConfigurationSource()
+        val config = CorsConfiguration()
+        config.allowedOrigins = listOf ("localhost:3000","*");
+        config.allowCredentials = true
+        config.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With")
+        config.allowedMethods = listOf<String>("POST", "PUT", "GET", "DELETE")
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
 
 }
 

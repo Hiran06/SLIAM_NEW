@@ -2,13 +2,12 @@ package com.r3.ncr.cordapp.flows.contract
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
+import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.states.contract.ContractData
-import com.r3.ncr.cordapp.states.contract.ContractState
-import com.r3.ncr.cordapp.states.contract.ContractStatus
+import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
-import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.contracts.requireThat
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
@@ -20,22 +19,25 @@ import java.util.*
 object IssueContractFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(private val contractData: ContractData) : FlowLogic<FlowResult<UniqueIdentifier>>() {
+    class Initiator(private val contractData: ContractData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<UniqueIdentifier> {
+        override fun call(): FlowResult<UUID> {
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
+            val proposer = ourIdentity
+            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
+
             //Building the output Contract state based on ContractData
-            val newContract = ContractState(
-                status = ContractStatus.INITIALIZED,
+            val outputContractState = ContractState(
+                status = ContractStatus.Initialized,
                 contractNbr = contractData.contractNbr,
-                //contractAttachmentHash = contractData.contractAttachmentHash,
-                lastUpdate = serviceHub.localDateTime(),
+                customerId = contractData.customerId,
+                updatedAt = serviceHub.localDateTime(),
                 assetUpdated = contractData.assetUpdated,
                 serviceUpdated = contractData.serviceUpdated,
                 services = contractData.services,
@@ -45,21 +47,39 @@ object IssueContractFlow {
                 actionOwner = ourIdentity.name.organisation
             )
 
-            //Compositing the transaction
-            val txBuilder = TransactionBuilder(notary)
-                .addOutputState(newContract)
-                .addCommand(
-                    ContractContract.Commands.Issue(),
-                    listOf(owner.owningKey, client.owningKey)
-                )
+            val outputProposalState = ContractProposalState(
+                contractStateRef = null,
+                status = ContractProposalStatus.Initialized,
+                contractId = outputContractState.linearId.id,
+                customerId = contractData.customerId,
+                services = contractData.services,
+                assets = contractData.assets,
+                owner = owner,
+                client = client,
+                proposer = proposer,
+                proposee = proposee,
+                createdAt = serviceHub.localDateTime(),
+                updatedAt = serviceHub.localDateTime(),
+                actionOwner = ourIdentity.name.organisation
+            )
 
-            // Verify that the transaction is valid.
-            txBuilder.verify(serviceHub)
+            //Compositing the transaction
+            lateinit var txBuilder: TransactionBuilder
+            try {
+                val txBuilder = TransactionBuilder(notary)
+                    .addOutputState(outputProposalState)
+                    .addOutputState(outputContractState)
+                    .addCommand(ContractProposalContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(ContractContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
+
+                txBuilder.verify(serviceHub)
+            } catch (e: Exception) {
+                return FlowResult.Error(StatusCode.CONTRACT_VERIFICATION_FAILURE, e, "ContractProposalContract, ContractContract", "Match")
+            }
+
 
             // Sign the transaction.
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
-
-            // Send the state to the counterparty, and receive it back with their signature.
 
             // Send the state to the counterparty, and receive it back with their signature.
             val otherPartySession = initiateFlow(client)
@@ -68,7 +88,7 @@ object IssueContractFlow {
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))
 
-            return FlowResult.Success(finalisedTx.tx.outputsOfType<ContractState>().single().linearId)
+            return FlowResult.Success(finalisedTx.tx.outputsOfType<ContractState>().single().linearId.id)
         }
     }
 

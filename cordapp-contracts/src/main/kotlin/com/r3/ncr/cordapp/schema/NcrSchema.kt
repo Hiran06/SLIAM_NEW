@@ -46,29 +46,26 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "serial_nbr")
         val serialNbr: String,
 
-        @Column(name = "owner")
-        val assetOwner: String?,
-
         @Column(name = "service_provider_id")
-        val serviceProviderId: String?,
+        val serviceProviderId: UUID?,
 
         @Column(name = "customer_id")
-        val customerId: String?,
+        val customerId: UUID?,
 
         @Column(name = "software_key_id")
         val softwareKeyId: String?,
 
-        @Column(name = "location_id")
-        val locationId: String?,
+        @Column(name = "site_id")
+        val siteId: UUID?,
 
         @Column(name = "at_destination")
         val atDestination: Boolean?,
 
-        @Column(name = "location_updated")
-        val locationUpdated: Boolean?,
-
         @Column(name = "retired")
         val retired: Boolean?,
+
+        @Column(name = "location_updated")
+        val locationUpdated: Boolean?,
 
         @Column(name = "contract_updated")
         val contractUpdated: Boolean?,
@@ -85,16 +82,16 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "action_owner")
         val actionOwner: String,
 
-        @Column(name = "last_update")
-        val lastUpdate: LocalDateTime?,
+        @Column(name = "updated_at")
+        val updatedAt: LocalDateTime?,
 
         @Column(name = "services")
-        @Convert(converter = SetStringConverter::class)
-        val services: Set<String>?,
+        @Convert(converter = ListStringConverter::class)
+        val services: List<String>?,
 
         @Column(name = "contracts")
-        @Convert(converter = SetStringConverter::class)
-        val contracts: Set<String>?
+        @Convert(converter = ListStringConverter::class)
+        val contracts: List<String>?
 
     ) : PersistentState(), Serializable
 
@@ -108,6 +105,9 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "contract_nbr")
         val contractNbr: String,
 
+        @Column(name = "customer_id")
+        val customerId: UUID?,
+
         @Column(name = "status")
         val status: ContractStatus,
 
@@ -118,32 +118,36 @@ object NcrSchemaV1 : MappedSchema(
         val serviceUpdated: Boolean?,
 
         @Column(name = "services")
-        @Convert(converter = SetStringConverter::class)
-        val services: Set<String>?,
+        @Convert(converter = ListStringConverter::class)
+        val services: List<String>?,
 
         @Column(name = "assets")
-        @Convert(converter = SetStringConverter::class)
-        val assets: Set<String>?,
+        @Convert(converter = ListStringConverter::class)
+        val assets: List<String>?,
 
         @Column(name = "action_owner")
         val actionOwner: String,
 
-        @Column(name = "last_update")
-        val lastUpdate: LocalDateTime?
+        @Column(name = "updated_at")
+        val updatedAt: LocalDateTime?
 
     ) : PersistentState(), Serializable
 
 }
 
 @Converter
-class SetStringConverter : AttributeConverter<Set<String>, String> {
-    override fun convertToDatabaseColumn(attribute: Set<String>): String {
-        return attribute.stream()
-            .map(String::toString)
-            .collect(Collectors.joining(","))
+class ListStringConverter : AttributeConverter<List<String>, String> {
+    override fun convertToDatabaseColumn(attribute: List<String>?): String? {
+        return attribute?.stream()
+            ?.map(String::toString)
+            ?.collect(Collectors.joining(","))
     }
 
-    override fun convertToEntityAttribute(dbData: String): Set<String> {
-        return HashSet(dbData.split(","))
+    override fun convertToEntityAttribute(dbData: String?): List<String>? {
+        return if (dbData != null) {
+            ArrayList(dbData.split(","))
+        }else{
+            null
+        }
     }
 }

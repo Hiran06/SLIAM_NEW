@@ -1,5 +1,6 @@
 package com.r3.ncr.api.model.enum
 
+/*
 enum class ContractStatus {
     Active,
     Hold,
@@ -11,4 +12,4 @@ enum class ContractStatus {
     Aborted,
     NonStarted,
     EndOfLife
-}
+}*/

@@ -1,10 +1,7 @@
 package com.r3.ncr.api.dto.filter
 
-import com.r3.ncr.api.dto.CustomerDto
-import com.r3.ncr.api.model.enum.AssetStatus
-import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.model.enum.ContractCategory
-import com.r3.ncr.api.model.enum.ContractStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 

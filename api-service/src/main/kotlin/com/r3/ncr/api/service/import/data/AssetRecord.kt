@@ -1,11 +1,10 @@
 package com.r3.ncr.api.service.import.data
 
 import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
 
 data class AssetRecord(

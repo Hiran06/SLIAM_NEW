@@ -19,12 +19,12 @@ import net.corda.core.utilities.ProgressTracker
 object AssetUpdateProposalFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val updateAssetData: UpdateAssetData) : FlowLogic<Unit>() {
+    class Initiator(val assetUpdateData: AssetUpdateData) : FlowLogic<Unit>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call(): Unit {
-            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(updateAssetData.assetId)))
+            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, assetUpdateData.assetId)))
             val inputAssetStateAndRef = serviceHub.vaultService.queryBy<AssetState>(inputAssetCriteria).states.single()
 
             //Flow Constraints
@@ -48,21 +48,23 @@ object AssetUpdateProposalFlow {
             // Creating the output.
             val output = AssetProposalState(
                 assetStateRef = inputAssetStateAndRef.ref,
-                status = AssetProposalStatus.PROPOSED,
-                assetId = updateAssetData.assetId,
-                serviceProviderId = updateAssetData.serviceProviderId,
-                softwareKeyId = updateAssetData.softwareKeyId,
-                customerId = updateAssetData.customerId,
-                locationId = updateAssetData.locationId,
-                atDestination = updateAssetData.atDestination,
-                retired = updateAssetData.retired,
-                lastUpdate = serviceHub.localDateTime(),
-                services = updateAssetData.services,
-                contracts = updateAssetData.contracts,
+                status = AssetProposalStatus.Proposed,
+                assetId = assetUpdateData.assetId,
+                serviceProviderId = assetUpdateData.serviceProviderId,
+                softwareKeyId = assetUpdateData.softwareKeyId,
+                customerId = assetUpdateData.customerId,
+                siteId = assetUpdateData.siteId,
+                atDestination = assetUpdateData.atDestination,
+                retired = assetUpdateData.retired,
+                services = assetUpdateData.services,
+                contracts = assetUpdateData.contracts,
                 owner = owner,
                 client = client,
                 proposer = proposer,
-                proposee = proposee
+                proposee = proposee,
+                actionOwner = ourIdentity.name.organisation,
+                createdAt = serviceHub.localDateTime(),
+                updatedAt = serviceHub.localDateTime()
             )
 
             // Obtain a reference from a notary we wish to use.
@@ -82,7 +84,6 @@ object AssetUpdateProposalFlow {
 
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
-            //return finalisedTx.tx.outputsOfType<AssetUpdateProposalState>().single().linearId
         }
     }
 

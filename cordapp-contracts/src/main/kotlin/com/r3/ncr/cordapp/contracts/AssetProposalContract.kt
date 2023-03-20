@@ -14,26 +14,39 @@ class AssetProposalContract : Contract {
     }
 
     interface Commands : CommandData {
+        class Issue : Commands
         class ProposeUpdate : Commands
         class Accept : Commands
         class AutoAccept : Commands
-
         class Reject : Commands
         class Repropose : Commands
+        class Delete : Commands
 
     }
 
     override fun verify(tx: LedgerTransaction) {
 
         when (tx.commands[0].value) {
+
+            is Commands.Issue -> {
+                requireThat {
+                    "This transaction should only input one state".using(tx.inputs.isEmpty())
+                    "This transaction should have one input AssetProposalState".using(
+                        tx.inputsOfType<AssetProposalState>().isEmpty()
+                    )
+                    "This transaction should only output one state".using(tx.outputs.size == 1)
+                    "This transaction should output one AssetProposalState".using(tx.outputsOfType<AssetProposalState>().size == 1)
+                    "This transaction should output one AssetState".using(tx.outputsOfType<AssetState>().size == 1)
+                }
+            }
+
             is Commands.ProposeUpdate -> {
-                val inputAssetState: AssetState = tx.inputsOfType<AssetState>()[0]
-                val outputAssetState: AssetState = tx.outputsOfType<AssetState>()[0]
+                val outputProposalAssetState: AssetProposalState = tx.outputsOfType<AssetProposalState>()[0]
 
                 requireThat {
                     "This transaction should have no input states".using(tx.inputs.isEmpty())
                     "This transaction should only output one state".using(tx.outputs.size == 1)
-                    "This transaction should output one AssetState".using(tx.outputsOfType<AssetState>().size == 1)
+                    "This transaction should output one AssetProposalState".using(tx.outputsOfType<AssetProposalState>().size == 1)
                 }
             }
 
@@ -42,7 +55,7 @@ class AssetProposalContract : Contract {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
                     "This transaction should have one input AssetState".using(tx.inputsOfType<AssetProposalState>().size == 1)
                     "This transaction should only output one state".using(tx.outputs.size == 1)
-                    "This transaction should output one AssetState".using(tx.outputsOfType<AssetProposalState>().size == 1)
+                    "This transaction should output one AssetProposalState".using(tx.outputsOfType<AssetProposalState>().size == 1)
                 }
             }
 
@@ -58,6 +71,15 @@ class AssetProposalContract : Contract {
             }
 
             is Commands.Reject -> {
+                requireThat {
+                    "This transaction should only input one state".using(tx.inputs.size == 1)
+                    "This transaction should have one input AssetState".using(tx.inputsOfType<AssetProposalState>().size == 1)
+                    "This transaction should only output one state".using(tx.outputs.size == 1)
+                    "This transaction should output one AssetState".using(tx.outputsOfType<AssetProposalState>().size == 1)
+                }
+            }
+
+            is Commands.Delete -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
                     "This transaction should have one input AssetState".using(tx.inputsOfType<AssetProposalState>().size == 1)
