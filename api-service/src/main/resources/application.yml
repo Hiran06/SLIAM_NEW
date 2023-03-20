@@ -92,6 +92,9 @@ uploads-dir: ./csv-files/
 spring:
   profiles: dev
 
+  liquibase:
+    enabled: false
+
   datasource:
     driverClassName: org.postgresql.Driver
     url: ${DB_URL}

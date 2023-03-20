@@ -4,7 +4,6 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.states.ActionOwner
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
@@ -63,7 +62,7 @@ object AutomatedContractUpdateFlow {
             val outputContractState = inputContractState.copy(status = ContractStatus.UPDATED,
                 assets = if(assetUpdated) outputProposalState.assets else outputProposalState.assets,
                 services = if(serviceUpdated) outputProposalState.services else outputProposalState.services,
-                actionOwner = ActionOwner.valueOf(ourIdentity.name.organisation),
+                actionOwner = ourIdentity.name.organisation,
                 lastUpdate = serviceHub.localDateTime(),
                 serviceUpdated  = serviceUpdated,
                 assetUpdated = assetUpdated
@@ -80,7 +79,7 @@ object AutomatedContractUpdateFlow {
             txBuilder.addOutputState(outputProposalState, ContractProposalContract.ID)
             txBuilder.addOutputState(outputContractState, ContractContract.ID)
             txBuilder.addCommand(Command(ContractProposalContract.Commands.AutoAccept(), listOf(proposer.owningKey, proposee.owningKey)))
-            txBuilder.addCommand(Command(ContractContract.Commands.AutoUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
+            txBuilder.addCommand(Command(ContractContract.Commands.AutoUpdate(), listOf(owner.owningKey, client.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)

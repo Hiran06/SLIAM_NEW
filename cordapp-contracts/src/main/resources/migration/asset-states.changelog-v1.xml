@@ -14,7 +14,7 @@
             </column>
 
             <column name="ID" type="UUID"/>
-            <column name="STATUS" type="VARCHAR2(10)">
+            <column name="STATUS" type="INT">
                 <constraints nullable="false"/>
             </column>
 

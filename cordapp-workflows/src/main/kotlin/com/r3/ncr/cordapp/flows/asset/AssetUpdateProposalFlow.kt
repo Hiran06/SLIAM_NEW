@@ -65,20 +65,13 @@ object AssetUpdateProposalFlow {
                 proposee = proposee
             )
 
-            // Creating the command.
-            //TODO:: Add multiple Commands based on
-            val commandType = AssetProposalContract.Commands.ProposeUpdate()
-
-            val command = Command(commandType, listOf(proposer.owningKey, proposee.owningKey))
-
-            // Building the transaction.
-
             // Obtain a reference from a notary we wish to use.
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
+            // Building the transaction.
             val txBuilder = TransactionBuilder(notary)
             txBuilder.addOutputState(output, AssetContract.ID)
-            txBuilder.addCommand(command)
+            txBuilder.addCommand(Command(AssetProposalContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)

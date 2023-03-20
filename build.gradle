@@ -94,9 +94,9 @@ dependencies {
     cordapp project("cordapp-contracts")
     cordapp project("cordapp-workflows")
 
-    cordapp "$confidential_id_release_group:ci-workflows:$confidential_id_release_version"
-    cordapp "$accounts_release_group:accounts-contracts:$accounts_release_version"
-    cordapp "$accounts_release_group:accounts-workflows:$accounts_release_version"
+    //cordapp "$confidential_id_release_group:ci-workflows:$confidential_id_release_version"
+    //cordapp "$accounts_release_group:accounts-contracts:$accounts_release_version"
+    //cordapp "$accounts_release_group:accounts-workflows:$accounts_release_version"
 
     cordaCompile "org.apache.logging.log4j:log4j-slf4j-impl:${log4j_version}"
     cordaCompile "org.apache.logging.log4j:log4j-web:${log4j_version}"
@@ -134,9 +134,9 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         }
         cordapp project(":cordapp-contracts")
         cordapp project(":cordapp-workflows")
-        cordapp("$confidential_id_release_group:ci-workflows:$confidential_id_release_version")
-        cordapp("$accounts_release_group:accounts-contracts:$accounts_release_version")
-        cordapp("$accounts_release_group:accounts-workflows:$accounts_release_version")
+        //cordapp("$confidential_id_release_group:ci-workflows:$confidential_id_release_version")
+        //cordapp("$accounts_release_group:accounts-contracts:$accounts_release_version")
+        //cordapp("$accounts_release_group:accounts-workflows:$accounts_release_version")
     }
 
     node {
@@ -195,6 +195,54 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
+    }
+
+}
+
+task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
+    nodeDefaults {
+        projectCordapp {
+            deploy = false
+        }
+        cordapp project(":cordapp-contracts")
+        cordapp project(":cordapp-workflows")
+        //cordapp("$confidential_id_release_group:ci-workflows:$confidential_id_release_version")
+        //cordapp("$accounts_release_group:accounts-contracts:$accounts_release_version")
+        //cordapp("$accounts_release_group:accounts-workflows:$accounts_release_version")
+        runSchemaMigration = true
+    }
+
+    node {
+        name "O=Notary,L=London,C=GB"
+        notary = [validating : false]
+        p2pPort 10002
+        rpcSettings {
+            address("localhost:10003")
+            adminAddress("localhost:10043")
+        }
+        cordapps.clear()
+    }
+
+    node {
+        name "O=NCR,L=NCR,C=US"
+        p2pPort 10005
+        rpcSettings {
+            address("localhost:10006")
+            adminAddress("localhost:10046")
+        }
+        rpcUsers = [[ user: "corda", "password": "test", "permissions": ["ALL"]]]
+        extraConfig = ['h2Settings.address' : 'localhost:20041']
+    }
+
+    node {
+        name "O=Client,L=NCR,C=US"
+        p2pPort 10008
+        rpcSettings {
+            address("localhost:10009")
+            adminAddress("localhost:10049")
+        }
+        rpcUsers = [[ user: "corda", "password": "test", "permissions": ["ALL"]]]
+        extraConfig = ['h2Settings.address' : 'localhost:20042']
     }
 
 }

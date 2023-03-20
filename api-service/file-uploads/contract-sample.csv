@@ -3,19 +3,3 @@ String,String,String,String,String,Date,Date,String,String
 20,10,36,20,10, , ,,
 Mandatory,Mandatory,Mandatory,Non-Mandatory,Mandatory,Mandatory,Mandatory,Non-Mandatory,Non-Mandatory
 Signifies unique Contract Number.,Contract Category.,FK refers to Customers Entity,NCR ID,indicates the Current Status of Contract as Hold or Active,Start Date of Contract,End Date of Contract,All the Associated Asset Serial No's in comma separated,All the Associated Service No's in comma separated
-1448061R04,service,574,,Active,23/01/22,22/01/25,94-49242566,"6681-SERV-0001,6681-SERV-0002,6681-SERV-0003,6681-SERV-0004"
-1448061R05,service,574,,Active,23/01/22,22/01/25,,
-1448061R06,service,574,,Active,23/01/22,22/01/25,,
-1448061R07,service,574,,Active,23/01/22,22/01/25,,
-1448061R08,service,578,,Active,23/01/22,22/01/25,,
-1448061R09,service,578,,Active,23/01/22,22/01/25,,
-1448061R10,service,578,,Active,23/01/22,22/01/25,,
-1448061R11,service,578,,Active,23/01/22,22/01/25,,
-1448061R12,service,578,,Active,23/01/22,22/01/25,,
-1448061R13,service,579,,Active,23/01/22,22/01/25,,
-1448061R14,service,579,,Active,23/01/22,22/01/25,,
-1448061R15,service,579,,Active,23/01/22,22/01/25,,
-1448061R16,service,579,,Active,23/01/22,22/01/25,,
-1448061R17,service,580,,Active,23/01/22,22/01/25,,
-1448061R18,service,580,,Active,23/01/22,22/01/25,,
-1448061R19,service,581,,Active,23/01/22,22/01/25,,

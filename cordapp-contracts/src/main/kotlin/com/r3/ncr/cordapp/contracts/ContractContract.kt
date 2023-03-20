@@ -25,7 +25,6 @@ class ContractContract : Contract {
 
         when (tx.commands[0].value) {
             is ContractContract.Commands.Issue -> {
-                val inputContractState: ContractState = tx.inputsOfType<ContractState>()[0]
                 val outputContractState: ContractState = tx.outputsOfType<ContractState>()[0]
 
                 requireThat {

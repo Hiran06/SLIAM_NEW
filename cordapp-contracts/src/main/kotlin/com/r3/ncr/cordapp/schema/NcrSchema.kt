@@ -1,10 +1,8 @@
 package com.r3.ncr.cordapp.schema
 
-import com.r3.ncr.cordapp.states.ActionOwner
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.io.Serializable
-import java.time.LocalDate
 import java.util.UUID
 import net.corda.core.schemas.MappedSchema
 import net.corda.core.schemas.PersistentState
@@ -33,7 +31,7 @@ object NcrSchemaV1 : MappedSchema(
         get() = "ncr.changelog-master"
 
     @Entity
-    @Table(name = "assets")
+    @Table(name = "asset_states")
     class PersistentAsset(
 
         @Column(name = "id")
@@ -85,7 +83,7 @@ object NcrSchemaV1 : MappedSchema(
         val serviceMismatched: Boolean = false,
 
         @Column(name = "action_owner")
-        val actionOwner: ActionOwner,
+        val actionOwner: String,
 
         @Column(name = "last_update")
         val lastUpdate: LocalDateTime?,
@@ -101,7 +99,7 @@ object NcrSchemaV1 : MappedSchema(
     ) : PersistentState(), Serializable
 
     @Entity
-    @Table(name = "contracts")
+    @Table(name = "contract_states")
     class PersistentContract(
 
         @Column(name = "ID")
@@ -128,7 +126,7 @@ object NcrSchemaV1 : MappedSchema(
         val assets: Set<String>?,
 
         @Column(name = "action_owner")
-        val actionOwner: ActionOwner,
+        val actionOwner: String,
 
         @Column(name = "last_update")
         val lastUpdate: LocalDateTime?
