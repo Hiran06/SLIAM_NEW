@@ -6,6 +6,7 @@ import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.dto.toModel
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.cordapp.flows.FlowResult
@@ -156,14 +157,14 @@ class StubAssetService(
                 assetType = modifiedAssetDto.assetType ?: asset.assetType,
                 manufacturer = modifiedAssetDto.manufacturer?: asset.manufacturer,
                 site = modifiedAssetDto.site?.toModel(proposedBy)?: asset.site,
-                softwareKeyId = modifiedAssetDto.softwareKeyId?: asset.manufacturer,
+                softwareKeyId = modifiedAssetDto.softwareKeyId?: asset.softwareKeyId,
                 owner = modifiedAssetDto.owner?: asset.owner,
                 status = modifiedAssetDto.status?: asset.status,
                 isretired = modifiedAssetDto.retired?: asset.isretired,
                 atDestination = modifiedAssetDto.atDestination?: asset.atDestination,
-                updatedBy = modifiedAssetDto.updatedBy,
+                updatedBy = proposedBy,
                 updatedAt = LocalDateTime.now(),
-                contracts = null
+                services = modifiedAssetDto.services?.map { Service(it.id, it.serviceCategory, null, assetId)}?.toMutableSet()
             )
         )
         return updatedAsset.id!!

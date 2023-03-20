@@ -70,6 +70,7 @@ data class ContractData(
 
 @CordaSerializable
 enum class ContractStatus {
+    PendingApproval,
     Initialized,
     Updated,
     Deleted

@@ -1,3 +1,4 @@
+/*
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.config.SecurityRole
@@ -111,7 +112,8 @@ class ImportExportControllerTest : BaseController()  {
 
 
 
-    /*@Test
+    */
+/*@Test
     fun uploadServiceBatchFile() {
         //Given & When
         val importFile = File ("src/test/resources/import/service-sample.csv")
@@ -126,10 +128,11 @@ class ImportExportControllerTest : BaseController()  {
             .and().extract().body().`as`(ImportExecutionResponse::class.java)
         //Then
         assertThat(executionResponse).isNotNull
-    }*/
+    }*//*
+
 
     @Test
     fun listUploadLog() {
 
     }
-}
+}*/

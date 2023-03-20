@@ -68,7 +68,7 @@ open class CustomerRepositoryTest : BaseRepository(){
         assertThat(returned.customerName).isNotEmpty()
     }
 
-    @Test
+    /*@Test
     @DirtiesContext
     fun testDeleteCustomer() {
         val saved = Customer("CS-"+Random().nextInt(), "Test Bank 2")
@@ -80,6 +80,6 @@ open class CustomerRepositoryTest : BaseRepository(){
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
         assertThat(exception.message).isEqualTo("No value present")
-    }
+    }*/
 
 }

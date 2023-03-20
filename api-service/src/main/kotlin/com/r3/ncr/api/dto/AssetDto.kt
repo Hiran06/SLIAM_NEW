@@ -77,7 +77,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active!!,
     isdeleted = false,
-    customer = customer?.let{Customer(id = customer.id)},
+    customer = customer?.id?.let{Customer(id = customer.id)},
     site = if(site?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy) },
     contracts = null,
     services = null

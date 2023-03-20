@@ -71,15 +71,6 @@ data class Customer(
     @Column(name = "is_deleted")
     val isdeleted: Boolean = false
 
-    /*@OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY, mappedBy = "customer")
-    val assets: Set<Asset>? = emptySet(),
-
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY, mappedBy = "customer")
-    val contracts: Set<Contract>? = emptySet(),
-
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY, mappedBy = "customer")
-    val sites: Set<Site>? = emptySet()*/
-
 ) {
     constructor(id: String?, customerNbr: String, customerName: String) : this(
         id,
@@ -106,5 +97,5 @@ data class Customer(
 
     constructor(customerNbr: String, customerName: String) : this("", customerNbr, customerName)
 
-    constructor(id: String?) : this(id, "","")
+    constructor(id: String) : this(id, "","")
 }

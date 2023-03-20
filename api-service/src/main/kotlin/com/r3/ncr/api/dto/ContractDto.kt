@@ -67,7 +67,7 @@ fun ContractDto.toModel(createdBy: String) = Contract(
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active ?: true,
     isdeleted = false,
-    customer = if (customer != null) Customer(id = customer.id) else null,
+    customer = if (customer?.id != null) Customer(id = customer.id) else null,
     assets = if (assets?.isNotEmpty() == true){ assets.map{ ContractAsset(Contract(id), Asset(it.id), createdBy)}.toSet() } else null,
     services = null
 )

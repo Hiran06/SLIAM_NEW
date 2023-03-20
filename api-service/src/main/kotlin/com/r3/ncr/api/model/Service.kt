@@ -3,6 +3,7 @@ package com.r3.ncr.api.model
 import com.r3.ncr.api.model.enum.ServiceCategory
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
+import java.util.Random
 import javax.persistence.*
 
 @Entity
@@ -51,9 +52,9 @@ data class Service(
 ) {
     constructor(id: String?, serviceCategory: ServiceCategory?, contractId: String?, assetId: String?) : this(
         id,
-        "",
+        serviceCategory.toString(),
         serviceCategory,
-        "",
+        serviceCategory?.name,
         contractId,
         assetId,
         "0",
