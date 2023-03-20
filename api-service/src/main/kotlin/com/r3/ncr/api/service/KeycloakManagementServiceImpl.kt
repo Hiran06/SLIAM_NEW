@@ -32,10 +32,10 @@ open class KeycloakManagementServiceImpl(
         return keycloak.realm(realm).users().search(null, firstResult, maxResult, true, null)
     }
 
-    override fun createSubGroup(code: String, name: String, parentGroupName: String) {
+    override fun createSubGroup(code: String, name: String?, parentGroupName: String) {
         val group = GroupRepresentation()
         group.name = code
-        group.singleAttribute("organisation", name)
+        group.singleAttribute("organisation", name?:code)
         val parentGroupId = findAllGroups().filter { it.name.equals(parentGroupName) }.get(0).id
         keycloak
             .realm(realm)

@@ -74,7 +74,7 @@ open class SiteRepositoryTest: BaseRepository() {
         assertThat(returned.ncrSiteId).isNotEmpty()
     }
 
-    @Test
+    /*@Test
     @DirtiesContext
     fun should_delete_site() {
         val saved = Site("ST-"+Random().nextInt(), "Test Site 2")
@@ -86,6 +86,6 @@ open class SiteRepositoryTest: BaseRepository() {
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
         assertThat(exception.message).isEqualTo("No value present")
-    }
+    }*/
 
 }

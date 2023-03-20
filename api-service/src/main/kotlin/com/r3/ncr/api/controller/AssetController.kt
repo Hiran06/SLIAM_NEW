@@ -249,6 +249,11 @@ class AssetController(
         logger.info("Updating asset by id $assetId")
         return try {
             val proposalId = assetService.proposeUpdate(assetId, assetDto, principal.getName())
+
+            assetDto.services?.forEach {
+                serviceService.createService(it.toModelAssetService(principal.getName(), assetId))
+            }
+
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (ex: Exception) {
             when (ex) {

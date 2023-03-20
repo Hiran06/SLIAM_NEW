@@ -100,8 +100,8 @@ data class SiteDto(
 
 fun SiteDto.toModel(createdBy: String) = Site(
     id = id,
-    ncrSiteId = ncrSiteId!!,
-    customer = Customer(customerId),
+    ncrSiteId = ncrSiteId,
+    customer = customerId?.let{ Customer(customerId) },
     name = name,
     originalCorp = originalCorp,
     branchNo = branchNo,
@@ -115,7 +115,7 @@ fun SiteDto.toModel(createdBy: String) = Site(
     province = province,
     postalCode = postalCode,
     county = county,
-    country = country!!,
+    country = country,
     geotag = geotag,
     serviceLocationCode = serviceLocationCode,
     siteUsage = siteUsage,
