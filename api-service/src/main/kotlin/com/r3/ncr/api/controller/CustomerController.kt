@@ -14,7 +14,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
-import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.lang.IllegalStateException
 import java.security.Principal
@@ -31,7 +30,7 @@ class CustomerController(private var customerService: CustomerService, private v
         return try {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
             customerId.let{
-                userService.createSubGroup(customerDto.customerNbr!!, customerDto.customerName!!, UserGroup.NCR_CLIENT_GROUP.groupName)
+                userService.createSubGroup(customerDto.customerNbr!!, customerDto.customerName, UserGroup.NCR_CLIENT_GROUP.groupName)
             }
             ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {

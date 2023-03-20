@@ -63,7 +63,7 @@ data class Site(
     val county: String?,
 
     @Column(name = "country")
-    val country: String,
+    val country: String?,
 
     @Column(name = "geotag")
     val geotag: String?,
