@@ -15,6 +15,7 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../../APIServices/AssetsService';
+import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 
 interface TableParams {
@@ -25,15 +26,15 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData: ServiceType[];
-  columnParams?: ColumnsType<ServiceType>;
+  tableData: samplePinDataObj[];
+  columnParams?: ColumnsType<samplePinDataObj>;
 }
 
 const MoveHistoryTable: React.FC<tableDataProps> = ({
   tableData,
   columnParams,
 }) => {
-  const [data, setData] = useState<ServiceType[]>(tableData!);
+  const [data, setData] = useState<samplePinDataObj[]>(tableData!);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -43,7 +44,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   });
   const navigate = useNavigate();
 
-  const columns: ColumnsType<ServiceType> = [
+  const columns: ColumnsType<samplePinDataObj> = [
     {
       title: 'Serial',
       dataIndex: 'serialNbr',
@@ -89,7 +90,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         <Card className="h-full">
           <Table
             columns={columnParams || columns}
-            rowKey={(record) => record.id!}
+            rowKey={(record) => record.serial!}
             dataSource={tableData}
             pagination={tableParams.pagination}
             loading={loading}

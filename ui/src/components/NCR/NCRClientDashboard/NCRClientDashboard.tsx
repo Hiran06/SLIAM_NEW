@@ -39,7 +39,7 @@ const NCRClientDashboard: React.FC = () => {
       </Row>
 
       <Row>
-        <Col span={24} className="client-header">
+        <Col span={24} className="client-header" id="clientNav">
           <h1 className="page-title">{singleClient?.customerName}</h1>
         </Col>
         <Col span={24}>
@@ -89,6 +89,18 @@ const NCRClientDashboard: React.FC = () => {
                 to={ROUTES.CLIENT_SITES}
               >
                 Client Sites
+              </Link>
+            </Menu.Item>
+            <Menu.Item key="client-info">
+              <Link
+                className={
+                  location.pathname === `${ROUTES.CLIENT_PROFILE_INFO}`
+                    ? 'active'
+                    : ''
+                }
+                to={ROUTES.CLIENT_PROFILE_INFO}
+              >
+                Client Information
               </Link>
             </Menu.Item>
           </Menu>

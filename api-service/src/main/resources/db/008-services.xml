@@ -9,11 +9,11 @@
             </column>
 
             <column name="SERVICE_NBR" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="SERVICE_DESC" type="VARCHAR2(80)">
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
 
             <column name="SERVICE_CATEGORY" type="VARCHAR2(20)">
@@ -24,7 +24,7 @@
                 <constraints nullable="true"/>
             </column>
 
-            <column name="SITE_ID" type="VARCHAR2(36)">
+            <column name="ASSET_ID" type="VARCHAR2(36)">
                 <constraints nullable="true"/>
             </column>
 
@@ -52,10 +52,9 @@
                 <constraints nullable="true"/>
             </column>
         </createTable>
-        <addUniqueConstraint tableName="SERVICES" columnNames="SERVICE_NBR"/>
     </changeSet>
 
-    <!--<changeSet author="PY" id="add-contract-fk">
+    <changeSet author="PRAMOD YADAV" id="add-contract-fk">
         <addForeignKeyConstraint baseColumnNames="CONTRACT_ID"
                                  baseTableName="SERVICES"
                                  constraintName="fk_contract_id"
@@ -65,13 +64,13 @@
                                  referencedTableName="CONTRACTS"/>
     </changeSet>
 
-    <changeSet author="PY" id="add-site-fk">
-        <addForeignKeyConstraint baseColumnNames="SITE_ID"
+    <changeSet author="PRAMOD YADAV" id="add-asset-fk">
+        <addForeignKeyConstraint baseColumnNames="ASSET_ID"
                                  baseTableName="SERVICES"
-                                 constraintName="fk_site_id"
+                                 constraintName="fk_asset_id"
                                  onDelete="NO ACTION"
                                  onUpdate="NO ACTION"
                                  referencedColumnNames="ID"
-                                 referencedTableName="SITES"/>
-    </changeSet>-->
+                                 referencedTableName="ASSETS"/>
+    </changeSet>
 </databaseChangeLog>

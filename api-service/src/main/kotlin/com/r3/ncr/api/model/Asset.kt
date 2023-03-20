@@ -1,6 +1,7 @@
 package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.AssetStatus
+import com.r3.ncr.api.model.enum.AssetType
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -13,7 +14,7 @@ data class Asset(
     val id: String? = null,
 
     @Column(name = "asset_type", nullable = false)
-    val assetType: String? = "ATM",
+    val assetType: AssetType? = AssetType.ATM,
 
     @Column(name = "item_instance", nullable = false)
     val itemInstance: String,
@@ -33,57 +34,33 @@ data class Asset(
     @Column(name = "owner")
     val owner: String?,
 
-    @Column(name = "address_line1")
-    val addressLine1: String?,
-
-    @Column(name = "address_line2")
-    val addressLine2: String?,
-
-    @Column(name = "city")
-    val city: String,
-
-    @Column(name = "state")
-    val state: String,
-
-    @Column(name = "province")
-    val province: String,
-
-    @Column(name = "postal_code")
-    val postalCode: String,
-
-    @Column(name = "country")
-    val country: String,
-
-    @Column(name = "geotag")
-    val geotag: String?,
-
     @Column(name = "is_retired")
-    val isretired: Boolean,
+    val isretired: Boolean?,
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: AssetStatus = AssetStatus.Pending,
+    val status: AssetStatus? = AssetStatus.PendingApproval,
 
     @Column(name = "at_destination")
-    val atDestination: Boolean = true,
+    val atDestination: Boolean? = true,
 
     @Column(name = "created_by")
-    val createdBy: String,
+    val createdBy: String?,
 
     @Column(name = "updated_by")
-    val updatedBy: String,
+    val updatedBy: String?,
 
     @Column(name = "created_at")
-    val createdAt: LocalDateTime,
+    val createdAt: LocalDateTime?,
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDateTime,
+    val updatedAt: LocalDateTime?,
 
     @Column(name = "is_active")
-    val isactive: Boolean = true,
+    val isactive: Boolean? = true,
 
     @Column(name = "is_deleted")
-    val isdeleted: Boolean = false,
+    val isdeleted: Boolean? = false,
 
     @ManyToOne
     @JoinColumn(name = "contract_id", referencedColumnName = "id", nullable = true)
@@ -91,28 +68,24 @@ data class Asset(
 
     @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = true)
-    val customer: Customer?
+    val customer: Customer?,
+
+    @ManyToOne
+    @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
+    val site: Site?
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
         id,
-        "ATM",
+        null,
         "",
         "",
         productId,
         serialNbr,
         "",
         "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
         false,
-        AssetStatus.Pending,
+        null,
         false,
         "0",
         "0",
@@ -120,6 +93,30 @@ data class Asset(
         LocalDateTime.now(),
         true,
         false,
+        null,
+        null,
+        null
+    )
+
+    constructor(id: String?) : this(
+        id,
+        null,
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        null,
+        null,
+        false,
+        null,
+        null,
+        null,
+        null,
+        true,
+        false,
+        null,
         null,
         null
     )

@@ -22,6 +22,7 @@ import {
 import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
+import MoveHistoryReconciliationTable from './MoveHistoryReconciliationTable';
 import MoveHistoryTable from './MoveHistoryTable';
 import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
 import AssetsService from '../../../APIServices/AssetsService';
@@ -30,6 +31,7 @@ import states from '../../../assets/dataStates';
 import './SingleAsset.scss';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
+import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
@@ -57,6 +59,7 @@ const SingleAsset = () => {
   const [loadingDelete, setLoadingDelete] = useState(false);
   const [api, contextHolder] = notification.useNotification();
   const [serviceData, setServiceData] = useState<ServiceType[]>();
+  const [moveHistoryData, setMoveHistoryData] = useState<samplePinDataObj[]>();
   const [loadingServices, setLoadingServices] = useState(false);
 
   const navigate = useNavigate();
@@ -71,7 +74,7 @@ const SingleAsset = () => {
     //   children: <AssetPendingTasks />,
     // },
     {
-      label: 'Asset Services',
+      label: 'Asset Entitlements',
       key: 'asset-services',
       children: <NCRServicesTable tableData={serviceData!} />,
     },
@@ -86,13 +89,20 @@ const SingleAsset = () => {
           redData={moveHistory.reconLocations}
           blueData={moveHistory.pastLocations}
           greenData={moveHistory.currentLocation}
+          height={576}
         />
       ),
     },
     {
       label: 'Table View',
       key: 'asset-services',
-      children: <MoveHistoryTable tableData={serviceData!} />,
+      children: (
+        <>
+          <MoveHistoryTable tableData={moveHistoryData!} />
+          <br />
+          <MoveHistoryReconciliationTable tableData={moveHistoryData!} />
+        </>
+      ),
     },
   ];
 

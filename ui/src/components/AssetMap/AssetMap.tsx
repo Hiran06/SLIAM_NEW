@@ -14,6 +14,8 @@ type Props = {
   blueData?: samplePinDataObj[];
   greenData?: samplePinDataObj[];
   yellowData?: samplePinDataObj[];
+  siteData?: samplePinDataObj[];
+  height: number;
 };
 
 const AssetMap: React.FC<Props> = ({
@@ -21,7 +23,13 @@ const AssetMap: React.FC<Props> = ({
   greenData = [],
   blueData = [],
   yellowData = [],
+  siteData = [],
+  height,
 }) => {
+  const navigate = useNavigate();
+  const origLocation = useLocation().pathname;
+  const customerID = window.location.pathname.split('/').slice(3)[0];
+
   const dataCenter = (data: samplePinDataObj[]) => {
     let sLat = 0;
     let sLong = 0;
@@ -51,8 +59,8 @@ const AssetMap: React.FC<Props> = ({
   const ChangeView = () => {
     const map = useMap();
     map.setView(
-      dataCenter(redData?.concat(blueData, greenData, yellowData)),
-      dataZoom(redData?.concat(blueData, greenData, yellowData))
+      dataCenter(redData?.concat(blueData, greenData, yellowData, siteData)),
+      dataZoom(redData?.concat(blueData, greenData, yellowData, siteData))
     );
     return null;
   };
@@ -63,9 +71,6 @@ const AssetMap: React.FC<Props> = ({
     }
     return latlon;
   };
-  const navigate = useNavigate();
-  const origLocation = useLocation().pathname;
-  const customerID = window.location.pathname.split('/').slice(3)[0];
 
   const getPath = () => {
     let location = origLocation;
@@ -83,8 +88,12 @@ const AssetMap: React.FC<Props> = ({
   return (
     <>
       <MapContainer
-        center={dataCenter(redData?.concat(blueData, greenData, yellowData))}
-        zoom={dataZoom(redData?.concat(blueData, greenData, yellowData))}
+        center={dataCenter(
+          redData?.concat(blueData, greenData, yellowData, siteData)
+        )}
+        zoom={dataZoom(
+          redData?.concat(blueData, greenData, yellowData, siteData)
+        )}
         style={{ width: '100%', height: 506 }}
       >
         <ChangeView />
@@ -236,6 +245,40 @@ const AssetMap: React.FC<Props> = ({
                 '\n',
                 'Address: ',
                 yellowData[index].address
+              )}
+            </Popup>
+          </Marker>
+        ))}
+        {getCoords(siteData).map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={redIcon}
+            title={'Site No.: '.concat(
+              siteData[index].serial,
+              '\n',
+              'Address: ',
+              siteData[index].address
+            )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(getPath().concat('/sites/', siteData[index].serial));
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
+          >
+            <Popup>
+              {'Site No.: '.concat(
+                siteData[index].serial,
+                '\n',
+                '\nAddress: ',
+                siteData[index].address
               )}
             </Popup>
           </Marker>

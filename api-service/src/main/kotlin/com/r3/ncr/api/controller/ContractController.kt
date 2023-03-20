@@ -3,8 +3,11 @@ package com.r3.ncr.api.controller
 import com.google.common.io.ByteStreams
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.getName
+import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.ContractDoc
+import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
+import com.r3.ncr.api.service.ServiceService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -31,7 +34,7 @@ import java.util.*
 
 @RestController
 @RequestMapping("/contracts")
-class ContractController(private var contractService: ContractService) {
+class ContractController(private val contractService: ContractService, private val assetService: AssetService, private val serviceService: ServiceService) {
 
     private val logger: Logger = LoggerFactory.getLogger(ContractController::class.java)
 
@@ -43,19 +46,36 @@ class ContractController(private var contractService: ContractService) {
     fun createContract(principal: Principal?, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
         return try {
             val contractId = contractService.createContract(contractDto.toModel(principal.getName()))
+
+            if(contractDto.assets?.isNotEmpty()!!){
+                contractDto.assets.forEach {
+                    it.id?.let { assetId -> {
+                            val asset = assetService.getAssetById(assetId)
+                            assetService.updateAsset(assetId, asset.copy(contract = Contract(id = contractId)))
+                        }
+                    }
+                }
+            }
+
+            if(contractDto.services?.isNotEmpty()!!) {
+                contractDto.services.map { it.copy(contractId = contractId) }.forEach {
+                    serviceService.createService(it.toModel(principal.getName()))
+                }
+            }
+
             ResponseEntity(contractService.getContractById(contractId).toContractDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -66,26 +86,23 @@ class ContractController(private var contractService: ContractService) {
     fun createContractService(
         principal: Principal?,
         @PathVariable contractId: String,
-        @RequestBody contractServiceDto: ContractServiceDto
+        @RequestBody serviceDto: ServiceDto
     ): ResponseEntity<Any?> {
         return try {
-            val contractServiceId = contractService.createContractService(contractId, contractServiceDto.toModel(principal.getName()))
-            ResponseEntity(
-                contractService.getContractServiceById(contractServiceId).toContractServiceDto(),
-                HttpStatus.OK
-            )
+            val serviceId = serviceService.createService(serviceDto.toModelContract(principal.getName(), contractId))
+            ResponseEntity(serviceService.getServiceById(serviceId).toServiceDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -142,14 +159,14 @@ class ContractController(private var contractService: ContractService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -175,7 +192,7 @@ class ContractController(private var contractService: ContractService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -201,7 +218,7 @@ class ContractController(private var contractService: ContractService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -213,12 +230,15 @@ class ContractController(private var contractService: ContractService) {
         logger.info("getting contract by id $contractId")
         return try {
             val contract = contractService.getContractById(contractId)
-            ResponseEntity(contract.toContractDto(), HttpStatus.OK)
+            ResponseEntity(contract.toContractDto(
+                assetService.getAssetByContractId(contractId),
+                serviceService.findServiceByContract(contractId)
+            ), HttpStatus.OK )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -235,7 +255,7 @@ class ContractController(private var contractService: ContractService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -263,7 +283,7 @@ class ContractController(private var contractService: ContractService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -284,7 +304,7 @@ class ContractController(private var contractService: ContractService) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause + " "+ex.cause?.cause),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -293,7 +313,7 @@ class ContractController(private var contractService: ContractService) {
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause
+                        " Cause: " + ex.cause + " "+ex.cause?.cause
                     ), HttpStatus.BAD_REQUEST
                 )
             }
@@ -312,7 +332,7 @@ class ContractController(private var contractService: ContractService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -330,7 +350,7 @@ class ContractController(private var contractService: ContractService) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -341,101 +361,14 @@ class ContractController(private var contractService: ContractService) {
     fun listActiveContractService(@PathVariable contractId: String): ResponseEntity<Any?> {
         logger.info("getting active contract service list")
         return try {
-            val contractServiceList = contractService.listContractService(contractId)
-            ResponseEntity(contractServiceList.map { it.toContractServiceDto() }.toMutableList(), HttpStatus.OK)
+            val serviceList = serviceService.findServiceByContract(contractId)
+            ResponseEntity(serviceList.map { it.toServiceDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
-            )
-        }
-    }
-
-    @GetMapping("/services/{serviceId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
-    fun getContractServiceById(@PathVariable serviceId: String): ResponseEntity<Any?> {
-        logger.info("getting Service by id $serviceId")
-        return try {
-            val contractService = contractService.getContractServiceById(serviceId)
-            ResponseEntity(contractService.toContractServiceDto(), HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
-                ), HttpStatus.NOT_FOUND
-            )
-        }
-    }
-
-    @PutMapping("/{contractId}/services/{serviceId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
-    fun updateContract(
-        principal: Principal?,
-        @PathVariable serviceId: String,
-        @RequestBody contractserviceDto: ContractServiceDto
-    ): ResponseEntity<Any?> {
-        logger.info("Updating contract by id $serviceId")
-        return try {
-            val contractService =
-                contractService.updateContractService(serviceId, contractserviceDto.toModel(principal.getName()))
-            ResponseEntity(contractService.toContractServiceDto(), HttpStatus.OK)
-        } catch (ex: Exception) {
-            when (ex) {
-                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
-                    ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
-                        HttpStatus.NOT_FOUND
-                    )
-                }
-
-                else -> ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.INVALID_REQUEST_ERROR,
-                        ex.message,
-                        " Cause: " + ex.cause
-                    ), HttpStatus.BAD_REQUEST
-                )
-            }
-        }
-    }
-
-    @PatchMapping("/{contractId}/services/{serviceId}/accept")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
-    fun accept(@PathVariable contractId: String, @PathVariable serviceId: String): ResponseEntity<Any?> {
-        logger.info("Accept Service: $serviceId")
-        return try {
-
-
-
-            ResponseEntity(null, HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
-                ), HttpStatus.NOT_FOUND
-            )
-        }
-    }
-
-    @PatchMapping("/{contractId}/services/{serviceId}/reject")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
-    fun reject(@PathVariable contractId: String, @PathVariable serviceId: String): ResponseEntity<Any?> {
-        logger.info("Reject Service by id $serviceId")
-        return try {
-
-
-
-            ResponseEntity(null, HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
-                ), HttpStatus.NOT_FOUND
             )
         }
     }
@@ -451,7 +384,7 @@ class ContractController(private var contractService: ContractService) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause + " "+ex.cause?.cause),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -460,34 +393,7 @@ class ContractController(private var contractService: ContractService) {
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause
-                    ), HttpStatus.BAD_REQUEST
-                )
-            }
-        }
-    }
-
-    @DeleteMapping("/{contractId}/services/{serviceId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
-    fun deleteContractServiceById(principal: Principal?, @PathVariable serviceId: String): ResponseEntity<Any> {
-        logger.info("Deleting service by id $serviceId")
-        return try {
-            contractService.deleteContractService(serviceId)
-            ResponseEntity("Contract Service deleted by id $serviceId", HttpStatus.OK)
-        } catch (ex: Exception) {
-            when (ex) {
-                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
-                    ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
-                        HttpStatus.NOT_FOUND
-                    )
-                }
-
-                else -> ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.INVALID_REQUEST_ERROR,
-                        ex.message,
-                        " Cause: " + ex.cause
+                        " Cause: " + ex.cause + " "+ex.cause?.cause
                     ), HttpStatus.BAD_REQUEST
                 )
             }
@@ -509,7 +415,7 @@ class ContractController(private var contractService: ContractService) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause + " "+ex.cause?.cause),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -518,7 +424,7 @@ class ContractController(private var contractService: ContractService) {
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause
+                        " Cause: " + ex.cause + " "+ex.cause?.cause
                     ), HttpStatus.BAD_REQUEST
                 )
             }

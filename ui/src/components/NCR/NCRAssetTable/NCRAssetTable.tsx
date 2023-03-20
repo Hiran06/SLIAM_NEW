@@ -29,9 +29,14 @@ interface TableParams {
 interface tableDataProps {
   tableData: AssetType[];
   columnParams?: ColumnsType<AssetType>;
+  tableTitle?: string;
 }
 
-const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
+const AssetTable: React.FC<tableDataProps> = ({
+  tableData,
+  columnParams,
+  tableTitle,
+}) => {
   const { singleClient } = useClient();
   const [data, setData] = useState<AssetType[]>(tableData!);
   const [loading, setLoading] = useState(false);
@@ -222,7 +227,7 @@ const AssetTable: React.FC<tableDataProps> = ({ tableData, columnParams }) => {
   return (
     <Row>
       <Col span={24}>
-        <Card title="Assets" className="h-full">
+        <Card title={tableTitle || 'Assets'} className="h-full">
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}

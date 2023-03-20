@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 
 import { BellOutlined, UserOutlined } from '@ant-design/icons';
-import { Layout, Menu, Row, Col } from 'antd';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Layout, Menu, Row, Col, Avatar, Dropdown, MenuProps } from 'antd';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
@@ -14,6 +14,30 @@ const { Header, Content } = Layout;
 
 const DashboardNCR: React.FC = () => {
   const location = useLocation();
+
+  const items: MenuProps['items'] = [
+    {
+      key: '1',
+      label: (
+        <Link
+          className={
+            location.pathname === `${ROUTES.USER_PROFILE}` ? 'active' : ''
+          }
+          to={ROUTES.USER_PROFILE}
+        >
+          My Profile
+        </Link>
+      ),
+    },
+    {
+      key: '2',
+      label: (
+        <Link className={location.pathname === `${'/'}` ? 'active' : ''} to="/">
+          Logout
+        </Link>
+      ),
+    },
+  ];
 
   return (
     <div className="site-layout">
@@ -65,6 +89,15 @@ const DashboardNCR: React.FC = () => {
                 >
                   Customers
                 </Link>
+              </Menu.Item>
+              <Menu.Item style={{ marginLeft: 'auto' }}>
+                <Dropdown menu={{ items }} placement="bottomRight">
+                  <Avatar
+                    className="UserAvatar"
+                    size={45}
+                    icon={<UserOutlined />}
+                  />
+                </Dropdown>
               </Menu.Item>
             </Menu>
           </Col>

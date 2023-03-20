@@ -5,6 +5,7 @@ import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.CustomerDto
 import com.r3.ncr.api.dto.SiteDto
 import com.r3.ncr.api.model.enum.AssetStatus
+import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
@@ -65,33 +66,28 @@ abstract class BaseController {
         )
     }
 
-    fun createAssetDto(): AssetDto {
+    fun createAssetDto(customerId: String, siteId: String): AssetDto {
         return AssetDto(
-            assetType = "ATM",
-            manufacturer = "NCR",
-            itemInstance = "IT-ATM" + Random().nextInt(),
-            productId = "PR-ATM-" + Random().nextInt(),
-            serialNbr = "#SR-ATM-" + Random().nextInt(),
-            softwareKeyId = "v2.1",
-            owner = "NCR",
-            addressLine1 = "1, Peachtree Street",
-            addressLine2 = "",
-            city = "Atlanta",
-            state = "GA",
-            province = "",
-            postalCode = "",
-            country = "US",
-            geotag = "33.7673675,-84.42013",
-            retired = false,
-            contract = null,
-            status = AssetStatus.Initialized,
-            atDestination = false,
-            createdBy = "0",
-            updatedBy = "0",
-            createdAt = LocalDateTime.now(),
-            updatedAt = LocalDateTime.now(),
-            active = true,
-            customer = null
+            "",
+            AssetType.ATM,
+            "IT-ATM" + Random().nextInt(),
+            "NCR",
+            "PR-ATM-" + Random().nextInt(),
+            "#SR-ATM-" + Random().nextInt(),
+            "v2.1",
+            "NCR",
+            false,
+            AssetStatus.Initialized,
+            false,
+            "0",
+            "0",
+            LocalDateTime.now(),
+            LocalDateTime.now(),
+            true,
+            CustomerDto(customerId),
+            SiteDto(siteId),
+            null,
+            null
         )
     }
 
@@ -110,6 +106,15 @@ abstract class BaseController {
             .post("/customers")
             .then().log().all()
             .statusCode(200).extract().body().`as`(CustomerDto::class.java)
+    }
+
+    fun createTestSite(customerId: String): SiteDto {
+        return RestAssured.given().contentType(ContentType.JSON)
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .body(createSiteDto(customerId))
+            .post("/sites")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(SiteDto::class.java)
     }
 }
 
