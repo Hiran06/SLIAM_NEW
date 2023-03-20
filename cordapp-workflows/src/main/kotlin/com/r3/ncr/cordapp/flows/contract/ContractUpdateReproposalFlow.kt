@@ -18,16 +18,16 @@ import net.corda.core.utilities.ProgressTracker
 object ContractUpdateReproposalFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: UniqueIdentifier, val updateContractData: UpdateContractData) : FlowLogic<Unit>() {
+    class Initiator(val proposalId: String, val contractUpdateData: ContractUpdateData) : FlowLogic<Unit>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call(): Unit {
-            val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(proposalId))
+            val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputProposalStateAndRef = serviceHub.vaultService.queryBy<ContractProposalState>(inputProposalStateCriteria).states.single()
             val inputProposalState = inputProposalStateAndRef.state.data
 
-            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(updateContractData.contractId)))
+            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, contractUpdateData.contractId)))
             val inputContractStateAndRef = serviceHub.vaultService.queryBy<ContractState>(inputContractCriteria).states.single()
 
             //Flow Constraints
@@ -51,15 +51,18 @@ object ContractUpdateReproposalFlow {
             // Creating the output.
             val output = ContractProposalState(
                 contractStateRef = inputContractStateAndRef.ref,
-                status = ContractProposalStatus.PROPOSED,
-                contractId = updateContractData.contractId,
-                lastUpdate = serviceHub.localDateTime(),
-                services = updateContractData.services,
-                assets = updateContractData.assets,
+                status = ContractProposalStatus.Proposed,
+                contractId = contractUpdateData.contractId,
+                customerId = contractUpdateData.customerId,
+                services = contractUpdateData.services,
+                assets = contractUpdateData.assets,
                 owner = owner,
                 client = client,
                 proposer = proposer,
-                proposee = proposee
+                proposee = proposee,
+                actionOwner = ourIdentity.name.organisation,
+                createdAt = serviceHub.localDateTime(),
+                updatedAt = serviceHub.localDateTime()
             )
 
             // Obtain a reference from a notary we wish to use.
@@ -68,10 +71,7 @@ object ContractUpdateReproposalFlow {
             // Building the transaction.
             val txBuilder = TransactionBuilder(notary)
             txBuilder.addOutputState(output, ContractProposalContract.ID)
-            txBuilder.addCommand(
-                Command(ContractProposalContract.Commands.Repropose(),
-                listOf(proposer.owningKey, proposee.owningKey))
-            )
+            txBuilder.addCommand(Command(ContractProposalContract.Commands.Repropose(), listOf(proposer.owningKey, proposee.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)

@@ -3,7 +3,6 @@ package com.r3.ncr.api.service.import
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
@@ -13,6 +12,7 @@ import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.slf4j.Logger

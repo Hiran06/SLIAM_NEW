@@ -1,48 +1,134 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.client.dto.toAssetData
+import com.r3.ncr.api.corda.NodeRPCConnection
+import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.filter.AssetRequestFilter
+import com.r3.ncr.api.dto.toModel
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
-import net.corda.client.rpc.CordaRPCConnection
+import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.asset.*
+import com.r3.ncr.cordapp.states.asset.AssetUpdateData
 import net.corda.core.messaging.FlowHandle
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
-import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 import java.util.*
 
 
 interface AssetService {
 
-    fun createAsset(asset: Asset): String
+    fun createAsset(assetDto: AssetDto, createdBy: String): String
     fun getAssetById(assetId: String): Asset
     fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset>
     fun listAssetByCustomerId(customerId: String, pageable: Pageable): Page<Asset>
     fun deleteAsset(assetId: String)
-    fun updateAsset(assetId: String, asset: Asset): Asset
+    fun proposeUpdate(assetId: String, modifiedAssetDto: AssetDto, proposedBy: String): String
+    fun listOpenProposal(assetId: String, assetDto: AssetDto): Page<Asset>
+    fun acceptUpdateProposal(proposalId: String): Unit
+    fun rejectUpdateProposal(proposalId: String, rejectionReason: String): Unit
+    fun reProposeUpdate(proposalId: String, modifiedAssetDto: AssetDto): Unit
 
 }
 
-@Service
 class AssetServiceImpl(
     private val assetRepository: AssetRepository,
-    private val contractRepository: ContractRepository
+    private val connectionWrap: NodeRPCConnection
 ) : AssetService {
 
-    override fun createAsset(asset: Asset): String {
-        if (assetRepository.findBySerialNbr(asset.serialNbr).isPresent)
-            throw DataIntegrityViolationException("Asset either deleted or exists with serialNbr ${asset.serialNbr}")
+    override fun createAsset(assetDto: AssetDto, createdBy: String): String {
+        if (assetRepository.findBySerialNbr(assetDto.serialNbr!!).isPresent)
+            throw DataIntegrityViolationException("Asset either deleted or exists with serialNbr ${assetDto.serialNbr}")
+
+        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(IssueAssetFlow.Initiator::class.java, assetDto.toAssetData())
+        // Wait for the flow to complete
+        val uuid = flow.returnValue.get()
+
+        assetRepository.save(assetDto.toModel(createdBy).copy(id = uuid.toString()))
+        return uuid.toString()
+    }
+
+    override fun getAssetById(assetId: String): Asset = assetRepository.findById(assetId).get()
+
+    override fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset> {
+        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(assetRequestFilter), pageable)
+    }
+
+    override fun listAssetByCustomerId(customerId: String, pageable: Pageable): Page<Asset> {
+        return assetRepository.listActiveAssetByCustomerWithPagination(customerId, pageable)
+    }
+
+    override fun deleteAsset(assetId: String) {
+        val optAsset = assetRepository.findById(assetId).orElseThrow {
+            error("Asset Id:$assetId  does not exist")
+        }
+
+        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(DeleteAssetFlow.Initiator::class.java, assetId)
+        // Wait for the flow to complete
+        val uuid = flow.returnValue.get()
+        assetRepository.deleteAsset(uuid.toString())
+    }
+
+    override fun proposeUpdate(assetId: String, modifiedAssetDto: AssetDto, proposedBy: String): String {
+        val asset = assetRepository.getOne(assetId)
+
+        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(DeleteAssetFlow.Initiator::class.java, assetId)
+        // Wait for the flow to complete
+        val uuid = flow.returnValue.get()
+        return uuid.toString()
+    }
+
+    override fun listOpenProposal(assetId: String, assetDto: AssetDto): Page<Asset> {
+        TODO("Not yet implemented")
+    }
+
+    override fun acceptUpdateProposal(proposalId: String) {
+        val flow: FlowHandle<FlowResult<AssetUpdateData>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(AssetProposalAcceptanceFlow.Initiator::class.java, proposalId)
+        // Wait for the flow to complete
+        //val assetUpdateData: AssetUpdateData? = flow.returnValue.get()
+        /*val asset = assetRepository.getOne(assetUpdateData.assetId)
+        val updatedAsset = assetRepository.save(
+            asset.copy(
+                assetType = modifiedAssetDto.assetType ?: asset.assetType,
+                manufacturer = modifiedAssetDto.manufacturer?: asset.manufacturer,
+                site = modifiedAssetDto.site?.toModel(proposedBy)?: asset.site,
+                softwareKeyId = modifiedAssetDto.softwareKeyId?: asset.manufacturer,
+                owner = modifiedAssetDto.owner?: asset.owner,
+                status = modifiedAssetDto.status?: asset.status,
+                isretired = modifiedAssetDto.retired?: asset.isretired,
+                atDestination = modifiedAssetDto.atDestination?: asset.atDestination,
+                updatedBy = modifiedAssetDto.updatedBy,
+                updatedAt = LocalDateTime.now(),
+                contracts = null
+            )
+        )*/
+    }
+
+    override fun rejectUpdateProposal(proposalId: String, rejectionReason: String) {
+        val flow: FlowHandle<Unit> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(AssetProposalRejectionFlow.Initiator::class.java, proposalId, rejectionReason)
+        // Wait for the flow to complete
+    }
+
+    override fun reProposeUpdate(proposalId: String, assetDto: AssetDto) {
+        val flow: FlowHandle<Unit> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(AssetUpdateReproposalFlow.Initiator::class.java, proposalId, assetDto)
+    }
+
+}
+
+class StubAssetService(
+    private val assetRepository: AssetRepository
+) : AssetService {
+
+    override fun createAsset(assetDto: AssetDto, createdBy: String): String {
+        if (assetRepository.findBySerialNbr(assetDto.serialNbr!!).isPresent)
+            throw DataIntegrityViolationException("Asset either deleted or exists with serialNbr ${assetDto.serialNbr}")
 
         val uuid = UUID.randomUUID().toString()
 
-        /*val flow: FlowHandle<UUID> = cordaConProxy.proxy.startFlowDynamic(IssueAssetFlow::class.java, null)
-        // Wait for the flow to complete
-        val uuid = flow.returnValue.get()*/
-
-        assetRepository.save(asset.copy(id = uuid))
+        assetRepository.save(assetDto.toModel(createdBy).copy(id = uuid))
         return uuid
     }
 
@@ -56,30 +142,47 @@ class AssetServiceImpl(
         return assetRepository.listActiveAssetByCustomerWithPagination(customerId, pageable)
     }
 
-    override fun updateAsset(assetId: String, modifiedAsset: Asset): Asset {
-        val asset = assetRepository.getOne(assetId)
-        return assetRepository.save(
-            asset.copy(
-                assetType = modifiedAsset.assetType ?: asset.assetType,
-                manufacturer = modifiedAsset.manufacturer?: asset.manufacturer,
-                site = modifiedAsset.site?: asset.site,
-                softwareKeyId = modifiedAsset.softwareKeyId?: asset.manufacturer,
-                owner = modifiedAsset.owner?: asset.owner,
-                status = modifiedAsset.status?: asset.status,
-                isretired = modifiedAsset.isretired?: asset.isretired,
-                atDestination = modifiedAsset.atDestination?: asset.atDestination,
-                updatedBy = modifiedAsset.updatedBy,
-                updatedAt = LocalDateTime.now(),
-                contracts = modifiedAsset.contracts
-            )
-        )
-    }
-
     override fun deleteAsset(assetId: String) {
         val optAsset = assetRepository.findById(assetId).orElseThrow {
             error("Asset Id:$assetId  does not exist")
         }
         assetRepository.deleteAsset(assetId)
+    }
+
+    override fun proposeUpdate(assetId: String, modifiedAssetDto: AssetDto, proposedBy: String): String {
+        val asset = assetRepository.getOne(assetId)
+        val updatedAsset = assetRepository.save(
+            asset.copy(
+                assetType = modifiedAssetDto.assetType ?: asset.assetType,
+                manufacturer = modifiedAssetDto.manufacturer?: asset.manufacturer,
+                site = modifiedAssetDto.site?.toModel(proposedBy)?: asset.site,
+                softwareKeyId = modifiedAssetDto.softwareKeyId?: asset.manufacturer,
+                owner = modifiedAssetDto.owner?: asset.owner,
+                status = modifiedAssetDto.status?: asset.status,
+                isretired = modifiedAssetDto.retired?: asset.isretired,
+                atDestination = modifiedAssetDto.atDestination?: asset.atDestination,
+                updatedBy = modifiedAssetDto.updatedBy,
+                updatedAt = LocalDateTime.now(),
+                contracts = null
+            )
+        )
+        return updatedAsset.id!!
+    }
+
+    override fun listOpenProposal(assetId: String, assetDto: AssetDto): Page<Asset> {
+        TODO("Not yet implemented")
+    }
+
+    override fun acceptUpdateProposal(proposalId: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun rejectUpdateProposal(proposalId: String, rejectionReason: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun reProposeUpdate(proposalId: String, assetDto: AssetDto) {
+        TODO("Not yet implemented")
     }
 
 }

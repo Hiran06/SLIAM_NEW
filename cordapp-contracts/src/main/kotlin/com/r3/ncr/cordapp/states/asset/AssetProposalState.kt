@@ -9,20 +9,22 @@ import java.util.*
 
 @BelongsToContract(AssetProposalContract::class)
 data class AssetProposalState(
-    val assetStateRef: StateRef,
+    val assetStateRef: StateRef?,
     val status: AssetProposalStatus,
-    val assetId: String,
-    val serviceProviderId: String?,
+    val assetId: UUID,
+    val serviceProviderId: UUID?,
+    val customerId: UUID?,
+    val siteId: UUID?,
     val softwareKeyId: String?,
-    val customerId: String?,
-    val locationId: String?,
-    val atDestination: Boolean = false,
-    val retired: Boolean = false,
-    val lastUpdate: LocalDateTime,
-    val services: Set<String>?,
-    val contracts: Set<String>?,
+    val atDestination: Boolean? = false,
+    val retired: Boolean? = false,
+    val createdAt: LocalDateTime,
+    val updatedAt: LocalDateTime,
+    val services: List<String>? = emptyList(),
+    val contracts: List<String>? = emptyList(),
 
     val rejectionReason: String? = null,
+    val actionOwner: String,
 
     val owner: Party,
     val client: Party,
@@ -34,27 +36,27 @@ data class AssetProposalState(
 }
 
 @CordaSerializable
-data class UpdateAssetData(
-    val assetId: String,
-    val serviceProviderId: String?,
-    val softwareKeyId: String?,
-    val customerId: String?,
-    val locationId: String?,
-    val atDestination: Boolean = false,
-    val retired: Boolean = false,
-    /*val contractUpdate: Boolean = false,
-    val serviceUpdate: Boolean = false,
-    val locationUpdate: Boolean = false,
-    val ownerUpdate: Boolean = false,*/
+data class AssetUpdateData(
+    val assetId: UUID,
+    val serviceProviderId: UUID?,
+    val customerId: UUID?,
+    val siteId: UUID?,
 
-    val services: Set<String>?,
-    val contracts: Set<String>?,
+    val softwareKeyId: String?,
+    val atDestination: Boolean? = false,
+    val retired: Boolean? = false,
+    val services: List<String>?,
+    val contracts: List<String>?,
+
     val rejectionReason: String? = null
 )
 
 enum class AssetProposalStatus {
-    PROPOSED,
-    ACCEPTED,
-    AUTOACCEPTED,
-    REJECTED
+    Initialized,
+    AutoAccepted,
+    Proposed,
+    Accepted,
+    Rejected,
+    Deleted,
+    Retired
 }

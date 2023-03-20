@@ -71,6 +71,7 @@ class LoginService(
             .param("access_token", accessToken)
             .param("client_id", clientId)
             .param("client_secret", "")
+            .param("token_type_hint", "access_token")
             .response()
             .execute()
     }

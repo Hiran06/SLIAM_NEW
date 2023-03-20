@@ -4,10 +4,10 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.exception.SiteNotExistException
 import com.r3.ncr.api.extensions.getName
-import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ServiceService
 import com.r3.ncr.api.service.SiteService
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -40,7 +40,7 @@ class AssetController(
                     throw SiteNotExistException("Not a valid customer site: "+assetDto.site.id)
             }
 
-            val assetId = assetService.createAsset(assetDto.toModel(principal.getName()))
+            val assetId = assetService.createAsset(assetDto, principal.getName())
 
             assetDto.services?.forEach {
                 serviceService.createService(it.toModelAssetService(principal.getName(), assetId))
@@ -248,8 +248,8 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Updating asset by id $assetId")
         return try {
-            val asset = assetService.updateAsset(assetId, assetDto.toModel(principal.getName()))
-            ResponseEntity(asset.toAssetDto(), HttpStatus.OK)
+            val proposalId = assetService.proposeUpdate(assetId, assetDto, principal.getName())
+            ResponseEntity(proposalId, HttpStatus.OK)
         } catch (ex: Exception) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {

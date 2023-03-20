@@ -5,8 +5,6 @@ import com.r3.ncr.api.dto.filter.ContractRequestFilter
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.enum.ContractCategory
-import com.r3.ncr.api.model.enum.ContractStatus
 import org.springframework.data.jpa.domain.Specification
 import java.time.LocalDate
 import java.util.*

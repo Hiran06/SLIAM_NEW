@@ -1,7 +1,6 @@
 package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
-import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.states.asset.*
@@ -19,16 +18,16 @@ import net.corda.core.utilities.ProgressTracker
 object AssetUpdateReproposalFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: UniqueIdentifier, val updateAssetData: UpdateAssetData) : FlowLogic<Unit>() {
+    class Initiator(val proposalId: String, val assetUpdateData: AssetUpdateData) : FlowLogic<Unit>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call(): Unit {
-            val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(proposalId))
+            val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputProposalStateAndRef = serviceHub.vaultService.queryBy<AssetProposalState>(inputProposalStateCriteria).states.single()
             val inputProposalState = inputProposalStateAndRef.state.data
 
-            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(updateAssetData.assetId)))
+            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, assetUpdateData.assetId)))
             val inputAssetStateAndRef = serviceHub.vaultService.queryBy<AssetState>(inputAssetCriteria).states.single()
 
             //Flow Constraints
@@ -50,21 +49,18 @@ object AssetUpdateReproposalFlow {
             val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){ owner } else { client }
 
             // Creating the output.
-            val output = AssetProposalState(
+            val outputProposalState = inputProposalState.copy(
                 assetStateRef = inputAssetStateAndRef.ref,
-                status = AssetProposalStatus.PROPOSED,
-                assetId = updateAssetData.assetId,
-                serviceProviderId = updateAssetData.serviceProviderId,
-                softwareKeyId = updateAssetData.softwareKeyId,
-                customerId = updateAssetData.customerId,
-                locationId = updateAssetData.locationId,
-                atDestination = updateAssetData.atDestination,
-                retired = updateAssetData.retired,
-                lastUpdate = serviceHub.localDateTime(),
-                services = updateAssetData.services,
-                contracts = updateAssetData.contracts,
-                owner = owner,
-                client = client,
+                status = AssetProposalStatus.Proposed,
+                serviceProviderId = assetUpdateData.serviceProviderId,
+                softwareKeyId = assetUpdateData.softwareKeyId,
+                customerId = assetUpdateData.customerId,
+                siteId = assetUpdateData.siteId,
+                atDestination = assetUpdateData.atDestination,
+                retired = assetUpdateData.retired,
+                updatedAt = serviceHub.localDateTime(),
+                services = assetUpdateData.services,
+                contracts = assetUpdateData.contracts,
                 proposer = proposer,
                 proposee = proposee
             )
@@ -80,7 +76,7 @@ object AssetUpdateReproposalFlow {
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
             val txBuilder = TransactionBuilder(notary)
-            txBuilder.addOutputState(output, AssetProposalContract.ID)
+            txBuilder.addOutputState(outputProposalState, AssetProposalContract.ID)
             txBuilder.addCommand(command)
 
             // Signing the transaction ourselves.

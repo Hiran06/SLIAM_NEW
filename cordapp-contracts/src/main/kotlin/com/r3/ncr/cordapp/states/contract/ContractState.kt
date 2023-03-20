@@ -11,17 +11,18 @@ import net.corda.core.schemas.PersistentState
 import net.corda.core.schemas.QueryableState
 import net.corda.core.serialization.CordaSerializable
 import java.time.LocalDateTime
+import java.util.*
 
 @BelongsToContract(ContractContract::class)
 data class ContractState(
     val status: ContractStatus,
     val contractNbr: String,
-    //val contractAttachmentHash: String?,
-    val assets: Set<String>?,
-    val services: Set<String>,
+    val customerId: UUID,
+    val assets: List<String>?,
+    val services: List<String>?,
 
     val actionOwner: String,
-    val lastUpdate: LocalDateTime?,
+    val updatedAt: LocalDateTime?,
     val assetUpdated: Boolean? = false,
     val serviceUpdated: Boolean? = false,
 
@@ -37,13 +38,14 @@ data class ContractState(
             return NcrSchemaV1.PersistentContract(
                 linearId.id,
                 contractNbr,
+                customerId,
                 status,
                 assetUpdated,
                 serviceUpdated,
                 services,
                 assets,
                 actionOwner,
-                lastUpdate
+                updatedAt
             )
         } else
             throw IllegalArgumentException("Unsupported Schema")
@@ -59,16 +61,16 @@ data class ContractState(
 @CordaSerializable
 data class ContractData(
     val contractNbr: String,
-    //val contractAttachmentHash: AttachmentHash?,
-    val assets: Set<String>?,
-    val services: Set<String>,
+    val customerId: UUID,
+    val assets: List<String>? = emptyList(),
+    val services: List<String>? = emptyList(),
     val assetUpdated: Boolean?,
     val serviceUpdated: Boolean?
 )
 
 @CordaSerializable
 enum class ContractStatus {
-    INITIALIZED,
-    UPDATED,
-    DELETED
+    Initialized,
+    Updated,
+    Deleted
 }

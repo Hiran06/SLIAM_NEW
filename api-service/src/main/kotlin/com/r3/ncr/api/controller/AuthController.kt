@@ -4,7 +4,6 @@ import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
 import com.r3.ncr.api.dto.LoginDto
 import com.r3.ncr.api.dto.RefreshTokenDto
-import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.LoginService
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.KeycloakSecurityContext
@@ -13,7 +12,6 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
@@ -21,8 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-class AuthController(private val loginService: LoginService,
-                     private var userService: KeycloakManagementService) {
+class AuthController(private val loginService: LoginService) {
 
     private val logger: Logger = LoggerFactory.getLogger(AuthController::class.java)
 
@@ -86,7 +83,7 @@ class AuthController(private val loginService: LoginService,
 
             if (kPrincipal is KeycloakPrincipal<*>) {
                 val token = kPrincipal.keycloakSecurityContext.tokenString
-                val user = userService.logoutUserSession(token)
+                val user = loginService.revokeAccessToken(token)
             }
             ResponseEntity("Session Expired", HttpStatus.OK)
         } catch (e: Exception) {
