@@ -17,7 +17,7 @@ object ImpexUtil {
     }
 
     fun toBooleanVal(inputVal: String?): Boolean {
-        return inputVal in trueValSet
+        return inputVal?.toLowerCase() in trueValSet
     }
 
     fun isEmailValid(email: String): Boolean {

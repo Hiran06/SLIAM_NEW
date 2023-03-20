@@ -45,9 +45,9 @@ fun ContractRecord.toModel(id: String, createdBy: String, customer: Customer, co
 fun Contract.toUpdateModel(createdBy: String, contractRecord: ContractRecord, customer: Customer, contractAssets: Set<ContractAsset>?) = Contract(
     id = id,
     contractNbr = contractRecord.contractNbr!!,
-    category = contractRecord.category!!,
+    category = contractRecord.category?:ContractCategory.service,
     ncrId = contractRecord.ncrId,
-    status = contractRecord.status!!,
+    status = contractRecord.status,
     startDate = contractRecord.startDate,
     endDate = contractRecord.endDate,
     createdBy = createdBy,

@@ -58,11 +58,11 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
                     val optionalContract = contractRepository.findByContractNbr(contractNbr)
                     if (optionalContract.isPresent) {
                         val contractAssets = assetList.map{ ContractAsset(optionalContract.get(), it, modifiedBy)  }
-                        contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, contractRecord, customer, contractAssets.toSet()))
+                        contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, contractRecord, customer, null))
                     } else {
                         val contract = contractRepository.save(contractRecord.toModel(UUID.randomUUID().toString(), modifiedBy, customer, null))
                         val contractAssets = assetList.map{ ContractAsset(contract, it, modifiedBy)  }
-                        contractRepository.save(contractRecord.toModel(UUID.randomUUID().toString(), modifiedBy, customer, contractAssets.toSet()))
+                        contractRepository.save(contractRecord.toModel(UUID.randomUUID().toString(), modifiedBy, customer, null))
                     }
                     successCount++
                 }
