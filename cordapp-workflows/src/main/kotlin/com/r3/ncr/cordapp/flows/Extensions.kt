@@ -7,6 +7,8 @@ import net.corda.core.node.ServiceHub
 import net.corda.core.transactions.TransactionBuilder
 import java.time.LocalDateTime
 
+infix fun <T> List<T>.equalsIgnoreOrder(other: List<T>) = this.size == other.size && this.toSet() == other.toSet()
+
 fun TransactionBuilder.addInputStates(states: Iterable<StateAndRef<ContractState>>): TransactionBuilder =
     apply { states.forEach { addInputState(it) } }
 

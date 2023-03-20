@@ -2,9 +2,9 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.*
-import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.service.KeycloakManagementService
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
 import com.tngtech.keycloakmock.api.TokenConfig
@@ -51,9 +51,18 @@ abstract class BaseController {
 
     fun createContractDto(customerId: String): ContractDto {
         return ContractDto(
+            id = "",
             contractNbr = "CTR-"+ Random().nextInt(),
             customer = CustomerDto(customerId),
-            ncrId = "NCR-"+ Random().nextInt()
+            ncrId = "NCR-"+ Random().nextInt(),
+            startDate = null,
+            endDate = null,
+            createdAt = null,
+            createdBy = null,
+            assets = null,
+            services = null,
+            updatedAt = null,
+            updatedBy = null
         )
     }
 

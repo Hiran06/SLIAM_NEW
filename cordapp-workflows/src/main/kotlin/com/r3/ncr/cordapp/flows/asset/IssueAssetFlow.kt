@@ -2,13 +2,12 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
+import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.states.asset.AssetData
-import com.r3.ncr.cordapp.states.asset.AssetState
-import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
-import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.contracts.requireThat
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
@@ -20,13 +19,14 @@ import java.util.*
 object IssueAssetFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<UniqueIdentifier>>() {
+    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<UniqueIdentifier> {
-            //TODO:: FLow COnstraints - Asset with Same Serial & Product Id shouldn't exist in Vault
+        override fun call(): FlowResult<UUID> {
+            logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
 
+            //TODO:: FLow Constraints - Asset with Same Serial & Product Id shouldn't exist in Vault
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
@@ -34,53 +34,77 @@ object IssueAssetFlow {
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             //Building the output Asset state based on AssetData
-            val newAsset = AssetState(
-                status = AssetStatus.INITIALIZED,
+            val outputAsset = AssetState(
+                status = AssetStatus.Initialized,
                 productId = assetData.productId,
                 serialNbr = assetData.serialNbr,
                 customerId = assetData.customerId,
-                assetOwner = assetData.owner,
                 serviceProviderId = assetData.serviceProviderId,
                 softwareKeyId = assetData.softwareKeyId,
-                locationId = assetData.locationId,
-                locationUpdated = assetData.locationUpdate,
-                atDestination = assetData.atDestination,
-                retired = assetData.retired,
-                //lastService = assetData.lastService,
-                contractUpdated = assetData.contractUpdated,
-                serviceUpdated = assetData.serviceUpdated,
-                ownerUpdated = assetData.ownerUpdated,
-                serviceMismatched = assetData.serviceMismatched,
+                siteId = assetData.siteId,
+                locationUpdated = false,
+                atDestination = false,
+                retired = assetData.retired!!,
+                contractUpdated = false,
+                serviceUpdated = false,
+                ownerUpdated = false,
+                serviceMismatched = false,
                 actionOwner = ourIdentity.name.organisation,
-                lastUpdate = serviceHub.localDateTime(),
+                updatedAt = serviceHub.localDateTime(),
                 services = assetData.services,
                 contracts = assetData.contracts,
                 owner = owner,
                 client = client
             )
 
-            //Compositing the transaction
-            val txBuilder = TransactionBuilder(notary)
-                .addOutputState(newAsset)
-                .addCommand(
-                    AssetContract.Commands.Issue(),
-                    listOf(owner.owningKey, client.owningKey)
-                )
+            val proposer = ourIdentity
+            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
 
-            // Verify that the transaction is valid.
-            txBuilder.verify(serviceHub)
+            val outputProposalState = AssetProposalState(
+                assetStateRef = null,
+                status = AssetProposalStatus.Initialized,
+                assetId = outputAsset.linearId.id,
+                serviceProviderId = assetData.serviceProviderId,
+                softwareKeyId = assetData.softwareKeyId,
+                customerId = assetData.customerId,
+                siteId = assetData.siteId,
+                atDestination = assetData.atDestination,
+                retired = assetData.retired,
+                services = assetData.services,
+                contracts = assetData.contracts,
+                owner = owner,
+                client = client,
+                proposer = proposer,
+                proposee = proposee,
+                actionOwner = ourIdentity.name.organisation,
+                createdAt = serviceHub.localDateTime(),
+                updatedAt = serviceHub.localDateTime()
+            )
+
+            lateinit var txBuilder: TransactionBuilder
+            try {
+                txBuilder = TransactionBuilder(notary)
+                    .addCommand(AssetProposalContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(AssetContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
+                    .addOutputState(outputProposalState)
+                    .addOutputState(outputAsset)
+                txBuilder.verify(serviceHub)
+            } catch (e: Exception) {
+                return FlowResult.Error(StatusCode.CONTRACT_VERIFICATION_FAILURE, e, "AssetContract", "Match")
+            }
 
             // Sign the transaction.
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
 
             // Send the state to the counterparty, and receive it back with their signature.
             val counterparty = if (ourIdentity == owner) client else owner
-            val otherPartySession = initiateFlow(counterparty)
+            val otherPartySession: FlowSession = initiateFlow(counterparty)
+
             val fullySignedTx = subFlow(CollectSignaturesFlow(partSignedTx, listOf(otherPartySession)))
 
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))
-            return FlowResult.Success(finalisedTx.tx.outputsOfType<AssetState>().single().linearId)
+            return FlowResult.Success(finalisedTx.tx.outputsOfType<AssetState>().single().linearId.id)
         }
     }
 
@@ -88,13 +112,15 @@ object IssueAssetFlow {
     class Responder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
         @Suspendable
         override fun call(): SignedTransaction {
+            logger.info("Running Flow: IssueAsset Responder Flow on $ourIdentity")
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
                 override fun checkTransaction(stx: SignedTransaction) = requireThat {
                     //Addition checks
                 }
             }
-
+            logger.info("Running Flow: IssueAsset Responder Flow 2 on $ourIdentity")
             subFlow(signTransactionFlow)
+            logger.info("Running Flow: IssueAsset Responder Flow 2 on $ourIdentity")
             return subFlow(ReceiveFinalityFlow(counterpartySession))
         }
     }

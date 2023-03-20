@@ -23,7 +23,7 @@ data class ServiceDto(
     val contractId: String?
 
 ) {
-    constructor(serviceCategory: ServiceCategory, contractId: String, assetId: String) : this(
+    constructor(serviceCategory: ServiceCategory, contractId: String?, assetId: String?) : this(
         "",
         "",
         serviceCategory,
@@ -33,9 +33,11 @@ data class ServiceDto(
         LocalDateTime.now(),
         LocalDateTime.now(),
         true,
-        null,
-        null
+        assetId,
+        contractId
     )
+
+    constructor(serviceCategory: ServiceCategory) : this(serviceCategory, null, null)
 }
 
 fun ServiceDto.toModel(createdBy: String) = toModel(createdBy, null, null)

@@ -3,12 +3,13 @@ package com.r3.ncr.cordapp.flows.contract
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.contracts.ContractProposalContract
+import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.ContractProposalState
 import com.r3.ncr.cordapp.states.contract.ContractProposalStatus
 import com.r3.ncr.cordapp.states.contract.ContractState
-import com.r3.ncr.cordapp.states.contract.UpdateContractData
+import com.r3.ncr.cordapp.states.contract.ContractUpdateData
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
 import net.corda.core.contracts.UniqueIdentifier
@@ -19,16 +20,17 @@ import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import java.util.*
 
 object ContractUpdateProposalFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val updateContractData: UpdateContractData) : FlowLogic<Unit>() {
+    class Initiator(val contractUpdateData: ContractUpdateData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): Unit {
-            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(updateContractData.contractId)))
+        override fun call(): FlowResult<UUID> {
+            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, contractUpdateData.contractId)))
             val inputContractStateAndRef = serviceHub.vaultService.queryBy<ContractState>(inputContractCriteria).states.single()
 
             //Flow Constraints
@@ -52,15 +54,18 @@ object ContractUpdateProposalFlow {
             // Creating the output.
             val output = ContractProposalState(
                 contractStateRef = inputContractStateAndRef.ref,
-                status = ContractProposalStatus.PROPOSED,
-                contractId = updateContractData.contractId,
-                lastUpdate = serviceHub.localDateTime(),
-                services = updateContractData.services,
-                assets = updateContractData.assets,
+                status = ContractProposalStatus.Proposed,
+                contractId = contractUpdateData.contractId,
+                customerId = contractUpdateData.customerId,
+                services = contractUpdateData.services,
+                assets = contractUpdateData.assets,
                 owner = owner,
                 client = client,
                 proposer = proposer,
-                proposee = proposee
+                proposee = proposee,
+                createdAt = serviceHub.localDateTime(),
+                updatedAt = serviceHub.localDateTime(),
+                actionOwner = ourIdentity.name.organisation
             )
 
             // Creating the command.
@@ -83,7 +88,7 @@ object ContractUpdateProposalFlow {
 
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
-            //return finalisedTx.tx.outputsOfType<ContractUpdateProposalState>().single().linearId
+            return FlowResult.Success(finalisedTx.tx.outputsOfType<ContractState>().single().linearId.id)
         }
     }
 

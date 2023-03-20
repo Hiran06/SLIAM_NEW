@@ -4,7 +4,7 @@ import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.ContractAsset
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.enum.ContractCategory
-import com.r3.ncr.api.model.enum.ContractStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 

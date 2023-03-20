@@ -1,5 +1,6 @@
 package com.r3.ncr.cordapp.services
 
+import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
 import kotlin.reflect.KProperty1
 import net.corda.core.contracts.ContractState
@@ -11,9 +12,15 @@ import net.corda.core.node.services.queryBy
 import net.corda.core.node.services.vault.PageSpecification
 import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.node.services.vault.builder
+import net.corda.core.node.services.queryBy
+import net.corda.core.node.services.vault.Builder.equal
+import net.corda.core.node.services.vault.Builder.greaterThanOrEqual
+import net.corda.core.node.services.vault.Builder.notNull
+import net.corda.core.node.services.vault.builder
 import net.corda.core.schemas.PersistentState
 import net.corda.core.schemas.QueryableState
 import net.corda.core.serialization.SingletonSerializeAsToken
+import java.util.*
 
 @CordaService
 class NcrRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken() {
@@ -37,5 +44,18 @@ class NcrRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken()
     inline fun <reified S : ContractState> queryAll(
         criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
     ): List<StateAndRef<S>> = serviceHub.vaultService.queryBy<S>(criteria = criteria).states
+
+    fun findAssetStateAndRefByProductIdAndSerialNo(productId: String, serialNbr: String): StateAndRef<AssetState>? {
+        return querySingle(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::productId.equal(productId))
+            .and(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::serialNbr.equal(serialNbr)))
+            .and(QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED))
+        )
+    }
+
+    fun findContractStateAndRefByContractNbr(contractNbr: String): StateAndRef<com.r3.ncr.cordapp.states.contract.ContractState>? {
+        return querySingle(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::contractNbr.equal(contractNbr))
+            .and(QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED))
+        )
+    }
 
 }

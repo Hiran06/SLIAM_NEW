@@ -2,8 +2,9 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.*
-import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -18,44 +19,43 @@ data class AssetDto(
     val softwareKeyId: String?,
     val owner: String?,
     val retired: Boolean?,
-    val status: AssetStatus?,
-    val atDestination: Boolean? = false,
-    val createdBy: String?,
-    val updatedBy: String?,
-    val createdAt: LocalDateTime?,
-    val updatedAt: LocalDateTime?,
-    val active: Boolean? = true,
-    val customer: CustomerDto?,
-    val site: SiteDto?,
+    val status: AssetStatus? = null,
+    val atDestination: Boolean?,
+    val createdBy: String? = null,
+    val updatedBy: String? = null,
+    val createdAt: LocalDateTime? = null,
+    val updatedAt: LocalDateTime? = null,
+    val active: Boolean?,
+    val customer: CustomerDto? = null,
+    val site: SiteDto? = null,
     val contracts: List<ContractDto>? = null,
-    val services: List<ServiceDto>? = null
+    val services: List<ServiceDto>? = null,
+
+    val proposalId: String? = null,
+    val proposalStatus: AssetProposalStatus? = null,
+    val proposalRejectionReason: String? = null
 
 ) {
     constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?, softwareKeyId: String?) : this(
-        id,
-        AssetType.ATM,
-        itemInstance,
-        "",
-        productId,
-        serialNbr,
-        softwareKeyId,
-        "",
-        false,
-        null,
-        false,
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        null,
-        null,
-        null,
-        null
+        id = id,
+        itemInstance = itemInstance,
+        manufacturer = "",
+        productId = productId,
+        serialNbr = serialNbr,
+        softwareKeyId = softwareKeyId,
+        owner = "",
+        retired = null,
+        status = null,
+        atDestination = null,
+        active = null,
+        customer = null,
+        site = null,
+        contracts = null,
+        services = null
     )
 
     constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?) : this(id, itemInstance, productId, serialNbr, "")
-
+    constructor(productId: String?, serialNbr: String?) : this("", "", productId, serialNbr, "")
     constructor(id: String?) : this(id, null, null, null, null)
 }
 
@@ -104,6 +104,6 @@ fun Asset.toAssetDto(): AssetDto {
         customer = customer?.let{ CustomerDto(customer.id!!, customer.customerNbr, customer.customerName) },
         site = site?.toSiteDto(),
         services = services?.map { it.toServiceDto() },
-        contracts = contracts?.map{ ContractDto(it.contract?.id!!, it.contract.contractNbr) }
+        contracts = contracts?.map{ ContractDto(it.contract?.id!!, it.contract.contractNbr, "") }
     )
 }

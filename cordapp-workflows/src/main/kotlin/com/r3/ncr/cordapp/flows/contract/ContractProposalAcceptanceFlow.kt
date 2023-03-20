@@ -18,32 +18,33 @@ import net.corda.core.utilities.ProgressTracker
 object ContractProposalAcceptanceFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: UniqueIdentifier) : FlowLogic<FlowResult<UpdateContractData>>() {
+    class Initiator(val proposalId: String) : FlowLogic<FlowResult<ContractUpdateData>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<UpdateContractData> {
+        override fun call(): FlowResult<ContractUpdateData> {
             // Retrieving the input from the vault.
-            val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(proposalId))
+            val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputProposalStateAndRef = serviceHub.vaultService.queryBy<ContractProposalState>(inputProposalStateCriteria).states.single()
             val inputProposalState = inputProposalStateAndRef.state.data
 
-            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(inputProposalState.contractId)))
+            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, inputProposalState.contractId)))
             val inputContractStateAndRef = serviceHub.vaultService.queryBy<ContractState>(inputContractCriteria).states.single()
             val inputContractState = inputContractStateAndRef.state.data
 
             // Creating the output.
-            val outputProposalState = inputProposalState.copy(status = ContractProposalStatus.ACCEPTED, contractStateRef = inputContractStateAndRef.ref)
+            val outputProposalState = inputProposalState.copy(status = ContractProposalStatus.Accepted, contractStateRef = inputContractStateAndRef.ref)
 
             //TODO:: Compare the latest ContractState and update the flag accordingly
             val assetUpdated = false
             val serviceUpdated  = false
 
-            val outputContractState = inputContractState.copy(status = ContractStatus.UPDATED,
-                assets = if(assetUpdated) outputProposalState.assets else outputProposalState.assets,
-                services = if(serviceUpdated) outputProposalState.services else outputProposalState.services,
+            val outputContractState = inputContractState.copy(
+                status = ContractStatus.Updated,
+                assets = if(assetUpdated) outputProposalState.assets else inputContractState.assets,
+                services = if(serviceUpdated) outputProposalState.services else inputContractState.services,
                 actionOwner = ourIdentity.name.organisation,
-                lastUpdate = serviceHub.localDateTime(),
+                updatedAt = serviceHub.localDateTime(),
                 serviceUpdated  = serviceUpdated,
                 assetUpdated = assetUpdated
             )
@@ -73,10 +74,11 @@ object ContractProposalAcceptanceFlow {
             // Finalising the transaction.
             subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
 
-            return FlowResult.Success(UpdateContractData(outputContractState.linearId.id.toString(),
+            return FlowResult.Success(ContractUpdateData(
+                outputContractState.linearId.id,
+                outputContractState.customerId,
                 outputContractState.assets,
-                outputProposalState.services,
-                serviceHub.localDateTime()
+                outputProposalState.services
             ))
         }
     }

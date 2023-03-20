@@ -3,6 +3,7 @@ package com.r3.ncr.cordapp.flows.contract
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.contracts.ContractProposalContract
+import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.*
@@ -16,17 +17,18 @@ import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import java.util.*
 
 object AutomatedContractUpdateFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val contractId: UniqueIdentifier, val updateContractData: UpdateContractData) : FlowLogic<Unit>() {
+    class Initiator(val contractId: String, private val contractData: ContractData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): Unit {
+        override fun call(): FlowResult<UUID> {
 
-            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(contractId))
+            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(contractId)))
             val inputContractStateAndRef = serviceHub.vaultService.queryBy<ContractState>(inputContractCriteria).states.single()
             val inputContractState = inputContractStateAndRef.state.data
 
@@ -45,32 +47,31 @@ object AutomatedContractUpdateFlow {
             // Creating the output.
             val outputProposalState = ContractProposalState(
                 contractStateRef = inputContractStateAndRef.ref,
-                status = ContractProposalStatus.AUTOACCEPTED,
-                contractId = updateContractData.contractId,
-                assets = updateContractData.assets,
-                services = updateContractData.services,
-                lastUpdate = serviceHub.localDateTime(),
+                status = ContractProposalStatus.AutoAccepted,
+                contractId = UUID.fromString(contractId),
+                customerId = contractData.customerId,
+                assets = contractData.assets,
+                services = contractData.services,
                 owner = owner,
                 client = client,
                 proposer = proposer,
-                proposee = proposee
+                proposee = proposee,
+                actionOwner = ourIdentity.name.organisation,
+                createdAt = serviceHub.localDateTime(),
+                updatedAt = serviceHub.localDateTime()
             )
 
             val assetUpdated = false
             val serviceUpdated  = false
 
-            val outputContractState = inputContractState.copy(status = ContractStatus.UPDATED,
+            val outputContractState = inputContractState.copy(status = ContractStatus.Updated,
                 assets = if(assetUpdated) outputProposalState.assets else outputProposalState.assets,
                 services = if(serviceUpdated) outputProposalState.services else outputProposalState.services,
                 actionOwner = ourIdentity.name.organisation,
-                lastUpdate = serviceHub.localDateTime(),
+                updatedAt = serviceHub.localDateTime(),
                 serviceUpdated  = serviceUpdated,
                 assetUpdated = assetUpdated
             )
-
-            // Creating the command.
-            //TODO:: Add multiple Commands based on
-            // Building the transaction.
 
             // Obtain a reference from a notary we wish to use.
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
@@ -90,7 +91,7 @@ object AutomatedContractUpdateFlow {
 
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
-            //return finalisedTx.tx.outputsOfType<ContractUpdateProposalState>().single().linearId
+            return FlowResult.Success(finalisedTx.tx.outputsOfType<ContractState>().single().linearId.id)
         }
     }
 

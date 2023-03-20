@@ -4,6 +4,7 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.states.asset.*
 import net.corda.core.contracts.UniqueIdentifier
@@ -17,38 +18,38 @@ import net.corda.core.utilities.ProgressTracker
 object AssetProposalAcceptanceFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: UniqueIdentifier) : FlowLogic<FlowResult<UpdateAssetData>>() {
+    class Initiator(val proposalId: String) : FlowLogic<FlowResult<AssetUpdateData>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<UpdateAssetData> {
+        override fun call(): FlowResult<AssetUpdateData> {
             // Retrieving the input from the vault.
-            val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(proposalId))
+            val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputProposalStateAndRef = serviceHub.vaultService.queryBy<AssetProposalState>(inputProposalStateCriteria).states.single()
             val inputProposalState = inputProposalStateAndRef.state.data
 
-            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(inputProposalState.assetId)))
+            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, inputProposalState.assetId)))
             val inputAssetStateAndRef = serviceHub.vaultService.queryBy<AssetState>(inputAssetCriteria).states.single()
             val inputAssetState = inputAssetStateAndRef.state.data
 
             // Creating the output.
-            val outputProposalState = inputProposalState.copy(status = AssetProposalStatus.ACCEPTED, assetStateRef = inputAssetStateAndRef.ref)
+            val outputProposalState = inputProposalState.copy(status = AssetProposalStatus.Accepted, assetStateRef = inputAssetStateAndRef.ref)
 
             //TODO:: Compare the latest AssetState and update the flag accordingly
-            val locationUpdated = inputAssetState.locationId != inputProposalState.locationId || inputAssetState.atDestination != inputProposalState.atDestination
-            val contractUpdated = false
-            val serviceUpdated  = false
+            val locationUpdated = inputAssetState.siteId != inputProposalState.siteId || inputAssetState.atDestination != inputProposalState.atDestination
+            val contractUpdated = (inputAssetState.contracts?: emptyList()) equalsIgnoreOrder (outputProposalState.contracts?: emptyList())
+            val serviceUpdated  = (inputAssetState.services?: emptyList()) equalsIgnoreOrder (outputProposalState.services?: emptyList())
             val ownerUpdated = inputProposalState.customerId != inputAssetState.customerId
             val serviceMismatched = false
 
-            val outputAssetState = inputAssetState.copy(status = AssetStatus.UPDATED,
+            val outputAssetState = inputAssetState.copy(status = AssetStatus.Updated,
                 serviceProviderId = inputProposalState.serviceProviderId,
                 softwareKeyId = inputProposalState.softwareKeyId,
                 customerId = if(ownerUpdated) inputProposalState.customerId else inputAssetState.customerId,
-                locationId = if(locationUpdated) inputProposalState.locationId else inputAssetState.locationId,
-                atDestination = if(locationUpdated) inputProposalState.atDestination else inputAssetState.atDestination,
-                retired = inputProposalState.retired,
-                lastUpdate = serviceHub.localDateTime(),
+                siteId = if(locationUpdated) inputProposalState.siteId else inputAssetState.siteId,
+                atDestination = if(locationUpdated && inputProposalState.atDestination != null) inputProposalState.atDestination!! else inputAssetState.atDestination,
+                retired = if(inputProposalState.retired != null) inputProposalState.retired!! else inputAssetState.retired,
+                updatedAt = serviceHub.localDateTime(),
                 services = if(serviceUpdated) inputProposalState.services else inputAssetState.services,
                 contracts = if(contractUpdated) inputProposalState.contracts else inputAssetState.contracts,
                 actionOwner = ourIdentity.name.organisation,
@@ -85,15 +86,16 @@ object AssetProposalAcceptanceFlow {
             // Finalising the transaction.
             subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
 
-            return FlowResult.Success(UpdateAssetData(outputAssetState.linearId.id.toString(),
-                outputAssetState.serviceProviderId,
-                outputAssetState.softwareKeyId,
-                outputAssetState.customerId,
-                outputAssetState.locationId,
-                outputAssetState.atDestination,
-                outputAssetState.retired,
-                outputProposalState.services,
-                outputProposalState.contracts
+            return FlowResult.Success(AssetUpdateData(
+                assetId = outputAssetState.linearId.id,
+                serviceProviderId = outputAssetState.serviceProviderId,
+                softwareKeyId = outputAssetState.softwareKeyId,
+                customerId = outputAssetState.customerId,
+                siteId = outputAssetState.siteId,
+                atDestination = outputAssetState.atDestination,
+                retired = outputAssetState.retired,
+                services = outputProposalState.services,
+                contracts = outputProposalState.contracts
             ))
         }
     }

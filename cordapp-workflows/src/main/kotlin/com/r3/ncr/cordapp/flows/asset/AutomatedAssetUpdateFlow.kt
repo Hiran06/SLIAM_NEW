@@ -3,6 +3,8 @@ package com.r3.ncr.cordapp.flows.asset
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
+import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
@@ -15,17 +17,18 @@ import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import java.util.*
 
 object AutomatedAssetUpdateFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val assetId: UniqueIdentifier, val updateAssetData: UpdateAssetData) : FlowLogic<Unit>() {
+    class Initiator(val assetId: String, val assetData: AssetData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): Unit {
+        override fun call(): FlowResult<UUID> {
 
-            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(assetId))
+            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(assetId)))
             val inputAssetStateAndRef = serviceHub.vaultService.queryBy<AssetState>(inputAssetCriteria).states.single()
             val inputAssetState = inputAssetStateAndRef.state.data
 
@@ -44,40 +47,39 @@ object AutomatedAssetUpdateFlow {
             // Creating the output.
             val outputProposalState = AssetProposalState(
                 assetStateRef = inputAssetStateAndRef.ref,
-                status = AssetProposalStatus.AUTOACCEPTED,
-                assetId = updateAssetData.assetId,
-                serviceProviderId = updateAssetData.serviceProviderId,
-                softwareKeyId = updateAssetData.softwareKeyId,
-                customerId = updateAssetData.customerId,
-                locationId = updateAssetData.locationId,
-                atDestination = updateAssetData.atDestination,
-                retired = updateAssetData.retired,
-                lastUpdate = serviceHub.localDateTime(),
-                services = updateAssetData.services,
-                contracts = updateAssetData.contracts,
-                /*locationUpdate = updateAssetData.locationUpdate,
-                contractUpdate = updateAssetData.contractUpdate,
-                serviceUpdate = updateAssetData.serviceUpdate,*/
+                status = AssetProposalStatus.AutoAccepted,
+                assetId = UUID.fromString(assetId),
+                serviceProviderId = assetData.serviceProviderId,
+                softwareKeyId = assetData.softwareKeyId,
+                customerId = assetData.customerId,
+                siteId = assetData.siteId,
+                atDestination = assetData.atDestination,
+                retired = assetData.retired,
+                services = assetData.services,
+                contracts = assetData.contracts,
                 owner = owner,
                 client = client,
                 proposer = proposer,
-                proposee = proposee
+                proposee = proposee,
+                actionOwner = ourIdentity.name.organisation,
+                createdAt = serviceHub.localDateTime(),
+                updatedAt = serviceHub.localDateTime()
             )
 
-            val locationUpdated = inputAssetState.locationId != outputProposalState.locationId || inputAssetState.atDestination != outputProposalState.atDestination
-            val contractUpdated = false
-            val serviceUpdated  = false
+            val locationUpdated = inputAssetState.siteId != outputProposalState.siteId || inputAssetState.atDestination != outputProposalState.atDestination
+            val contractUpdated = (inputAssetState.contracts?: emptyList()) equalsIgnoreOrder (outputProposalState.contracts?: emptyList())
+            val serviceUpdated  = (inputAssetState.services?: emptyList()) equalsIgnoreOrder (outputProposalState.services?: emptyList())
             val ownerUpdated = outputProposalState.customerId != inputAssetState.customerId
             val serviceMismatched = false
 
-            val outputAssetState = inputAssetState.copy(status = AssetStatus.UPDATED,
+            val outputAssetState = inputAssetState.copy(status = AssetStatus.Updated,
                 serviceProviderId = outputProposalState.serviceProviderId,
                 softwareKeyId = outputProposalState.softwareKeyId,
                 customerId = if(ownerUpdated) outputProposalState.customerId else outputProposalState.customerId,
-                locationId = if(locationUpdated) outputProposalState.locationId else outputProposalState.locationId,
-                atDestination = if(locationUpdated) outputProposalState.atDestination else outputProposalState.atDestination,
-                retired = outputProposalState.retired,
-                lastUpdate = serviceHub.localDateTime(),
+                siteId = if(locationUpdated) outputProposalState.siteId else outputProposalState.siteId,
+                atDestination = if(locationUpdated && outputProposalState.atDestination != null) outputProposalState.atDestination!! else false,
+                retired = if(outputProposalState.retired != null) outputProposalState.retired!! else false,
+                updatedAt = serviceHub.localDateTime(),
                 services = if(serviceUpdated) outputProposalState.services else outputProposalState.services,
                 contracts = if(contractUpdated) outputProposalState.contracts else outputProposalState.contracts,
                 actionOwner = ourIdentity.name.organisation,
@@ -111,7 +113,7 @@ object AutomatedAssetUpdateFlow {
 
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
-            //return finalisedTx.tx.outputsOfType<AssetUpdateProposalState>().single().linearId
+            return FlowResult.Success(finalisedTx.tx.outputsOfType<AssetState>().single().linearId.id)
         }
     }
 

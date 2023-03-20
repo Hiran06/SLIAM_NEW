@@ -18,22 +18,22 @@ import net.corda.core.utilities.ProgressTracker
 object AssetProposalRejectionFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: UniqueIdentifier, val rejectionReason: String?) : FlowLogic<Unit>() {
+    class Initiator(val proposalId: String, val rejectionReason: String?) : FlowLogic<Unit>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call() {
             // Retrieving the input from the vault.
-            val inputCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(proposalId))
+            val inputCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputStateAndRef = serviceHub.vaultService.queryBy<AssetProposalState>(inputCriteria).states.single()
             val inputProposalState = inputStateAndRef.state.data
 
-            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(inputProposalState.assetId)))
+            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, inputProposalState.assetId)))
             val inputAssetStateAndRef = serviceHub.vaultService.queryBy<AssetState>(inputAssetCriteria).states.single()
 
             // Creating the output.
             val output = inputProposalState.copy(assetStateRef = inputAssetStateAndRef.ref,
-                status = AssetProposalStatus.REJECTED,
+                status = AssetProposalStatus.Rejected,
                 rejectionReason = rejectionReason)
 
             // Creating the command.
