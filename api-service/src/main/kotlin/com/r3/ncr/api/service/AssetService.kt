@@ -74,7 +74,9 @@ class AssetServiceImpl(
     }
 
     override fun proposeUpdate(assetId: String, modifiedAssetDto: AssetDto, proposedBy: String): String {
-        val asset = assetRepository.getOne(assetId)
+        val optAsset = assetRepository.findById(assetId).orElseThrow {
+            error("Asset Id:$assetId  does not exist")
+        }
 
         val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(DeleteAssetFlow.Initiator::class.java, assetId)
         // Wait for the flow to complete
@@ -115,6 +117,7 @@ class AssetServiceImpl(
 
     override fun reProposeUpdate(proposalId: String, assetDto: AssetDto) {
         val flow: FlowHandle<Unit> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(AssetUpdateReproposalFlow.Initiator::class.java, proposalId, assetDto)
+
     }
 
 }
@@ -144,7 +147,7 @@ class StubAssetService(
     }
 
     override fun deleteAsset(assetId: String) {
-        val optAsset = assetRepository.findById(assetId).orElseThrow {
+        assetRepository.findById(assetId).orElseThrow {
             error("Asset Id:$assetId  does not exist")
         }
         assetRepository.deleteAsset(assetId)
@@ -182,7 +185,7 @@ class StubAssetService(
         TODO("Not yet implemented")
     }
 
-    override fun reProposeUpdate(proposalId: String, assetDto: AssetDto) {
+    override fun reProposeUpdate(proposalId: String, modifiedAssetDto: AssetDto) {
         TODO("Not yet implemented")
     }
 

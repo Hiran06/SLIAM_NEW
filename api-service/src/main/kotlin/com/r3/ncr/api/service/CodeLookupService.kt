@@ -13,7 +13,7 @@ interface CodeLookupService {
     fun getCodeLookupById(codeLookupId: String): CodeLookup
     fun listActiveCodeLookup(): List<CodeLookup>
     fun deleteCodeLookup(codeLookupId: String)
-    fun updateCodeLookup(codeLookupId: String, codeLookup: CodeLookup): CodeLookup
+    fun updateCodeLookup(codeLookupId: String, modifiedCodeLookup: CodeLookup): CodeLookup
     fun getCodeLookupByCategory(category: String): List<CodeLookup>
 }
 

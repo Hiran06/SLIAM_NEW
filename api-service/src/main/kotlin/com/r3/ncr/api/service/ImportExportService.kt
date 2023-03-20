@@ -32,6 +32,10 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
                 customerBulkImporter.processImportFile(userId, importFile)
             }
 
+            FileType.site -> {
+                siteBulkImporter.processImportFile(userId, importFile)
+            }
+
             FileType.asset -> {
                 assetBulkImporter.processImportFile(userId, importFile)
             }
@@ -42,10 +46,6 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
 
             FileType.contract -> {
                 contractBulkImporter.processImportFile(userId, importFile)
-            }
-
-            FileType.site -> {
-                siteBulkImporter.processImportFile(userId, importFile)
             }
 
             else -> {

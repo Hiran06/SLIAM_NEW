@@ -55,7 +55,7 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository) :
                     if (optionalCustomer.isPresent) {
                         customerRepository.save(optionalCustomer.get().toUpdatedModel(modifiedBy, customerRecord))
                     } else {
-                        customerRepository.save(customerRecord.toModel(UUID.randomUUID().toString(), modifiedBy))
+                        customerRepository.save(customerRecord.toModel(modifiedBy))
                     }
                     successCount++
                 }
