@@ -224,12 +224,12 @@ open class ImportExportController(private val importExportService: ImportExportS
 
     private fun executeImport(principal: Principal?, importType: FileType, file: MultipartFile): ResponseEntity<Any> {
         //TODO:: Validate the file for csv format
-        if (!ImpexUtil.hasCSVFormat(file)) {
+        /*if (!ImpexUtil.hasCSVFormat(file)) {
             return ResponseEntity(
                 ErrorResponse(ErrorCodes.FILE_UPLOAD_BAD_CONTENT_TYPE, "Only csv files allowed"),
                 HttpStatus.BAD_REQUEST
             )
-        }
+        }*/
 
         val fileStorageLocation = Paths.get("$downloadDir/$importType/"
                 +LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM")))
@@ -265,11 +265,11 @@ open class ImportExportController(private val importExportService: ImportExportS
                 fileName,
                 fileChecksum.toString(),
                 importType,
-                principal?.name!!
+                principal?.name?:"unknown"
             )
         )
 
-        val executionResponse = importExportService.performImport(principal.name!!, importType, persistImportFile)
+        val executionResponse = importExportService.performImport(principal?.name?:"unknown", importType, persistImportFile)
         return ResponseEntity(executionResponse, HttpStatus.OK)
 
     }

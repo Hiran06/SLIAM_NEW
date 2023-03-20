@@ -23,21 +23,21 @@ data class CustomerRecord(
 
 )
 
-fun CustomerRecord.toModel(id: String, createdBy: String) = Customer(
-    id = id,
+fun CustomerRecord.toModel(createdBy: String) = Customer(
+    id = null,
     customerNbr = customerNbr!!,
     customerName = customerName!!,
-    contactPerson = contactPerson!!,
-    primaryEmail = primaryEmail!!,
-    primaryPhone = primaryPhone!!,
-    hqAddressline1 = hqAddressLine1!!,
-    hqAddressline2 = hqAddressLine2!!,
+    contactPerson = contactPerson,
+    primaryEmail = primaryEmail,
+    primaryPhone = primaryPhone,
+    hqAddressline1 = hqAddressLine1,
+    hqAddressline2 = hqAddressLine2,
     hqState = hqState,
     hqCity = hqCity,
     hqProvince = hqProvince,
-    hqPostalcode = hqPostalCode!!,
-    hqCounty = hqCounty!!,
-    hqCountry = hqCountry!!,
+    hqPostalcode = hqPostalCode,
+    hqCounty = hqCounty,
+    hqCountry = hqCountry,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = LocalDateTime.now(),

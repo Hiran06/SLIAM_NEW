@@ -15,7 +15,7 @@ interface CustomerService {
     fun getCustomerById(customerId: String): Customer
     fun listActiveCustomer(pageable: Pageable): Page<Customer>
     fun deleteCustomer(customerId: String)
-    fun updateCustomer(customerId: String, customer: Customer): Customer
+    fun updateCustomer(customerId: String, modifiedCustomer: Customer): Customer
 }
 
 @Service
@@ -38,7 +38,7 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
         val customer = customerRepository.getOne(customerId);
         return customerRepository.save(
             customer.copy(
-                customerName = modifiedCustomer.customerName?:customer.customerName,
+                customerName = modifiedCustomer.customerName,
                 contactPerson = modifiedCustomer.contactPerson?:customer.contactPerson,
                 primaryEmail = modifiedCustomer.primaryEmail?:customer.primaryEmail,
                 primaryPhone = modifiedCustomer.primaryPhone?:customer.primaryPhone,
