@@ -58,7 +58,7 @@ class CustomerController(private var customerService: CustomerService, private v
             val headers = HttpHeaders()
             headers.add("X-Total-Count", customerPage.totalElements.toString())
             headers.add("X-PAGE-Count", customerPage.totalPages.toString())
-            ResponseEntity(customerPage.map { it.toCustomerDto() }.toMutableList(), HttpStatus.OK)
+            ResponseEntity(customerPage.content.map { it.toCustomerDto() }.toMutableList(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
