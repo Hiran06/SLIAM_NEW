@@ -20,6 +20,7 @@ export const SINGLE_CONTRACT_SERVICES = 'contracts/:id/services';
 export const ASSETS = 'assets';
 export const USER_PROFILE = 'profile';
 export const ASSETS_SINGLE = 'assets/:id';
+export const ASSETS_SINGLE_RECON = 'assets/:id/recon';
 
 export const DASHBOARD_NCR_CLIENT = '/dashboard';
 export const CLIENT_ASSETS = 'assets';

@@ -10,6 +10,7 @@ import NCRHome from '../components/NCR/NCRHome/NCRHome';
 import NCRUserProfile from '../components/NCR/NCRUserProfile/NCRUserProfile';
 import NCRUserProfileWrapper from '../components/NCR/NCRUserProfile/NCRUserProfileWrapper';
 import SingleAssetNCR from '../components/NCR/SingleAsset/SingleAsset';
+import SingleAssetReconciliation from '../components/NCR/SingleAsset/SingleAssetReconciliation';
 import ClientAssets from '../components/NCRClient/ClientAssets/ClientAssets';
 import SingleAssetClient from '../components/NCRClient/ClientAssets/SingleAssetClient';
 import NCRClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
@@ -109,6 +110,11 @@ export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.ASSETS_SINGLE,
     element: <SingleAssetNCR />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.ASSETS_SINGLE_RECON,
+    element: <SingleAssetReconciliation />,
     routeType: routeType.ncrClient,
   },
   {

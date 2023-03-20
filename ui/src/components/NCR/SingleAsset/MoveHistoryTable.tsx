@@ -46,36 +46,39 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<samplePinDataObj> = [
     {
-      title: 'Serial',
-      dataIndex: 'serialNbr',
-      key: 'serialNbr',
-    },
-    {
       title: 'Location Status',
       dataIndex: 'status',
       key: 'status',
-      // render: (text, { status }) => {
-      //   let color = 'green';
-      //   if (status === 'Rejected') {
-      //     color = 'volcano';
-      //   }
-      //   if (status === 'Pending') {
-      //     color = 'blue';
-      //   }
-      //   if (status === 'service change') {
-      //     color = 'yellow';
-      //   }
-      //   return (
-      //       <Tag color={color} key={status}>
-      //         {text}
-      //       </Tag>
-      //   );
-      // },
+      render: (text, { locationStatus }) => {
+        let color = 'green';
+        if (locationStatus === 'curr') {
+          color = 'green';
+          text = 'CURRENT';
+        }
+        if (locationStatus === 'recon') {
+          color = 'volcano';
+          text = 'RECONCILIATION';
+        }
+        if (locationStatus === 'past') {
+          color = 'blue';
+          text = 'PAST LOCATION';
+        }
+        return (
+          <Tag color={color} key={locationStatus}>
+            {text}
+          </Tag>
+        );
+      },
     },
     {
       title: 'Site Address',
       dataIndex: 'address',
       key: 'address',
+    },
+    {
+      title: 'Site ID',
+      dataIndex: 'siteId',
+      key: 'siteId',
     },
     {
       title: 'Move Date',
