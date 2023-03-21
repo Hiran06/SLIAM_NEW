@@ -194,9 +194,7 @@ const SingleAssetReconciliation = () => {
             <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`}>Assets</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link
-              to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}/${ROUTES.ASSETS_SINGLE}`}
-            >
+            <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS_SINGLE}`}>
               Asset: {singleAsset?.id}
             </Link>
           </Breadcrumb.Item>
