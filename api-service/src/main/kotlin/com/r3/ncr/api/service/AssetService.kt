@@ -5,12 +5,16 @@ import com.r3.ncr.api.corda.NodeRPCConnection
 import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.dto.toModel
+import com.r3.ncr.api.dto.toModelAssetService
+import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.ServiceRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.asset.*
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.asset.AssetUpdateData
 import net.corda.core.messaging.FlowHandle
 import org.springframework.dao.DataIntegrityViolationException
@@ -37,6 +41,7 @@ interface AssetService {
 
 class AssetServiceImpl(
     private val assetRepository: AssetRepository,
+    private val serviceRepository: ServiceRepository,
     private val connectionWrap: NodeRPCConnection
 ) : AssetService {
 
@@ -48,7 +53,8 @@ class AssetServiceImpl(
         // Wait for the flow to complete
         val uuid = flow.returnValue.get()
 
-        assetRepository.save(assetDto.toModel(createdBy).copy(id = uuid.toString()))
+        assetRepository.save(assetDto.toModel(createdBy).copy(id = uuid.toString(), status = AssetStatus.PendingApproval))
+
         return uuid.toString()
     }
 
@@ -123,7 +129,8 @@ class AssetServiceImpl(
 }
 
 class StubAssetService(
-    private val assetRepository: AssetRepository
+    private val assetRepository: AssetRepository,
+    private val serviceRepository: ServiceRepository
 ) : AssetService {
 
     override fun createAsset(assetDto: AssetDto, createdBy: String): String {
@@ -167,7 +174,7 @@ class StubAssetService(
                 atDestination = modifiedAssetDto.atDestination?: asset.atDestination,
                 updatedBy = proposedBy,
                 updatedAt = LocalDateTime.now(),
-                services = modifiedAssetDto.services?.map { Service(it.id, it.serviceCategory, null, assetId)}?.toMutableSet()
+                services = modifiedAssetDto.services?.map { Service(it.id, it.serviceCategory, null, assetId)}?.toMutableSet()?: mutableSetOf()
             )
         )
         return updatedAsset.id!!

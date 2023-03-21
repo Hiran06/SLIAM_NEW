@@ -10,18 +10,16 @@
 
     <changeSet author="PRAMOD YADAV" id="insert-record-1">
         <insert tableName="CUSTOMERS">
-            <!--<column name="customerNbr" valueComputed="(SELECT sId from Customer where customerName='bank of america')"/>
-            -->
             <column name="ID" value="8b1d9b60-17ab-4773-a97d-cdfe76265dcd" />
             <column name="CUSTOMER_NBR" value="574" />
-            <column name="CUSTOMER_NAME" value="U.S. Bank National Association" />
-            <column name="CONTACT_PERSON" value="Helen Keebler" />
-            <column name="PRIMARY_EMAIL" value="Jasmin.Reilly76@example.com" />
-            <column name="PRIMARY_PHONE" value="+1-339-622-0744" />
-            <column name="hq_addressline1" value="706 Morar Road" />
-            <column name="hq_addressline2" value="Beahan Station" />
-            <column name="hq_state" value="Ohio" />
-            <column name="hq_city" value="North Paxtonhaven" />
+            <column name="CUSTOMER_NAME" value="Test National Association" />
+            <column name="CONTACT_PERSON" value="Test Test" />
+            <column name="PRIMARY_EMAIL" value="test@example.com" />
+            <column name="PRIMARY_PHONE" value="+1-000-000-000" />
+            <column name="hq_addressline1" value="32 Test" />
+            <column name="hq_addressline2" value="Test" />
+            <column name="hq_state" value="Test" />
+            <column name="hq_city" value="Test " />
             <column name="hq_postalcode" value="638-538" />
             <column name="hq_country" value="US" />
             <column name="CREATED_AT" valueDate="${now}" />
@@ -32,52 +30,5 @@
             <column name="IS_DELETED" value="0" />
         </insert>
     </changeSet>
-
-    <changeSet author="PRAMOD YADAV" id="insert-record-2">
-        <insert tableName="CUSTOMERS">
-            <column name="ID" value="4b0d9a66-77ab-4773-a97d-cdfe76265dcd" />
-            <column name="CUSTOMER_NBR" value="148274" />
-            <column name="CUSTOMER_NAME" value="Midland States Bank" />
-            <column name="CONTACT_PERSON" value="John Depp" />
-            <column name="PRIMARY_EMAIL" value="john.depp@example.com" />
-            <column name="PRIMARY_PHONE" value="+1-35-622-1720" />
-            <column name="hq_addressline1" value="306 North Road" />
-            <column name="hq_addressline2" value="Armenia Station" />
-            <column name="hq_state" value="Minneapolis" />
-            <column name="hq_city" value="North Paxtonhaven" />
-            <column name="hq_postalcode" value="125845" />
-            <column name="hq_country" value="US" />
-            <column name="CREATED_AT" valueDate="${now}" />
-            <column name="UPDATED_AT" valueDate="${now}" />
-            <column name="CREATED_BY" value="0" />
-            <column name="UPDATED_BY" value="0" />
-            <column name="IS_ACTIVE" value="1" />
-            <column name="IS_DELETED" value="0" />
-        </insert>
-    </changeSet>
-
-    <changeSet author="PRAMOD YADAV" id="insert-record-3">
-        <insert tableName="CUSTOMERS">
-            <column name="ID" value="6b0d9a66-77ab-4773-a97d-cdfe76265dcd" />
-            <column name="CUSTOMER_NBR" value="248274" />
-            <column name="CUSTOMER_NAME" value="Bank of England" />
-            <column name="CONTACT_PERSON" value="Tom right" />
-            <column name="PRIMARY_EMAIL" value="tom.right@example.com" />
-            <column name="PRIMARY_PHONE" value="+1-1222-8744" />
-            <column name="hq_addressline1" value="506 Morar Road" />
-            <column name="hq_addressline2" value="Near NY Station" />
-            <column name="hq_state" value="NY" />
-            <column name="hq_city" value="NY" />
-            <column name="hq_postalcode" value="4364-538" />
-            <column name="hq_country" value="US" />
-            <column name="CREATED_AT" valueDate="${now}" />
-            <column name="UPDATED_AT" valueDate="${now}" />
-            <column name="CREATED_BY" value="0" />
-            <column name="UPDATED_BY" value="0" />
-            <column name="IS_ACTIVE" value="1" />
-            <column name="IS_DELETED" value="0" />
-        </insert>
-    </changeSet>
-
 
 </databaseChangeLog>

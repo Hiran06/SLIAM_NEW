@@ -1,6 +1,6 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr. api.config.SecurityRole
+import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.SiteDto
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.Random
 import java.util.UUID
 
 class SiteControllerTest : BaseController() {

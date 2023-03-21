@@ -1,5 +1,6 @@
 package com.r3.ncr.api.model
 
+import com.fasterxml.jackson.annotation.JsonBackReference
 import com.r3.ncr.api.model.enum.SiteStatus
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
@@ -185,4 +186,5 @@ data class Site(
         LocalDateTime.now(),
         LocalDateTime.now()
     )
+
 }

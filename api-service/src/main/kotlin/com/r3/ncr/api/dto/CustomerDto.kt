@@ -101,9 +101,9 @@ fun Customer.toCustomerDto(): CustomerDto = CustomerDto(
     createdAt = createdAt,
     createdBy = createdBy,
     updatedAt = updatedAt,
-    active = isactive
-    /*assetCount = assets?.size,
-    contractCount = contracts?.size,
-    siteCount = sites?.size*/
+    active = isactive,
+    assetCount = assets.size,
+    contractCount = contracts.size,
+    siteCount = sites.size
 )
 

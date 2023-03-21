@@ -44,8 +44,7 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, cus
     isdeleted = false,
     customer = customer,
     site = site,
-    contracts = null,
-    services = null
+    services =mutableSetOf()
 )
 
 fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, site: Site?) = Asset(
@@ -68,6 +67,5 @@ fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: A
     isdeleted = false,
     customer = customer,
     site = site,
-    contracts = null,
-    services = null
+    services = mutableSetOf()
 )

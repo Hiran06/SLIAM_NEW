@@ -21,6 +21,7 @@ import org.springframework.boot.web.server.LocalServerPort
 import org.springframework.context.annotation.Bean
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.junit.jupiter.SpringExtension
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -49,20 +50,20 @@ abstract class BaseController {
         mock.stop()
     }
 
-    fun createContractDto(customerId: String): ContractDto {
+    fun createContractDto(customerId: String, assets: List<AssetDto>?): ContractDto {
         return ContractDto(
             id = "",
             contractNbr = "CTR-"+ Random().nextInt(),
             customer = CustomerDto(customerId),
             ncrId = "NCR-"+ Random().nextInt(),
-            startDate = null,
-            endDate = null,
-            createdAt = null,
-            createdBy = null,
-            assets = null,
-            services = null,
-            updatedAt = null,
-            updatedBy = null
+            startDate = LocalDate.now(),
+            endDate = LocalDate.now().plusMonths(15),
+            createdAt = LocalDateTime.now(),
+            createdBy = "unknown",
+            updatedAt = LocalDateTime.now(),
+            updatedBy = "unknown",
+            assets = assets,
+            services = null
         )
     }
 
@@ -73,7 +74,7 @@ abstract class BaseController {
         )
     }
 
-    fun createAssetDto(customerId: String, siteId: String, contracts: List<ContractDto>?, services: List<ServiceDto>?): AssetDto {
+    fun createAssetDto(customerId: String, siteId: String, services: List<ServiceDto>?): AssetDto {
         return AssetDto(
             "",
             AssetType.ATM,
@@ -93,7 +94,7 @@ abstract class BaseController {
             true,
             CustomerDto(customerId),
             SiteDto(siteId),
-            contracts,
+            null,
             services
         )
     }

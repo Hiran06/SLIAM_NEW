@@ -2,7 +2,7 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.model.ContractAsset
+import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
@@ -54,15 +54,12 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
                         error("Customer doesn't exist. customerNo: $customerNo")
                     }
                     val assetList = assetRepository.findBySerialNbrIn(assets.toList())
-
+                    val mutableSet = assetList.map{ Asset(it.id)}.toMutableSet()
                     val optionalContract = contractRepository.findByContractNbr(contractNbr)
                     if (optionalContract.isPresent) {
-                        val contractAssets = assetList.map{ ContractAsset(optionalContract.get(), it, modifiedBy)  }
-                        contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, contractRecord, customer, null))
+                        contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, mutableSet))
                     } else {
-                        val contract = contractRepository.save(contractRecord.toModel(UUID.randomUUID().toString(), modifiedBy, customer, null))
-                        val contractAssets = assetList.map{ ContractAsset(contract, it, modifiedBy)  }
-                        contractRepository.save(contractRecord.toModel(UUID.randomUUID().toString(), modifiedBy, customer, null))
+                        val contract = contractRepository.save(contractRecord.toModel(UUID.randomUUID().toString(), modifiedBy, ContractStatus.Initialized, customer, mutableSet))
                     }
                     successCount++
                 }

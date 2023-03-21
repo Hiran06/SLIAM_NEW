@@ -39,7 +39,7 @@ data class Asset(
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: AssetStatus?,
+    val status: AssetStatus = AssetStatus.PendingApproval,
 
     @Column(name = "at_destination")
     val atDestination: Boolean?,
@@ -70,12 +70,12 @@ data class Asset(
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
     val site: Site?,
 
-    @OneToMany(mappedBy = "contract")
-    val contracts: Set<ContractAsset>?,
+    @ManyToMany(mappedBy = "assets", fetch = FetchType.LAZY)
+    val contracts: MutableSet<Contract> = mutableSetOf(),
 
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "ASSET_ID")
-    val services: Set<Service>?
+    val services: MutableSet<Service> = mutableSetOf()
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
@@ -88,7 +88,7 @@ data class Asset(
         "",
         "",
         false,
-        null,
+        AssetStatus.PendingApproval,
         null,
         "0",
         "0",
@@ -97,10 +97,29 @@ data class Asset(
         true,
         false,
         null,
-        null,
-        null,
         null
     )
 
     constructor(id: String?) : this(id, "", "")
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Asset
+
+        if (assetType != other.assetType) return false
+        if (productId != other.productId) return false
+        if (serialNbr != other.serialNbr) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = assetType?.hashCode() ?: 0
+        result = 31 * result + productId.hashCode()
+        result = 31 * result + serialNbr.hashCode()
+        return result
+    }
+
 }

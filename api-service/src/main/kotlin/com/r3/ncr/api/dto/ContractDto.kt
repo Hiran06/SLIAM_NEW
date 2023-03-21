@@ -16,7 +16,7 @@ data class ContractDto(
     val category: ContractCategory? = ContractCategory.service,
     val customer: CustomerDto?,
     val ncrId: String?,
-    val status: ContractStatus? = null,
+    val status: ContractStatus = ContractStatus.PendingApproval,
     val startDate: LocalDate?,
     val endDate: LocalDate?,
     val createdBy: String?,
@@ -38,7 +38,7 @@ data class ContractDto(
         category = ContractCategory.service,
         customer = if(customerId != null) CustomerDto(customerId)  else null ,
         ncrId = ncrId,
-        status = null,
+        status = ContractStatus.PendingApproval,
         startDate = null,
         endDate = null,
         createdBy = null,
@@ -58,7 +58,7 @@ fun ContractDto.toModel(createdBy: String) = Contract(
     contractNbr = contractNbr!!,
     category = category!!,
     ncrId = ncrId,
-    status = status!!,
+    status = status,
     startDate = startDate!!,
     endDate = endDate!!,
     createdBy = createdBy,
@@ -68,8 +68,8 @@ fun ContractDto.toModel(createdBy: String) = Contract(
     isactive = active ?: true,
     isdeleted = false,
     customer = if (customer?.id != null) Customer(id = customer.id) else null,
-    assets = if (assets?.isNotEmpty() == true){ assets.map{ ContractAsset(Contract(id), Asset(it.id), createdBy)}.toSet() } else null,
-    services = null
+    assets = assets?.map{Asset(it.id)}?.toMutableSet() ?: mutableSetOf(),
+    services = services?.map{Service(it.id, it.serviceCategory, id, null)}?.toMutableSet() ?: mutableSetOf()
 )
 
 fun Contract.toContractDto(): ContractDto  = this.toContractDto(null)
@@ -89,7 +89,7 @@ fun Contract.toContractDto(services: List<Service>?): ContractDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        assets = assets?.map { AssetDto(it.asset?.id, it.asset?.itemInstance, it.asset?.productId, it.asset?.serialNbr) },
+        assets = assets.map { AssetDto(it.id, it.itemInstance, it.productId, it.serialNbr) },
         services = services?.map { it.toServiceDto() }
     )
 }
