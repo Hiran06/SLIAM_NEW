@@ -176,16 +176,14 @@ open class ImportExportController(private val importExportService: ImportExportS
         logger.info("Downloading Ingested Source File for LogId: $logId")
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
-            fileUploadLog.run {
-                val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
-                val targetLocation = fileStorageLocation.resolve(fileUploadLog.srcFile)
-                val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
+            val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
+            val targetLocation = fileStorageLocation.resolve(fileUploadLog.srcFile)
+            val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
 
-                ResponseEntity.ok()
-                    .contentLength(targetLocation.toFile().length())
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .body(resource)
-            }
+            ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.srcFile}")
+                .contentType(MediaType.parseMediaType("application/csv"))
+                .body(resource)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -202,16 +200,15 @@ open class ImportExportController(private val importExportService: ImportExportS
         logger.info("Downloading Summary File for LogId: $logId")
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
-            fileUploadLog.run {
-                val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
-                val targetLocation = fileStorageLocation.resolve(fileUploadLog.summaryFile)
-                val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
+            val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
+            val targetLocation = fileStorageLocation.resolve(fileUploadLog.summaryFile)
+            val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
 
-                ResponseEntity.ok()
-                    .contentLength(targetLocation.toFile().length())
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .body(resource)
-            }
+            ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.summaryFile}")
+                .contentType(MediaType.parseMediaType("application/csv"))
+                .body(resource)
+
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -236,7 +233,6 @@ open class ImportExportController(private val importExportService: ImportExportS
             .toAbsolutePath().normalize()
 
         val fileName = StringUtils.cleanPath(file.originalFilename!!)
-        val fileChecksum = MessageDigest.getInstance("MD5").digest(toByteArray(file.inputStream))
         val fileID = UUID.randomUUID().toString()
         val newFileName = FilenameUtils.getBaseName(fileName)+"-"+fileID+"."+FilenameUtils.getExtension(fileName)
 
@@ -258,19 +254,33 @@ open class ImportExportController(private val importExportService: ImportExportS
         val persistImportFile = File(targetLocation.toString())
         file.transferTo(persistImportFile)
 
-        var saveFile = fileUploadLogService.saveFile(
+        val summaryFileName = FilenameUtils.getBaseName(persistImportFile.name)+"_Summary"+"."+FilenameUtils.getExtension(persistImportFile.name)
+        val summaryFilePath = FilenameUtils.concat(persistImportFile.parent, summaryFileName)
+        File(summaryFilePath).createNewFile()
+
+        val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
-                fileID,
-                targetLocation.toString(),
-                fileName,
-                fileChecksum.toString(),
+                null,
+                fileStorageLocation.toString(),
+                newFileName,
+                ImpexUtil.getCheckSum(persistImportFile),
                 importType,
+                summaryFileName,
+                "",
                 principal?.name?:"unknown"
             )
         )
 
-        val executionResponse = importExportService.performImport(principal?.name?:"unknown", importType, persistImportFile)
-        return ResponseEntity(executionResponse, HttpStatus.OK)
+        val executionResponse: ImportExecutionResponse = importExportService.performImport(principal?.name?:"unknown", importType, persistImportFile, File(summaryFilePath))
+
+        fileUploadLogService.saveFile(saveFile.copy(
+            successCount = executionResponse.successCount,
+            failedCount = executionResponse.failedCount,
+            executionTime = executionResponse.executionTime,
+            summaryCheckSum = ImpexUtil.getCheckSum(File(summaryFilePath))
+        ))
+
+        return ResponseEntity(executionResponse.copy(logId = saveFile.id), HttpStatus.OK)
 
     }
 
