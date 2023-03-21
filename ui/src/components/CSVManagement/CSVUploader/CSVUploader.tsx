@@ -21,12 +21,6 @@ const CSVUploader = () => {
       }
       if (status === 'done') {
         message.success(`${info.file.name} file uploaded successfully.`);
-        CSVServices.uploadCSV(uploadFileType, info.file.originFileObj).then(
-          (res) => {
-            console.log(res, 'response');
-            console.log(uploadFileType, 'file type');
-          }
-        );
       } else if (status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }

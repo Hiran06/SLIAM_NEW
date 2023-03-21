@@ -19,6 +19,7 @@ const Login = () => {
   const [password, setPassword] = useState<string>('');
   const [errMsg, setErrMsg] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
+  const [isError, setIsError] = useState<boolean>(false);
 
   useEffect(() => {
     const userInputNode = userRef.current;
@@ -29,22 +30,57 @@ const Login = () => {
     setErrMsg('');
   }, [username, password]);
 
+  const formValidation = () => {
+    if (!username) {
+      setErrMsg('Please enter your username');
+      setIsError(true);
+      errRef.current?.focus();
+      return false;
+    }
+    if (!password) {
+      setErrMsg('Please enter your password');
+      setIsError(true);
+      errRef.current?.focus();
+      return false;
+    }
+    return true;
+  };
+
   const handleSubmit = async () => {
     setLoading(true);
+    if (!username) {
+      setErrMsg('Please enter your username');
+      setIsError(true);
+      setLoading(false);
+      errRef.current?.focus();
+      return false;
+    }
+    if (!password) {
+      setErrMsg('Please enter your password');
+      setIsError(true);
+      setLoading(false);
+      errRef.current?.focus();
+      return false;
+    }
     try {
       const response = await AuthServices.loginUser({
         username,
         password,
       });
-      console.log(response);
       setLoading(false);
       if (response.status === 200) {
         sessionStorage.setItem('token', response.data.access_token);
         navigate('ncr');
       }
-    } catch (error) {
+    } catch (error: any) {
       setLoading(false);
-      console.log(error, 'login failed');
+      if (error.response.status === 401) {
+        setIsError(true);
+        setErrMsg('Please check your username and password are correct');
+      } else {
+        setIsError(true);
+        setErrMsg('Something went wrong, please try again later');
+      }
       errRef.current?.focus();
     }
   };
@@ -77,6 +113,7 @@ const Login = () => {
                 placeholder="Your username"
                 prefix={<UserOutlined className="text-ncr-darker" />}
                 size="large"
+                status={isError ? 'error' : ''}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 ref={userRef}
@@ -92,6 +129,7 @@ const Login = () => {
                 placeholder="Your password"
                 prefix={<LockOutlined className="text-ncr-darker" />}
                 size="large"
+                status={isError ? 'error' : ''}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />

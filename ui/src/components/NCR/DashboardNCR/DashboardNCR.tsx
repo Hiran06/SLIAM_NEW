@@ -25,11 +25,13 @@ const { Header, Content } = Layout;
 
 const DashboardNCR: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const logout = async () => {
     try {
       const response = await AuthServices.logoutUser();
       sessionStorage.removeItem('token');
+      navigate('/');
       return response;
     } catch (error) {
       console.log(error);
