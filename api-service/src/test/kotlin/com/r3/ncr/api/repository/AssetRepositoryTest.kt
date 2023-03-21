@@ -1,4 +1,3 @@
-/*
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Asset
@@ -92,4 +91,4 @@ open class AssetRepositoryTest: BaseRepository() {
         Assertions.assertThat(exception.message).isEqualTo("No value present")
     }
 
-}*/
+}

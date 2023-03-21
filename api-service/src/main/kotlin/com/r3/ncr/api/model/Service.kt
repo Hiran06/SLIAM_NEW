@@ -68,4 +68,24 @@ data class Service(
     constructor(id: String) : this(id, null, null, null)
 
     constructor(serviceCategory: ServiceCategory?) : this("", serviceCategory, null, null)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Service
+
+        if (id != other.id) return false
+        if (serviceCategory != other.serviceCategory) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = id?.hashCode() ?: 0
+        result = 31 * result + (serviceCategory?.hashCode() ?: 0)
+        return result
+    }
+
+
 }

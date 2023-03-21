@@ -19,7 +19,7 @@ data class AssetDto(
     val softwareKeyId: String?,
     val owner: String?,
     val retired: Boolean?,
-    val status: AssetStatus? = null,
+    val status: AssetStatus = AssetStatus.PendingApproval,
     val atDestination: Boolean?,
     val createdBy: String? = null,
     val updatedBy: String? = null,
@@ -45,7 +45,7 @@ data class AssetDto(
         softwareKeyId = softwareKeyId,
         owner = "",
         retired = null,
-        status = null,
+        status = AssetStatus.PendingApproval,
         atDestination = null,
         active = null,
         customer = null,
@@ -79,8 +79,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     isdeleted = false,
     customer = customer?.id?.let{Customer(id = customer.id)},
     site = if(site?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy) },
-    contracts = null,
-    services = null
+    services = services?.map{Service(it.id, it.serviceCategory, null, id)}?.toMutableSet() ?: mutableSetOf()
 )
 
 fun Asset.toAssetDto(): AssetDto {
@@ -103,7 +102,7 @@ fun Asset.toAssetDto(): AssetDto {
         active = isactive,
         customer = customer?.let{ CustomerDto(customer.id!!, customer.customerNbr, customer.customerName) },
         site = site?.toSiteDto(),
-        services = services?.map { it.toServiceDto() },
-        contracts = contracts?.map{ ContractDto(it.contract?.id!!, it.contract.contractNbr, "") }
+        services = services.map { it.toServiceDto() },
+        contracts = contracts.map{ ContractDto(it.id!!, it.contractNbr, null) }
     )
 }

@@ -1,4 +1,3 @@
-/*
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Contract
@@ -99,4 +98,4 @@ open class ContractRepositoryTest: BaseRepository() {
         assertThat(exception.message).isEqualTo("No value present")
     }
 
-}*/
+}

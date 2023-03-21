@@ -30,7 +30,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set contract = null, isactive = false, isdeleted = true where id = :assetId")
+    @Query("update Asset set isactive = false, isdeleted = true where id = :assetId")
     fun deleteAsset(assetId: String)
 
 }
