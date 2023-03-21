@@ -33,6 +33,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   const [data, setData] = useState<ContractType[]>(tableData!);
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
   const [dropdownItems, setDropdownItems] = useState([
+    'Initialized',
     'Active',
     'Pending Approval',
     'Issue',
@@ -147,10 +148,13 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
           color = 'volcano';
         }
         if (status === 'Pending') {
-          color = 'blue';
+          color = 'yellow';
         }
         if (status === 'service change') {
-          color = 'yellow';
+          color = 'blue';
+        }
+        if (status === 'Initialized') {
+          color = 'cyan';
         }
         return (
           <Tag color={color} key={status}>
