@@ -76,7 +76,7 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"), contractRequestFilter.status)))
                 }
 
-                if (contractRequestFilter.contractNbr.isNullOrEmpty()) {
+                if (!contractRequestFilter.contractNbr.isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("contractNbr"), contractRequestFilter.contractNbr)))
                 }
 
@@ -84,7 +84,7 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("category"), contractRequestFilter.category)))
                 }
 
-                if (contractRequestFilter.ncrId.isNullOrEmpty()) {
+                if (!contractRequestFilter.ncrId.isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("ncrId"), contractRequestFilter.ncrId)))
                 }
 
@@ -100,7 +100,7 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.lessThanOrEqualTo(root.get<LocalDate>("endDate"), contractRequestFilter.endDate)))
                 }
 
-                if (contractRequestFilter.customerId.isNullOrEmpty()) {
+                if (!contractRequestFilter.customerId.isNullOrEmpty()) {
                     predicates.add(
                         criteriaBuilder.and(
                             criteriaBuilder.`in`(
@@ -110,7 +110,7 @@ object CriteriaSpecBuilderUtil {
                     )
                 }
 
-                if (contractRequestFilter.assetId.isNullOrEmpty()) {
+                if (!contractRequestFilter.assetId.isNullOrEmpty()) {
                     predicates.add(
                         criteriaBuilder.and(
                             criteriaBuilder.`in`(
