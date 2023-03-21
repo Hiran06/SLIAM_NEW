@@ -97,7 +97,7 @@ const updateAsset = async (assetID: string, asset: AssetType) => {
 const getAssetsByContractID = async (contractID: string) => {
   try {
     const response = await axiosDefault.get(
-      `/assets/findByContract?contract=${contractID}`,
+      `/assets?contract=${contractID}`,
       {}
     );
     return response;
@@ -109,7 +109,7 @@ const getAssetsByContractID = async (contractID: string) => {
 const getAssetByCustomerID = async (customerID: string) => {
   try {
     const response = await axiosDefault.get(
-      `/assets/findByCustomer?customerId=${customerID}`,
+      `/assets?customerId=${customerID}`,
       {}
     );
     return response;

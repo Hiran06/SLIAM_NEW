@@ -129,10 +129,17 @@ const AssetTable = () => {
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.status?.includes(value),
       render: (text, { status }) => {
         let color = 'green';
-        if (status === 'Pending') {
+        if (status === 'Rejected') {
+          color = 'volcano';
+        }
+        if (status === 'PendingApproval') {
           color = 'blue';
+          text = 'Pending Approval';
         }
         if (status === 'service change') {
           color = 'yellow';

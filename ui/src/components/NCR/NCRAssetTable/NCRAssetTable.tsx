@@ -41,8 +41,8 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [data, setData] = useState<AssetType[]>(tableData!);
   const [loading, setLoading] = useState(false);
   const [dropdownItems, setDropdownItems] = useState([
-    'Active',
-    'Pending Approval',
+    'Initialized',
+    'PendingApproval',
     'Issue',
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
@@ -90,23 +90,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     //   dataIndex: 'geotag',
     //   key: 'geotag',
     // },
-    {
-      title: 'Is Retired',
-      dataIndex: 'retired',
-      key: 'retired',
-      render: (text, { retired, id }) => {
-        let color = 'green';
-        const retiredText = retired ? 'Retired' : 'Not Retired';
-        if (retired === true) {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={id}>
-            {retiredText}
-          </Tag>
-        );
-      },
-    },
+
     {
       title: 'Contract',
       dataIndex: 'contract',
@@ -126,7 +110,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       filterMode: 'menu',
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
-      onFilter: (value: string, record) => record.status.startsWith(value),
+      onFilter: (value: string, record) => record.status?.includes(value),
       render: (text, { status }) => {
         let color = 'green';
         if (status === 'Rejected') {
@@ -146,15 +130,6 @@ const AssetTable: React.FC<tableDataProps> = ({
         );
       },
     },
-    // {
-    //   title: 'Created At',
-    //   dataIndex: 'createdAt',
-    //   key: 'createdAt',
-    //   render: (time) => {
-    //     const datetime = new Date(time);
-    //     return datetime.toLocaleDateString();
-    //   },
-    // },
     {
       title: 'Updated At',
       dataIndex: 'updatedAt',
@@ -165,6 +140,23 @@ const AssetTable: React.FC<tableDataProps> = ({
         return datetime.toLocaleDateString();
       },
       sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
+    },
+    {
+      title: 'Is Retired',
+      dataIndex: 'retired',
+      key: 'retired',
+      render: (text, { retired, id }) => {
+        let color = 'green';
+        const retiredText = retired ? 'Retired' : 'Not Retired';
+        if (retired === true) {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={id}>
+            {retiredText}
+          </Tag>
+        );
+      },
     },
     {
       title: 'Active',

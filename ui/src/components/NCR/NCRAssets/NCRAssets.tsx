@@ -65,7 +65,7 @@ const NCRAssets = () => {
   const [api, contextHolder] = notification.useNotification();
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
-    'Pending Approval',
+    'PendingApproval',
     'Issue',
   ]);
   const navigate = useNavigate();
@@ -289,7 +289,7 @@ const NCRAssets = () => {
       </Col>
 
       <Col span={24}>
-        <NCRAssetTable tableData={data!} columnParams={columns} />
+        <NCRAssetTable tableData={data!} />
       </Col>
       <Drawer
         title="Create New Asset"
@@ -541,25 +541,6 @@ const NCRAssets = () => {
             </Radio.Group>
           </Form.Item>
         </Form>
-        {/* <Divider>or </Divider>
-         <h3>Upload ATM</h3>
-        <p>
-          Upload a CSV file with the following headers: Manufacturer, Product
-          ID, Serial Number, Service Provider, Expected Address, Currently at
-          destination?
-        </p>
-        <Dragger {...props} height={200}>
-          <p className="ant-upload-drag-icon">
-            <InboxOutlined />
-          </p>
-          <p className="ant-upload-text">
-            Click or drag file to this area to upload
-          </p>
-          <p className="ant-upload-hint">
-            Support for a single or bulk upload. Strictly prohibit from
-            uploading company data or other band files
-          </p>
-        </Dragger> */}
       </Drawer>
     </Row>
   );
