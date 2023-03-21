@@ -64,9 +64,18 @@ const NCRAssets = () => {
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
   const [dropdownItems, setDropdownItems] = useState([
+    'Initialized',
     'Active',
     'Pending Approval',
     'Issue',
+  ]);
+  const [retiredDropdownItems, setRetiredDropdownItems] = useState([
+    'Retired',
+    'Not Retired',
+  ]);
+  const [activeDropdownItems, setActiveDropdownItems] = useState([
+    'Active',
+    'Inactive',
   ]);
   const navigate = useNavigate();
   const openNotificationWithIcon = (
@@ -115,6 +124,19 @@ const NCRAssets = () => {
       title: 'Is Retired',
       dataIndex: 'retired',
       key: 'retired',
+      filters: [
+        ...retiredDropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) =>
+        value === 'Retired'
+          ? record.retired === true
+          : record.retired === false,
       render: (text, { retired, id }) => {
         let color = 'green';
         const retiredText = retired ? 'Retired' : 'Not Retired';
@@ -154,10 +176,13 @@ const NCRAssets = () => {
           color = 'volcano';
         }
         if (status === 'Pending') {
-          color = 'blue';
+          color = 'yellow';
         }
         if (status === 'service change') {
-          color = 'yellow';
+          color = 'blue';
+        }
+        if (status === 'Initialized') {
+          color = 'cyan';
         }
         return (
           <Tag color={color} key={status}>
@@ -190,6 +215,17 @@ const NCRAssets = () => {
       title: 'Active',
       dataIndex: 'active',
       key: 'active',
+      filters: [
+        ...activeDropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) =>
+        value === 'Active' ? record.active === true : record.active === false,
       render: (text, { active, id }) => {
         let color = 'green';
         const activeText = active ? 'Active' : 'Inactive';

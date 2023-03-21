@@ -45,6 +45,10 @@ const AssetTable: React.FC<tableDataProps> = ({
     'Pending Approval',
     'Issue',
   ]);
+  const [retiredDropdownItems, setRetiredDropdownItems] = useState([
+    'Retired',
+    'Not Retired',
+  ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -100,6 +104,16 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Is Retired',
       dataIndex: 'retired',
       key: 'retired',
+      filters: [
+        ...retiredDropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.retired.startsWith(value),
       render: (text, { retired, id }) => {
         let color = 'green';
         const retiredText = retired ? 'Retired' : 'Not Retired';

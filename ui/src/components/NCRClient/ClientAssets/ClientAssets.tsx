@@ -59,6 +59,20 @@ const ClientAssets = () => {
   const { singleClient } = useClient();
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
+  const [dropdownItems, setDropdownItems] = useState([
+    'Initialized',
+    'Active',
+    'Pending Approval',
+    'Issue',
+  ]);
+  const [retiredDropdownItems, setRetiredDropdownItems] = useState([
+    'Retired',
+    'Not Retired',
+  ]);
+  const [activeDropdownItems, setActiveDropdownItems] = useState([
+    'Active',
+    'Inactive',
+  ]);
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loadingButton, setLoadingButton] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
@@ -97,6 +111,11 @@ const ClientAssets = () => {
     fetchAssetTableData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const convertDate = (d: string) => {
+    const p = d.split('/');
+    return +(p[2] + p[1] + p[0]);
+  };
 
   const getSingleAssetView = (assetID: string) => {
     navigate(`${assetID}`);
@@ -152,6 +171,7 @@ const ClientAssets = () => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
       },
+      sorter: (a, b) => convertDate(a.createdAt!) - convertDate(b.createdAt!),
     },
     {
       title: 'Updated At',
@@ -161,21 +181,35 @@ const ClientAssets = () => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
       },
+      sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
     },
     {
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
+      filters: [
+        ...dropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.status.startsWith(value),
       render: (text, { status }) => {
         let color = 'green';
-        if (status === 'Pending') {
-          color = 'blue';
-        }
         if (status === 'Rejected') {
           color = 'volcano';
         }
-        if (status === 'service change') {
+        if (status === 'Pending') {
           color = 'yellow';
+        }
+        if (status === 'service change') {
+          color = 'blue';
+        }
+        if (status === 'Initialized') {
+          color = 'cyan';
         }
         return (
           <Tag color={color} key={status}>
@@ -188,6 +222,19 @@ const ClientAssets = () => {
       title: 'Is Retired',
       dataIndex: 'retired',
       key: 'retired',
+      filters: [
+        ...retiredDropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) =>
+        value === 'Retired'
+          ? record.retired === true
+          : record.retired === false,
       render: (text, { retired, id }) => {
         let color = 'green';
         const retiredText = retired ? 'Retired' : 'Not Retired';
@@ -205,6 +252,17 @@ const ClientAssets = () => {
       title: 'Active',
       dataIndex: 'active',
       key: 'active',
+      filters: [
+        ...activeDropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) =>
+        value === 'Active' ? record.active === true : record.active === false,
       render: (text, { active, id }) => {
         let color = 'green';
         const activeText = active ? 'Active' : 'Inactive';
