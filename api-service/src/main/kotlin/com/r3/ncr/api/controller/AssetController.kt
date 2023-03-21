@@ -31,7 +31,6 @@ class AssetController(
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasRole('ncr-client')")
     public fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
             //TODO:: If User is Customer then mark the Asset status as Pending for Approval
@@ -60,10 +59,9 @@ class AssetController(
     }
 
     @GetMapping
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getAllActiveAsset(
         @RequestParam customerId: String?,
-        @RequestParam status: String?,
+        @RequestParam status: AssetStatus?,
         @RequestParam contractId: String?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
@@ -71,7 +69,7 @@ class AssetController(
         logger.info("getting active asset list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val assetPage = assetService.listActiveAsset(AssetRequestFilter(status?.let { AssetStatus.valueOf(it) }, contractId, customerId), pageable)
+            val assetPage = assetService.listActiveAsset(AssetRequestFilter(status, contractId, customerId), pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", assetPage.totalElements.toString())
@@ -88,7 +86,6 @@ class AssetController(
     }
 
     @GetMapping("/findByCustomer")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getAllByCustomer(
         @RequestParam customerId: String,
         @RequestParam(defaultValue = "0") page: Int,

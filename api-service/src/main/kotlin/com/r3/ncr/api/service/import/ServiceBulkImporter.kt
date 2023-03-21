@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.time.Duration
 import java.time.LocalDateTime
 
@@ -23,16 +24,22 @@ import java.time.LocalDateTime
 class ServiceBulkImporter(private val serviceRepository: ServiceRepository, private val contractRepository: ContractRepository,private val assetRepository: AssetRepository) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(ServiceBulkImporter::class.java)
 
-    override fun processImportFile(modifiedBy: String, importFile: File): ImportExecutionResponse {
+    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
-        val bufferedReader = inputStream.bufferedReader()
-        skipLines(bufferedReader, 5) //To Skip Headers
+        val inBufferedReader = inputStream.bufferedReader()
 
-        val csvParser = CSVParser(bufferedReader, CSVFormat.DEFAULT)
+        val outputStream = FileOutputStream(summaryFile)
+        val outBufferedWriter = outputStream.bufferedWriter()
+
+        prepareSummaryHeader(inBufferedReader, outBufferedWriter, 5) //To Skip Source Headers & write
+
+        val csvParser = CSVParser(inBufferedReader, CSVFormat.DEFAULT)
         var successCount: Int = 0
         var failedCount: Int = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
+            var executionStatus = false
+            var executionSummary = "N/A"
             try {
                 val serviceNbr = csvRecord.get(0)
                 val serviceCategory = ServiceCategory.valueOf(csvRecord.get(1))
@@ -57,12 +64,25 @@ class ServiceBulkImporter(private val serviceRepository: ServiceRepository, priv
                     } else {
                         serviceRepository.save(serviceRecord.toModel(modifiedBy, asset.id, contract.id))
                     }
+                    executionStatus = true
                     successCount++
                 }
             } catch (e: Exception) {
                 failedCount++
+                executionSummary="Cause: " + e.message+" # "+ e.cause + e.cause?.cause
                 logger.info("Record failed: Cause: " + e.cause + " "+e.cause?.cause)
             }
+            outBufferedWriter.write(csvRecord.toList().joinToString(separator = ",")+","+(if(executionStatus) "Success" else "Fail")+","+executionSummary+System.lineSeparator())
+        }
+
+        try {
+            outBufferedWriter.flush()
+            outBufferedWriter.close()
+            outputStream.close()
+            inBufferedReader.close()
+            inputStream.close()
+        } catch (e: Exception) {
+            logger.info("Failed during file resource release" + e.cause + " "+e.cause?.cause)
         }
 
         return ImportExecutionResponse(

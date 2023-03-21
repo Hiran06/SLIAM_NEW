@@ -24,19 +24,19 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"), assetRequestFilter.status)))
                 }
 
-                if (assetRequestFilter.itemInstance != null) {
+                if (!assetRequestFilter.itemInstance.isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("itemInstance"), assetRequestFilter.itemInstance)))
                 }
 
-                if (assetRequestFilter.productId != null) {
+                if (!assetRequestFilter.productId.isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("productId"), assetRequestFilter.productId)))
                 }
 
-                if (assetRequestFilter.manufacturer != null) {
+                if (!assetRequestFilter.manufacturer.isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("manufacturer"), assetRequestFilter.manufacturer)))
                 }
 
-                if (assetRequestFilter.serialNbr != null) {
+                if (!assetRequestFilter.serialNbr.isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("serialNbr"), assetRequestFilter.serialNbr)))
                 }
 
@@ -44,11 +44,11 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isretired"), assetRequestFilter.retired)))
                 }
 
-                if (assetRequestFilter.contractId != null) {
+                if (!assetRequestFilter.contractId.isNullOrEmpty()) {
                     predicates.add(
                         criteriaBuilder.and(
                             criteriaBuilder.`in`(
-                                root.join<Asset, Contract>("asset").get<Any>("id")
+                                root.join<Asset, Contract>("contracts").get<Any>("id")
                             ).value(assetRequestFilter.contractId)
                         )
                     )
@@ -76,7 +76,7 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"), contractRequestFilter.status)))
                 }
 
-                if (contractRequestFilter.contractNbr != null) {
+                if (contractRequestFilter.contractNbr.isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("contractNbr"), contractRequestFilter.contractNbr)))
                 }
 
@@ -84,7 +84,7 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("category"), contractRequestFilter.category)))
                 }
 
-                if (contractRequestFilter.ncrId != null) {
+                if (contractRequestFilter.ncrId.isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("ncrId"), contractRequestFilter.ncrId)))
                 }
 
@@ -100,12 +100,22 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.lessThanOrEqualTo(root.get<LocalDate>("endDate"), contractRequestFilter.endDate)))
                 }
 
-                if (contractRequestFilter.customerId != null) {
+                if (contractRequestFilter.customerId.isNullOrEmpty()) {
                     predicates.add(
                         criteriaBuilder.and(
                             criteriaBuilder.`in`(
                                 root.join<Customer, Contract>("customer").get<Any>("id")
                             ).value(contractRequestFilter.customerId)
+                        )
+                    )
+                }
+
+                if (contractRequestFilter.assetId.isNullOrEmpty()) {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.`in`(
+                                root.join<Contract, Asset>("assets").get<Any>("id")
+                            ).value(contractRequestFilter.assetId)
                         )
                     )
                 }

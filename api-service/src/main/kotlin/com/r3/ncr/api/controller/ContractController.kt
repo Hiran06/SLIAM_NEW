@@ -32,7 +32,6 @@ class ContractController(private val contractService: ContractService, private v
     private val downloadDir = "uploads"
 
     @PostMapping
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun createContract(principal: Principal?, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
         return try {
             val contractId = contractService.createContract(contractDto, principal.getName())
@@ -55,9 +54,8 @@ class ContractController(private val contractService: ContractService, private v
     }
 
     @GetMapping
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listActiveContract(
-        @RequestParam status: String?,
+        @RequestParam status: ContractStatus?,
         @RequestParam customerId: String?,
         @RequestParam assetId: String?,
         @RequestParam(defaultValue = "0") page: Int,
@@ -66,7 +64,7 @@ class ContractController(private val contractService: ContractService, private v
         logger.info("getting active contract list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val contractPage = contractService.listActiveContract(ContractRequestFilter(status?.let { ContractStatus.valueOf(it) }, assetId, customerId), pageable)
+            val contractPage = contractService.listActiveContract(ContractRequestFilter(status, assetId, customerId), pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", contractPage.totalElements.toString())
@@ -81,32 +79,6 @@ class ContractController(private val contractService: ContractService, private v
             )
         }
     }
-
-    /*@GetMapping("/findByCustomer")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun findByCustomer(
-        @RequestParam customer: String,
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "50") size: Int
-    ): ResponseEntity<Any?> {
-        logger.info("getting active contract list belonging to Customer")
-        return try {
-            val pageable: Pageable = PageRequest.of(page, size)
-            val contractPage = contractService.getContractByCustomer(customer, pageable)
-
-            val headers = HttpHeaders()
-            headers.add("X-Total-Count", contractPage.totalElements.toString())
-            headers.add("X-PAGE-Count", contractPage.totalPages.toString())
-            ResponseEntity(contractPage.content.map { it.toContractDto() }.toMutableList(), headers, HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.BAD_REQUEST
-            )
-        }
-    }*/
 
     @GetMapping("/{contractId}")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
