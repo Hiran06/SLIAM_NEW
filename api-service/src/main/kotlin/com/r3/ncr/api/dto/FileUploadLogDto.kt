@@ -9,11 +9,11 @@ import java.time.LocalDateTime
 data class FileUploadLogDto (
 
     val id: String? = null,
-    val fileLocation: String,
-    val srcFile: String,
-    val summaryFile: String,
-    val srcCheckSum: String,
-    val summaryCheckSum: String,
+    val fileLocation: String? = null,
+    val srcFile: String? = null,
+    val summaryFile: String? = null,
+    val srcCheckSum: String? = null,
+    val summaryCheckSum: String? = null,
     val successCount: Int,
     val failedCount: Int,
     val executionTime: Long,
@@ -26,12 +26,12 @@ data class FileUploadLogDto (
 fun FileUploadLog.toFileUploadLogDto(): FileUploadLogDto {
     return FileUploadLogDto(
         id = id,
-        fileLocation = fileLocation,
+        fileLocation = null,
         srcFile = srcFile,
         summaryFile = summaryFile,
-        srcCheckSum = srcCheckSum,
-        summaryCheckSum = summaryCheckSum,
-        successCount = newCount,
+        srcCheckSum = null,
+        summaryCheckSum = null,
+        successCount = successCount,
         failedCount = failedCount,
         executionTime = executionTime,
         fileType = fileType,

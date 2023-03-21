@@ -7,8 +7,8 @@ data class ImportExecutionResponse(
     val failedCount: Int,
     val startTimestamp: LocalDateTime?,
     val executionTime: Long,
-    val description: String?
+    val description: String?,
+    val logId: String? = null
 ) {
-
-    constructor() : this(0,  0, LocalDateTime.now(), 0L, "")
+    constructor() : this(0,  0, LocalDateTime.now(), 0L, "", "")
 }
