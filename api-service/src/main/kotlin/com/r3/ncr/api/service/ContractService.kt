@@ -8,11 +8,13 @@ import com.r3.ncr.api.dto.filter.ContractRequestFilter
 import com.r3.ncr.api.dto.toModel
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.ContractDoc
+import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.asset.IssueAssetFlow
 import com.r3.ncr.cordapp.flows.contract.IssueContractFlow
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import net.corda.core.messaging.FlowHandle
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
@@ -101,11 +103,12 @@ class ContractServiceImpl(
             contract.copy(
                 category = modifiedContractDto.category?:contract.category,
                 ncrId = modifiedContractDto.ncrId?:contract.ncrId,
-                status = modifiedContractDto.status?:contract.status,
+                status = ContractStatus.PendingApproval,
                 startDate = modifiedContractDto.startDate?:contract.startDate,
                 endDate = modifiedContractDto.endDate?:contract.endDate,
                 updatedBy = modifiedContractDto.updatedBy,
-                updatedAt = LocalDateTime.now()
+                updatedAt = LocalDateTime.now(),
+                services = modifiedContractDto.services?.map { Service(it.id, it.serviceCategory, contractId, null) }?.toMutableSet()?: mutableSetOf()
             )
         )
         return updatedContract.id!!
@@ -189,7 +192,8 @@ class StubContractService(
                 startDate = modifiedContractDto.startDate?:contract.startDate,
                 endDate = modifiedContractDto.endDate?:contract.endDate,
                 updatedBy = proposedBy,
-                updatedAt = LocalDateTime.now()
+                updatedAt = LocalDateTime.now(),
+                services = modifiedContractDto.services?.map { Service(it.id, it.serviceCategory, contractId, null) }?.toMutableSet()?: mutableSetOf()
             )
         )
         return contractUpdated.id!!

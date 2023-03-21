@@ -7,6 +7,7 @@ import com.r3.ncr.api.dto.CustomerDto
 import com.r3.ncr.api.dto.ServiceDto
 import com.r3.ncr.api.model.enum.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.util.UUID
 
 fun AssetDto.toAssetData(): AssetData =
@@ -34,7 +35,7 @@ fun AssetState.toAssetDto(): AssetDto =
         owner = null,
         retired = retired,
         active = retired,
-        status = null,
+        status = AssetStatus.PendingApproval,
         atDestination = atDestination,
         site = null,
         customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
@@ -70,7 +71,7 @@ fun AssetProposalState.toDto(): AssetDto =
         owner = null,
         retired = retired,
         active = retired,
-        status = null,
+        status = AssetStatus.PendingApproval,
         atDestination = atDestination,
         site = null,
         customer = if(customerId != null) CustomerDto(customerId.toString()) else null,

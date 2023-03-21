@@ -73,9 +73,10 @@ open class CustomerRepositoryTest : BaseRepository(){
     fun testDeleteCustomer() {
         val saved = Customer("CS-"+Random().nextInt(), "Test Bank 2")
         val savedCustomer = customerRepository.save(saved)
+        val customerId = savedCustomer.id
         customerRepository.delete(saved)
         val exception: NoSuchElementException = assertThrows {
-            customerRepository.findById(savedCustomer.id!!).get()
+            customerRepository.findById(customerId).get()
         }
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)

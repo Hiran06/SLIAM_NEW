@@ -19,7 +19,7 @@ fun ContractDto.toContractData(): ContractData =
         serviceUpdated = false
     )
 
-fun ContractState.toContractDto(contractStatus: ContractStatus? = null): ContractDto =
+fun ContractState.toContractDto(): ContractDto =
     ContractDto(
         id = linearId.id.toString(),
         contractNbr = contractNbr,
@@ -38,14 +38,14 @@ fun ContractDto.toContractUpdateData(): ContractUpdateData =
         services = services?.map{ it.serviceCategory.toString() }
     )
 
-fun ContractProposalState.toDto(contractStatus: ContractStatus? = null): ContractDto =
+fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =
     ContractDto(
         id = contractId.toString(),
         proposalId = linearId.id.toString(),
         contractNbr = null,
         customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
         ncrId = null,
-        status = null,
+        status = contractStatus,
         startDate = null,
         endDate = null,
         createdBy = null,

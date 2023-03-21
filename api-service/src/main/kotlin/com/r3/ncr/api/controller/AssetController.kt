@@ -41,11 +41,6 @@ class AssetController(
             }
 
             val assetId = assetService.createAsset(assetDto, principal.getName())
-
-            assetDto.services?.forEach {
-                serviceService.createService(it.toModelAssetService(principal.getName(), assetId))
-            }
-
             ResponseEntity(assetService.getAssetById(assetId).toAssetDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
@@ -154,34 +149,6 @@ class AssetController(
         }
     }
 
-    /*@GetMapping("/findByStatus")
-    //@PreAuthorize("hasAuthority('customer_user')")
-    fun getAllByStatus(
-        @RequestParam customerId: String,
-        @RequestParam status: String,
-        @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "50") size: Int
-    ): ResponseEntity<Any?> {
-        logger.info("getting active asset list of Customer: $customerId")
-        return try {
-            //TODO:: get Customer Id implicitly using header/principal info & fetch based on one or more status
-            val pageable: Pageable = PageRequest.of(page, size)
-            val assetPage = assetService.listAssetByCustomerId(customerId, pageable)
-
-            val headers = HttpHeaders()
-            headers.add("X-Total-Count", assetPage.totalElements.toString())
-            headers.add("X-PAGE-Count", assetPage.totalPages.toString())
-            ResponseEntity(assetPage.content.map { it.toAssetDto() }.toMutableList(), headers, HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.INTERNAL_SERVER_ERROR
-            )
-        }
-    }*/
-
     @GetMapping("/{assetId}/services")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listActiveAssetService(@PathVariable assetId: String): ResponseEntity<Any?> {
@@ -249,11 +216,6 @@ class AssetController(
         logger.info("Updating asset by id $assetId")
         return try {
             val proposalId = assetService.proposeUpdate(assetId, assetDto, principal.getName())
-
-            assetDto.services?.forEach {
-                serviceService.createService(it.toModelAssetService(principal.getName(), assetId))
-            }
-
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (ex: Exception) {
             when (ex) {

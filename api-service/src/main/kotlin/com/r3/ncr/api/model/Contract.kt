@@ -26,7 +26,7 @@ data class Contract(
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: ContractStatus?,
+    val status: ContractStatus = ContractStatus.PendingApproval,
 
     @Column(name = "start_date")
     val startDate: LocalDate,
@@ -56,12 +56,16 @@ data class Contract(
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
     val customer: Customer?,
 
-    @OneToMany(mappedBy = "asset")
-    val assets: Set<ContractAsset>?,
+    @ManyToMany(fetch = FetchType.LAZY, cascade = [CascadeType.DETACH])
+    @JoinTable(name = "contract_assets",
+        joinColumns = [JoinColumn(name = "contract_id", referencedColumnName = "id")],
+        inverseJoinColumns = [JoinColumn(name = "asset_id", referencedColumnName = "id")]
+    )
+    var assets: MutableSet<Asset> = mutableSetOf(),
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
     @JoinColumn(name = "CONTRACT_ID")
-    val services: Set<Service>?
+    val services: MutableSet<Service> = mutableSetOf()
 
 ) {
     constructor(id: String?, contractNbr: String, customer: Customer?) : this(
@@ -69,7 +73,7 @@ data class Contract(
         contractNbr,
         ContractCategory.service,
         "",
-        null,
+        ContractStatus.PendingApproval,
         LocalDate.now(),
         LocalDate.now(),
         "0",
@@ -78,11 +82,25 @@ data class Contract(
         LocalDateTime.now(),
         true,
         false,
-        customer,
-        null,
-        null
+        customer
     )
 
     constructor(contractNbr: String, customer: Customer) : this("", contractNbr, customer)
     constructor(id: String?) : this(id, "", null)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Contract
+
+        if (contractNbr != other.contractNbr) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        return contractNbr.hashCode()
+    }
+
 }
