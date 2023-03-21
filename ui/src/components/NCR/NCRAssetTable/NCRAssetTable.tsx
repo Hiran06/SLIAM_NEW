@@ -41,6 +41,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [data, setData] = useState<AssetType[]>(tableData!);
   const [loading, setLoading] = useState(false);
   const [dropdownItems, setDropdownItems] = useState([
+    'Initialized',
     'Active',
     'Pending Approval',
     'Issue',
@@ -48,6 +49,10 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [retiredDropdownItems, setRetiredDropdownItems] = useState([
     'Retired',
     'Not Retired',
+  ]);
+  const [activeDropdownItems, setActiveDropdownItems] = useState([
+    'Active',
+    'Inactive',
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -113,7 +118,10 @@ const AssetTable: React.FC<tableDataProps> = ({
       filterMode: 'menu',
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
-      onFilter: (value: string, record) => record.retired.startsWith(value),
+      onFilter: (value: string, record) =>
+        value === 'Retired'
+          ? record.retired === true
+          : record.retired === false,
       render: (text, { retired, id }) => {
         let color = 'green';
         const retiredText = retired ? 'Retired' : 'Not Retired';
@@ -153,10 +161,13 @@ const AssetTable: React.FC<tableDataProps> = ({
           color = 'volcano';
         }
         if (status === 'Pending') {
-          color = 'blue';
+          color = 'yellow';
         }
         if (status === 'service change') {
-          color = 'yellow';
+          color = 'blue';
+        }
+        if (status === 'Initialized') {
+          color = 'cyan';
         }
         return (
           <Tag color={color} key={status}>
@@ -189,6 +200,17 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Active',
       dataIndex: 'active',
       key: 'active',
+      filters: [
+        ...activeDropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) =>
+        value === 'Active' ? record.active === true : record.active === false,
       render: (text, { active, id }) => {
         let color = 'green';
         const activeText = active ? 'Active' : 'Inactive';
