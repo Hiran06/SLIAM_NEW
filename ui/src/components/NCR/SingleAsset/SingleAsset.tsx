@@ -147,12 +147,11 @@ const SingleAsset = () => {
   const updateAsset = async () => {
     try {
       const response = await AssetsService.updateAsset(assetID, singleAsset!);
-      setSingleAsset(response.data);
       setSuccessfulAlert(true);
       openNotificationWithIcon(
         'success',
         'Success',
-        'Asset update successfully'
+        'Asset update submitted for review'
       );
       setLoading(false);
     } catch (error) {

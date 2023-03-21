@@ -64,7 +64,7 @@ const NCRAssets = () => {
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
   const [dropdownItems, setDropdownItems] = useState([
-    'Active',
+    'Initialized',
     'Pending Approval',
     'Issue',
   ]);
@@ -85,6 +85,16 @@ const NCRAssets = () => {
   };
   const getSingleContractView = (assetID: string) => {
     navigate(`/ncr/assets/${assetID}`);
+  };
+
+  const getFilterData = async (field: string) => {
+    setLoading(true);
+    try {
+      const response = await AssetsService.getAssetsByStatus(field);
+      setData(response.data);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -141,14 +151,17 @@ const NCRAssets = () => {
       filterMode: 'menu',
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
-      onFilter: (value: string, record) => record.status.startsWith(value),
+      onFilter: async (value: string, record) => {
+        getFilterData(record.status!);
+      },
       render: (text, { status }) => {
         let color = 'green';
         if (status === 'Rejected') {
           color = 'volcano';
         }
-        if (status === 'Pending') {
+        if (status === 'PendingApproval') {
           color = 'blue';
+          text = 'Pending Approval';
         }
         if (status === 'service change') {
           color = 'yellow';

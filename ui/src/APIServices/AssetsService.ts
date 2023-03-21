@@ -154,12 +154,9 @@ const rejectAsset = async (assetID: string) => {
 
 const getAssetsByStatus = async (status: string, customerID?: string) => {
   try {
-    const response = await axiosDefault.get(
-      `assets/findByStatus?status=${status}`,
-      {
-        params: { customerId: customerID },
-      }
-    );
+    const response = await axiosDefault.get(`assets?status=${status}`, {
+      params: { customerId: customerID },
+    });
     return response;
   } catch (error) {
     throw error;

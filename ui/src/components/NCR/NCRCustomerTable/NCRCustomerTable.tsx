@@ -122,7 +122,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
             columns={columns}
             rowKey={(record) => record.customerNbr!}
             dataSource={data}
-            pagination={tableParams.pagination}
             loading={loadingTable}
           />
         </Card>

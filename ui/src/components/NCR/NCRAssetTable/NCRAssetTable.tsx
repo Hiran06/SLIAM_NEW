@@ -132,8 +132,9 @@ const AssetTable: React.FC<tableDataProps> = ({
         if (status === 'Rejected') {
           color = 'volcano';
         }
-        if (status === 'Pending') {
+        if (status === 'PendingApproval') {
           color = 'blue';
+          text = 'Pending Approval';
         }
         if (status === 'service change') {
           color = 'yellow';
@@ -216,7 +217,6 @@ const AssetTable: React.FC<tableDataProps> = ({
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}
-            pagination={tableParams.pagination}
             loading={loading}
             onChange={onChange}
           />

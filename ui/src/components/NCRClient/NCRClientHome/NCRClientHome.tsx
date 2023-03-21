@@ -38,10 +38,8 @@ const NCRClientHome = () => {
 
   const fetchAssetByStatus = async (status: string) => {
     try {
-      const response = await AssetsService.getAssetsByStatus(
-        status,
-        singleClient?.id as string
-      );
+      // /assets?status=PendingApproval&page=0&size=5
+      const response = await AssetsService.getAssetsByStatus(status);
       if (status === 'Pending') {
         setAssetPending(response.data.length);
       }
@@ -55,7 +53,7 @@ const NCRClientHome = () => {
     try {
       const response = await AssetsService.getAssets();
       setAssetLength(response.data.length);
-      fetchAssetByStatus('Pending');
+      fetchAssetByStatus('PendingApproval');
     } catch (error: any) {
       setTableData([]);
       console.log(error);
