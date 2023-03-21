@@ -2,13 +2,13 @@
 import React from 'react';
 
 import { InboxOutlined } from '@ant-design/icons';
-import { UploadProps, message, Select } from 'antd';
+import { UploadProps, message, Select, Collapse } from 'antd';
 import Dragger from 'antd/lib/upload/Dragger';
 
 import CSVServices from '../../../APIServices/CSVServices';
 
 const CSVUploader = () => {
-  const [uploadFileType, setUploadFileType] = React.useState('assets');
+  const [uploadFileType, setUploadFileType] = React.useState('customers');
   const props: UploadProps = {
     name: 'file',
     multiple: false,
@@ -38,13 +38,27 @@ const CSVUploader = () => {
         onChange={(e) => setUploadFileType(e)}
         style={{ width: 120 }}
       >
-        <Select.Option value="assets">Assets</Select.Option>
-        <Select.Option value="contracts">Contracts</Select.Option>
         <Select.Option value="customers">Customers</Select.Option>
         <Select.Option value="sites">Sites</Select.Option>
-        <Select.Option value="services">Services</Select.Option>
+        <Select.Option value="assets">Assets</Select.Option>
+        <Select.Option value="contracts">Contracts</Select.Option>
       </Select>
       <br />
+      <br />
+      <Collapse>
+        <Collapse.Panel
+          header="For manual upload please follow this order:"
+          key="1"
+        >
+          <ol style={{ marginLeft: '1rem' }}>
+            <li>Upload customers</li>
+            <li>Upload sites</li>
+            <li>Upload assets</li>
+            <li>Upload contracts</li>
+          </ol>
+        </Collapse.Panel>
+      </Collapse>
+
       <h3
         style={{
           textAlign: 'center',
