@@ -42,7 +42,7 @@ const CSVUploads = () => {
     },
   });
 
-  const downloadExecutionSummaryFile = (log: LogType, fileName: string) => {
+  const downloadSummaryFile = (log: LogType, fileName: string) => {
     setExeUploadButtonLoading(true);
     setDisableUploadSourceFileButton(true);
     try {
@@ -103,11 +103,7 @@ const CSVUploads = () => {
       dataIndex: 'srcFile',
       key: 'srcFile',
     },
-    {
-      title: 'Summary',
-      dataIndex: 'summaryFile',
-      key: 'summaryFile',
-    },
+
     {
       title: 'Success Count',
       dataIndex: 'successCount',
@@ -134,7 +130,7 @@ const CSVUploads = () => {
       key: 'uploadedBy',
     },
     {
-      title: 'Updated At',
+      title: 'Uploaded',
       dataIndex: 'uploadedAt',
       key: 'uploadedAt',
       render: (time) => {
@@ -154,9 +150,7 @@ const CSVUploads = () => {
               type="primary"
               loading={downloadSourceFileButtonLoading}
               disabled={disableUploadSourceFileButton}
-              onClick={() =>
-                downloadExecutionSummaryFile(record!, record.srcFile)
-              }
+              onClick={() => downloadSourceFile(record!, record.srcFile)}
             >
               Download
             </Button>
@@ -164,27 +158,25 @@ const CSVUploads = () => {
         </>
       ),
     },
-    // {
-    //   title: 'Execution Summary',
-    //   key: 'action',
-    //   render: (_, record) => (
-    //     <>
-    //       <Space size="middle">
-    //         <Button
-    //           size="small"
-    //           type="primary"
-    //           loading={exeUploadButtonLoading}
-    //           disabled={disableExeUploadButton}
-    //           onClick={() =>
-    //             downloadExecutionSummaryFile(record!, record.srcFile)
-    //           }
-    //         >
-    //           Upload
-    //         </Button>
-    //       </Space>
-    //     </>
-    //   ),
-    // },
+    {
+      title: 'Execution Summary',
+      key: 'action',
+      render: (_, record) => (
+        <>
+          <Space size="middle">
+            <Button
+              size="small"
+              type="primary"
+              loading={exeUploadButtonLoading}
+              disabled={disableExeUploadButton}
+              onClick={() => downloadSummaryFile(record!, record.summaryFile)}
+            >
+              Download
+            </Button>
+          </Space>
+        </>
+      ),
+    },
   ];
 
   const fetchData = async () => {
