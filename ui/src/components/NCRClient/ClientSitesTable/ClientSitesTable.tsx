@@ -40,7 +40,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
 
   const [dropdownItems, setDropdownItems] = useState([
     'Active',
-    'Pending Approval',
+    'PendingApproval',
     'Issue',
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({

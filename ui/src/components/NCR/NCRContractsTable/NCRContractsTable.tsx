@@ -34,7 +34,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
   const [dropdownItems, setDropdownItems] = useState([
     'Active',
-    'Pending Approval',
+    'PendingApproval',
     'Issue',
   ]);
   const [loading, setLoading] = useState(false);
