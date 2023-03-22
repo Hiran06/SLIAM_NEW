@@ -61,6 +61,7 @@ const ClientAssets = () => {
   const [loadingButton, setLoadingButton] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [data, setData] = useState<AssetType[]>();
+  const clientId = sessionStorage.getItem('customer');
 
   const [api, contextHolder] = notification.useNotification();
   const navigate = useNavigate();
@@ -78,7 +79,7 @@ const ClientAssets = () => {
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssetByCustomerID(
-        singleClient?.id as string
+        clientId as string
       );
       setData(response.data);
     } catch (error: any) {
