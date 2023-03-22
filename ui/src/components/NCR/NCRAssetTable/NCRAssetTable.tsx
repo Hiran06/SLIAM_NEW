@@ -202,15 +202,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const onChange: TableProps<AssetType>['onChange'] = (
-    pagination,
-    filters,
-    sorter,
-    extra
-  ) => {
-    console.log('params', pagination, filters, sorter, extra);
-  };
-
   return (
     <Row>
       <Col span={24}>
@@ -220,7 +211,6 @@ const AssetTable: React.FC<tableDataProps> = ({
             rowKey={(record) => record.id!}
             dataSource={tableData}
             loading={loading}
-            onChange={onChange}
           />
         </Card>
       </Col>
