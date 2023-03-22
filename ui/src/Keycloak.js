@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-extraneous-dependencies
 import Keycloak from 'keycloak-js';
 
 const keycloak = new Keycloak({
