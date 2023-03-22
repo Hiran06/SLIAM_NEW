@@ -58,15 +58,9 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const ClientAssets = () => {
   const { singleClient } = useClient();
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
-  const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
-  const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loadingButton, setLoadingButton] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
-  const [clientAssetID, setClientAssetID] = useState<string>();
   const [data, setData] = useState<AssetType[]>();
-  const [singleAssetSelected, setSingleAssetSelected] =
-    useState<boolean>(false);
-  const ref = React.useRef(null);
 
   const [api, contextHolder] = notification.useNotification();
   const navigate = useNavigate();
@@ -108,7 +102,6 @@ const ClientAssets = () => {
     try {
       setLoadingButton(false);
       const response = await AssetsService.createNewAsset(newAsset!);
-      console.log(response);
       setAddNewAssetOpen(false);
       openNotificationWithIcon(
         'success',

@@ -34,6 +34,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   const [data, setData] = useState<ContractType[]>(tableData!);
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
   const [dropdownItems, setDropdownItems] = useState([
+    'Initialized',
     'Active',
     'PendingApproval',
     'Issue',
@@ -78,6 +79,11 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableData]);
 
+  const convertDate = (d: string) => {
+    const p = d.split('/');
+    return +(p[2] + p[1] + p[0]);
+  };
+
   const columns: ColumnsType<ContractType> = [
     {
       title: 'Contract Number',
@@ -100,11 +106,23 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Start Date',
       dataIndex: 'startDate',
       key: 'startDate',
+      sortDirections: ['descend', 'ascend'],
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+      sorter: (a, b) => convertDate(a.startDate!) - convertDate(b.startDate!),
     },
     {
       title: 'End Date',
       dataIndex: 'endDate',
       key: 'endDate',
+      sortDirections: ['descend', 'ascend'],
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+      sorter: (a, b) => convertDate(a.endDate!) - convertDate(b.endDate!),
     },
     {
       title: 'Status',
@@ -126,10 +144,13 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
           color = 'volcano';
         }
         if (status === 'Pending') {
-          color = 'blue';
+          color = 'yellow';
         }
         if (status === 'service change') {
-          color = 'yellow';
+          color = 'blue';
+        }
+        if (status === 'Initialized') {
+          color = 'cyan';
         }
         return (
           <Tag color={color} key={status}>

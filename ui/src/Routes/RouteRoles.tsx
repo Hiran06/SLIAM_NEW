@@ -73,11 +73,6 @@ export const NCRRoutes: Routes[] = [
     routeType: routeType.client,
   },
   {
-    path: ROUTES.CLIENT_PROFILE_INFO,
-    element: <NCRClientInfo />,
-    routeType: routeType.client,
-  },
-  {
     path: ROUTES.CLIENT_SITES,
     element: <ClientSites />,
     routeType: routeType.client,
@@ -143,11 +138,6 @@ export const NCRClientRoutes: Routes[] = [
   {
     path: ROUTES.CLIENT_CONTRACTS_SINGLE,
     element: <SingleClientContract />,
-    routeType: routeType.ncrClient,
-  },
-  {
-    path: ROUTES.CLIENT_INFO,
-    element: <ClientInfo />,
     routeType: routeType.ncrClient,
   },
   {

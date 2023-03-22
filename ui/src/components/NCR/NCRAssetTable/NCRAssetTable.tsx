@@ -43,15 +43,34 @@ const AssetTable: React.FC<tableDataProps> = ({
   tableAction,
 }) => {
   const { singleClient } = useClient();
-  const [data, setData] = useState<AssetType[]>(tableData!);
   const [loading, setLoading] = useState(false);
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
+    'Active',
     'PendingApproval',
     'Issue',
   ]);
+  const [retiredDropdownItems, setRetiredDropdownItems] = useState([
+    'Retired',
+    'Not Retired',
+  ]);
+  const [activeDropdownItems, setActiveDropdownItems] = useState([
+    'Active',
+    'Inactive',
+  ]);
+  const [tableParams, setTableParams] = useState<TableParams>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
+  const navigate = useNavigate();
+
+  const getSingleAssetView = (assetID: string) => {
+    navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
+  };
 
   const convertDate = (d: string) => {
     const p = d.split('/');
@@ -107,6 +126,37 @@ const AssetTable: React.FC<tableDataProps> = ({
         );
       },
     },
+
+    {
+      title: 'Is Retired',
+      dataIndex: 'retired',
+      key: 'retired',
+      filters: [
+        ...retiredDropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) =>
+        value === 'Retired'
+          ? record.retired === true
+          : record.retired === false,
+      render: (text, { retired, id }) => {
+        let color = 'green';
+        const retiredText = retired ? 'Retired' : 'Not Retired';
+        if (retired === true) {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={id}>
+            {retiredText}
+          </Tag>
+        );
+      },
+    },
     {
       title: 'Status',
       key: 'status',
@@ -127,11 +177,14 @@ const AssetTable: React.FC<tableDataProps> = ({
           color = 'volcano';
         }
         if (status === 'PendingApproval') {
-          color = 'blue';
+          color = 'yellow';
           text = 'Pending Approval';
         }
         if (status === 'service change') {
-          color = 'yellow';
+          color = 'blue';
+        }
+        if (status === 'Initialized') {
+          color = 'cyan';
         }
         return (
           <Tag color={color} key={status}>
@@ -172,6 +225,17 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Active',
       dataIndex: 'active',
       key: 'active',
+      filters: [
+        ...activeDropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) =>
+        value === 'Active' ? record.active === true : record.active === false,
       render: (text, { active, id }) => {
         let color = 'green';
         const activeText = active ? 'Active' : 'Inactive';

@@ -34,6 +34,12 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   const { singleClient } = useClient();
   const [data, setData] = useState<ContractType[]>(tableData!);
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
+  const [dropdownItems, setDropdownItems] = useState([
+    'Initialized',
+    'Active',
+    'Pending Approval',
+    'Issue',
+  ]);
 
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
@@ -77,6 +83,11 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableData]);
 
+  const convertDate = (d: string) => {
+    const p = d.split('/');
+    return +(p[2] + p[1] + p[0]);
+  };
+
   const columns: ColumnsType<ContractType> = [
     {
       title: 'Contract Number',
@@ -99,24 +110,53 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Start Date',
       dataIndex: 'startDate',
       key: 'startDate',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+      sorter: (a, b) => convertDate(a.startDate!) - convertDate(b.startDate!),
     },
     {
       title: 'End Date',
       dataIndex: 'endDate',
       key: 'endDate',
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+      sorter: (a, b) => convertDate(a.endDate!) - convertDate(b.endDate!),
     },
     {
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-      render: (_, { status }) => {
+      filters: [
+        ...dropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.status.startsWith(value),
+      render: (text, { status }) => {
         let color = 'green';
-        if (status === 'loser') {
+        if (status === 'Rejected') {
           color = 'volcano';
+        }
+        if (status === 'Pending') {
+          color = 'yellow';
+        }
+        if (status === 'service change') {
+          color = 'blue';
+        }
+        if (status === 'Initialized') {
+          color = 'cyan';
         }
         return (
           <Tag color={color} key={status}>
-            {status.toUpperCase()}
+            {text}
           </Tag>
         );
       },
