@@ -97,7 +97,7 @@ const updateAsset = async (assetID: string, asset: AssetType) => {
 const getAssetsByContractID = async (contractID: string) => {
   try {
     const response = await axiosDefault.get(
-      `/assets?contract=${contractID}`,
+      `/assets?contractId=${contractID}`,
       {}
     );
     return response;

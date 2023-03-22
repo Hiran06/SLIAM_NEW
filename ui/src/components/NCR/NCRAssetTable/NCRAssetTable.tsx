@@ -52,17 +52,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     'PendingApproval',
     'Issue',
   ]);
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
-  const navigate = useNavigate();
-
-  const getSingleAssetView = (assetID: string) => {
-    navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
-  };
 
   const convertDate = (d: string) => {
     const p = d.split('/');
@@ -75,12 +64,6 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const columns: ColumnsType<AssetType> = [
-    // {
-    //   title: 'Item Instance',
-    //   dataIndex: 'itemInstance',
-    //   key: 'itemInstance',
-    //   render: (text) => <p>{text}</p>,
-    // },
     {
       title: 'Product ID',
       dataIndex: 'productId',
