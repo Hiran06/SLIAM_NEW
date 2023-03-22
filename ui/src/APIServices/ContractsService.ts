@@ -166,9 +166,7 @@ const createContractService = async (
 
 const getAllContractsByCustomer = async (customerID: string) => {
   try {
-    const response = await axiosDefault.get(
-      `contracts/findByCustomer?customer=${customerID}`
-    );
+    const response = await axiosDefault.get(`contracts?customer=${customerID}`);
     return response;
   } catch (error) {
     throw error;
