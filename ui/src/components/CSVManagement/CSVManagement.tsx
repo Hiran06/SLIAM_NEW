@@ -37,12 +37,6 @@ const CSVManagement = () => {
     },
   ];
 
-  useEffect(() => {
-    CSVServices.getUploadList().then((res) => {
-      console.log(res, 'response');
-    });
-  }, []);
-
   return (
     <Card title="CSV Management">
       <Tabs

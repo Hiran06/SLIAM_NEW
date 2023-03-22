@@ -62,63 +62,87 @@ const DashboardNCR: React.FC = () => {
     },
   ];
 
+  const mainMenuItems: MenuProps['items'] = [
+    {
+      key: '1',
+      title: 'Home',
+      label: (
+        <Link
+          className={
+            location.pathname === `${ROUTES.DASHBOARD_NCR}` ? 'active' : ''
+          }
+          to={ROUTES.DASHBOARD_NCR}
+        >
+          Home
+        </Link>
+      ),
+    },
+    {
+      key: '2',
+      title: 'Assets',
+      label: (
+        <Link
+          className={location.pathname === `${ROUTES.ASSETS}` ? 'active' : ''}
+          to={ROUTES.ASSETS}
+        >
+          Assets
+        </Link>
+      ),
+    },
+    {
+      key: '3',
+      title: 'Contracts',
+      label: (
+        <Link
+          className={
+            location.pathname === `${ROUTES.CONTRACTS}` ? 'active' : ''
+          }
+          to={ROUTES.CONTRACTS}
+        >
+          Contracts
+        </Link>
+      ),
+    },
+    {
+      key: '4',
+      title: 'Customers',
+      label: (
+        <Link
+          className={
+            location.pathname.includes(`${ROUTES.CUSTOMERS}`) === true
+              ? 'active'
+              : ''
+          }
+          to={ROUTES.CUSTOMERS}
+        >
+          Customers
+        </Link>
+      ),
+    },
+    {
+      key: '5',
+      title: 'My Account',
+      style: { marginLeft: 'auto' },
+      label: (
+        <Dropdown menu={{ items }} placement="bottomRight">
+          <Avatar className="UserAvatar" icon={<UserOutlined />} />
+        </Dropdown>
+      ),
+    },
+  ];
+
   return (
     <div className="site-layout">
       <Header>
         <Row>
           <Col span={24}>
             <MainHeader />
-            <Menu mode="horizontal" theme="light" className="main-nav">
-              <Menu.Item key="home">
-                <Link
-                  className={
-                    location.pathname === `${ROUTES.DASHBOARD_NCR}`
-                      ? 'active'
-                      : ''
-                  }
-                  to={ROUTES.DASHBOARD_NCR}
-                >
-                  Home
-                </Link>
-              </Menu.Item>
-              <Menu.Item key="assets">
-                <Link
-                  className={
-                    location.pathname === `${ROUTES.ASSETS}` ? 'active' : ''
-                  }
-                  to={ROUTES.ASSETS}
-                >
-                  Assets
-                </Link>
-              </Menu.Item>
-              <Menu.Item key="contracts">
-                <Link
-                  className={
-                    location.pathname === `${ROUTES.CONTRACTS}` ? 'active' : ''
-                  }
-                  to={ROUTES.CONTRACTS}
-                >
-                  Contracts
-                </Link>
-              </Menu.Item>
-              <Menu.Item key="Customers">
-                <Link
-                  className={
-                    location.pathname.includes(`${ROUTES.CUSTOMERS}`) === true
-                      ? 'active'
-                      : ''
-                  }
-                  to={ROUTES.CUSTOMERS}
-                >
-                  Customers
-                </Link>
-              </Menu.Item>
-              <Menu.Item style={{ marginLeft: 'auto' }}>
-                <Dropdown menu={{ items }} placement="bottomRight">
-                  <Avatar className="UserAvatar" icon={<UserOutlined />} />
-                </Dropdown>
-              </Menu.Item>
-            </Menu>
+            <Menu
+              mode="horizontal"
+              theme="light"
+              className="main-nav"
+              items={mainMenuItems}
+            />
           </Col>
         </Row>
       </Header>
