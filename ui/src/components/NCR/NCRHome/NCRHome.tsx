@@ -22,7 +22,7 @@ const NCRHome = () => {
 
   const fetchAssetTableData = async () => {
     try {
-      const response = await AssetsService.getAssets();
+      const response = await AssetsService.getAssets(`?status=PendingApproval`);
       setTableData(response.data);
     } catch (error: any) {
       setTableData([]);

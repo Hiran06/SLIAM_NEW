@@ -91,6 +91,12 @@ section.ant-layout {
   margin: 0;
 }
 
+.ant-modal-content {
+  .ant-modal-title {
+    font-size: 1.5rem;
+  }
+}
+
 .ant-progress-circle .ant-progress-text,
 .ant-progress-circle.ant-progress-status-success .ant-progress-text {
   @apply text-ncr-darker;

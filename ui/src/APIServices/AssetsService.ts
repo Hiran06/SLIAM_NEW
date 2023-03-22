@@ -9,9 +9,10 @@ import { AssetType } from '../models/AssetType';
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
-const getAssets = async () => {
+const getAssets = async (params?: string) => {
+  if (!params) params = '';
   try {
-    const response = await axiosDefault.get(`assets`, {});
+    const response = await axiosDefault.get(`assets${params}`, {});
     return response;
   } catch (error) {
     throw error;
