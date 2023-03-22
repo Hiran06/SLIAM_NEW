@@ -64,137 +64,145 @@ const NCRClientHome = () => {
     navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
   };
 
-  const columns: ColumnsType<AssetType> = [
-    // {
-    //   title: 'Item Instance',
-    //   dataIndex: 'itemInstance',
-    //   key: 'itemInstance',
-    //   render: (text) => <p>{text}</p>,
-    // },
-    {
-      title: 'Product ID',
-      dataIndex: 'productId',
-      key: 'productId',
-    },
-    {
-      title: 'Manufacturer',
-      dataIndex: 'manufacturer',
-      key: 'manufacturer',
-    },
+  // const columns: ColumnsType<AssetType> = [
+  //   // {
+  //   //   title: 'Item Instance',
+  //   //   dataIndex: 'itemInstance',
+  //   //   key: 'itemInstance',
+  //   //   render: (text) => <p>{text}</p>,
+  //   // },
+  //   {
+  //     title: 'Product ID',
+  //     dataIndex: 'productId',
+  //     key: 'productId',
+  //   },
+  //   {
+  //     title: 'Manufacturer',
+  //     dataIndex: 'manufacturer',
+  //     key: 'manufacturer',
+  //   },
 
-    {
-      title: 'Serial Number',
-      dataIndex: 'serialNbr',
-      key: 'serialNbr',
-    },
-    // {
-    //   title: 'Software Key Id',
-    //   dataIndex: 'softwareKeyId',
-    //   key: 'softwareKeyId',
-    // },
+  //   {
+  //     title: 'Serial Number',
+  //     dataIndex: 'serialNbr',
+  //     key: 'serialNbr',
+  //   },
+  //   // {
+  //   //   title: 'Software Key Id',
+  //   //   dataIndex: 'softwareKeyId',
+  //   //   key: 'softwareKeyId',
+  //   // },
 
-    // {
-    //   title: 'Geotag',
-    //   dataIndex: 'geotag',
-    //   key: 'geotag',
-    // },
+  //   // {
+  //   //   title: 'Geotag',
+  //   //   dataIndex: 'geotag',
+  //   //   key: 'geotag',
+  //   // },
 
-    {
-      title: 'Contract',
-      dataIndex: 'contract',
-      key: 'contract',
-      render: (text, { contract, id }) => <span>{contract?.contractNbr}</span>,
-    },
-    {
-      title: 'Created At',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
-    {
-      title: 'Updated At',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
-    {
-      title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
-      render: (text, { status }) => {
-        let color = 'green';
-        if (status === 'Pending') {
-          color = 'blue';
-        }
-        if (status === 'Rejected') {
-          color = 'volcano';
-        }
-        if (status === 'service change') {
-          color = 'yellow';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Is Retired',
-      dataIndex: 'retired',
-      key: 'retired',
-      render: (text, { retired, id }) => {
-        let color = 'green';
-        const retiredText = retired ? 'Retired' : 'Not Retired';
-        if (retired === true) {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={id}>
-            {retiredText}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Active',
-      dataIndex: 'active',
-      key: 'active',
-      render: (text, { active, id }) => {
-        let color = 'green';
-        const activeText = active ? 'Active' : 'Inactive';
-        if (active === false) {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={id}>
-            {activeText}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => (
-        <Space size="middle">
-          <Button
-            type="primary"
-            size="small"
-            onClick={() => getSingleAssetView(record.id!)}
-          >
-            View
-          </Button>
-        </Space>
-      ),
-    },
-  ];
+  //   {
+  //     title: 'Contract',
+  //     dataIndex: 'contract',
+  //     key: 'contract',
+  //     render: (text, { contracts, id }) => {
+  //       return contracts?.map((contract) => {
+  //         return (
+  //           <Tag color="blue" key={id}>
+  //             {contract.contractNbr}
+  //           </Tag>
+  //         );
+  //       });
+  //     },
+  //   },
+  //   {
+  //     title: 'Created At',
+  //     dataIndex: 'createdAt',
+  //     key: 'createdAt',
+  //     render: (time) => {
+  //       const datetime = new Date(time);
+  //       return datetime.toLocaleDateString();
+  //     },
+  //   },
+  //   {
+  //     title: 'Updated At',
+  //     dataIndex: 'updatedAt',
+  //     key: 'updatedAt',
+  //     render: (time) => {
+  //       const datetime = new Date(time);
+  //       return datetime.toLocaleDateString();
+  //     },
+  //   },
+  //   {
+  //     title: 'Status',
+  //     key: 'status',
+  //     dataIndex: 'status',
+  //     render: (text, { status }) => {
+  //       let color = 'green';
+  //       if (status === 'Pending') {
+  //         color = 'blue';
+  //       }
+  //       if (status === 'Rejected') {
+  //         color = 'volcano';
+  //       }
+  //       if (status === 'service change') {
+  //         color = 'yellow';
+  //       }
+  //       return (
+  //         <Tag color={color} key={status}>
+  //           {text}
+  //         </Tag>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     title: 'Is Retired',
+  //     dataIndex: 'retired',
+  //     key: 'retired',
+  //     render: (text, { retired, id }) => {
+  //       let color = 'green';
+  //       const retiredText = retired ? 'Retired' : 'Not Retired';
+  //       if (retired === true) {
+  //         color = 'volcano';
+  //       }
+  //       return (
+  //         <Tag color={color} key={id}>
+  //           {retiredText}
+  //         </Tag>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     title: 'Active',
+  //     dataIndex: 'active',
+  //     key: 'active',
+  //     render: (text, { active, id }) => {
+  //       let color = 'green';
+  //       const activeText = active ? 'Active' : 'Inactive';
+  //       if (active === false) {
+  //         color = 'volcano';
+  //       }
+  //       return (
+  //         <Tag color={color} key={id}>
+  //           {activeText}
+  //         </Tag>
+  //       );
+  //     },
+  //   },
+  //   {
+  //     title: 'Action',
+  //     key: 'action',
+  //     render: (_, record) => (
+  //       <Space size="middle">
+  //         <Button
+  //           type="primary"
+  //           size="small"
+  //           onClick={() => getSingleAssetView(record.id!)}
+  //         >
+  //           View
+  //         </Button>
+  //       </Space>
+  //     ),
+  //   },
+  // ];
 
   useEffect(() => {
     fetchAssetTableData();
@@ -227,8 +235,8 @@ const NCRClientHome = () => {
       <br />
       <NCRAssetTable
         tableData={tableData!}
-        columnParams={columns}
         tableTitle="Asset Updates"
+        tableAction={getSingleAssetView}
       />
       <Row gutter={20} style={{ marginTop: '20px' }}>
         <Col span={8}>

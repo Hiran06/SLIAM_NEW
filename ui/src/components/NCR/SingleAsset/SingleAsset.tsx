@@ -272,8 +272,10 @@ const SingleAsset = () => {
             </li>
             <li>
               <p>
-                <span>Contract ID: </span>
-                {singleAsset?.contract?.contractNbr}
+                <span>Contracts: </span>
+                {singleAsset?.contracts?.map((contract: any) => {
+                  return contract.id;
+                })}
               </p>
             </li>
             <li>

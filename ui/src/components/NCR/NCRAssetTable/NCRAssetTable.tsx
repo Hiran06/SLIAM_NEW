@@ -10,6 +10,7 @@ import {
   TablePaginationConfig,
   Tag,
   TableProps,
+  Modal,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -18,6 +19,8 @@ import { useNavigate } from 'react-router-dom';
 import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
+import { ContractType } from '../../../models/ContractType';
+import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -30,16 +33,20 @@ interface tableDataProps {
   tableData: AssetType[];
   columnParams?: ColumnsType<AssetType>;
   tableTitle?: string;
+  tableAction: (actionRoute: string) => void;
 }
 
 const AssetTable: React.FC<tableDataProps> = ({
   tableData,
   columnParams,
   tableTitle,
+  tableAction,
 }) => {
   const { singleClient } = useClient();
   const [data, setData] = useState<AssetType[]>(tableData!);
   const [loading, setLoading] = useState(false);
+  const [openContractsModal, setOpenContractsModal] = useState(false);
+  const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'PendingApproval',
@@ -62,6 +69,11 @@ const AssetTable: React.FC<tableDataProps> = ({
     return +(p[2] + p[1] + p[0]);
   };
 
+  const openViewContracts = (contractData: [ContractType]) => {
+    setAssetContracts(contractData);
+    setOpenContractsModal(true);
+  };
+
   const columns: ColumnsType<AssetType> = [
     // {
     //   title: 'Item Instance',
@@ -79,23 +91,38 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'serialNbr',
       key: 'serialNbr',
     },
-    // {
-    //   title: 'Software Key Id',
-    //   dataIndex: 'softwareKeyId',
-    //   key: 'softwareKeyId',
-    // },
-
-    // {
-    //   title: 'Geotag',
-    //   dataIndex: 'geotag',
-    //   key: 'geotag',
-    // },
-
     {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
-      render: (text, { contract, id }) => <span>{contract?.contractNbr}</span>,
+      render: (text, { contracts, id }) => {
+        // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+        if (contracts?.length! >= 2) {
+          return (
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => openViewContracts(contracts!)}
+            >
+              View Contracts
+            </Button>
+          );
+        }
+        if (contracts?.length === 1) {
+          return contracts?.map((contract) => {
+            return (
+              <Tag color="blue" key={id}>
+                {contract.contractNbr}
+              </Tag>
+            );
+          });
+        }
+        return (
+          <Tag color="volcano" key={id}>
+            No Contract
+          </Tag>
+        );
+      },
     },
     {
       title: 'Status',
@@ -183,7 +210,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           <Button
             size="small"
             type="primary"
-            onClick={() => getSingleAssetView(record.id!)}
+            onClick={() => tableAction(record.id!)}
           >
             View
           </Button>
@@ -214,6 +241,23 @@ const AssetTable: React.FC<tableDataProps> = ({
           />
         </Card>
       </Col>
+      <Modal
+        title="Asset Contracts"
+        open={openContractsModal}
+        onCancel={() => setOpenContractsModal(false)}
+        width="80%"
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenContractsModal(false)}
+          >
+            Close
+          </Button>,
+        ]}
+      >
+        <NCRContractsTable tableData={assetContracts} />
+      </Modal>
     </Row>
   );
 };

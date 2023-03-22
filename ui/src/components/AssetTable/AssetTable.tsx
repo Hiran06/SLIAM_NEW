@@ -48,25 +48,8 @@ const AssetTable = () => {
     },
   });
   const navigate = useNavigate();
-  const fillInAssetData = () => {
-    const assetTableInfo: ContractType[] = [];
-    for (let i = 0; i < assetsList.length; i += 1) {
-      const assetInfo: ContractType = {
-        key: (i + 1).toString(),
-        serialNumber: assetsList[i].serialNumber,
-        productID: assetsList[i].productId,
-        address: assetMoveList[i].currentCity,
-        owner: assetsList[i].owner,
-        lastUpdate: assetsList[i].updatedAt,
-        status: assetsList[i].status,
-        attachedContract: 'true',
-      };
-      assetTableInfo.push(assetInfo);
-    }
-    return assetTableInfo;
-  };
 
-  const getSingleContractView = (assetID: string) => {
+  const getSingleAssetView = (assetID: string) => {
     navigate(`/dashboard/assets/${assetID}`);
   };
 
@@ -123,7 +106,15 @@ const AssetTable = () => {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
-      render: (text, { contract, id }) => <span>{contract?.contractNbr}</span>,
+      render: (text, { contracts, id }) => {
+        return contracts?.map((contract) => {
+          return (
+            <Tag color="blue" key={id}>
+              {contract.contractNbr}
+            </Tag>
+          );
+        });
+      },
     },
     {
       title: 'Status',
@@ -191,9 +182,7 @@ const AssetTable = () => {
       key: 'action',
       render: (_, record) => (
         <Space size="middle">
-          <Button onClick={() => getSingleContractView(record.id!)}>
-            View
-          </Button>
+          <Button onClick={() => getSingleAssetView(record.id!)}>View</Button>
         </Space>
       ),
     },

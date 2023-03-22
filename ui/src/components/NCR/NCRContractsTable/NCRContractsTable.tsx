@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom';
 
 import ContractService from '../../../APIServices/ContractsService';
 import { ContractType } from '../../../models/ContractType';
+import { CustomerType } from '../../../models/CustomerType';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -93,7 +94,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Customer',
       dataIndex: 'customer',
       key: 'customer',
-      render: (customer) => <span>{customer.customerName}</span>,
+      render: (customer: CustomerType) => <span>{customer?.customerName}</span>,
     },
     {
       title: 'NCR ID',
