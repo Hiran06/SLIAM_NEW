@@ -13,7 +13,7 @@ const CSVUploader = () => {
     name: 'file',
     multiple: false,
     accept: '.csv',
-    action: `http://localhost:8080/impex/import/${uploadFileType}`,
+    action: `${process.env.REACT_APP_API_URL}/impex/import/${uploadFileType}`,
     onChange(info) {
       const { status } = info.file;
       if (status !== 'uploading') {
