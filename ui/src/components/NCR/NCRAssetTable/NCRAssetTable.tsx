@@ -11,6 +11,7 @@ import {
   Tag,
   TableProps,
   Modal,
+  Input,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -44,8 +45,11 @@ const AssetTable: React.FC<tableDataProps> = ({
 }) => {
   const { singleClient } = useClient();
   const [loading, setLoading] = useState(false);
+  const [loadingTable, setLoadingTable] = useState(false);
+  const [data, setData] = useState<AssetType[]>(tableData);
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
+  const { Search } = Input;
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'Active',
@@ -276,15 +280,39 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   ];
 
+  const onSearch = async (value: string) => {
+    setLoadingTable(true);
+    try {
+      const response = await AssetsService.getAssets(
+        `?customerId=${singleClient?.id}&productId=${value}`
+      );
+      setData(response.data);
+      setLoadingTable(false);
+    } catch (error: any) {
+      setData([]);
+      setLoadingTable(false);
+    }
+  };
+
   return (
     <Row>
       <Col span={24}>
         <Card title={tableTitle || 'Assets'} className="h-full">
+          <div className="search-bar">
+            <Search
+              placeholder="Search by Serial Number"
+              enterButton="Search"
+              size="large"
+              onSearch={(e) => onSearch(e)}
+            />
+          </div>
+          <br />
+
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}
-            loading={loading}
+            loading={loadingTable}
           />
         </Card>
       </Col>
