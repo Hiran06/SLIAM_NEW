@@ -110,6 +110,7 @@ const SingleAsset = () => {
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
+      console.log(response.data);
       setSingleAsset(response.data);
       fetchAssetData(response.data.contract.id);
     } catch (error) {
@@ -147,12 +148,11 @@ const SingleAsset = () => {
   const updateAsset = async () => {
     try {
       const response = await AssetsService.updateAsset(assetID, singleAsset!);
-      setSingleAsset(response.data);
       setSuccessfulAlert(true);
       openNotificationWithIcon(
         'success',
         'Success',
-        'Asset update successfully'
+        'Asset update submitted for review'
       );
       setLoading(false);
     } catch (error) {
@@ -273,8 +273,10 @@ const SingleAsset = () => {
             </li>
             <li>
               <p>
-                <span>Contract ID: </span>
-                {singleAsset?.contract?.contractNbr}
+                <span>Contracts: </span>
+                {singleAsset?.contracts?.map((contract: any) => {
+                  return contract.id;
+                })}
               </p>
             </li>
             <li>

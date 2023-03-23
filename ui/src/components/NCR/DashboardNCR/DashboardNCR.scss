@@ -1,8 +1,12 @@
 .UserAvatar {
-  display: flex;
-  justify-content: flex-end;
-  float: right;
-  margin-left: 140px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  svg {
+    position: relative;
+    top: -3px;
+  }
 }
 .gridHeader {
   display: grid;

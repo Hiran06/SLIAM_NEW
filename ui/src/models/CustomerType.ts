@@ -13,4 +13,7 @@ export type CustomerType = {
   hqCountry?: string;
   createdBy?: string;
   updatedBy?: string;
+  siteCount?: number;
+  assetCount?: number;
+  contractCount?: number;
 };

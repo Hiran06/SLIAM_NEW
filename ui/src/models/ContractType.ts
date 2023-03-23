@@ -1,25 +1,14 @@
+import { AssetType } from './AssetType';
+import { CustomerType } from './CustomerType';
+import { ServiceType } from './ServiceType';
+
 export type ContractType = {
   id: string;
   contractNbr?: string;
   category: string;
-  customer?: {
-    id?: string;
-    customerNbr?: string;
-    customerName?: string;
-    contactPerson?: string;
-    primaryEmail?: string;
-    primaryPhone?: string;
-    hqAddressline1?: string;
-    hqAddressline2?: string;
-    hqState?: string;
-    hqCity?: string;
-    hqPostalcode?: string;
-    hqCountry?: string;
-    createdBy?: string;
-    createdAt?: string;
-    updatedAt?: string;
-    active?: boolean;
-  };
+  customer?: CustomerType;
+  assets?: [AssetType];
+  service?: [ServiceType];
   ncrId: string;
   status: string;
   startDate: string;

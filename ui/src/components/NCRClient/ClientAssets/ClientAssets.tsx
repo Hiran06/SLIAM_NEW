@@ -58,15 +58,10 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const ClientAssets = () => {
   const { singleClient } = useClient();
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
-  const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
-  const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loadingButton, setLoadingButton] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
-  const [clientAssetID, setClientAssetID] = useState<string>();
   const [data, setData] = useState<AssetType[]>();
-  const [singleAssetSelected, setSingleAssetSelected] =
-    useState<boolean>(false);
-  const ref = React.useRef(null);
+  const clientId = sessionStorage.getItem('customer');
 
   const [api, contextHolder] = notification.useNotification();
   const navigate = useNavigate();
@@ -84,7 +79,7 @@ const ClientAssets = () => {
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssetByCustomerID(
-        singleClient?.id as string
+        clientId as string
       );
       setData(response.data);
     } catch (error: any) {
@@ -102,146 +97,12 @@ const ClientAssets = () => {
     navigate(`${assetID}`);
   };
 
-  const columns: ColumnsType<AssetType> = [
-    // {
-    //   title: 'Item Instance',
-    //   dataIndex: 'itemInstance',
-    //   key: 'itemInstance',
-    //   render: (text) => <p>{text}</p>,
-    // },
-    {
-      title: 'Product ID',
-      dataIndex: 'productId',
-      key: 'productId',
-    },
-    {
-      title: 'Manufacturer',
-      dataIndex: 'manufacturer',
-      key: 'manufacturer',
-    },
-
-    {
-      title: 'Serial Number',
-      dataIndex: 'serialNbr',
-      key: 'serialNbr',
-    },
-    // {
-    //   title: 'Software Key Id',
-    //   dataIndex: 'softwareKeyId',
-    //   key: 'softwareKeyId',
-    // },
-
-    // {
-    //   title: 'Geotag',
-    //   dataIndex: 'geotag',
-    //   key: 'geotag',
-    // },
-
-    {
-      title: 'Contract',
-      dataIndex: 'contract',
-      key: 'contract',
-      render: (text, { contract }) => <span>{contract?.contractNbr}</span>,
-    },
-
-    {
-      title: 'Created At',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
-    {
-      title: 'Updated At',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-    },
-    {
-      title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
-      render: (text, { status }) => {
-        let color = 'green';
-        if (status === 'Pending') {
-          color = 'blue';
-        }
-        if (status === 'Rejected') {
-          color = 'volcano';
-        }
-        if (status === 'service change') {
-          color = 'yellow';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Is Retired',
-      dataIndex: 'retired',
-      key: 'retired',
-      render: (text, { retired, id }) => {
-        let color = 'green';
-        const retiredText = retired ? 'Retired' : 'Not Retired';
-        if (retired === true) {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={id}>
-            {retiredText}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Active',
-      dataIndex: 'active',
-      key: 'active',
-      render: (text, { active, id }) => {
-        let color = 'green';
-        const activeText = active ? 'Active' : 'Inactive';
-        if (active === false) {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={id}>
-            {activeText}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => (
-        <Space size="middle">
-          <Button
-            type="primary"
-            size="small"
-            onClick={() => getSingleAssetView(record.id!)}
-          >
-            View
-          </Button>
-        </Space>
-      ),
-    },
-  ];
-
   const onCreateAsset = async () => {
     setLoadingButton(true);
     // setNewAsset({ ...newAsset!, owner: clientID });
     try {
       setLoadingButton(false);
       const response = await AssetsService.createNewAsset(newAsset!);
-      console.log(response);
       setAddNewAssetOpen(false);
       openNotificationWithIcon(
         'success',
@@ -272,7 +133,7 @@ const ClientAssets = () => {
               </Button>
             </div>
           </Col>
-          <NCRAssetTable tableData={data!} columnParams={columns} />
+          <NCRAssetTable tableData={data!} tableAction={getSingleAssetView} />
         </>
       </Col>
       <Drawer

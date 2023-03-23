@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import axios from '../api/axios';
+import { axiosDefault } from '../api/axios';
 import { CustomerType } from '../models/CustomerType';
 
 /**
@@ -11,7 +11,7 @@ import { CustomerType } from '../models/CustomerType';
  */
 const getCustomers = async () => {
   try {
-    const response = await axios.get(`customers`, {});
+    const response = await axiosDefault.get(`customers`, {});
     return response;
   } catch (error) {
     throw error;
@@ -28,7 +28,7 @@ const getCustomers = async () => {
 const createNewCustomer = async (customer: CustomerType) => {
   try {
     console.log(customer, 'customer');
-    const response = await axios.post(`customers`, customer);
+    const response = await axiosDefault.post(`customers`, customer);
     return response;
   } catch (error) {
     throw error;
@@ -44,7 +44,7 @@ const createNewCustomer = async (customer: CustomerType) => {
  */
 const getCustomerByID = async (customerID: string) => {
   try {
-    const response = await axios.get(`customers/${customerID}`, {});
+    const response = await axiosDefault.get(`customers/${customerID}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -60,7 +60,7 @@ const getCustomerByID = async (customerID: string) => {
  */
 const deleteCustomer = async (customerID: string) => {
   try {
-    const response = await axios.delete(`customers/${customerID}`, {});
+    const response = await axiosDefault.delete(`customers/${customerID}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -76,7 +76,10 @@ const deleteCustomer = async (customerID: string) => {
  */
 const updateCustomer = async (customerID: string, customer: CustomerType) => {
   try {
-    const response = await axios.put(`customers/${customerID}`, customer);
+    const response = await axiosDefault.put(
+      `customers/${customerID}`,
+      customer
+    );
     return response;
   } catch (error) {
     throw error;

@@ -10,6 +10,7 @@ import {
   TablePaginationConfig,
   Tag,
   TableProps,
+  Modal,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -18,6 +19,8 @@ import { useNavigate } from 'react-router-dom';
 import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
+import { ContractType } from '../../../models/ContractType';
+import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -30,20 +33,32 @@ interface tableDataProps {
   tableData: AssetType[];
   columnParams?: ColumnsType<AssetType>;
   tableTitle?: string;
+  tableAction: (actionRoute: string) => void;
 }
 
 const AssetTable: React.FC<tableDataProps> = ({
   tableData,
   columnParams,
   tableTitle,
+  tableAction,
 }) => {
   const { singleClient } = useClient();
-  const [data, setData] = useState<AssetType[]>(tableData!);
   const [loading, setLoading] = useState(false);
+  const [openContractsModal, setOpenContractsModal] = useState(false);
+  const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const [dropdownItems, setDropdownItems] = useState([
+    'Initialized',
     'Active',
-    'Pending Approval',
+    'PendingApproval',
     'Issue',
+  ]);
+  const [retiredDropdownItems, setRetiredDropdownItems] = useState([
+    'Retired',
+    'Not Retired',
+  ]);
+  const [activeDropdownItems, setActiveDropdownItems] = useState([
+    'Active',
+    'Inactive',
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -62,40 +77,133 @@ const AssetTable: React.FC<tableDataProps> = ({
     return +(p[2] + p[1] + p[0]);
   };
 
+  const openViewContracts = (contractData: [ContractType]) => {
+    setAssetContracts(contractData);
+    setOpenContractsModal(true);
+  };
+
   const columns: ColumnsType<AssetType> = [
-    // {
-    //   title: 'Item Instance',
-    //   dataIndex: 'itemInstance',
-    //   key: 'itemInstance',
-    //   render: (text) => <p>{text}</p>,
-    // },
     {
       title: 'Product ID',
       dataIndex: 'productId',
       key: 'productId',
     },
     {
-      title: 'Manufacturer',
-      dataIndex: 'manufacturer',
-      key: 'manufacturer',
-    },
-
-    {
       title: 'Serial Number',
       dataIndex: 'serialNbr',
       key: 'serialNbr',
     },
-    // {
-    //   title: 'Software Key Id',
-    //   dataIndex: 'softwareKeyId',
-    //   key: 'softwareKeyId',
-    // },
+    {
+      title: 'Contract',
+      dataIndex: 'contract',
+      key: 'contract',
+      render: (text, { contracts, id }) => {
+        // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+        if (contracts?.length! >= 2) {
+          return (
+            <Button
+              type="primary"
+              size="small"
+              onClick={() => openViewContracts(contracts!)}
+            >
+              View Contracts
+            </Button>
+          );
+        }
+        if (contracts?.length === 1) {
+          return contracts?.map((contract) => {
+            return (
+              <Tag color="blue" key={id}>
+                {contract.contractNbr}
+              </Tag>
+            );
+          });
+        }
+        return (
+          <Tag color="volcano" key={id}>
+            No Contract
+          </Tag>
+        );
+      },
+    },
 
-    // {
-    //   title: 'Geotag',
-    //   dataIndex: 'geotag',
-    //   key: 'geotag',
-    // },
+    {
+      title: 'Is Retired',
+      dataIndex: 'retired',
+      key: 'retired',
+      filters: [
+        ...retiredDropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) =>
+        value === 'Retired'
+          ? record.retired === true
+          : record.retired === false,
+      render: (text, { retired, id }) => {
+        let color = 'green';
+        const retiredText = retired ? 'Retired' : 'Not Retired';
+        if (retired === true) {
+          color = 'volcano';
+        }
+        return (
+          <Tag color={color} key={id}>
+            {retiredText}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Status',
+      key: 'status',
+      dataIndex: 'status',
+      filters: [
+        ...dropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.status?.includes(value),
+      render: (text, { status }) => {
+        let color = 'green';
+        if (status === 'Rejected') {
+          color = 'volcano';
+        }
+        if (status === 'PendingApproval') {
+          color = 'yellow';
+          text = 'Pending Approval';
+        }
+        if (status === 'service change') {
+          color = 'blue';
+        }
+        if (status === 'Initialized') {
+          color = 'cyan';
+        }
+        return (
+          <Tag color={color} key={status}>
+            {text}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Updated At',
+      dataIndex: 'updatedAt',
+      key: 'updatedAt',
+      sortDirections: ['descend', 'ascend'],
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+      sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
+    },
     {
       title: 'Is Retired',
       dataIndex: 'retired',
@@ -114,17 +222,11 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Contract',
-      dataIndex: 'contract',
-      key: 'contract',
-      render: (text, { contract, id }) => <span>{contract?.contractNbr}</span>,
-    },
-    {
-      title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
+      title: 'Active',
+      dataIndex: 'active',
+      key: 'active',
       filters: [
-        ...dropdownItems.map((item) => ({
+        ...activeDropdownItems.map((item) => ({
           text: item,
           value: item,
         })),
@@ -132,49 +234,8 @@ const AssetTable: React.FC<tableDataProps> = ({
       filterMode: 'menu',
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
-      onFilter: (value: string, record) => record.status.startsWith(value),
-      render: (text, { status }) => {
-        let color = 'green';
-        if (status === 'Rejected') {
-          color = 'volcano';
-        }
-        if (status === 'Pending') {
-          color = 'blue';
-        }
-        if (status === 'service change') {
-          color = 'yellow';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    // {
-    //   title: 'Created At',
-    //   dataIndex: 'createdAt',
-    //   key: 'createdAt',
-    //   render: (time) => {
-    //     const datetime = new Date(time);
-    //     return datetime.toLocaleDateString();
-    //   },
-    // },
-    {
-      title: 'Updated At',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
-      sortDirections: ['descend', 'ascend'],
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-      sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
-    },
-    {
-      title: 'Active',
-      dataIndex: 'active',
-      key: 'active',
+      onFilter: (value: string, record) =>
+        value === 'Active' ? record.active === true : record.active === false,
       render: (text, { active, id }) => {
         let color = 'green';
         const activeText = active ? 'Active' : 'Inactive';
@@ -196,7 +257,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           <Button
             size="small"
             type="primary"
-            onClick={() => getSingleAssetView(record.id!)}
+            onClick={() => tableAction(record.id!)}
           >
             View
           </Button>
@@ -204,15 +265,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       ),
     },
   ];
-
-  const onChange: TableProps<AssetType>['onChange'] = (
-    pagination,
-    filters,
-    sorter,
-    extra
-  ) => {
-    console.log('params', pagination, filters, sorter, extra);
-  };
 
   return (
     <Row>
@@ -222,12 +274,27 @@ const AssetTable: React.FC<tableDataProps> = ({
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}
-            pagination={tableParams.pagination}
             loading={loading}
-            onChange={onChange}
           />
         </Card>
       </Col>
+      <Modal
+        title="Asset Contracts"
+        open={openContractsModal}
+        onCancel={() => setOpenContractsModal(false)}
+        width="80%"
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenContractsModal(false)}
+          >
+            Close
+          </Button>,
+        ]}
+      >
+        <NCRContractsTable tableData={assetContracts} />
+      </Modal>
     </Row>
   );
 };
