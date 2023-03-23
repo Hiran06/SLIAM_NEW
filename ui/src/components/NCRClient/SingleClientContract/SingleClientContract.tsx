@@ -86,7 +86,7 @@ const SingleClientContract = () => {
   };
 
   const getSingleAssetView = (assetID: string) => {
-    navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
+    navigate(`/dashboard/assets/${assetID}`);
   };
 
   const items: TabsProps['items'] = [

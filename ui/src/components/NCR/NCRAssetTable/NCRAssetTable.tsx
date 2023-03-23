@@ -33,7 +33,7 @@ interface tableDataProps {
   tableData: AssetType[];
   columnParams?: ColumnsType<AssetType>;
   tableTitle?: string;
-  tableAction: (actionRoute: string) => void;
+  tableAction: (actionRoute: string, actionID: string) => void;
 }
 
 const AssetTable: React.FC<tableDataProps> = ({
@@ -252,17 +252,32 @@ const AssetTable: React.FC<tableDataProps> = ({
     {
       title: 'Action',
       key: 'action',
-      render: (_, record) => (
-        <Space size="middle">
-          <Button
-            size="small"
-            type="primary"
-            onClick={() => tableAction(record.id!)}
-          >
-            View
-          </Button>
-        </Space>
-      ),
+      render: (_, record: any) => {
+        if (singleClient?.id === undefined) {
+          return (
+            <Space size="middle">
+              <Button
+                size="small"
+                type="primary"
+                onClick={() => tableAction(record.id!, record.customer.id!)}
+              >
+                View
+              </Button>
+            </Space>
+          );
+        }
+        return (
+          <Space size="middle">
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => tableAction(record.id!, record.customer.id!)}
+            >
+              View
+            </Button>
+          </Space>
+        );
+      },
     },
   ];
 

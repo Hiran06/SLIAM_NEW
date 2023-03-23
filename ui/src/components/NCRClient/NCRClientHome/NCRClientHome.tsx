@@ -65,7 +65,7 @@ const NCRClientHome = () => {
   };
 
   const getSingleAssetView = (assetID: string) => {
-    navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
+    navigate(`assets/${assetID}`);
   };
 
   useEffect(() => {

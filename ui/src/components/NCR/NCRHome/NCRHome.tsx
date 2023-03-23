@@ -30,8 +30,9 @@ const NCRHome = () => {
     }
   };
 
-  const getSingleAssetView = (assetID: string) => {
-    navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
+  const getSingleAssetView = (assetID: string, customerID: string) => {
+    navigate(`/ncr/customers/${customerID}/assets/${assetID}`);
+    sessionStorage.setItem('customer', customerID);
   };
 
   useEffect(() => {
