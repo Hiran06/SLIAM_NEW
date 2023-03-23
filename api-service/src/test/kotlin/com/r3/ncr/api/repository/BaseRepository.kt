@@ -13,15 +13,15 @@ open class BaseRepository {
     }
 
     fun createSampleCustomerModel(): Customer{
-        return Customer("CS-"+Random().nextInt(), "Jerome").copy(id = UUID.randomUUID().toString())
+        return Customer("CS-"+Random().nextInt(), "Jerome")
     }
 
     fun createSampleContractModel(customer: Customer): Contract {
-        return Contract("CR-"+Random().nextInt(),  customer).copy(id = UUID.randomUUID().toString())
+        return Contract(UUID.randomUUID().toString(),"CR-"+Random().nextInt(),  customer)
     }
 
     fun createSampleSiteModel(): Site{
-        return Site("ST-"+Random().nextInt(), "GT Road").copy(id = UUID.randomUUID().toString())
+        return Site("ST-"+Random().nextInt(), "GT Road")
     }
 
 }

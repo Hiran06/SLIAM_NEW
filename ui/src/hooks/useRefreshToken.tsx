@@ -3,7 +3,7 @@ import jwt from 'jwt-decode';
 
 import useAuth from './useAuth';
 import useLogout from './useLogout';
-import axios from '../api/axios';
+import { axiosDefault } from '../api/axios';
 
 const useRefreshToken = () => {
   const { setAuth } = useAuth();
@@ -11,7 +11,7 @@ const useRefreshToken = () => {
 
   const refresh = async () => {
     try {
-      const response = await axios({
+      const response = await axiosDefault({
         method: 'POST',
         url: '/refreshAccessToken',
         // Ideally the refreshToken should come as an httpOnly cookie on /login

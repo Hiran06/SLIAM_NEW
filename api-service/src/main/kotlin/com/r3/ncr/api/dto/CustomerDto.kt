@@ -25,68 +25,39 @@ data class CustomerDto(
     val createdBy: String? = "0",
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val active: Boolean? = true
+    val active: Boolean? = true,
+    val assetCount: Int? = 0,
+    val contractCount: Int? = 0,
+    val siteCount: Int? = 0
 
 ) {
-    constructor(customerNbr: String, customerName: String) : this(
-        "",
-        customerNbr,
-        customerName,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now()
+
+    constructor(id: String, customerNbr: String, customerName: String, assetCount: Int? = 0, contractCount: Int? = 0, siteCount: Int? = 0) : this(
+        id = id,
+        customerNbr = customerNbr,
+        customerName = customerName,
+        contactPerson = "",
+        primaryEmail= "",
+        primaryPhone = "",
+        hqAddressline1 = "",
+        hqAddressline2 = "",
+        hqState = "",
+        hqCity = "",
+        hqProvince = "",
+        hqPostalcode = "",
+        hqCounty = "",
+        hqCountry = "",
+        createdBy = "",
+        createdAt = null,
+        updatedAt = null,
+        active = null,
+        assetCount = assetCount,
+        contractCount = contractCount,
+        siteCount = siteCount
     )
 
-    constructor(id: String, customerNbr: String, customerName: String) : this(
-        id,
-        customerNbr,
-        customerName,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now()
-    )
-
-    constructor(id: String) : this(
-        id,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now()
-    )
+    constructor(customerNbr: String, customerName: String) : this("", customerNbr, customerName)
+    constructor(id: String) : this(id, "","")
 }
 
 fun CustomerDto.toModel(createdBy: String) = Customer(
@@ -130,6 +101,9 @@ fun Customer.toCustomerDto(): CustomerDto = CustomerDto(
     createdAt = createdAt,
     createdBy = createdBy,
     updatedAt = updatedAt,
-    active = isactive
+    active = isactive,
+    assetCount = assets.size,
+    contractCount = contracts.size,
+    siteCount = sites.size
 )
 

@@ -14,14 +14,13 @@ import java.util.*
 @Repository
 interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecutor<Asset> {
 
-    @Query("from Asset u where u.contract.id=:contractId and u.isactive = true and isdeleted = false")
-    fun findByContractId(contractId: String): List<Asset>
-
     fun findByProductId(productId: String): Optional<Asset>
 
     fun findByProductIdAndSerialNbr(productId: String, serialNbr: String): Optional<Asset>
 
     fun findBySerialNbr(serialNbr: String): Optional<Asset>
+
+    fun findBySerialNbrIn(serialNbrs: List<String>): List<Asset>
 
     @Query("from Asset u where u.isactive = true and u.isdeleted = false")
     fun listActiveAssetWithPagination(pageable: Pageable): Page<Asset>
@@ -31,7 +30,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set contract = null, isactive = false, isdeleted = true where id = :assetId")
+    @Query("update Asset set isactive = false, isdeleted = true where id = :assetId")
     fun deleteAsset(assetId: String)
 
 }

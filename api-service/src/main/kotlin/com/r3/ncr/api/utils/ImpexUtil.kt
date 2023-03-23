@@ -1,7 +1,11 @@
 package com.r3.ncr.api.utils
 
+import com.google.common.io.ByteStreams
 import org.apache.commons.lang3.time.DateUtils
 import org.springframework.web.multipart.MultipartFile
+import java.io.File
+import java.io.InputStream
+import java.security.MessageDigest
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.*
@@ -16,8 +20,10 @@ object ImpexUtil {
         return "text/csv" == file.contentType
     }
 
+    fun getCheckSum(file: File) = MessageDigest.getInstance("MD5").digest(ByteStreams.toByteArray(file.inputStream())).toString()
+
     fun toBooleanVal(inputVal: String?): Boolean {
-        return inputVal in trueValSet
+        return inputVal?.toLowerCase() in trueValSet
     }
 
     fun isEmailValid(email: String): Boolean {
@@ -33,5 +39,7 @@ object ImpexUtil {
     }
 
     fun splitToArray(inputString: String, delimiter: String = ","): Array<String> = inputString.split(delimiter).toTypedArray()
+
+    fun splitToList(inputString: String, delimiter: String = ","): List<String> = inputString.split(delimiter)
 
 }

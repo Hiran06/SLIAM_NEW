@@ -20,3 +20,5 @@ open class SiteNotExistException(message: String? = null, cause: Throwable? = nu
 open class InvalidUploadTypeException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
 
 open class RecordValidationFailedException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
+
+open class InvalidUserRoleException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)

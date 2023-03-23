@@ -41,7 +41,7 @@ class LoginService(
 
     fun refreshAccessToken(refreshToken: String): AccessTokenResponse {
         logger.info("Refreshing token : $refreshToken")
-        val url = "$authServerUrl/realms/ncr/protocol/openid-connect/token"
+        val url = "$authServerUrl/realms/$realm/protocol/openid-connect/token"
         val http = Http(
             buildConfiguration()
         ) { _: Map<String?, List<String?>?>?, _: Map<String?, String?>? -> }
@@ -55,6 +55,24 @@ class LoginService(
             .param("client_secret", "")
             .response()
             .json(AccessTokenResponse::class.java)
+            .execute()
+    }
+
+    fun revokeAccessToken(accessToken: String): String {
+        logger.info("accessToken : $accessToken")
+        val url = "$authServerUrl/realms/$realm/protocol/openid-connect/revoke"
+        val http = Http(
+            buildConfiguration()
+        ) { _: Map<String?, List<String?>?>?, _: Map<String?, String?>? -> }
+        return http.post<String>(url)
+            .authentication()
+            .client()
+            .form()
+            .param("access_token", accessToken)
+            .param("client_id", clientId)
+            .param("client_secret", "")
+            .param("token_type_hint", "access_token")
+            .response()
             .execute()
     }
 

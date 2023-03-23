@@ -1,10 +1,9 @@
-/*
 package com.r3.ncr.cordapp.contracts
 
-import com.r3.ncr.cordapp.states.AssetState
-import com.r3.ncr.cordapp.states.ContractState
+import com.r3.ncr.cordapp.states.contract.ContractState
 import net.corda.core.contracts.CommandData
 import net.corda.core.contracts.Contract
+import net.corda.core.contracts.requireSingleCommand
 import net.corda.core.contracts.requireThat
 import net.corda.core.transactions.LedgerTransaction
 
@@ -16,51 +15,53 @@ class ContractContract : Contract {
 
     interface Commands : CommandData {
         class Issue : Commands
+        class Update : Commands
+        class AutoUpdate : AssetContract.Commands
         class Delete : Commands
-        class Accept : Commands
-        class Reject : Commands
 
     }
 
     override fun verify(tx: LedgerTransaction) {
-        val command: CommandData = tx.commands.get(0).value
 
-        when (command) {
-            is Commands.Issue -> {
+        when (tx.commands[0].value) {
+            is ContractContract.Commands.Issue -> {
+                val outputContractState: ContractState = tx.outputsOfType<ContractState>()[0]
+
                 requireThat {
                     "This transaction should have no input states".using(tx.inputs.isEmpty())
                     "This transaction should only output one state".using(tx.outputs.size == 1)
-                    "This transaction should output one AssetState".using(tx.outputsOfType<AssetState>().size == 1)
+                    "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                 }
             }
 
-            is Commands.Delete -> {
+            is ContractContract.Commands.Update -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
-                    "This transaction should have one input AssetState".using(tx.inputsOfType<AssetState>().size == 1)
+                    "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)
                     "This transaction should only output one state".using(tx.outputs.size == 1)
-                    "This transaction should output one AssetState".using(tx.outputsOfType<AssetState>().size == 1)
+                    "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                 }
             }
 
-            is Commands.Accept -> {
+            is ContractContract.Commands.AutoUpdate -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
-                    "This transaction should have one input AssetState".using(tx.inputsOfType<AssetState>().size == 1)
+                    "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)
                     "This transaction should only output one state".using(tx.outputs.size == 1)
-                    "This transaction should output one AssetState".using(tx.outputsOfType<AssetState>().size == 1)
+                    "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                 }
             }
 
-            is Commands.Reject -> {
+            is ContractContract.Commands.Delete -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
-                    "This transaction should have one input AssetState".using(tx.inputsOfType<AssetState>().size == 1)
+                    "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)
                     "This transaction should only output one state".using(tx.outputs.size == 1)
-                    "This transaction should output one AssetState".using(tx.outputsOfType<AssetState>().size == 1)
+                    "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                 }
             }
 
         }
+
     }
-}*/
+}

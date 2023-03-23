@@ -1,0 +1,5 @@
+﻿NCR Site Id,Customer No,Site Name,Original Corp,Branch No,Site Status,Site Pulse,Site Duns,Address Line1,Address Line2,City,State,Province,Postal Code,County Name,Country,geotag,Service LocationCode,Site Usage,Channel OrgCode,Site Pref Lang
+String,String,String,String,String,String,Char,String,String,String,String,String,String,String,String,String,String,String,String,String,String
+10,36,50,10,20,10,1,15,80,80,40,40,20,10,20,5,100,10,30,10,5
+Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory
+Site Number to uniquely identify the Site,Customer Id to uniquely identify the Customer,Site Name,Original Corporation,Site/Branch Number,Site Status,Site Pulse - Yes(Y) & No(N),Site DUNS No.,Address Line 1,Address Line 2,City,State,Province,Postal Code,County Name,Country,"GeoTag of site location contains Latitude & longitude, altitude, place name etc.",Service Location Code,Site Usage,Channel Org Code,Site Preferred Language

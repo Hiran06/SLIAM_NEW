@@ -1,0 +1,5 @@
+﻿Asset Type,Item Instance,Manufacturer,Product Id,Serial Nbr,Software Key Id,Owner,Is Retired,Customer No,Current NCR Site id,At Destination,Services
+String,String,String,String,String,String,String,Boolean,String,String,Boolean,String
+10,20,50,20,20,20,20,1,36,10,1,
+Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Non-Mandatory,Non-Mandatory,Mandatory,Non-Mandatory
+Type of Asset: atm ,Unique Asset instance Id,The manufacturer of the asset,Product line ID (forms primary key together with the serial Number at NCR),"Serial number, unique per product line ID",Software identifier,The owner of the asset. ,Flag whether the asset is retired (i.e. no longer in service),"Here, NULL value signifies the availability of Asset for the New Contract",Current NCR Site Id,Is present at Destination?,All the Associated Service No's in comma separated

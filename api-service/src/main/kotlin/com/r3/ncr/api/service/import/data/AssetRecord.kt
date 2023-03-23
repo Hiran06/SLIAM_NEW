@@ -1,11 +1,12 @@
 package com.r3.ncr.api.service.import.data
 
 import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.cordapp.states.ServiceCategory
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
 
 data class AssetRecord(
@@ -17,17 +18,15 @@ data class AssetRecord(
     val serialNbr: String,
     val softwareKeyId: String?,
     val owner: String?,
-    val geotag: String?,
     val retired: Boolean = false,
-    val status: AssetStatus,
-    val atDestination: Boolean = false,
     val customerNbr: String?,
     val ncrSiteId: String?,
-    val contractNbr: String? = null,
-    val services: Array<String>? = null
+    val atDestination: Boolean = false,
+    val services: List<ServiceCategory>? = null
+
 )
 
-fun AssetRecord.toModel(id: String, modifiedBy: String, customer: Customer?, site: Site?, contract: Contract?) = Asset(
+fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, site: Site?, services: MutableSet<Service>?) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -45,12 +44,12 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, customer: Customer?, sit
     updatedAt = LocalDateTime.now(),
     isactive = true,
     isdeleted = false,
-    contract = contract,
     customer = customer,
-    site = site
+    site = site,
+    services = services?:mutableSetOf()
 )
 
-fun Asset.toUpdatedModel(modifiedBy: String, assetRecord: AssetRecord, customer: Customer?, site: Site?, contract: Contract?) = Asset(
+fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, site: Site?, services: MutableSet<Service>?) = Asset(
     id = id,
     assetType = assetRecord.assetType,
     itemInstance = assetRecord.itemInstance!!,
@@ -60,13 +59,15 @@ fun Asset.toUpdatedModel(modifiedBy: String, assetRecord: AssetRecord, customer:
     softwareKeyId = assetRecord.softwareKeyId,
     owner = assetRecord.owner,
     isretired = assetRecord.retired,
-    status = assetRecord.status!!,
+    status = status,
     atDestination = assetRecord.atDestination,
     createdBy = createdBy,
     updatedBy = modifiedBy,
     createdAt = createdAt,
     updatedAt = LocalDateTime.now(),
+    isactive = true,
+    isdeleted = false,
     customer = customer,
-    contract = contract,
-    site = site
+    site = site,
+    services = services?:mutableSetOf()
 )

@@ -18,6 +18,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.util.StringUtils
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
@@ -43,7 +44,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     private val downloadDir = "uploads"
 
     @PostMapping("/import/customers")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     open fun uploadCustomerBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
@@ -61,7 +62,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @PostMapping("/import/contracts")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     open fun uploadContractBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
@@ -82,7 +83,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @PostMapping("/import/assets")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     open fun uploadAssetBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
@@ -103,7 +104,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @PostMapping("/import/sites")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     open fun uploadSiteBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
@@ -124,7 +125,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @PostMapping("/import/services")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     open fun uploadServiceBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
@@ -145,7 +146,7 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @GetMapping("/import/logs")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listUploadLog(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
@@ -170,21 +171,19 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @GetMapping("/import/logs/{logId}/srcfile")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun downloadIngestedSourceFile(@PathVariable logId: String) : ResponseEntity<Any?> {
         logger.info("Downloading Ingested Source File for LogId: $logId")
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
-            fileUploadLog.run {
-                val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
-                val targetLocation = fileStorageLocation.resolve(fileUploadLog.srcFile)
-                val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
+            val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
+            val targetLocation = fileStorageLocation.resolve(fileUploadLog.srcFile)
+            val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
 
-                ResponseEntity.ok()
-                    .contentLength(targetLocation.toFile().length())
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .body(resource)
-            }
+            ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.srcFile}")
+                .contentType(MediaType.parseMediaType("application/csv"))
+                .body(resource)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -196,21 +195,20 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     @GetMapping("/import/logs/{logId}/summaryfile")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun downloadSummaryFile(@PathVariable logId: String) : ResponseEntity<Any?> {
         logger.info("Downloading Summary File for LogId: $logId")
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
-            fileUploadLog.run {
-                val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
-                val targetLocation = fileStorageLocation.resolve(fileUploadLog.summaryFile)
-                val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
+            val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
+            val targetLocation = fileStorageLocation.resolve(fileUploadLog.summaryFile)
+            val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
 
-                ResponseEntity.ok()
-                    .contentLength(targetLocation.toFile().length())
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .body(resource)
-            }
+            ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.summaryFile}")
+                .contentType(MediaType.parseMediaType("application/csv"))
+                .body(resource)
+
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -222,19 +220,19 @@ open class ImportExportController(private val importExportService: ImportExportS
     }
 
     private fun executeImport(principal: Principal?, importType: FileType, file: MultipartFile): ResponseEntity<Any> {
-        if (ImpexUtil.hasCSVFormat(file)) {
+        //TODO:: Validate the file for csv format
+        /*if (!ImpexUtil.hasCSVFormat(file)) {
             return ResponseEntity(
                 ErrorResponse(ErrorCodes.FILE_UPLOAD_BAD_CONTENT_TYPE, "Only csv files allowed"),
                 HttpStatus.BAD_REQUEST
             )
-        }
+        }*/
 
         val fileStorageLocation = Paths.get("$downloadDir/$importType/"
                 +LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM")))
             .toAbsolutePath().normalize()
 
         val fileName = StringUtils.cleanPath(file.originalFilename!!)
-        val fileChecksum = MessageDigest.getInstance("MD5").digest(toByteArray(file.inputStream))
         val fileID = UUID.randomUUID().toString()
         val newFileName = FilenameUtils.getBaseName(fileName)+"-"+fileID+"."+FilenameUtils.getExtension(fileName)
 
@@ -256,19 +254,33 @@ open class ImportExportController(private val importExportService: ImportExportS
         val persistImportFile = File(targetLocation.toString())
         file.transferTo(persistImportFile)
 
-        var saveFile = fileUploadLogService.saveFile(
+        val summaryFileName = FilenameUtils.getBaseName(persistImportFile.name)+"_Summary"+"."+FilenameUtils.getExtension(persistImportFile.name)
+        val summaryFilePath = FilenameUtils.concat(persistImportFile.parent, summaryFileName)
+        File(summaryFilePath).createNewFile()
+
+        val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
-                fileID,
-                targetLocation.toString(),
-                fileName,
-                fileChecksum.toString(),
+                null,
+                fileStorageLocation.toString(),
+                newFileName,
+                ImpexUtil.getCheckSum(persistImportFile),
                 importType,
-                principal?.name!!
+                summaryFileName,
+                "",
+                principal?.name?:"unknown"
             )
         )
 
-        val executionResponse = importExportService.performImport(principal?.name!!, importType, persistImportFile)
-        return ResponseEntity(executionResponse, HttpStatus.OK)
+        val executionResponse: ImportExecutionResponse = importExportService.performImport(principal?.name?:"unknown", importType, persistImportFile, File(summaryFilePath))
+
+        fileUploadLogService.saveFile(saveFile.copy(
+            successCount = executionResponse.successCount,
+            failedCount = executionResponse.failedCount,
+            executionTime = executionResponse.executionTime,
+            summaryCheckSum = ImpexUtil.getCheckSum(File(summaryFilePath))
+        ))
+
+        return ResponseEntity(executionResponse.copy(logId = saveFile.id), HttpStatus.OK)
 
     }
 

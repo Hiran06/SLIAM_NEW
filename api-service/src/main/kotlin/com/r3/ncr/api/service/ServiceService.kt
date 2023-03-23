@@ -24,25 +24,23 @@ interface ServiceService {
 class ServiceServiceImpl (private val serviceRepository: ServiceRepository) : ServiceService {
 
     override fun createService(service: com.r3.ncr.api.model.Service): String {
-        var uuid = ""
-        var serviceList : List<com.r3.ncr.api.model.Service>? = null
+        var savedService : com.r3.ncr.api.model.Service? = null
+        var isPresent = false
+        if(service.serviceCategory != null){
+            if(service.assetId != null){
+                isPresent = serviceRepository.findOneByAssetAndServiceCategory(service.assetId, service.serviceCategory).isPresent
+            }
 
-        if(service.asset?.id != null && service.serviceCategory != null){
-            serviceList = serviceRepository.findByAssetAndServiceCategory(service.asset.id, service.serviceCategory)
+            if(service.contractId != null){
+                isPresent = serviceRepository.findOneByContractAndServiceCategory(service.contractId, service.serviceCategory).isPresent
+            }
+
+            if(!isPresent){
+                savedService = serviceRepository.save(service)
+            }
         }
 
-        if(service.contract?.id != null && service.serviceCategory != null){
-            serviceList = serviceRepository.findByContractAndServiceCategory(service.contract.id, service.serviceCategory)
-        }
-
-        if(serviceList == null || serviceList.isEmpty()){
-            uuid = UUID.randomUUID().toString()
-            serviceRepository.save(service.copy(id = uuid))
-            return uuid
-        }else{
-            uuid = serviceList.first().id.toString()
-        }
-        return uuid
+        return savedService?.id.toString()
     }
 
     override fun getServiceById(serviceId: String): com.r3.ncr.api.model.Service = serviceRepository.findById(serviceId).get()
@@ -62,7 +60,8 @@ class ServiceServiceImpl (private val serviceRepository: ServiceRepository) : Se
                 serviceCategory = modifiedService.serviceCategory?: service.serviceCategory,
                 serviceNbr = modifiedService.serviceNbr?: service.serviceNbr,
                 serviceDesc = modifiedService.serviceDesc?: service.serviceDesc,
-                contract = modifiedService.contract?: service.contract,
+                contractId = modifiedService.contractId?: service.contractId,
+                assetId = modifiedService.assetId?: service.assetId,
                 updatedBy = modifiedService.updatedBy,
                 updatedAt = LocalDateTime.now()
             )

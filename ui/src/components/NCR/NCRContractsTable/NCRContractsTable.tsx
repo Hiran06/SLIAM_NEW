@@ -13,10 +13,12 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 import ContractService from '../../../APIServices/ContractsService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { ContractType } from '../../../models/ContractType';
+import { CustomerType } from '../../../models/CustomerType';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -32,15 +34,16 @@ interface tableDataProps {
 const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   const [data, setData] = useState<ContractType[]>(tableData!);
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
+  const location = useLocation();
+
+  const dashboard = location.pathname.split('/')[1];
+  const lastSegment = location.pathname.split('/').pop();
+
   const [dropdownItems, setDropdownItems] = useState([
-    'Pending',
-    'Accepted',
-    'Rejected',
-    'InProgress',
-    'Completed',
-    'Aborted',
-    'NonStarted',
-    'EndOfLife',
+    'Initialized',
+    'Active',
+    'PendingApproval',
+    'Issue',
   ]);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
@@ -51,9 +54,31 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   });
 
   const navigate = useNavigate();
+  const { singleClient } = useClient();
 
-  const getSingleContractView = (customerID: string) => {
+  const getSingleContractView = (contractID: string, customerID: string) => {
     navigate(`/ncr/contracts/${customerID}`);
+    if (dashboard === 'ncr' && lastSegment === 'contracts') {
+      navigate(`/ncr/contracts/${contractID}`);
+    } else if (
+      location.pathname.includes('customers') &&
+      location.pathname.includes('assets')
+    ) {
+      navigate(`/ncr/customers/${customerID}/contracts/${contractID}`);
+    } else if (
+      location.pathname.includes('ncr') &&
+      location.pathname.includes('assets')
+    ) {
+      navigate(`/ncr/contracts/${contractID}`);
+    } else if (dashboard === 'dashboard') {
+      navigate(`/dashboard/contracts/${contractID}`);
+    } else if (lastSegment === 'assets') {
+      navigate(`/ncr/contracts/${contractID}`);
+    } else if (dashboard === 'ncr') {
+      navigate(`/ncr/customers/${customerID}/contracts/${contractID}`);
+    } else {
+      navigate(`/dashboard/contracts/${contractID}`);
+    }
   };
 
   const fetchAssetTableData = async () => {
@@ -82,6 +107,11 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableData]);
 
+  const convertDate = (d: string) => {
+    const p = d.split('/');
+    return +(p[2] + p[1] + p[0]);
+  };
+
   const columns: ColumnsType<ContractType> = [
     {
       title: 'Contract Number',
@@ -98,22 +128,29 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Customer',
       dataIndex: 'customer',
       key: 'customer',
-      render: (customer) => <span>{customer.customerName}</span>,
-    },
-    {
-      title: 'NCR ID',
-      dataIndex: 'ncrId',
-      key: 'ncrId',
+      render: (customer: CustomerType) => <span>{customer?.customerName}</span>,
     },
     {
       title: 'Start Date',
       dataIndex: 'startDate',
       key: 'startDate',
+      sortDirections: ['descend', 'ascend'],
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+      sorter: (a, b) => convertDate(a.startDate!) - convertDate(b.startDate!),
     },
     {
       title: 'End Date',
       dataIndex: 'endDate',
       key: 'endDate',
+      sortDirections: ['descend', 'ascend'],
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+      sorter: (a, b) => convertDate(a.endDate!) - convertDate(b.endDate!),
     },
     {
       title: 'Status',
@@ -135,10 +172,13 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
           color = 'volcano';
         }
         if (status === 'Pending') {
-          color = 'blue';
+          color = 'yellow';
         }
         if (status === 'service change') {
-          color = 'yellow';
+          color = 'blue';
+        }
+        if (status === 'Initialized') {
+          color = 'cyan';
         }
         return (
           <Tag color={color} key={status}>
@@ -150,10 +190,10 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
     {
       title: 'Action',
       key: 'action',
-      render: (_, record) => (
+      render: (_, record: any) => (
         <Button
           type="primary"
-          onClick={() => getSingleContractView(record.id!)}
+          onClick={() => getSingleContractView(record.id!, record.customer.id!)}
           size="small"
         >
           View

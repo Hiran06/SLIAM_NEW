@@ -34,26 +34,8 @@ const SingleContract = () => {
   const [clientCustomer, setCustomer] = useState<string>(
     singleContractInfo.customer
   );
-  const handleChange = (e: any) => {
-    setCustomer(e.target.value);
-    console.log(e.target.value);
-    console.log('hi??');
-  };
 
   const navigate = useNavigate();
-  const toggleUpdate = (showInput: boolean) => {
-    const contractProps = document.getElementById('ContractProps')!;
-    const updateProps = document.getElementById('UpdateProps')!;
-
-    if (showInput) {
-      contractProps.style.display = 'none';
-      updateProps.style.display = 'block';
-    } else {
-      contractProps.style.display = 'block';
-      updateProps.style.display = 'none';
-    }
-  };
-
   return (
     <Row gutter={20} className="h-full">
       <Col span={24}>
@@ -88,53 +70,6 @@ const SingleContract = () => {
                 <li>Updated: {singleContractInfo.updatedAt}</li>
                 <li>Active: {singleContractInfo.isActive.toString()}</li>
               </ul>
-              <button
-                className="updateAssetButton"
-                onClick={() => toggleUpdate(true)}
-              >
-                Update Contract
-              </button>
-            </Card>
-            <Card className="updateProps" id="UpdateProps">
-              <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-                <b>Update Contract</b>
-              </h1>
-              <ul className="UpdatePropsList">
-                <li>Quote ID</li>
-                <li>
-                  <Input placeholder={singleContractInfo.id} />
-                </li>
-                <li>Contract Number</li>
-                <li>
-                  <Input placeholder={singleContractInfo.contractNbr} />
-                </li>
-                <li>Customer ID</li>
-                <li>
-                  <Input placeholder={singleContractInfo.customerId} />
-                </li>
-                <li>Category</li>
-                <li>
-                  <Input placeholder={singleContractInfo.category} />
-                </li>
-                <li>Customer</li>
-                <li>
-                  <Input
-                    placeholder={singleContractInfo.customer}
-                    id="Customer"
-                  />
-                </li>
-                <li>NCR ID: {singleContractInfo.ncrId}</li>
-                <li>Status: {singleContractInfo.status}</li>
-                <li>Start Date: {singleContractInfo.startDate}</li>
-                <li>End Date: {singleContractInfo.endDate}</li>
-                <li>Active: {singleContractInfo.isActive.toString()}</li>
-              </ul>
-              <button
-                className="saveButton"
-                onClick={() => toggleUpdate(false)}
-              >
-                Save
-              </button>
             </Card>
           </Col>
           <Col span={18}>

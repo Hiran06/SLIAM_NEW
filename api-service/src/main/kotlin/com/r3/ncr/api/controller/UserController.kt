@@ -16,6 +16,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.*
 import java.lang.IllegalStateException
@@ -28,10 +29,10 @@ class UserController(private var userService: KeycloakManagementService) {
     private val logger: Logger = LoggerFactory.getLogger(UserController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun createUser(principal: Principal?, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
         return try {
-            if (userService.isUserExist(userDto.email)) {
+            if (userService.isUserExist(userDto.email!!)) {
                 throw UserAlreadyExistException("User already exists with email ${userDto.email}")
             }
 
@@ -58,7 +59,7 @@ class UserController(private var userService: KeycloakManagementService) {
     }
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listActiveUser(): ResponseEntity<Any?> {
         logger.info("getting active user list")
         return try {
@@ -76,7 +77,7 @@ class UserController(private var userService: KeycloakManagementService) {
     }
 
     @GetMapping("/{userId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getUserById(@PathVariable userId: String): ResponseEntity<Any?> {
         logger.info("getting user by id $userId")
         return try {
@@ -130,7 +131,7 @@ class UserController(private var userService: KeycloakManagementService) {
         }
 
     @PutMapping("/{userId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun updateUser(
         principal: Principal?,
         @PathVariable userId: String,
@@ -161,7 +162,7 @@ class UserController(private var userService: KeycloakManagementService) {
     }
 
     @DeleteMapping("/{userId}")
-    //@PreAuthorize("hasAuthority('ncr_admin')")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun deleteUserById(principal: Principal?, @PathVariable userId: String): ResponseEntity<Any> {
         logger.info("Deleting user by id $userId")
         return try {

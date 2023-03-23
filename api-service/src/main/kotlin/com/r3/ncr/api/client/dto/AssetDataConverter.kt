@@ -1,0 +1,96 @@
+package com.r3.ncr.api.client.dto
+
+import net.corda.core.contracts.StateAndRef
+import com.r3.ncr.api.dto.AssetDto
+import com.r3.ncr.api.dto.ContractDto
+import com.r3.ncr.api.dto.CustomerDto
+import com.r3.ncr.api.dto.ServiceDto
+import com.r3.ncr.api.service.import.data.AssetRecord
+import com.r3.ncr.cordapp.states.asset.*
+import java.util.UUID
+
+fun AssetDto.toAssetData(): AssetData =
+    AssetData(
+        productId = productId!!,
+        serialNbr = serialNbr!!,
+        serviceProviderId = null,
+        softwareKeyId = softwareKeyId,
+        siteId = if(site?.id != null) UUID.fromString(site.id) else null,
+        customerId = if(customer?.id != null) UUID.fromString(customer.id) else null,
+        atDestination = atDestination,
+        retired = retired,
+        services = services?.map{it.serviceCategory!!},
+        contracts = contracts?.map{it.contractNbr!!}
+    )
+
+fun AssetState.toAssetDto(): AssetDto =
+    AssetDto(
+        id = linearId.id.toString(),
+        itemInstance = null,
+        manufacturer = null,
+        productId = productId,
+        serialNbr = serialNbr,
+        softwareKeyId = softwareKeyId,
+        owner = null,
+        retired = retired,
+        active = retired,
+        status = AssetStatus.PendingApproval,
+        atDestination = atDestination,
+        site = null,
+        customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
+        services = services?.map{ServiceDto(it)},
+        contracts = contracts?.map{ContractDto(it, null, null)}
+    )
+
+fun StateAndRef<AssetState>.toAssetDto(): AssetDto = with(state.data) { this.toAssetDto() }
+
+fun AssetDto.toAssetUpdateData(): AssetUpdateData =
+    AssetUpdateData(
+        assetId = UUID.fromString(id),
+        serviceProviderId = null,
+        customerId = if(customer?.id != null) UUID.fromString(customer.id) else null,
+        siteId = null,
+        softwareKeyId = softwareKeyId,
+        atDestination = atDestination,
+        retired = retired,
+        services = services?.map{it.serviceCategory!!},
+        contracts = contracts?.map{it.contractNbr!!},
+        rejectionReason = proposalRejectionReason
+    )
+
+fun AssetProposalState.toDto(): AssetDto =
+    AssetDto(
+        id = assetId.toString(),
+        proposalId = linearId.id.toString(),
+        itemInstance = null,
+        manufacturer = null,
+        productId = null,
+        serialNbr = null,
+        softwareKeyId = softwareKeyId,
+        owner = null,
+        retired = retired,
+        active = retired,
+        status = AssetStatus.PendingApproval,
+        atDestination = atDestination,
+        site = null,
+        customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
+        services = services?.map{ServiceDto(it)},
+        contracts = contracts?.map{ContractDto(it, null, null)},
+        proposalRejectionReason = rejectionReason
+    )
+
+fun StateAndRef<AssetProposalState>.toDto(): AssetDto = with(state.data) { toDto() }
+
+fun AssetRecord.toAssetData(siteId: String?, customerId: String?, contracts: List<String>?): AssetData =
+    AssetData(
+        productId = productId,
+        serialNbr = serialNbr,
+        serviceProviderId = null,
+        softwareKeyId = softwareKeyId,
+        siteId = if(siteId?.isNotBlank() == true) UUID.fromString(siteId) else null,
+        customerId = if(customerId?.isNotBlank() == true) UUID.fromString(customerId) else null,
+        atDestination = atDestination,
+        retired = retired,
+        services = services,
+        contracts = contracts
+    )

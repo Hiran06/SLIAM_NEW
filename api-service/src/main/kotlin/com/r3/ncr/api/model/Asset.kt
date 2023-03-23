@@ -1,7 +1,7 @@
 package com.r3.ncr.api.model
 
-import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -11,13 +11,13 @@ data class Asset(
 
     @Id
     @Column(name = "id")
-    val id: String? = null,
+    val id: String?,
 
-    @Column(name = "asset_type", nullable = false)
+    @Column(name = "asset_type")
     val assetType: AssetType? = AssetType.ATM,
 
-    @Column(name = "item_instance", nullable = false)
-    val itemInstance: String,
+    @Column(name = "item_instance")
+    val itemInstance: String?,
 
     @Column(name = "manufacturer")
     val manufacturer: String,
@@ -39,10 +39,10 @@ data class Asset(
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: AssetStatus? = AssetStatus.PendingApproval,
+    val status: AssetStatus = AssetStatus.PendingApproval,
 
     @Column(name = "at_destination")
-    val atDestination: Boolean? = true,
+    val atDestination: Boolean?,
 
     @Column(name = "created_by")
     val createdBy: String?,
@@ -63,21 +63,24 @@ data class Asset(
     val isdeleted: Boolean? = false,
 
     @ManyToOne
-    @JoinColumn(name = "contract_id", referencedColumnName = "id", nullable = true)
-    val contract: Contract?,
-
-    @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = true)
     val customer: Customer?,
 
     @ManyToOne
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
-    val site: Site?
+    val site: Site?,
+
+    @ManyToMany(mappedBy = "assets", fetch = FetchType.LAZY)
+    val contracts: MutableSet<Contract> = mutableSetOf(),
+
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
+    @JoinColumn(name = "ASSET_ID")
+    val services: MutableSet<Service> = mutableSetOf()
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
         id,
-        null,
+        AssetType.ATM,
         "",
         "",
         productId,
@@ -85,39 +88,38 @@ data class Asset(
         "",
         "",
         false,
+        AssetStatus.PendingApproval,
         null,
-        false,
         "0",
         "0",
         LocalDateTime.now(),
         LocalDateTime.now(),
         true,
         false,
-        null,
         null,
         null
     )
 
-    constructor(id: String?) : this(
-        id,
-        null,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        null,
-        null,
-        false,
-        null,
-        null,
-        null,
-        null,
-        true,
-        false,
-        null,
-        null,
-        null
-    )
+    constructor(id: String?) : this(id, "", "")
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Asset
+
+        if (assetType != other.assetType) return false
+        if (productId != other.productId) return false
+        if (serialNbr != other.serialNbr) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = assetType?.hashCode() ?: 0
+        result = 31 * result + productId.hashCode()
+        result = 31 * result + serialNbr.hashCode()
+        return result
+    }
+
 }

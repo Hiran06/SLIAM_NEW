@@ -24,7 +24,7 @@ import * as ROUTES from '../../../Routes/Routes';
 const NCRUserProfile = () => {
   const [itemDisabled, setItemDisabled] = useState<boolean>(true);
   return (
-    <Row gutter={16} className="h-full">
+    <Row gutter={16}>
       <Col span={8}>
         <Card
           title={
@@ -39,7 +39,6 @@ const NCRUserProfile = () => {
               User Info
             </Title>
           }
-          style={{ marginTop: '119px' }}
           id="ContractProps"
         >
           <Avatar size={100} icon={<UserOutlined />} />
@@ -73,7 +72,6 @@ const NCRUserProfile = () => {
               Update Info
             </Title>
           }
-          style={{ marginTop: '119px' }}
           id="UpdateProps"
         >
           <ul

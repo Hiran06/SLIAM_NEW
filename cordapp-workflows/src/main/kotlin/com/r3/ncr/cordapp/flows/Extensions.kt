@@ -5,6 +5,9 @@ import net.corda.core.contracts.ContractState
 import net.corda.core.contracts.StateAndRef
 import net.corda.core.node.ServiceHub
 import net.corda.core.transactions.TransactionBuilder
+import java.time.LocalDateTime
+
+infix fun <T> List<T>.equalsIgnoreOrder(other: List<T>) = this.size == other.size && this.toSet() == other.toSet()
 
 fun TransactionBuilder.addInputStates(states: Iterable<StateAndRef<ContractState>>): TransactionBuilder =
     apply { states.forEach { addInputState(it) } }
@@ -16,3 +19,5 @@ fun TransactionBuilder.addReferenceStates(states: Iterable<StateAndRef<ContractS
     apply { states.forEach { addReferenceState(it.referenced()) } }
 
 fun ServiceHub.localDate(): LocalDate = clock.instant().atZone(clock.zone).toLocalDate()
+
+fun ServiceHub.localDateTime(): LocalDateTime = clock.instant().atZone(clock.zone).toLocalDateTime()

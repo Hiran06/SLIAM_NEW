@@ -1,7 +1,7 @@
 /*
-
 package com.r3.ncr.api.controller
 
+import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.UserDto
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
@@ -30,7 +30,7 @@ class UserControllerTest : BaseController() {
     fun should_create_User() {
         // Given & When
         val user = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createUserDto())
             .post("/users")
             .then().log().all()
@@ -43,14 +43,14 @@ class UserControllerTest : BaseController() {
     fun should_get_User() {
         // Given
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createUserDto())
             .post("/users")
             .then().log().all()
             .statusCode(200)
         // When
         val result = RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/users")
             .then()
@@ -64,7 +64,7 @@ class UserControllerTest : BaseController() {
     fun should_get_user_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/users/"+UUID.randomUUID())
             .then()
@@ -75,7 +75,7 @@ class UserControllerTest : BaseController() {
     fun should_delete_not_existing_user() {
         // Given & When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/users/${UUID.randomUUID()}")
             .then()
@@ -86,7 +86,7 @@ class UserControllerTest : BaseController() {
     fun should_delete_existing_user() {
         // Given
         val user = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createUserDto())
             .post("/users")
             .then().log().all()
@@ -94,7 +94,7 @@ class UserControllerTest : BaseController() {
 
         // When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/users/${user.id}")
             .then()
@@ -107,14 +107,14 @@ class UserControllerTest : BaseController() {
         val userDto = createUserDto()
 
         val user = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(userDto)
             .post("/users")
             .then().log().all()
             .statusCode(200).extract().body().`as`(UserDto::class.java)
         // When
         val result = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .body(userDto.copy(firstName = "Hardew"))
             .put("/users/${user.id}")
@@ -129,7 +129,7 @@ class UserControllerTest : BaseController() {
     fun should_update_not_existing_users() {
         // Given & When & Then
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .body(createUserDto())
             .put("/users/${UUID.randomUUID()}")
@@ -137,5 +137,4 @@ class UserControllerTest : BaseController() {
             .statusCode(404)
     }
 
-}
-*/
+}*/

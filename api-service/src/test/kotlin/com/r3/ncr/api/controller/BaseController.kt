@@ -1,12 +1,10 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.dto.AssetDto
-import com.r3.ncr.api.dto.ContractDto
-import com.r3.ncr.api.dto.CustomerDto
-import com.r3.ncr.api.dto.SiteDto
-import com.r3.ncr.api.model.enum.AssetStatus
+import com.r3.ncr.api.config.SecurityRole
+import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.service.KeycloakManagementService
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
 import com.tngtech.keycloakmock.api.TokenConfig
@@ -23,6 +21,7 @@ import org.springframework.boot.web.server.LocalServerPort
 import org.springframework.context.annotation.Bean
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.junit.jupiter.SpringExtension
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -51,22 +50,31 @@ abstract class BaseController {
         mock.stop()
     }
 
-    fun createContractDto(customerId: String): ContractDto {
+    fun createContractDto(customerId: String, assets: List<AssetDto>?): ContractDto {
         return ContractDto(
+            id = "",
             contractNbr = "CTR-"+ Random().nextInt(),
             customer = CustomerDto(customerId),
-            ncrId = "NCR-"+ Random().nextInt()
+            ncrId = "NCR-"+ Random().nextInt(),
+            startDate = LocalDate.now(),
+            endDate = LocalDate.now().plusMonths(15),
+            createdAt = LocalDateTime.now(),
+            createdBy = "unknown",
+            updatedAt = LocalDateTime.now(),
+            updatedBy = "unknown",
+            assets = assets,
+            services = null
         )
     }
 
-    fun createCustomerDto(): CustomerDto {
+    fun createCustomerDto(customerNbr: String = "CS-" + Random().nextInt()): CustomerDto {
         return CustomerDto(
-            customerNbr = "CS-"+ Random().nextInt(),
+            customerNbr = customerNbr,
             customerName = "Test Bank 1"
         )
     }
 
-    fun createAssetDto(customerId: String, siteId: String): AssetDto {
+    fun createAssetDto(customerId: String, siteId: String, services: List<ServiceDto>?): AssetDto {
         return AssetDto(
             "",
             AssetType.ATM,
@@ -87,13 +95,13 @@ abstract class BaseController {
             CustomerDto(customerId),
             SiteDto(siteId),
             null,
-            null
+            services
         )
     }
 
-    fun createSiteDto(customerId: String): SiteDto {
+    fun createSiteDto(customerId: String, ncrSiteId: String = "SIT-"+Random().nextInt()): SiteDto {
         return SiteDto(
-            ncrSiteId = "SIT-"+Random().nextInt(),
+            ncrSiteId = ncrSiteId,
             customerId = customerId,
             name = "Site "+Random().nextInt()
         )
@@ -101,7 +109,7 @@ abstract class BaseController {
 
     fun createTestCustomer(): CustomerDto {
         return RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createCustomerDto())
             .post("/customers")
             .then().log().all()
@@ -110,7 +118,7 @@ abstract class BaseController {
 
     fun createTestSite(customerId: String): SiteDto {
         return RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole("ncr").build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(createSiteDto(customerId))
             .post("/sites")
             .then().log().all()

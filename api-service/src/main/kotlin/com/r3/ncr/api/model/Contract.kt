@@ -1,7 +1,7 @@
 package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.ContractCategory
-import com.r3.ncr.api.model.enum.ContractStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
@@ -12,7 +12,7 @@ data class Contract(
 
     @Id
     @Column(name = "id")
-    val id: String? = null,
+    val id: String?,
 
     @Column(name = "contract_nbr")
     val contractNbr: String,
@@ -26,7 +26,7 @@ data class Contract(
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: ContractStatus = ContractStatus.Pending,
+    val status: ContractStatus = ContractStatus.PendingApproval,
 
     @Column(name = "start_date")
     val startDate: LocalDate,
@@ -54,15 +54,26 @@ data class Contract(
 
     @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
-    val customer: Customer?
+    val customer: Customer?,
+
+    @ManyToMany(fetch = FetchType.LAZY, cascade = [CascadeType.DETACH])
+    @JoinTable(name = "contract_assets",
+        joinColumns = [JoinColumn(name = "contract_id", referencedColumnName = "id")],
+        inverseJoinColumns = [JoinColumn(name = "asset_id", referencedColumnName = "id")]
+    )
+    var assets: MutableSet<Asset> = mutableSetOf(),
+
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
+    @JoinColumn(name = "CONTRACT_ID")
+    val services: MutableSet<Service> = mutableSetOf()
 
 ) {
-    constructor(contractNbr: String, customer: Customer) : this(
-        "",
+    constructor(id: String?, contractNbr: String, customer: Customer?) : this(
+        id,
         contractNbr,
         ContractCategory.service,
         "",
-        ContractStatus.Pending,
+        ContractStatus.PendingApproval,
         LocalDate.now(),
         LocalDate.now(),
         "0",
@@ -74,20 +85,22 @@ data class Contract(
         customer
     )
 
-    constructor(id: String?) : this(
-        id,
-        "",
-        ContractCategory.service,
-        "",
-        ContractStatus.Pending,
-        LocalDate.now(),
-        LocalDate.now(),
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        false,
-        null
-    )
+    constructor(contractNbr: String, customer: Customer) : this("", contractNbr, customer)
+    constructor(id: String?) : this(id, "", null)
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Contract
+
+        if (contractNbr != other.contractNbr) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        return contractNbr.hashCode()
+    }
+
 }

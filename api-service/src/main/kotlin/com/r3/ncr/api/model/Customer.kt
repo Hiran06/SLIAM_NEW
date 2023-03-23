@@ -1,5 +1,7 @@
 package com.r3.ncr.api.model
 
+import com.fasterxml.jackson.annotation.JsonManagedReference
+import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -9,6 +11,8 @@ data class Customer(
 
     @Id
     @Column(name = "id")
+    @GeneratedValue(generator = "system-uuid")
+    @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
     @Column(name = "customer_nbr")
@@ -18,16 +22,16 @@ data class Customer(
     val customerName: String,
 
     @Column(name = "contact_person")
-    val contactPerson: String,
+    val contactPerson: String?,
 
     @Column(name = "primary_email")
-    val primaryEmail: String,
+    val primaryEmail: String?,
 
     @Column(name = "primary_phone")
-    val primaryPhone: String,
+    val primaryPhone: String?,
 
     @Column(name = "hq_addressline1")
-    val hqAddressline1: String,
+    val hqAddressline1: String?,
 
     @Column(name = "hq_addressline2")
     val hqAddressline2: String?,
@@ -42,13 +46,13 @@ data class Customer(
     val hqProvince: String?,
 
     @Column(name = "hq_postalcode")
-    val hqPostalcode: String,
+    val hqPostalcode: String?,
 
     @Column(name = "hq_county")
     val hqCounty: String?,
 
     @Column(name = "hq_country")
-    val hqCountry: String,
+    val hqCountry: String?,
 
     @Column(name = "created_by")
     val createdBy: String,
@@ -66,11 +70,38 @@ data class Customer(
     val isactive: Boolean = true,
 
     @Column(name = "is_deleted")
-    val isdeleted: Boolean = false
+    val isdeleted: Boolean = false,
+
+    @OneToMany(
+        targetEntity = Asset::class,
+        mappedBy = "customer",
+        fetch = FetchType.LAZY,
+        cascade = [CascadeType.PERSIST, CascadeType.MERGE],
+        orphanRemoval = true
+    )
+    var assets: MutableSet<Asset> = mutableSetOf(),
+
+    @OneToMany(
+        targetEntity = Contract::class,
+        mappedBy = "customer",
+        fetch = FetchType.LAZY,
+        cascade = [CascadeType.PERSIST, CascadeType.MERGE],
+        orphanRemoval = true
+    )
+    var contracts: MutableSet<Contract> = mutableSetOf(),
+
+    @OneToMany(
+        targetEntity = Site::class,
+        mappedBy = "customer",
+        fetch = FetchType.LAZY,
+        cascade = [CascadeType.PERSIST, CascadeType.MERGE],
+        orphanRemoval = true
+    )
+    var sites: MutableSet<Site> = mutableSetOf()
 
 ) {
-    constructor(customerNbr: String, customerName: String) : this(
-        "",
+    constructor(id: String?, customerNbr: String, customerName: String) : this(
+        id,
         customerNbr,
         customerName,
         "",
@@ -92,26 +123,27 @@ data class Customer(
         false
     )
 
-    constructor(id: String?) : this(
-        id,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        false
-    )
+    constructor(customerNbr: String, customerName: String) : this("", customerNbr, customerName)
+
+    constructor(id: String) : this(id, "","")
+
+    override fun toString(): String {
+        return "Customer(id=$id, customerNbr='$customerNbr', customerName='$customerName', contactPerson=$contactPerson, primaryEmail=$primaryEmail, primaryPhone=$primaryPhone, hqAddressline1=$hqAddressline1, hqAddressline2=$hqAddressline2, hqState=$hqState, hqCity=$hqCity, hqProvince=$hqProvince, hqPostalcode=$hqPostalcode, hqCounty=$hqCounty, hqCountry=$hqCountry, createdBy='$createdBy', updatedBy='$updatedBy', createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted)"
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Customer
+
+        if (customerNbr != other.customerNbr) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        return customerNbr.hashCode()
+    }
+
 }

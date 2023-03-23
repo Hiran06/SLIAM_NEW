@@ -1,10 +1,19 @@
 .ant-menu {
   align-items: center;
+  &.client-nav {
+    .ant-menu-item {
+      &:first-child {
+        pointer-events: none;
+        cursor: pointer;
+      }
+    }
+  }
+
   .ant-menu-item {
-    &:last-of-type{
+    &:last-of-type {
       margin-left: auto;
     }
-    &.company-name {
+    .company-name {
       pointer-events: none;
       cursor: pointer;
       span {
@@ -14,10 +23,4 @@
       }
     }
   }
-}
-.UserAvatar {
-  display: flex;
-  justify-content: flex-end;
-  float: right;
-  margin-left: 140px;
 }

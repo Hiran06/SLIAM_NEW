@@ -2,6 +2,9 @@ spring:
   application:
     name: ncr-app
 
+  profiles:
+    active: 
+
   liquibase:
     enabled: true
     change-log: classpath:db/databaseChangelog.xml
@@ -11,8 +14,11 @@ spring:
     username: sa
     driverClassName: org.h2.Driver
     url: jdbc:h2:mem:db1
-
+  h2:
+    console:
+      enabled: true
   jpa:
+    show-sql: false
     properties:
       hibernate:
         jdbc:
@@ -37,17 +43,17 @@ server:
 corda-rpc:
   notary:
     host: localhost
-    port: 6000
+    port: 10002
     username: corda
     password: test
   ncr:
     host: localhost
-    port: 6001
+    port: 10005
     username: corda
     password: test
   customer:
     host: localhost
-    port: 6002
+    port: 10008
     username: corda
     password: test
 
@@ -90,6 +96,9 @@ uploads-dir: ./csv-files/
 spring:
   profiles: dev
 
+  liquibase:
+    enabled: false
+
   datasource:
     driverClassName: org.postgresql.Driver
     url: ${DB_URL}
@@ -104,7 +113,7 @@ server:
     basedir: ./logs/access/
 
 keycloak:
-  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:https://keycloak.ncr-nonprod.r3-ps.co.uk}
+  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:https://keycloak-dev.ncr-nonprod.r3-ps.co.uk/}
 
 corda-rpc:
   ncr:

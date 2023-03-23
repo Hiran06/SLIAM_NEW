@@ -1,0 +1,49 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+
+    <changeSet author="PRAMOD YADAV" id="create_asset_state">
+        <createTable tableName="ASSET_STATES">
+            <column name="OUTPUT_INDEX" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TRANSACTION_ID" type="NVARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="ID" type="UUID"/>
+            <column name="STATUS" type="INT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="PRODUCT_ID" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="SERIAL_NBR" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="SERVICE_PROVIDER_ID" type="UUID" >
+                <constraints nullable="true"/>
+            </column>
+            <column name="CUSTOMER_ID" type="UUID" />
+            <column name="SOFTWARE_KEY_ID" type="VARCHAR2(20)" />
+            <column name="SITE_ID" type="UUID" />
+            <column name="AT_DESTINATION" type="BOOLEAN" />
+            <column name="RETIRED" type="BOOLEAN" />
+            <column name="LOCATION_UPDATED" type="BOOLEAN" />
+            <column name="CONTRACT_UPDATED" type="BOOLEAN" />
+            <column name="SERVICE_UPDATED" type="BOOLEAN" />
+            <column name="OWNER_UPDATED" type="BOOLEAN" />
+            <column name="SERVICE_MISMATCHED" type="BOOLEAN" />
+            <column name="ACTION_OWNER" type="VARCHAR2(10)" />
+            <column name="UPDATED_AT" type="TIMESTAMP" />
+            <column name="SERVICES" type="NVARCHAR2(100)" />
+            <column name="CONTRACTS" type="NVARCHAR2(200)" />
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

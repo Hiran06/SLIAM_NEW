@@ -15,7 +15,7 @@ interface CustomerService {
     fun getCustomerById(customerId: String): Customer
     fun listActiveCustomer(pageable: Pageable): Page<Customer>
     fun deleteCustomer(customerId: String)
-    fun updateCustomer(customerId: String, customer: Customer): Customer
+    fun updateCustomer(customerId: String, modifiedCustomer: Customer): Customer
 }
 
 @Service
@@ -24,9 +24,8 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
     override fun createCustomer(customer: Customer): String {
         if (customerRepository.findByCustomerNbr(customer.customerNbr).isPresent)
             throw DataIntegrityViolationException("Customer either deleted or exists with customerNbr ${customer.customerNbr}")
-        val uuid = UUID.randomUUID().toString()
-        customerRepository.save(customer.copy(id = uuid))
-        return uuid
+        val savedCustomer = customerRepository.save(customer)
+        return savedCustomer.id!!
     }
 
     override fun getCustomerById(customerId: String): Customer = customerRepository.findById(customerId).get()
@@ -39,7 +38,7 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
         val customer = customerRepository.getOne(customerId);
         return customerRepository.save(
             customer.copy(
-                customerName = modifiedCustomer.customerName?:customer.customerName,
+                customerName = modifiedCustomer.customerName,
                 contactPerson = modifiedCustomer.contactPerson?:customer.contactPerson,
                 primaryEmail = modifiedCustomer.primaryEmail?:customer.primaryEmail,
                 primaryPhone = modifiedCustomer.primaryPhone?:customer.primaryPhone,

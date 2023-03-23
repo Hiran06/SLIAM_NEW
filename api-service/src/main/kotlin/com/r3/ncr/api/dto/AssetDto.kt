@@ -2,9 +2,11 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.*
-import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
+import java.util.UUID
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class AssetDto(
@@ -18,68 +20,47 @@ data class AssetDto(
     val softwareKeyId: String?,
     val owner: String?,
     val retired: Boolean?,
-    val status: AssetStatus?,
-    val atDestination: Boolean? = false,
-    val createdBy: String?,
-    val updatedBy: String?,
-    val createdAt: LocalDateTime?,
-    val updatedAt: LocalDateTime?,
-    val active: Boolean? = true,
-    val customer: CustomerDto?,
-    val site: SiteDto?,
-    val contract: ContractDto? = null,
-    val services: List<ServiceDto>?
+    val status: AssetStatus = AssetStatus.PendingApproval,
+    val atDestination: Boolean?,
+    val createdBy: String? = null,
+    val updatedBy: String? = null,
+    val createdAt: LocalDateTime? = null,
+    val updatedAt: LocalDateTime? = null,
+    val active: Boolean?,
+    val customer: CustomerDto? = null,
+    val site: SiteDto? = null,
+    val contracts: List<ContractDto>? = null,
+    val services: List<ServiceDto>? = null,
+
+    val proposalId: String? = null,
+    val proposalStatus: AssetProposalStatus? = null,
+    val proposalRejectionReason: String? = null
+
 ) {
-    constructor(itemInstance: String, productId: String, serialNbr: String, softwareKeyId: String?) : this(
-        "",
-        AssetType.ATM,
-        itemInstance,
-        "",
-        productId,
-        serialNbr,
-        softwareKeyId,
-        "",
-        false,
-        AssetStatus.PendingApproval,
-        false,
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        null,
-        null,
-        null,
-        null
+    constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?, softwareKeyId: String?) : this(
+        id = id,
+        itemInstance = itemInstance,
+        manufacturer = "",
+        productId = productId,
+        serialNbr = serialNbr,
+        softwareKeyId = softwareKeyId,
+        owner = "",
+        retired = null,
+        status = AssetStatus.PendingApproval,
+        atDestination = null,
+        active = null,
+        customer = null,
+        site = null,
+        contracts = null,
+        services = null
     )
 
-    constructor(id: String?) : this(
-        id,
-        AssetType.ATM,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        false,
-        AssetStatus.PendingApproval,
-        false,
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        null,
-        null,
-        null,
-        null
-    )
+    constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?) : this(id, itemInstance, productId, serialNbr, "")
+    constructor(productId: String?, serialNbr: String?) : this("", "", productId, serialNbr, "")
+    constructor(id: String?) : this(id, null, null, null, null)
 }
 
-fun AssetDto.toModel(createdBy: String) = this.toModel(createdBy, null, null)
-
-fun AssetDto.toModel(createdBy: String, siteId: String?, contractId: String?) = Asset(
+fun AssetDto.toModel(createdBy: String) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -97,14 +78,12 @@ fun AssetDto.toModel(createdBy: String, siteId: String?, contractId: String?) = 
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active!!,
     isdeleted = false,
-    customer = if (customer != null) Customer(id = customer.id) else null,
-    contract = if (contract != null) Contract(id = contract.id ?: contractId) else null,
-    site = if (site != null) Site(id = site.id ?: siteId) else null
+    customer = customer?.id?.let{Customer(id = customer.id)},
+    site = if(site?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy) },
+    services = services?.map{Service(it.id, it.serviceCategory, null, id)}?.toMutableSet() ?: mutableSetOf()
 )
 
-fun Asset.toAssetDto(): AssetDto = this.toAssetDto(null)
-
-fun Asset.toAssetDto(services: List<Service>?): AssetDto {
+fun Asset.toAssetDto(): AssetDto {
     return AssetDto(
         id = id,
         assetType = assetType,
@@ -115,7 +94,6 @@ fun Asset.toAssetDto(services: List<Service>?): AssetDto {
         softwareKeyId = softwareKeyId,
         owner = owner,
         retired = isretired,
-        contract = if (contract != null) ContractDto(contract.id!!, contract.contractNbr, null) else null,
         status = status,
         atDestination = atDestination,
         createdBy = createdBy,
@@ -123,8 +101,9 @@ fun Asset.toAssetDto(services: List<Service>?): AssetDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        customer = if (customer != null) CustomerDto(customer?.id!!, customer.customerNbr, customer.customerName) else null,
+        customer = customer?.let{ CustomerDto(customer.id!!, customer.customerNbr, customer.customerName) },
         site = site?.toSiteDto(),
-        services = services?.map { it.toServiceDto() }
+        services = services.map { it.toServiceDto() },
+        contracts = contracts.map{ ContractDto(it.id!!, it.contractNbr, null) }
     )
 }

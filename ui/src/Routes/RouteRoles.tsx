@@ -1,6 +1,7 @@
 import React from 'react';
 
 import * as ROUTES from './Routes';
+import CSVManagement from '../components/CSVManagement/CSVManagement';
 import NCRAssets from '../components/NCR/NCRAssets/NCRAssets';
 import NCRClientDashboard from '../components/NCR/NCRClientDashboard/NCRClientDashboard';
 import NCRClientInfo from '../components/NCR/NCRClientInfo/NCRClientInfo';
@@ -73,11 +74,6 @@ export const NCRRoutes: Routes[] = [
     routeType: routeType.client,
   },
   {
-    path: ROUTES.CLIENT_PROFILE_INFO,
-    element: <NCRClientInfo />,
-    routeType: routeType.client,
-  },
-  {
     path: ROUTES.CLIENT_SITES,
     element: <ClientSites />,
     routeType: routeType.client,
@@ -122,6 +118,11 @@ export const NCRRoutes: Routes[] = [
     element: <NCRUserProfileWrapper />,
     routeType: routeType.ncrClient,
   },
+  {
+    path: ROUTES.USER_PROFILE_DATA_MANAGEMENT,
+    element: <CSVManagement />,
+    routeType: routeType.ncrClient,
+  },
 ];
 
 export const NCRClientRoutes: Routes[] = [
@@ -143,11 +144,6 @@ export const NCRClientRoutes: Routes[] = [
   {
     path: ROUTES.CLIENT_CONTRACTS_SINGLE,
     element: <SingleClientContract />,
-    routeType: routeType.ncrClient,
-  },
-  {
-    path: ROUTES.CLIENT_INFO,
-    element: <ClientInfo />,
     routeType: routeType.ncrClient,
   },
   {

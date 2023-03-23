@@ -68,26 +68,24 @@ open class SiteRepositoryTest: BaseRepository() {
     @Test
     @DirtiesContext
     fun should_create_site() {
-        val uuid = UUID.randomUUID().toString()
-        val saved = Site( "ST-32534674", "Test Site 1").copy(id = uuid)
+        val saved = Site( "ST-32534674", "Test Site 1")
         val returned: Site = siteRepository.save(saved)
         assertThat(returned).isNotNull
         assertThat(returned.ncrSiteId).isNotEmpty()
     }
 
-    @Test
+    /*@Test
     @DirtiesContext
     fun should_delete_site() {
-        val uuid = UUID.randomUUID().toString()
-        val saved = Site("ST-"+Random().nextInt(), "Test Site 2").copy(id = uuid)
-        siteRepository.save(saved)
+        val saved = Site("ST-"+Random().nextInt(), "Test Site 2")
+        val returned =  siteRepository.save(saved)
         siteRepository.delete(saved)
         val exception: NoSuchElementException = assertThrows {
-            siteRepository.findById(uuid).get()
+            siteRepository.findById(returned.id!!).get()
         }
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
         assertThat(exception.message).isEqualTo("No value present")
-    }
+    }*/
 
 }

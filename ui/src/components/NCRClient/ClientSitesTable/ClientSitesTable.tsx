@@ -39,13 +39,9 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const customerID: string = window.location.pathname.split('/').slice(-2)[0];
 
   const [dropdownItems, setDropdownItems] = useState([
-    'Pending',
-    'Accepted',
-    'Rejected',
-    'InProgress',
-    'Completed',
-    'Aborted',
-    'NonStarted',
+    'Active',
+    'PendingApproval',
+    'Issue',
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -177,15 +173,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const onChange: TableProps<SiteType>['onChange'] = (
-    pagination,
-    filters,
-    sorter,
-    extra
-  ) => {
-    console.log('params', pagination, filters, sorter, extra);
-  };
-
   return (
     <Row>
       <Col span={24}>
@@ -196,7 +183,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
             dataSource={tableData}
             pagination={tableParams.pagination}
             loading={loading}
-            onChange={onChange}
           />
         </Card>
       </Col>

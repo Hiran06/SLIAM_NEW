@@ -2,43 +2,46 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.model.enum.AssetStatus
 import com.r3.ncr.api.model.enum.AssetType
-import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.data.AssetRecord
-import com.r3.ncr.api.service.import.data.CustomerRecord
-import com.r3.ncr.api.service.import.data.toModel
-import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
+import com.r3.ncr.cordapp.states.ServiceCategory
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.time.Duration
 import java.time.LocalDateTime
-import java.util.*
 
 
 @Component
-class AssetBulkImporter(private val assetRepository: AssetRepository, private val customerRepository: CustomerRepository, private val contractRepository: ContractRepository, private val siteRepository: SiteRepository) : BaseBulkImporter() {
-    override fun processImportFile(modifiedBy: String, importFile: File): ImportExecutionResponse {
-        val inputStream = FileInputStream(importFile)
-        val bufferedReader = inputStream.bufferedReader()
-        skipLines(bufferedReader, 5) //To Skip Headers
+class AssetBulkImporter(private val assetService: AssetService, private val customerRepository: CustomerRepository, private val siteRepository: SiteRepository) : BaseBulkImporter() {
+    private val logger: Logger = LoggerFactory.getLogger(AssetBulkImporter::class.java)
 
-        val csvParser = CSVParser(bufferedReader, CSVFormat.DEFAULT)
+    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File): ImportExecutionResponse {
+        val inputStream = FileInputStream(importFile)
+        val inBufferedReader = inputStream.bufferedReader()
+
+        val outputStream = FileOutputStream(summaryFile)
+        val outBufferedWriter = outputStream.bufferedWriter()
+
+        prepareSummaryHeader(inBufferedReader, outBufferedWriter, 5) //To Skip Source Headers & write
+
+        val csvParser = CSVParser(inBufferedReader, CSVFormat.DEFAULT)
         var successCount: Int = 0
         var failedCount: Int = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
+            var executionStatus = false
+            var executionSummary = "N/A"
             try {
                 val assetType = AssetType.valueOf(csvRecord.get(0))
                 val itemInstance = csvRecord.get(1)
@@ -47,49 +50,38 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                 val serialNbr = csvRecord.get(4)
                 val softwareKeyId = csvRecord.get(5)
                 val owner = csvRecord.get(6)
-                val geoTag = csvRecord.get(7)
-                val isRetired = ImpexUtil.toBooleanVal(csvRecord.get(8))
-                val customerNo = csvRecord.get(9)
-                val ncrSiteID = csvRecord.get(10)
-                val contractNo = csvRecord.get(11)
-                val status = AssetStatus.valueOf(csvRecord.get(12))
-                val atDestination = ImpexUtil.toBooleanVal(csvRecord.get(13))
-                val services = ImpexUtil.splitToArray(csvRecord.get(14))
+                val isRetired = ImpexUtil.toBooleanVal(csvRecord.get(7))
+                val customerNo = csvRecord.get(8)
+                val ncrSiteID = csvRecord.get(9)
+                val atDestination = ImpexUtil.toBooleanVal(csvRecord.get(10))
+                val services = ImpexUtil.splitToArray(csvRecord.get(11))
+                val serviceList: List<ServiceCategory> = services.map { ServiceCategory.valueOf(it) }
 
-                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId,serialNbr, softwareKeyId,owner, geoTag, isRetired, status, atDestination, customerNo, ncrSiteID, contractNo, services)
+                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId, serialNbr, softwareKeyId, owner, isRetired, customerNo, ncrSiteID, atDestination, serviceList)
 
-                if(validateRecord(assetRecord)){
-                    val optionalContract = contractRepository.findByContractNbr(contractNo)
-                    var customer: Customer? = null
-                    var contract: Contract? = null
-                    var site: Site? = null
-
-                    if (optionalContract.isPresent) {
-                        contract = optionalContract.get()
-                        customer = contract.customer
-                    }
-
-                    if(customer == null && customerNo.isNotEmpty()){
-                        val optCustomer = customerRepository.findByCustomerNbr(customerNo)
-                        customer = optCustomer.get()
-                    }
-
-                    if(ncrSiteID.isNotEmpty()){
-                        val optionalSite = siteRepository.findByNcrSiteId(ncrSiteID)
-                        site = optionalSite.get()
-                    }
-
-                    val optionalAsset = assetRepository.findBySerialNbr(serialNbr)
-                    if (optionalAsset.isPresent) {
-                        assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, assetRecord, customer, site, contract))
-                    } else {
-                        assetRepository.save(assetRecord.toModel(UUID.randomUUID().toString(), modifiedBy, customer, site, contract))
-                    }
-                    successCount++
+                if(validateRecord(assetRecord) &&
+                    assetService.automatedAssetCreateUpdate(assetRecord, modifiedBy).isNotBlank()){
+                        executionStatus = true
+                        successCount++
+                }else{
+                    failedCount++
                 }
             } catch (e: Exception) {
                 failedCount++
+                executionSummary="Cause: " + e.message+" # "+ e.cause + e.cause?.cause
+                logger.info("Record failed: Cause: " + e.cause + " "+e.cause?.cause)
             }
+            outBufferedWriter.write(csvRecord.toList().joinToString(separator = ",")+","+(if(executionStatus) "Success" else "Fail")+","+executionSummary+System.lineSeparator())
+        }
+
+        try {
+            outBufferedWriter.flush()
+            outBufferedWriter.close()
+            outputStream.close()
+            inBufferedReader.close()
+            inputStream.close()
+        } catch (e: Exception) {
+            logger.info("Failed during file resource release" + e.cause + " "+e.cause?.cause)
         }
 
         return ImportExecutionResponse(
@@ -105,10 +97,18 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
         val errorMessage = StringBuilder()
         try {
             if(assetRecord.serialNbr.isNullOrBlank()){
-                errorMessage.append("Serial Nbr field can't be left blank")
+                errorMessage.append(" # Serial Nbr field can't be left blank")
+            }
+
+            if(!assetRecord.customerNbr.isNullOrBlank() && !customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).isPresent){
+                errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
+            }
+
+            if(!assetRecord.ncrSiteId.isNullOrBlank() && !siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).isPresent){
+                errorMessage.append(" # NCR Site Id ${assetRecord.ncrSiteId} is not available. Try uploading Site datasheet first")
             }
         } catch(e: Exception){
-            throw RecordValidationFailedException("Record validation failed")
+            throw RecordValidationFailedException(" # Record validation failed")
         }
 
         if(errorMessage.isNotBlank()){

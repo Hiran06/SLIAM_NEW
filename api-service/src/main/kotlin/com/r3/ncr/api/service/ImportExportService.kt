@@ -12,7 +12,7 @@ import java.io.File
 
 interface ImportExportService {
 
-    fun performImport(userId: String, uploadType: FileType, importFile: File): ImportExecutionResponse
+    fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File): ImportExecutionResponse
 
 }
 
@@ -25,27 +25,27 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
 
     private val logger: Logger = LoggerFactory.getLogger(ImportExportService::class.java)
 
-    override fun performImport(userId: String, uploadType: FileType, importFile: File): ImportExecutionResponse {
+    override fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File): ImportExecutionResponse {
 
         return when (uploadType) {
             FileType.customer -> {
-                customerBulkImporter.processImportFile(userId, importFile)
-            }
-
-            FileType.asset -> {
-                assetBulkImporter.processImportFile(userId, importFile)
-            }
-
-            FileType.service -> {
-                serviceBulkImporter.processImportFile(userId, importFile)
-            }
-
-            FileType.contract -> {
-                contractBulkImporter.processImportFile(userId, importFile)
+                customerBulkImporter.processImportFile(userId, importFile, summaryFile)
             }
 
             FileType.site -> {
-                siteBulkImporter.processImportFile(userId, importFile)
+                siteBulkImporter.processImportFile(userId, importFile, summaryFile)
+            }
+
+            FileType.asset -> {
+                assetBulkImporter.processImportFile(userId, importFile, summaryFile)
+            }
+
+            FileType.service -> {
+                serviceBulkImporter.processImportFile(userId, importFile, summaryFile)
+            }
+
+            FileType.contract -> {
+                contractBulkImporter.processImportFile(userId, importFile, summaryFile)
             }
 
             else -> {

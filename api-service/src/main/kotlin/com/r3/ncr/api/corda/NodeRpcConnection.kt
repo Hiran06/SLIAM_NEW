@@ -1,5 +1,7 @@
 package com.r3.ncr.api.corda
 
+import com.r3.ncr.api.config.SecurityRole
+import com.r3.ncr.api.exception.InvalidUserRoleException
 import javax.annotation.PostConstruct
 import javax.annotation.PreDestroy
 import net.corda.client.rpc.CordaRPCClient
@@ -10,6 +12,8 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Profile
+import org.springframework.security.core.Authentication
+import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.stereotype.Component
 
 /**
@@ -62,7 +66,7 @@ open class NodeRPCConnection(
             )
         )
 
-        logger.info("Connecting to Originator node on $customerHost:$customerRpcPort as $customerUsername")
+        logger.info("Connecting to Client node on $customerHost:$customerRpcPort as $customerUsername")
         rpcAddress = NetworkHostAndPort(customerHost, customerRpcPort)
         rpcClient = CordaRPCClient(rpcAddress)
 
@@ -97,6 +101,19 @@ open class NodeRPCConnection(
         ncrRpcConnection.notifyServerAndClose()
         customerRpcConnection.notifyServerAndClose()
         notaryRpcConnection?.notifyServerAndClose()
+    }
+
+    fun getNodeConnectionNodeByRole(): CordaRPCConnection {
+        val auth: Authentication = SecurityContextHolder.getContext().authentication
+        val roles = auth.authorities.map { a -> a.toString() }
+
+        return if(roles.contains(SecurityRole.NCR_ADMIN.roleName)){
+            ncrRpcConnection
+        }else if(roles.contains(SecurityRole.NCR_CLIENT.roleName)){
+            customerRpcConnection
+        }else{
+            throw InvalidUserRoleException("Role $roles is not associate to any Corda Node")
+        }
     }
 
 }

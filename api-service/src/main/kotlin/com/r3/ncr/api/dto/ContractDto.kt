@@ -1,12 +1,10 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.Service
+import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ContractCategory
-import com.r3.ncr.api.model.enum.ContractStatus
+import com.r3.ncr.cordapp.states.contract.ContractProposalStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -18,7 +16,7 @@ data class ContractDto(
     val category: ContractCategory? = ContractCategory.service,
     val customer: CustomerDto?,
     val ncrId: String?,
-    val status: ContractStatus?,
+    val status: ContractStatus = ContractStatus.PendingApproval,
     val startDate: LocalDate?,
     val endDate: LocalDate?,
     val createdBy: String?,
@@ -27,62 +25,32 @@ data class ContractDto(
     val updatedAt: LocalDateTime?,
     val active: Boolean? = true,
     val assets: List<AssetDto>?,
-    val services: List<ServiceDto>?
+    val services: List<ServiceDto>?,
+
+    val proposalId: String? = null,
+    val proposalRejectionReason: String? = null,
+    val proposalStatus: ContractProposalStatus? = null
 
 ) {
-    constructor(contractNbr: String, customer: CustomerDto, ncrId: String) : this(
-        "",
-        contractNbr,
-        ContractCategory.service,
-        customer,
-        ncrId,
-        ContractStatus.Pending,
-        LocalDate.now(),
-        LocalDate.now(),
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        null,
-        null
+    constructor(id: String, contractNbr: String?, customerId: String?, ncrId: String? = "", assets: List<AssetDto>? = null, services: List<ServiceDto>? = null) : this(
+        id = id,
+        contractNbr = contractNbr,
+        category = ContractCategory.service,
+        customer = if(customerId != null) CustomerDto(customerId)  else null ,
+        ncrId = ncrId,
+        status = ContractStatus.PendingApproval,
+        startDate = null,
+        endDate = null,
+        createdBy = null,
+        updatedBy = null,
+        createdAt = null,
+        updatedAt = null,
+        active = null,
+        assets = assets,
+        services = services
     )
 
-    constructor(id: String?) : this(
-        id,
-        "",
-        ContractCategory.service,
-        null,
-        "",
-        ContractStatus.Pending,
-        LocalDate.now(),
-        LocalDate.now(),
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        null,
-        null
-    )
-
-    constructor(id: String, contractNbr: String, customer: CustomerDto?) : this(
-        id,
-        contractNbr,
-        ContractCategory.service,
-        customer,
-        "",
-        ContractStatus.Pending,
-        LocalDate.now(),
-        LocalDate.now(),
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        null,
-        null
-    )
+    constructor(id: String) : this(id, "", "", "")
 }
 
 fun ContractDto.toModel(createdBy: String) = Contract(
@@ -90,7 +58,7 @@ fun ContractDto.toModel(createdBy: String) = Contract(
     contractNbr = contractNbr!!,
     category = category!!,
     ncrId = ncrId,
-    status = status!!,
+    status = status,
     startDate = startDate!!,
     endDate = endDate!!,
     createdBy = createdBy,
@@ -99,12 +67,12 @@ fun ContractDto.toModel(createdBy: String) = Contract(
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active ?: true,
     isdeleted = false,
-    customer = if (customer != null) Customer(id = customer.id) else null
+    customer = if (customer?.id != null) Customer(id = customer.id) else null,
+    assets = assets?.map{Asset(it.id)}?.toMutableSet() ?: mutableSetOf(),
+    services = services?.map{Service(it.id, it.serviceCategory, id, null)}?.toMutableSet() ?: mutableSetOf()
 )
 
-fun Contract.toContractDto(): ContractDto  = this.toContractDto(null, null)
-
-fun Contract.toContractDto(assets: List<Asset>?, services: List<Service>?): ContractDto {
+fun Contract.toContractDto(): ContractDto {
     return ContractDto(
         id = id,
         contractNbr = contractNbr,
@@ -119,7 +87,7 @@ fun Contract.toContractDto(assets: List<Asset>?, services: List<Service>?): Cont
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        assets = assets?.map { it.toAssetDto() },
+        assets = assets.map { AssetDto(it.id, it.itemInstance, it.productId, it.serialNbr) },
         services = services?.map { it.toServiceDto() }
     )
 }

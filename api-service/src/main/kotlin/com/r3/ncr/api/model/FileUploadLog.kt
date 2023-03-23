@@ -19,7 +19,7 @@ data class FileUploadLog(
     @Column(name = "id")
     @GeneratedValue(generator = "system-uuid")
     @GenericGenerator(name = "system-uuid", strategy = "uuid2")
-    val id: String?,
+    val id: String? = null,
 
     @Column(name = "file_location")
     val fileLocation: String,
@@ -37,7 +37,7 @@ data class FileUploadLog(
     val summaryCheckSum: String,
 
     @Column(name = "success_count")
-    val newCount: Int,
+    val successCount: Int,
 
     @Column(name = "failed_count")
     val failedCount: Int,
@@ -56,5 +56,6 @@ data class FileUploadLog(
     val uploadedAt: LocalDateTime
 
 ) {
-    constructor( uuid: String, fileLocation: String, srcFile: String, srcChecksum: String, fileType: FileType, uploadedBy: String) : this(uuid, fileLocation, srcFile,"",srcChecksum,"",0,0,0L, fileType, uploadedBy, LocalDateTime.now())
+    constructor( uuid: String?, fileLocation: String, srcFile: String, srcChecksum: String, fileType: FileType, summaryFile: String, summaryChecksum: String, uploadedBy: String) : this(
+        uuid, fileLocation, srcFile,summaryFile,srcChecksum,summaryChecksum,0,0,0L, fileType, uploadedBy, LocalDateTime.now())
 }
