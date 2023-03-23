@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Button, Card, Col, Divider, Row, Space, Tag } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { LatLngTuple } from 'leaflet';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 import './NCRClientHome.scss';
 
@@ -31,6 +31,8 @@ const NCRClientHome = () => {
   const [assetPending, setAssetPending] = useState(0);
   const [assetChanges, setAssetChanges] = useState(0);
   const navigate = useNavigate();
+  const location = useLocation();
+  const lastSegment = location.pathname.split('/').pop();
 
   const [mapData, setMapData] =
     useState<samplePinDataObj[]>(sampleBreakFixData1);
@@ -65,7 +67,11 @@ const NCRClientHome = () => {
   };
 
   const getSingleAssetView = (assetID: string) => {
-    navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
+    if (lastSegment === 'overview') {
+      navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
+    } else {
+      navigate(`assets/${assetID}`);
+    }
   };
 
   useEffect(() => {

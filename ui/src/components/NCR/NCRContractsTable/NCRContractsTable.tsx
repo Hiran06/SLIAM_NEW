@@ -13,9 +13,10 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 import ContractService from '../../../APIServices/ContractsService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { ContractType } from '../../../models/ContractType';
 import { CustomerType } from '../../../models/CustomerType';
 
@@ -33,6 +34,11 @@ interface tableDataProps {
 const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   const [data, setData] = useState<ContractType[]>(tableData!);
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
+  const location = useLocation();
+
+  const dashboard = location.pathname.split('/')[1];
+  const lastSegment = location.pathname.split('/').pop();
+
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'Active',
@@ -48,9 +54,21 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   });
 
   const navigate = useNavigate();
+  const { singleClient } = useClient();
 
-  const getSingleContractView = (customerID: string) => {
+  const getSingleContractView = (contractID: string, customerID: string) => {
     navigate(`/ncr/contracts/${customerID}`);
+    if (dashboard === 'ncr' && lastSegment === 'contracts') {
+      navigate(`/ncr/contracts/${contractID}`);
+    } else if (dashboard === 'dashboard') {
+      navigate(`/dashboard/contracts/${contractID}`);
+    } else if (lastSegment === 'assets') {
+      navigate(`/ncr/contracts/${contractID}`);
+    } else if (dashboard === 'ncr') {
+      navigate(`/ncr/customers/${customerID}/contracts/${contractID}`);
+    } else {
+      navigate(`/dashboard/contracts/${contractID}`);
+    }
   };
 
   const fetchAssetTableData = async () => {
@@ -162,10 +180,10 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
     {
       title: 'Action',
       key: 'action',
-      render: (_, record) => (
+      render: (_, record: any) => (
         <Button
           type="primary"
-          onClick={() => getSingleContractView(record.id!)}
+          onClick={() => getSingleContractView(record.id!, record.customer.id!)}
           size="small"
         >
           View

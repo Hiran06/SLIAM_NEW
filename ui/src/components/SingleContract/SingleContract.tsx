@@ -34,26 +34,8 @@ const SingleContract = () => {
   const [clientCustomer, setCustomer] = useState<string>(
     singleContractInfo.customer
   );
-  const handleChange = (e: any) => {
-    setCustomer(e.target.value);
-    console.log(e.target.value);
-    console.log('hi??');
-  };
 
   const navigate = useNavigate();
-  const toggleUpdate = (showInput: boolean) => {
-    const contractProps = document.getElementById('ContractProps')!;
-    const updateProps = document.getElementById('UpdateProps')!;
-
-    if (showInput) {
-      contractProps.style.display = 'none';
-      updateProps.style.display = 'block';
-    } else {
-      contractProps.style.display = 'block';
-      updateProps.style.display = 'none';
-    }
-  };
-
   return (
     <Row gutter={20} className="h-full">
       <Col span={24}>
