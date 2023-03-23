@@ -90,14 +90,10 @@ const AssetServices = () => {
   return (
     <Card title="Asset Services">
       <h3 style={{ fontSize: 'large', color: '#5a5a5a' }}>Current Services</h3>
-      <Table
-        dataSource={currentServices}
-        columns={columns}
-        pagination={false}
-      />
+      <Table dataSource={currentServices} columns={columns} />
       <br />
       <h4 style={{ fontSize: 'large', color: '#5a5a5a' }}>Past Services</h4>
-      <Table dataSource={pastServices} columns={columns} pagination={false} />
+      <Table dataSource={pastServices} columns={columns} />
     </Card>
   );
 };

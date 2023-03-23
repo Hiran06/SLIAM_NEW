@@ -107,11 +107,6 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       render: (customer) => <span>{customer.customerName}</span>,
     },
     {
-      title: 'NCR ID',
-      dataIndex: 'ncrId',
-      key: 'ncrId',
-    },
-    {
       title: 'Start Date',
       dataIndex: 'startDate',
       key: 'startDate',
@@ -183,7 +178,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   return (
     <Row className="h-full">
       <Col span={24}>
-        <Card title="Contracts" className="h-full">
+        <Card title="Contracts" className="h-full" id="client-contracts">
           <Table
             columns={columns}
             rowKey={(record) => record.id!}

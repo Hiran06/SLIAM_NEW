@@ -61,25 +61,20 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
       dataIndex: 'customerName',
       key: 'customerName',
     },
-
-    // {
-    //   title: 'Created At',
-    //   dataIndex: 'createdAt',
-    //   key: 'createdAt',
-    //   render: (time) => {
-    //     const datetime = new Date(time);
-    //     return datetime.toLocaleDateString();
-    //   },
-    // },
-    // {
-    //   title: 'Updated At',
-    //   dataIndex: 'updatedAt',
-    //   key: 'updatedAt',
-    //   render: (time) => {
-    //     const datetime = new Date(time);
-    //     return datetime.toLocaleDateString();
-    //   },
-    // },
+    {
+      title: 'Contract Count',
+      dataIndex: 'contractCount',
+      key: 'contractCount',
+      sortDirections: ['descend', 'ascend'],
+      sorter: (a, b) => a.contractCount! - b.contractCount!,
+    },
+    {
+      title: 'Asset Count',
+      dataIndex: 'assetCount',
+      key: 'assetCount',
+      sortDirections: ['descend', 'ascend'],
+      sorter: (a, b) => a.assetCount! - b.assetCount!,
+    },
     {
       title: 'Action',
       key: 'action',
@@ -122,7 +117,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
             columns={columns}
             rowKey={(record) => record.customerNbr!}
             dataSource={data}
-            pagination={tableParams.pagination}
             loading={loadingTable}
           />
         </Card>

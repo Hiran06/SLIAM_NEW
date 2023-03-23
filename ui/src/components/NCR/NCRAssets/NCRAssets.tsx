@@ -25,6 +25,7 @@ import { useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../../APIServices/AssetsService';
 import states from '../../../assets/dataStates';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import './NCRAssets.scss';
@@ -63,21 +64,8 @@ const NCRAssets = () => {
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
-  const [dropdownItems, setDropdownItems] = useState([
-    'Initialized',
-    'Active',
-    'Pending Approval',
-    'Issue',
-  ]);
-  const [retiredDropdownItems, setRetiredDropdownItems] = useState([
-    'Retired',
-    'Not Retired',
-  ]);
-  const [activeDropdownItems, setActiveDropdownItems] = useState([
-    'Active',
-    'Inactive',
-  ]);
   const navigate = useNavigate();
+  const { singleClient } = useClient();
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -88,173 +76,6 @@ const NCRAssets = () => {
       description,
     });
   };
-  const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
-  };
-  const getSingleContractView = (assetID: string) => {
-    navigate(`/ncr/assets/${assetID}`);
-  };
-
-  const columns: ColumnsType<AssetType> = [
-    // {
-    //   title: 'Item Instance',
-    //   dataIndex: 'itemInstance',
-    //   key: 'itemInstance',
-    //   render: (text) => <p>{text}</p>,
-    // },
-    {
-      title: 'Product ID',
-      dataIndex: 'productId',
-      key: 'productId',
-    },
-    {
-      title: 'Manufacturer',
-      dataIndex: 'manufacturer',
-      key: 'manufacturer',
-    },
-
-    {
-      title: 'Serial Number',
-      dataIndex: 'serialNbr',
-      key: 'serialNbr',
-    },
-
-    {
-      title: 'Is Retired',
-      dataIndex: 'retired',
-      key: 'retired',
-      filters: [
-        ...retiredDropdownItems.map((item) => ({
-          text: item,
-          value: item,
-        })),
-      ],
-      filterMode: 'menu',
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) =>
-        value === 'Retired'
-          ? record.retired === true
-          : record.retired === false,
-      render: (text, { retired, id }) => {
-        let color = 'green';
-        const retiredText = retired ? 'Retired' : 'Not Retired';
-        if (retired === true) {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={id}>
-            {retiredText}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Contract',
-      dataIndex: 'contract',
-      key: 'contract',
-      render: (text, { contract, id }) => <span>{contract?.contractNbr}</span>,
-    },
-    {
-      title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
-      filters: [
-        ...dropdownItems.map((item) => ({
-          text: item,
-          value: item,
-        })),
-      ],
-      filterMode: 'menu',
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) => record.status.startsWith(value),
-      render: (text, { status }) => {
-        let color = 'green';
-        if (status === 'Rejected') {
-          color = 'volcano';
-        }
-        if (status === 'Pending') {
-          color = 'yellow';
-        }
-        if (status === 'service change') {
-          color = 'blue';
-        }
-        if (status === 'Initialized') {
-          color = 'cyan';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    // {
-    //   title: 'Created At',
-    //   dataIndex: 'createdAt',
-    //   key: 'createdAt',
-    //   render: (time) => {
-    //     const datetime = new Date(time);
-    //     return datetime.toLocaleDateString();
-    //   },
-    // },
-    {
-      title: 'Updated At',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
-      sortDirections: ['descend', 'ascend'],
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-      sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
-    },
-    {
-      title: 'Active',
-      dataIndex: 'active',
-      key: 'active',
-      filters: [
-        ...activeDropdownItems.map((item) => ({
-          text: item,
-          value: item,
-        })),
-      ],
-      filterMode: 'menu',
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) =>
-        value === 'Active' ? record.active === true : record.active === false,
-      render: (text, { active, id }) => {
-        let color = 'green';
-        const activeText = active ? 'Active' : 'Inactive';
-        if (active === false) {
-          color = 'volcano';
-        }
-        return (
-          <Tag color={color} key={id}>
-            {activeText}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Action',
-      key: 'action',
-      render: (_, record) => (
-        <Space size="middle">
-          <Button
-            size="small"
-            type="primary"
-            onClick={() => getSingleContractView(record.id!)}
-          >
-            View
-          </Button>
-        </Space>
-      ),
-    },
-  ];
 
   const fetchAssetTableData = async () => {
     try {
@@ -304,6 +125,10 @@ const NCRAssets = () => {
     }
   };
 
+  const getSingleAssetView = (assetID: string) => {
+    navigate(`/ncr/assets/${assetID}`);
+  };
+
   return (
     <Row gutter={16}>
       <Col span={24}>
@@ -318,7 +143,7 @@ const NCRAssets = () => {
       </Col>
 
       <Col span={24}>
-        <NCRAssetTable tableData={data!} columnParams={columns} />
+        <NCRAssetTable tableData={data!} tableAction={getSingleAssetView} />
       </Col>
       <Drawer
         title="Create New Asset"
@@ -570,25 +395,6 @@ const NCRAssets = () => {
             </Radio.Group>
           </Form.Item>
         </Form>
-        {/* <Divider>or </Divider>
-         <h3>Upload ATM</h3>
-        <p>
-          Upload a CSV file with the following headers: Manufacturer, Product
-          ID, Serial Number, Service Provider, Expected Address, Currently at
-          destination?
-        </p>
-        <Dragger {...props} height={200}>
-          <p className="ant-upload-drag-icon">
-            <InboxOutlined />
-          </p>
-          <p className="ant-upload-text">
-            Click or drag file to this area to upload
-          </p>
-          <p className="ant-upload-hint">
-            Support for a single or bulk upload. Strictly prohibit from
-            uploading company data or other band files
-          </p>
-        </Dragger> */}
       </Drawer>
     </Row>
   );

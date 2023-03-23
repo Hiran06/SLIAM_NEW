@@ -274,7 +274,9 @@ const SingleAssetClient = () => {
             <li>
               <p>
                 <span>Contract ID: </span>
-                {singleAsset?.contract?.contractNbr}
+                {singleAsset?.contracts?.map((contract: any) => {
+                  return contract.id;
+                })}
               </p>
             </li>
             <li>

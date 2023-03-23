@@ -33,9 +33,7 @@ const MainHeader = () => {
           alt="NCR-Logo-Transparent"
         />
 
-        <p className="text-xl font-bold tracking-tight text-gray-900 logo-text">
-          Shared Ledger
-        </p>
+        <p className="text-xl font-bold tracking-tight text-gray-900 logo-text" />
       </div>
     </div>
   );
