@@ -2,17 +2,17 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.model.enum.ContractCategory
-import com.r3.ncr.api.model.enum.ServiceCategory
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdateModel
 import com.r3.ncr.api.utils.ImpexUtil
+import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -27,7 +27,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Component
-class ContractBulkImporter(private val contractRepository: ContractRepository, private val customerRepository: CustomerRepository, private val assetRepository: AssetRepository) : BaseBulkImporter() {
+class ContractBulkImporter(private val contractService: ContractService, private val contractRepository: ContractRepository, private val customerRepository: CustomerRepository, private val assetRepository: AssetRepository) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(ContractBulkImporter::class.java)
     override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
@@ -61,19 +61,7 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
                 val contractRecord = ContractRecord(contractNbr, category, customerNo, ncrId, status, startDate.toLocalDate(), endDate.toLocalDate(), assets, serviceList)
 
                 if(validateRecord(contractRecord)){
-                    val customer = customerRepository.findByCustomerNbr(customerNo).orElseThrow {
-                        error("Customer doesn't exist. customerNo: $customerNo")
-                    }
-                    val assetList = assetRepository.findBySerialNbrIn(assets)
-                    val optionalContract = contractRepository.findByContractNbr(contractNbr)
-                    if (optionalContract.isPresent) {
-                        val serviceSet = serviceList.map{ Service(null, it, optionalContract.get().id, null) }.toMutableSet()
-                        contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), serviceSet))
-                    } else {
-                        val contractId = UUID.randomUUID().toString()
-                        val serviceSet = serviceList.map{ Service(null, it, contractId, null) }.toMutableSet()
-                        contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), serviceSet))
-                    }
+                    contractService.automatedContractCreateUpdate(contractRecord, modifiedBy)
                     executionStatus = true
                     successCount++
                 }
@@ -108,10 +96,10 @@ class ContractBulkImporter(private val contractRepository: ContractRepository, p
         val errorMessage = StringBuilder()
         try {
             if(contractRecord.contractNbr.isNullOrBlank()){
-                errorMessage.append("Contract Nbr field can't be left blank")
+                errorMessage.append(" # Contract Nbr field can't be left blank")
             }
         } catch(e: Exception){
-            throw RecordValidationFailedException("Record validation failed")
+            throw RecordValidationFailedException(" # Record validation failed")
         }
 
         if(errorMessage.isNotBlank()){

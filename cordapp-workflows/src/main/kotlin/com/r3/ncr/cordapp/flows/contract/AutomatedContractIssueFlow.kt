@@ -6,8 +6,10 @@ import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
+import net.corda.core.contracts.StateAndRef
 import net.corda.core.contracts.requireThat
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
@@ -16,7 +18,7 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object IssueContractFlow {
+object AutomatedContractIssueFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(private val contractData: ContractData) : FlowLogic<FlowResult<UUID>>() {
@@ -24,6 +26,13 @@ object IssueContractFlow {
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
+            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
+
+            val contractStateRef : StateAndRef<ContractState>? = ncrRepository.findContractStateAndRefByContractNbr(contractData.contractNbr)
+            if(contractStateRef != null){
+                return FlowResult.Error(StatusCode.DUPLICATE_CONTRACT, null, contractStateRef.state.data.linearId.id.toString())
+            }
+
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
@@ -38,8 +47,6 @@ object IssueContractFlow {
                 contractNbr = contractData.contractNbr,
                 customerId = contractData.customerId,
                 updatedAt = serviceHub.localDateTime(),
-                assetUpdated = contractData.assetUpdated,
-                serviceUpdated = contractData.serviceUpdated,
                 services = contractData.services,
                 assets = contractData.assets,
                 owner = owner,
@@ -60,7 +67,8 @@ object IssueContractFlow {
                 proposee = proposee,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
-                actionOwner = ourIdentity.name.organisation
+                actionOwner = ourIdentity.name.organisation,
+                action = ContractProposalAction.ADD
             )
 
             //Compositing the transaction

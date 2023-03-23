@@ -27,7 +27,7 @@
             </column>
 
             <column name="SERVICE_PROVIDER_ID" type="UUID" >
-                <constraints nullable="false"/>
+                <constraints nullable="true"/>
             </column>
             <column name="CUSTOMER_ID" type="UUID" />
             <column name="SOFTWARE_KEY_ID" type="VARCHAR2(20)" />

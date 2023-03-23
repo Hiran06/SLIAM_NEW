@@ -4,7 +4,9 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
@@ -27,16 +29,11 @@ object AutomatedContractUpdateFlow {
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
+            val repository = serviceHub.cordaService(NcrRepository::class.java)
 
-            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(contractId)))
-            val inputContractStateAndRef = serviceHub.vaultService.queryBy<ContractState>(inputContractCriteria).states.single()
+            val inputContractStateAndRef = repository.findStateAndRefByContractId(UUID.fromString(contractId))
+                ?: return FlowResult.Error(StatusCode.NO_SUCH_CONTRACT, null, contractId)
             val inputContractState = inputContractStateAndRef.state.data
-
-            //Flow Constraints
-            if(inputContractStateAndRef != null){
-                //TODO:: Flow Constraints: exist the flow if no such On-ledger Contract Exist
-
-            }
 
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
@@ -58,7 +55,8 @@ object AutomatedContractUpdateFlow {
                 proposee = proposee,
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
-                updatedAt = serviceHub.localDateTime()
+                updatedAt = serviceHub.localDateTime(),
+                action = ContractProposalAction.UPDATE
             )
 
             val assetUpdated = false
@@ -73,7 +71,6 @@ object AutomatedContractUpdateFlow {
                 assetUpdated = assetUpdated
             )
 
-            // Obtain a reference from a notary we wish to use.
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
             val txBuilder = TransactionBuilder(notary)
@@ -96,9 +93,9 @@ object AutomatedContractUpdateFlow {
     }
 
     @InitiatedBy(Initiator::class)
-    class Responder(val counterpartySession: FlowSession) : FlowLogic<Unit>() {
+    class Responder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
         @Suspendable
-        override fun call() {
+        override fun call(): SignedTransaction {
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
                 override fun checkTransaction(stx: SignedTransaction) {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
@@ -111,7 +108,7 @@ object AutomatedContractUpdateFlow {
 
             val txId = subFlow(signTransactionFlow).id
 
-            subFlow(ReceiveFinalityFlow(counterpartySession, txId))
+            return subFlow(ReceiveFinalityFlow(counterpartySession, txId))
         }
     }
 }

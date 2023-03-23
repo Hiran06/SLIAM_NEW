@@ -1,5 +1,14 @@
 .ant-menu {
   align-items: center;
+  &.client-nav {
+    .ant-menu-item {
+      &:first-child {
+        pointer-events: none;
+        cursor: pointer;
+      }
+    }
+  }
+
   .ant-menu-item {
     &:last-of-type {
       margin-left: auto;

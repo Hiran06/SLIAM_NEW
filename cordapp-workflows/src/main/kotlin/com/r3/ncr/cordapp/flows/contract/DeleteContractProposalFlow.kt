@@ -3,24 +3,21 @@ package com.r3.ncr.cordapp.flows.contract
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.states.contract.ContractProposalState
-import com.r3.ncr.cordapp.states.contract.ContractProposalStatus
-import com.r3.ncr.cordapp.states.contract.ContractState
-import com.r3.ncr.cordapp.states.contract.ContractStatus
+import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
-import net.corda.core.contracts.UniqueIdentifier
+import net.corda.core.contracts.StateAndRef
 import net.corda.core.contracts.requireThat
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
-import net.corda.core.node.services.queryBy
-import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object DeleteContractFlow {
+object DeleteContractProposalFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(val contractId: String) : FlowLogic<FlowResult<UUID>>() {
@@ -28,15 +25,11 @@ object DeleteContractFlow {
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
-            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(contractId)))
-            val inputContractStateAndRef = serviceHub.vaultService.queryBy<ContractState>(inputContractCriteria).states.single()
-            val inputContractState = inputContractStateAndRef.state.data
+            val repository = serviceHub.cordaService(NcrRepository::class.java)
 
-            //Flow Constraints
-            if(inputContractStateAndRef != null){
-                //TODO:: Flow Constraints: exist the flow if no such On-ledger Contract Exist
-
-            }
+            val inputContractStateAndRef: StateAndRef<ContractState>? = repository.findStateAndRefByContractId(UUID.fromString(contractId))
+                ?: return FlowResult.Error(StatusCode.NO_SUCH_CONTRACT, null, contractId.toString())
+            val inputContractState = inputContractStateAndRef?.state?.data
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
@@ -44,7 +37,7 @@ object DeleteContractFlow {
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             //Building the output Contract state based on ContractData
-            val outputContractState = inputContractState.copy(
+            val outputContractState = inputContractState?.copy(
                 status = ContractStatus.Deleted,
                 actionOwner = ourIdentity.name.organisation
             )
@@ -53,9 +46,9 @@ object DeleteContractFlow {
             val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){ owner } else { client }
 
             val outputProposalState = ContractProposalState(
-                contractStateRef = inputContractStateAndRef.ref,
+                contractStateRef = inputContractStateAndRef?.ref,
                 status = ContractProposalStatus.Deleted,
-                contractId = outputContractState.linearId.id,
+                contractId = outputContractState?.linearId?.id!!,
                 customerId = outputContractState.customerId,
                 services = outputContractState.services,
                 assets = outputContractState.assets,
@@ -65,7 +58,8 @@ object DeleteContractFlow {
                 proposee = proposee,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
-                actionOwner = ourIdentity.name.organisation
+                actionOwner = ourIdentity.name.organisation,
+                action = ContractProposalAction.DELETE
             )
 
             //Compositing the transaction

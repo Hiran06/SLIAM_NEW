@@ -1,9 +1,6 @@
 package com.r3.ncr.api.corda
 
-import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.ContractDocRepository
-import com.r3.ncr.api.repository.ContractRepository
-import com.r3.ncr.api.repository.ServiceRepository
+import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
@@ -24,17 +21,21 @@ open class DevelopmentConfig {
     @Value("\${keycloak.resource}")
     val clientId: String = "ncr-client"
 
-
     @Bean
-    open fun assetService(@Autowired assetRepository: AssetRepository, @Autowired serviceRepository: ServiceRepository): AssetService {
-        return StubAssetService(assetRepository, serviceRepository)
+    open fun assetService(@Autowired assetRepository: AssetRepository,
+                          @Autowired customerRepository: CustomerRepository,
+                          @Autowired siteRepository: SiteRepository
+    ): AssetService {
+        return StubAssetService(assetRepository, customerRepository, siteRepository)
     }
 
     @Bean
     open fun contractService(@Autowired contractRepository: ContractRepository,
                              @Autowired serviceRepository: ServiceRepository,
-                             @Autowired contractDocRepository: ContractDocRepository ): ContractService {
-        return StubContractService(contractRepository, contractDocRepository)
+                             @Autowired assetRepository: AssetRepository,
+                             @Autowired customerRepository: CustomerRepository,
+                             @Autowired contractDocRepository: ContractDocRepository): ContractService {
+        return StubContractService(contractRepository, serviceRepository, assetRepository, customerRepository, contractDocRepository)
     }
 
 }

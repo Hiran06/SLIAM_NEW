@@ -3,6 +3,8 @@ package com.r3.ncr.cordapp.flows.contract
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.contracts.ContractProposalContract
+import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.contract.ContractProposalState
 import com.r3.ncr.cordapp.states.contract.ContractProposalStatus
 import net.corda.core.contracts.Command
@@ -13,24 +15,26 @@ import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import java.util.UUID
 
 object ContractProposalRejectionFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: String, val rejectionReason: String?) : FlowLogic<Unit>() {
+    class Initiator(val proposalId: String, val rejectionReason: String?) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call() {
-            // Retrieving the input from the vault.
+        override fun call(): FlowResult<UUID> {
             val inputCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputContractProposalStateAndRef = serviceHub.vaultService.queryBy<ContractProposalState>(inputCriteria).states.single()
             val input = inputContractProposalStateAndRef.state.data
 
             // Creating the output.
-            val output = input.copy(contractStateRef = inputContractProposalStateAndRef.ref,
+            val output = input.copy(
+                contractStateRef = inputContractProposalStateAndRef.ref,
                 status = ContractProposalStatus.Rejected,
-                rejectionReason = rejectionReason)
+                rejectionReason = rejectionReason
+            )
 
             // Creating the command.
             val requiredSigners = listOf(input.proposer.owningKey, input.proposee.owningKey)
@@ -52,14 +56,15 @@ object ContractProposalRejectionFlow {
             val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
 
             // Finalising the transaction.
-            subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
+            val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
+            return FlowResult.Success(finalisedTx.tx.outputsOfType<ContractProposalState>().single().linearId.id)
         }
     }
 
     @InitiatedBy(Initiator::class)
-    class Responder(val counterpartySession: FlowSession) : FlowLogic<Unit>() {
+    class Responder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
         @Suspendable
-        override fun call() {
+        override fun call(): SignedTransaction{
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
                 override fun checkTransaction(stx: SignedTransaction) {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
@@ -72,7 +77,7 @@ object ContractProposalRejectionFlow {
 
             val txId = subFlow(signTransactionFlow).id
 
-            subFlow(ReceiveFinalityFlow(counterpartySession, txId))
+            return subFlow(ReceiveFinalityFlow(counterpartySession, txId))
         }
     }
 }

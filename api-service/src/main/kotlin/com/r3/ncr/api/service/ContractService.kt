@@ -11,11 +11,20 @@ import com.r3.ncr.api.model.ContractDoc
 import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
+import com.r3.ncr.api.service.import.data.AssetRecord
+import com.r3.ncr.api.service.import.data.ContractRecord
+import com.r3.ncr.api.service.import.data.toModel
+import com.r3.ncr.api.service.import.data.toUpdateModel
 import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.asset.IssueAssetFlow
-import com.r3.ncr.cordapp.flows.contract.IssueContractFlow
+import com.r3.ncr.cordapp.flows.asset.AutomatedAssetIssueUpdateFlow
+import com.r3.ncr.cordapp.flows.contract.AutomatedContractIssueFlow
+import com.r3.ncr.cordapp.flows.contract.AutomatedContractIssueUpdateFlow
+import com.r3.ncr.cordapp.states.ServiceCategory
+import com.r3.ncr.cordapp.states.asset.AssetData
+import com.r3.ncr.cordapp.states.contract.ContractData
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import net.corda.core.messaging.FlowHandle
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -38,11 +47,15 @@ interface ContractService {
     fun acceptUpdateProposal(proposalId: String): Unit
     fun rejectUpdateProposal(proposalId: String, rejectionReason: String): Unit
     fun reProposeUpdate(proposalId: String, modifiedContractDto: ContractDto): Unit
+    fun automatedContractCreateUpdate(contractRecord: ContractRecord, modifiedBy: String): String
 
 }
 
 class ContractServiceImpl(
     private val contractRepository: ContractRepository,
+    private val serviceRepository: ServiceRepository,
+    private val assetRepository: AssetRepository,
+    private val customerRepository: CustomerRepository,
     private val contractDocRepository: ContractDocRepository,
     private val connectionWrap: NodeRPCConnection
 ) : ContractService {
@@ -53,7 +66,7 @@ class ContractServiceImpl(
 
         //val uuid = UUID.randomUUID().toString()
         val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(
-            IssueContractFlow.Initiator::class.java, contractDto.toContractData())
+            AutomatedContractIssueFlow.Initiator::class.java, contractDto.toContractData())
         // Wait for the flow to complete
         val uuid = flow.returnValue.get()
 
@@ -130,10 +143,38 @@ class ContractServiceImpl(
         TODO("Not yet implemented")
     }
 
+    override fun automatedContractCreateUpdate(contractRecord: ContractRecord, modifiedBy: String): String {
+        val customer = customerRepository.findByCustomerNbr(contractRecord.customerNbr!!).orElseThrow {
+            error("Customer doesn't exist. customerNo: ${contractRecord.customerNbr}")
+        }
+        val assetList = assetRepository.findBySerialNbrIn(contractRecord.assets!!)
+
+        //TODO :: Call to CorDapp flow to create/update
+        val contractData: ContractData = contractRecord.toContractData(customer?.id)
+
+        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(
+            AutomatedContractIssueUpdateFlow.Initiator::class.java, contractData)
+        val uuid = flow.returnValue.get().toString()
+        val optionalContract = contractRepository.findById(uuid)
+
+        val contract = if (optionalContract.isPresent) {
+            val serviceSet = contractRecord.services?.map{ Service(null, it, optionalContract.get().id, null) }?.toMutableSet()
+            contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), serviceSet))
+        } else {
+            val contractId = UUID.randomUUID().toString()
+            val serviceSet = contractRecord.services?.map{ Service(null, it, contractId, null) }?.toMutableSet()
+            contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), serviceSet))
+        }
+        return contract.id!!
+    }
+
 }
 
 class StubContractService(
     private val contractRepository: ContractRepository,
+    private val serviceRepository: ServiceRepository,
+    private val assetRepository: AssetRepository,
+    private val customerRepository: CustomerRepository,
     private val contractDocRepository: ContractDocRepository
 ) : ContractService {
 
@@ -213,6 +254,23 @@ class StubContractService(
 
     override fun reProposeUpdate(proposalId: String, modifiedContractDto: ContractDto) {
         TODO("Not yet implemented")
+    }
+
+    override fun automatedContractCreateUpdate(contractRecord: ContractRecord, modifiedBy: String): String {
+        val customer = customerRepository.findByCustomerNbr(contractRecord.customerNbr!!).orElseThrow {
+            error("Customer doesn't exist. customerNo: ${contractRecord.customerNbr}")
+        }
+        val assetList = assetRepository.findBySerialNbrIn(contractRecord.assets!!)
+        val optionalContract = contractRepository.findByContractNbr(contractRecord.contractNbr!!)
+        val contract = if (optionalContract.isPresent) {
+            val serviceSet = contractRecord.services?.map{ Service(null, it, optionalContract.get().id, null) }?.toMutableSet()
+            contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), serviceSet))
+        } else {
+            val contractId = UUID.randomUUID().toString()
+            val serviceSet = contractRecord.services?.map{ Service(null, it, contractId, null) }?.toMutableSet()
+            contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), serviceSet))
+        }
+        return contract.id!!
     }
 
 }

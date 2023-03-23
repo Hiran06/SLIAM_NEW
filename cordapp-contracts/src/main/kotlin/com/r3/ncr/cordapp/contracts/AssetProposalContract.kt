@@ -2,6 +2,7 @@ package com.r3.ncr.cordapp.contracts
 
 import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.contract.ContractProposalState
 import net.corda.core.contracts.CommandData
 import net.corda.core.contracts.Contract
 import net.corda.core.contracts.requireThat
@@ -37,6 +38,7 @@ class AssetProposalContract : Contract {
                     "This transaction should only output one state".using(tx.outputs.size == 1)
                     "This transaction should output one AssetProposalState".using(tx.outputsOfType<AssetProposalState>().size == 1)
                     "This transaction should output one AssetState".using(tx.outputsOfType<AssetState>().size == 1)
+                    "This transaction should have Customer for AssetProposalState".using(tx.outputsOfType<AssetProposalState>()[0].customerId != null)
                 }
             }
 

@@ -54,6 +54,16 @@ object CriteriaSpecBuilderUtil {
                     )
                 }
 
+                if (!assetRequestFilter.customerId.isNullOrEmpty()) {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.`in`(
+                                root.join<Asset, Customer>("customer").get<Any>("id")
+                            ).value(assetRequestFilter.customerId)
+                        )
+                    )
+                }
+
                 if (assetRequestFilter.atDestination != null) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("atDestination"), assetRequestFilter.atDestination)))
                 }
@@ -104,11 +114,12 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(
                         criteriaBuilder.and(
                             criteriaBuilder.`in`(
-                                root.join<Customer, Contract>("customer").get<Any>("id")
+                                root.join<Contract, Customer>("customer").get<Any>("id")
                             ).value(contractRequestFilter.customerId)
                         )
                     )
                 }
+
                 if (!contractRequestFilter.assetId.isNullOrEmpty()) {
                     predicates.add(
                         criteriaBuilder.and(
@@ -118,7 +129,6 @@ object CriteriaSpecBuilderUtil {
                         )
                     )
                 }
-
             }
 
             criteriaBuilder.and(*predicates.toTypedArray())

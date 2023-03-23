@@ -86,7 +86,7 @@ class ContractController(private val contractService: ContractService, private v
         logger.info("getting contract by id $contractId")
         return try {
             val contract = contractService.getContractById(contractId)
-            ResponseEntity(contract.toContractDto( serviceService.findServiceByContract(contractId)), HttpStatus.OK )
+            ResponseEntity(contract.toContractDto(), HttpStatus.OK )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
