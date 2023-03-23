@@ -66,11 +66,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       pageSize: 10,
     },
   });
-  const navigate = useNavigate();
-
-  const getSingleAssetView = (assetID: string) => {
-    navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
-  };
 
   const convertDate = (d: string) => {
     const p = d.split('/');
