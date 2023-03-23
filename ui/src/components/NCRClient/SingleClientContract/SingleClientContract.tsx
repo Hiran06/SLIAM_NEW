@@ -24,7 +24,7 @@ import {
 import { ColumnsType } from 'antd/lib/table';
 import { LatLngTuple } from 'leaflet';
 import './SingleClientContract.scss';
-import { useNavigate, Link, redirect } from 'react-router-dom';
+import { useNavigate, Link, redirect, useLocation } from 'react-router-dom';
 
 import { contract1AssetLocations } from './SampleContracts/SampleContractData';
 import AssetsService from '../../../APIServices/AssetsService';
@@ -60,14 +60,9 @@ const SingleClientContract = () => {
   const [contractService, setContractService] = useState<ServiceType>();
   const [loading, setLoading] = useState(false);
   const [current, setCurrent] = useState('');
-  const [dropdownItems, setDropdownItems] = useState([
-    'Initialized',
-    'PendingApproval',
-    'Issue',
-  ]);
-  const [deleteMessage, setDeleteMessage] = useState(
-    ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
-  );
+  const location = useLocation();
+  const lastSegment = location.pathname.split('/')[1];
+
   const [api, contextHolder] = notification.useNotification();
   const navigate = useNavigate();
 
@@ -86,7 +81,11 @@ const SingleClientContract = () => {
   };
 
   const getSingleAssetView = (assetID: string) => {
-    navigate(`/dashboard/assets/${assetID}`);
+    if (lastSegment === 'overview') {
+      navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
+    } else {
+      navigate(`/dashboard/assets/${assetID}`);
+    }
   };
 
   const items: TabsProps['items'] = [
