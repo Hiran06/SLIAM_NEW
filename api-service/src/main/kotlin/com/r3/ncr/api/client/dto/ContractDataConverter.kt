@@ -5,7 +5,9 @@ import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.CustomerDto
 import net.corda.core.contracts.StateAndRef
 import com.r3.ncr.api.dto.ServiceDto
-import com.r3.ncr.api.model.enum.ServiceCategory
+import com.r3.ncr.api.service.import.data.AssetRecord
+import com.r3.ncr.api.service.import.data.ContractRecord
+import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.contract.*
 import java.util.UUID
 
@@ -14,9 +16,7 @@ fun ContractDto.toContractData(): ContractData =
         contractNbr = contractNbr!!,
         customerId = UUID.fromString(customer?.id),
         assets = assets?.map{ it.serialNbr!! },
-        services = services?.map{ it.serviceCategory.toString() },
-        assetUpdated = false,
-        serviceUpdated = false
+        services = services?.map{ it.serviceCategory!! }
     )
 
 fun ContractState.toContractDto(): ContractDto =
@@ -24,7 +24,7 @@ fun ContractState.toContractDto(): ContractDto =
         id = linearId.id.toString(),
         contractNbr = contractNbr,
         customerId = customerId.toString(),
-        services = services?.map{ ServiceDto(ServiceCategory.valueOf(it)) },
+        services = services?.map{ ServiceDto(it) },
         assets = assets?.map{AssetDto(null, it)}
     )
 
@@ -35,7 +35,7 @@ fun ContractDto.toContractUpdateData(): ContractUpdateData =
         contractId = UUID.fromString(id),
         customerId = UUID.fromString(customer?.id),
         assets = assets?.map{ it.serialNbr!! },
-        services = services?.map{ it.serviceCategory.toString() }
+        services = services?.map{ it.serviceCategory!! }
     )
 
 fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =
@@ -52,9 +52,17 @@ fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =
         updatedBy = null,
         createdAt = null,
         updatedAt = null,
-        services = services?.map{ ServiceDto(ServiceCategory.valueOf(it)) },
+        services = services?.map{ ServiceDto(it) },
         assets = assets?.map{AssetDto(null, it)},
         proposalRejectionReason = rejectionReason
     )
 
 fun StateAndRef<ContractProposalState>.toDto(): ContractDto = with(state.data) { toDto() }
+
+fun ContractRecord.toContractData(customerId: String?): ContractData =
+    ContractData(
+        contractNbr = contractNbr!!,
+        customerId = UUID.fromString(customerId),
+        assets = assets,
+        services = services
+    )

@@ -4,9 +4,13 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.*
+import net.corda.core.contracts.StateAndRef
 import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.flows.*
 import net.corda.core.node.services.queryBy
@@ -23,23 +27,28 @@ object ContractProposalAcceptanceFlow {
 
         @Suspendable
         override fun call(): FlowResult<ContractUpdateData> {
+            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
+
             // Retrieving the input from the vault.
             val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputProposalStateAndRef = serviceHub.vaultService.queryBy<ContractProposalState>(inputProposalStateCriteria).states.single()
             val inputProposalState = inputProposalStateAndRef.state.data
 
-            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, inputProposalState.contractId)))
-            val inputContractStateAndRef = serviceHub.vaultService.queryBy<ContractState>(inputContractCriteria).states.single()
-            val inputContractState = inputContractStateAndRef.state.data
+            val inputContractStateAndRef : StateAndRef<ContractState>? = ncrRepository.findStateAndRefByContractId(inputProposalState.contractId)
+                ?: return FlowResult.Error(StatusCode.NO_SUCH_CONTRACT, null, inputProposalState.contractId.toString())
+            val inputContractState = inputContractStateAndRef?.state?.data
 
             // Creating the output.
-            val outputProposalState = inputProposalState.copy(status = ContractProposalStatus.Accepted, contractStateRef = inputContractStateAndRef.ref)
+            val outputProposalState = inputProposalState.copy(
+                status = ContractProposalStatus.Accepted,
+                contractStateRef = inputContractStateAndRef?.ref
+            )
 
             //TODO:: Compare the latest ContractState and update the flag accordingly
-            val assetUpdated = false
-            val serviceUpdated  = false
+            val assetUpdated = (inputContractState?.assets?: emptyList()) equalsIgnoreOrder (outputProposalState.assets?: emptyList())
+            val serviceUpdated  = (inputContractState?.services?: emptyList()) equalsIgnoreOrder (outputProposalState.services?: emptyList())
 
-            val outputContractState = inputContractState.copy(
+            val outputContractState = inputContractState?.copy(
                 status = ContractStatus.Updated,
                 assets = if(assetUpdated) outputProposalState.assets else inputContractState.assets,
                 services = if(serviceUpdated) outputProposalState.services else inputContractState.services,
@@ -56,10 +65,10 @@ object ContractProposalAcceptanceFlow {
             val notary = inputProposalStateAndRef.state.notary
             val txBuilder = TransactionBuilder(notary)
             txBuilder.addInputState(inputProposalStateAndRef)
-            txBuilder.addInputState(inputContractStateAndRef)
+            txBuilder.addInputState(inputContractStateAndRef!!)
 
             txBuilder.addOutputState(outputProposalState, ContractProposalContract.ID)
-            txBuilder.addOutputState(outputContractState, ContractContract.ID)
+            txBuilder.addOutputState(outputContractState!!, ContractContract.ID)
             txBuilder.addCommand(ContractProposalContract.Commands.Accept(), requiredSigners)
 
             // Signing the transaction ourselves.

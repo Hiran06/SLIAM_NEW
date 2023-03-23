@@ -25,7 +25,7 @@ object AutomatedContractIssueUpdateFlow {
             val flowResult :FlowResult<UUID> = if(contractStateRef != null){
                 subFlow(AutomatedContractUpdateFlow.Initiator(contractStateRef.state.data.linearId.id.toString(), contractData))
             }else{
-                subFlow(IssueContractFlow.Initiator(contractData))
+                subFlow(AutomatedContractIssueFlow.Initiator(contractData))
             }
             return flowResult
         }

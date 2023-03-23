@@ -6,8 +6,10 @@ import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
+import net.corda.core.contracts.StateAndRef
 import net.corda.core.contracts.requireThat
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
@@ -16,7 +18,7 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object IssueAssetFlow {
+object AssetIssueProposalFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<UUID>>() {
@@ -25,8 +27,12 @@ object IssueAssetFlow {
         @Suspendable
         override fun call(): FlowResult<UUID> {
             logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
+            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
 
-            //TODO:: FLow Constraints - Asset with Same Serial & Product Id shouldn't exist in Vault
+            val assetStateRef : StateAndRef<AssetState>? = ncrRepository.findAssetStateAndRefByProductIdAndSerialNo(assetData.productId, assetData.serialNbr)
+            if(assetStateRef != null){
+                return FlowResult.Error(StatusCode.DUPLICATE_ASSET, null, assetStateRef.state.data.linearId.id.toString())
+            }
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
@@ -35,7 +41,7 @@ object IssueAssetFlow {
 
             //Building the output Asset state based on AssetData
             val outputAsset = AssetState(
-                status = AssetStatus.Initialized,
+                status = AssetStatus.PendingApproval,
                 productId = assetData.productId,
                 serialNbr = assetData.serialNbr,
                 customerId = assetData.customerId,
@@ -62,7 +68,7 @@ object IssueAssetFlow {
 
             val outputProposalState = AssetProposalState(
                 assetStateRef = null,
-                status = AssetProposalStatus.Initialized,
+                status = AssetProposalStatus.PendingApproval,
                 assetId = outputAsset.linearId.id,
                 serviceProviderId = assetData.serviceProviderId,
                 softwareKeyId = assetData.softwareKeyId,
@@ -78,7 +84,8 @@ object IssueAssetFlow {
                 proposee = proposee,
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
-                updatedAt = serviceHub.localDateTime()
+                updatedAt = serviceHub.localDateTime(),
+                action = AssetProposalAction.ADD
             )
 
             lateinit var txBuilder: TransactionBuilder
@@ -118,9 +125,7 @@ object IssueAssetFlow {
                     //Addition checks
                 }
             }
-            logger.info("Running Flow: IssueAsset Responder Flow 2 on $ourIdentity")
             subFlow(signTransactionFlow)
-            logger.info("Running Flow: IssueAsset Responder Flow 2 on $ourIdentity")
             return subFlow(ReceiveFinalityFlow(counterpartySession))
         }
     }

@@ -97,10 +97,10 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository) :
         val errorMessage = StringBuilder()
         try {
             if(customerRecord.customerNbr.isNullOrBlank()){
-                errorMessage.append("Customer Nbr field can't be left blank")
+                errorMessage.append(" # Customer Nbr field can't be left blank")
             }
         } catch(e: Exception){
-            throw RecordValidationFailedException("Record validation failed")
+            throw RecordValidationFailedException(" # Record validation failed")
         }
 
         if(errorMessage.isNotBlank()){

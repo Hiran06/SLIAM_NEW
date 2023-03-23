@@ -58,6 +58,10 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("atDestination"), assetRequestFilter.atDestination)))
                 }
 
+                if (!assetRequestFilter.customerId.isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("customer.id"), assetRequestFilter.customerId)))
+                }
+
             }
 
             criteriaBuilder.and(*predicates.toTypedArray())

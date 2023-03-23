@@ -1,7 +1,7 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Service
-import com.r3.ncr.api.model.enum.ServiceCategory
+import com.r3.ncr.cordapp.states.ServiceCategory
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query

@@ -24,7 +24,7 @@ object AutomatedAssetIssueUpdateFlow {
             val flowResult :FlowResult<UUID> = if(assetStateRef != null){
                 subFlow(AutomatedAssetUpdateFlow.Initiator(assetStateRef.state.data.linearId.id.toString(), assetData))
             }else{
-                subFlow(IssueAssetFlow.Initiator(assetData))
+                subFlow(AutomatedAssetIssueFlow.Initiator(assetData))
             }
             return flowResult
         }

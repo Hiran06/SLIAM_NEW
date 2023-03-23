@@ -4,8 +4,10 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
@@ -27,16 +29,11 @@ object AutomatedAssetUpdateFlow {
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
+            val repository = serviceHub.cordaService(NcrRepository::class.java)
 
-            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(assetId)))
-            val inputAssetStateAndRef = serviceHub.vaultService.queryBy<AssetState>(inputAssetCriteria).states.single()
+            val inputAssetStateAndRef = repository.findStateAndRefByAssetId(UUID.fromString(assetId))
+                ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetId)
             val inputAssetState = inputAssetStateAndRef.state.data
-
-            //Flow Constraints
-            if(inputAssetStateAndRef != null){
-                //TODO:: Flow Constraints: exist the flow if no such On-ledger Asset Exist
-
-            }
 
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
@@ -63,7 +60,8 @@ object AutomatedAssetUpdateFlow {
                 proposee = proposee,
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
-                updatedAt = serviceHub.localDateTime()
+                updatedAt = serviceHub.localDateTime(),
+                action = AssetProposalAction.UPDATE
             )
 
             val locationUpdated = inputAssetState.siteId != outputProposalState.siteId || inputAssetState.atDestination != outputProposalState.atDestination

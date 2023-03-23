@@ -1,10 +1,8 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Service
-import com.r3.ncr.api.model.enum.ServiceCategory
+import com.r3.ncr.cordapp.states.ServiceCategory
 import java.time.LocalDateTime
 
 @JsonInclude(JsonInclude.Include.NON_NULL)

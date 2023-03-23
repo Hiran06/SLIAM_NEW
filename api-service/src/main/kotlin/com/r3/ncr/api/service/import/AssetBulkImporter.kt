@@ -4,15 +4,12 @@ import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
-import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.data.AssetRecord
-import com.r3.ncr.api.service.import.data.toModel
-import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
-import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.ServiceCategory
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.slf4j.Logger
@@ -23,11 +20,10 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.time.Duration
 import java.time.LocalDateTime
-import java.util.*
 
 
 @Component
-class AssetBulkImporter(private val assetRepository: AssetRepository, private val customerRepository: CustomerRepository, private val contractRepository: ContractRepository, private val siteRepository: SiteRepository) : BaseBulkImporter() {
+class AssetBulkImporter(private val assetService: AssetService, private val customerRepository: CustomerRepository, private val siteRepository: SiteRepository) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(AssetBulkImporter::class.java)
 
     override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File): ImportExecutionResponse {
@@ -59,28 +55,16 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                 val ncrSiteID = csvRecord.get(9)
                 val atDestination = ImpexUtil.toBooleanVal(csvRecord.get(10))
                 val services = ImpexUtil.splitToArray(csvRecord.get(11))
-                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId, serialNbr, softwareKeyId, owner, isRetired, customerNo, ncrSiteID, atDestination, services)
+                val serviceList: List<ServiceCategory> = services.map { ServiceCategory.valueOf(it) }
 
-                if(validateRecord(assetRecord)){
-                    var site: Site? = null
+                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId, serialNbr, softwareKeyId, owner, isRetired, customerNo, ncrSiteID, atDestination, serviceList)
 
-                    val customer = customerRepository.findByCustomerNbr(customerNo).orElseThrow {
-                        error("Customer doesn't exist. customerNo: $customerNo")
-                    }
-
-                    if(ncrSiteID.isNotEmpty()){
-                        val optionalSite = siteRepository.findByNcrSiteId(ncrSiteID)
-                        site = optionalSite.get()
-                    }
-
-                    val optionalAsset = assetRepository.findBySerialNbr(serialNbr)
-                    if (optionalAsset.isPresent) {
-                        assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Initialized, assetRecord, customer, site))
-                    } else {
-                        assetRepository.save(assetRecord.toModel(UUID.randomUUID().toString(), modifiedBy, AssetStatus.Initialized, customer, site))
-                    }
-                    executionStatus = true
-                    successCount++
+                if(validateRecord(assetRecord) &&
+                    assetService.automatedAssetCreateUpdate(assetRecord, modifiedBy).isNotBlank()){
+                        executionStatus = true
+                        successCount++
+                }else{
+                    failedCount++
                 }
             } catch (e: Exception) {
                 failedCount++
@@ -113,10 +97,18 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
         val errorMessage = StringBuilder()
         try {
             if(assetRecord.serialNbr.isNullOrBlank()){
-                errorMessage.append("Serial Nbr field can't be left blank")
+                errorMessage.append(" # Serial Nbr field can't be left blank")
+            }
+
+            if(!assetRecord.customerNbr.isNullOrBlank() && !customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).isPresent){
+                errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
+            }
+
+            if(!assetRecord.ncrSiteId.isNullOrBlank() && !siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).isPresent){
+                errorMessage.append(" # NCR Site Id ${assetRecord.ncrSiteId} is not available. Try uploading Site datasheet first")
             }
         } catch(e: Exception){
-            throw RecordValidationFailedException("Record validation failed")
+            throw RecordValidationFailedException(" # Record validation failed")
         }
 
         if(errorMessage.isNotBlank()){

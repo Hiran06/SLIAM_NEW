@@ -2,6 +2,7 @@ package com.r3.ncr.cordapp.states.asset
 
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
+import com.r3.ncr.cordapp.states.ServiceCategory
 import net.corda.core.contracts.BelongsToContract
 import net.corda.core.contracts.LinearState
 import net.corda.core.contracts.UniqueIdentifier
@@ -24,7 +25,7 @@ data class AssetState(
     val siteId: UUID?,
     val softwareKeyId: String?,
     val retired: Boolean = false,
-    val services: List<String>? = emptyList(),
+    val services: List<ServiceCategory>? = emptyList(),
     val contracts: List<String>? = emptyList(),
 
     val locationUpdated: Boolean = false,
@@ -85,7 +86,7 @@ data class AssetData(
     val softwareKeyId: String?,
     val atDestination: Boolean? = false,
     val retired: Boolean? = false,
-    val services: List<String>?,
+    val services: List<ServiceCategory>?,
     val contracts: List<String>?
   )
 

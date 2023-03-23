@@ -2,10 +2,14 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
+import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
+import net.corda.core.contracts.StateAndRef
 import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
@@ -14,43 +18,45 @@ import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import java.util.*
 
 object AssetUpdateReproposalFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: String, val assetUpdateData: AssetUpdateData) : FlowLogic<Unit>() {
+    class Initiator(val proposalId: String, val assetUpdateData: AssetUpdateData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): Unit {
-            val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
-            val inputProposalStateAndRef = serviceHub.vaultService.queryBy<AssetProposalState>(inputProposalStateCriteria).states.single()
-            val inputProposalState = inputProposalStateAndRef.state.data
+        override fun call(): FlowResult<UUID> {
 
-            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, assetUpdateData.assetId)))
-            val inputAssetStateAndRef = serviceHub.vaultService.queryBy<AssetState>(inputAssetCriteria).states.single()
+            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
 
-            //Flow Constraints
-            if(inputAssetStateAndRef != null){
-                //TODO:: Flow Constraints: exist the flow if no such On-ledger Asset Exist or No Customer assigned to asset to complete Update proposal lifecycle
-
+            val inputAssetStateAndRef: StateAndRef<AssetState>? = ncrRepository.findStateAndRefByAssetId(assetUpdateData.assetId)
+                ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetUpdateData.assetId.toString())
+            val inputAssetState = inputAssetStateAndRef?.state?.data
+            if (inputAssetState?.customerId == null) {
+                return FlowResult.Error(StatusCode.ASSET_WITHOUT_CUSTOMER, null, assetUpdateData.customerId.toString())
             }
 
-            //TODO:: TBD:Find existing Pending Proposal by same proposer for same Asset and same carried forward with new update
-            /*
-            val inputExistProposalCriteria = QueryCriteria.LinearStateQueryCriteria(externalId = listOf(updateAssetData.id))
-            val inputStateAndRef = serviceHub.vaultService.queryBy<AssetUpdateProposalState>(inputExistProposalCriteria).states.single()
-            val input = inputStateAndRef.state.data*/
+            val inputProposalStateCriteria =
+                QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
+            val inputProposalStateAndRef =
+                serviceHub.vaultService.queryBy<AssetProposalState>(inputProposalStateCriteria).states.single()
+            val inputProposalState = inputProposalStateAndRef.state.data
 
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             val proposer = ourIdentity
-            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){ owner } else { client }
+            val proposee: Party = if (Parties.CLIENT.name == ourIdentity.name.organisation) {
+                owner
+            } else {
+                client
+            }
 
             // Creating the output.
             val outputProposalState = inputProposalState.copy(
-                assetStateRef = inputAssetStateAndRef.ref,
+                assetStateRef = inputAssetStateAndRef?.ref,
                 status = AssetProposalStatus.Proposed,
                 serviceProviderId = assetUpdateData.serviceProviderId,
                 softwareKeyId = assetUpdateData.softwareKeyId,
@@ -66,7 +72,6 @@ object AssetUpdateReproposalFlow {
             )
 
             // Creating the command.
-            //TODO:: Add multiple Commands based on
             val commandType = AssetProposalContract.Commands.Repropose()
             val command = Command(commandType, listOf(proposer.owningKey, proposee.owningKey))
 
@@ -88,14 +93,14 @@ object AssetUpdateReproposalFlow {
 
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
-            //return finalisedTx.tx.outputsOfType<AssetUpdateProposalState>().single().linearId
+            return FlowResult.Success(finalisedTx.tx.outputsOfType<AssetProposalState>().single().linearId.id)
         }
     }
 
     @InitiatedBy(Initiator::class)
-    class Responder(val counterpartySession: FlowSession) : FlowLogic<Unit>() {
+    class Responder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
         @Suspendable
-        override fun call() {
+        override fun call(): SignedTransaction {
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
                 override fun checkTransaction(stx: SignedTransaction) {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
@@ -107,8 +112,7 @@ object AssetUpdateReproposalFlow {
             }
 
             val txId = subFlow(signTransactionFlow).id
-
-            subFlow(ReceiveFinalityFlow(counterpartySession, txId))
+            return subFlow(ReceiveFinalityFlow(counterpartySession, txId))
         }
     }
 }

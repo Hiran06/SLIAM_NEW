@@ -1,8 +1,7 @@
 package com.r3.ncr.api.service.import.data
 
-import com.r3.ncr.api.dto.ServiceDto
 import com.r3.ncr.api.model.*
-import com.r3.ncr.api.model.enum.ServiceCategory
+import com.r3.ncr.cordapp.states.ServiceCategory
 import java.time.LocalDateTime
 
 data class ServiceRecord (
