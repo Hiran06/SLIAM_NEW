@@ -9,6 +9,7 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
+  Input,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -39,6 +40,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
     },
   });
   const navigate = useNavigate();
+  const { Search } = Input;
 
   const getSingleCustomerView = (customerID: string) => {
     navigate(`/ncr/customers/${customerID}/overview`);
@@ -109,10 +111,32 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
     fetchAssetTableData();
   }, [tableData]);
 
+  const onSearch = async (value: string) => {
+    setLoadingTable(true);
+    try {
+      const response = await CustomerService.getCustomerBySearchTerm(value);
+      setData(response.data);
+      setLoadingTable(false);
+    } catch (error: any) {
+      setData([]);
+      setLoadingTable(false);
+    }
+  };
+
   return (
     <Row className="h-full">
       <Col span={24}>
         <Card title="Customers" className="h-full">
+          <div className="search-bar">
+            <Search
+              placeholder="Search by Customer Name or Customer Number"
+              enterButton="Search"
+              size="large"
+              onSearch={(e) => onSearch(e)}
+            />
+          </div>
+          <br />
+
           <Table
             columns={columns}
             rowKey={(record) => record.customerNbr!}

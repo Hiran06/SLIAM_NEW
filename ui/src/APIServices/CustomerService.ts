@@ -20,6 +20,25 @@ const getCustomers = async () => {
 
 /**
  * @remarks
+ * Used for searching for a customer.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+const getCustomerBySearchTerm = async (searchTerm?: string) => {
+  try {
+    const response = await axiosDefault.get(
+      `customers?customerName=${searchTerm}`,
+      {}
+    );
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
  * Used for creating a new Customer.
  *
  * @returns
@@ -27,7 +46,6 @@ const getCustomers = async () => {
  */
 const createNewCustomer = async (customer: CustomerType) => {
   try {
-    console.log(customer, 'customer');
     const response = await axiosDefault.post(`customers`, customer);
     return response;
   } catch (error) {
@@ -92,4 +110,5 @@ export default {
   getCustomerByID,
   deleteCustomer,
   updateCustomer,
+  getCustomerBySearchTerm,
 };
