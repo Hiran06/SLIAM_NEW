@@ -35,16 +35,13 @@ export const ClientProvider = ({ children }: any) => {
   };
 
   const redirect = () => {
-    navigate('ncr/customers');
+    navigate('/');
   };
 
   useLayoutEffect(() => {
     if (id !== null && id !== undefined) {
       getClientById(id);
-    } else {
-      console.log('no id');
-    }
-
+    } else redirect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
