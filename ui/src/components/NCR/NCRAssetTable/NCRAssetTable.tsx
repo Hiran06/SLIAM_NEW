@@ -142,22 +142,18 @@ const AssetTable: React.FC<tableDataProps> = ({
       onFilter: (value: string, record) => record.status?.includes(value),
       render: (text, { status }) => {
         let color = 'green';
+        text = 'Active';
         if (status === 'Action Required') {
           color = 'volcano';
+          text = 'Action Required';
         }
         if (status === 'PendingApproval') {
           color = 'yellow';
           text = 'Pending Approval';
         }
-        if (status === 'service change') {
-          color = 'blue';
-          text = 'Service Change';
-        }
-        if (status === 'Initialized') {
-          color = 'cyan';
-        }
         if (status === 'Retired') {
           color = 'gray';
+          text = 'Retired';
         }
         return (
           <Tag color={color} key={status}>
