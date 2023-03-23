@@ -134,7 +134,7 @@ const DashboardNCRClient: React.FC = () => {
             <Menu
               mode="horizontal"
               theme="light"
-              className="main-nav"
+              className="main-nav client-nav"
               items={mainMenuItems}
             />
           </Col>
