@@ -50,9 +50,9 @@ const DashboardNCRClient: React.FC = () => {
       key: '0',
       title: 'Customer Name',
       label: (
-        <Menu.Item key="logo" disabled className="company-name">
+        <span key="logo" className="company-name">
           {singleClient?.customerName}
-        </Menu.Item>
+        </span>
       ),
     },
     {
