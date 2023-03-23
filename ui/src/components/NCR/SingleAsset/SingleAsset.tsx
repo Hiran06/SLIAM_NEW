@@ -18,6 +18,7 @@ import {
   Tabs,
   TabsProps,
   notification,
+  Tag,
 } from 'antd';
 import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
@@ -29,12 +30,12 @@ import states from '../../../assets/dataStates';
 import './SingleAsset.scss';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
+import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
-import AssetServices from '../../AssetServices/AssetServices';
-import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
+import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
@@ -56,7 +57,8 @@ const SingleAsset = () => {
   const [api, contextHolder] = notification.useNotification();
   const [serviceData, setServiceData] = useState<ServiceType[]>();
   const [loadingServices, setLoadingServices] = useState(false);
-
+  const [openContractsModal, setOpenContractsModal] = useState(false);
+  const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const navigate = useNavigate();
 
   const [deleteMessage, setDeleteMessage] = useState(
@@ -172,6 +174,38 @@ const SingleAsset = () => {
     const datetime = new Date(date);
     return datetime.toLocaleDateString();
   };
+  const openViewContracts = (contractData: [ContractType]) => {
+    setAssetContracts(contractData);
+    setOpenContractsModal(true);
+  };
+
+  const contractsAction = (data: any) => {
+    if (data?.length >= 2) {
+      return (
+        <Button
+          type="primary"
+          size="small"
+          onClick={() => openViewContracts(data!)}
+        >
+          View Contracts
+        </Button>
+      );
+    }
+    if (data?.length === 1) {
+      return data?.map((contract: any) => {
+        return (
+          <Tag color="blue" key={contract.id}>
+            {contract.contractNbr}
+          </Tag>
+        );
+      });
+    }
+    return (
+      <Tag color="volcano" key={1}>
+        No Contract
+      </Tag>
+    );
+  };
 
   return (
     <Row gutter={20} className="h-full">
@@ -274,9 +308,7 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>Contracts: </span>
-                {singleAsset?.contracts?.map((contract: any) => {
-                  return contract.id;
-                })}
+                {contractsAction(singleAsset?.contracts)}
               </p>
             </li>
             <li>
@@ -599,31 +631,23 @@ const SingleAsset = () => {
         wish to Retire any ATMs, select Update ATM and set Retired to True. This
         action cannot be undone!
       </Modal>{' '}
-      {/* <Modal
-        title="Update Location"
-        open={openUpdateAssetLocationModal}
-        onCancel={() => setOpenUpdateAssetLocationModal(false)}
+      <Modal
+        title="Asset Contracts"
+        open={openContractsModal}
+        onCancel={() => setOpenContractsModal(false)}
+        width="80%"
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenContractsModal(false)}
+          >
+            Close
+          </Button>,
+        ]}
       >
-        <Form>
-          <Form.Item label="Location">
-            <Input placeholder="Enter Location" />
-          </Form.Item>
-          <Form.Item label="Geo Location Co-ordinates">
-            <Input placeholder="Enter Geo Co-Ordinates" />
-          </Form.Item>
-          <Form.Item label="Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item>
-        </Form>
-      </Modal> */}
+        <NCRContractsTable tableData={assetContracts} />
+      </Modal>
     </Row>
   );
 };
