@@ -83,6 +83,11 @@ const SingleClientContract = () => {
   const getSingleAssetView = (assetID: string) => {
     if (lastSegment === 'overview') {
       navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
+    } else if (
+      location.pathname.includes('ncr') &&
+      location.pathname.includes('contracts')
+    ) {
+      navigate(`/ncr/assets/${assetID}`);
     } else {
       navigate(`/dashboard/assets/${assetID}`);
     }
