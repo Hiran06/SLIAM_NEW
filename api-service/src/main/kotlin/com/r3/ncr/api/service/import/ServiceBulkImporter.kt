@@ -2,13 +2,13 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.model.enum.ServiceCategory
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.ServiceRepository
 import com.r3.ncr.api.service.import.data.ServiceRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdateModel
+import com.r3.ncr.cordapp.states.ServiceCategory
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.slf4j.Logger

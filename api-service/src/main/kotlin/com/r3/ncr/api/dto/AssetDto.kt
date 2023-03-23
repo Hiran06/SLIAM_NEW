@@ -6,6 +6,7 @@ import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
+import java.util.UUID
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class AssetDto(

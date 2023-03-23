@@ -72,9 +72,7 @@ fun ContractDto.toModel(createdBy: String) = Contract(
     services = services?.map{Service(it.id, it.serviceCategory, id, null)}?.toMutableSet() ?: mutableSetOf()
 )
 
-fun Contract.toContractDto(): ContractDto  = this.toContractDto(null)
-
-fun Contract.toContractDto(services: List<Service>?): ContractDto {
+fun Contract.toContractDto(): ContractDto {
     return ContractDto(
         id = id,
         contractNbr = contractNbr,

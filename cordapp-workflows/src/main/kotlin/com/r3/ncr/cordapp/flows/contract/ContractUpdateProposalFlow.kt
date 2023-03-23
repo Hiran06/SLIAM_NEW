@@ -4,14 +4,14 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.asset.*
-import com.r3.ncr.cordapp.states.contract.ContractProposalState
-import com.r3.ncr.cordapp.states.contract.ContractProposalStatus
-import com.r3.ncr.cordapp.states.contract.ContractState
-import com.r3.ncr.cordapp.states.contract.ContractUpdateData
+import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
+import net.corda.core.contracts.StateAndRef
 import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
@@ -30,20 +30,10 @@ object ContractUpdateProposalFlow {
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
-            val inputContractCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, contractUpdateData.contractId)))
-            val inputContractStateAndRef = serviceHub.vaultService.queryBy<ContractState>(inputContractCriteria).states.single()
+            val repository = serviceHub.cordaService(NcrRepository::class.java)
 
-            //Flow Constraints
-            if(inputContractStateAndRef != null){
-                //TODO:: Flow Constraints: exist the flow if no such On-ledger Contract Exist or No Customer assigned to contract to complete Update proposal lifecycle
-
-            }
-
-            //TODO:: Find existing Pending Proposal by same proposer for same Contract and same carried forward with new update
-            /*
-            val inputExistProposalCriteria = QueryCriteria.LinearStateQueryCriteria(externalId = listOf(updateContractData.id))
-            val inputStateAndRef = serviceHub.vaultService.queryBy<ContractUpdateProposalState>(inputExistProposalCriteria).states.single()
-            val input = inputStateAndRef.state.data*/
+            val inputContractStateAndRef: StateAndRef<ContractState>? = repository.findStateAndRefByContractId(contractUpdateData.contractId)
+                ?: return FlowResult.Error(StatusCode.NO_SUCH_CONTRACT, null, contractUpdateData.contractId.toString())
 
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
@@ -53,7 +43,7 @@ object ContractUpdateProposalFlow {
 
             // Creating the output.
             val output = ContractProposalState(
-                contractStateRef = inputContractStateAndRef.ref,
+                contractStateRef = inputContractStateAndRef?.ref,
                 status = ContractProposalStatus.Proposed,
                 contractId = contractUpdateData.contractId,
                 customerId = contractUpdateData.customerId,
@@ -65,16 +55,11 @@ object ContractUpdateProposalFlow {
                 proposee = proposee,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
-                actionOwner = ourIdentity.name.organisation
+                actionOwner = ourIdentity.name.organisation,
+                action = ContractProposalAction.UPDATE
             )
 
-            // Creating the command.
-            //TODO:: Add multiple Commands based on
-            // Building the transaction.
-
-            // Obtain a reference from a notary we wish to use.
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
-
             val txBuilder = TransactionBuilder(notary)
             txBuilder.addOutputState(output, ContractContract.ID)
             txBuilder.addCommand(Command(ContractProposalContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
@@ -93,9 +78,9 @@ object ContractUpdateProposalFlow {
     }
 
     @InitiatedBy(Initiator::class)
-    class Responder(val counterpartySession: FlowSession) : FlowLogic<Unit>() {
+    class Responder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
         @Suspendable
-        override fun call() {
+        override fun call(): SignedTransaction {
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
                 override fun checkTransaction(stx: SignedTransaction) {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
@@ -108,7 +93,7 @@ object ContractUpdateProposalFlow {
 
             val txId = subFlow(signTransactionFlow).id
 
-            subFlow(ReceiveFinalityFlow(counterpartySession, txId))
+            return subFlow(ReceiveFinalityFlow(counterpartySession, txId))
         }
     }
 }

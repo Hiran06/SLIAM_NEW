@@ -1,9 +1,8 @@
 package com.r3.ncr.api.model
 
-import com.r3.ncr.api.model.enum.ServiceCategory
+import com.r3.ncr.cordapp.states.ServiceCategory
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
-import java.util.Random
 import javax.persistence.*
 
 @Entity

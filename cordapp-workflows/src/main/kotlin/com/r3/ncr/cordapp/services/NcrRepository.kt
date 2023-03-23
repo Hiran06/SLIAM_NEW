@@ -27,6 +27,14 @@ class NcrRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken()
 
     fun findAllAssetStateAndRef(): List<StateAndRef<AssetState>> = queryAll()
 
+    fun findAllContractStateAndRef(): List<StateAndRef<com.r3.ncr.cordapp.states.contract.ContractState>> = queryAll()
+
+    fun findStateAndRefByAssetId(assetId: UUID): StateAndRef<AssetState>? =
+        customQuerySingle(NcrSchemaV1.PersistentAsset::id, assetId)
+
+    fun findStateAndRefByContractId(contractId: UUID): StateAndRef<com.r3.ncr.cordapp.states.contract.ContractState>? =
+        customQuerySingle(NcrSchemaV1.PersistentContract::id, contractId)
+
     inline fun <reified S : QueryableState, T : PersistentState, V : Any> customQuerySingle(
         column: KProperty1<T, V?>,
         value: V

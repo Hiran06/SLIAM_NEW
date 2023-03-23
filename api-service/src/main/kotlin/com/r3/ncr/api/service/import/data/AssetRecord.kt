@@ -2,8 +2,10 @@ package com.r3.ncr.api.service.import.data
 
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
 
@@ -20,11 +22,11 @@ data class AssetRecord(
     val customerNbr: String?,
     val ncrSiteId: String?,
     val atDestination: Boolean = false,
-    val services: Array<String>? = null
+    val services: List<ServiceCategory>? = null
 
 )
 
-fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, site: Site?) = Asset(
+fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, site: Site?, services: MutableSet<Service>?) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -44,10 +46,10 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, cus
     isdeleted = false,
     customer = customer,
     site = site,
-    services =mutableSetOf()
+    services = services?:mutableSetOf()
 )
 
-fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, site: Site?) = Asset(
+fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, site: Site?, services: MutableSet<Service>?) = Asset(
     id = id,
     assetType = assetRecord.assetType,
     itemInstance = assetRecord.itemInstance!!,
@@ -67,5 +69,5 @@ fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: A
     isdeleted = false,
     customer = customer,
     site = site,
-    services = mutableSetOf()
+    services = services?:mutableSetOf()
 )

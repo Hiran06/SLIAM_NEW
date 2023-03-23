@@ -110,10 +110,10 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
         val errorMessage = StringBuilder()
         try {
             if(siteRecord.ncrSiteId.isNullOrBlank()){
-                errorMessage.append("NCR SiteId field can't be left blank")
+                errorMessage.append(" # NCR SiteId field can't be left blank")
             }
         } catch(e: Exception){
-            throw RecordValidationFailedException("Record validation failed")
+            throw RecordValidationFailedException(" # Record validation failed")
         }
 
         if(errorMessage.isNotBlank()){

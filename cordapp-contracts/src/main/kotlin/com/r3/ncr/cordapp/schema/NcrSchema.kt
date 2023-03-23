@@ -1,5 +1,6 @@
 package com.r3.ncr.cordapp.schema
 
+import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.io.Serializable
@@ -86,8 +87,8 @@ object NcrSchemaV1 : MappedSchema(
         val updatedAt: LocalDateTime?,
 
         @Column(name = "services")
-        @Convert(converter = ListStringConverter::class)
-        val services: List<String>?,
+        @Convert(converter = ServiceCategoryConverter::class)
+        val services: List<ServiceCategory>?,
 
         @Column(name = "contracts")
         @Convert(converter = ListStringConverter::class)
@@ -118,8 +119,8 @@ object NcrSchemaV1 : MappedSchema(
         val serviceUpdated: Boolean?,
 
         @Column(name = "services")
-        @Convert(converter = ListStringConverter::class)
-        val services: List<String>?,
+        @Convert(converter = ServiceCategoryConverter::class)
+        val services: List<ServiceCategory>?,
 
         @Column(name = "assets")
         @Convert(converter = ListStringConverter::class)
@@ -146,6 +147,23 @@ class ListStringConverter : AttributeConverter<List<String>, String> {
     override fun convertToEntityAttribute(dbData: String?): List<String>? {
         return if (dbData != null) {
             ArrayList(dbData.split(","))
+        }else{
+            null
+        }
+    }
+}
+
+@Converter
+class ServiceCategoryConverter : AttributeConverter<List<ServiceCategory>, String> {
+    override fun convertToDatabaseColumn(attribute: List<ServiceCategory>?): String? {
+        return attribute?.stream()
+            ?.map(ServiceCategory::toString)
+            ?.collect(Collectors.joining(","))
+    }
+
+    override fun convertToEntityAttribute(dbData: String?): List<ServiceCategory>? {
+        return if (dbData != null) {
+            ArrayList(dbData.split(",")).map{ ServiceCategory.valueOf(it)}
         }else{
             null
         }

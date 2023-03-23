@@ -1,6 +1,7 @@
 package com.r3.ncr.cordapp.states.contract
 
 import com.r3.ncr.cordapp.contracts.ContractProposalContract
+import com.r3.ncr.cordapp.states.ServiceCategory
 import net.corda.core.contracts.BelongsToContract
 import net.corda.core.contracts.LinearState
 import net.corda.core.contracts.StateRef
@@ -17,12 +18,13 @@ data class ContractProposalState(
     val contractId: UUID,
     val customerId: UUID?,
     val assets: List<String>? = emptyList(),
-    val services: List<String>? = emptyList(),
+    val services: List<ServiceCategory>? = emptyList(),
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
 
     val rejectionReason: String? = null,
     val actionOwner: String,
+    val action: ContractProposalAction,
 
     val owner: Party,
     val client: Party,
@@ -42,15 +44,22 @@ data class ContractUpdateData(
     val contractId: UUID,
     val customerId: UUID?,
     val assets: List<String>?,
-    val services: List<String>?
+    val services: List<ServiceCategory>?
 )
 
 @CordaSerializable
 enum class ContractProposalStatus {
+    PendingApproval,
     Initialized,
     Proposed,
     Accepted,
     AutoAccepted,
     Rejected,
     Deleted
+}
+
+enum class ContractProposalAction {
+    ADD,
+    UPDATE,
+    DELETE
 }

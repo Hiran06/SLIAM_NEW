@@ -1,5 +1,6 @@
 package com.r3.ncr.cordapp.contracts
 
+import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.contract.ContractProposalState
 import com.r3.ncr.cordapp.states.contract.ContractState
 import net.corda.core.contracts.CommandData
@@ -34,6 +35,7 @@ class ContractProposalContract : Contract {
                     "This transaction should only output one state".using(tx.outputs.size == 1)
                     "This transaction should output one ContractProposalState".using(tx.outputsOfType<ContractProposalState>().size == 1)
                     "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
+                    "This transaction should have Customer for ContractProposalState".using(tx.outputsOfType<ContractProposalState>()[0].customerId != null)
                 }
             }
 

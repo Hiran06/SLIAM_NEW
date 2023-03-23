@@ -4,9 +4,12 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.asset.*
+import net.corda.core.contracts.StateAndRef
 import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.flows.*
 import net.corda.core.node.services.queryBy
@@ -23,26 +26,29 @@ object AssetProposalAcceptanceFlow {
 
         @Suspendable
         override fun call(): FlowResult<AssetUpdateData> {
+            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
+
             // Retrieving the input from the vault.
             val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputProposalStateAndRef = serviceHub.vaultService.queryBy<AssetProposalState>(inputProposalStateCriteria).states.single()
             val inputProposalState = inputProposalStateAndRef.state.data
 
-            val inputAssetCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier(null, inputProposalState.assetId)))
-            val inputAssetStateAndRef = serviceHub.vaultService.queryBy<AssetState>(inputAssetCriteria).states.single()
-            val inputAssetState = inputAssetStateAndRef.state.data
+            val inputAssetStateAndRef: StateAndRef<AssetState>? = ncrRepository.findStateAndRefByAssetId(inputProposalState.assetId)
+                ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, inputProposalState.assetId.toString())
+            val inputAssetState = inputAssetStateAndRef?.state?.data
 
             // Creating the output.
-            val outputProposalState = inputProposalState.copy(status = AssetProposalStatus.Accepted, assetStateRef = inputAssetStateAndRef.ref)
+            val outputProposalState = inputProposalState.copy(status = AssetProposalStatus.Accepted, assetStateRef = inputAssetStateAndRef?.ref)
 
             //TODO:: Compare the latest AssetState and update the flag accordingly
-            val locationUpdated = inputAssetState.siteId != inputProposalState.siteId || inputAssetState.atDestination != inputProposalState.atDestination
-            val contractUpdated = (inputAssetState.contracts?: emptyList()) equalsIgnoreOrder (outputProposalState.contracts?: emptyList())
-            val serviceUpdated  = (inputAssetState.services?: emptyList()) equalsIgnoreOrder (outputProposalState.services?: emptyList())
-            val ownerUpdated = inputProposalState.customerId != inputAssetState.customerId
+            val locationUpdated = inputAssetState?.siteId != inputProposalState.siteId || inputAssetState?.atDestination != inputProposalState.atDestination
+            val contractUpdated = (inputAssetState?.contracts?: emptyList()) equalsIgnoreOrder (outputProposalState.contracts?: emptyList())
+            val serviceUpdated  = (inputAssetState?.services?: emptyList()) equalsIgnoreOrder (outputProposalState.services?: emptyList())
+            val ownerUpdated = inputProposalState.customerId != inputAssetState?.customerId
             val serviceMismatched = false
 
-            val outputAssetState = inputAssetState.copy(status = AssetStatus.Updated,
+            val outputAssetState = inputAssetState?.copy(
+                status = AssetStatus.Updated,
                 serviceProviderId = inputProposalState.serviceProviderId,
                 softwareKeyId = inputProposalState.softwareKeyId,
                 customerId = if(ownerUpdated) inputProposalState.customerId else inputAssetState.customerId,
@@ -67,10 +73,10 @@ object AssetProposalAcceptanceFlow {
             val notary = inputProposalStateAndRef.state.notary
             val txBuilder = TransactionBuilder(notary)
             txBuilder.addInputState(inputProposalStateAndRef)
-            txBuilder.addInputState(inputAssetStateAndRef)
+            txBuilder.addInputState(inputAssetStateAndRef!!)
 
             txBuilder.addOutputState(outputProposalState, AssetProposalContract.ID)
-            txBuilder.addOutputState(outputAssetState, AssetContract.ID)
+            txBuilder.addOutputState(outputAssetState!!, AssetContract.ID)
             txBuilder.addCommand(AssetProposalContract.Commands.Accept(), requiredSigners)
             txBuilder.addCommand(AssetContract.Commands.Updated(), requiredSigners)
 
@@ -87,7 +93,7 @@ object AssetProposalAcceptanceFlow {
             subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
 
             return FlowResult.Success(AssetUpdateData(
-                assetId = outputAssetState.linearId.id,
+                assetId = outputAssetState?.linearId?.id!!,
                 serviceProviderId = outputAssetState.serviceProviderId,
                 softwareKeyId = outputAssetState.softwareKeyId,
                 customerId = outputAssetState.customerId,
@@ -101,9 +107,9 @@ object AssetProposalAcceptanceFlow {
     }
 
     @InitiatedBy(Initiator::class)
-    class Responder(val counterpartySession: FlowSession) : FlowLogic<Unit>() {
+    class Responder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
         @Suspendable
-        override fun call() {
+        override fun call(): SignedTransaction {
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
                 override fun checkTransaction(stx: SignedTransaction) {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
@@ -116,7 +122,7 @@ object AssetProposalAcceptanceFlow {
 
             val txId = subFlow(signTransactionFlow).id
 
-            subFlow(ReceiveFinalityFlow(counterpartySession, txId))
+            return subFlow(ReceiveFinalityFlow(counterpartySession, txId))
         }
     }
 }

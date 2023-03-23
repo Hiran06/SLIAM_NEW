@@ -107,7 +107,7 @@ components:
           type: string
           format: date-time
           example: "2023-01-16 11:39:50"
-        isactive:
+        active:
           type: boolean
           example: true
 
@@ -123,7 +123,7 @@ components:
           type: string
         customerName:
           type: string
-        contactName:
+        contactPerson:
           type: string
         primaryEmail:
           type: string
@@ -137,7 +137,15 @@ components:
           type: string
         hqCity:
           type: string
+        hqProvince:
+          type: string
+        hqPostalcode:
+          type: string
+        hqCounty:
+          type: string
         hqCountry:
+          type: string
+        createdBy:
           type: string
         createdAt:
           type: string
@@ -145,15 +153,22 @@ components:
         updatedAt:
           type: string
           format: date-time
-        isactive:
+        active:
           type: boolean
-
+        assetCount:
+          type: integer
+        contractCount:
+          type: integer
+        siteCount:
+          type: integer
     Asset :
       type: object
       required:
         - itemInstance
       properties:
         id:
+          type: string
+        assetType:
           type: string
         itemInstance:
           type: string
@@ -167,11 +182,18 @@ components:
           type: string
         owner:
           type: string
-        isRetired:
-          type: string
-        contractId:
+        retired:
           type: string
         status:
+          type: string
+          enum:
+            - PendingApproval
+            - Initialized
+            - Deleted
+            - Updated
+        createdBy:
+          type: string
+        updatedBy:
           type: string
         createdAt:
           type: string
@@ -179,8 +201,16 @@ components:
         updatedAt:
           type: string
           format: date-time
-        isactive:
+        active:
           type: boolean
+        customer:
+          type: object
+        site:
+          type: object
+        contracts:
+          type: array
+        services:
+          type: array
 
     Site:
       type: object
@@ -195,7 +225,7 @@ components:
           type: string
         name:
           type: string
-        orginalCorp:
+        originalCorp:
           type: string
         branchNo:
           type: string
@@ -215,19 +245,23 @@ components:
           type: string
         province:
           type: string
-        country:
-          type: string
         postalCode:
+          type: string
+        country:
           type: string
         geotag:
          type: string
-        serviceLocationcode:
+        serviceLocationCode:
           type: string
         siteUsage:
           type: string
-        channelOrgcode:
+        channelOrgCode:
           type: string
         sitePrefLang:
+          type: string
+        createdBy:
+          type: string
+        updatedBy:
           type: string
         createdAt:
           type: string
@@ -235,7 +269,7 @@ components:
         updatedAt:
           type: string
           format: date-time
-        isactive:
+        active:
           type: boolean
 
     Contract:
@@ -247,32 +281,40 @@ components:
           type: string
         contractNbr:
           type: string
-        customerId:
-          type: string
         category:
           type: string
         customer:
           $ref: '#/components/schemas/Customer'
-        assetCount:
-          type: integer
         ncrId:
           type: string
         status:
           type: string
+          enum:
+            - Initialized
+            - PendingApproval
+            - Updated
         startDate:
           type: string
           format: date-time
         endDate:
           type: string
           format: date-time
+        createdBy:
+          type: string
+        updatedBy:
+          type: string
         createdAt:
           type: string
           format: date-time
         updatedAt:
           type: string
           format: date-time
-        isactive:
+        active:
           type: boolean
+        assets:
+          type: array
+        services:
+          type: array
 
     ContractDoc:
       type: object
@@ -293,7 +335,7 @@ components:
         updatedAt:
           type: string
           format: date-time
-        isactive:
+        active:
           type: boolean
 
     CodeLookup:
@@ -317,7 +359,7 @@ components:
         updatedAt:
           type: string
           format: date-time
-        isactive:
+        active:
           type: boolean
 
     Service:
@@ -329,11 +371,9 @@ components:
           type: string
         serviceNbr:
           type: string
-        description:
+        serviceCategory:
           type: string
-        contractId:
-          type: string
-        siteId:
+        serviceDesc:
           type: string
         createdAt:
           type: string
@@ -341,7 +381,7 @@ components:
         updatedAt:
           type: string
           format: date-time
-        isactive:
+        active:
           type: boolean
 
 
@@ -383,33 +423,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot login"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /refreshAccessToken:
     post:
@@ -439,33 +466,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot login"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   # Endpoints related to User management
   /users:
@@ -517,33 +530,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot create new User"
-                }
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /users/{user-id}:
     get:
@@ -574,33 +572,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-404",
-                  "message": "The specified user does not exist"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions to perform this action"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
+
     put:
       summary: update existing User
       operationId: updateUser
@@ -635,34 +621,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update User"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
-
 
   # Customer-related endpoints
   /customers:
@@ -716,33 +688,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot create new Customer"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /customers/{customer-id}:
     get:
@@ -773,33 +732,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-404",
-                  "message": "The specified customer does not exist"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The customer does not have the required permissions to perform this action"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
+
     put:
       summary: update existing Customer
       operationId: updateCustomer
@@ -834,33 +781,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Customer"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The customer does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
 
   # Assets-related endpoints
@@ -887,11 +821,32 @@ paths:
             type: integer
         - name: size
           in: query
-          description: Pagination parameter indicates per oage size
+          description: Pagination parameter indicates per page size
           required: false
           example: 10
           schema:
             type: integer
+        - name: customerId
+          in: query
+          description: customerId parameter to filter out the result based on customerId
+          required: false
+          example: 2345-7462562-3cba-326adc
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: filter based on status
+          required: false
+          example: PendingApproval
+          schema:
+            type: string
+        - name: contractId
+          in: query
+          description: filter based on contractId
+          required: false
+          example: 32556-c35b-6cab-bca565
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -928,103 +883,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot create new Asset"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
-
-  /assets/findByContract:
-    get:
-      summary: returns all assets belongs to Contract
-      operationId: findAssetByContractId
-      description: Returns all assets belongs to Contract
-      parameters:
-          - name: Content-Type
-            in: header
-            description: Content-Type of request Payload
-            required: false
-            schema:
-              type: string
-          - name: contract-id
-            in: query
-            description: Contract Id
-            required: true
-            schema:
-              type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Asset'
-
-  /assets/findByCustomer:
-    get:
-      summary: returns all assets belongs to Customer
-      operationId: findAssetByCustomerId
-      description: Returns all assets belongs to Customer
-      parameters:
-        - name: Content-Type
-          in: header
-          description: Content-Type of request Payload
-          required: false
-          schema:
-            type: string
-        - name: contract-id
-          in: query
-          description: Contract Id
-          required: true
-          schema:
-            type: string
-        - name: page
-          in: query
-          description: Pagination parameter indicates Page No
-          required: false
-          examples: { 0,1,2,3,4 }
-          schema:
-            type: integer
-        - name: size
-          in: query
-          description: Pagination parameter indicates per oage size
-          required: false
-          example: 10
-          schema:
-            type: integer
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Asset'
 
   /assets/{id}:
     get:
@@ -1055,33 +926,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-404",
-                  "message": "The specified asset does not exist"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The asset does not have the required permissions to perform this action"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
+
     put:
       summary: update existing Asset
       operationId: updateAsset
@@ -1116,33 +975,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Asset"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The asset does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /assets/{id}/accept:
     patch:
@@ -1171,33 +1017,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update asset"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /assets/{id}/reject:
     patch:
@@ -1226,33 +1059,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Asset"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
     post:
       summary: Create a site
@@ -1294,33 +1114,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot create new Site"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /customers/sites/{id}:
     get:
@@ -1350,17 +1157,11 @@ paths:
                 items:
                   $ref: '#/components/schemas/Site'
 
-  /customers/{customer-id}/sites/{site-id}:
+  /sites/{site-id}:
     put:
       summary: To update customer site
       operationId: updateSite
       parameters:
-        - name: customer-id
-          in: path
-          description: Customer Id
-          required: true
-          schema:
-            type: string
         - name: site-id
           in: path
           description: The PK of the site to update
@@ -1390,34 +1191,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Site"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The site does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
-
 
   # Contract-related endpoints
   /contracts:
@@ -1431,6 +1218,18 @@ paths:
         - name: Content-Type
           in: header
           description: Content-Type of request Payload
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Contract status
+          required: false
+          schema:
+            type: string
+        - name: customerId
+          in: query
+          description: Customer Id
           required: false
           schema:
             type: string
@@ -1471,33 +1270,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot create new Contract"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /contracts/{id}:
     get:
@@ -1528,33 +1314,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-404",
-                  "message": "The specified contract does not exist"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions to perform this action"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
+
     put:
       summary: update existing Contract
       operationId: updateContract
@@ -1588,90 +1362,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Contract"
-                }
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions"
-                }
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
-  /contracts/findByCustomerId:
-    get:
-      summary: Find contracts by Customer Id
-      operationId: findByCustomerId
-      tags:
-        - Contracts
-      description: find contracts by Customer id
-      parameters:
-        - name: customer-id
-          in: query
-          description: The Customer Id
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Contract'
-        '404':
-          description: Cannot find the specified contract
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-404",
-                  "message": "The specified contract does not exist"
-                }
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions to perform this action"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /contracts/{id}/accept:
     patch:
@@ -1700,33 +1404,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Contract"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /contracts/{id}/reject:
     patch:
@@ -1755,369 +1446,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Contract"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
-  # Service-related endpoints
-  /contracts/{id}/services:
-    get:
-      tags:
-        - Services
-      summary: List all Services
-      description: Returns a list of Services
-      operationId: listServices
-      parameters:
-        - name: Content-Type
-          in: header
-          description: Content-Type of request Payload
-          required: false
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Service'
-
-    post:
-      summary: Creates a service
-      operationId: createService
-      tags:
-        - Services
-      description: Creates a new service
-      requestBody:
-        description: 'The service to add'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Service'
-      responses:
-        '201':
-          description: service created successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Service'
-        '400':
-          description: There was an error with the services data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot create new Asset"
-                }
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
-
-  /contracts/{id}/services/findByContract:
-    get:
-      summary: returns services belongs to Contract
-      operationId: findServicesByContract
-      description: Returns all services belongs to particular Contract
-      parameters:
-        - name: Content-Type
-          in: header
-          description: Content-Type of request Payload
-          required: false
-          schema:
-            type: string
-        - name: contract-id
-          in: query
-          description: Contract Id
-          required: true
-          schema:
-            type: string
-
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Service'
-
-  /contracts/{id}/services/{id}:
-    get:
-      summary: Get an service by id
-      operationId: findService
-      tags:
-        - Services
-      description: Look up a specific service by id
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the service to find
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Service'
-        '404':
-          description: Cannot find the specified service
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-404",
-                  "message": "The specified service does not exist"
-                }
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The service does not have the required permissions to perform this action"
-                }
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
-    put:
-      summary: update existing Service
-      operationId: updateService
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the service to update
-          required: true
-          schema:
-            type: string
-      tags:
-        - Services
-      description: Update service
-      requestBody:
-        description: 'The service to update'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Service'
-
-      responses:
-        '201':
-          description: service updated successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Service'
-        '400':
-          description: There was an error with the service data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Service"
-                }
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The service does not have the required permissions"
-                }
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
-
-  /contracts/{id}/services/{id}/accept:
-    patch:
-      summary: accept service
-      operationId: acceptService
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the service to accept
-          required: true
-          schema:
-            type: string
-      tags:
-        - Sites
-      description: accept service
-      responses:
-        '200':
-          description: service accepted.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Site'
-        '400':
-          description: There was an error with the site data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Site"
-                }
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions"
-                }
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
-
-  /contracts/{id}/services/{id}/reject:
-    patch:
-      summary: reject service
-      operationId: rejectService
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the service to reject
-          required: true
-          schema:
-            type: string
-      tags:
-        - Services
-      description: reject service
-      responses:
-        '200':
-          description: service rejected.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Service'
-        '400':
-          description: There was an error with the site data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Site"
-                }
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions"
-                }
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   # Site-related endpoints
   /sites:
@@ -2170,33 +1513,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot create new Asset"
-                }
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /sites/findByCustomer:
     get:
@@ -2256,33 +1584,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-404",
-                  "message": "The specified site does not exist"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The site does not have the required permissions to perform this action"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
+
     put:
       summary: update existing Site
       operationId: updateSite
@@ -2317,143 +1633,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Site"
-                }
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The site does not have the required permissions"
-                }
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
-  /sites/{id}/accept:
-    patch:
-      summary: accept site
-      operationId: acceptSite
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the site to accept
-          required: true
-          schema:
-            type: string
-      tags:
-        - Sites
-      description: accept site
-      responses:
-        '200':
-          description: site accepted.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Site'
-        '400':
-          description: There was an error with the site data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Site"
-                }
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions"
-                }
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
-  /sites/{id}/reject:
-    patch:
-      summary: reject site
-      operationId: rejectSite
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the site to reject
-          required: true
-          schema:
-            type: string
-      tags:
-        - Sites
-      description: reject site
-      responses:
-        '200':
-          description: site rejected.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Site'
-        '400':
-          description: There was an error with the site data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update Site"
-                }
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The contract does not have the required permissions"
-                }
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   # Code lookups related endpoints
   /code-lookups:
@@ -2507,33 +1700,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot create new code-lookup entry"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The user does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /code-lookups/{id}:
     get:
@@ -2557,43 +1737,31 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ContractDoc'
+                  $ref: '#/components/schemas/CodeLookup'
         '404':
           description: Cannot find the specified code-lookup
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-404",
-                  "message": "The specified code-lookup does not exist"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The code-lookup does not have the required permissions to perform this action"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
+
     put:
-      summary: update existing Contract
-      operationId: updateContract
+      summary: update existing lookup entry
+      operationId: updateCodeLook
       parameters:
         - name: id
           in: path
@@ -2602,7 +1770,7 @@ paths:
           schema:
             type: string
       tags:
-        - Contracts
+        - CodeLookups
       description: Update code-lookup
       requestBody:
         description: 'The code-lookup to add'
@@ -2610,47 +1778,34 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ContractDoc'
+              $ref: '#/components/schemas/CodeLookup'
       responses:
         '201':
           description: code-lookup updated successfully.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ContractDoc'
+                $ref: '#/components/schemas/CodeLookup'
         '400':
           description: There was an error with the code-lookup data provided
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-400",
-                  "message": "Cannot update ContractDoc"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The code-lookup does not have the required permissions"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
 
   /code-lookups/findByCategory:
     get:
@@ -2674,37 +1829,24 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/ContractDoc'
+                  $ref: '#/components/schemas/CodeLookup'
         '404':
           description: Cannot find the specified code-lookup
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-404",
-                  "message": "The specified code-lookup does not exist"
-                }
+
         '401':
           description: Unauthorised
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-401",
-                  "message": "The code-lookup does not have the required permissions to perform this action"
-                }
+
         default:
           description: unexpected error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
-              example:
-                {
-                  "code": "ERR-500",
-                  "message": "There was a problem executing the request"
-                }
