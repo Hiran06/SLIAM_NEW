@@ -83,32 +83,14 @@ const SingleAsset = () => {
       children: <NCRServicesTable tableData={serviceData!} />,
     },
   ];
-
-  const moveHistoryItems: TabsProps['items'] = [
-    {
-      label: 'Map View',
-      key: 'pending-tasks',
-      children: (
-        <AssetMap
-          redData={moveHistory.reconLocations}
-          blueData={moveHistory.pastLocations}
-          greenData={moveHistory.currentLocation}
-          height={576}
-        />
-      ),
-    },
-    {
-      label: 'Table View',
-      key: 'asset-services',
-      children: (
-        <>
-          <MoveHistoryTable tableData={moveHistoryData!} />
-          <br />
-          <MoveHistoryReconciliationTable tableData={moveHistoryData!} />
-        </>
-      ),
-    },
-  ];
+  const convertGeotagData = (geotagPoint?: string) => {
+    const latLonArray = geotagPoint.split(', ');
+    const latLon: LatLngTuple = [
+      Number(latLonArray[0]),
+      Number(latLonArray[1]),
+    ];
+    return latLon;
+  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -147,6 +129,9 @@ const SingleAsset = () => {
       const response = await AssetsService.getAssetByID(assetID);
       console.log(response.data);
       setSingleAsset(response.data);
+      console.log('GEOTAAAAGGGGG');
+      console.log(response.data.site.geotag);
+      console.log(convertGeotagData(response.data.site.geotag));
       fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
@@ -239,6 +224,49 @@ const SingleAsset = () => {
       </Tag>
     );
   };
+
+  const moveHistoryItems: TabsProps['items'] = [
+    {
+      label: 'Map View',
+      key: 'pending-tasks',
+      children: (
+        <AssetMap
+          redData={moveHistory.reconLocations}
+          blueData={moveHistory.pastLocations}
+          greenData={[
+            {
+              address: '100 Broadway'.concat(
+                ', ',
+                'New York',
+                ', ',
+                'New York',
+                ' ',
+                '10001',
+                ', ',
+                'USA'
+              ),
+              // eslint-disable-next-line
+              serial: singleAsset?.serialNbr,
+              locationStatus: 'curr',
+              coords: convertGeotagData(singleAsset.site.geotag),
+            },
+          ]}
+          height={576}
+        />
+      ),
+    },
+    {
+      label: 'Table View',
+      key: 'asset-services',
+      children: (
+        <>
+          <MoveHistoryTable tableData={moveHistoryData!} />
+          <br />
+          <MoveHistoryReconciliationTable tableData={moveHistoryData!} />
+        </>
+      ),
+    },
+  ];
 
   return (
     <Row gutter={20} className="h-full">

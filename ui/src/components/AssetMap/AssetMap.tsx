@@ -105,7 +105,7 @@ const AssetMap: React.FC<Props> = ({
             position={coord}
             icon={redIcon}
             title={'Serial: '.concat(
-              redData[0].serial,
+              redData[0].serial!,
               '\n',
               'Logged Address: ',
               redData[0].address,
@@ -114,7 +114,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/assets/', redData[index].serial));
+                navigate(getPath().concat('/assets/', redData[index].serial!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -132,7 +132,7 @@ const AssetMap: React.FC<Props> = ({
               }}
             >
               {'Serial: '.concat(
-                redData[0].serial,
+                redData[0].serial!,
                 '\n',
                 'Logged Address: ',
                 redData[0].address,
@@ -149,14 +149,16 @@ const AssetMap: React.FC<Props> = ({
             position={coord}
             icon={greenIcon}
             title={'Serial: '.concat(
-              greenData[index].serial,
+              greenData[index].serial!,
               '\n',
               'Address: ',
               greenData[index].address
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/assets/', greenData[index].serial));
+                navigate(
+                  getPath().concat('/assets/', greenData[index].serial!)
+                );
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -168,7 +170,7 @@ const AssetMap: React.FC<Props> = ({
           >
             <Popup>
               {'Serial: '.concat(
-                greenData[index].serial,
+                greenData[index].serial!,
                 '\n',
                 'Address: ',
                 greenData[index].address
@@ -183,14 +185,14 @@ const AssetMap: React.FC<Props> = ({
             position={coord}
             icon={blueIcon}
             title={'Serial: '.concat(
-              blueData[index].serial,
+              blueData[index].serial!,
               '\n',
               'Address: ',
               blueData[index].address
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/assets/', blueData[index].serial));
+                navigate(getPath().concat('/assets/', blueData[index].serial!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -202,7 +204,7 @@ const AssetMap: React.FC<Props> = ({
           >
             <Popup>
               {'Serial: '.concat(
-                blueData[index].serial,
+                blueData[index].serial!,
                 '\n',
                 '\nAddress: ',
                 blueData[index].address,
@@ -220,7 +222,7 @@ const AssetMap: React.FC<Props> = ({
             position={coord}
             icon={yellowIcon}
             title={'Serial: '.concat(
-              yellowData[index].serial,
+              yellowData[index].serial!,
               '\n',
               'Address: ',
               yellowData[index].address
@@ -228,7 +230,7 @@ const AssetMap: React.FC<Props> = ({
             eventHandlers={{
               click: (e) => {
                 navigate(
-                  getPath().concat('/assets/', yellowData[index].serial)
+                  getPath().concat('/assets/', yellowData[index].serial!)
                 );
               },
               mouseover: (e) => {
@@ -241,7 +243,7 @@ const AssetMap: React.FC<Props> = ({
           >
             <Popup>
               {'Serial: '.concat(
-                yellowData[index].serial,
+                yellowData[index].serial!,
                 '\n',
                 'Address: ',
                 yellowData[index].address
@@ -256,14 +258,14 @@ const AssetMap: React.FC<Props> = ({
             position={coord}
             icon={redIcon}
             title={'Site No.: '.concat(
-              siteData[index].serial,
+              siteData[index].serial!,
               '\n',
               'Address: ',
               siteData[index].address
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/sites/', siteData[index].serial));
+                navigate(getPath().concat('/sites/', siteData[index].serial!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -275,7 +277,7 @@ const AssetMap: React.FC<Props> = ({
           >
             <Popup>
               {'Site No.: '.concat(
-                siteData[index].serial,
+                siteData[index].serial!,
                 '\n',
                 '\nAddress: ',
                 siteData[index].address
