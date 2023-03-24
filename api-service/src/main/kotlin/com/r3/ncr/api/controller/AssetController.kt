@@ -7,6 +7,7 @@ import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ServiceService
 import com.r3.ncr.api.service.SiteService
+import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -102,13 +103,33 @@ class AssetController(
     }
 
     @GetMapping("/{assetId}/history")
-    fun listAssetActivityHistory(@RequestParam assetId: String,
+    fun listAssetActivityHistory(@PathVariable assetId: String,
                                  @RequestParam(defaultValue = "0") page: Int,
                                  @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
         logger.info("getting asset history list")
         return try {
-            val asset = assetService.getAssetById(assetId)
-            ResponseEntity(asset, HttpStatus.OK)
+            val assetHistoryList = assetService.listActivityHistoryByAsset(assetId)
+            ResponseEntity(assetHistoryList, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    @GetMapping("/{assetId}/pending-action")
+    fun listPendingActionItems(@PathVariable assetId: String,
+                               @RequestParam customerId: String?,
+                               @RequestParam proposalStatus: AssetProposalStatus?,
+                               @RequestParam(defaultValue = "0") page: Int,
+                               @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
+        logger.info("getting asset pending action Items")
+        return try {
+            val assetPendingActionItems = assetService.listOpenProposal(assetId, customerId, proposalStatus)
+            ResponseEntity(assetPendingActionItems, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(

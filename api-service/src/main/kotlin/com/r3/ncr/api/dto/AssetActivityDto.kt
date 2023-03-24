@@ -7,8 +7,8 @@ import java.time.LocalDateTime
 import java.util.*
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-data class AssetHistoryDto (
-
+data class AssetActivityDto (
+    val assetId: String? = null,
     val historyStateId: String? = null,
     val status: AssetStatus,
     val customer: CustomerDto?,

@@ -39,9 +39,11 @@ object AutomatedAssetIssueFlow {
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
+            val assetId = UUID.randomUUID()
             //Building the output Asset state based on AssetData
             val outputAsset = AssetState(
                 status = AssetStatus.Initialized,
+                assetId = assetId,
                 productId = assetData.productId,
                 serialNbr = assetData.serialNbr,
                 customerId = assetData.customerId,
@@ -85,7 +87,7 @@ object AutomatedAssetIssueFlow {
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
-                action = AssetProposalAction.ADD
+                action = AssetProposalAction.ISSUE
             )
 
             lateinit var txBuilder: TransactionBuilder

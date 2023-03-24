@@ -32,7 +32,7 @@ data class CustomerDto(
 
 ) {
 
-    constructor(id: String, customerNbr: String, customerName: String, assetCount: Int? = 0, contractCount: Int? = 0, siteCount: Int? = 0) : this(
+    constructor(id: String?, customerNbr: String, customerName: String, assetCount: Int? = 0, contractCount: Int? = 0, siteCount: Int? = 0) : this(
         id = id,
         customerNbr = customerNbr,
         customerName = customerName,
