@@ -10,11 +10,13 @@ import {
   TablePaginationConfig,
   Tag,
   Input,
+  Select,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
+import AssetsService from '../../../APIServices/AssetsService';
 import CustomerService from '../../../APIServices/CustomerService';
 import { CustomerType } from '../../../models/CustomerType';
 
@@ -33,6 +35,9 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
   const [data, setData] = useState<CustomerType[]>();
   const [loading, setLoading] = useState(false);
   const [loadingTable, setLoadingTable] = useState(false);
+  const [searchField, setSearchField] = useState('customerName');
+  const { Search } = Input;
+  const { Option } = Select;
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -40,7 +45,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
     },
   });
   const navigate = useNavigate();
-  const { Search } = Input;
 
   const getSingleCustomerView = (customerID: string) => {
     navigate(`/ncr/customers/${customerID}/overview`);
@@ -114,14 +118,28 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
   const onSearch = async (value: string) => {
     setLoadingTable(true);
     try {
-      const response = await CustomerService.getCustomerBySearchTerm(value);
+      const response = await CustomerService.getCustomers(
+        `?${searchField}=${value}`
+      );
       setData(response.data);
       setLoadingTable(false);
     } catch (error: any) {
+      console.log(error);
       setData([]);
       setLoadingTable(false);
     }
   };
+
+  const selectBefore = (
+    <Select
+      defaultValue="customerName"
+      value={searchField}
+      onChange={(e) => setSearchField(e)}
+    >
+      <Option value="customerNbr">Customer Number</Option>
+      <Option value="customerName">Customer Name</Option>
+    </Select>
+  );
 
   return (
     <Row className="h-full">
@@ -129,9 +147,11 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
         <Card title="Customers" className="h-full">
           <div className="search-bar">
             <Search
-              placeholder="Search by Customer Name or Customer Number"
+              addonBefore={selectBefore}
+              placeholder={`Search by ${searchField}`}
               enterButton="Search"
               size="large"
+              allowClear
               onSearch={(e) => onSearch(e)}
             />
           </div>

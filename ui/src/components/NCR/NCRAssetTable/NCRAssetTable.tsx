@@ -1,3 +1,5 @@
+import { table } from 'console';
+
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -287,6 +289,10 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   ];
 
+  useEffect(() => {
+    setData(tableData);
+  }, [tableData]);
+
   const onSearch = async (value: string) => {
     setLoadingTable(true);
     let apiPath: string;
@@ -325,7 +331,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           <div className="search-bar">
             <Search
               addonBefore={selectBefore}
-              placeholder={`Search for ${searchField}`}
+              placeholder={`Search by ${searchField}`}
               enterButton="Search"
               size="large"
               allowClear

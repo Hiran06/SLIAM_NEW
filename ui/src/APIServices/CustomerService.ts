@@ -9,28 +9,10 @@ import { CustomerType } from '../models/CustomerType';
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
-const getCustomers = async () => {
+const getCustomers = async (params?: string) => {
+  if (!params) params = '';
   try {
-    const response = await axiosDefault.get(`customers`, {});
-    return response;
-  } catch (error) {
-    throw error;
-  }
-};
-
-/**
- * @remarks
- * Used for searching for a customer.
- *
- * @returns
- * AxiosResponse which resolves either in an error or response data
- */
-const getCustomerBySearchTerm = async (searchTerm?: string) => {
-  try {
-    const response = await axiosDefault.get(
-      `customers?customerName=${searchTerm}`,
-      {}
-    );
+    const response = await axiosDefault.get(`customers${params}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -110,5 +92,4 @@ export default {
   getCustomerByID,
   deleteCustomer,
   updateCustomer,
-  getCustomerBySearchTerm,
 };
