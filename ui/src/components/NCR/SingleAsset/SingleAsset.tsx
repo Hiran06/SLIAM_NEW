@@ -86,7 +86,7 @@ const SingleAsset = () => {
   const convertGeotagData = (geotagPoint: string | undefined) => {
     // eslint-disable-next-line
     // @ts-ignore
-    const latLonArray = geotagPoint.split(', ')!;
+    const latLonArray = geotagPoint.split(', ');
     const latLon: LatLngTuple = [
       Number(latLonArray[0]),
       Number(latLonArray[1]),
@@ -250,7 +250,8 @@ const SingleAsset = () => {
               // eslint-disable-next-line
               serial: singleAsset?.serialNbr!,
               locationStatus: 'curr',
-              coords: convertGeotagData(singleAsset?.site?.geotag),
+              // eslint-disable-next-line
+              coords: convertGeotagData(singleAsset?.site?.geotag!),
             },
           ]}
           height={576}
