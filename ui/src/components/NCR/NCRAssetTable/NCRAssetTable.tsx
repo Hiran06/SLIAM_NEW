@@ -12,6 +12,8 @@ import {
   TableProps,
   Modal,
   Input,
+  Cascader,
+  Select,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -35,6 +37,7 @@ interface tableDataProps {
   columnParams?: ColumnsType<AssetType>;
   tableTitle?: string;
   tableAction: (actionRoute: string, actionID: string) => void;
+  isCustomer?: boolean;
 }
 
 const AssetTable: React.FC<tableDataProps> = ({
@@ -42,6 +45,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   columnParams,
   tableTitle,
   tableAction,
+  isCustomer,
 }) => {
   const { singleClient } = useClient();
   const [loading, setLoading] = useState(false);
@@ -50,6 +54,9 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const { Search } = Input;
+  const [searchField, setSearchField] = useState('customerId');
+  const { Option } = Select;
+
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'Active',
@@ -282,17 +289,34 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const onSearch = async (value: string) => {
     setLoadingTable(true);
+    let apiPath: string;
+    if (isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
+    } else {
+      apiPath = `?${searchField}=${value}`;
+    }
     try {
-      const response = await AssetsService.getAssets(
-        `?customerId=${singleClient?.id}&productId=${value}`
-      );
+      const response = await AssetsService.getAssets(apiPath);
       setData(response.data);
       setLoadingTable(false);
     } catch (error: any) {
+      console.log(error);
       setData([]);
       setLoadingTable(false);
     }
   };
+
+  const selectBefore = (
+    <Select
+      defaultValue="customerId"
+      value={searchField}
+      onChange={(e) => setSearchField(e)}
+    >
+      <Option value="customerId">Customer ID</Option>
+      <Option value="status">Status</Option>
+      <Option value="contractId">Contract ID</Option>
+    </Select>
+  );
 
   return (
     <Row>
@@ -300,9 +324,11 @@ const AssetTable: React.FC<tableDataProps> = ({
         <Card title={tableTitle || 'Assets'} className="h-full">
           <div className="search-bar">
             <Search
-              placeholder="Search by Serial Number"
+              addonBefore={selectBefore}
+              placeholder={`Search for ${searchField}`}
               enterButton="Search"
               size="large"
+              allowClear
               onSearch={(e) => onSearch(e)}
             />
           </div>
@@ -311,7 +337,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
-            dataSource={tableData}
+            dataSource={data}
             loading={loadingTable}
           />
         </Card>
