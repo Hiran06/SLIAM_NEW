@@ -2,6 +2,7 @@ package com.r3.ncr.api.service.criteria
 
 import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.dto.filter.ContractRequestFilter
+import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
@@ -129,6 +130,35 @@ object CriteriaSpecBuilderUtil {
                         )
                     )
                 }
+            }
+
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    fun buildCustomerSpecification(customerRequestFilter: CustomerRequestFilter?): Specification<Customer?> {
+        return Specification<Customer?> { root, cq, criteriaBuilder ->
+            val predicates: MutableList<Predicate> = ArrayList()
+
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
+
+            customerRequestFilter?.let{
+                if (!customerRequestFilter.customerNbr.isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("customerNbr"), customerRequestFilter.customerNbr)))
+                }
+
+                if (customerRequestFilter.customerName != null) {
+                    predicates.add(criteriaBuilder.like(root.get("customerName"), "%" + customerRequestFilter.customerName + "%"))
+                }
+
+                if (customerRequestFilter.searchKeyword != null){
+                        predicates.add(criteriaBuilder.or(
+                            criteriaBuilder.like(root.get("customerNbr"), "%" + customerRequestFilter.searchKeyword + "%"),
+                            criteriaBuilder.like(root.get("customerName"), "%" + customerRequestFilter.searchKeyword + "%"))
+                        )
+                }
+
             }
 
             criteriaBuilder.and(*predicates.toTypedArray())
