@@ -83,8 +83,10 @@ const SingleAsset = () => {
       children: <NCRServicesTable tableData={serviceData!} />,
     },
   ];
-  const convertGeotagData = (geotagPoint?: string) => {
-    const latLonArray = geotagPoint.split(', ');
+  const convertGeotagData = (geotagPoint: string | undefined) => {
+    // eslint-disable-next-line
+    // @ts-ignore
+    const latLonArray = geotagPoint.split(', ')!;
     const latLon: LatLngTuple = [
       Number(latLonArray[0]),
       Number(latLonArray[1]),
@@ -246,9 +248,9 @@ const SingleAsset = () => {
                 'USA'
               ),
               // eslint-disable-next-line
-              serial: singleAsset?.serialNbr,
+              serial: singleAsset?.serialNbr!,
               locationStatus: 'curr',
-              coords: convertGeotagData(singleAsset.site.geotag),
+              coords: convertGeotagData(singleAsset?.site?.geotag),
             },
           ]}
           height={576}
