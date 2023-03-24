@@ -9,16 +9,15 @@ import java.util.*
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class AssetUpdateProposalDto (
-
+    val proposalId: String,
     val status: AssetProposalStatus,
-    val assetId: UUID,
-    val serviceProviderId: UUID?,
-    val customerId: UUID?,
-    val siteId: UUID?,
+    val assetId: String,
+    val serviceProviderId: String? = null,
+    val customer: CustomerDto?,
+    val site: SiteDto?,
     val softwareKeyId: String?,
     val atDestination: Boolean? = false,
     val retired: Boolean? = false,
-    val deleteRequested: Boolean? = false,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
     val services: List<ServiceCategory>? = emptyList(),

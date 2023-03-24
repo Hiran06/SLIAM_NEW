@@ -1,7 +1,10 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.dto.filter.AssetRequestFilter
+import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -13,7 +16,7 @@ interface CustomerService {
 
     fun createCustomer(customer: Customer): String
     fun getCustomerById(customerId: String): Customer
-    fun listActiveCustomer(pageable: Pageable): Page<Customer>
+    fun listActiveCustomer(customerRequestFilter: CustomerRequestFilter, pageable: Pageable): Page<Customer>
     fun deleteCustomer(customerId: String)
     fun updateCustomer(customerId: String, modifiedCustomer: Customer): Customer
 }
@@ -30,8 +33,8 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
 
     override fun getCustomerById(customerId: String): Customer = customerRepository.findById(customerId).get()
 
-    override fun listActiveCustomer(pageable: Pageable): Page<Customer> {
-        return customerRepository.listActiveCustomerWithPagination(pageable)
+    override fun listActiveCustomer(customerRequestFilter: CustomerRequestFilter, pageable: Pageable): Page<Customer> {
+        return customerRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerSpecification(customerRequestFilter), pageable)
     }
 
     override fun updateCustomer(customerId: String, modifiedCustomer: Customer): Customer {

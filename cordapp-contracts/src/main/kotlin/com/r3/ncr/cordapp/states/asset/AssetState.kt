@@ -18,6 +18,7 @@ import java.util.UUID
 data class AssetState(
 
     val status: AssetStatus,
+    val assetId: UUID,
     val productId: String,
     val serialNbr: String,
     val customerId: UUID?,
@@ -47,7 +48,7 @@ data class AssetState(
     override fun generateMappedObject(schema: MappedSchema): PersistentState {
         if (schema is NcrSchemaV1) {
             return NcrSchemaV1.PersistentAsset(
-                linearId.id,
+                assetId,
                 status,
                 productId,
                 serialNbr,
@@ -95,6 +96,5 @@ enum class AssetStatus {
     PendingApproval,
     Initialized,
     Updated,
-    Retired,
-    Deleted
+    Retired
 }

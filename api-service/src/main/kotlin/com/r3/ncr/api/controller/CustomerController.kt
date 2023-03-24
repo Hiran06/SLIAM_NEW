@@ -2,9 +2,11 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.CustomerService
 import com.r3.ncr.api.service.KeycloakManagementService
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -46,13 +48,22 @@ class CustomerController(private var customerService: CustomerService, private v
     @GetMapping
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listActiveCustomer(
+        @RequestParam searchKeyword: String?,
+        @RequestParam customerNbr: String?,
+        @RequestParam customerName: String?,
+        @RequestParam active: Boolean?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
         logger.info("getting active user list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val customerPage = customerService.listActiveCustomer(pageable)
+            val customerPage = customerService.listActiveCustomer(CustomerRequestFilter(
+                customerNbr = customerNbr,
+                customerName = customerName,
+                searchKeyword = searchKeyword,
+                active = active
+            ), pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", customerPage.totalElements.toString())

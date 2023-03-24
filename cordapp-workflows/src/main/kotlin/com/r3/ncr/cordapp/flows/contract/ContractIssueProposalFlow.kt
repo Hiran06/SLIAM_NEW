@@ -40,9 +40,11 @@ object ContractIssueProposalFlow {
             val proposer = ourIdentity
             val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
 
+            val contractId = UUID.randomUUID()
             //Building the output Contract state based on ContractData
             val outputContractState = ContractState(
                 status = ContractStatus.PendingApproval,
+                contractId = contractId,
                 contractNbr = contractData.contractNbr,
                 customerId = contractData.customerId,
                 updatedAt = serviceHub.localDateTime(),
