@@ -108,7 +108,7 @@ class AssetController(
                                  @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
         logger.info("getting asset history list")
         return try {
-            val assetHistoryList = assetService.listActivityHistoryByAsset(assetId)
+            val assetHistoryList = assetService.listActivityHistoryByAsset(assetId, null)
             ResponseEntity(assetHistoryList, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -116,6 +116,24 @@ class AssetController(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
                     (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    @PatchMapping("/{assetId}/proposal/{proposalId}")
+    fun getProposalDetail(principal: Principal?,
+               @PathVariable assetId: String,
+               @PathVariable proposalId: String): ResponseEntity<Any?> {
+        logger.info("Get asset proposal by id $proposalId")
+        return try {
+            assetService.rejectUpdateProposal(assetId, proposalId, principal.getName())
+            ResponseEntity(proposalId, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.NOT_FOUND
             )
         }
     }
@@ -140,17 +158,15 @@ class AssetController(
         }
     }
 
-    @PatchMapping("/{assetId}/accept")
-    fun accept(@PathVariable assetId: String): ResponseEntity<Any?> {
-        logger.info("Accept asset by id $assetId")
+    @PatchMapping("/{assetId}/proposal/{proposalId}/accept")
+    fun accept(principal: Principal?,
+                @PathVariable assetId: String,
+               @PathVariable proposalId: String
+    ): ResponseEntity<Any?> {
+        logger.info("Accept asset proposal by id $proposalId")
         return try {
-            //TODO:: Impl Accept Asset Functionality
-
-
-
-
-
-            ResponseEntity(null, HttpStatus.OK)
+            assetService.acceptUpdateProposal(assetId, proposalId, principal.getName())
+            ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -161,16 +177,14 @@ class AssetController(
         }
     }
 
-
-    @PatchMapping("/{assetId}/reject")
-    fun reject(@PathVariable assetId: String): ResponseEntity<Any?> {
-        logger.info("Reject asset by id $assetId")
+    @PatchMapping("/{assetId}/proposal/{proposalId}/reject")
+    fun reject(principal: Principal?,
+               @PathVariable assetId: String,
+               @PathVariable proposalId: String): ResponseEntity<Any?> {
+        logger.info("Reject asset proposal by id $proposalId")
         return try {
-            //TODO:: Impl reject Asset Functionality
-
-
-
-            ResponseEntity(null, HttpStatus.OK)
+            assetService.rejectUpdateProposal(assetId, proposalId, principal.getName())
+            ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(

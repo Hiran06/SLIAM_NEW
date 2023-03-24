@@ -23,9 +23,9 @@ import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.asset.*
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.*
-import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
 import net.corda.core.node.services.vault.*
+import net.corda.core.node.services.vault.QueryCriteria.*
 import net.corda.core.utilities.getOrThrow
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -33,6 +33,10 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import java.time.LocalDateTime
+import net.corda.core.messaging.vaultQueryBy
+import net.corda.core.node.services.Vault
+import net.corda.core.node.services.vault.Builder.equal
+
 import java.util.*
 
 
@@ -40,6 +44,7 @@ interface AssetService {
 
     fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String): String
     fun getAssetById(assetId: String): Asset
+    fun getAssetProposalByProposalId(assetId: String, proposalId: String): AssetUpdateProposalDto
     fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset>
     fun deleteAsset(assetId: String)
     fun proposeUpdate(assetId: String, modifiedAssetDto: AssetDto, proposedBy: String): String
@@ -48,7 +53,7 @@ interface AssetService {
     fun rejectUpdateProposal(assetId: String, proposalId: String, rejectionReason: String): String
     fun reProposeUpdate(assetId: String, proposalId: String, modifiedAssetDto: AssetDto): String
     fun automatedAssetCreateUpdate(assetRecord: AssetRecord, modifiedBy: String): String
-    fun listActivityHistoryByAsset(assetId: String): List<AssetActivityDto>
+    fun listActivityHistoryByAsset(assetId: String, customerId: String?): List<AssetActivityDto>
 
 }
 
@@ -77,6 +82,9 @@ class AssetServiceImpl(
     }
 
     override fun getAssetById(assetId: String): Asset = assetRepository.findById(assetId).get()
+    override fun getAssetProposalByProposalId(assetId: String, proposalId: String): AssetUpdateProposalDto {
+        TODO("Not yet implemented")
+    }
 
     override fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset> {
         return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(assetRequestFilter), pageable)
@@ -205,18 +213,22 @@ class AssetServiceImpl(
         return asset.id!!
     }
 
-    override fun listActivityHistoryByAsset(assetId: String): List<AssetActivityDto> {
-        connectionWrap.getNodeConnectionNodeByRole()
-        return emptyList()
+    override fun listActivityHistoryByAsset(assetId: String, customerId: String?): List<AssetActivityDto> {
+        var criteria: QueryCriteria = VaultQueryCriteria(status = Vault.StateStatus.ALL).and(
+            VaultCustomQueryCriteria(
+                NcrSchemaV1.PersistentAsset::customerId.equal(customerId)
+            )
+        )
+
+        if (customerId != null)
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAsset::customerId.equal(customerId)
+                )
+            )
+        return connectionWrap.ncrRpcConnection.proxy.vaultQueryBy<AssetState>(criteria).states.map{it.toAssetActivityDto()}
     }
 
-    private fun findAssetHistoryByCustomerId(customerId: String, rpcConnection: CordaRPCConnection): List<AssetActivityDto> {
-        val assetActivityList = mutableListOf<AssetActivityDto>()
-
-
-
-        return assetActivityList
-    }
 
 }
 
@@ -277,6 +289,10 @@ class StubAssetService(
     }
 
     override fun getAssetById(assetId: String): Asset = assetRepository.findById(assetId).get()
+    override fun getAssetProposalByProposalId(assetId: String, proposalId: String): AssetUpdateProposalDto {
+        val proposalList: MutableList<AssetUpdateProposalDto>? = assetUpdateProposals[UUID.fromString(assetId)]
+        return proposalList?.first { it.proposalId == proposalId }!!
+    }
 
     override fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset> {
         return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(assetRequestFilter), pageable)
@@ -319,8 +335,8 @@ class StubAssetService(
 
     override fun listOpenProposal(assetId: String, customerId: String?, proposalStatus: AssetProposalStatus?): List<Any> {
         var proposals = assetUpdateProposals[UUID.fromString(assetId)]?: listOf<AssetUpdateProposalDto>()
-        if(customerId.isNotBlank()){
-            proposals = proposals.filter { it.customer?.id == customerId }.toList()
+        if (customerId != null) {
+                proposals = proposals.filter { it.customer?.id == customerId }.toList()
         }
 
         if(proposalStatus != null){
@@ -427,8 +443,12 @@ class StubAssetService(
         return asset.id!!
     }
 
-    override fun listActivityHistoryByAsset(assetId: String): List<AssetActivityDto> {
-        return assetHistoryList[UUID.fromString(assetId)]?: emptyList()
+    override fun listActivityHistoryByAsset(assetId: String, customerId: String?): List<AssetActivityDto> {
+        var activities = assetHistoryList[UUID.fromString(assetId)]?: listOf<AssetActivityDto>()
+        if (customerId != null) {
+            activities = activities.filter { it.customer?.id == customerId }.toList()
+        }
+        return activities
     }
 
 }
