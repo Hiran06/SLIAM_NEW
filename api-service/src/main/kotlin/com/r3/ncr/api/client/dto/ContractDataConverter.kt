@@ -21,7 +21,7 @@ fun ContractDto.toContractData(): ContractData =
 
 fun ContractState.toContractDto(): ContractDto =
     ContractDto(
-        id = linearId.id.toString(),
+        id = contractId.toString(),
         contractNbr = contractNbr,
         customerId = customerId.toString(),
         services = services?.map{ ServiceDto(it) },

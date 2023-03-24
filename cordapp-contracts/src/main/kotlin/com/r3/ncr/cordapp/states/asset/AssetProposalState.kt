@@ -54,10 +54,9 @@ data class AssetUpdateData(
 )
 
 enum class AssetProposalStatus {
-    PendingApproval,
+    Proposed,
     Initialized,
     AutoAccepted,
-    Proposed,
     Accepted,
     Rejected,
     Deleted,
@@ -65,7 +64,8 @@ enum class AssetProposalStatus {
 }
 
 enum class AssetProposalAction {
-    ADD,
+    ISSUE,
     UPDATE,
+    RETIRE,
     DELETE
 }

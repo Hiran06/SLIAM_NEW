@@ -38,10 +38,11 @@ object AssetIssueProposalFlow {
 
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
-
+            val assetId = UUID.randomUUID()
             //Building the output Asset state based on AssetData
             val outputAsset = AssetState(
                 status = AssetStatus.PendingApproval,
+                assetId = assetId,
                 productId = assetData.productId,
                 serialNbr = assetData.serialNbr,
                 customerId = assetData.customerId,
@@ -68,7 +69,7 @@ object AssetIssueProposalFlow {
 
             val outputProposalState = AssetProposalState(
                 assetStateRef = null,
-                status = AssetProposalStatus.PendingApproval,
+                status = AssetProposalStatus.Proposed,
                 assetId = outputAsset.linearId.id,
                 serviceProviderId = assetData.serviceProviderId,
                 softwareKeyId = assetData.softwareKeyId,
@@ -85,7 +86,7 @@ object AssetIssueProposalFlow {
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
-                action = AssetProposalAction.ADD
+                action = AssetProposalAction.ISSUE
             )
 
             lateinit var txBuilder: TransactionBuilder
