@@ -1,10 +1,7 @@
 package com.r3.ncr.api.client.dto
 
+import com.r3.ncr.api.dto.*
 import net.corda.core.contracts.StateAndRef
-import com.r3.ncr.api.dto.AssetDto
-import com.r3.ncr.api.dto.ContractDto
-import com.r3.ncr.api.dto.CustomerDto
-import com.r3.ncr.api.dto.ServiceDto
 import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.cordapp.states.asset.*
 import java.util.UUID
@@ -25,7 +22,7 @@ fun AssetDto.toAssetData(): AssetData =
 
 fun AssetState.toAssetDto(): AssetDto =
     AssetDto(
-        id = linearId.id.toString(),
+        id = assetId.toString(),
         itemInstance = null,
         manufacturer = null,
         productId = productId,
@@ -42,7 +39,24 @@ fun AssetState.toAssetDto(): AssetDto =
         contracts = contracts?.map{ContractDto(it, null, null)}
     )
 
+fun AssetState.toAssetActivityDto(): AssetActivityDto =
+    AssetActivityDto(
+        assetId = assetId.toString(),
+        softwareKeyId = softwareKeyId,
+        retired = retired,
+        status = AssetStatus.PendingApproval,
+        atDestination = atDestination,
+        site = null,
+        customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
+        services = services,
+        contracts = contracts,
+        actionOwner = actionOwner,
+        updatedAt = updatedAt
+    )
+
 fun StateAndRef<AssetState>.toAssetDto(): AssetDto = with(state.data) { this.toAssetDto() }
+
+fun StateAndRef<AssetState>.toAssetActivityDto(): AssetActivityDto = with(state.data) { this.toAssetActivityDto() }
 
 fun AssetDto.toAssetUpdateData(): AssetUpdateData =
     AssetUpdateData(

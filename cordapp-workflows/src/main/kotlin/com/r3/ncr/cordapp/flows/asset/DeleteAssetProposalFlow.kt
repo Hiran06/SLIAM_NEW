@@ -60,7 +60,7 @@ object DeleteAssetProposalFlow {
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
-                action = AssetProposalAction.DELETE
+                action = AssetProposalAction.RETIRE
             )
 
             //Compositing the transaction

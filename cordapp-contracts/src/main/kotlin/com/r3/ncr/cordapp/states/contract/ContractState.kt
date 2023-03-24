@@ -17,6 +17,7 @@ import java.util.*
 @BelongsToContract(ContractContract::class)
 data class ContractState(
     val status: ContractStatus,
+    val contractId: UUID,
     val contractNbr: String,
     val customerId: UUID,
     val assets: List<String>?,
@@ -37,7 +38,7 @@ data class ContractState(
     override fun generateMappedObject(schema: MappedSchema): PersistentState {
         if (schema is NcrSchemaV1) {
             return NcrSchemaV1.PersistentContract(
-                linearId.id,
+                contractId,
                 contractNbr,
                 customerId,
                 status,

@@ -21,11 +21,11 @@ import net.corda.core.utilities.ProgressTracker
 object AssetProposalAcceptanceFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: String) : FlowLogic<FlowResult<AssetUpdateData>>() {
+    class Initiator(val proposalId: String) : FlowLogic<FlowResult<AssetState>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<AssetUpdateData> {
+        override fun call(): FlowResult<AssetState> {
             val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
 
             // Retrieving the input from the vault.
@@ -92,17 +92,7 @@ object AssetProposalAcceptanceFlow {
             // Finalising the transaction.
             subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
 
-            return FlowResult.Success(AssetUpdateData(
-                assetId = outputAssetState?.linearId?.id!!,
-                serviceProviderId = outputAssetState.serviceProviderId,
-                softwareKeyId = outputAssetState.softwareKeyId,
-                customerId = outputAssetState.customerId,
-                siteId = outputAssetState.siteId,
-                atDestination = outputAssetState.atDestination,
-                retired = outputAssetState.retired,
-                services = outputProposalState.services,
-                contracts = outputProposalState.contracts
-            ))
+            return FlowResult.Success(outputAssetState)
         }
     }
 
