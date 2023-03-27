@@ -7,12 +7,10 @@ import com.r3.ncr.api.corda.NodeRPCConnection
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.extensions.getActionOwnerByRole
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.Service
-import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.*
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.ServiceProviderRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.api.service.import.data.AssetRecord
@@ -60,6 +58,7 @@ interface AssetService {
 class AssetServiceImpl(
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
+    private val serviceProviderRepository: ServiceProviderRepository,
     private val siteRepository: SiteRepository,
     private val connectionWrap: NodeRPCConnection
 ) : AssetService {
@@ -95,7 +94,7 @@ class AssetServiceImpl(
             error("Asset Id:$assetId  does not exist")
         }
 
-        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(DeleteAssetProposalFlow.Initiator::class.java, assetId)
+        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(AssetDeleteProposalFlow.Initiator::class.java, assetId)
         // Wait for the flow to complete
         val uuid = flow.returnValue.get()
         assetRepository.deleteAsset(uuid.toString())
@@ -192,6 +191,11 @@ class AssetServiceImpl(
             customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
         }
 
+        var serviceProvider : ServiceProvider? = null
+        if(!assetRecord.serviceProviderNbr.isNullOrBlank()){
+            serviceProvider = serviceProviderRepository.findByProviderNbr(assetRecord.serviceProviderNbr!!).get()
+        }
+
         var site: Site? = null
         if(!assetRecord.ncrSiteId.isNullOrBlank()){
             site = siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).get()
@@ -205,10 +209,10 @@ class AssetServiceImpl(
         val optionalAsset = assetRepository.findById(uuid)
         val asset = if (optionalAsset.isPresent) {
             val serviceSet = assetRecord.services?.map{ Service(null, it, null, optionalAsset.get().id) }?.toMutableSet()
-            assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Initialized, assetRecord, customer, site, serviceSet))
+            assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Initialized, assetRecord, customer, serviceProvider, site, serviceSet))
         } else {
             val serviceSet = assetRecord.services?.map{ Service(null, it, null, uuid) }?.toMutableSet()
-            assetRepository.save(assetRecord.toModel(uuid.toString(), modifiedBy, AssetStatus.Initialized, customer, site, serviceSet))
+            assetRepository.save(assetRecord.toModel(uuid.toString(), modifiedBy, AssetStatus.Initialized, customer, serviceProvider, site, serviceSet))
         }
         return asset.id!!
     }
@@ -235,6 +239,7 @@ class AssetServiceImpl(
 class StubAssetService(
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
+    private val serviceProviderRepository: ServiceProviderRepository,
     private val siteRepository: SiteRepository
 ) : AssetService {
 
@@ -427,6 +432,11 @@ class StubAssetService(
             customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
         }
 
+        var serviceProvider : ServiceProvider? = null
+        if(!assetRecord.serviceProviderNbr.isNullOrBlank()){
+            serviceProvider = serviceProviderRepository.findByProviderNbr(assetRecord.serviceProviderNbr!!).get()
+        }
+
         var site: Site? = null
         if(!assetRecord.ncrSiteId.isNullOrBlank()){
             site = siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).get()
@@ -434,11 +444,11 @@ class StubAssetService(
 
         val asset = if (optionalAsset.isPresent) {
             val serviceSet = assetRecord.services?.map{ Service(null, it, null, optionalAsset.get().id) }?.toMutableSet()
-            assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Initialized, assetRecord, customer, site, serviceSet))
+            assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Initialized, assetRecord, customer, serviceProvider, site, serviceSet))
         } else {
             val assetId = UUID.randomUUID().toString()
             val serviceSet = assetRecord.services?.map{ Service(null, it, null, assetId) }?.toMutableSet()
-            assetRepository.save(assetRecord.toModel(assetId, modifiedBy, AssetStatus.Initialized, customer, site, serviceSet))
+            assetRepository.save(assetRecord.toModel(assetId, modifiedBy, AssetStatus.Initialized, customer, serviceProvider, site, serviceSet))
         }
         return asset.id!!
     }

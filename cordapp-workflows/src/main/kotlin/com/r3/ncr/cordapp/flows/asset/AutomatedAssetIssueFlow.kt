@@ -20,7 +20,6 @@ import java.util.*
 
 object AutomatedAssetIssueFlow {
     @InitiatingFlow
-    @StartableByRPC
     class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 

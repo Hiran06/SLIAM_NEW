@@ -68,7 +68,7 @@ fun ContractDto.toModel(createdBy: String) = Contract(
     isactive = active ?: true,
     isdeleted = false,
     customer = if (customer?.id != null) Customer(id = customer.id) else null,
-    assets = assets?.map{Asset(it.id)}?.toMutableSet() ?: mutableSetOf(),
+    assets = assets?.map{it.toModel(createdBy)}?.toMutableSet() ?: mutableSetOf(),
     services = services?.map{Service(it.id, it.serviceCategory, id, null)}?.toMutableSet() ?: mutableSetOf()
 )
 
@@ -87,7 +87,7 @@ fun Contract.toContractDto(): ContractDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        assets = assets.map { AssetDto(it.id, it.itemInstance, it.productId, it.serialNbr) },
+        assets = assets?.map {it.toAssetDto()},
         services = services?.map { it.toServiceDto() }
     )
 }

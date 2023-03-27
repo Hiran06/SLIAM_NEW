@@ -61,11 +61,11 @@ data class Contract(
         joinColumns = [JoinColumn(name = "contract_id", referencedColumnName = "id")],
         inverseJoinColumns = [JoinColumn(name = "asset_id", referencedColumnName = "id")]
     )
-    var assets: MutableSet<Asset> = mutableSetOf(),
+    var assets: MutableSet<Asset>? = mutableSetOf(),
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
     @JoinColumn(name = "CONTRACT_ID")
-    val services: MutableSet<Service> = mutableSetOf()
+    val services: MutableSet<Service>? = mutableSetOf()
 
 ) {
     constructor(id: String?, contractNbr: String, customer: Customer?) : this(

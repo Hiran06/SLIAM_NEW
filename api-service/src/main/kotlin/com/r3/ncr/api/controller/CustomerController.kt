@@ -55,7 +55,7 @@ class CustomerController(private var customerService: CustomerService, private v
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
-        logger.info("getting active user list")
+        logger.info("getting active customer list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
             val customerPage = customerService.listActiveCustomer(CustomerRequestFilter(

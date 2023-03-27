@@ -17,7 +17,7 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object DeleteContractProposalFlow {
+object ContractDeleteProposalFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(val contractId: String) : FlowLogic<FlowResult<UUID>>() {
