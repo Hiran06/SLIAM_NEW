@@ -28,6 +28,7 @@ data class AssetDto(
     val updatedAt: LocalDateTime? = null,
     val active: Boolean?,
     val customer: CustomerDto? = null,
+    val serviceProvider: ServiceProviderDto? = null,
     val site: SiteDto? = null,
     val contracts: List<ContractDto>? = null,
     val services: List<ServiceDto>? = null,
@@ -50,6 +51,7 @@ data class AssetDto(
         atDestination = null,
         active = null,
         customer = null,
+        serviceProvider = null,
         site = null,
         contracts = null,
         services = null
@@ -79,6 +81,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     isactive = active!!,
     isdeleted = false,
     customer = customer?.id?.let{Customer(id = customer.id)},
+    serviceProvider = serviceProvider?.id?.let{ServiceProvider(id = serviceProvider.id)},
     site = if(site?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy) },
     services = services?.map{Service(it.id, it.serviceCategory, null, id)}?.toMutableSet() ?: mutableSetOf()
 )
@@ -102,6 +105,7 @@ fun Asset.toAssetDto(): AssetDto {
         updatedAt = updatedAt,
         active = isactive,
         customer = customer?.let{ CustomerDto(customer.id!!, customer.customerNbr, customer.customerName) },
+        serviceProvider = serviceProvider?.let{ ServiceProviderDto(serviceProvider.id!!, serviceProvider.providerNbr, serviceProvider.providerName) },
         site = site?.toSiteDto(),
         services = services.map { it.toServiceDto() },
         contracts = contracts.map{ ContractDto(it.id!!, it.contractNbr, null) }
