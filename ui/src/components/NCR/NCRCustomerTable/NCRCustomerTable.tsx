@@ -29,13 +29,14 @@ interface TableParams {
 
 interface tableData {
   tableData?: CustomerType[];
+  searchFields?: { id: string; value: string }[];
 }
 
-const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
+const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
   const [data, setData] = useState<CustomerType[]>();
   const [loading, setLoading] = useState(false);
   const [loadingTable, setLoadingTable] = useState(false);
-  const [searchField, setSearchField] = useState('customerName');
+  const [searchField, setSearchField] = useState('Select Field');
   const { Search } = Input;
   const { Option } = Select;
   const [tableParams, setTableParams] = useState<TableParams>({
@@ -52,11 +53,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
   };
 
   const columns: ColumnsType<CustomerType> = [
-    // {
-    //   title: 'Customer ID',
-    //   dataIndex: 'id',
-    //   key: 'id',
-    // },
     {
       title: 'Customer No',
       dataIndex: 'customerNbr',
@@ -132,12 +128,19 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
 
   const selectBefore = (
     <Select
-      defaultValue="customerName"
+      defaultValue="Select Field"
+      placeholder="Select Field"
       value={searchField}
       onChange={(e) => setSearchField(e)}
+      style={{ width: 200 }}
     >
-      <Option value="customerNbr">Customer Number</Option>
-      <Option value="customerName">Customer Name</Option>
+      {searchFields?.map((item) => {
+        return (
+          <Option key={item.id} value={item.id}>
+            {item.value}
+          </Option>
+        );
+      })}
     </Select>
   );
 
@@ -148,7 +151,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
           <div className="search-bar">
             <Search
               addonBefore={selectBefore}
-              placeholder={`Search by ${searchField}`}
+              placeholder="Search"
               enterButton="Search"
               size="large"
               allowClear

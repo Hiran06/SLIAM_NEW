@@ -40,6 +40,7 @@ interface tableDataProps {
   tableTitle?: string;
   tableAction: (actionRoute: string, actionID: string) => void;
   isCustomer?: boolean;
+  searchFields?: { id: string; value: string }[];
 }
 
 const AssetTable: React.FC<tableDataProps> = ({
@@ -48,6 +49,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   tableTitle,
   tableAction,
   isCustomer,
+  searchFields,
 }) => {
   const { singleClient } = useClient();
   const [loading, setLoading] = useState(false);
@@ -56,7 +58,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const { Search } = Input;
-  const [searchField, setSearchField] = useState('customerId');
+  const [searchField, setSearchField] = useState('Select Field');
   const { Option } = Select;
 
   const [dropdownItems, setDropdownItems] = useState([
@@ -314,13 +316,19 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const selectBefore = (
     <Select
-      defaultValue="customerId"
+      defaultValue="Select Field"
+      placeholder="Select Field"
       value={searchField}
       onChange={(e) => setSearchField(e)}
+      style={{ width: 200 }}
     >
-      <Option value="customerId">Customer ID</Option>
-      <Option value="status">Status</Option>
-      <Option value="contractId">Contract ID</Option>
+      {searchFields?.map((item) => {
+        return (
+          <Option key={item.id} value={item.id}>
+            {item.value}
+          </Option>
+        );
+      })}
     </Select>
   );
 
@@ -331,7 +339,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           <div className="search-bar">
             <Search
               addonBefore={selectBefore}
-              placeholder={`Search by ${searchField}`}
+              placeholder="Search"
               enterButton="Search"
               size="large"
               allowClear
@@ -363,7 +371,14 @@ const AssetTable: React.FC<tableDataProps> = ({
           </Button>,
         ]}
       >
-        <NCRContractsTable tableData={assetContracts} />
+        <NCRContractsTable
+          tableData={assetContracts}
+          isCustomer
+          searchFields={[
+            { id: 'status', value: 'Status' },
+            { id: 'customerNbr', value: 'Customer Number' },
+          ]}
+        />
       </Modal>
     </Row>
   );

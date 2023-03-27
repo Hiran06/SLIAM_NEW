@@ -133,7 +133,16 @@ const ClientAssets = () => {
               </Button>
             </div>
           </Col>
-          <NCRAssetTable tableData={data!} tableAction={getSingleAssetView} />
+          <NCRAssetTable
+            tableData={data!}
+            tableAction={getSingleAssetView}
+            searchFields={[
+              { id: 'status', value: 'Status' },
+              { id: 'contractNbr', value: 'Contract Number' },
+              { id: 'serialNbr', value: 'Serial Number' },
+              { id: 'productNbr', value: 'Product Number' },
+            ]}
+          />
         </>
       </Col>
       <Drawer
