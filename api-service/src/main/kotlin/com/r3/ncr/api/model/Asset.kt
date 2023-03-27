@@ -67,6 +67,10 @@ data class Asset(
     val customer: Customer?,
 
     @ManyToOne
+    @JoinColumn(name = "service_provider_id", referencedColumnName = "id", nullable = true)
+    val serviceProvider: ServiceProvider?,
+
+    @ManyToOne
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
     val site: Site?,
 
@@ -96,6 +100,7 @@ data class Asset(
         LocalDateTime.now(),
         true,
         false,
+        null,
         null,
         null
     )

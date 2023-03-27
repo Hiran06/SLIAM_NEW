@@ -1,9 +1,6 @@
 package com.r3.ncr.api.service.import.data
 
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.Service
-import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
@@ -20,13 +17,14 @@ data class AssetRecord(
     val owner: String?,
     val retired: Boolean = false,
     val customerNbr: String?,
+    val serviceProviderNbr: String?,
     val ncrSiteId: String?,
     val atDestination: Boolean = false,
     val services: List<ServiceCategory>? = null
 
 )
 
-fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, site: Site?, services: MutableSet<Service>?) = Asset(
+fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, services: MutableSet<Service>?) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -45,11 +43,12 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, cus
     isactive = true,
     isdeleted = false,
     customer = customer,
+    serviceProvider = serviceProvider,
     site = site,
     services = services?:mutableSetOf()
 )
 
-fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, site: Site?, services: MutableSet<Service>?) = Asset(
+fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, services: MutableSet<Service>?) = Asset(
     id = id,
     assetType = assetRecord.assetType,
     itemInstance = assetRecord.itemInstance!!,
@@ -68,6 +67,7 @@ fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: A
     isactive = true,
     isdeleted = false,
     customer = customer,
+    serviceProvider = serviceProvider,
     site = site,
     services = services?:mutableSetOf()
 )

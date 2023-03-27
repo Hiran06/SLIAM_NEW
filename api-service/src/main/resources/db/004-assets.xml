@@ -46,6 +46,10 @@
                 <constraints nullable="true"/>
             </column>
 
+            <column name="SERVICE_PROVIDER_ID" type="VARCHAR2(36)">
+                <constraints nullable="true"/>
+            </column>
+
             <column name="SITE_ID" type="VARCHAR2(36)">
                 <constraints nullable="true"/>
             </column>

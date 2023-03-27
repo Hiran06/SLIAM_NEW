@@ -24,7 +24,7 @@
 									"    pm.expect(pm.response.json()).to.have.ownProperty(\"access_token\");",
 									"});",
 									"",
-									"pm.collectionVariables.set(\"auth_access_token\", pm.response.json().access_token);",
+									"pm.collectionVariables.set(\"access_token\", pm.response.json().access_token);",
 									"pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh_token);"
 								],
 								"type": "text/javascript"
@@ -155,6 +155,9 @@
 						"disableBodyPruning": true
 					},
 					"request": {
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "GET",
 						"header": [],
 						"body": {
@@ -256,30 +259,34 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"",
-									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"access_token\");",
-									"});",
-									"",
-									"pm.collectionVariables.set(\"access_token\", pm.response.json().access_token);",
-									"pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh_token);"
+									""
 								],
 								"type": "text/javascript"
 							}
 						}
 					],
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
 					"request": {
-						"method": "GET",
+						"method": "POST",
 						"header": [],
 						"body": {
-							"mode": "raw",
-							"raw": "",
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "client_id",
+									"value": "ncr-client",
+									"type": "default"
+								},
+								{
+									"key": "refresh_token",
+									"value": "{{refresh_token}}",
+									"type": "default"
+								},
+								{
+									"key": "client_secret",
+									"value": "",
+									"type": "default"
+								}
+							],
 							"options": {
 								"raw": {
 									"language": "json"
@@ -287,11 +294,17 @@
 							}
 						},
 						"url": {
-							"raw": "{{url}}/logout",
+							"raw": "http://localhost:8280/realms/ncr/protocol/openid-connect/logout",
+							"protocol": "http",
 							"host": [
-								"{{url}}"
+								"localhost"
 							],
+							"port": "8280",
 							"path": [
+								"realms",
+								"ncr",
+								"protocol",
+								"openid-connect",
 								"logout"
 							]
 						}
@@ -368,6 +381,319 @@
 							"body": "{\n    \"access_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI3U043SzJZZ0I3T3JabWNhVUpBVy1RTkFMT1pMRTNQT1ZYcWhnc2Fsbl9VIn0.eyJleHAiOjE2NzU1Mzg4NjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiMmQyYWQ5NGEtZmE5Yy00ZTljLWJlYjktYzU3NGE0MDUzMTNhIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6IjEwNDUxOTk0LTJkOGQtNDY2My1iZGY4LTUwZjJlZjg4MTU2ZCIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsibWFuYWdlLXJlYWxtIiwibWFuYWdlLXVzZXJzIiwib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiMTA0NTE5OTQtMmQ4ZC00NjYzLWJkZjgtNTBmMmVmODgxNTZkIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.V_331ITNrHEQnAY9ZjsHKOv76rVt0sRwjOtyiY80g5rO9XSrYRQ4d2MTtF_igkhwzGACAXziYQDWh_64UbevqTwVeqMaE7sbY9X6CUTdGLWn2maLeeo9fDQVywBgNjzY9GHJO9stWXKmE47x8_G_CdC_TJaPUwngT1rV5y9KTWYIxpmS-L6vIsyyJBnJSsHO_upe2UTtJ8cAaIuYPJjvk_TnCyIDYLUsUfz3eCBqyrlRgZ0qaJEiBbD48a1m_0bEPKLvEwvMniSHhgh0oovOUbyjr5-DfIkeFVvCQvoxNI6FpueLe6r5HRqoc-QHkjAPY9Lks5h4xuMQ9oJFzv173g\",\n    \"expires_in\": 300,\n    \"refresh_expires_in\": 1800,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwY2NiMzFjZS0xN2UyLTQwNzgtYmQ1MS0zNjZmMTllNDNkZmQifQ.eyJleHAiOjE2NzU1NDAzNjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiNmQ5YTg3MzEtNDBmZi00YmYyLWFjY2YtY2ZhZjUwZDczNGFjIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQifQ.sV_gfpMfofIX1o_ANF5Y9LFkLGOCF89FLsBrh8VJwoo\",\n    \"token_type\": \"Bearer\",\n    \"id_token\": null,\n    \"not-before-policy\": 0,\n    \"session_state\": \"10451994-2d8d-4663-bdf8-50f2ef88156d\",\n    \"scope\": \"profile email\",\n    \"error\": null,\n    \"error_description\": null,\n    \"error_uri\": null\n}"
 						}
 					]
+				},
+				{
+					"name": "Keycloak User Session Logout",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "client_id",
+									"value": "ncr-client",
+									"type": "default"
+								},
+								{
+									"key": "refresh_token",
+									"value": "{{refresh_token}}",
+									"type": "default"
+								},
+								{
+									"key": "client_secret",
+									"value": "",
+									"type": "default"
+								}
+							],
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8280/realms/ncr/users/{{userId}}/logout",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8280",
+							"path": [
+								"realms",
+								"ncr",
+								"users",
+								"{{userId}}",
+								"logout"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "/login",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"pramod.yadav@r3.com\",\n    \"password\": \"admin\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/login",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"login"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Sat, 04 Feb 2023 19:22:46 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"access_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI3U043SzJZZ0I3T3JabWNhVUpBVy1RTkFMT1pMRTNQT1ZYcWhnc2Fsbl9VIn0.eyJleHAiOjE2NzU1Mzg4NjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiMmQyYWQ5NGEtZmE5Yy00ZTljLWJlYjktYzU3NGE0MDUzMTNhIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6IjEwNDUxOTk0LTJkOGQtNDY2My1iZGY4LTUwZjJlZjg4MTU2ZCIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsibWFuYWdlLXJlYWxtIiwibWFuYWdlLXVzZXJzIiwib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiMTA0NTE5OTQtMmQ4ZC00NjYzLWJkZjgtNTBmMmVmODgxNTZkIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.V_331ITNrHEQnAY9ZjsHKOv76rVt0sRwjOtyiY80g5rO9XSrYRQ4d2MTtF_igkhwzGACAXziYQDWh_64UbevqTwVeqMaE7sbY9X6CUTdGLWn2maLeeo9fDQVywBgNjzY9GHJO9stWXKmE47x8_G_CdC_TJaPUwngT1rV5y9KTWYIxpmS-L6vIsyyJBnJSsHO_upe2UTtJ8cAaIuYPJjvk_TnCyIDYLUsUfz3eCBqyrlRgZ0qaJEiBbD48a1m_0bEPKLvEwvMniSHhgh0oovOUbyjr5-DfIkeFVvCQvoxNI6FpueLe6r5HRqoc-QHkjAPY9Lks5h4xuMQ9oJFzv173g\",\n    \"expires_in\": 300,\n    \"refresh_expires_in\": 1800,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwY2NiMzFjZS0xN2UyLTQwNzgtYmQ1MS0zNjZmMTllNDNkZmQifQ.eyJleHAiOjE2NzU1NDAzNjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiNmQ5YTg3MzEtNDBmZi00YmYyLWFjY2YtY2ZhZjUwZDczNGFjIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQifQ.sV_gfpMfofIX1o_ANF5Y9LFkLGOCF89FLsBrh8VJwoo\",\n    \"token_type\": \"Bearer\",\n    \"id_token\": null,\n    \"not-before-policy\": 0,\n    \"session_state\": \"10451994-2d8d-4663-bdf8-50f2ef88156d\",\n    \"scope\": \"profile email\",\n    \"error\": null,\n    \"error_description\": null,\n    \"error_uri\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Keycloak endpoint info",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8280/realms/ncr/.well-known/openid-configuration",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8280",
+							"path": [
+								"realms",
+								"ncr",
+								".well-known",
+								"openid-configuration"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "/login",
+							"originalRequest": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"username\": \"pramod.yadav@r3.com\",\n    \"password\": \"admin\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "http://localhost:8080/login",
+									"protocol": "http",
+									"host": [
+										"localhost"
+									],
+									"port": "8080",
+									"path": [
+										"login"
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-XSS-Protection",
+									"value": "1; mode=block"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, no-store, max-age=0, must-revalidate"
+								},
+								{
+									"key": "Pragma",
+									"value": "no-cache"
+								},
+								{
+									"key": "Expires",
+									"value": "0"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json;charset=UTF-8"
+								},
+								{
+									"key": "Transfer-Encoding",
+									"value": "chunked"
+								},
+								{
+									"key": "Date",
+									"value": "Sat, 04 Feb 2023 19:22:46 GMT"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"access_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI3U043SzJZZ0I3T3JabWNhVUpBVy1RTkFMT1pMRTNQT1ZYcWhnc2Fsbl9VIn0.eyJleHAiOjE2NzU1Mzg4NjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiMmQyYWQ5NGEtZmE5Yy00ZTljLWJlYjktYzU3NGE0MDUzMTNhIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6IjEwNDUxOTk0LTJkOGQtNDY2My1iZGY4LTUwZjJlZjg4MTU2ZCIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsibWFuYWdlLXJlYWxtIiwibWFuYWdlLXVzZXJzIiwib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiMTA0NTE5OTQtMmQ4ZC00NjYzLWJkZjgtNTBmMmVmODgxNTZkIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.V_331ITNrHEQnAY9ZjsHKOv76rVt0sRwjOtyiY80g5rO9XSrYRQ4d2MTtF_igkhwzGACAXziYQDWh_64UbevqTwVeqMaE7sbY9X6CUTdGLWn2maLeeo9fDQVywBgNjzY9GHJO9stWXKmE47x8_G_CdC_TJaPUwngT1rV5y9KTWYIxpmS-L6vIsyyJBnJSsHO_upe2UTtJ8cAaIuYPJjvk_TnCyIDYLUsUfz3eCBqyrlRgZ0qaJEiBbD48a1m_0bEPKLvEwvMniSHhgh0oovOUbyjr5-DfIkeFVvCQvoxNI6FpueLe6r5HRqoc-QHkjAPY9Lks5h4xuMQ9oJFzv173g\",\n    \"expires_in\": 300,\n    \"refresh_expires_in\": 1800,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwY2NiMzFjZS0xN2UyLTQwNzgtYmQ1MS0zNjZmMTllNDNkZmQifQ.eyJleHAiOjE2NzU1NDAzNjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiNmQ5YTg3MzEtNDBmZi00YmYyLWFjY2YtY2ZhZjUwZDczNGFjIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQifQ.sV_gfpMfofIX1o_ANF5Y9LFkLGOCF89FLsBrh8VJwoo\",\n    \"token_type\": \"Bearer\",\n    \"id_token\": null,\n    \"not-before-policy\": 0,\n    \"session_state\": \"10451994-2d8d-4663-bdf8-50f2ef88156d\",\n    \"scope\": \"profile email\",\n    \"error\": null,\n    \"error_description\": null,\n    \"error_uri\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Keycloak Refresh Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response payload contains id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"access_token\");",
+									"});",
+									"",
+									"pm.collectionVariables.set(\"access_token\", pm.response.json().access_token);",
+									"pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "client_id",
+									"value": "ncr-client",
+									"type": "default"
+								},
+								{
+									"key": "client_secret",
+									"value": "",
+									"type": "default"
+								},
+								{
+									"key": "grant_type",
+									"value": "refresh_token",
+									"type": "default"
+								},
+								{
+									"key": "refresh_token",
+									"value": "{{refresh_token}}",
+									"type": "default"
+								}
+							],
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8280/realms/ncr/protocol/openid-connect/token",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8280",
+							"path": [
+								"realms",
+								"ncr",
+								"protocol",
+								"openid-connect",
+								"token"
+							]
+						}
+					},
+					"response": []
 				},
 				{
 					"name": "/refreshAccessToken",
@@ -533,7 +859,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"email\":\"{{userEmail}}\",\n    \"firstName\": \"{{userFName}}\",\n    \"lastName\": \"{{userLName}}\",\n    \"password\": \"{{userPassword}}\",\n    \"phone\":\"{{userPhone}}\"\n}",
+							"raw": "{\n    \"email\":\"{{userEmail}}\",\n    \"firstName\": \"{{userFName}}\",\n    \"lastName\": \"{{userLName}}\",\n    \"password\": \"{{userPassword}}\",\n    \"phone\":\"{{userPhone}}\",\n    \"customerId\": \"\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -541,54 +867,23 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/users",
-							"protocol": "http",
+							"raw": "{{url}}/users",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"users"
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "Create user",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"email\":\"{{userEmail}}\",\n    \"firstName\": \"{{userFName}}\",\n    \"lastName\": \"{{userLName}}\",\n    \"password\": \"{{userPassword}}\",\n    \"phone\":\"{{userPhone}}\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/users",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"users"
-									]
-								}
-							},
-							"_postman_previewlanguage": null,
-							"header": null,
-							"cookie": [],
-							"body": null
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "Get User By UserId",
 					"request": {
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "GET",
 						"header": [
 							{
@@ -603,54 +898,17 @@
 							}
 						],
 						"url": {
-							"raw": "http://localhost:8080/users/{{userId}}",
-							"protocol": "http",
+							"raw": "{{url}}/users/89d69332-1562-483c-a0f5-ec8774d2a8dc",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"users",
-								"{{userId}}"
+								"89d69332-1562-483c-a0f5-ec8774d2a8dc"
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "Get User By UserId",
-							"originalRequest": {
-								"method": "GET",
-								"header": [
-									{
-										"key": "Accept",
-										"value": "application/json",
-										"type": "default"
-									},
-									{
-										"key": "Content-Type",
-										"value": "application/json",
-										"type": "default"
-									}
-								],
-								"url": {
-									"raw": "http://localhost:8080/users/{{userId}}",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"users",
-										"{{userId}}"
-									]
-								}
-							},
-							"_postman_previewlanguage": null,
-							"header": null,
-							"cookie": [],
-							"body": null
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "List All Users",
@@ -669,52 +927,16 @@
 							}
 						],
 						"url": {
-							"raw": "http://localhost:8080/users",
-							"protocol": "http",
+							"raw": "{{url}}/users",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"users"
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "List All Users",
-							"originalRequest": {
-								"method": "GET",
-								"header": [
-									{
-										"key": "Accept",
-										"value": "application/json",
-										"type": "default"
-									},
-									{
-										"key": "Content-Type",
-										"value": "application/json",
-										"type": "default"
-									}
-								],
-								"url": {
-									"raw": "http://localhost:8080/users",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"users"
-									]
-								}
-							},
-							"_postman_previewlanguage": null,
-							"header": null,
-							"cookie": [],
-							"body": null
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "Get User Profile",
@@ -733,12 +955,10 @@
 							}
 						],
 						"url": {
-							"raw": "http://localhost:8080/users/profile",
-							"protocol": "http",
+							"raw": "{{url}}/users/profile",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"users",
 								"profile"
@@ -762,12 +982,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/users/{{userId}}",
-							"protocol": "http",
+							"raw": "{{url}}/users/{{userId}}",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"users",
 								"{{userId}}"
@@ -793,15 +1011,13 @@
 							}
 						],
 						"url": {
-							"raw": "http://localhost:8080/users/73031225-6b9b-4d5e-a287-d8262af22fd2",
-							"protocol": "http",
+							"raw": "{{url}}/users/{{userId}}",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"users",
-								"73031225-6b9b-4d5e-a287-d8262af22fd2"
+								"{{userId}}"
 							]
 						}
 					},
@@ -912,8 +1128,8 @@
 							"script": {
 								"exec": [
 									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"customerNbr\", pm.variables.replaceIn('{{$randomInt}}{{$randomInt}}'));",
-									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Bank of '+'{{$randomCountry}}'));",
+									"pm.environment.set(\"customerNbr\", pm.variables.replaceIn('CUST-{{$randomInt}}'));",
+									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Test Bank '+'{{$randomCountry}}'));",
 									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
 									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
 									"pm.environment.set(\"primaryPhone\", pm.variables.replaceIn('{{$randomPhoneNumberExt}}'));",
@@ -930,6 +1146,9 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "POST",
 						"header": [],
 						"body": {
@@ -951,78 +1170,7 @@
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "Create Customer",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"active\": true\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/customers",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"customers"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Thu, 16 Feb 2023 12:02:52 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:32:52.014\",\n    \"active\": true\n}"
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "get Customer by Id",
@@ -1040,149 +1188,48 @@
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "get Customer by Id",
-							"originalRequest": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "http://localhost:8080/customers/d2b61482-a256-44cb-a4df-d1cf64e36d9d",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"customers",
-										"d2b61482-a256-44cb-a4df-d1cf64e36d9d"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Thu, 16 Feb 2023 12:03:19 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n    \"customerNbr\": \"TB3-34214\",\n    \"customerName\": \"Test Bank 6\",\n    \"contactPerson\": \"Mark Neumann\",\n    \"primaryEmail\": \"user@bank5.com\",\n    \"primaryPhone\": \"+1 124-325-6424\",\n    \"hqAddressline1\": \"12 Street Antill Tower\",\n    \"hqAddressline2\": \"\",\n    \"hqState\": \"\",\n    \"hqCity\": \"New York\",\n    \"hqPostalcode\": \"234-125\",\n    \"hqCountry\": \"US\",\n    \"createdBy\": \"unknown\",\n    \"createdAt\": \"2023-02-16T17:32:52.014\",\n    \"updatedAt\": \"2023-02-16T17:32:52.014\",\n    \"active\": true\n}"
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "List All Active Customer",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
 					"request": {
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "GET",
 						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": []
+						},
 						"url": {
-							"raw": "{{url}}/customers",
+							"raw": "{{url}}/customers?customerNbr=&customerName=Test Bank&searchKeyword=Test Bank",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"customers"
+							],
+							"query": [
+								{
+									"key": "customerNbr",
+									"value": ""
+								},
+								{
+									"key": "customerName",
+									"value": "Test Bank"
+								},
+								{
+									"key": "searchKeyword",
+									"value": "Test Bank"
+								}
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "List All Active Customer",
-							"originalRequest": {
-								"method": "GET",
-								"header": [],
-								"url": {
-									"raw": "http://localhost:8080/customers",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"customers"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Thu, 16 Feb 2023 12:03:08 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "[\n    {\n        \"id\": \"d2b61482-a256-44cb-a4df-d1cf64e36d9d\",\n        \"customerNbr\": \"TB3-34214\",\n        \"customerName\": \"Test Bank 6\",\n        \"contactPerson\": \"Mark Neumann\",\n        \"primaryEmail\": \"user@bank5.com\",\n        \"primaryPhone\": \"+1 124-325-6424\",\n        \"hqAddressline1\": \"12 Street Antill Tower\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"New York\",\n        \"hqPostalcode\": \"234-125\",\n        \"hqCountry\": \"US\",\n        \"createdBy\": \"unknown\",\n        \"createdAt\": \"2023-02-16T17:32:52.014\",\n        \"updatedAt\": \"2023-02-16T17:32:52.014\",\n        \"active\": true\n    }\n]"
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "Update Customer",
@@ -1264,70 +1311,212 @@
 							]
 						}
 					},
-					"response": [
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Service Provider",
+			"item": [
+				{
+					"name": "Create Service Provider",
+					"event": [
 						{
-							"name": "Delete Customer by Id",
-							"originalRequest": {
-								"method": "DELETE",
-								"header": [],
-								"url": {
-									"raw": "http://localhost:8080/customers/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"customers",
-										"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "plain",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "text/plain;charset=UTF-8"
-								},
-								{
-									"key": "Content-Length",
-									"value": "59"
-								},
-								{
-									"key": "Date",
-									"value": "Thu, 16 Feb 2023 11:52:03 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "Customer deleted by id 13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response payload contains id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
+									"});",
+									"",
+									"pm.collectionVariables.set(\"serviceProviderId\", pm.response.json().id);",
+									"pm.collectionVariables.set(\"providerNbr\", pm.response.json().customerNbr);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"customerNbr\", pm.variables.replaceIn('CUST-{{$randomInt}}'));",
+									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Test Provider '+'{{$randomCountry}}'));",
+									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
+									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
+									"pm.environment.set(\"primaryPhone\", pm.variables.replaceIn('{{$randomPhoneNumberExt}}'));",
+									"pm.environment.set(\"hqAddressline1\", pm.variables.replaceIn('{{$randomStreetAddress}}'));",
+									"pm.environment.set(\"hqAddressline2\", pm.variables.replaceIn('{{$randomStreetName}}'));",
+									"pm.environment.set(\"hqState\", pm.variables.replaceIn('{{$randomCity}}'));",
+									"pm.environment.set(\"hqCity\", pm.variables.replaceIn('{{$randomCity}}'));",
+									"pm.environment.set(\"hqPostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"hqCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
+									""
+								],
+								"type": "text/javascript"
+							}
 						}
-					]
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"providerNbr\": \"{{customerNbr}}\",\n    \"providerName\": \"{{customerName}}\",\n    \"primaryEmail\": \"{{primaryEmail}}\",\n    \"primaryPhone\": \"{{primaryPhone}}\",\n    \"addressLine1\": \"{{hqAddressline1}}\",\n    \"addressLine2\": \"{{hqAddressline2}}\",\n    \"state\": \"{{hqState}}\",\n    \"city\": \"{{hqCity}}\",\n    \"province\": \"{{hqCity}}\",\n    \"postalCode\": \"{{hqPostalcode}}\",\n    \"county\": \"{{hqCity}}\",\n    \"country\": \"US\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/service-providers",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"service-providers"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get Service Provider by Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"service-providers",
+								"{{serviceProviderId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List All Active Service Provider",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": []
+						},
+						"url": {
+							"raw": "{{url}}/service-providers",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"service-providers"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Service Provider",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Provider '+'{{$randomCountry}}'));",
+									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
+									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
+									"pm.environment.set(\"primaryPhone\", pm.variables.replaceIn('{{$randomPhoneNumberExt}}'));",
+									"pm.environment.set(\"hqAddressline1\", pm.variables.replaceIn('{{$randomStreetAddress}}'));",
+									"pm.environment.set(\"hqAddressline2\", pm.variables.replaceIn('{{$randomStreetName}}'));",
+									"pm.environment.set(\"hqState\", pm.variables.replaceIn('{{$randomCity}}'));",
+									"pm.environment.set(\"hqCity\", pm.variables.replaceIn('{{$randomCity}}'));",
+									"pm.environment.set(\"hqPostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"hqCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response payload contains id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"providerNbr\": \"{{customerNbr}}\",\n    \"providerName\": \"{{customerName}}\",\n    \"primaryEmail\": \"{{primaryEmail}}\",\n    \"primaryPhone\": \"{{primaryPhone}}\",\n    \"addressLine1\": \"{{hqAddressline1}}\",\n    \"addressLine2\": \"{{hqAddressline2}}\",\n    \"state\": \"{{hqState}}\",\n    \"city\": \"{{hqCity}}\",\n    \"province\": \"{{hqCity}}\",\n    \"postalCode\": \"{{hqPostalcode}}\",\n    \"county\": \"{{hqCity}}\",\n    \"country\": \"US\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"service-providers",
+								"{{serviceProviderId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Service Provider by Id",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"service-providers",
+								"{{serviceProviderId}}"
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		},
@@ -1382,89 +1571,16 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/sites",
-							"protocol": "http",
+							"raw": "{{url}}/sites",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"sites"
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "Create Site",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"ncrSiteId\": \"SITE-001\",\n    \"customerId\": \"79780732-3211-4b2e-9a08-e48511ab06ba\",\n    \"name\": \"Ncr site 1\",\n    \"originalCorp\": \"NCR Corporation\",\n    \"branchNo\": \"98235-35-12451\",\n    \"siteStatus\": \"Active\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"addressLine2\": null,\n    \"city\": \"NY\",\n    \"state\": \"OH\",\n    \"province\": \"SH\",\n    \"postalCode\": \"2145262\",\n    \"country\": \"US\",\n    \"geotag\": \"-45.523265,74.327783\",\n    \"serviceLocationCode\": \"SERV-1242\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/sites",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"sites"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Wed, 08 Mar 2023 18:56:11 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"id\": \"4e0878d7-db6f-4988-9fcd-dfb3094cb222\",\n    \"ncrSiteId\": \"SITE-001\",\n    \"customerId\": \"79780732-3211-4b2e-9a08-e48511ab06ba\",\n    \"name\": \"Ncr site 1\",\n    \"originalCorp\": \"NCR Corporation\",\n    \"branchNo\": \"98235-35-12451\",\n    \"siteStatus\": \"Active\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"10 Street\",\n    \"city\": \"NY\",\n    \"state\": \"OH\",\n    \"province\": \"SH\",\n    \"postalCode\": \"2145262\",\n    \"country\": \"US\",\n    \"geotag\": \"-45.523265,74.327783\",\n    \"serviceLocationCode\": \"SERV-1242\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\",\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-03-09T00:26:11.574\",\n    \"updatedAt\": \"2023-03-09T00:26:11.574\",\n    \"active\": true\n}"
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "get Site by Id",
@@ -1475,12 +1591,10 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/sites/{{siteId}}",
-							"protocol": "http",
+							"raw": "{{url}}/sites/{{siteId}}",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"sites",
 								"{{siteId}}"
@@ -1498,12 +1612,10 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/sites",
-							"protocol": "http",
+							"raw": "{{url}}/sites",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"sites"
 							]
@@ -1514,18 +1626,13 @@
 				{
 					"name": "Find All Site by Customer",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/sites/findByCustomer?customer={{customerId}}",
-							"protocol": "http",
+							"raw": "{{url}}/sites/findByCustomer?customer={{customerId}}",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"sites",
 								"findByCustomer"
@@ -1555,12 +1662,10 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8080/sites/{{siteId}}",
-							"protocol": "http",
+							"raw": "{{url}}/sites/{{siteId}}",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"sites",
 								"{{siteId}}"
@@ -1578,12 +1683,10 @@
 						"method": "DELETE",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/sites/{{siteId}}",
-							"protocol": "http",
+							"raw": "{{url}}/sites/{{siteId}}",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"sites",
 								"{{siteId}}"
@@ -1601,12 +1704,10 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/sites/{{siteId}}/accept",
-							"protocol": "http",
+							"raw": "{{url}}/sites/{{siteId}}/accept",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"sites",
 								"{{siteId}}",
@@ -1625,12 +1726,10 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/sites/{{siteId}}/reject",
-							"protocol": "http",
+							"raw": "{{url}}/sites/{{siteId}}/reject",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"sites",
 								"{{siteId}}",
@@ -1688,7 +1787,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"retired\": false,\n    \"status\": \"PendingApproval\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    },\n    \"contract\": [\n        { \"id\": \"{{contractId}}\" }\n    ],\n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"retired\": false,\n    \"status\": \"PendingApproval\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    }, \n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1708,34 +1807,6 @@
 					"response": []
 				},
 				{
-					"name": "Add Service to Asset",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"services"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "get Asset by Id",
 					"request": {
 						"method": "GET",
@@ -1748,6 +1819,25 @@
 							"path": [
 								"assets",
 								"{{assetId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get PendingActionItem by Asset Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/pending-action",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"pending-action"
 							]
 						}
 					},
@@ -1778,7 +1868,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets?page=0&size=5",
+							"raw": "{{url}}/assets?page=0&size=5&customerId=&status=&contractId=",
 							"host": [
 								"{{url}}"
 							],
@@ -1793,6 +1883,18 @@
 								{
 									"key": "size",
 									"value": "5"
+								},
+								{
+									"key": "customerId",
+									"value": ""
+								},
+								{
+									"key": "status",
+									"value": ""
+								},
+								{
+									"key": "contractId",
+									"value": ""
 								}
 							]
 						}
@@ -1813,62 +1915,6 @@
 								"assets",
 								"{{assetId}}",
 								"services"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Removed: Find All by Contract Id (Instead use /assets GET with respective parameters)",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/findByContract?contract={{contractId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"findByContract"
-							],
-							"query": [
-								{
-									"key": "contract",
-									"value": "{{contractId}}"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deprecated: Find All by Customer Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/findByCustomer?customerId={{customerId}}&page=0&size=5",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"findByCustomer"
-							],
-							"query": [
-								{
-									"key": "customerId",
-									"value": "{{customerId}}"
-								},
-								{
-									"key": "page",
-									"value": "0"
-								},
-								{
-									"key": "size",
-									"value": "5"
-								}
 							]
 						}
 					},
@@ -1896,7 +1942,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"retired\": false,\n    \"status\": \"PendingApproval\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    },\n    \"contract\": [\n        { \"id\": \"{{contractId}}\" }\n    ],\n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"retired\": false,\n    \"status\": \"Updated\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    },\n    \"contract\": [\n        { \"id\": \"{{contractId}}\" }\n    ],\n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"},\n        {\"serviceCategory\": \"atm_reloc\"}\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1943,15 +1989,15 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/assets/282eb971-f31e-4016-a774-dccca9414a21/accept",
-							"protocol": "http",
+							"raw": "{{url}}/assets/{{assetId}}/proposal/{{proposalId}}/accept",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"assets",
-								"282eb971-f31e-4016-a774-dccca9414a21",
+								"{{assetId}}",
+								"proposal",
+								"{{proposalId}}",
 								"accept"
 							]
 						}
@@ -1967,15 +2013,15 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "http://localhost:8080/assets/282eb971-f31e-4016-a774-dccca9414a21/reject",
-							"protocol": "http",
+							"raw": "{{url}}/assets/{{assetId}}/proposal/{{proposalId}}/reject",
 							"host": [
-								"localhost"
+								"{{url}}"
 							],
-							"port": "8080",
 							"path": [
 								"assets",
-								"282eb971-f31e-4016-a774-dccca9414a21",
+								"{{assetId}}",
+								"proposal",
+								"{{proposalId}}",
 								"reject"
 							]
 						}
@@ -2026,7 +2072,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"contractNbr\":\"{{contractNbr}}\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"ncrId\": \"{{ncrId}}\",\n    \"status\": \"Accepted\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\",\n    \"assets\":[\n        {\"id\":\"{{assetId}}\"}\n    ],\n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
+							"raw": "{\n    \"contractNbr\":\"{{contractNbr}}\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"ncrId\": \"{{ncrId}}\",\n    \"status\": \"Initialized\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\",\n    \"assets\":[\n        {\"id\":\"{{assetId}}\"}\n    ],\n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2040,34 +2086,6 @@
 							],
 							"path": [
 								"contracts"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Add Service to Contract",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"services"
 							]
 						}
 					},
@@ -2126,7 +2144,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/contracts?page=0&size=5",
+							"raw": "{{url}}/contracts?page=0&size=5&status=&customerId=",
 							"host": [
 								"{{url}}"
 							],
@@ -2141,110 +2159,15 @@
 								{
 									"key": "size",
 									"value": "5"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deprecated: Find Contract by Customer",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/findByCustomer?customer={{customerId}}&page=0&size=5",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"findByCustomer"
-							],
-							"query": [
-								{
-									"key": "customer",
-									"value": "{{customerId}}"
 								},
 								{
-									"key": "page",
-									"value": "0"
+									"key": "status",
+									"value": ""
 								},
 								{
-									"key": "size",
-									"value": "5"
+									"key": "customerId",
+									"value": ""
 								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "List All Active Contract Service",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"services"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "List All Contract Document",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/docs",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"docs"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Download Contract doc by DocId",
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/docs/{{docId}}/download",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"docs",
-								"{{docId}}",
-								"download"
 							]
 						}
 					},
@@ -2263,6 +2186,15 @@
 								],
 								"type": "text/javascript"
 							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
 						}
 					],
 					"request": {
@@ -2270,13 +2202,31 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"contractNbr\":\"{{contractNbr}}\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"ncrId\": \"{{ncrId}}\",\n    \"status\": \"Accepted\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\",\n    \"assets\":[\n        {\"id\":\"{{assetId}}\"}\n    ],\n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
+							"raw": "{\n    \"contractNbr\":\"{{contractNbr}}\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"ncrId\": \"{{ncrId}}\",\n    \"status\": \"PendingApproval\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\",\n    \"assets\":[\n        {\"id\":\"{{assetId}}\"}\n    ],\n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"},\n        {\"serviceCategory\": \"atm_reloc\"}\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
 								}
 							}
 						},
+						"url": {
+							"raw": "{{url}}/contracts/{{contractId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"{{contractId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Contract by Id",
+					"request": {
+						"method": "DELETE",
+						"header": [],
 						"url": {
 							"raw": "{{url}}/contracts/{{contractId}}",
 							"host": [
@@ -2333,25 +2283,138 @@
 					"response": []
 				},
 				{
-					"name": "Delete Contract by Id",
+					"name": "Deprecated - Add Service to Contract",
 					"request": {
-						"method": "DELETE",
+						"method": "POST",
 						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
 						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}",
+							"raw": "{{url}}/contracts/{{contractId}}/services",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"contracts",
-								"{{contractId}}"
+								"{{contractId}}",
+								"services"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Delete Contract Service by Id",
+					"name": "Deprecated: Find Contract by Customer",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/contracts/findByCustomer?customer={{customerId}}&page=0&size=5",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"findByCustomer"
+							],
+							"query": [
+								{
+									"key": "customer",
+									"value": "{{customerId}}"
+								},
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "5"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deprecated - Download Contract doc by DocId",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/contracts/{{contractId}}/docs/{{docId}}/download",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"{{contractId}}",
+								"docs",
+								"{{docId}}",
+								"download"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deprecated - List All Active Contract Service",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/contracts/{{contractId}}/services",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"{{contractId}}",
+								"services"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deprecated - List All Contract Document",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/contracts/{{contractId}}/docs",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"{{contractId}}",
+								"docs"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deprecated - Delete Contract Service by Id",
 					"request": {
 						"method": "DELETE",
 						"header": [],
@@ -2371,7 +2434,7 @@
 					"response": []
 				},
 				{
-					"name": "Delete Contract Doc by Document Id",
+					"name": "Deprecated - Delete Contract Doc by Document Id",
 					"request": {
 						"method": "DELETE",
 						"header": [],
@@ -2430,7 +2493,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/impex/import/logs/jhhk5235-326326-26982365813uhew3872598/srcfile",
+							"raw": "{{url}}/impex/import/logs/{{logId}}/srcfile",
 							"host": [
 								"{{url}}"
 							],
@@ -2438,7 +2501,7 @@
 								"impex",
 								"import",
 								"logs",
-								"jhhk5235-326326-26982365813uhew3872598",
+								"{{logId}}",
 								"srcfile"
 							]
 						}
@@ -2451,7 +2514,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/impex/import/logs/jhhk5235-326326-26982365813uhew3872598/summaryfile",
+							"raw": "{{url}}/impex/import/logs/{{logId}}/summaryfile",
 							"host": [
 								"{{url}}"
 							],
@@ -2459,7 +2522,7 @@
 								"impex",
 								"import",
 								"logs",
-								"jhhk5235-326326-26982365813uhew3872598",
+								"{{logId}}",
 								"summaryfile"
 							]
 						}
@@ -2468,6 +2531,26 @@
 				},
 				{
 					"name": "Customer Bulk Import",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
 					"request": {
 						"method": "POST",
 						"header": [],
@@ -2476,9 +2559,9 @@
 							"formdata": [
 								{
 									"key": "file",
-									"value": "",
 									"contentType": "",
-									"type": "default"
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/customer-sample.csv"
 								}
 							]
 						},
@@ -2497,23 +2580,40 @@
 					"response": []
 				},
 				{
-					"name": "Contract Bulk Import",
+					"name": "Site Bulk Import",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
 					"request": {
 						"method": "POST",
 						"header": [],
 						"body": {
-							"mode": "file",
-							"file": {}
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/site-sample.csv"
+								}
+							]
 						},
 						"url": {
-							"raw": "{{url}}/impex/import/contracts",
+							"raw": "{{url}}/impex/import/sites",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"impex",
 								"import",
-								"contracts"
+								"sites"
 							]
 						}
 					},
@@ -2521,12 +2621,29 @@
 				},
 				{
 					"name": "Asset Bulk Import",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
 					"request": {
 						"method": "POST",
 						"header": [],
 						"body": {
-							"mode": "file",
-							"file": {}
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/asset-sample.csv"
+								}
+							]
 						},
 						"url": {
 							"raw": "{{url}}/impex/import/assets",
@@ -2543,46 +2660,40 @@
 					"response": []
 				},
 				{
-					"name": "Service Bulk Import",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "file",
-							"file": {}
-						},
-						"url": {
-							"raw": "{{url}}/impex/import/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"import",
-								"services"
-							]
+					"name": "Contract Bulk Import",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
 						}
-					},
-					"response": []
-				},
-				{
-					"name": "Site Bulk Import",
+					],
 					"request": {
 						"method": "POST",
 						"header": [],
 						"body": {
-							"mode": "file",
-							"file": {}
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/contract-sample.csv"
+								}
+							]
 						},
 						"url": {
-							"raw": "{{url}}/impex/import/sites",
+							"raw": "{{url}}/impex/import/contracts",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"impex",
 								"import",
-								"sites"
+								"contracts"
 							]
 						}
 					},
@@ -2863,7 +2974,7 @@
 		"bearer": [
 			{
 				"key": "token",
-				"value": "{{auth_access_token}}",
+				"value": "{{access-token}}",
 				"type": "string"
 			}
 		]
@@ -2909,18 +3020,6 @@
 			"value": "http://localhost:8080"
 		},
 		{
-			"key": "url",
-			"value": ""
-		},
-		{
-			"key": "customerId",
-			"value": ""
-		},
-		{
-			"key": "userId",
-			"value": ""
-		},
-		{
 			"key": "customerNbr",
 			"value": ""
 		},
@@ -2962,6 +3061,26 @@
 		},
 		{
 			"key": "auth_access_token",
+			"value": ""
+		},
+		{
+			"key": "customerId",
+			"value": ""
+		},
+		{
+			"key": "userId",
+			"value": ""
+		},
+		{
+			"key": "logId",
+			"value": ""
+		},
+		{
+			"key": "serviceProviderId",
+			"value": ""
+		},
+		{
+			"key": "providerNbr",
 			"value": ""
 		}
 	]

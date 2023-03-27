@@ -57,7 +57,7 @@ class AssetBulkImporter(private val assetService: AssetService, private val cust
                 val services = ImpexUtil.splitToArray(csvRecord.get(11))
                 val serviceList: List<ServiceCategory> = services.map { ServiceCategory.valueOf(it) }
 
-                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId, serialNbr, softwareKeyId, owner, isRetired, customerNo, ncrSiteID, atDestination, serviceList)
+                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId, serialNbr, softwareKeyId, owner, isRetired, customerNo, "", ncrSiteID, atDestination, serviceList)
 
                 if(validateRecord(assetRecord) &&
                     assetService.automatedAssetCreateUpdate(assetRecord, modifiedBy).isNotBlank()){
@@ -96,7 +96,7 @@ class AssetBulkImporter(private val assetService: AssetService, private val cust
     private fun validateRecord(assetRecord: AssetRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
-            if(assetRecord.serialNbr.isNullOrBlank()){
+            if(assetRecord.serialNbr.isBlank()){
                 errorMessage.append(" # Serial Nbr field can't be left blank")
             }
 
