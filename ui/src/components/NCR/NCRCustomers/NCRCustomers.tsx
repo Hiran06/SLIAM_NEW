@@ -113,7 +113,13 @@ const NCRCustomers = () => {
       </Col>
 
       <Col span={24}>
-        <NCRClientTable tableData={data!} />
+        <NCRClientTable
+          tableData={data!}
+          searchFields={[
+            { id: 'customerNbr', value: 'Customer Number' },
+            { id: 'customerName', value: 'Customer Name' },
+          ]}
+        />
       </Col>
       <Drawer
         title="Create New Customer"

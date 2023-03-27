@@ -143,7 +143,17 @@ const NCRAssets = () => {
       </Col>
 
       <Col span={24}>
-        <NCRAssetTable tableData={data!} tableAction={getSingleAssetView} />
+        <NCRAssetTable
+          tableData={data!}
+          tableAction={getSingleAssetView}
+          searchFields={[
+            { id: 'status', value: 'Status' },
+            { id: 'customerId', value: 'Customer ID' },
+            { id: 'contractNbr', value: 'Contract Number' },
+            { id: 'serialNbr', value: 'Serial Number' },
+            { id: 'productNbr', value: 'Product Number' },
+          ]}
+        />
       </Col>
       <Drawer
         title="Create New Asset"

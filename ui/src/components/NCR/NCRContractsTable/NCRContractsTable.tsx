@@ -10,6 +10,8 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
+  Select,
+  Input,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -29,12 +31,22 @@ interface TableParams {
 
 interface tableDataProps {
   tableData: ContractType[];
+  searchFields?: { id: string; value: string }[];
+  isCustomer?: boolean;
 }
 
-const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
+const NCRContractsTable: React.FC<tableDataProps> = ({
+  tableData,
+  searchFields,
+  isCustomer,
+}) => {
   const [data, setData] = useState<ContractType[]>(tableData!);
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
   const location = useLocation();
+  const [searchField, setSearchField] = useState('Select Field');
+  const [loadingTable, setLoadingTable] = useState(false);
+  const { Search } = Input;
+  const { Option } = Select;
 
   const dashboard = location.pathname.split('/')[1];
   const lastSegment = location.pathname.split('/').pop();
@@ -57,34 +69,35 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   const { singleClient } = useClient();
 
   const getSingleContractView = (contractID: string, customerID: string) => {
-    navigate(`/ncr/contracts/${customerID}`);
-    if (dashboard === 'ncr' && lastSegment === 'contracts') {
+    console.log('isCustomer', isCustomer);
+    if (dashboard === 'ncr' && isCustomer === false) {
       navigate(`/ncr/contracts/${contractID}`);
+    } else if (
+      location.pathname.includes('customers') &&
+      location.pathname.includes('contracts')
+    ) {
+      navigate(`/ncr/customers/${customerID}/contracts/${contractID}`);
     } else if (
       location.pathname.includes('customers') &&
       location.pathname.includes('assets')
     ) {
       navigate(`/ncr/customers/${customerID}/contracts/${contractID}`);
-    } else if (
-      location.pathname.includes('ncr') &&
-      location.pathname.includes('assets')
-    ) {
-      navigate(`/ncr/contracts/${contractID}`);
     } else if (dashboard === 'dashboard') {
-      navigate(`/dashboard/contracts/${contractID}`);
-    } else if (lastSegment === 'assets') {
-      navigate(`/ncr/contracts/${contractID}`);
-    } else if (dashboard === 'ncr') {
-      navigate(`/ncr/customers/${customerID}/contracts/${contractID}`);
-    } else {
       navigate(`/dashboard/contracts/${contractID}`);
     }
   };
 
   const fetchAssetTableData = async () => {
     setLoading(true);
+    let apiPath: string;
+
+    if (isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}`;
+    } else {
+      apiPath = ``;
+    }
     try {
-      const response = await ContractService.getContracts();
+      const response = await ContractService.getContracts(apiPath);
       setData(response.data);
       setTableParams({
         ...tableParams,
@@ -201,10 +214,58 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       ),
     },
   ];
+
+  const onSearch = async (value: string) => {
+    setLoadingTable(true);
+    let apiPath: string;
+    if (isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
+    } else {
+      apiPath = `?${searchField}=${value}`;
+    }
+    try {
+      const response = await ContractService.getContracts(apiPath);
+      setData(response.data);
+      setLoadingTable(false);
+    } catch (error: any) {
+      console.log(error);
+      setData([]);
+      setLoadingTable(false);
+    }
+  };
+
+  const selectBefore = (
+    <Select
+      defaultValue="Select Field"
+      placeholder="Select Field"
+      value={searchField}
+      onChange={(e) => setSearchField(e)}
+      style={{ width: 200 }}
+    >
+      {searchFields?.map((item) => {
+        return (
+          <Option key={item.id} value={item.id}>
+            {item.value}
+          </Option>
+        );
+      })}
+    </Select>
+  );
   return (
     <Row className="h-full">
       <Col span={24}>
         <Card title="Contracts" className="h-full">
+          <div className="search-bar">
+            <Search
+              addonBefore={selectBefore}
+              placeholder="Search"
+              enterButton="Search"
+              size="large"
+              allowClear
+              onSearch={(e) => onSearch(e)}
+            />
+          </div>
+          <br />
           <Table
             columns={columns}
             rowKey={(record) => record.id!}

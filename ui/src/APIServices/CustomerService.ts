@@ -9,9 +9,10 @@ import { CustomerType } from '../models/CustomerType';
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
-const getCustomers = async () => {
+const getCustomers = async (params?: string) => {
+  if (!params) params = '';
   try {
-    const response = await axiosDefault.get(`customers`, {});
+    const response = await axiosDefault.get(`customers${params}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -27,7 +28,6 @@ const getCustomers = async () => {
  */
 const createNewCustomer = async (customer: CustomerType) => {
   try {
-    console.log(customer, 'customer');
     const response = await axiosDefault.post(`customers`, customer);
     return response;
   } catch (error) {

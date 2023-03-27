@@ -9,11 +9,14 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
+  Input,
+  Select,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
+import AssetsService from '../../../APIServices/AssetsService';
 import CustomerService from '../../../APIServices/CustomerService';
 import { CustomerType } from '../../../models/CustomerType';
 
@@ -26,12 +29,16 @@ interface TableParams {
 
 interface tableData {
   tableData?: CustomerType[];
+  searchFields?: { id: string; value: string }[];
 }
 
-const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
+const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
   const [data, setData] = useState<CustomerType[]>();
   const [loading, setLoading] = useState(false);
   const [loadingTable, setLoadingTable] = useState(false);
+  const [searchField, setSearchField] = useState('Select Field');
+  const { Search } = Input;
+  const { Option } = Select;
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -46,11 +53,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
   };
 
   const columns: ColumnsType<CustomerType> = [
-    // {
-    //   title: 'Customer ID',
-    //   dataIndex: 'id',
-    //   key: 'id',
-    // },
     {
       title: 'Customer No',
       dataIndex: 'customerNbr',
@@ -109,10 +111,55 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData }) => {
     fetchAssetTableData();
   }, [tableData]);
 
+  const onSearch = async (value: string) => {
+    setLoadingTable(true);
+    try {
+      const response = await CustomerService.getCustomers(
+        `?${searchField}=${value}`
+      );
+      setData(response.data);
+      setLoadingTable(false);
+    } catch (error: any) {
+      console.log(error);
+      setData([]);
+      setLoadingTable(false);
+    }
+  };
+
+  const selectBefore = (
+    <Select
+      defaultValue="Select Field"
+      placeholder="Select Field"
+      value={searchField}
+      onChange={(e) => setSearchField(e)}
+      style={{ width: 200 }}
+    >
+      {searchFields?.map((item) => {
+        return (
+          <Option key={item.id} value={item.id}>
+            {item.value}
+          </Option>
+        );
+      })}
+    </Select>
+  );
+
   return (
     <Row className="h-full">
       <Col span={24}>
         <Card title="Customers" className="h-full">
+          <div className="search-bar">
+            <Search
+              addonBefore={selectBefore}
+              placeholder="Search"
+              enterButton="Search"
+              size="large"
+              allowClear
+              onSearch={(e) => onSearch(e)}
+            />
+          </div>
+          <br />
+
           <Table
             columns={columns}
             rowKey={(record) => record.customerNbr!}
