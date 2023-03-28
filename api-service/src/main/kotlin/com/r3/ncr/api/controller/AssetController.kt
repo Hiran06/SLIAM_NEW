@@ -191,7 +191,7 @@ class AssetController(
         }
     }
 
-    @PatchMapping("/{assetId}/proposal/{proposalId}/retire")
+    @PatchMapping("/{assetId}/retire")
     fun retireAssset(principal: Principal?,
                @PathVariable assetId: String): ResponseEntity<Any?> {
         logger.info("Retire asset by id $assetId")
