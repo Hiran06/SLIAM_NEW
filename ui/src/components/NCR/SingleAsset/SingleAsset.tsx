@@ -1,4 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import { ArrowLeftOutlined } from '@ant-design/icons';
@@ -128,11 +130,7 @@ const SingleAsset = () => {
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
-      console.log(response.data);
       setSingleAsset(response.data);
-      console.log('GEOTAAAAGGGGG');
-      console.log(response.data.site.geotag);
-      console.log(convertGeotagData(response.data.site.geotag));
       fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
@@ -237,25 +235,19 @@ const SingleAsset = () => {
           greenData={[
             {
               address: ''.concat(
-                // eslint-disable-next-line
                 singleAsset?.site?.addressLine1!,
                 ', ',
-                // eslint-disable-next-line
                 singleAsset?.site?.city!,
                 ', ',
-                // eslint-disable-next-line
                 singleAsset?.site?.state!,
                 ' ',
-                // eslint-disable-next-line
                 singleAsset?.site?.postalCode!,
                 ', ',
-                // eslint-disable-next-line
                 singleAsset?.site?.country!
               ),
-              // eslint-disable-next-line
+              id: singleAsset?.id!,
               serial: singleAsset?.serialNbr!,
               locationStatus: 'curr',
-              // eslint-disable-next-line
               coords: convertGeotagData(singleAsset?.site?.geotag!),
             },
           ]}

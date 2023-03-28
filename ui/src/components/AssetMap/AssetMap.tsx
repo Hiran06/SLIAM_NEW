@@ -59,50 +59,6 @@ const AssetMap: React.FC<Props> = ({
 
     return Math.min(zoomLat, zoomLong);
   };
-  const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || '0, 0';
-    const latLonArray = geotagPoint2.split(', ');
-    const latLon: LatLngTuple = [
-      Number(latLonArray[0]),
-      Number(latLonArray[1]),
-    ];
-    return latLon;
-  };
-  const getContractAssetData = () => {
-    const newAssetsList: samplePinDataObj[] = [];
-    // eslint-disable-next-line
-    const assetsList: AssetType[] = greenAssetData;
-    console.log('AAAAAAAAA');
-    console.log(greenAssetData);
-    for (let i = 0; i < assetsList?.length; i += 1) {
-      console.log('in for loop');
-      newAssetsList.push({
-        address: ''.concat(
-          // eslint-disable-next-line
-          assetsList[i].site?.addressLine1!,
-          ', ',
-          // eslint-disable-next-line
-          assetsList[i].site?.city!,
-          ', ',
-          // eslint-disable-next-line
-          assetsList[i].site?.state!,
-          ' ',
-          // eslint-disable-next-line
-          assetsList[i].site?.postalCode!,
-          ', ',
-          // eslint-disable-next-line
-          assetsList[i].site?.country!
-        ),
-        // eslint-disable-next-line
-        serial: assetsList[i].serialNbr!,
-        locationStatus: 'curr',
-        // eslint-disable-next-line
-        coords: convertGeotagData(assetsList[i].site?.geotag!),
-      });
-    }
-    return newAssetsList;
-  };
-  const changedGreenData = getContractAssetData();
   const ChangeView = () => {
     const map = useMap();
     map.setView(
@@ -161,7 +117,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/assets/', redData[index].serial!));
+                navigate(getPath().concat('/assets/', redData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -203,9 +159,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(
-                  getPath().concat('/assets/', greenData[index].serial!)
-                );
+                navigate(getPath().concat('/assets/', greenData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -225,42 +179,6 @@ const AssetMap: React.FC<Props> = ({
             </Popup>
           </Marker>
         ))}
-        {getCoords(changedGreenData).map((coord, index) => (
-          <Marker
-            // eslint-disable-next-line react/no-array-index-key
-            key={`landmark-${index}`}
-            position={coord}
-            icon={greenIcon}
-            title={'Serial: '.concat(
-              changedGreenData[index].serial!,
-              '\n',
-              'Address: ',
-              changedGreenData[index].address!
-            )}
-            eventHandlers={{
-              click: (e) => {
-                navigate(
-                  getPath().concat('/assets/', changedGreenData[index].serial!)
-                );
-              },
-              mouseover: (e) => {
-                e.target.openPopup();
-              },
-              mouseout: (e) => {
-                e.target.closePopup();
-              },
-            }}
-          >
-            <Popup>
-              {'Serial: '.concat(
-                changedGreenData[index].serial!,
-                '\n',
-                'Address: ',
-                changedGreenData[index].address!
-              )}
-            </Popup>
-          </Marker>
-        ))}
         {getCoords(blueData).map((coord, index) => (
           <Marker
             // eslint-disable-next-line react/no-array-index-key
@@ -275,7 +193,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/assets/', blueData[index].serial!));
+                navigate(getPath().concat('/assets/', blueData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -312,9 +230,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(
-                  getPath().concat('/assets/', yellowData[index].serial!)
-                );
+                navigate(getPath().concat('/assets/', yellowData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -348,7 +264,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/sites/', siteData[index].serial!));
+                navigate(getPath().concat('/sites/', siteData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();

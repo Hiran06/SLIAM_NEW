@@ -1,4 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -48,7 +50,6 @@ const SingleClientContract = () => {
   const { singleClient } = useClient();
   const [mapData, setMapData] = useState<samplePinDataObj[]>();
   const [singleContract, setSingleContract] = useState<ContractType>()!;
-  const [singleAssets, setSingleAssets] = useState<AssetType[]>()!;
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [openDeleteContractModal, setOpenDeleteContractModal] = useState(false);
   const [openUpdateContractModal, setOpenUpdateContractModal] = useState(false);
@@ -56,6 +57,7 @@ const SingleClientContract = () => {
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [assetData, setAssetData] = useState<AssetType[]>();
+  const [singleAsset, setSingleAsset] = useState<AssetType>();
   const [serviceData, setServiceData] = useState<ServiceType[]>();
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [openAddService, setOpenAddService] = useState(false);
@@ -117,6 +119,7 @@ const SingleClientContract = () => {
     try {
       const response = await AssetsService.getAssetsByContractID(contractID);
       setAssetData(response.data);
+      setSingleAsset(response.data[0]);
     } catch (error: any) {
       console.log(error);
     }
@@ -133,32 +136,24 @@ const SingleClientContract = () => {
   };
   const getContractAssetData = () => {
     const newAssetsList: samplePinDataObj[] = [];
-    // eslint-disable-next-line
-    const assetsList: AssetType[] = singleAssets!;
+    const assetsList: AssetType[] = [];
     console.log('setting assets list');
     for (let i = 0; i < assetsList?.length; i += 1) {
       console.log('in for loop');
       newAssetsList.push({
         address: ''.concat(
-          // eslint-disable-next-line
           assetsList[i].site?.addressLine1!,
           ', ',
-          // eslint-disable-next-line
           assetsList[i].site?.city!,
           ', ',
-          // eslint-disable-next-line
           assetsList[i].site?.state!,
           ' ',
-          // eslint-disable-next-line
           assetsList[i].site?.postalCode!,
           ', ',
-          // eslint-disable-next-line
           assetsList[i].site?.country!
         ),
-        // eslint-disable-next-line
         serial: assetsList[i].serialNbr!,
         locationStatus: 'curr',
-        // eslint-disable-next-line
         coords: convertGeotagData(assetsList[i].site?.geotag!),
       });
     }
@@ -173,7 +168,6 @@ const SingleClientContract = () => {
           setSuccessfulAssetCreation(true);
           setErrorAssetCreation(false);
           setSingleContract(response.data);
-          setMapData(getContractAssetData());
           fetchAssetTableData();
         })
         .then(async () => {
@@ -219,10 +213,6 @@ const SingleClientContract = () => {
 
   useEffect(() => {
     fetchContractData();
-  }, []);
-
-  useEffect(() => {
-    getContractAssetData();
   }, []);
 
   const deleteContract = async () => {
@@ -369,8 +359,25 @@ const SingleClientContract = () => {
             <b>Assets</b>
           </h1>
           <AssetMap
-            // eslint-disable-next-line
-            greenAssetData={assetData!}
+            greenData={[
+              {
+                address: ''.concat(
+                  singleAsset?.site?.addressLine1!,
+                  ', ',
+                  singleAsset?.site?.city!,
+                  ', ',
+                  singleAsset?.site?.state!,
+                  ' ',
+                  singleAsset?.site?.postalCode!,
+                  ', ',
+                  singleAsset?.site?.country!
+                ),
+                serial: singleAsset?.serialNbr!,
+                id: singleAsset?.id!,
+                locationStatus: 'curr',
+                coords: convertGeotagData(singleAsset?.site?.geotag!),
+              },
+            ]}
             height={576}
           />
         </Card>
