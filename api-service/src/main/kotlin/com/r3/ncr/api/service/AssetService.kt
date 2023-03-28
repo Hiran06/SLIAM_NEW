@@ -5,7 +5,6 @@ import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.client.dto.toAssetUpdateData
 import com.r3.ncr.api.corda.NodeRPCConnection
 import com.r3.ncr.api.dto.*
-import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.extensions.getActionOwnerByRole
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.repository.AssetRepository
@@ -43,12 +42,13 @@ interface AssetService {
     fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String): String
     fun getAssetById(assetId: String): Asset
     fun getAssetProposalByProposalId(assetId: String, proposalId: String): AssetUpdateProposalDto
-    fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset>
+    fun listActiveAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset>
     fun deleteAsset(assetId: String)
     fun proposeUpdate(assetId: String, modifiedAssetDto: AssetDto, proposedBy: String): String
     fun listOpenProposal(assetId: String, customerId: String?, proposalStatus: AssetProposalStatus?): List<Any>
     fun acceptUpdateProposal(assetId: String, proposalId: String, updatedBy: String): String
     fun rejectUpdateProposal(assetId: String, proposalId: String, rejectionReason: String): String
+    fun retireAsset(assetId: String, updatedBy: String): String
     fun reProposeUpdate(assetId: String, proposalId: String, modifiedAssetDto: AssetDto): String
     fun automatedAssetCreateUpdate(assetRecord: AssetRecord, modifiedBy: String): String
     fun listActivityHistoryByAsset(assetId: String, customerId: String?): List<AssetActivityDto>
@@ -85,8 +85,8 @@ class AssetServiceImpl(
         TODO("Not yet implemented")
     }
 
-    override fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset> {
-        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(assetRequestFilter), pageable)
+    override fun listActiveAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {
+        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(paramMap), pageable)
     }
 
     override fun deleteAsset(assetId: String) {
@@ -94,7 +94,7 @@ class AssetServiceImpl(
             error("Asset Id:$assetId  does not exist")
         }
 
-        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(AssetDeleteProposalFlow.Initiator::class.java, assetId)
+        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(AssetRetireProposalFlow.Initiator::class.java, assetId)
         // Wait for the flow to complete
         val uuid = flow.returnValue.get()
         assetRepository.deleteAsset(uuid.toString())
@@ -176,6 +176,16 @@ class AssetServiceImpl(
         // Wait for the flow to complete
         val rejectionId = flow.returnValue.get()
         return rejectionId.toString()
+    }
+
+    override fun retireAsset(assetId: String, updatedBy: String): String {
+        val optAsset = assetRepository.findById(assetId).orElseThrow {
+            error("Asset Id:$assetId  does not exist")
+        }
+
+        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(AssetRetireProposalFlow.Initiator::class.java, assetId)
+        // Wait for the flow to complete
+        return flow.returnValue.get().toString()
     }
 
     override fun reProposeUpdate(assetId: String, proposalId: String, assetDto: AssetDto): String {
@@ -299,8 +309,8 @@ class StubAssetService(
         return proposalList?.first { it.proposalId == proposalId }!!
     }
 
-    override fun listActiveAsset(assetRequestFilter: AssetRequestFilter, pageable: Pageable): Page<Asset> {
-        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(assetRequestFilter), pageable)
+    override fun listActiveAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {
+        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(paramMap), pageable)
     }
 
     override fun deleteAsset(assetId: String) {
@@ -409,6 +419,32 @@ class StubAssetService(
             throw DataIntegrityViolationException("Not in valid status")
         }
         return assetId
+    }
+
+    override fun retireAsset(assetId: String, updatedBy: String): String {
+        assetRepository.findById(assetId).orElseThrow {
+            error("Asset Id:$assetId  does not exist")
+        }
+
+        val updateProposalId = UUID.randomUUID().toString()
+        val assetProposal = AssetUpdateProposalDto(
+            proposalId = updateProposalId,
+            retired = true,
+            createdAt = LocalDateTime.now(),
+            action = AssetProposalAction.RETIRE,
+            assetId = assetId,
+            updatedAt = LocalDateTime.now(),
+            actionOwner = getActionOwnerByRole(),
+            customer = null,
+            site = null,
+            softwareKeyId = null,
+            status = AssetProposalStatus.Proposed
+        )
+
+        val proposalList = assetUpdateProposals[UUID.fromString(assetId)]?: mutableListOf<AssetUpdateProposalDto>()
+        proposalList.add(assetProposal)
+
+        return updateProposalId
     }
 
     override fun reProposeUpdate(assetId: String, proposalId: String, modifiedAssetDto: AssetDto): String {

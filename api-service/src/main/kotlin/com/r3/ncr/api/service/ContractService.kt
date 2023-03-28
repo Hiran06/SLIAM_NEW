@@ -1,30 +1,24 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.client.dto.toContractData
 import com.r3.ncr.api.corda.NodeRPCConnection
 import com.r3.ncr.api.dto.ContractDto
-import com.r3.ncr.api.dto.filter.ContractRequestFilter
 import com.r3.ncr.api.dto.toModel
+import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.ContractDoc
 import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
-import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdateModel
 import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.asset.AutomatedAssetIssueUpdateFlow
 import com.r3.ncr.cordapp.flows.contract.AutomatedContractIssueFlow
 import com.r3.ncr.cordapp.flows.contract.AutomatedContractIssueUpdateFlow
-import com.r3.ncr.cordapp.states.ServiceCategory
-import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.contract.ContractData
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import net.corda.core.messaging.FlowHandle
-import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -37,7 +31,7 @@ interface ContractService {
     fun createContractDoc(contractDoc: ContractDoc): String
     fun getContractById(contractId: String): Contract
     fun getContractDocById(contractDocId: String): ContractDoc
-    fun listActiveContract(contractRequestFilter: ContractRequestFilter?, pageable: Pageable): Page<Contract>
+    fun listActiveContract(paramMap: Map<String, String>, pageable: Pageable): Page<Contract>
     fun deleteContract(contractId: String)
     fun getContractByCustomer(customerId: String, pageable: Pageable): Page<Contract>
     fun listContractDocs(contractId: String): List<ContractDoc>
@@ -64,13 +58,20 @@ class ContractServiceImpl(
         if (contractRepository.findByContractNbr(contractDto.contractNbr!!).isPresent)
             throw DataIntegrityViolationException("Contract already exists with contractNbr ${contractDto.contractNbr}")
 
+        val assets: MutableSet<Asset> = mutableSetOf()
+        contractDto.assets?.map {
+            assets.add(assetRepository.findById(it.id!!).orElseThrow {
+                error("Asset Id:${it.id}  does not exist")
+            })
+        }
+
         //val uuid = UUID.randomUUID().toString()
         val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(
             AutomatedContractIssueFlow.Initiator::class.java, contractDto.toContractData())
         // Wait for the flow to complete
         val uuid = flow.returnValue.get()
 
-        contractRepository.save(contractDto.toModel(createdBy).copy(id = uuid.toString()))
+        contractRepository.save(contractDto.toModel(createdBy, assets).copy(id = uuid.toString(), status = ContractStatus.PendingApproval))
         return uuid.toString()
     }
 
@@ -78,8 +79,8 @@ class ContractServiceImpl(
 
     override fun getContractDocById(contractDocId: String): ContractDoc = contractDocRepository.findById(contractDocId).get()
 
-    override fun listActiveContract(contractRequestFilter: ContractRequestFilter?, pageable: Pageable): Page<Contract> {
-        return contractRepository.findAll(CriteriaSpecBuilderUtil.buildContractSpecification(contractRequestFilter), pageable)
+    override fun listActiveContract(paramMap: Map<String, String>, pageable: Pageable): Page<Contract> {
+        return contractRepository.findAll(CriteriaSpecBuilderUtil.buildContractSpecification(paramMap), pageable)
     }
 
     override fun getContractByCustomer(customerId: String, pageable: Pageable): Page<Contract> {
@@ -182,8 +183,14 @@ class StubContractService(
         if (contractRepository.findByContractNbr(contractDto.contractNbr!!).isPresent)
             throw DataIntegrityViolationException("Contract already exists with contractNbr ${contractDto.contractNbr}")
 
+        val assets: MutableSet<Asset> = mutableSetOf()
+        contractDto.assets?.map {
+            assets.add(assetRepository.findById(it.id!!).orElseThrow {
+                error("Asset Id:${it.id}  does not exist")
+            })
+        }
         val uuid = UUID.randomUUID().toString()
-        contractRepository.save(contractDto.toModel(createdBy).copy(id = uuid))
+        contractRepository.save(contractDto.toModel(createdBy, assets).copy(id = uuid, status = ContractStatus.PendingApproval))
         return uuid
     }
 
@@ -191,8 +198,8 @@ class StubContractService(
 
     override fun getContractDocById(contractDocId: String): ContractDoc = contractDocRepository.findById(contractDocId).get()
 
-    override fun listActiveContract(contractRequestFilter: ContractRequestFilter?, pageable: Pageable): Page<Contract> {
-        return contractRepository.findAll(CriteriaSpecBuilderUtil.buildContractSpecification(contractRequestFilter), pageable)
+    override fun listActiveContract(paramMap: Map<String, String>, pageable: Pageable): Page<Contract> {
+        return contractRepository.findAll(CriteriaSpecBuilderUtil.buildContractSpecification(paramMap), pageable)
     }
 
     override fun getContractByCustomer(customerId: String, pageable: Pageable): Page<Contract> {

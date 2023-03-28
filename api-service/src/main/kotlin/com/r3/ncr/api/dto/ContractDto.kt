@@ -53,7 +53,7 @@ data class ContractDto(
     constructor(id: String) : this(id, "", "", "")
 }
 
-fun ContractDto.toModel(createdBy: String) = Contract(
+fun ContractDto.toModel(createdBy: String, assets: MutableSet<Asset>?) = Contract(
     id = id,
     contractNbr = contractNbr!!,
     category = category!!,
@@ -68,7 +68,7 @@ fun ContractDto.toModel(createdBy: String) = Contract(
     isactive = active ?: true,
     isdeleted = false,
     customer = if (customer?.id != null) Customer(id = customer.id) else null,
-    assets = assets?.map{it.toModel(createdBy)}?.toMutableSet() ?: mutableSetOf(),
+    assets = assets?: mutableSetOf(),
     services = services?.map{Service(it.id, it.serviceCategory, id, null)}?.toMutableSet() ?: mutableSetOf()
 )
 
