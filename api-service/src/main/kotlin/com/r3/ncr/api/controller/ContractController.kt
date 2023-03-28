@@ -1,12 +1,10 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
-import com.r3.ncr.api.dto.filter.ContractRequestFilter
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.ServiceService
-import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -55,16 +53,14 @@ class ContractController(private val contractService: ContractService, private v
 
     @GetMapping
     fun listActiveContract(
-        @RequestParam status: ContractStatus?,
-        @RequestParam customerId: String?,
-        @RequestParam assetId: String?,
+        @RequestParam paramMap: Map<String, String>,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
         logger.info("getting active contract list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val contractPage = contractService.listActiveContract(ContractRequestFilter(status, assetId, customerId), pageable)
+            val contractPage = contractService.listActiveContract(paramMap, pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", contractPage.totalElements.toString())

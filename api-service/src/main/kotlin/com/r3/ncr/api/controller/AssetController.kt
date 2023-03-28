@@ -1,14 +1,12 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
-import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.exception.SiteNotExistException
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ServiceService
 import com.r3.ncr.api.service.SiteService
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
-import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -61,16 +59,14 @@ class AssetController(
 
     @GetMapping
     fun getAllActiveAsset(
-        @RequestParam customerId: String?,
-        @RequestParam status: AssetStatus?,
-        @RequestParam contractId: String?,
+        @RequestParam paramMap: Map<String, String>,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
         logger.info("getting active asset list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val assetPage = assetService.listActiveAsset(AssetRequestFilter(status, contractId, customerId), pageable)
+            val assetPage = assetService.listActiveAsset(paramMap , pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", assetPage.totalElements.toString())
@@ -184,6 +180,23 @@ class AssetController(
         logger.info("Reject asset proposal by id $proposalId")
         return try {
             assetService.rejectUpdateProposal(assetId, proposalId, principal.getName())
+            ResponseEntity(proposalId, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.NOT_FOUND
+            )
+        }
+    }
+
+    @PatchMapping("/{assetId}/proposal/{proposalId}/retire")
+    fun retireAssset(principal: Principal?,
+               @PathVariable assetId: String): ResponseEntity<Any?> {
+        logger.info("Retire asset by id $assetId")
+        return try {
+            val proposalId = assetService.retireAsset(assetId, principal.getName())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(

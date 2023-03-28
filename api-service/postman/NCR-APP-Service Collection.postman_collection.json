@@ -1146,9 +1146,6 @@
 						}
 					],
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "POST",
 						"header": [],
 						"body": {
@@ -1196,9 +1193,6 @@
 						"disableBodyPruning": true
 					},
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "GET",
 						"header": [],
 						"body": {
@@ -1362,9 +1356,6 @@
 						}
 					],
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "POST",
 						"header": [],
 						"body": {
@@ -1412,9 +1403,6 @@
 						"disableBodyPruning": true
 					},
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "GET",
 						"header": [],
 						"body": {
@@ -1473,9 +1461,6 @@
 						}
 					],
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "PUT",
 						"header": [],
 						"body": {
@@ -1556,14 +1541,11 @@
 						}
 					],
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "POST",
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"NCR Corporation\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Accepted\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": \"{{geotag}}\",\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
+							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corp\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Accepted\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": \"{{geotag}}\",\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1585,9 +1567,6 @@
 				{
 					"name": "get Site by Id",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -1606,9 +1585,6 @@
 				{
 					"name": "List All Active Site",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "GET",
 						"header": [],
 						"url": {
@@ -1654,7 +1630,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"NCR Corporation\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Accepted\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": \"{{geotag}}\",\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
+							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corporation\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Accepted\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": \"{{geotag}}\",\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1677,9 +1653,6 @@
 				{
 					"name": "Delete Site by Id",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "DELETE",
 						"header": [],
 						"url": {
@@ -1698,9 +1671,6 @@
 				{
 					"name": "Accept Site",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "PATCH",
 						"header": [],
 						"url": {
@@ -1720,9 +1690,6 @@
 				{
 					"name": "Reject Site",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "PATCH",
 						"header": [],
 						"url": {
@@ -1787,7 +1754,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"retired\": false,\n    \"status\": \"PendingApproval\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    }, \n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"Test manufacturer\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"Test Corp\",\n    \"retired\": false,\n    \"status\": \"PendingApproval\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    }, \n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1819,44 +1786,6 @@
 							"path": [
 								"assets",
 								"{{assetId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "get PendingActionItem by Asset Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/pending-action",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"pending-action"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "list Asset history",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/history",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"history"
 							]
 						}
 					},
@@ -1896,6 +1825,44 @@
 									"key": "contractId",
 									"value": ""
 								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get PendingActionItem by Asset Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/pending-action",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"pending-action"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "list Asset history",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/history",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"history"
 							]
 						}
 					},
@@ -1983,9 +1950,6 @@
 				{
 					"name": "Accept Asset",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "PATCH",
 						"header": [],
 						"url": {
@@ -2007,9 +1971,6 @@
 				{
 					"name": "Reject Asset",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "PATCH",
 						"header": [],
 						"url": {
@@ -2023,6 +1984,25 @@
 								"proposal",
 								"{{proposalId}}",
 								"reject"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Retire Asset",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/retire",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"retire"
 							]
 						}
 					},
@@ -2969,16 +2949,6 @@
 			]
 		}
 	],
-	"auth": {
-		"type": "bearer",
-		"bearer": [
-			{
-				"key": "token",
-				"value": "{{access-token}}",
-				"type": "string"
-			}
-		]
-	},
 	"event": [
 		{
 			"listen": "prerequest",

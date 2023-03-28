@@ -1,6 +1,5 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.dto.filter.AssetRequestFilter
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.repository.CustomerRepository

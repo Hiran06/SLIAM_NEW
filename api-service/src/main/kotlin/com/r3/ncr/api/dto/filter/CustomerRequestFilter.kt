@@ -1,6 +1,5 @@
 package com.r3.ncr.api.dto.filter
 
-import com.r3.ncr.cordapp.states.asset.AssetStatus
 
 data class CustomerRequestFilter(
 
