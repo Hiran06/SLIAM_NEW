@@ -1,6 +1,9 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
-import { Button, Card, Col, Divider, Row, Space, Tag } from 'antd';
+import { Button, Card, Col, Divider, Empty, Row, Space, Tag } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { LatLngTuple } from 'leaflet';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -34,9 +37,44 @@ const NCRClientHome = () => {
   const location = useLocation();
   const lastSegment = location.pathname.split('/').pop();
 
-  const [mapData, setMapData] =
-    useState<samplePinDataObj[]>(sampleBreakFixData1);
+  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [tableData, setTableData] = useState<AssetType[]>();
+
+  const convertGeotagData = (geotagPoint: string | undefined) => {
+    const geotagPoint2 = geotagPoint || '0, 0';
+    const latLonArray = geotagPoint2.split(', ');
+    const latLon: LatLngTuple = [
+      Number(latLonArray[0]),
+      Number(latLonArray[1]),
+    ];
+    return latLon;
+  };
+  const getPendingAssetData = (sites: any) => {
+    const newAssetsList: samplePinDataObj[] = [];
+    // eslint-disable-next-line
+    const assetsList: AssetType[] = sites!;
+    for (let i = 0; i < assetsList?.length; i += 1) {
+      newAssetsList.push({
+        address: ''.concat(
+          assetsList[i].site?.addressLine1!,
+          ', ',
+          assetsList[i].site?.city!,
+          ', ',
+          assetsList[i].site?.state!,
+          ' ',
+          assetsList[i].site?.postalCode!,
+          ', ',
+          assetsList[i].site?.country!
+        ),
+        serial: assetsList[i].serialNbr!,
+        id: assetsList[i].id!,
+        locationStatus: 'curr',
+        coords: convertGeotagData(assetsList[i].site?.geotag!),
+      });
+    }
+    setMapData(newAssetsList);
+    return newAssetsList;
+  };
 
   const fetchAssetByStatus = async (status: string) => {
     try {
@@ -48,6 +86,8 @@ const NCRClientHome = () => {
         setAssetPending(response.data.length);
       }
       setTableData(response.data);
+      getPendingAssetData(response.data);
+      console.log(response.data);
     } catch (error: any) {
       console.log(error);
     }
@@ -76,12 +116,7 @@ const NCRClientHome = () => {
 
   useEffect(() => {
     fetchAssetTableData();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [singleClient]);
-  useEffect(() => {
-    setMapData(mapData);
-  }, [mapData, setMapData]);
 
   return (
     <>
@@ -120,12 +155,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleBreakFixData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleBreakFixData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Break Fixes
@@ -232,7 +269,18 @@ const NCRClientHome = () => {
         </Col>
         <Col span={16}>
           <Card>
-            <AssetMap yellowData={mapData} height={576} />
+            {mapData?.length > 0 ? (
+              <AssetMap
+                // eslint-disable-next-line
+                yellowData={mapData!}
+                height={576}
+              />
+            ) : (
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description="No assets found"
+              />
+            )}
           </Card>
         </Col>
       </Row>

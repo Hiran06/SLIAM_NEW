@@ -1,4 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import { ArrowLeftOutlined } from '@ant-design/icons';
@@ -18,6 +20,7 @@ import {
   Tabs,
   TabsProps,
   notification,
+  Empty,
 } from 'antd';
 import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
@@ -26,18 +29,20 @@ import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
 import ContractsService from '../../../APIServices/ContractsService';
 import SitesService from '../../../APIServices/SiteService';
 import states from '../../../assets/dataStates';
+import { AssetType } from '../../../models/AssetType';
 import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import './ClientSingleSite.scss';
+// eslint-disable-next-line import/order
+import { samplePinDataObj } from '../../../models/PinDataType';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const ClientSingleSite = () => {
   const [current, setCurrent] = useState('mail');
-  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [openRetireSiteModal, setOpenRetireSiteModal] = useState(false);
   const [openUpdateSiteModal, setOpenUpdateSiteModal] = useState(false);
   const [singleSite, setSingleSite] = useState<SiteType>();
@@ -59,6 +64,39 @@ const ClientSingleSite = () => {
     ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
   );
 
+  const convertGeotagData = (geotagPoint: string | undefined) => {
+    const geotagPoint2 = geotagPoint || '0, 0';
+    const latLonArray = geotagPoint2.split(', ');
+    const latLon: LatLngTuple = [
+      Number(latLonArray[0]),
+      Number(latLonArray[1]),
+    ];
+    return latLon;
+  };
+  const convertSiteDataToPin = (sites: any) => {
+    const site: SiteType = sites!;
+    const newSite: samplePinDataObj[] = [
+      {
+        address: ''.concat(
+          site.addressLine1!,
+          ', ',
+          site.city!,
+          ', ',
+          site.state!,
+          ' ',
+          site.postalCode!,
+          ', ',
+          site.country!
+        ),
+        serial: site.ncrSiteId!,
+        id: site.id!,
+        locationStatus: 'curr',
+        coords: convertGeotagData(site.geotag!),
+      },
+    ];
+    setMapData(newSite);
+    return newSite;
+  };
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -95,6 +133,7 @@ const ClientSingleSite = () => {
     try {
       const response = await SitesService.getSiteByID(siteID);
       setSingleSite(response.data);
+      convertSiteDataToPin(response.data);
       fetchSiteData();
     } catch (error) {
       console.log(error);
@@ -292,17 +331,14 @@ const ClientSingleSite = () => {
       </Col>
       <Col span={16}>
         <Card title="Current Site Location">
-          <AssetMap
-            siteData={[
-              {
-                address: '29 3rd Ave, New York, NY 10003',
-                serial: '00000000',
-                locationStatus: 'curr',
-                coords: [40.7296371877748, -73.9893597123307],
-              },
-            ]}
-            height={576}
-          />
+          {mapData?.length > 0 ? (
+            <AssetMap siteData={mapData!} height={576} />
+          ) : (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="No assets found"
+            />
+          )}
         </Card>
       </Col>
       <Drawer

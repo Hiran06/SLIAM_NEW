@@ -10,6 +10,7 @@ import {
   Col,
   DatePicker,
   Drawer,
+  Empty,
   Form,
   Input,
   Modal,
@@ -48,17 +49,13 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const SingleClientContract = () => {
   const moveHistory = contract1AssetLocations1;
   const { singleClient } = useClient();
-  const [mapData, setMapData] = useState<samplePinDataObj[]>();
+  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [singleContract, setSingleContract] = useState<ContractType>()!;
   const contractID: string = window.location.pathname.split('/').pop()!;
-  const [openDeleteContractModal, setOpenDeleteContractModal] = useState(false);
-  const [openUpdateContractModal, setOpenUpdateContractModal] = useState(false);
-  const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
-  const [errorAssetCreation, setErrorAssetCreation] = useState(false);
+
   const [loadingAssets, setLoadingAssets] = useState(false);
-  const [assetData, setAssetData] = useState<AssetType[]>();
-  const [singleAsset, setSingleAsset] = useState<AssetType>();
-  const [serviceData, setServiceData] = useState<ServiceType[]>();
+  const [assetData, setAssetData] = useState<AssetType[]>([]);
+  const [serviceData, setServiceData] = useState<ServiceType[]>([]);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [openAddService, setOpenAddService] = useState(false);
   const [contractService, setContractService] = useState<ServiceType>();
@@ -114,17 +111,6 @@ const SingleClientContract = () => {
       ),
     },
   ];
-
-  const fetchAssetTableData = async () => {
-    try {
-      const response = await AssetsService.getAssetsByContractID(contractID);
-      setAssetData(response.data);
-      setSingleAsset(response.data[0]);
-    } catch (error: any) {
-      console.log(error);
-    }
-  };
-
   const convertGeotagData = (geotagPoint: string | undefined) => {
     const geotagPoint2 = geotagPoint || '0, 0';
     const latLonArray = geotagPoint2.split(', ');
@@ -134,12 +120,11 @@ const SingleClientContract = () => {
     ];
     return latLon;
   };
-  const getContractAssetData = () => {
+  const getContractAssetData = (sites: any) => {
     const newAssetsList: samplePinDataObj[] = [];
-    const assetsList: AssetType[] = [];
-    console.log('setting assets list');
+    // eslint-disable-next-line
+    const assetsList: AssetType[] = sites!;
     for (let i = 0; i < assetsList?.length; i += 1) {
-      console.log('in for loop');
       newAssetsList.push({
         address: ''.concat(
           assetsList[i].site?.addressLine1!,
@@ -153,11 +138,22 @@ const SingleClientContract = () => {
           assetsList[i].site?.country!
         ),
         serial: assetsList[i].serialNbr!,
+        id: assetsList[i].id!,
         locationStatus: 'curr',
         coords: convertGeotagData(assetsList[i].site?.geotag!),
       });
     }
+    setMapData(newAssetsList);
     return newAssetsList;
+  };
+  const fetchAssetTableData = async () => {
+    try {
+      const response = await AssetsService.getAssetsByContractID(contractID);
+      setAssetData(response.data);
+      getContractAssetData(response.data);
+    } catch (error: any) {
+      console.log(error);
+    }
   };
 
   const fetchContractData = async () => {
@@ -165,23 +161,16 @@ const SingleClientContract = () => {
     try {
       await ContractsService.getContractByID(contractID)
         .then((response: { data: any }) => {
-          setSuccessfulAssetCreation(true);
-          setErrorAssetCreation(false);
           setSingleContract(response.data);
-          fetchAssetTableData();
         })
         .then(async () => {
           const contractNbr = singleContract?.contractNbr;
           await ContractsService.getAllActiveContractServices(contractID!).then(
             (response) => {
               if (response.data.length >= 0) {
-                setSuccessfulAssetCreation(true);
-                setErrorAssetCreation(false);
                 setServiceData(response.data);
                 setLoadingAssets(false);
               } else {
-                setSuccessfulAssetCreation(false);
-                setErrorAssetCreation(true);
                 setLoadingAssets(false);
               }
             }
@@ -213,6 +202,7 @@ const SingleClientContract = () => {
 
   useEffect(() => {
     fetchContractData();
+    fetchAssetTableData();
   }, []);
 
   const deleteContract = async () => {
@@ -358,28 +348,18 @@ const SingleClientContract = () => {
           <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
             <b>Assets</b>
           </h1>
-          <AssetMap
-            greenData={[
-              {
-                address: ''.concat(
-                  singleAsset?.site?.addressLine1!,
-                  ', ',
-                  singleAsset?.site?.city!,
-                  ', ',
-                  singleAsset?.site?.state!,
-                  ' ',
-                  singleAsset?.site?.postalCode!,
-                  ', ',
-                  singleAsset?.site?.country!
-                ),
-                serial: singleAsset?.serialNbr!,
-                id: singleAsset?.id!,
-                locationStatus: 'curr',
-                coords: convertGeotagData(singleAsset?.site?.geotag!),
-              },
-            ]}
-            height={576}
-          />
+          {mapData?.length > 0 ? (
+            <AssetMap
+              // eslint-disable-next-line
+              greenData={mapData!}
+              height={576}
+            />
+          ) : (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="No assets found"
+            />
+          )}
         </Card>
       </Col>
       <Col span={24}>

@@ -16,7 +16,6 @@ type Props = {
   greenData?: samplePinDataObj[];
   yellowData?: samplePinDataObj[];
   siteData?: samplePinDataObj[];
-  greenAssetData?: AssetType[];
   height: number;
 };
 
@@ -26,7 +25,6 @@ const AssetMap: React.FC<Props> = ({
   blueData = [],
   yellowData = [],
   siteData = [],
-  greenAssetData = [],
   height,
 }) => {
   const navigate = useNavigate();
@@ -87,7 +85,6 @@ const AssetMap: React.FC<Props> = ({
     }
     return location;
   };
-
   return (
     <>
       <MapContainer
@@ -255,7 +252,7 @@ const AssetMap: React.FC<Props> = ({
             // eslint-disable-next-line react/no-array-index-key
             key={`landmark-${index}`}
             position={coord}
-            icon={redIcon}
+            icon={greenIcon}
             title={'Site No.: '.concat(
               siteData[index].serial!,
               '\n',
