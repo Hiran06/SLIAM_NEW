@@ -84,9 +84,8 @@ const SingleAsset = () => {
     },
   ];
   const convertGeotagData = (geotagPoint: string | undefined) => {
-    // eslint-disable-next-line
-    // @ts-ignore
-    const latLonArray = geotagPoint.split(', ');
+    const geotagPoint2 = geotagPoint || '0, 0';
+    const latLonArray = geotagPoint2.split(', ');
     const latLon: LatLngTuple = [
       Number(latLonArray[0]),
       Number(latLonArray[1]),
@@ -237,15 +236,21 @@ const SingleAsset = () => {
           blueData={moveHistory.pastLocations}
           greenData={[
             {
-              address: '100 Broadway'.concat(
+              address: ''.concat(
+                // eslint-disable-next-line
+                singleAsset?.site?.addressLine1!,
                 ', ',
-                'New York',
+                // eslint-disable-next-line
+                singleAsset?.site?.city!,
                 ', ',
-                'New York',
+                // eslint-disable-next-line
+                singleAsset?.site?.state!,
                 ' ',
-                '10001',
+                // eslint-disable-next-line
+                singleAsset?.site?.postalCode!,
                 ', ',
-                'USA'
+                // eslint-disable-next-line
+                singleAsset?.site?.country!
               ),
               // eslint-disable-next-line
               serial: singleAsset?.serialNbr!,

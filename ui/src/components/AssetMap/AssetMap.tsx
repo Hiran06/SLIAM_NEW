@@ -7,6 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { blueIcon, greenIcon, redIcon, yellowIcon } from './PinMarkerIcons';
+import { AssetType } from '../../models/AssetType';
 import { samplePinDataObj } from '../../models/PinDataType';
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
   greenData?: samplePinDataObj[];
   yellowData?: samplePinDataObj[];
   siteData?: samplePinDataObj[];
+  greenAssetData?: AssetType[];
   height: number;
 };
 
@@ -24,6 +26,7 @@ const AssetMap: React.FC<Props> = ({
   blueData = [],
   yellowData = [],
   siteData = [],
+  greenAssetData = [],
   height,
 }) => {
   const navigate = useNavigate();
@@ -56,6 +59,50 @@ const AssetMap: React.FC<Props> = ({
 
     return Math.min(zoomLat, zoomLong);
   };
+  const convertGeotagData = (geotagPoint: string | undefined) => {
+    const geotagPoint2 = geotagPoint || '0, 0';
+    const latLonArray = geotagPoint2.split(', ');
+    const latLon: LatLngTuple = [
+      Number(latLonArray[0]),
+      Number(latLonArray[1]),
+    ];
+    return latLon;
+  };
+  const getContractAssetData = () => {
+    const newAssetsList: samplePinDataObj[] = [];
+    // eslint-disable-next-line
+    const assetsList: AssetType[] = greenAssetData;
+    console.log('AAAAAAAAA');
+    console.log(greenAssetData);
+    for (let i = 0; i < assetsList?.length; i += 1) {
+      console.log('in for loop');
+      newAssetsList.push({
+        address: ''.concat(
+          // eslint-disable-next-line
+          assetsList[i].site?.addressLine1!,
+          ', ',
+          // eslint-disable-next-line
+          assetsList[i].site?.city!,
+          ', ',
+          // eslint-disable-next-line
+          assetsList[i].site?.state!,
+          ' ',
+          // eslint-disable-next-line
+          assetsList[i].site?.postalCode!,
+          ', ',
+          // eslint-disable-next-line
+          assetsList[i].site?.country!
+        ),
+        // eslint-disable-next-line
+        serial: assetsList[i].serialNbr!,
+        locationStatus: 'curr',
+        // eslint-disable-next-line
+        coords: convertGeotagData(assetsList[i].site?.geotag!),
+      });
+    }
+    return newAssetsList;
+  };
+  const changedGreenData = getContractAssetData();
   const ChangeView = () => {
     const map = useMap();
     map.setView(
@@ -108,9 +155,9 @@ const AssetMap: React.FC<Props> = ({
               redData[0].serial!,
               '\n',
               'Logged Address: ',
-              redData[0].address,
+              redData[0].address!,
               ' Reported Address: ',
-              redData[1].address
+              redData[1].address!
             )}
             eventHandlers={{
               click: (e) => {
@@ -135,9 +182,9 @@ const AssetMap: React.FC<Props> = ({
                 redData[0].serial!,
                 '\n',
                 'Logged Address: ',
-                redData[0].address,
+                redData[0].address!,
                 ' Reported Address: ',
-                redData[1].address
+                redData[1].address!
               )}
             </Popup>
           </Marker>
@@ -152,7 +199,7 @@ const AssetMap: React.FC<Props> = ({
               greenData[index].serial!,
               '\n',
               'Address: ',
-              greenData[index].address
+              greenData[index].address!
             )}
             eventHandlers={{
               click: (e) => {
@@ -173,7 +220,43 @@ const AssetMap: React.FC<Props> = ({
                 greenData[index].serial!,
                 '\n',
                 'Address: ',
-                greenData[index].address
+                greenData[index].address!
+              )}
+            </Popup>
+          </Marker>
+        ))}
+        {getCoords(changedGreenData).map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={greenIcon}
+            title={'Serial: '.concat(
+              changedGreenData[index].serial!,
+              '\n',
+              'Address: ',
+              changedGreenData[index].address!
+            )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(
+                  getPath().concat('/assets/', changedGreenData[index].serial!)
+                );
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
+          >
+            <Popup>
+              {'Serial: '.concat(
+                changedGreenData[index].serial!,
+                '\n',
+                'Address: ',
+                changedGreenData[index].address!
               )}
             </Popup>
           </Marker>
@@ -188,7 +271,7 @@ const AssetMap: React.FC<Props> = ({
               blueData[index].serial!,
               '\n',
               'Address: ',
-              blueData[index].address
+              blueData[index].address!
             )}
             eventHandlers={{
               click: (e) => {
@@ -207,7 +290,7 @@ const AssetMap: React.FC<Props> = ({
                 blueData[index].serial!,
                 '\n',
                 '\nAddress: ',
-                blueData[index].address,
+                blueData[index].address!,
                 '\n',
                 '\nMoved On: ',
                 blueData[index].moveDate!
@@ -225,7 +308,7 @@ const AssetMap: React.FC<Props> = ({
               yellowData[index].serial!,
               '\n',
               'Address: ',
-              yellowData[index].address
+              yellowData[index].address!
             )}
             eventHandlers={{
               click: (e) => {
@@ -246,7 +329,7 @@ const AssetMap: React.FC<Props> = ({
                 yellowData[index].serial!,
                 '\n',
                 'Address: ',
-                yellowData[index].address
+                yellowData[index].address!
               )}
             </Popup>
           </Marker>
@@ -261,7 +344,7 @@ const AssetMap: React.FC<Props> = ({
               siteData[index].serial!,
               '\n',
               'Address: ',
-              siteData[index].address
+              siteData[index].address!
             )}
             eventHandlers={{
               click: (e) => {
@@ -280,7 +363,7 @@ const AssetMap: React.FC<Props> = ({
                 siteData[index].serial!,
                 '\n',
                 '\nAddress: ',
-                siteData[index].address
+                siteData[index].address!
               )}
             </Popup>
           </Marker>

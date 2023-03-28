@@ -110,6 +110,18 @@ const getAllActiveContractServices = async (contractID: string) => {
   }
 };
 
+const getAllActiveContractAssets = async (contractID: string) => {
+  try {
+    const response = await axiosDefault.get(
+      `contracts/${contractID}/assets`,
+      {}
+    );
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
 const deleteContractServiceById = async (
   contractID: string,
   serviceID: string
@@ -183,6 +195,7 @@ export default {
   updateContract,
   getContractServiceByID,
   getAllActiveContractServices,
+  getAllActiveContractAssets,
   deleteContractServiceById,
   acceptContract,
   rejectContract,
