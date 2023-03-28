@@ -1,3 +1,5 @@
+import { table } from 'console';
+
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -11,6 +13,9 @@ import {
   Tag,
   TableProps,
   Modal,
+  Input,
+  Cascader,
+  Select,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -34,6 +39,8 @@ interface tableDataProps {
   columnParams?: ColumnsType<AssetType>;
   tableTitle?: string;
   tableAction: (actionRoute: string, actionID: string) => void;
+  isCustomer?: boolean;
+  searchFields?: { id: string; value: string }[];
 }
 
 const AssetTable: React.FC<tableDataProps> = ({
@@ -41,11 +48,19 @@ const AssetTable: React.FC<tableDataProps> = ({
   columnParams,
   tableTitle,
   tableAction,
+  isCustomer,
+  searchFields,
 }) => {
   const { singleClient } = useClient();
   const [loading, setLoading] = useState(false);
+  const [loadingTable, setLoadingTable] = useState(false);
+  const [data, setData] = useState<AssetType[]>(tableData);
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
+  const { Search } = Input;
+  const [searchField, setSearchField] = useState('Select Field');
+  const { Option } = Select;
+
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'Active',
@@ -276,15 +291,68 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   ];
 
+  useEffect(() => {
+    setData(tableData);
+  }, [tableData]);
+
+  const onSearch = async (value: string) => {
+    setLoadingTable(true);
+    let apiPath: string;
+    if (isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
+    } else {
+      apiPath = `?${searchField}=${value}`;
+    }
+    try {
+      const response = await AssetsService.getAssets(apiPath);
+      setData(response.data);
+      setLoadingTable(false);
+    } catch (error: any) {
+      console.log(error);
+      setData([]);
+      setLoadingTable(false);
+    }
+  };
+
+  const selectBefore = (
+    <Select
+      defaultValue="Select Field"
+      placeholder="Select Field"
+      value={searchField}
+      onChange={(e) => setSearchField(e)}
+      style={{ width: 200 }}
+    >
+      {searchFields?.map((item) => {
+        return (
+          <Option key={item.id} value={item.id}>
+            {item.value}
+          </Option>
+        );
+      })}
+    </Select>
+  );
+
   return (
     <Row>
       <Col span={24}>
         <Card title={tableTitle || 'Assets'} className="h-full">
+          <div className="search-bar">
+            <Search
+              addonBefore={selectBefore}
+              placeholder="Search"
+              enterButton="Search"
+              size="large"
+              allowClear
+              onSearch={(e) => onSearch(e)}
+            />
+          </div>
+          <br />
+
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
-            dataSource={tableData}
-            loading={loading}
+            dataSource={data}
+            loading={loadingTable}
           />
         </Card>
       </Col>
@@ -303,7 +371,14 @@ const AssetTable: React.FC<tableDataProps> = ({
           </Button>,
         ]}
       >
-        <NCRContractsTable tableData={assetContracts} />
+        <NCRContractsTable
+          tableData={assetContracts}
+          isCustomer
+          searchFields={[
+            { id: 'status', value: 'Status' },
+            { id: 'customerNbr', value: 'Customer Number' },
+          ]}
+        />
       </Modal>
     </Row>
   );

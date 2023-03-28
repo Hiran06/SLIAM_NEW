@@ -646,7 +646,13 @@ const SingleAsset = () => {
           </Button>,
         ]}
       >
-        <NCRContractsTable tableData={assetContracts} />
+        <NCRContractsTable
+          tableData={assetContracts}
+          searchFields={[
+            { id: 'status', value: 'Status' },
+            { id: 'contractNbr', value: 'Contract Number' },
+          ]}
+        />
       </Modal>
     </Row>
   );

@@ -639,7 +639,14 @@ const SingleAssetClient = () => {
           </Button>,
         ]}
       >
-        <NCRContractsTable tableData={assetContracts} />
+        <NCRContractsTable
+          tableData={assetContracts}
+          isCustomer
+          searchFields={[
+            { id: 'status', value: 'Status' },
+            { id: 'contractNbr', value: 'Contract Number' },
+          ]}
+        />
       </Modal>
     </Row>
   );

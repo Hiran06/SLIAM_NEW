@@ -52,6 +52,13 @@ const NCRHome = () => {
             tableData={tableData!}
             tableTitle="Asset Updates"
             tableAction={getSingleAssetView}
+            searchFields={[
+              { id: 'status', value: 'Status' },
+              { id: 'customerId', value: 'Customer ID' },
+              { id: 'contractNbr', value: 'Contract Number' },
+              { id: 'serialNbr', value: 'Serial Number' },
+              { id: 'productNbr', value: 'Product Number' },
+            ]}
           />
         </Col>
       </Row>
