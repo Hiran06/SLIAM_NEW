@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect, useState } from 'react';
 
-import { ArrowLeftOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, BellFilled, BellOutlined } from '@ant-design/icons';
 import {
   Button,
   Card,
@@ -228,21 +228,31 @@ const SingleAsset = () => {
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
             <Button
-              className="updateAssetButton"
+              className="pending-approval-button"
+              icon={<BellFilled />}
               type="primary"
               size="large"
-              onClick={() => setOpenUpdateAssetModal(true)}
             >
-              Update Asset
+              Action Required
             </Button>
-            <Button
-              className="updateAssetButton"
-              type="primary"
-              size="large"
-              onClick={() => setOpenRetireAssetModal(true)}
-            >
-              Delete Asset
-            </Button>
+            <div className="asset-actions">
+              <Button
+                className="updateAssetButton"
+                type="default"
+                size="large"
+                onClick={() => setOpenUpdateAssetModal(true)}
+              >
+                Update Asset
+              </Button>
+              <Button
+                className="updateAssetButton"
+                type="default"
+                size="large"
+                onClick={() => setOpenRetireAssetModal(true)}
+              >
+                Delete Asset
+              </Button>
+            </div>
           </div>
         </div>
       </Col>
@@ -340,7 +350,7 @@ const SingleAsset = () => {
         </Card>
       </Col>
       <Col span={16}>
-        <Card title="Move History">
+        <Card title="Move History 1">
           <AssetMap
             redData={moveHistory.reconLocations}
             blueData={moveHistory.pastLocations}

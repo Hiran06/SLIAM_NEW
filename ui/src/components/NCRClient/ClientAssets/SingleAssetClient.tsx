@@ -345,7 +345,7 @@ const SingleAssetClient = () => {
         </Card>
       </Col>
       <Col span={16}>
-        <Card title="Move History">
+        <Card title="Move History 2">
           <AssetMap
             redData={moveHistory.reconLocations}
             blueData={moveHistory.pastLocations}
