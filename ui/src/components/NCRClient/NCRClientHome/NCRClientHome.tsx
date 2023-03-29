@@ -232,7 +232,7 @@ const NCRClientHome = () => {
         </Col>
         <Col span={16}>
           <Card>
-            <AssetMap yellowData={mapData} height={576} />
+            <AssetMap yellowData={mapData!} height={576} />
           </Card>
         </Col>
       </Row>

@@ -353,18 +353,7 @@ const SingleClientContract = () => {
           <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
             <b>Assets</b>
           </h1>
-          {mapData?.length > 0 ? (
-            <AssetMap
-              // eslint-disable-next-line
-              greenData={mapData!}
-              height={576}
-            />
-          ) : (
-            <Empty
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="No assets found"
-            />
-          )}
+          <AssetMap greenData={mapData!} height={576} />
         </Card>
       </Col>
       <Col span={24}>
