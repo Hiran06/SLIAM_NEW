@@ -15,16 +15,6 @@ import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import AssetMap from '../../AssetMap/AssetMap';
-import {
-  sampleBreakFixData1,
-  samplePartsReplacementData1,
-  sampleServiceAData1,
-  sampleServiceBData1,
-  sampleServiceCData1,
-  sampleServiceDData1,
-  sampleSoftwareUpdateData1,
-} from '../../AssetMap/SampleData';
-import AssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 import ClientAssets from '../ClientAssets/ClientAssets';
 
@@ -68,7 +58,6 @@ const NCRClientHome = () => {
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        locationStatus: 'curr',
         coords: convertGeotagData(assetsList[i].site?.geotag!),
       });
     }
@@ -179,12 +168,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleSoftwareUpdateData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleSoftwareUpdateData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Software Update
@@ -195,12 +186,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(samplePartsReplacementData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {samplePartsReplacementData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Parts Replacement
@@ -211,12 +204,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleServiceAData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleServiceAData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Service A
@@ -227,12 +222,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleServiceBData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleServiceBData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Service B
@@ -243,12 +240,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleServiceCData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleServiceCData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Service C
@@ -259,12 +258,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleServiceDData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleServiceDData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Service D

@@ -15,6 +15,9 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../../APIServices/AssetsService';
+import { AssetMoveHistoryType } from '../../../models/AssetMoveHistoryType';
+import { AssetType } from '../../../models/AssetType';
+import { CustomerType } from '../../../models/CustomerType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
@@ -27,15 +30,17 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData: SiteType[];
+  currentTableData: AssetType;
+  pastTableData: AssetMoveHistoryType[];
   columnParams?: ColumnsType<SiteType>;
 }
 
 const MoveHistoryTable: React.FC<tableDataProps> = ({
-  tableData,
+  currentTableData,
+  pastTableData,
   columnParams,
 }) => {
-  const [data, setData] = useState<SiteType[]>(tableData!);
+  const [data, setData] = useState<SiteType[]>([]);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -45,15 +50,23 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   });
   const navigate = useNavigate();
 
+  const getTableData = () => {
+    const newTableData: SiteType[] = [currentTableData.site!];
+    for (let i = 0; i < pastTableData?.length; i += 1) {
+      newTableData.push(pastTableData[i].site!);
+    }
+    return newTableData;
+  };
+
   const columns: ColumnsType<SiteType> = [
     {
       title: 'Location Status',
-      dataIndex: 'status',
-      key: 'status',
+      dataIndex: 'siteStatus',
+      key: 'siteStatus',
       render: (text, { siteStatus }) => {
         let color = 'green';
         text = 'CURRENT';
-        if (siteStatus === 'curr') {
+        if (siteStatus === 'current') {
           color = 'green';
           text = 'CURRENT';
         }
@@ -96,7 +109,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
-            dataSource={tableData}
+            dataSource={getTableData()}
             pagination={tableParams.pagination}
             loading={loading}
           />

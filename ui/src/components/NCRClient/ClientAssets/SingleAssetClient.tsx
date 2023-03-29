@@ -28,7 +28,6 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
-import states from '../../../assets/dataStates';
 import './SingleAssetClient.scss';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -36,9 +35,6 @@ import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../../AssetMap/SampleData';
-import AssetServices from '../../AssetServices/AssetServices';
-import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../../NCR/NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 
@@ -106,7 +102,6 @@ const SingleAssetClient = () => {
         ),
         serial: asset.serialNbr!,
         id: asset.id!,
-        locationStatus: 'curr',
         coords: convertGeotagData(asset.site?.geotag!),
       },
     ];

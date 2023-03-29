@@ -6,6 +6,5 @@ export type samplePinDataObj = {
   serial?: string;
   id?: string;
   coords: LatLngTuple;
-  locationStatus: string;
   moveDate?: string;
 };

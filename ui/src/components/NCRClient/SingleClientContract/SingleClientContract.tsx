@@ -39,7 +39,6 @@ import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 
@@ -151,7 +150,6 @@ const SingleClientContract = () => {
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        locationStatus: 'curr',
         coords: convertGeotagData(assetsList[i].site?.geotag!),
       });
     }

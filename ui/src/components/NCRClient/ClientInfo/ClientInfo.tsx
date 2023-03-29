@@ -21,7 +21,6 @@ import SitesTable from './SitesTable';
 import states from '../../../assets/dataStates';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import AssetMap from '../../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../../AssetMap/SampleData';
 
 const ClientInfoProps = () => {
   const singleCustomerInfo = customer1;
@@ -192,7 +191,7 @@ const ClientInfoUpdateProps = () => {
 
 const ClientInfo = () => {
   const [showInput, setShowInput] = useState<boolean>(false);
-  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [mapData, setMapData] = useState<LatLngTuple[]>([]);
   const singleCustomerInfo = customer1;
   const location: samplePinDataObj[] = [
     {
@@ -207,7 +206,6 @@ const ClientInfo = () => {
         singleCustomerInfo.hqZip
       ),
       serial: '00000000',
-      locationStatus: 'curr',
       coords: [40.70883762967066, -74.01100832100823],
     },
   ];

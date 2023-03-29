@@ -90,7 +90,6 @@ const ClientSingleSite = () => {
         ),
         serial: site.ncrSiteId!,
         id: site.id!,
-        locationStatus: 'curr',
         coords: convertGeotagData(site.geotag!),
       },
     ];

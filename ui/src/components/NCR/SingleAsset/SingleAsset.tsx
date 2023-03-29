@@ -27,6 +27,7 @@ import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
 import MoveHistoryTable from './MoveHistoryTable';
+import { moveHistory1 } from './SampleMoveHistory';
 import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
 import states from '../../../assets/dataStates';
@@ -37,12 +38,9 @@ import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
+import { SiteType } from '../../../models/SiteType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../../AssetMap/SampleData';
-import AssetServices from '../../AssetServices/AssetServices';
-import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
-import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
@@ -52,6 +50,8 @@ const SingleAsset = () => {
   const { singleClient } = useClient();
   const [current, setCurrent] = useState('mail');
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
+  const [tableData, setTableData] = useState<SiteType[]>([]);
+  const [mapHistoryData, setMapHistoryData] = useState<samplePinDataObj[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
@@ -111,12 +111,37 @@ const SingleAsset = () => {
         ),
         serial: asset.serialNbr!,
         id: asset.id!,
-        locationStatus: 'curr',
         coords: convertGeotagData(asset.site?.geotag!),
       },
     ];
     setMapData(newAsset);
     return newAsset;
+  };
+
+  const convertAssetHistoryDataToPins = (sites: any) => {
+    const newAssetsList: samplePinDataObj[] = [];
+    const assetsList: AssetType[] = sites!;
+    for (let i = 0; i < assetsList?.length; i += 1) {
+      newAssetsList.push({
+        address: ''.concat(
+          assetsList[i].site?.addressLine1!,
+          ', ',
+          assetsList[i].site?.city!,
+          ', ',
+          assetsList[i].site?.state!,
+          ' ',
+          assetsList[i].site?.postalCode!,
+          ', ',
+          assetsList[i].site?.country!
+        ),
+        serial: singleAsset?.serialNbr,
+        id: singleAsset?.id!,
+        coords: convertGeotagData(assetsList[i].site?.geotag!),
+        moveDate: assetsList[i].updatedAt!,
+      });
+    }
+    setMapHistoryData(newAssetsList);
+    return newAssetsList;
   };
 
   const openNotificationWithIcon = (
@@ -154,6 +179,7 @@ const SingleAsset = () => {
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
+      console.log(response.data);
       setSingleAsset(response.data);
       convertAssetDataToPin(response.data);
       fetchAssetData(response.data.contract.id);
@@ -164,9 +190,10 @@ const SingleAsset = () => {
 
   const fetchSingleAssetHistory = async () => {
     try {
-      const response = await AssetsService.getAssetHistory(assetID);
-      console.log(response.data);
-      setAssetHistory(response.data);
+      const response = moveHistory1;
+      console.log(response);
+      setAssetHistory(response);
+      convertAssetHistoryDataToPins(response);
     } catch (error) {
       console.log(error);
     }
@@ -270,6 +297,7 @@ const SingleAsset = () => {
             <AssetMap
               // eslint-disable-next-line
               greenData={mapData!}
+              blueData={mapHistoryData!}
               height={576}
             />
           ) : (
@@ -286,7 +314,10 @@ const SingleAsset = () => {
       key: 'asset-services',
       children: (
         <>
-          <MoveHistoryTable tableData={[singleAsset?.site!]} />
+          <MoveHistoryTable
+            currentTableData={singleAsset!}
+            pastTableData={moveHistory1}
+          />
         </>
       ),
     },
@@ -375,9 +406,9 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>Address: </span>
-                {singleAsset?.addressLine1},{singleAsset?.city},{' '}
-                {singleAsset?.state},{singleAsset?.postalCode},{' '}
-                {singleAsset?.country}
+                {singleAsset?.site?.addressLine1}, {singleAsset?.site?.city},{' '}
+                {singleAsset?.site?.state},{singleAsset?.site?.postalCode},{' '}
+                {singleAsset?.site?.country}
               </p>
             </li>
             <li>
