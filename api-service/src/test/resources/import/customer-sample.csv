@@ -3,4 +3,4 @@ String,String,String,String,String,String,String,String,String,String,String,Str
 20,60,100,80,15,80,80,40,40,10,10,5,5,1
 Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Non-Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory
 Unique Customer Number,Customer Name,Point of Contact Person Name,Primary Email,Primary Phone Number,Headquarter's Address Line 1,Headquarter's Address Line 2,Headquarter's State,Headquarter's City,Headquarter's Province,Headquarter's Postal Code,Headquarter's County Name,Headquarter's Country,Active status
-574,Test Bank National Association,Mr John ,admin@usbank.com,13252784234,425 dd St FL 14,,OH,Test,Test,2023989,Test,US,Yes
+574,Test Bank National Association,Mr test ,admin@usbank.com,13252784234,425 dd St FL 14,,OH,Test,Test,2023989,Test,US,Yes
