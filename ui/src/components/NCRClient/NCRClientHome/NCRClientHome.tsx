@@ -275,14 +275,7 @@ const NCRClientHome = () => {
         </Col>
         <Col span={16}>
           <Card>
-            {mapData?.length > 0 ? (
-              <AssetMap yellowData={mapData!} height={576} />
-            ) : (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="No assets found"
-              />
-            )}
+            <AssetMap yellowData={mapData!} height={576} />
           </Card>
         </Col>
       </Row>

@@ -1,5 +1,4 @@
 import { CustomerType } from './CustomerType';
-import { samplePinDataObj } from './PinDataType';
 import { ServiceType } from './ServiceType';
 import { SiteType } from './SiteType';
 

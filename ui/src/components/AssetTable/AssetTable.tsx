@@ -16,10 +16,6 @@ import { useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../APIServices/AssetsService';
 import { AssetType } from '../../models/AssetType';
-import {
-  assetMoveList,
-  assetsList,
-} from '../NCRClient/ClientAssets/SampleAssetData/SampleAssets';
 
 interface ContractType {
   key: string;

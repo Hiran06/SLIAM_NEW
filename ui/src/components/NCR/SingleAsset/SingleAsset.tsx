@@ -26,9 +26,7 @@ import {
 import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
-import MoveHistoryReconciliationTable from './MoveHistoryReconciliationTable';
 import MoveHistoryTable from './MoveHistoryTable';
-import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
 import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
 import states from '../../../assets/dataStates';
@@ -60,7 +58,6 @@ const SingleAsset = () => {
   const [assetHistory, setAssetHistory] = useState<AssetMoveHistoryType[]>([]);
   const assetID: string = window.location.pathname.split('/').pop()!;
   const customerID: string = window.location.pathname.split('/').slice(-3)[0];
-  const moveHistory = asset1MoveHistory;
   const [successfulAlert, setSuccessfulAlert] = useState(false);
   const [errorAlert, setErrorAlert] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -290,8 +287,6 @@ const SingleAsset = () => {
       children: (
         <>
           <MoveHistoryTable tableData={[singleAsset?.site!]} />
-          <br />
-          <MoveHistoryReconciliationTable tableData={moveHistoryData!} />
         </>
       ),
     },

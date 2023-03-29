@@ -109,7 +109,7 @@ const AssetMap: React.FC<Props> = ({
         0 && (
         <div className="no-map-data-container">
           <div className="no-map-data">
-            <h1>No Data Available</h1>
+            <h1>No Asset Data</h1>
           </div>
         </div>
       )}

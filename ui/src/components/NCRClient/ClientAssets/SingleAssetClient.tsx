@@ -1,4 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import { ArrowLeftOutlined } from '@ant-design/icons';
@@ -19,17 +21,18 @@ import {
   TabsProps,
   notification,
   Tag,
+  Empty,
 } from 'antd';
 import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
 import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
 import states from '../../../assets/dataStates';
 import './SingleAssetClient.scss';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
+import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
@@ -43,12 +46,11 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleAssetClient = () => {
   const [current, setCurrent] = useState('mail');
-  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
   const assetID: string = window.location.pathname.split('/').pop()!;
-  const moveHistory = asset1MoveHistory;
   const [successfulAlert, setSuccessfulAlert] = useState(false);
   const [errorAlert, setErrorAlert] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -77,6 +79,40 @@ const SingleAssetClient = () => {
       children: <NCRServicesTable tableData={serviceData!} />,
     },
   ];
+
+  const convertGeotagData = (geotagPoint: string | undefined) => {
+    const geotagPoint2 = geotagPoint || '0, 0';
+    const latLonArray = geotagPoint2.split(', ');
+    const latLon: LatLngTuple = [
+      Number(latLonArray[0]),
+      Number(latLonArray[1]),
+    ];
+    return latLon;
+  };
+  const convertAssetDataToPin = (sites: any) => {
+    const asset: AssetType = sites!;
+    const newAsset: samplePinDataObj[] = [
+      {
+        address: ''.concat(
+          asset.site?.addressLine1!,
+          ', ',
+          asset.site?.city!,
+          ', ',
+          asset.site?.state!,
+          ' ',
+          asset.site?.postalCode!,
+          ', ',
+          asset.site?.country!
+        ),
+        serial: asset.serialNbr!,
+        id: asset.id!,
+        locationStatus: 'curr',
+        coords: convertGeotagData(asset.site?.geotag!),
+      },
+    ];
+    setMapData(newAsset);
+    return newAsset;
+  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -121,6 +157,7 @@ const SingleAssetClient = () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
+      convertAssetDataToPin(response.data);
       fetchAssetData();
     } catch (error) {
       console.log(error);
@@ -346,12 +383,20 @@ const SingleAssetClient = () => {
       </Col>
       <Col span={16}>
         <Card title="Move History">
-          <AssetMap
-            redData={moveHistory.reconLocations}
-            blueData={moveHistory.pastLocations}
-            greenData={moveHistory.currentLocation}
-            height={576}
-          />
+          <>
+            {mapData?.length > 0 ? (
+              <AssetMap
+                // eslint-disable-next-line
+                greenData={mapData!}
+                height={576}
+              />
+            ) : (
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description="No assets found"
+              />
+            )}
+          </>
         </Card>
       </Col>
       <Col span={24}>
