@@ -401,9 +401,24 @@ class StubAssetService(
                 else -> {}
             }
             proposalList.add(proposal.copy(status = AssetProposalStatus.Accepted))
-            proposalList.remove(proposal)
+
+            val assetActivityDto = AssetActivityDto(
+                historyStateId = UUID.randomUUID().toString(),
+                services = proposal.services,
+                actionOwner = getActionOwnerByRole(),
+                status = AssetStatus.PendingApproval,
+                updatedAt = LocalDateTime.now(),
+                contracts = null,
+                atDestination = null,
+                site = proposal.site,
+                customer = proposal.customer,
+                softwareKeyId = proposal.softwareKeyId
+            )
+            val historyList = assetHistoryList[UUID.fromString(assetId)]?: mutableListOf()
+            historyList.add(assetActivityDto)
+            assetHistoryList[UUID.fromString(assetId)] = historyList
         }else{
-            throw DataIntegrityViolationException("Not in valid status")
+            throw DataIntegrityViolationException("Proposal not in valid status")
         }
         return assetId
     }
@@ -414,9 +429,8 @@ class StubAssetService(
 
         if(proposal?.status == AssetProposalStatus.Proposed){
             proposalList.add(proposal.copy(status = AssetProposalStatus.Rejected))
-            proposalList.remove(proposal)
         } else {
-            throw DataIntegrityViolationException("Not in valid status")
+            throw DataIntegrityViolationException("proposal not in valid status")
         }
         return assetId
     }
