@@ -402,14 +402,15 @@ class StubAssetService(
             }
             proposalList.add(proposal.copy(status = AssetProposalStatus.Accepted))
 
+            val assetUpdated = assetRepository.getOne(assetId)
             val assetActivityDto = AssetActivityDto(
                 historyStateId = UUID.randomUUID().toString(),
                 services = proposal.services,
                 actionOwner = getActionOwnerByRole(),
-                status = AssetStatus.PendingApproval,
+                status = assetUpdated.status,
                 updatedAt = LocalDateTime.now(),
-                contracts = null,
-                atDestination = null,
+                contracts = proposal.contracts,
+                atDestination = proposal.atDestination,
                 site = proposal.site,
                 customer = proposal.customer,
                 softwareKeyId = proposal.softwareKeyId
