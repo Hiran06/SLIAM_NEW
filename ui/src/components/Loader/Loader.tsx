@@ -1,14 +1,15 @@
 import React from 'react';
 
 import { Alert, Space, Spin } from 'antd';
+import './Loader.scss';
 
 const Loader = () => {
   return (
-    <Space direction="vertical" style={{ width: '100%', marginTop: '50vh' }}>
-      <Spin tip="Loading" size="large">
+    <div className="loader">
+      <Spin tip="Loading" size="large" className="spinner">
         <div className="content" />
       </Spin>
-    </Space>
+    </div>
   );
 };
 

@@ -9,6 +9,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { blueIcon, greenIcon, redIcon, yellowIcon } from './PinMarkerIcons';
 import { AssetType } from '../../models/AssetType';
 import { samplePinDataObj } from '../../models/PinDataType';
+import Loader from '../Loader/Loader';
+import './AssetMap.scss';
 
 type Props = {
   redData?: samplePinDataObj[];
@@ -34,26 +36,41 @@ const AssetMap: React.FC<Props> = ({
   const dataCenter = (data: samplePinDataObj[]) => {
     let sLat = 0;
     let sLong = 0;
-    for (let i = 0; i < data.length; i += 1) {
-      sLat += data[i].coords[0];
-      sLong += data[i].coords[1];
+    let cLat = 0;
+    let cLong = 0;
+    if (data.length !== 0) {
+      for (let i = 0; i < data.length; i += 1) {
+        sLat += data[i].coords[0];
+        sLong += data[i].coords[1];
+      }
+      cLat = sLat / data.length;
+      cLong = sLong / data.length;
+    } else {
+      cLat = 37.0902;
+      cLong = 95.7129;
     }
-    const cLat = sLat / data.length;
-    const cLong = sLong / data.length;
+
     const coords: LatLngTuple = [cLat, cLong];
     return coords;
   };
+
   const dataZoom = (data: samplePinDataObj[]) => {
     const lats: number[] = [];
     const longs: number[] = [];
-    for (let i = 0; i < data.length; i += 1) {
-      lats.push(data[i].coords[0]);
-      longs.push(data[i].coords[1]);
+    let zoomLat = 0;
+    let zoomLong = 0;
+    let absDiffLat;
+    let absDiffLong;
+    if (data.length !== 0) {
+      for (let i = 0; i < data.length; i += 1) {
+        lats.push(data[i].coords[0]);
+        longs.push(data[i].coords[1]);
+      }
+      absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
+      absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
+      zoomLat = Math.log2(360 / absDiffLat);
+      zoomLong = Math.log2(720 / absDiffLong);
     }
-    const absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
-    const absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
-    const zoomLat = Math.log2(360 / absDiffLat);
-    const zoomLong = Math.log2(720 / absDiffLong);
 
     return Math.min(zoomLat, zoomLong);
   };
@@ -85,8 +102,17 @@ const AssetMap: React.FC<Props> = ({
     }
     return location;
   };
+
   return (
-    <>
+    <div className="asset-map">
+      {redData?.concat(blueData, greenData, yellowData, siteData).length ===
+        0 && (
+        <div className="no-map-data-container">
+          <div className="no-map-data">
+            <h1>No Data Available</h1>
+          </div>
+        </div>
+      )}
       <MapContainer
         center={dataCenter(
           redData?.concat(blueData, greenData, yellowData, siteData)
@@ -282,7 +308,7 @@ const AssetMap: React.FC<Props> = ({
           </Marker>
         ))}
       </MapContainer>
-    </>
+    </div>
   );
 };
 

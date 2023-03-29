@@ -331,14 +331,7 @@ const ClientSingleSite = () => {
       </Col>
       <Col span={16}>
         <Card title="Current Site Location">
-          {mapData?.length > 0 ? (
-            <AssetMap siteData={mapData!} height={576} />
-          ) : (
-            <Empty
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="No assets found"
-            />
-          )}
+          <AssetMap siteData={mapData!} height={576} />
         </Card>
       </Col>
       <Drawer
