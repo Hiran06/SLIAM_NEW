@@ -350,12 +350,15 @@ class StubAssetService(
 
     override fun listOpenProposal(assetId: String, customerId: String?, proposalStatus: AssetProposalStatus?): List<Any> {
         var proposals = assetUpdateProposals[UUID.fromString(assetId)]?: listOf<AssetUpdateProposalDto>()
+        val openProposalStatuses = listOf(AssetProposalStatus.Proposed, AssetProposalStatus.Rejected, AssetProposalStatus.Retired, AssetProposalStatus.Deleted)
         if (customerId != null) {
                 proposals = proposals.filter { it.customer?.id == customerId }.toList()
         }
 
         if(proposalStatus != null){
             proposals = proposals.filter { it.status == proposalStatus }.toList()
+        }else{
+            proposals = proposals.filter { it.status in openProposalStatuses }.toList()
         }
         return proposals
     }
@@ -401,6 +404,7 @@ class StubAssetService(
                 else -> {}
             }
             proposalList.add(proposal.copy(status = AssetProposalStatus.Accepted))
+            proposalList.remove(proposal)
 
             val assetUpdated = assetRepository.getOne(assetId)
             val assetActivityDto = AssetActivityDto(
@@ -419,7 +423,7 @@ class StubAssetService(
             historyList.add(assetActivityDto)
             assetHistoryList[UUID.fromString(assetId)] = historyList
         }else{
-            throw DataIntegrityViolationException("Proposal not in valid status")
+            throw DataIntegrityViolationException("Proposal not in valid status. Current Status: "+proposal?.status)
         }
         return assetId
     }
@@ -431,7 +435,7 @@ class StubAssetService(
         if(proposal?.status == AssetProposalStatus.Proposed){
             proposalList.add(proposal.copy(status = AssetProposalStatus.Rejected))
         } else {
-            throw DataIntegrityViolationException("proposal not in valid status")
+            throw DataIntegrityViolationException("proposal not in valid status. Current Status: "+proposal?.status)
         }
         return assetId
     }
