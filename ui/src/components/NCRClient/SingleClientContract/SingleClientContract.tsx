@@ -1,4 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -49,7 +51,6 @@ const SingleClientContract = () => {
   const { singleClient } = useClient();
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [singleContract, setSingleContract] = useState<ContractType>()!;
-  const [singleAssets, setSingleAssets] = useState<AssetType[]>()!;
   const contractID: string = window.location.pathname.split('/').pop()!;
 
   const [loadingAssets, setLoadingAssets] = useState(false);
@@ -126,25 +127,19 @@ const SingleClientContract = () => {
     for (let i = 0; i < assetsList?.length; i += 1) {
       newAssetsList.push({
         address: ''.concat(
-          // eslint-disable-next-line
           assetsList[i].site?.addressLine1!,
           ', ',
-          // eslint-disable-next-line
           assetsList[i].site?.city!,
           ', ',
-          // eslint-disable-next-line
           assetsList[i].site?.state!,
           ' ',
-          // eslint-disable-next-line
           assetsList[i].site?.postalCode!,
           ', ',
-          // eslint-disable-next-line
           assetsList[i].site?.country!
         ),
-        // eslint-disable-next-line
         serial: assetsList[i].serialNbr!,
+        id: assetsList[i].id!,
         locationStatus: 'curr',
-        // eslint-disable-next-line
         coords: convertGeotagData(assetsList[i].site?.geotag!),
       });
     }

@@ -17,7 +17,6 @@ type Props = {
   greenData?: samplePinDataObj[];
   yellowData?: samplePinDataObj[];
   siteData?: samplePinDataObj[];
-  greenAssetData?: AssetType[];
   height: number;
 };
 
@@ -27,7 +26,6 @@ const AssetMap: React.FC<Props> = ({
   blueData = [],
   yellowData = [],
   siteData = [],
-  greenAssetData = [],
   height,
 }) => {
   const navigate = useNavigate();
@@ -75,7 +73,6 @@ const AssetMap: React.FC<Props> = ({
 
     return Math.min(zoomLat, zoomLong);
   };
-
   const ChangeView = () => {
     const map = useMap();
     map.setView(
@@ -142,7 +139,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/assets/', redData[index].serial!));
+                navigate(getPath().concat('/assets/', redData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -184,9 +181,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(
-                  getPath().concat('/assets/', greenData[index].serial!)
-                );
+                navigate(getPath().concat('/assets/', greenData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -206,7 +201,6 @@ const AssetMap: React.FC<Props> = ({
             </Popup>
           </Marker>
         ))}
-
         {getCoords(blueData).map((coord, index) => (
           <Marker
             // eslint-disable-next-line react/no-array-index-key
@@ -221,7 +215,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/assets/', blueData[index].serial!));
+                navigate(getPath().concat('/assets/', blueData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -258,9 +252,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(
-                  getPath().concat('/assets/', yellowData[index].serial!)
-                );
+                navigate(getPath().concat('/assets/', yellowData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -285,7 +277,7 @@ const AssetMap: React.FC<Props> = ({
             // eslint-disable-next-line react/no-array-index-key
             key={`landmark-${index}`}
             position={coord}
-            icon={redIcon}
+            icon={greenIcon}
             title={'Site No.: '.concat(
               siteData[index].serial!,
               '\n',
@@ -294,7 +286,7 @@ const AssetMap: React.FC<Props> = ({
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/sites/', siteData[index].serial!));
+                navigate(getPath().concat('/sites/', siteData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();

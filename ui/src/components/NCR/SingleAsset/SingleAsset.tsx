@@ -1,4 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import { ArrowLeftOutlined } from '@ant-design/icons';
@@ -19,6 +21,7 @@ import {
   TabsProps,
   notification,
   Tag,
+  Empty,
 } from 'antd';
 import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
@@ -49,7 +52,7 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const SingleAsset = () => {
   const { singleClient } = useClient();
   const [current, setCurrent] = useState('mail');
-  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
@@ -92,6 +95,30 @@ const SingleAsset = () => {
     ];
     return latLon;
   };
+  const convertAssetDataToPin = (sites: any) => {
+    const asset: AssetType = sites!;
+    const newAsset: samplePinDataObj[] = [
+      {
+        address: ''.concat(
+          asset.site?.addressLine1!,
+          ', ',
+          asset.site?.city!,
+          ', ',
+          asset.site?.state!,
+          ' ',
+          asset.site?.postalCode!,
+          ', ',
+          asset.site?.country!
+        ),
+        serial: asset.serialNbr!,
+        id: asset.id!,
+        locationStatus: 'curr',
+        coords: convertGeotagData(asset.site?.geotag!),
+      },
+    ];
+    setMapData(newAsset);
+    return newAsset;
+  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -128,11 +155,8 @@ const SingleAsset = () => {
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
-      console.log(response.data);
       setSingleAsset(response.data);
-      console.log('GEOTAAAAGGGGG');
-      console.log(response.data.site.geotag);
-      console.log(convertGeotagData(response.data.site.geotag));
+      convertAssetDataToPin(response.data);
       fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
@@ -231,36 +255,20 @@ const SingleAsset = () => {
       label: 'Map View',
       key: 'pending-tasks',
       children: (
-        <AssetMap
-          redData={moveHistory.reconLocations}
-          blueData={moveHistory.pastLocations}
-          greenData={[
-            {
-              address: ''.concat(
-                // eslint-disable-next-line
-                singleAsset?.site?.addressLine1!,
-                ', ',
-                // eslint-disable-next-line
-                singleAsset?.site?.city!,
-                ', ',
-                // eslint-disable-next-line
-                singleAsset?.site?.state!,
-                ' ',
-                // eslint-disable-next-line
-                singleAsset?.site?.postalCode!,
-                ', ',
-                // eslint-disable-next-line
-                singleAsset?.site?.country!
-              ),
+        <>
+          {mapData?.length > 0 ? (
+            <AssetMap
               // eslint-disable-next-line
-              serial: singleAsset?.serialNbr!,
-              locationStatus: 'curr',
-              // eslint-disable-next-line
-              coords: convertGeotagData(singleAsset?.site?.geotag!),
-            },
-          ]}
-          height={576}
-        />
+              greenData={mapData!}
+              height={576}
+            />
+          ) : (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="No assets found"
+            />
+          )}
+        </>
       ),
     },
     {

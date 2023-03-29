@@ -56,6 +56,22 @@ const getAssetByID = async (assetID: string) => {
 
 /**
  * @remarks
+ * Used for getting singular Asset History.
+ *
+ * @returns
+ * AxiosResponse which resolves either in an error or response data
+ */
+const getAssetHistory = async (assetID: string) => {
+  try {
+    const response = await axiosDefault.get(`assets/${assetID}/history`, {});
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
+/**
+ * @remarks
  * Used for deleting a selected Assets.
  *
  * @returns
