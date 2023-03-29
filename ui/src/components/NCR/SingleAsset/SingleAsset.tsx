@@ -34,6 +34,7 @@ import ContractsService from '../../../APIServices/ContractsService';
 import states from '../../../assets/dataStates';
 import './SingleAsset.scss';
 import { useClient } from '../../../Context/ClientContextProvider';
+import { AssetMoveHistoryType } from '../../../models/AssetMoveHistoryType';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
@@ -56,6 +57,7 @@ const SingleAsset = () => {
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
+  const [assetHistory, setAssetHistory] = useState<AssetMoveHistoryType[]>([]);
   const assetID: string = window.location.pathname.split('/').pop()!;
   const customerID: string = window.location.pathname.split('/').slice(-3)[0];
   const moveHistory = asset1MoveHistory;
@@ -162,8 +164,19 @@ const SingleAsset = () => {
       console.log(error);
     }
   };
+
+  const fetchSingleAssetHistory = async () => {
+    try {
+      const response = await AssetsService.getAssetHistory(assetID);
+      console.log(response.data);
+      setAssetHistory(response.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
   useEffect(() => {
     fetchSingleAsset();
+    fetchSingleAssetHistory();
   }, []);
 
   const deleteAsset = async () => {
@@ -276,7 +289,7 @@ const SingleAsset = () => {
       key: 'asset-services',
       children: (
         <>
-          <MoveHistoryTable tableData={moveHistoryData!} />
+          <MoveHistoryTable tableData={[singleAsset?.site!]} />
           <br />
           <MoveHistoryReconciliationTable tableData={moveHistoryData!} />
         </>

@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import AssetsService from '../../../APIServices/AssetsService';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
+import { SiteType } from '../../../models/SiteType';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -26,15 +27,15 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData: samplePinDataObj[];
-  columnParams?: ColumnsType<samplePinDataObj>;
+  tableData: SiteType[];
+  columnParams?: ColumnsType<SiteType>;
 }
 
 const MoveHistoryTable: React.FC<tableDataProps> = ({
   tableData,
   columnParams,
 }) => {
-  const [data, setData] = useState<samplePinDataObj[]>(tableData!);
+  const [data, setData] = useState<SiteType[]>(tableData!);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -44,27 +45,28 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   });
   const navigate = useNavigate();
 
-  const columns: ColumnsType<samplePinDataObj> = [
+  const columns: ColumnsType<SiteType> = [
     {
       title: 'Location Status',
       dataIndex: 'status',
       key: 'status',
-      render: (text, { locationStatus }) => {
+      render: (text, { siteStatus }) => {
         let color = 'green';
-        if (locationStatus === 'curr') {
+        text = 'CURRENT';
+        if (siteStatus === 'curr') {
           color = 'green';
           text = 'CURRENT';
         }
-        if (locationStatus === 'recon') {
+        if (siteStatus === 'recon') {
           color = 'volcano';
           text = 'RECONCILIATION';
         }
-        if (locationStatus === 'past') {
+        if (siteStatus === 'past') {
           color = 'blue';
           text = 'PAST LOCATION';
         }
         return (
-          <Tag color={color} key={locationStatus}>
+          <Tag color={color} key={siteStatus}>
             {text}
           </Tag>
         );
@@ -72,13 +74,13 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
     },
     {
       title: 'Site Address',
-      dataIndex: 'address',
-      key: 'address',
+      dataIndex: 'addressLine1',
+      key: 'addressLine1',
     },
     {
       title: 'Site ID',
-      dataIndex: 'siteId',
-      key: 'siteId',
+      dataIndex: 'id',
+      key: 'id',
     },
     {
       title: 'Move Date',
@@ -93,7 +95,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         <Card className="h-full">
           <Table
             columns={columnParams || columns}
-            rowKey={(record) => record.serial!}
+            rowKey={(record) => record.id!}
             dataSource={tableData}
             pagination={tableParams.pagination}
             loading={loading}

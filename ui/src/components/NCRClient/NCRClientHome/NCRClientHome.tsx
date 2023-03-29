@@ -270,11 +270,7 @@ const NCRClientHome = () => {
         <Col span={16}>
           <Card>
             {mapData?.length > 0 ? (
-              <AssetMap
-                // eslint-disable-next-line
-                yellowData={mapData!}
-                height={576}
-              />
+              <AssetMap yellowData={mapData!} height={576} />
             ) : (
               <Empty
                 image={Empty.PRESENTED_IMAGE_SIMPLE}

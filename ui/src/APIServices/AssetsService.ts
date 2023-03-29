@@ -64,6 +64,7 @@ const getAssetByID = async (assetID: string) => {
 const getAssetHistory = async (assetID: string) => {
   try {
     const response = await axiosDefault.get(`assets/${assetID}/history`, {});
+    console.log(response);
     return response;
   } catch (error) {
     throw error;
@@ -186,6 +187,7 @@ export default {
   createNewAsset,
   getAssetsByStatus,
   getAssetByID,
+  getAssetHistory,
   deleteAsset,
   updateAsset,
   getAssetByCustomerID,
