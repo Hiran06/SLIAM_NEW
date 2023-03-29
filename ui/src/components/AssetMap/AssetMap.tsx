@@ -9,6 +9,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { blueIcon, greenIcon, redIcon, yellowIcon } from './PinMarkerIcons';
 import { AssetType } from '../../models/AssetType';
 import { samplePinDataObj } from '../../models/PinDataType';
+import Loader from '../Loader/Loader';
 import './AssetMap.scss';
 
 type Props = {
