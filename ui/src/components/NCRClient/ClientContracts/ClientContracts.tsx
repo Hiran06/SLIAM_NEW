@@ -24,6 +24,7 @@ import { useNavigate } from 'react-router-dom';
 import ClientContractsTable from './ClientContractsTable';
 import ContractsService from '../../../APIServices/ContractsService';
 import { ContractType } from '../../../models/ContractType';
+import NCRContractsTable from '../../NCR/NCRContractsTable/NCRContractsTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -51,14 +52,12 @@ const ClientContracts: React.FC = () => {
     });
   };
 
-  const onReset = () => {
-    form.resetFields();
-  };
-
-  const fetchAssetTableData = async () => {
+  const fetchContractTableData = async () => {
     setLoading(true);
     try {
-      const response = await ContractsService.getContracts();
+      const response = await ContractsService.getContracts(
+        `?customerId=${customerID}`
+      );
       setData(response.data);
       setLoading(false);
     } catch (error: any) {
@@ -66,6 +65,11 @@ const ClientContracts: React.FC = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchContractTableData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const onCreateContract = async () => {
     setCreateLoading(true);
@@ -79,7 +83,7 @@ const ClientContracts: React.FC = () => {
         'Contract created successfully'
       );
       setCreateLoading(false);
-      fetchAssetTableData();
+      fetchContractTableData();
       form.resetFields();
     } catch (error: any) {
       setErrorContractCreation(true);
@@ -95,18 +99,14 @@ const ClientContracts: React.FC = () => {
   return (
     <Row gutter={16}>
       <Col span={24}>
-        <div className="cta-toolbar">
-          <Button
-            type="primary"
-            onClick={() => setAddNewContractOpen(!addNewContractOpen)}
-          >
-            Create New Contract
-          </Button>
-        </div>
-      </Col>
-
-      <Col span={24}>
-        <ClientContractsTable tableData={data!} />
+        <NCRContractsTable
+          tableData={data!}
+          isCustomer
+          searchFields={[
+            { id: 'status', value: 'Status' },
+            { id: 'contractNbr', value: 'Contract Number' },
+          ]}
+        />
       </Col>
       <Drawer
         title="Create New Contract"

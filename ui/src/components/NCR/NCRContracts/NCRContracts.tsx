@@ -90,7 +90,14 @@ const ClientContracts: React.FC = () => {
   return (
     <Row gutter={16}>
       <Col span={24}>
-        <NCRContractsTable tableData={data!} />
+        <NCRContractsTable
+          tableData={data!}
+          searchFields={[
+            { id: 'status', value: 'Status' },
+            { id: 'customerNbr', value: 'Customer Number' },
+            { id: 'contractNbr', value: 'Contract Number' },
+          ]}
+        />
       </Col>
     </Row>
   );

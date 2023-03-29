@@ -142,6 +142,12 @@ const NCRClientHome = () => {
         tableData={tableData!}
         tableTitle="Asset Updates"
         tableAction={getSingleAssetView}
+        searchFields={[
+          { id: 'status', value: 'Status' },
+          { id: 'contractNbr', value: 'Contract Number' },
+          { id: 'serialNbr', value: 'Serial Number' },
+          { id: 'productNbr', value: 'Product Number' },
+        ]}
       />
       <Row gutter={20} style={{ marginTop: '20px' }}>
         <Col span={8}>

@@ -10,6 +10,8 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
+  Select,
+  Input,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -29,12 +31,22 @@ interface TableParams {
 
 interface tableDataProps {
   tableData: ContractType[];
+  searchFields?: { id: string; value: string }[];
+  isCustomer?: boolean;
 }
 
-const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
+const NCRContractsTable: React.FC<tableDataProps> = ({
+  tableData,
+  searchFields,
+  isCustomer,
+}) => {
   const [data, setData] = useState<ContractType[]>(tableData!);
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
   const location = useLocation();
+  const [searchField, setSearchField] = useState('Select Field');
+  const [loadingTable, setLoadingTable] = useState(false);
+  const { Search } = Input;
+  const { Option } = Select;
 
   const dashboard = location.pathname.split('/')[1];
   const lastSegment = location.pathname.split('/').pop();
@@ -83,8 +95,15 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
 
   const fetchAssetTableData = async () => {
     setLoading(true);
+    let apiPath: string;
+
+    if (isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}`;
+    } else {
+      apiPath = ``;
+    }
     try {
-      const response = await ContractService.getContracts();
+      const response = await ContractService.getContracts(apiPath);
       setData(response.data);
       setTableParams({
         ...tableParams,
@@ -201,10 +220,58 @@ const NCRContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       ),
     },
   ];
+
+  const onSearch = async (value: string) => {
+    setLoadingTable(true);
+    let apiPath: string;
+    if (isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
+    } else {
+      apiPath = `?${searchField}=${value}`;
+    }
+    try {
+      const response = await ContractService.getContracts(apiPath);
+      setData(response.data);
+      setLoadingTable(false);
+    } catch (error: any) {
+      console.log(error);
+      setData([]);
+      setLoadingTable(false);
+    }
+  };
+
+  const selectBefore = (
+    <Select
+      defaultValue="Select Field"
+      placeholder="Select Field"
+      value={searchField}
+      onChange={(e) => setSearchField(e)}
+      style={{ width: 200 }}
+    >
+      {searchFields?.map((item) => {
+        return (
+          <Option key={item.id} value={item.id}>
+            {item.value}
+          </Option>
+        );
+      })}
+    </Select>
+  );
   return (
     <Row className="h-full">
       <Col span={24}>
         <Card title="Contracts" className="h-full">
+          <div className="search-bar">
+            <Search
+              addonBefore={selectBefore}
+              placeholder="Search"
+              enterButton="Search"
+              size="large"
+              allowClear
+              onSearch={(e) => onSearch(e)}
+            />
+          </div>
+          <br />
           <Table
             columns={columns}
             rowKey={(record) => record.id!}

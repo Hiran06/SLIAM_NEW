@@ -12,19 +12,18 @@ data class AssetUpdateProposalDto (
     val proposalId: String,
     val status: AssetProposalStatus,
     val assetId: String,
-    val serviceProviderId: String? = null,
     val customer: CustomerDto?,
     val site: SiteDto?,
     val softwareKeyId: String?,
+    val actionOwner: String,
+    val action: AssetProposalAction,
+    val createdAt: LocalDateTime,
+    val serviceProviderId: String? = null,
     val atDestination: Boolean? = false,
     val retired: Boolean? = false,
-    val createdAt: LocalDateTime,
-    val updatedAt: LocalDateTime,
+    val updatedAt: LocalDateTime = LocalDateTime.now(),
     val services: List<ServiceCategory>? = emptyList(),
     val contracts: List<String>? = emptyList(),
+    val rejectionReason: String? = null
 
-    val rejectionReason: String? = null,
-    val actionOwner: String,
-    val action: AssetProposalAction
-
-)
+    )

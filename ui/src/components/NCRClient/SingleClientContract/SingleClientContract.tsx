@@ -86,6 +86,13 @@ const SingleClientContract = () => {
       navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
     } else if (
       location.pathname.includes('ncr') &&
+      location.pathname.includes('contracts') &&
+      location.pathname.includes('customers')
+    ) {
+      navigate(`/ncr/assets/${assetID}`);
+      navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
+    } else if (
+      location.pathname.includes('ncr') &&
       location.pathname.includes('contracts')
     ) {
       navigate(`/ncr/assets/${assetID}`);
@@ -107,6 +114,13 @@ const SingleClientContract = () => {
         <NCRAssetTable
           tableData={assetData!}
           tableAction={getSingleAssetView}
+          isCustomer
+          searchFields={[
+            { id: 'status', value: 'Status' },
+            { id: 'contractNbr', value: 'Contract Number' },
+            { id: 'serialNbr', value: 'Serial Number' },
+            { id: 'productNbr', value: 'Product Number' },
+          ]}
         />
       ),
     },
@@ -366,6 +380,7 @@ const SingleClientContract = () => {
         <br />
         <Tabs
           defaultActiveKey="1"
+          id="singleClientContractTabs"
           className="light-tabs"
           items={items}
           onChange={(e) => onChange}

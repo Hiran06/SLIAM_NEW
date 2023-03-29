@@ -10,12 +10,15 @@ import {
   TablePaginationConfig,
   Tag,
   TableProps,
+  Select,
+  Input,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../../APIServices/AssetsService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { SiteType } from '../../../models/SiteType';
 
 interface TableParams {
@@ -28,16 +31,23 @@ interface TableParams {
 interface tableDataProps {
   tableData: SiteType[];
   columnParams?: ColumnsType<SiteType>;
+  searchFields?: { id: string; value: string }[];
+  isCustomer?: boolean;
 }
 
 const ClientSitesTable: React.FC<tableDataProps> = ({
   tableData,
   columnParams,
+  searchFields,
+  isCustomer,
 }) => {
   const [data, setData] = useState<SiteType[]>(tableData!);
   const [loading, setLoading] = useState(false);
-  const customerID: string = window.location.pathname.split('/').slice(-2)[0];
-
+  const [loadingTable, setLoadingTable] = useState(false);
+  const { singleClient } = useClient();
+  const [searchField, setSearchField] = useState('Select Field');
+  const { Option } = Select;
+  const { Search } = Input;
   const [dropdownItems, setDropdownItems] = useState([
     'Active',
     'PendingApproval',
@@ -172,11 +182,58 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       ),
     },
   ];
+  const onSearch = async (value: string) => {
+    setLoadingTable(true);
+    let apiPath: string;
+    if (isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
+    } else {
+      apiPath = `?${searchField}=${value}`;
+    }
+    try {
+      const response = await AssetsService.getAssets(apiPath);
+      setData(response.data);
+      setLoadingTable(false);
+    } catch (error: any) {
+      console.log(error);
+      setData([]);
+      setLoadingTable(false);
+    }
+  };
+
+  const selectBefore = (
+    <Select
+      defaultValue="Select Field"
+      placeholder="Select Field"
+      value={searchField}
+      onChange={(e) => setSearchField(e)}
+      style={{ width: 200 }}
+    >
+      {searchFields?.map((item) => {
+        return (
+          <Option key={item.id} value={item.id}>
+            {item.value}
+          </Option>
+        );
+      })}
+    </Select>
+  );
 
   return (
     <Row>
       <Col span={24}>
         <Card title="Sites" className="h-full">
+          <div className="search-bar">
+            <Search
+              addonBefore={selectBefore}
+              placeholder="Search"
+              enterButton="Search"
+              size="large"
+              allowClear
+              onSearch={(e) => onSearch(e)}
+            />
+          </div>
+          <br />
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}

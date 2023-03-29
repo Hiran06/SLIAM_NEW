@@ -52,7 +52,7 @@
             </column>
 
         </createTable>
-        <addUniqueConstraint tableName="SERVICE_PROVIDERS" columnNames="Provider_NBR"/>
+        <addUniqueConstraint tableName="SERVICE_PROVIDERS" columnNames="PROVIDER_NBR"/>
     </changeSet>
 
 </databaseChangeLog>
