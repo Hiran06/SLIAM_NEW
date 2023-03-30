@@ -105,15 +105,13 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   return (
     <Row>
       <Col span={24}>
-        <Card className="h-full">
-          <Table
-            columns={columnParams || columns}
-            rowKey={(record) => record.id!}
-            dataSource={getTableData()}
-            pagination={tableParams.pagination}
-            loading={loading}
-          />
-        </Card>
+        <Table
+          columns={columnParams || columns}
+          rowKey={(record) => record.id!}
+          dataSource={getTableData()}
+          pagination={tableParams.pagination}
+          loading={loading}
+        />
       </Col>
     </Row>
   );

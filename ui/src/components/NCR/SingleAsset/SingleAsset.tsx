@@ -23,7 +23,7 @@ import {
   Tag,
   Empty,
 } from 'antd';
-import { LatLngTuple } from 'leaflet';
+import { LatLngTuple, map } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
 import MoveHistoryTable from './MoveHistoryTable';
@@ -40,6 +40,7 @@ import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
 import * as ROUTES from '../../../Routes/Routes';
+import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetHistory from '../../AssetHistory/AssetHistory';
 import AssetMap from '../../AssetMap/AssetMap';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
@@ -77,19 +78,26 @@ const SingleAsset = () => {
   );
   const items: TabsProps['items'] = [
     {
-      label: 'Asset Entitlements',
-      key: 'asset-services',
-      children: <NCRServicesTable tableData={serviceData!} />,
-    },
-    {
-      label: 'Asset Pending Tasks',
+      label: 'Pending Tasks',
       key: 'pending-tasks',
       children: <AssetPendingTasks />,
     },
     {
+      label: 'Entitlements',
+      key: 'asset-services',
+      children: <NCRServicesTable tableData={serviceData!} />,
+    },
+    {
       label: 'Asset History',
       key: 'asset-history',
-      children: <AssetHistory />,
+      children: (
+        <AssetActionHistory mapData={mapData!} singleAsset={singleAsset!} />
+      ),
+    },
+    {
+      label: 'Location History',
+      key: 'location-history',
+      children: <AssetHistory mapData={mapData!} singleAsset={singleAsset!} />,
     },
   ];
   const convertGeotagData = (geotagPoint: string | undefined) => {
@@ -296,42 +304,6 @@ const SingleAsset = () => {
     );
   };
 
-  const moveHistoryItems: TabsProps['items'] = [
-    {
-      label: 'Map View',
-      key: 'pending-tasks',
-      children: (
-        <>
-          {mapData?.length > 0 ? (
-            <AssetMap
-              // eslint-disable-next-line
-              greenData={mapData!}
-              blueData={mapHistoryData!}
-              height={576}
-            />
-          ) : (
-            <Empty
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="No assets found"
-            />
-          )}
-        </>
-      ),
-    },
-    {
-      label: 'Table View',
-      key: 'asset-services',
-      children: (
-        <>
-          <MoveHistoryTable
-            currentTableData={singleAsset!}
-            pastTableData={moveHistory1}
-          />
-        </>
-      ),
-    },
-  ];
-
   return (
     <Row gutter={20} className="h-full">
       <Col span={24}>
@@ -471,20 +443,10 @@ const SingleAsset = () => {
           </ul>
         </Card>
       </Col>
-      {/* <Col span={16}>
-        <Card title="Move History">
-          <Tabs
-            defaultActiveKey="1"
-            className="light-tabs"
-            items={moveHistoryItems}
-            onChange={(e) => onChange}
-          />
-        </Card>
-      </Col> */}
       <Col span={20}>
         <Tabs
           defaultActiveKey="1"
-          className=""
+          className="single-asset-tabs"
           items={items}
           onChange={(e) => onChange(e)}
         />

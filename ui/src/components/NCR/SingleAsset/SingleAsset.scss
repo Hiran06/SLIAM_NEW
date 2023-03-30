@@ -1,5 +1,5 @@
 .AssetPropsList {
-  font-size: 1rem;
+  font-size: 0.8rem;
   color: #5a5a5a;
   background: #ffffff;
   border: none;
@@ -36,5 +36,13 @@
         }
       }
     }
+  }
+}
+.single-asset-tabs {
+  & > .ant-tabs-nav-wrap {
+    background-color: #fff;
+    border: 1px solid #2c9912;
+    border-radius: 5px;
+    box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
   }
 }
