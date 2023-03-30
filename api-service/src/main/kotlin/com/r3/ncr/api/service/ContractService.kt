@@ -14,7 +14,7 @@ import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdateModel
 import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.contract.AutomatedContractIssueFlow
+import com.r3.ncr.cordapp.flows.contract.subflow.AutomatedContractIssueFlow
 import com.r3.ncr.cordapp.flows.contract.AutomatedContractIssueUpdateFlow
 import com.r3.ncr.cordapp.states.contract.ContractData
 import com.r3.ncr.cordapp.states.contract.ContractStatus

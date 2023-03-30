@@ -21,8 +21,8 @@ data class AssetProposalState(
     val retired: Boolean? = false,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
-    val services: List<ServiceCategory>? = emptyList(),
-    val contracts: List<String>? = emptyList(),
+    val services: List<ServiceCategory> = emptyList(),
+    val contracts: List<String> = emptyList(),
 
     val rejectionReason: String? = null,
     val actionOwner: String,
@@ -47,8 +47,8 @@ data class AssetUpdateData(
     val softwareKeyId: String?,
     val atDestination: Boolean? = false,
     val retired: Boolean? = false,
-    val services: List<ServiceCategory>?,
-    val contracts: List<String>?,
+    val services: List<ServiceCategory> = emptyList(),
+    val contracts: List<String> = emptyList(),
 
     val rejectionReason: String? = null
 )
@@ -66,6 +66,5 @@ enum class AssetProposalStatus {
 enum class AssetProposalAction {
     ISSUE,
     UPDATE,
-    RETIRE,
-    DELETE
+    RETIRE
 }

@@ -16,8 +16,8 @@ fun AssetDto.toAssetData(): AssetData =
         customerId = if(customer?.id != null) UUID.fromString(customer.id) else null,
         atDestination = atDestination,
         retired = retired,
-        services = services?.map{it.serviceCategory!!},
-        contracts = contracts?.map{it.contractNbr!!}
+        services = services.map{it.serviceCategory!!},
+        contracts = contracts.map{it.contractNbr!!}
     )
 
 fun AssetState.toAssetDto(): AssetDto =
@@ -33,10 +33,10 @@ fun AssetState.toAssetDto(): AssetDto =
         active = retired,
         status = AssetStatus.PendingApproval,
         atDestination = atDestination,
-        site = null,
+        site = if(siteId != null) SiteDto(siteId.toString()) else null,
         customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
-        services = services?.map{ServiceDto(it)},
-        contracts = contracts?.map{ContractDto(it, null, null)}
+        services = services.map{ServiceDto(it)},
+        contracts = contracts.map{ContractDto(it, null, null)}
     )
 
 fun AssetState.toAssetActivityDto(): AssetActivityDto =
@@ -46,7 +46,7 @@ fun AssetState.toAssetActivityDto(): AssetActivityDto =
         retired = retired,
         status = AssetStatus.PendingApproval,
         atDestination = atDestination,
-        site = null,
+        site = if(siteId != null) SiteDto(siteId.toString()) else null,
         customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
         services = services,
         contracts = contracts,
@@ -88,8 +88,8 @@ fun AssetProposalState.toDto(): AssetDto =
         atDestination = atDestination,
         site = null,
         customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
-        services = services?.map{ServiceDto(it)},
-        contracts = contracts?.map{ContractDto(it, null, null)},
+        services = services.map{ServiceDto(it)},
+        contracts = contracts.map{ContractDto(it, null, null)},
         proposalRejectionReason = rejectionReason
     )
 
@@ -106,5 +106,5 @@ fun AssetRecord.toAssetData(siteId: String?, customerId: String?, contracts: Lis
         atDestination = atDestination,
         retired = retired,
         services = services,
-        contracts = contracts
+        contracts = contracts?: emptyList()
     )

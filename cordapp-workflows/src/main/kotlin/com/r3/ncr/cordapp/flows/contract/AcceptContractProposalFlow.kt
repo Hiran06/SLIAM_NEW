@@ -19,7 +19,7 @@ import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 
-object ContractProposalAcceptanceFlow {
+object AcceptContractProposalFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(val proposalId: String) : FlowLogic<FlowResult<ContractUpdateData>>() {

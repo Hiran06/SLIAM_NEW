@@ -8,7 +8,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-data class AssetUpdateProposalDto (
+data class AssetProposalDto (
     val proposalId: String,
     val status: AssetProposalStatus,
     val assetId: String,
@@ -22,14 +22,14 @@ data class AssetUpdateProposalDto (
     val atDestination: Boolean? = false,
     val retired: Boolean? = false,
     val updatedAt: LocalDateTime = LocalDateTime.now(),
-    val services: List<ServiceCategory>? = emptyList(),
-    val contracts: List<String>? = emptyList(),
+    val services: List<ServiceCategory> = emptyList(),
+    val contracts: List<String> = emptyList(),
     val rejectionReason: String? = null,
-    val proposalUpdateActivities: List<AssetUpdateProposalActivityDto>? = emptyList()
+    val activityHistory: List<AssetProposalActivityDto> = emptyList()
 
   )
 
-data class AssetUpdateProposalActivityDto (
+data class AssetProposalActivityDto (
 
     val status: AssetProposalStatus,
     val actionOwner: String,

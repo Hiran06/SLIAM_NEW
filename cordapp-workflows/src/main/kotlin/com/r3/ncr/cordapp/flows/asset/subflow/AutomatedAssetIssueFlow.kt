@@ -1,4 +1,4 @@
-package com.r3.ncr.cordapp.flows.asset
+package com.r3.ncr.cordapp.flows.asset.subflow
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
