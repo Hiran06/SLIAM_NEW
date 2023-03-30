@@ -1,6 +1,9 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
-import { Button, Card, Col, Divider, Row, Space, Tag } from 'antd';
+import { Button, Card, Col, Divider, Empty, Row, Space, Tag } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { LatLngTuple } from 'leaflet';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -10,18 +13,8 @@ import './NCRClientHome.scss';
 import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
+import { samplePinDataObj } from '../../../models/PinDataType';
 import AssetMap from '../../AssetMap/AssetMap';
-import {
-  sampleBreakFixData1,
-  samplePartsReplacementData1,
-  samplePinDataObj,
-  sampleServiceAData1,
-  sampleServiceBData1,
-  sampleServiceCData1,
-  sampleServiceDData1,
-  sampleSoftwareUpdateData1,
-} from '../../AssetMap/SampleData';
-import AssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 import ClientAssets from '../ClientAssets/ClientAssets';
 
@@ -34,9 +27,43 @@ const NCRClientHome = () => {
   const location = useLocation();
   const lastSegment = location.pathname.split('/').pop();
 
-  const [mapData, setMapData] =
-    useState<samplePinDataObj[]>(sampleBreakFixData1);
+  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [tableData, setTableData] = useState<AssetType[]>();
+
+  const convertGeotagData = (geotagPoint: string | undefined) => {
+    const geotagPoint2 = geotagPoint || '0, 0';
+    const latLonArray = geotagPoint2.split(', ');
+    const latLon: LatLngTuple = [
+      Number(latLonArray[0]),
+      Number(latLonArray[1]),
+    ];
+    return latLon;
+  };
+  const getPendingAssetData = (sites: any) => {
+    const newAssetsList: samplePinDataObj[] = [];
+    // eslint-disable-next-line
+    const assetsList: AssetType[] = sites!;
+    for (let i = 0; i < assetsList?.length; i += 1) {
+      newAssetsList.push({
+        address: ''.concat(
+          assetsList[i].site?.addressLine1!,
+          ', ',
+          assetsList[i].site?.city!,
+          ', ',
+          assetsList[i].site?.state!,
+          ' ',
+          assetsList[i].site?.postalCode!,
+          ', ',
+          assetsList[i].site?.country!
+        ),
+        serial: assetsList[i].serialNbr!,
+        id: assetsList[i].id!,
+        coords: convertGeotagData(assetsList[i].site?.geotag!),
+      });
+    }
+    setMapData(newAssetsList);
+    return newAssetsList;
+  };
 
   const fetchAssetByStatus = async (status: string) => {
     try {
@@ -48,6 +75,8 @@ const NCRClientHome = () => {
         setAssetPending(response.data.length);
       }
       setTableData(response.data);
+      getPendingAssetData(response.data);
+      console.log(response.data);
     } catch (error: any) {
       console.log(error);
     }
@@ -76,12 +105,7 @@ const NCRClientHome = () => {
 
   useEffect(() => {
     fetchAssetTableData();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [singleClient]);
-  useEffect(() => {
-    setMapData(mapData);
-  }, [mapData, setMapData]);
 
   return (
     <>
@@ -126,12 +150,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleBreakFixData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleBreakFixData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Break Fixes
@@ -142,12 +168,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleSoftwareUpdateData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleSoftwareUpdateData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Software Update
@@ -158,12 +186,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(samplePartsReplacementData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {samplePartsReplacementData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Parts Replacement
@@ -174,12 +204,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleServiceAData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleServiceAData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Service A
@@ -190,12 +222,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleServiceBData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleServiceBData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Service B
@@ -206,12 +240,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleServiceCData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleServiceCData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Service C
@@ -222,12 +258,14 @@ const NCRClientHome = () => {
                   className="service-btn"
                   type="text"
                   onClick={() => {
-                    setMapData(sampleServiceDData1);
+                    getPendingAssetData(tableData);
                   }}
                 >
                   <b>
                     {}
-                    {sampleServiceDData1.length.toString().concat(' ')}
+                    {tableData?.length! > 0
+                      ? tableData?.length.toString().concat(' ')
+                      : '0 '}
                     {}
                   </b>
                   Service D
@@ -238,7 +276,7 @@ const NCRClientHome = () => {
         </Col>
         <Col span={16}>
           <Card>
-            <AssetMap redData={mapData} height={576} />
+            <AssetMap yellowData={mapData!} height={576} />
           </Card>
         </Col>
       </Row>

@@ -19,11 +19,8 @@ import { useNavigate } from 'react-router-dom';
 import { customer1, customer1Locations } from './SampleClient/SampleClientData';
 import SitesTable from './SitesTable';
 import states from '../../../assets/dataStates';
+import { samplePinDataObj } from '../../../models/PinDataType';
 import AssetMap from '../../AssetMap/AssetMap';
-import {
-  sampleBreakFixData,
-  samplePinDataObj,
-} from '../../AssetMap/SampleData';
 
 const ClientInfoProps = () => {
   const singleCustomerInfo = customer1;
@@ -194,7 +191,7 @@ const ClientInfoUpdateProps = () => {
 
 const ClientInfo = () => {
   const [showInput, setShowInput] = useState<boolean>(false);
-  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [mapData, setMapData] = useState<LatLngTuple[]>([]);
   const singleCustomerInfo = customer1;
   const location: samplePinDataObj[] = [
     {

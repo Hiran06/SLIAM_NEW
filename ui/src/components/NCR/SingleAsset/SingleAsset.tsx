@@ -1,4 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import { ArrowLeftOutlined, BellFilled, BellOutlined } from '@ant-design/icons';
@@ -19,23 +21,27 @@ import {
   TabsProps,
   notification,
   Tag,
+  Empty,
 } from 'antd';
 import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
+import MoveHistoryTable from './MoveHistoryTable';
+import { moveHistory1 } from './SampleMoveHistory';
 import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
 import states from '../../../assets/dataStates';
 import './SingleAsset.scss';
 import { useClient } from '../../../Context/ClientContextProvider';
+import { AssetMoveHistoryType } from '../../../models/AssetMoveHistoryType';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
+import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
+import { SiteType } from '../../../models/SiteType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetHistory from '../../AssetHistory/AssetHistory';
 import AssetMap from '../../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
@@ -45,19 +51,22 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const SingleAsset = () => {
   const { singleClient } = useClient();
   const [current, setCurrent] = useState('mail');
-  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
+  const [tableData, setTableData] = useState<SiteType[]>([]);
+  const [mapHistoryData, setMapHistoryData] = useState<samplePinDataObj[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
+  const [assetHistory, setAssetHistory] = useState<AssetMoveHistoryType[]>([]);
   const assetID: string = window.location.pathname.split('/').pop()!;
   const customerID: string = window.location.pathname.split('/').slice(-3)[0];
-  const moveHistory = asset1MoveHistory;
   const [successfulAlert, setSuccessfulAlert] = useState(false);
   const [errorAlert, setErrorAlert] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
   const [api, contextHolder] = notification.useNotification();
   const [serviceData, setServiceData] = useState<ServiceType[]>();
+  const [moveHistoryData, setMoveHistoryData] = useState<samplePinDataObj[]>();
   const [loadingServices, setLoadingServices] = useState(false);
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
@@ -83,6 +92,64 @@ const SingleAsset = () => {
       children: <AssetHistory />,
     },
   ];
+  const convertGeotagData = (geotagPoint: string | undefined) => {
+    const geotagPoint2 = geotagPoint || '0, 0';
+    const latLonArray = geotagPoint2.split(', ');
+    const latLon: LatLngTuple = [
+      Number(latLonArray[0]),
+      Number(latLonArray[1]),
+    ];
+    return latLon;
+  };
+  const convertAssetDataToPin = (sites: any) => {
+    const asset: AssetType = sites!;
+    const newAsset: samplePinDataObj[] = [
+      {
+        address: ''.concat(
+          asset.site?.addressLine1!,
+          ', ',
+          asset.site?.city!,
+          ', ',
+          asset.site?.state!,
+          ' ',
+          asset.site?.postalCode!,
+          ', ',
+          asset.site?.country!
+        ),
+        serial: asset.serialNbr!,
+        id: asset.id!,
+        coords: convertGeotagData(asset.site?.geotag!),
+      },
+    ];
+    setMapData(newAsset);
+    return newAsset;
+  };
+
+  const convertAssetHistoryDataToPins = (sites: any) => {
+    const newAssetsList: samplePinDataObj[] = [];
+    const assetsList: AssetType[] = sites!;
+    for (let i = 0; i < assetsList?.length; i += 1) {
+      newAssetsList.push({
+        address: ''.concat(
+          assetsList[i].site?.addressLine1!,
+          ', ',
+          assetsList[i].site?.city!,
+          ', ',
+          assetsList[i].site?.state!,
+          ' ',
+          assetsList[i].site?.postalCode!,
+          ', ',
+          assetsList[i].site?.country!
+        ),
+        serial: singleAsset?.serialNbr,
+        id: singleAsset?.id!,
+        coords: convertGeotagData(assetsList[i].site?.geotag!),
+        moveDate: assetsList[i].updatedAt!,
+      });
+    }
+    setMapHistoryData(newAssetsList);
+    return newAssetsList;
+  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -123,13 +190,26 @@ const SingleAsset = () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
+      convertAssetDataToPin(response.data);
       fetchAssetData(response.data.contract.id);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const fetchSingleAssetHistory = async () => {
+    try {
+      const response = moveHistory1;
+      console.log(response);
+      setAssetHistory(response);
+      convertAssetHistoryDataToPins(response);
     } catch (error) {
       console.log(error);
     }
   };
   useEffect(() => {
     fetchSingleAsset();
+    fetchSingleAssetHistory();
   }, []);
 
   const deleteAsset = async () => {
@@ -216,9 +296,41 @@ const SingleAsset = () => {
     );
   };
 
-  const openActionsRequired = () => {
-    onChange('pending-tasks');
-  };
+  const moveHistoryItems: TabsProps['items'] = [
+    {
+      label: 'Map View',
+      key: 'pending-tasks',
+      children: (
+        <>
+          {mapData?.length > 0 ? (
+            <AssetMap
+              // eslint-disable-next-line
+              greenData={mapData!}
+              blueData={mapHistoryData!}
+              height={576}
+            />
+          ) : (
+            <Empty
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+              description="No assets found"
+            />
+          )}
+        </>
+      ),
+    },
+    {
+      label: 'Table View',
+      key: 'asset-services',
+      children: (
+        <>
+          <MoveHistoryTable
+            currentTableData={singleAsset!}
+            pastTableData={moveHistory1}
+          />
+        </>
+      ),
+    },
+  ];
 
   return (
     <Row gutter={20} className="h-full">
@@ -228,11 +340,7 @@ const SingleAsset = () => {
             <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>
-            <Link
-              to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.CLIENT_PROFILE}/${ROUTES.CLIENT_PROFILE_ASSETS}`}
-            >
-              Assets
-            </Link>
+            <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`}>Assets</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
         </Breadcrumb>
@@ -240,7 +348,7 @@ const SingleAsset = () => {
       <Col span={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
-            <Button
+            {/* <Button
               className="pending-approval-button"
               icon={<BellFilled />}
               type="primary"
@@ -248,7 +356,7 @@ const SingleAsset = () => {
               onClick={() => openActionsRequired()}
             >
               Action Required
-            </Button>
+            </Button> */}
             <div className="asset-actions">
               <Button
                 className="updateAssetButton"
@@ -318,9 +426,9 @@ const SingleAsset = () => {
             <li>
               <p>
                 <span>Address: </span>
-                {singleAsset?.addressLine1},{singleAsset?.city},{' '}
-                {singleAsset?.state},{singleAsset?.postalCode},{' '}
-                {singleAsset?.country}
+                {singleAsset?.site?.addressLine1}, {singleAsset?.site?.city},{' '}
+                {singleAsset?.site?.state},{singleAsset?.site?.postalCode},{' '}
+                {singleAsset?.site?.country}
               </p>
             </li>
             <li>
@@ -365,11 +473,11 @@ const SingleAsset = () => {
       </Col>
       {/* <Col span={16}>
         <Card title="Move History">
-          <AssetMap
-            redData={moveHistory.reconLocations}
-            blueData={moveHistory.pastLocations}
-            greenData={moveHistory.currentLocation}
-            height={576}
+          <Tabs
+            defaultActiveKey="1"
+            className="light-tabs"
+            items={moveHistoryItems}
+            onChange={(e) => onChange}
           />
         </Card>
       </Col> */}

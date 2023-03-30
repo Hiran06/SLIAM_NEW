@@ -11,7 +11,6 @@ import {
 } from './SampleContracts/SampleContractData';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../../AssetMap/SampleData';
 import MiniAssetTable from '../../AssetTable/MiniAssetTable';
 
 const ContractPendingTasks = () => {
@@ -20,7 +19,7 @@ const ContractPendingTasks = () => {
       response.json()
     );
   };
-  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [mapData, setMapData] = useState<LatLngTuple[]>([]);
   const singleContractInfo = contract1;
   const moveHistory = contract1AssetLocations;
 

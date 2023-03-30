@@ -24,6 +24,17 @@ data class AssetUpdateProposalDto (
     val updatedAt: LocalDateTime = LocalDateTime.now(),
     val services: List<ServiceCategory>? = emptyList(),
     val contracts: List<String>? = emptyList(),
+    val rejectionReason: String? = null,
+    val proposalUpdateActivities: List<AssetUpdateProposalActivityDto>? = emptyList()
+
+  )
+
+data class AssetUpdateProposalActivityDto (
+
+    val status: AssetProposalStatus,
+    val actionOwner: String,
+    val action: AssetProposalAction,
+    val createdAt: LocalDateTime,
     val rejectionReason: String? = null
 
-    )
+)
