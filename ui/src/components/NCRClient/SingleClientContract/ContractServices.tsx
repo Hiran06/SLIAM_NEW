@@ -9,9 +9,6 @@ import {
   contract1,
   contract1AssetLocations,
 } from './SampleContracts/SampleContractData';
-import AssetMap from '../../AssetMap/AssetMap';
-import { sampleBreakFixData } from '../../AssetMap/SampleData';
-import MiniAssetTable from '../../AssetTable/MiniAssetTable';
 
 const ContractServices = () => {
   const fetchCustomerData = () => {
@@ -19,7 +16,7 @@ const ContractServices = () => {
       response.json()
     );
   };
-  const [mapData, setMapData] = useState<LatLngTuple[]>(sampleBreakFixData);
+  const [mapData, setMapData] = useState<LatLngTuple[]>([]);
   const singleContractInfo = contract1;
   const moveHistory = contract1AssetLocations;
 

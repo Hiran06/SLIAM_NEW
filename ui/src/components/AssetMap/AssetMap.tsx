@@ -1,17 +1,22 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
+import { Button } from 'antd';
 import L, { LatLngExpression, LatLngLiteral, LatLngTuple } from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
-import { samplePinDataObj } from './SampleData';
+import { blueIcon, greenIcon, redIcon, yellowIcon } from './PinMarkerIcons';
+import { AssetType } from '../../models/AssetType';
+import { samplePinDataObj } from '../../models/PinDataType';
+import Loader from '../Loader/Loader';
+import './AssetMap.scss';
 
 type Props = {
   redData?: samplePinDataObj[];
   blueData?: samplePinDataObj[];
   greenData?: samplePinDataObj[];
+  yellowData?: samplePinDataObj[];
   siteData?: samplePinDataObj[];
   height: number;
 };
@@ -20,6 +25,7 @@ const AssetMap: React.FC<Props> = ({
   redData = [],
   greenData = [],
   blueData = [],
+  yellowData = [],
   siteData = [],
   height,
 }) => {
@@ -30,34 +36,49 @@ const AssetMap: React.FC<Props> = ({
   const dataCenter = (data: samplePinDataObj[]) => {
     let sLat = 0;
     let sLong = 0;
-    for (let i = 0; i < data.length; i += 1) {
-      sLat += data[i].coords[0];
-      sLong += data[i].coords[1];
+    let cLat = 0;
+    let cLong = 0;
+    if (data.length !== 0) {
+      for (let i = 0; i < data.length; i += 1) {
+        sLat += data[i].coords[0];
+        sLong += data[i].coords[1];
+      }
+      cLat = sLat / data.length;
+      cLong = sLong / data.length;
+    } else {
+      cLat = 37.0902;
+      cLong = 95.7129;
     }
-    const cLat = sLat / data.length;
-    const cLong = sLong / data.length;
+
     const coords: LatLngTuple = [cLat, cLong];
     return coords;
   };
+
   const dataZoom = (data: samplePinDataObj[]) => {
     const lats: number[] = [];
     const longs: number[] = [];
-    for (let i = 0; i < data.length; i += 1) {
-      lats.push(data[i].coords[0]);
-      longs.push(data[i].coords[1]);
+    let zoomLat = 0;
+    let zoomLong = 0;
+    let absDiffLat;
+    let absDiffLong;
+    if (data.length !== 0) {
+      for (let i = 0; i < data.length; i += 1) {
+        lats.push(data[i].coords[0]);
+        longs.push(data[i].coords[1]);
+      }
+      absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
+      absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
+      zoomLat = Math.log2(360 / absDiffLat);
+      zoomLong = Math.log2(720 / absDiffLong);
     }
-    const absDiffLat = Math.abs(Math.max(...lats) - Math.min(...lats));
-    const absDiffLong = Math.abs(Math.max(...longs) - Math.min(...longs));
-    const zoomLat = Math.log2(360 / absDiffLat);
-    const zoomLong = Math.log2(720 / absDiffLong);
 
     return Math.min(zoomLat, zoomLong);
   };
   const ChangeView = () => {
     const map = useMap();
     map.setView(
-      dataCenter(redData?.concat(blueData, greenData, siteData)),
-      dataZoom(redData?.concat(blueData, greenData, siteData))
+      dataCenter(redData?.concat(blueData, greenData, yellowData, siteData)),
+      dataZoom(redData?.concat(blueData, greenData, yellowData, siteData))
     );
     return null;
   };
@@ -83,11 +104,23 @@ const AssetMap: React.FC<Props> = ({
   };
 
   return (
-    <>
+    <div className="asset-map">
+      {redData?.concat(blueData, greenData, yellowData, siteData).length ===
+        0 && (
+        <div className="no-map-data-container">
+          <div className="no-map-data">
+            <h1>No Asset Data</h1>
+          </div>
+        </div>
+      )}
       <MapContainer
-        center={dataCenter(redData?.concat(blueData, greenData, siteData))}
-        zoom={dataZoom(redData?.concat(blueData, greenData, siteData))}
-        style={{ width: '100%', height }}
+        center={dataCenter(
+          redData?.concat(blueData, greenData, yellowData, siteData)
+        )}
+        zoom={dataZoom(
+          redData?.concat(blueData, greenData, yellowData, siteData)
+        )}
+        style={{ width: '100%', height: 506 }}
       >
         <ChangeView />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
@@ -98,14 +131,16 @@ const AssetMap: React.FC<Props> = ({
             position={coord}
             icon={redIcon}
             title={'Serial: '.concat(
-              redData[index].serial,
+              redData[0].serial!,
               '\n',
-              'Address: ',
-              redData[index].address
+              'Logged Address: ',
+              redData[0].address!,
+              ' Reported Address: ',
+              redData[1].address!
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/assets/', redData[index].serial));
+                navigate(getPath().concat('/assets/', redData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -115,12 +150,20 @@ const AssetMap: React.FC<Props> = ({
               },
             }}
           >
-            <Popup>
+            <Popup
+              eventHandlers={{
+                mouseover: (e) => {
+                  e.target.openPopup();
+                },
+              }}
+            >
               {'Serial: '.concat(
-                redData[index].serial,
+                redData[0].serial!,
                 '\n',
-                '\nAddress: ',
-                redData[index].address
+                'Logged Address: ',
+                redData[0].address!,
+                ' Reported Address: ',
+                redData[1].address!
               )}
             </Popup>
           </Marker>
@@ -132,14 +175,14 @@ const AssetMap: React.FC<Props> = ({
             position={coord}
             icon={greenIcon}
             title={'Serial: '.concat(
-              greenData[index].serial,
+              greenData[index].serial!,
               '\n',
               'Address: ',
-              greenData[index].address
+              greenData[index].address!
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/assets/', greenData[index].serial));
+                navigate(getPath().concat('/assets/', greenData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -151,10 +194,10 @@ const AssetMap: React.FC<Props> = ({
           >
             <Popup>
               {'Serial: '.concat(
-                greenData[index].serial,
+                greenData[index].serial!,
                 '\n',
                 'Address: ',
-                greenData[index].address
+                greenData[index].address!
               )}
             </Popup>
           </Marker>
@@ -166,14 +209,14 @@ const AssetMap: React.FC<Props> = ({
             position={coord}
             icon={blueIcon}
             title={'Serial: '.concat(
-              blueData[index].serial,
+              blueData[index].serial!,
               '\n',
               'Address: ',
-              blueData[index].address
+              blueData[index].address!
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/assets/', blueData[index].serial));
+                navigate(getPath().concat('/assets/', blueData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -185,10 +228,47 @@ const AssetMap: React.FC<Props> = ({
           >
             <Popup>
               {'Serial: '.concat(
-                blueData[index].serial,
+                blueData[index].serial!,
                 '\n',
                 '\nAddress: ',
-                blueData[index].address
+                blueData[index].address!,
+                '\n',
+                '\nMoved On: ',
+                blueData[index].moveDate!
+              )}
+            </Popup>
+          </Marker>
+        ))}
+        {getCoords(yellowData).map((coord, index) => (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${index}`}
+            position={coord}
+            icon={yellowIcon}
+            title={'Serial: '.concat(
+              yellowData[index].serial!,
+              '\n',
+              'Address: ',
+              yellowData[index].address!
+            )}
+            eventHandlers={{
+              click: (e) => {
+                navigate(getPath().concat('/assets/', yellowData[index].id!));
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
+          >
+            <Popup>
+              {'Serial: '.concat(
+                yellowData[index].serial!,
+                '\n',
+                'Address: ',
+                yellowData[index].address!
               )}
             </Popup>
           </Marker>
@@ -198,16 +278,16 @@ const AssetMap: React.FC<Props> = ({
             // eslint-disable-next-line react/no-array-index-key
             key={`landmark-${index}`}
             position={coord}
-            icon={redIcon}
+            icon={greenIcon}
             title={'Site No.: '.concat(
-              siteData[index].serial,
+              siteData[index].serial!,
               '\n',
               'Address: ',
-              siteData[index].address
+              siteData[index].address!
             )}
             eventHandlers={{
               click: (e) => {
-                navigate(getPath().concat('/sites/', siteData[index].serial));
+                navigate(getPath().concat('/sites/', siteData[index].id!));
               },
               mouseover: (e) => {
                 e.target.openPopup();
@@ -219,16 +299,16 @@ const AssetMap: React.FC<Props> = ({
           >
             <Popup>
               {'Site No.: '.concat(
-                siteData[index].serial,
+                siteData[index].serial!,
                 '\n',
                 '\nAddress: ',
-                siteData[index].address
+                siteData[index].address!
               )}
             </Popup>
           </Marker>
         ))}
       </MapContainer>
-    </>
+    </div>
   );
 };
 
