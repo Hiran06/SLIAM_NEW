@@ -14,16 +14,11 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-interface ContractType {
-  key: string;
-  serialNumber: string;
-  productID: string;
-  address: string;
-  owner: string;
-  lastUpdate: string;
-  status: string;
-  attachedContract: string;
-}
+import AssetsService from '../../APIServices/AssetsService';
+import { CustomerType } from '../../models/CustomerType';
+import { ServiceType } from '../../models/ServiceType';
+import { SiteType } from '../../models/SiteType';
+
 interface TableParams {
   pagination?: TablePaginationConfig;
   sortField?: string;
@@ -31,24 +26,27 @@ interface TableParams {
   filters?: Record<string, FilterValue>;
 }
 
-interface PendingData {
-  key: string;
-  lastUpdate: string;
-  status: string;
-  reason: string;
+interface AssetPendingTasksProps {
+  assetID: string;
 }
 
-const PendingData = [
-  {
-    key: '1',
-    lastUpdate: '2021-05-01',
-    status: 'pending approval',
-    reason: 'Change Location',
-  },
-];
+type PendingData = {
+  action: string;
+  actionOwner: string;
+  assetId: string;
+  createdAt: string;
+  customer: CustomerType;
+  proposalId: string;
+  retired: string;
+  services: ServiceType[];
+  site: SiteType;
+  softwareKeyId: string;
+  status: string;
+  updatedAt: string;
+};
 
-const AssetPendingTasks = () => {
-  const [data, setData] = useState<PendingData[]>();
+const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
+  const [pendingItems, setPendingItems] = useState<[]>();
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -56,17 +54,46 @@ const AssetPendingTasks = () => {
       pageSize: 10,
     },
   });
-  const navigate = useNavigate();
 
-  const getSingleContractView = (assetID: string) => {
-    navigate(`/dashboard/assets/${assetID}`);
+  const getPendingItems = async (value: string) => {
+    try {
+      const response = await AssetsService.getPendingActions(value);
+      setPendingItems(response.data);
+      console.log(response);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const setAcceptProposal = async (assetNum: string, proposalID: string) => {
+    try {
+      const response = await AssetsService.acceptProposal(assetNum, proposalID);
+      console.log(response);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const setRejectProposal = async (assetNum: string, proposalID: string) => {
+    try {
+      const response = await AssetsService.rejectProposal(assetNum, proposalID);
+      console.log(response);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const columns: ColumnsType<PendingData> = [
     {
-      title: 'Task ID',
-      dataIndex: 'key',
-      key: 'key',
+      title: 'Action',
+      dataIndex: 'action',
+      key: 'action',
+      render: (text) => <p>{text}</p>,
+    },
+    {
+      title: 'Owner',
+      dataIndex: 'actionOwner',
+      key: 'actionOwner',
       render: (text) => <p>{text}</p>,
     },
     {
@@ -105,17 +132,30 @@ const AssetPendingTasks = () => {
       key: 'reason',
     },
     {
-      title: 'Action',
-      key: 'action',
+      title: '',
+      key: 'cta',
       render: (_, record: any) => {
         return (
           <Space size="middle">
             <Button
               size="small"
               type="primary"
-              onClick={() => console.log(record)}
+              onClick={() =>
+                setAcceptProposal(record.assetId, record.proposalId)
+              }
             >
-              View
+              Accept
+            </Button>
+
+            <Button
+              size="small"
+              type="primary"
+              danger
+              onClick={() =>
+                setRejectProposal(record.assetId, record.proposalId)
+              }
+            >
+              Reject
             </Button>
           </Space>
         );
@@ -123,35 +163,19 @@ const AssetPendingTasks = () => {
     },
   ];
 
-  const fetchData = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setData(PendingData);
-      setLoading(false);
-      setTableParams({
-        ...tableParams,
-        pagination: {
-          ...tableParams.pagination,
-          total: 10,
-          // 200 is mock data, you should read it from server
-          // total: data.totalCount,
-        },
-      });
-    }, 1000);
-  };
-
   useEffect(() => {
-    fetchData();
+    getPendingItems(assetID);
+    console.log(assetID, 'id');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [assetID]);
   return (
     <Row className="h-full">
       <Col span={24}>
         <Card title="Pending Tasks" className="h-full">
           <Table
             columns={columns}
-            rowKey={(record) => record.key}
-            dataSource={PendingData}
+            rowKey={(record) => record.proposalId}
+            dataSource={pendingItems}
             pagination={tableParams.pagination}
             loading={loading}
           />

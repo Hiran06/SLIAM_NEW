@@ -80,7 +80,7 @@ const SingleAsset = () => {
     {
       label: 'Pending Tasks',
       key: 'pending-tasks',
-      children: <AssetPendingTasks />,
+      children: <AssetPendingTasks assetID={singleAsset?.id!} />,
     },
     {
       label: 'Entitlements',
@@ -322,15 +322,6 @@ const SingleAsset = () => {
       <Col span={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
-            {/* <Button
-              className="pending-approval-button"
-              icon={<BellFilled />}
-              type="primary"
-              size="large"
-              onClick={() => openActionsRequired()}
-            >
-              Action Required
-            </Button> */}
             <div className="asset-actions">
               <Button
                 className="updateAssetButton"

@@ -69,27 +69,10 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const { singleClient } = useClient();
 
   const getSingleContractView = (contractID: string, customerID: string) => {
-    navigate(`/ncr/contracts/${customerID}`);
-    if (dashboard === 'ncr' && lastSegment === 'contracts') {
-      navigate(`/ncr/contracts/${contractID}`);
-    } else if (
-      location.pathname.includes('customers') &&
-      location.pathname.includes('assets')
-    ) {
-      navigate(`/ncr/customers/${customerID}/contracts/${contractID}`);
-    } else if (
-      location.pathname.includes('ncr') &&
-      location.pathname.includes('assets')
-    ) {
-      navigate(`/ncr/contracts/${contractID}`);
-    } else if (dashboard === 'dashboard') {
-      navigate(`/dashboard/contracts/${contractID}`);
-    } else if (lastSegment === 'assets') {
-      navigate(`/ncr/contracts/${contractID}`);
-    } else if (dashboard === 'ncr') {
+    if (isCustomer) {
       navigate(`/ncr/customers/${customerID}/contracts/${contractID}`);
     } else {
-      navigate(`/dashboard/contracts/${contractID}`);
+      navigate(`/ncr/contracts/${contractID}`);
     }
   };
 
