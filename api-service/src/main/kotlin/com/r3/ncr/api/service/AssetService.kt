@@ -502,10 +502,8 @@ class StubAssetService(
         }
 
         /*proposals = if(action != null){
-
+            proposals.filter { it.action == action }.toList()
         }*/
-        proposals.filter { it.action == action }.toList()
-
 
         //actionOwner
 
