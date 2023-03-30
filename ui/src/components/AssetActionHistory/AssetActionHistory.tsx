@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import {
   Card,
@@ -15,6 +15,7 @@ import { ColumnsType } from 'antd/lib/table';
 import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
+import AssetsService from '../../APIServices/AssetsService';
 import { AssetMoveHistoryType } from '../../models/AssetMoveHistoryType';
 import { AssetType } from '../../models/AssetType';
 import { SiteType } from '../../models/SiteType';
@@ -46,7 +47,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   mapHistoryData,
   singleAsset,
 }) => {
-  const [data, setData] = useState<SiteType[]>([]);
+  const [assetHistory, setAssetHistory] = useState<SiteType[]>([]);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -55,6 +56,21 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
     },
   });
   const navigate = useNavigate();
+
+  const getAssetHistory = async () => {
+    try {
+      const response = await AssetsService.getAssetHistory(singleAsset.id);
+      setAssetHistory(response.data);
+      console.log(response.data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    getAssetHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const columns: ColumnsType<SiteType> = [
     {
@@ -107,7 +123,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
           <Table
             columns={columns}
             rowKey={(record) => record.id!}
-            dataSource={[]}
+            dataSource={assetHistory}
             pagination={tableParams.pagination}
             loading={loading}
           />

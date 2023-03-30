@@ -61,9 +61,13 @@ const getAssetByID = async (assetID: string) => {
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
-const getAssetHistory = async (assetID: string) => {
+const getAssetHistory = async (assetID: string, params?: string) => {
+  if (!params) params = '';
   try {
-    const response = await axiosDefault.get(`assets/${assetID}/history`, {});
+    const response = await axiosDefault.get(
+      `assets/${assetID}/history${params}`,
+      {}
+    );
     console.log(response);
     return response;
   } catch (error) {

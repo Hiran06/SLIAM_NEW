@@ -41,7 +41,7 @@ import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
-import AssetHistory from '../../AssetHistory/AssetHistory';
+import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
 import AssetMap from '../../AssetMap/AssetMap';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
@@ -85,7 +85,7 @@ const SingleAsset = () => {
     {
       label: 'Entitlements',
       key: 'asset-services',
-      children: <NCRServicesTable tableData={serviceData!} />,
+      children: <NCRServicesTable tableData={singleAsset?.services!} />,
     },
     {
       label: 'Asset History',
@@ -97,7 +97,9 @@ const SingleAsset = () => {
     {
       label: 'Location History',
       key: 'location-history',
-      children: <AssetHistory mapData={mapData!} singleAsset={singleAsset!} />,
+      children: (
+        <AssetLocationHistory mapData={mapData!} singleAsset={singleAsset!} />
+      ),
     },
   ];
   const convertGeotagData = (geotagPoint: string | undefined) => {
@@ -332,7 +334,7 @@ const SingleAsset = () => {
             <div className="asset-actions">
               <Button
                 className="updateAssetButton"
-                type="default"
+                type="primary"
                 size="large"
                 onClick={() => setOpenUpdateAssetModal(true)}
               >
@@ -340,7 +342,7 @@ const SingleAsset = () => {
               </Button>
               <Button
                 className="updateAssetButton"
-                type="default"
+                type="primary"
                 size="large"
                 onClick={() => setOpenRetireAssetModal(true)}
               >

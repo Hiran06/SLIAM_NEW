@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { Card, Empty, Tabs, TabsProps } from 'antd';
 
+import AssetsService from '../../APIServices/AssetsService';
 import AssetMap from '../AssetMap/AssetMap';
 import MoveHistoryTable from '../NCR/SingleAsset/MoveHistoryTable';
 import { moveHistory1 } from '../NCR/SingleAsset/SampleMoveHistory';
@@ -12,11 +13,30 @@ interface AssetHistoryProps {
   singleAsset?: any;
 }
 
-const AssetHistory: React.FC<AssetHistoryProps> = ({
+const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
   mapData,
   mapHistoryData,
   singleAsset,
 }) => {
+  const [moveHistory, setMoveHistory] = useState<any>([]);
+  const getAssetHistory = async () => {
+    try {
+      const response = AssetsService.getAssetHistory(
+        singleAsset.id,
+        '?locationUpdated=true'
+      );
+      setMoveHistory(response);
+      console.log(response, 'hsitory');
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    getAssetHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const moveHistoryItems: TabsProps['items'] = [
     {
       label: 'Map View',
@@ -46,7 +66,7 @@ const AssetHistory: React.FC<AssetHistoryProps> = ({
         <>
           <MoveHistoryTable
             currentTableData={singleAsset!}
-            pastTableData={moveHistory1}
+            pastTableData={moveHistory}
           />
         </>
       ),
@@ -60,4 +80,4 @@ const AssetHistory: React.FC<AssetHistoryProps> = ({
   );
 };
 
-export default AssetHistory;
+export default AssetLocationHistory;
