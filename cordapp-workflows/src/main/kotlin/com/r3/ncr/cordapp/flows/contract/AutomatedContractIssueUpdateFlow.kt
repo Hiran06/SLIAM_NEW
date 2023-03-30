@@ -2,6 +2,8 @@ package com.r3.ncr.cordapp.flows.contract
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.contract.subflow.AutomatedContractIssueFlow
+import com.r3.ncr.cordapp.flows.contract.subflow.AutomatedContractUpdateFlow
 import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.contract.ContractData
 import com.r3.ncr.cordapp.states.contract.ContractState

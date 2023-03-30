@@ -18,7 +18,7 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object AssetIssueProposalFlow {
+object ProposeAssetIssuanceFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<UUID>>() {

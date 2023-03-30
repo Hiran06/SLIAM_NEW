@@ -2,6 +2,8 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.asset.subflow.AutomatedAssetIssueFlow
+import com.r3.ncr.cordapp.flows.asset.subflow.AutomatedAssetUpdateFlow
 import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.asset.*
 import net.corda.core.contracts.StateAndRef

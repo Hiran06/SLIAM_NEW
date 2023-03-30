@@ -20,7 +20,7 @@ data class AssetRecord(
     val serviceProviderNbr: String?,
     val ncrSiteId: String?,
     val atDestination: Boolean = false,
-    val services: List<ServiceCategory>? = null
+    val services: List<ServiceCategory> = emptyList()
 
 )
 

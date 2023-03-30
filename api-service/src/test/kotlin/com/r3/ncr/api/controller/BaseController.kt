@@ -95,8 +95,8 @@ abstract class BaseController {
             CustomerDto(customerId),
             null,
             SiteDto(siteId),
-            null,
-            services
+            emptyList(),
+            services?:emptyList()
         )
     }
 

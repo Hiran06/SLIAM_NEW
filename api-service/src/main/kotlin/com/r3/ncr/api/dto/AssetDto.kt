@@ -30,8 +30,8 @@ data class AssetDto(
     val customer: CustomerDto? = null,
     val serviceProvider: ServiceProviderDto? = null,
     val site: SiteDto? = null,
-    val contracts: List<ContractDto>? = null,
-    val services: List<ServiceDto>? = null,
+    val contracts: List<ContractDto> = emptyList(),
+    val services: List<ServiceDto> = emptyList(),
 
     val proposalId: String? = null,
     val proposalStatus: AssetProposalStatus? = null,
@@ -53,8 +53,8 @@ data class AssetDto(
         customer = null,
         serviceProvider = null,
         site = null,
-        contracts = null,
-        services = null
+        contracts = emptyList(),
+        services = emptyList()
     )
 
     constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?) : this(id, itemInstance, productId, serialNbr, "")

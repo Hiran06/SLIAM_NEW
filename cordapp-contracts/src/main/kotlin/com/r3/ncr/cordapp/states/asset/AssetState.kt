@@ -26,8 +26,8 @@ data class AssetState(
     val siteId: UUID?,
     val softwareKeyId: String?,
     val retired: Boolean = false,
-    val services: List<ServiceCategory>? = emptyList(),
-    val contracts: List<String>? = emptyList(),
+    val services: List<ServiceCategory> = emptyList(),
+    val contracts: List<String> = emptyList(),
 
     val locationUpdated: Boolean = false,
     val atDestination: Boolean = false,
@@ -87,8 +87,8 @@ data class AssetData(
     val softwareKeyId: String?,
     val atDestination: Boolean? = false,
     val retired: Boolean? = false,
-    val services: List<ServiceCategory>?,
-    val contracts: List<String>?
+    val services: List<ServiceCategory> = emptyList(),
+    val contracts: List<String> = emptyList()
   )
 
 @CordaSerializable

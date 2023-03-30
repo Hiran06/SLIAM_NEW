@@ -6,6 +6,7 @@ import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ServiceService
 import com.r3.ncr.api.service.SiteService
+import com.r3.ncr.cordapp.states.asset.AssetProposalAction
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -100,11 +101,12 @@ class AssetController(
 
     @GetMapping("/{assetId}/history")
     fun listAssetActivityHistory(@PathVariable assetId: String,
+                                 @RequestParam filterMap: Map<String, String>,
                                  @RequestParam(defaultValue = "0") page: Int,
                                  @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
         logger.info("getting asset history list")
         return try {
-            val assetHistoryList = assetService.listActivityHistoryByAsset(assetId, null)
+            val assetHistoryList = assetService.listActivityHistoryByAsset(assetId, filterMap)
             ResponseEntity(assetHistoryList, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -122,7 +124,7 @@ class AssetController(
                @PathVariable proposalId: String): ResponseEntity<Any?> {
         logger.info("Get asset proposal by id $proposalId")
         return try {
-            assetService.rejectUpdateProposal(assetId, proposalId, principal.getName())
+            assetService.rejectAssetProposal(assetId, proposalId, principal.getName())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -138,11 +140,12 @@ class AssetController(
     fun listPendingActionItems(@PathVariable assetId: String,
                                @RequestParam customerId: String?,
                                @RequestParam proposalStatus: AssetProposalStatus?,
+                               @RequestParam action: AssetProposalAction?,
                                @RequestParam(defaultValue = "0") page: Int,
                                @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
         logger.info("getting asset pending action Items")
         return try {
-            val assetPendingActionItems = assetService.listOpenProposal(assetId, customerId, proposalStatus)
+            val assetPendingActionItems = assetService.listOpenProposal(assetId, customerId, proposalStatus, action)
             ResponseEntity(assetPendingActionItems, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -161,7 +164,7 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Accept asset proposal by id $proposalId")
         return try {
-            assetService.acceptUpdateProposal(assetId, proposalId, principal.getName())
+            assetService.acceptAssetProposal(assetId, proposalId, principal.getName())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -179,7 +182,7 @@ class AssetController(
                @PathVariable proposalId: String): ResponseEntity<Any?> {
         logger.info("Reject asset proposal by id $proposalId")
         return try {
-            assetService.rejectUpdateProposal(assetId, proposalId, principal.getName())
+            assetService.rejectAssetProposal(assetId, proposalId, principal.getName())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -196,7 +199,7 @@ class AssetController(
                @PathVariable assetId: String): ResponseEntity<Any?> {
         logger.info("Retire asset by id $assetId")
         return try {
-            val proposalId = assetService.retireAsset(assetId, principal.getName())
+            val proposalId = assetService.proposeAssetRetirement(assetId, principal.getName())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -216,7 +219,7 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Updating asset by id $assetId")
         return try {
-            val proposalId = assetService.proposeUpdate(assetId, assetDto, principal.getName())
+            val proposalId = assetService.proposeAssetUpdate(assetId, assetDto, principal.getName())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (ex: Exception) {
             when (ex) {

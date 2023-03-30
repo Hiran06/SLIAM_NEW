@@ -1,4 +1,4 @@
-package com.r3.ncr.cordapp.flows.contract
+package com.r3.ncr.cordapp.flows.contract.subflow
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
@@ -7,7 +7,6 @@ import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.services.NcrRepository
-import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.StateAndRef
@@ -19,9 +18,8 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object ContractIssueProposalFlow {
+object AutomatedContractIssueFlow {
     @InitiatingFlow
-    @StartableByRPC
     class Initiator(private val contractData: ContractData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
@@ -34,6 +32,8 @@ object ContractIssueProposalFlow {
                 return FlowResult.Error(StatusCode.DUPLICATE_CONTRACT, null, contractStateRef.state.data.linearId.id.toString())
             }
 
+            val notary = serviceHub.networkMapCache.notaryIdentities[0]
+
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
@@ -43,7 +43,7 @@ object ContractIssueProposalFlow {
             val contractId = UUID.randomUUID()
             //Building the output Contract state based on ContractData
             val outputContractState = ContractState(
-                status = ContractStatus.PendingApproval,
+                status = ContractStatus.Initialized,
                 contractId = contractId,
                 contractNbr = contractData.contractNbr,
                 customerId = contractData.customerId,
@@ -57,7 +57,7 @@ object ContractIssueProposalFlow {
 
             val outputProposalState = ContractProposalState(
                 contractStateRef = null,
-                status = ContractProposalStatus.PendingApproval,
+                status = ContractProposalStatus.Initialized,
                 contractId = outputContractState.linearId.id,
                 customerId = contractData.customerId,
                 services = contractData.services,
@@ -75,11 +75,9 @@ object ContractIssueProposalFlow {
             //Compositing the transaction
             lateinit var txBuilder: TransactionBuilder
             try {
-                val notary = serviceHub.networkMapCache.notaryIdentities[0]
-
                 val txBuilder = TransactionBuilder(notary)
-                    .addOutputState(outputProposalState, ContractProposalContract.ID)
-                    .addOutputState(outputContractState, ContractContract.ID)
+                    .addOutputState(outputProposalState)
+                    .addOutputState(outputContractState)
                     .addCommand(ContractProposalContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
                     .addCommand(ContractContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
 
