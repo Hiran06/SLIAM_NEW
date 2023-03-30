@@ -84,6 +84,23 @@ const AssetPendingTasks = () => {
       dataIndex: 'reason',
       key: 'reason',
     },
+    {
+      title: 'Action',
+      key: 'action',
+      render: (_, record: any) => {
+        return (
+          <Space size="middle">
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => console.log(record)}
+            >
+              View
+            </Button>
+          </Space>
+        );
+      },
+    },
   ];
 
   const fetchData = () => {

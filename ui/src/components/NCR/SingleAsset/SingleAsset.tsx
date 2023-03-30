@@ -33,8 +33,10 @@ import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
+import AssetHistory from '../../AssetHistory/AssetHistory';
 import AssetMap from '../../AssetMap/AssetMap';
 import { sampleBreakFixData } from '../../AssetMap/SampleData';
+import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
@@ -65,15 +67,20 @@ const SingleAsset = () => {
     ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
   );
   const items: TabsProps['items'] = [
-    // {
-    //   label: 'Asset Pending Tasks',
-    //   key: 'pending-tasks',
-    //   children: <AssetPendingTasks />,
-    // },
     {
       label: 'Asset Entitlements',
       key: 'asset-services',
       children: <NCRServicesTable tableData={serviceData!} />,
+    },
+    {
+      label: 'Asset Pending Tasks',
+      key: 'pending-tasks',
+      children: <AssetPendingTasks />,
+    },
+    {
+      label: 'Asset History',
+      key: 'asset-history',
+      children: <AssetHistory />,
     },
   ];
 
@@ -90,29 +97,31 @@ const SingleAsset = () => {
 
   const fetchAssetData = async (contractID: string) => {
     setLoadingServices(true);
-    try {
-      await ContractsService.getAllActiveContractServices(contractID).then(
-        (response) => {
-          if (response.data.length >= 0) {
-            setServiceData(response.data);
-            setLoadingServices(false);
-          } else {
-            setLoadingServices(false);
+    if (contractID !== undefined) {
+      try {
+        await ContractsService.getAllActiveContractServices(contractID).then(
+          (response) => {
+            if (response.data.length >= 0) {
+              setServiceData(response.data);
+              setLoadingServices(false);
+            } else {
+              setLoadingServices(false);
+            }
           }
-        }
-      );
-    } catch (error) {
-      console.log(error);
+        );
+      } catch (error) {
+        console.log(error);
+      }
     }
   };
 
   const onChange = (e: any) => {
     setCurrent(e.key);
+    console.log('click ', e);
   };
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
-      console.log(response.data);
       setSingleAsset(response.data);
       fetchAssetData(response.data.contract.id);
     } catch (error) {
@@ -207,6 +216,10 @@ const SingleAsset = () => {
     );
   };
 
+  const openActionsRequired = () => {
+    onChange('pending-tasks');
+  };
+
   return (
     <Row gutter={20} className="h-full">
       <Col span={24}>
@@ -232,6 +245,7 @@ const SingleAsset = () => {
               icon={<BellFilled />}
               type="primary"
               size="large"
+              onClick={() => openActionsRequired()}
             >
               Action Required
             </Button>
@@ -256,7 +270,7 @@ const SingleAsset = () => {
           </div>
         </div>
       </Col>
-      <Col span={8}>
+      <Col span={4}>
         <Card title="Asset Information">
           <ul className="AssetPropsList">
             <li>
@@ -349,8 +363,8 @@ const SingleAsset = () => {
           </ul>
         </Card>
       </Col>
-      <Col span={16}>
-        <Card title="Move History 1">
+      {/* <Col span={16}>
+        <Card title="Move History">
           <AssetMap
             redData={moveHistory.reconLocations}
             blueData={moveHistory.pastLocations}
@@ -358,14 +372,13 @@ const SingleAsset = () => {
             height={576}
           />
         </Card>
-      </Col>
-      <Col span={24}>
-        <br />
+      </Col> */}
+      <Col span={20}>
         <Tabs
           defaultActiveKey="1"
-          className="light-tabs"
+          className=""
           items={items}
-          onChange={(e) => onChange}
+          onChange={(e) => onChange(e)}
         />
         <br />
       </Col>
