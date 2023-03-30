@@ -9,6 +9,7 @@ import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.asset.*
+import net.corda.core.contracts.CommandData
 import net.corda.core.contracts.StateAndRef
 import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.flows.*
@@ -18,7 +19,7 @@ import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 
-object AssetProposalAcceptanceFlow {
+object AcceptAssetProposalFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(val proposalId: String) : FlowLogic<FlowResult<AssetState>>() {
@@ -33,57 +34,89 @@ object AssetProposalAcceptanceFlow {
             val inputProposalStateAndRef = serviceHub.vaultService.queryBy<AssetProposalState>(inputProposalStateCriteria).states.single()
             val inputProposalState = inputProposalStateAndRef.state.data
 
-            val inputAssetStateAndRef: StateAndRef<AssetState>? = ncrRepository.findStateAndRefByAssetId(inputProposalState.assetId)
+            val inputAssetStateAndRef: StateAndRef<AssetState> = ncrRepository.findStateAndRefByAssetId(inputProposalState.assetId)
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, inputProposalState.assetId.toString())
-            val inputAssetState = inputAssetStateAndRef?.state?.data
+            val inputAssetState = inputAssetStateAndRef.state.data
 
             // Creating the output.
             val outputProposalState = inputProposalState.copy(status = AssetProposalStatus.Accepted, assetStateRef = inputAssetStateAndRef?.ref)
 
             //TODO:: Compare the latest AssetState and update the flag accordingly
-            val locationUpdated = inputAssetState?.siteId != inputProposalState.siteId || inputAssetState?.atDestination != inputProposalState.atDestination
-            val contractUpdated = (inputAssetState?.contracts?: emptyList()) equalsIgnoreOrder (outputProposalState.contracts?: emptyList())
-            val serviceUpdated  = (inputAssetState?.services?: emptyList()) equalsIgnoreOrder (outputProposalState.services?: emptyList())
-            val ownerUpdated = inputProposalState.customerId != inputAssetState?.customerId
             val serviceMismatched = false
-
-            val outputAssetState = inputAssetState?.copy(
-                status = AssetStatus.Updated,
-                serviceProviderId = inputProposalState.serviceProviderId,
-                softwareKeyId = inputProposalState.softwareKeyId,
-                customerId = if(ownerUpdated) inputProposalState.customerId else inputAssetState.customerId,
-                siteId = if(locationUpdated) inputProposalState.siteId else inputAssetState.siteId,
-                atDestination = if(locationUpdated && inputProposalState.atDestination != null) inputProposalState.atDestination!! else inputAssetState.atDestination,
-                retired = if(inputProposalState.retired != null) inputProposalState.retired!! else inputAssetState.retired,
-                updatedAt = serviceHub.localDateTime(),
-                services = if(serviceUpdated) inputProposalState.services else inputAssetState.services,
-                contracts = if(contractUpdated) inputProposalState.contracts else inputAssetState.contracts,
-                actionOwner = ourIdentity.name.organisation,
-                locationUpdated = locationUpdated,
-                contractUpdated = contractUpdated,
-                serviceUpdated  = serviceUpdated,
-                ownerUpdated = ownerUpdated,
-                serviceMismatched = serviceMismatched
-            )
 
             // Creating the command.
             val requiredSigners = listOf(inputProposalState.proposer.owningKey, inputProposalState.proposee.owningKey)
 
             // Building the transaction.
+            lateinit var command: CommandData
+            lateinit var outputAssetState: AssetState
+
+            when (inputProposalState.action) {
+                AssetProposalAction.ISSUE -> {
+                    outputAssetState = inputAssetState.copy(
+                        status = AssetStatus.Initialized,
+                        updatedAt = serviceHub.localDateTime(),
+                        actionOwner = inputProposalState.actionOwner,
+                        serviceMismatched = serviceMismatched
+                    )
+
+                    command = AssetContract.Commands.Issue()
+                }
+
+                AssetProposalAction.UPDATE -> {
+                    val locationUpdated = inputAssetState.siteId != inputProposalState.siteId || inputAssetState.atDestination != inputProposalState.atDestination
+                    val contractUpdated = (inputAssetState.contracts?: emptyList()) equalsIgnoreOrder (outputProposalState.contracts?: emptyList())
+                    val serviceUpdated  = (inputAssetState.services?: emptyList()) equalsIgnoreOrder (outputProposalState.services?: emptyList())
+                    val ownerUpdated = inputProposalState.customerId != inputAssetState.customerId
+
+                    outputAssetState = inputAssetState.copy(
+                        status = AssetStatus.Updated,
+                        serviceProviderId = inputProposalState.serviceProviderId,
+                        softwareKeyId = inputProposalState.softwareKeyId,
+                        customerId = if(ownerUpdated) inputProposalState.customerId else inputAssetState.customerId,
+                        siteId = if(locationUpdated) inputProposalState.siteId else inputAssetState.siteId,
+                        atDestination = if(locationUpdated && inputProposalState.atDestination != null) inputProposalState.atDestination!! else inputAssetState.atDestination,
+                        retired = if(inputProposalState.retired != null) inputProposalState.retired!! else inputAssetState.retired,
+                        updatedAt = serviceHub.localDateTime(),
+                        services = if(serviceUpdated) inputProposalState.services else inputAssetState.services,
+                        contracts = if(contractUpdated) inputProposalState.contracts else inputAssetState.contracts,
+                        actionOwner = inputProposalState.actionOwner,
+                        locationUpdated = locationUpdated,
+                        contractUpdated = contractUpdated,
+                        serviceUpdated  = serviceUpdated,
+                        ownerUpdated = ownerUpdated,
+                        serviceMismatched = serviceMismatched
+                    )
+
+                    command = AssetContract.Commands.Update()
+                }
+
+                AssetProposalAction.RETIRE -> {
+                    outputAssetState = inputAssetState.copy(
+                        status = AssetStatus.Retired,
+                        updatedAt = serviceHub.localDateTime(),
+                        actionOwner = inputProposalState.actionOwner,
+                        serviceMismatched = serviceMismatched
+                    )
+
+                    command = AssetContract.Commands.Retire()
+                }
+            }
+
             val notary = inputProposalStateAndRef.state.notary
             val txBuilder = TransactionBuilder(notary)
             txBuilder.addInputState(inputProposalStateAndRef)
-            txBuilder.addInputState(inputAssetStateAndRef!!)
+            txBuilder.addInputState(inputAssetStateAndRef)
 
             txBuilder.addOutputState(outputProposalState, AssetProposalContract.ID)
-            txBuilder.addOutputState(outputAssetState!!, AssetContract.ID)
+            txBuilder.addOutputState(outputAssetState, AssetContract.ID)
             txBuilder.addCommand(AssetProposalContract.Commands.Accept(), requiredSigners)
-            txBuilder.addCommand(AssetContract.Commands.Updated(), requiredSigners)
+            txBuilder.addCommand(command, requiredSigners)
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)
 
-            // Gathering the counterparty's signature.
+            // Gathering the counter-party's signature.
             //val counterparty = if (ourIdentity == inputProposalState.proposer) inputProposalState.proposee else inputProposalState.proposer
             val counterparty = inputProposalState.proposee
             val counterpartySession = initiateFlow(counterparty)

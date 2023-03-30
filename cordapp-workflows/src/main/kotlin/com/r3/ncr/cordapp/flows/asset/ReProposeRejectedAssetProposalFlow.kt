@@ -20,7 +20,7 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object AssetUpdateReproposalFlow {
+object ReProposeRejectedAssetProposalFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(val proposalId: String, val assetUpdateData: AssetUpdateData) : FlowLogic<FlowResult<UUID>>() {

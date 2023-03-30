@@ -19,7 +19,7 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object AssetRetireProposalFlow {
+object ProposeAssetRetireFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(val assetId: String) : FlowLogic<FlowResult<UUID>>() {
@@ -51,8 +51,8 @@ object AssetRetireProposalFlow {
                 siteId = null,
                 atDestination = null,
                 retired = null,
-                services = null,
-                contracts = null,
+                services = emptyList(),
+                contracts = emptyList(),
                 owner = owner,
                 client = client,
                 proposer = proposer,

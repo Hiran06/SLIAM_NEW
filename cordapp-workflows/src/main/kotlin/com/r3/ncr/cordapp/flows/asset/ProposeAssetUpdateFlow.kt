@@ -1,39 +1,41 @@
-package com.r3.ncr.cordapp.flows.contract
+package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
-import com.r3.ncr.cordapp.contracts.ContractContract
-import com.r3.ncr.cordapp.contracts.ContractProposalContract
+import com.r3.ncr.cordapp.contracts.AssetContract
+import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.services.NcrRepository
 import com.r3.ncr.cordapp.states.asset.*
-import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
 import net.corda.core.contracts.StateAndRef
-import net.corda.core.contracts.UniqueIdentifier
+import net.corda.core.contracts.requireThat
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
-import net.corda.core.node.services.queryBy
-import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object ContractUpdateProposalFlow {
+object ProposeAssetUpdateFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val contractUpdateData: ContractUpdateData) : FlowLogic<FlowResult<UUID>>() {
+    class Initiator(val assetUpdateData: AssetUpdateData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
-            val repository = serviceHub.cordaService(NcrRepository::class.java)
+            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
 
-            val inputContractStateAndRef: StateAndRef<ContractState>? = repository.findStateAndRefByContractId(contractUpdateData.contractId)
-                ?: return FlowResult.Error(StatusCode.NO_SUCH_CONTRACT, null, contractUpdateData.contractId.toString())
+            val inputAssetStateAndRef: StateAndRef<AssetState>? = ncrRepository.findStateAndRefByAssetId(assetUpdateData.assetId)
+                ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetUpdateData.assetId.toString())
+
+            val inputAssetState = inputAssetStateAndRef?.state?.data
+            if (inputAssetState?.customerId == null) {
+                return FlowResult.Error(StatusCode.ASSET_WITHOUT_CUSTOMER, null, assetUpdateData.customerId.toString())
+            }
 
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
@@ -42,27 +44,35 @@ object ContractUpdateProposalFlow {
             val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
 
             // Creating the output.
-            val output = ContractProposalState(
-                contractStateRef = inputContractStateAndRef?.ref,
-                status = ContractProposalStatus.Proposed,
-                contractId = contractUpdateData.contractId,
-                customerId = contractUpdateData.customerId,
-                services = contractUpdateData.services,
-                assets = contractUpdateData.assets,
+            val output = AssetProposalState(
+                assetStateRef = inputAssetStateAndRef.ref,
+                status = AssetProposalStatus.Proposed,
+                assetId = assetUpdateData.assetId,
+                serviceProviderId = assetUpdateData.serviceProviderId,
+                softwareKeyId = assetUpdateData.softwareKeyId,
+                customerId = assetUpdateData.customerId,
+                siteId = assetUpdateData.siteId,
+                atDestination = assetUpdateData.atDestination,
+                retired = assetUpdateData.retired,
+                services = assetUpdateData.services,
+                contracts = assetUpdateData.contracts,
                 owner = owner,
                 client = client,
                 proposer = proposer,
                 proposee = proposee,
+                actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
-                actionOwner = ourIdentity.name.organisation,
-                action = ContractProposalAction.UPDATE
+                action = AssetProposalAction.UPDATE
             )
 
+            // Obtain a reference from a notary we wish to use.
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
+
+            // Building the transaction.
             val txBuilder = TransactionBuilder(notary)
-            txBuilder.addOutputState(output, ContractContract.ID)
-            txBuilder.addCommand(Command(ContractProposalContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
+            txBuilder.addOutputState(output, AssetContract.ID)
+            txBuilder.addCommand(Command(AssetProposalContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)
@@ -73,27 +83,28 @@ object ContractUpdateProposalFlow {
 
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
-            return FlowResult.Success(finalisedTx.tx.outputsOfType<ContractState>().single().linearId.id)
+            return FlowResult.Success(finalisedTx.tx.outputsOfType<AssetProposalState>().single().linearId.id)
         }
     }
+
 
     @InitiatedBy(Initiator::class)
     class Responder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
         @Suspendable
         override fun call(): SignedTransaction {
+            logger.info("Running Flow: Asset Update Propose Responder Flow on $ourIdentity")
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
-                override fun checkTransaction(stx: SignedTransaction) {
+                override fun checkTransaction(stx: SignedTransaction) = requireThat {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
-                    val proposee = ledgerTx.inputsOfType<ContractProposalState>().single().proposee
+                    val proposee = ledgerTx.inputsOfType<AssetProposalState>().single().proposee
                     if (proposee != counterpartySession.counterparty) {
                         throw FlowException("Only the proposee can modify a proposal.")
                     }
                 }
             }
-
-            val txId = subFlow(signTransactionFlow).id
-
-            return subFlow(ReceiveFinalityFlow(counterpartySession, txId))
+            subFlow(signTransactionFlow)
+            return subFlow(ReceiveFinalityFlow(counterpartySession))
         }
     }
+
 }

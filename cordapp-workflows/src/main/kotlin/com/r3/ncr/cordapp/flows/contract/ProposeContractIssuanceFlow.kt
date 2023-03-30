@@ -18,7 +18,7 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object AutomatedContractIssueFlow {
+object ProposeContractIssuanceFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(private val contractData: ContractData) : FlowLogic<FlowResult<UUID>>() {
@@ -33,8 +33,6 @@ object AutomatedContractIssueFlow {
                 return FlowResult.Error(StatusCode.DUPLICATE_CONTRACT, null, contractStateRef.state.data.linearId.id.toString())
             }
 
-            val notary = serviceHub.networkMapCache.notaryIdentities[0]
-
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
@@ -44,7 +42,7 @@ object AutomatedContractIssueFlow {
             val contractId = UUID.randomUUID()
             //Building the output Contract state based on ContractData
             val outputContractState = ContractState(
-                status = ContractStatus.Initialized,
+                status = ContractStatus.PendingApproval,
                 contractId = contractId,
                 contractNbr = contractData.contractNbr,
                 customerId = contractData.customerId,
@@ -58,7 +56,7 @@ object AutomatedContractIssueFlow {
 
             val outputProposalState = ContractProposalState(
                 contractStateRef = null,
-                status = ContractProposalStatus.Initialized,
+                status = ContractProposalStatus.PendingApproval,
                 contractId = outputContractState.linearId.id,
                 customerId = contractData.customerId,
                 services = contractData.services,
@@ -76,9 +74,11 @@ object AutomatedContractIssueFlow {
             //Compositing the transaction
             lateinit var txBuilder: TransactionBuilder
             try {
+                val notary = serviceHub.networkMapCache.notaryIdentities[0]
+
                 val txBuilder = TransactionBuilder(notary)
-                    .addOutputState(outputProposalState)
-                    .addOutputState(outputContractState)
+                    .addOutputState(outputProposalState, ContractProposalContract.ID)
+                    .addOutputState(outputContractState, ContractContract.ID)
                     .addCommand(ContractProposalContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
                     .addCommand(ContractContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
 
