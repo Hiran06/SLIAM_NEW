@@ -76,7 +76,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     }
   };
 
-  const fetchAssetTableData = async () => {
+  const fetchContractTableData = async () => {
     setLoading(true);
     let apiPath: string;
 
@@ -105,7 +105,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     }
   };
   useEffect(() => {
-    fetchAssetTableData();
+    fetchContractTableData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

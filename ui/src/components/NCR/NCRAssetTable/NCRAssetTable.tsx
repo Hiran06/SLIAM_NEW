@@ -54,7 +54,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const { singleClient } = useClient();
   const [loading, setLoading] = useState(false);
   const [loadingTable, setLoadingTable] = useState(false);
-  const [data, setData] = useState<AssetType[]>(tableData);
+  const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const { Search } = Input;
@@ -214,9 +214,11 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
   ];
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const onSearch = async (value: string) => {
     setLoadingTable(true);
+    if (value === 'Pending Approval') {
+      value = 'PendingApproval';
+    }
     let apiPath: string;
     if (isCustomer) {
       apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
@@ -237,24 +239,26 @@ const AssetTable: React.FC<tableDataProps> = ({
   useEffect(() => {
     setData(tableData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tableData]);
 
   const selectBefore = (
-    <Select
-      defaultValue="Select Field"
-      placeholder="Select Field"
-      value={searchField}
-      onChange={(e) => setSearchField(e)}
-      style={{ width: 200 }}
-    >
-      {searchFields?.map((item) => {
-        return (
-          <Option key={item.id} value={item.id}>
-            {item.value}
-          </Option>
-        );
-      })}
-    </Select>
+    <>
+      <Select
+        defaultValue="Select Field"
+        placeholder="Select Field"
+        value={searchField}
+        onChange={(e) => setSearchField(e)}
+        style={{ width: 200 }}
+      >
+        {searchFields?.map((item) => {
+          return (
+            <Option key={item.id} value={item.id}>
+              {item.value}
+            </Option>
+          );
+        })}
+      </Select>
+    </>
   );
 
   return (
