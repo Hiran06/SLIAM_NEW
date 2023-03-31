@@ -1,3 +1,5 @@
+import { type } from 'os';
+
 import React, { useState, useEffect } from 'react';
 
 import {
@@ -18,6 +20,8 @@ import { useNavigate } from 'react-router-dom';
 import AssetsService from '../../APIServices/AssetsService';
 import { AssetMoveHistoryType } from '../../models/AssetMoveHistoryType';
 import { AssetType } from '../../models/AssetType';
+import { CustomerType } from '../../models/CustomerType';
+import { ServiceType } from '../../models/ServiceType';
 import { SiteType } from '../../models/SiteType';
 import AssetMap from '../AssetMap/AssetMap';
 import MoveHistoryTable from '../NCR/SingleAsset/MoveHistoryTable';
@@ -42,12 +46,24 @@ interface tableDataProps {
   columnParams?: ColumnsType<SiteType>;
 }
 
+type ActionType = {
+  actionOwner: string;
+  customer: CustomerType;
+  historyStateId: string;
+  retired: boolean;
+  services: string[];
+  site: SiteType;
+  softwareKeyId: string;
+  status: string;
+  updatedAt: string;
+};
+
 const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   mapData,
   mapHistoryData,
   singleAsset,
 }) => {
-  const [assetHistory, setAssetHistory] = useState<SiteType[]>([]);
+  const [assetHistory, setAssetHistory] = useState<ActionType[]>([]);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -72,47 +88,75 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const columns: ColumnsType<SiteType> = [
+  const convertDate = (d: string) => {
+    const p = d.split('/');
+    return +(p[1] + p[2] + p[0]);
+  };
+
+  const columns: ColumnsType<ActionType> = [
     {
-      title: 'Location Status',
-      dataIndex: 'siteStatus',
-      key: 'siteStatus',
-      render: (text, { siteStatus }) => {
+      title: 'Action Owner',
+      dataIndex: 'actionOwner',
+      key: 'actionOwner',
+    },
+    {
+      title: 'Services',
+      dataIndex: 'services',
+      key: 'services',
+      render: (services: string[]) => (
+        <>
+          {services.map((service, index) => {
+            return (
+              // eslint-disable-next-line react/no-array-index-key
+              <Tag key={index}>{service}</Tag>
+            );
+          })}
+        </>
+      ),
+    },
+    {
+      title: 'Site',
+      dataIndex: 'site',
+      key: 'site',
+      render: (site: SiteType) => <>{site.id}</>,
+    },
+    {
+      title: 'Status',
+      dataIndex: 'status',
+      key: 'status',
+      render: (text, { status }) => {
         let color = 'green';
-        text = 'CURRENT';
-        if (siteStatus === 'current') {
-          color = 'green';
-          text = 'CURRENT';
-        }
-        if (siteStatus === 'recon') {
+        if (status === 'Rejected') {
           color = 'volcano';
-          text = 'RECONCILIATION';
         }
-        if (siteStatus === 'past') {
+        if (status === 'PendingApproval') {
           color = 'blue';
-          text = 'PAST LOCATION';
+          text = 'Pending Approval';
+        }
+        if (status === 'service change') {
+          color = 'yellow';
         }
         return (
-          <Tag color={color} key={siteStatus}>
+          <Tag
+            color={color}
+            key={status}
+            style={{ textTransform: 'capitalize' }}
+          >
             {text}
           </Tag>
         );
       },
     },
     {
-      title: 'Site Address',
-      dataIndex: 'addressLine1',
-      key: 'addressLine1',
-    },
-    {
-      title: 'Site ID',
-      dataIndex: 'id',
-      key: 'id',
-    },
-    {
-      title: 'Move Date',
-      dataIndex: 'moveDate',
-      key: 'moveDate',
+      title: 'End Date',
+      dataIndex: 'updatedAt',
+      key: 'updatedAt',
+      sortDirections: ['descend', 'ascend'],
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+      sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
     },
   ];
 
@@ -122,7 +166,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
         <Card title="Asset History">
           <Table
             columns={columns}
-            rowKey={(record) => record.id!}
+            rowKey={(record) => record.historyStateId!}
             dataSource={assetHistory}
             pagination={tableParams.pagination}
             loading={loading}

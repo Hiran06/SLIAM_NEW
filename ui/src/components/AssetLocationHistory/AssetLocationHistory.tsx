@@ -43,19 +43,12 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
       key: 'pending-tasks',
       children: (
         <>
-          {mapData?.length > 0 ? (
-            <AssetMap
-              // eslint-disable-next-line
-              greenData={mapData!}
-              blueData={mapHistoryData!}
-              height={576}
-            />
-          ) : (
-            <Empty
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="No assets found"
-            />
-          )}
+          <AssetMap
+            // eslint-disable-next-line
+            greenData={mapData!}
+            blueData={mapHistoryData!}
+            height={576}
+          />
         </>
       ),
     },
@@ -74,7 +67,11 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
   ];
   return (
     <Card title="Location History">
-      <Tabs defaultActiveKey="1" items={moveHistoryItems} />
+      <Tabs
+        defaultActiveKey="1"
+        items={moveHistoryItems}
+        className="inner-tabs"
+      />
       <br />
     </Card>
   );

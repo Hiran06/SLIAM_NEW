@@ -88,13 +88,13 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
       title: 'Action',
       dataIndex: 'action',
       key: 'action',
-      render: (text) => <p>{text}</p>,
+      render: (text) => <span>{text}</span>,
     },
     {
       title: 'Owner',
       dataIndex: 'actionOwner',
       key: 'actionOwner',
-      render: (text) => <p>{text}</p>,
+      render: (text) => <span>{text}</span>,
     },
     {
       title: 'Status',
@@ -108,9 +108,8 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
         if (status === 'Rejected') {
           color = 'volcano';
         }
-        if (status === 'PendingApproval') {
+        if (status === 'Proposed') {
           color = 'blue';
-          text = 'Pending Approval';
         }
         if (status === 'service change') {
           color = 'yellow';

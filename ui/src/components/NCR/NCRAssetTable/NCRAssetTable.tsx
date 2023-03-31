@@ -259,7 +259,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   return (
     <Row>
       <Col span={24}>
-        <Card title={tableTitle || 'Assets'} className="h-full">
+        <Card title={tableTitle !== '' ? tableTitle : ''} className="h-full">
           <div className="search-bar">
             <Search
               addonBefore={selectBefore}
@@ -271,7 +271,6 @@ const AssetTable: React.FC<tableDataProps> = ({
             />
           </div>
           <br />
-
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}

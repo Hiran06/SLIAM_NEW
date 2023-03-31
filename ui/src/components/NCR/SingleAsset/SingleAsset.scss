@@ -38,18 +38,3 @@
     }
   }
 }
-.single-asset-tabs {
-  & > .ant-tabs-nav {
-    & > .ant-tabs-nav-wrap {
-      background-color: #fff;
-      border: 1px solid #2c9912;
-      border-radius: 5px;
-      box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
-    }
-  }
-  .inner-tabs {
-    .ant-tabs-nav-list {
-      background-color: #f5f5f5;
-    }
-  }
-}

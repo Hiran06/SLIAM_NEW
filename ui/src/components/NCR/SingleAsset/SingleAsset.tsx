@@ -439,7 +439,7 @@ const SingleAsset = () => {
       <Col span={20}>
         <Tabs
           defaultActiveKey="1"
-          className="single-asset-tabs"
+          className="custom-tabs"
           items={items}
           onChange={(e) => onChange(e)}
         />
