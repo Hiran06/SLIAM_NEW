@@ -107,7 +107,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   useEffect(() => {
     fetchAssetTableData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tableData]);
+  }, []);
 
   const convertDate = (d: string) => {
     const p = d.split('/');

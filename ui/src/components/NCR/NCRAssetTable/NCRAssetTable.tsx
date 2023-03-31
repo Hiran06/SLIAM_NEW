@@ -214,11 +214,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
   ];
-
-  useEffect(() => {
-    setData(tableData);
-  }, [tableData]);
-
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const onSearch = async (value: string) => {
     setLoadingTable(true);
     let apiPath: string;
@@ -237,6 +233,11 @@ const AssetTable: React.FC<tableDataProps> = ({
       setLoadingTable(false);
     }
   };
+
+  useEffect(() => {
+    setData(tableData);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const selectBefore = (
     <Select
