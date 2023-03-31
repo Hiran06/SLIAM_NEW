@@ -18,6 +18,7 @@ import AssetsService from '../../APIServices/AssetsService';
 import { CustomerType } from '../../models/CustomerType';
 import { ServiceType } from '../../models/ServiceType';
 import { SiteType } from '../../models/SiteType';
+import Loader from '../Loader/Loader';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -48,6 +49,7 @@ type PendingData = {
 const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
   const [pendingItems, setPendingItems] = useState<[]>();
   const [loading, setLoading] = useState(false);
+  const [loadingItems, setLoadingItems] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -56,12 +58,15 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
   });
 
   const getPendingItems = async (value: string) => {
+    setLoadingItems(true);
     try {
       const response = await AssetsService.getPendingActions(value);
       setPendingItems(response.data);
       console.log(response);
+      setLoadingItems(false);
     } catch (error) {
       console.log(error);
+      setLoadingItems(false);
     }
   };
 
@@ -171,13 +176,17 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
     <Row className="h-full">
       <Col span={24}>
         <Card title="Pending Tasks" className="h-full">
-          <Table
-            columns={columns}
-            rowKey={(record) => record.proposalId}
-            dataSource={pendingItems}
-            pagination={tableParams.pagination}
-            loading={loading}
-          />
+          {loadingItems ? (
+            <Loader />
+          ) : (
+            <Table
+              columns={columns}
+              rowKey={(record) => record.proposalId}
+              dataSource={pendingItems}
+              pagination={tableParams.pagination}
+              loading={loading}
+            />
+          )}
         </Card>
       </Col>
     </Row>

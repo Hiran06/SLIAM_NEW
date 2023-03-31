@@ -194,7 +194,6 @@ const SingleAsset = () => {
 
   const onChange = (e: any) => {
     setCurrent(e.key);
-    console.log('click ', e);
   };
   const fetchSingleAsset = async () => {
     try {
@@ -734,6 +733,7 @@ const SingleAsset = () => {
       >
         <NCRContractsTable
           tableData={assetContracts}
+          isCustomer
           searchFields={[
             { id: 'status', value: 'Status' },
             { id: 'contractNbr', value: 'Contract Number' },

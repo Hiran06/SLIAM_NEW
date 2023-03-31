@@ -148,7 +148,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
       },
     },
     {
-      title: 'End Date',
+      title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
       sortDirections: ['descend', 'ascend'],
