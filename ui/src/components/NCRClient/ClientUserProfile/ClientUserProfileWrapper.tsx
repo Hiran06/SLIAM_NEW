@@ -28,12 +28,12 @@ const ClientUserProfileWrapper = () => {
   return (
     <Row gutter={16} className="h-full">
       <Col span={4}>
-        <Breadcrumb>
+        {/* <Breadcrumb>
           <Breadcrumb.Item>
             <Link to={ROUTES.DASHBOARD_NCR_CLIENT}>Home</Link>
           </Breadcrumb.Item>
           <Breadcrumb.Item>User Profile</Breadcrumb.Item>
-        </Breadcrumb>
+        </Breadcrumb> */}
         <h1 className="my-profile-header">My Profile</h1>
         <Menu
           style={{

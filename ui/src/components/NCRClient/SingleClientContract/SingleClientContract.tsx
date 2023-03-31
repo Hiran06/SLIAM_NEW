@@ -196,7 +196,7 @@ const SingleClientContract = () => {
 
   return (
     <Row gutter={20} className="h-full">
-      <Col span={24}>
+      {/* <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
             <Link to={ROUTES.DASHBOARD_NCR_CLIENT}>Home</Link>
@@ -210,7 +210,7 @@ const SingleClientContract = () => {
           </Breadcrumb.Item>
           <Breadcrumb.Item>Contract: {singleContract?.id}</Breadcrumb.Item>
         </Breadcrumb>
-      </Col>
+      </Col> */}
       <Col span={4}>
         <Card id="ContractProps">
           <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>

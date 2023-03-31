@@ -307,7 +307,7 @@ const SingleAsset = () => {
 
   return (
     <Row gutter={20} className="h-full">
-      <Col span={24}>
+      {/* <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
             <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
@@ -317,7 +317,7 @@ const SingleAsset = () => {
           </Breadcrumb.Item>
           <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
         </Breadcrumb>
-      </Col>
+      </Col> */}
       <Col span={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
