@@ -512,7 +512,7 @@ const SingleAssetClient = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Geo Tag">
+          {/* <Form.Item label="Geo Tag">
             <Input
               placeholder="Enter Geo Tag"
               value={singleAsset?.geotag}
@@ -582,7 +582,7 @@ const SingleAssetClient = () => {
                 })
               }
             />
-          </Form.Item>
+          </Form.Item> */}
           {/* <Form.Item label="Contract">
             <Input
               placeholder="Enter Contract Number"

@@ -150,7 +150,7 @@ const getAssetByCustomerID = async (customerID: string) => {
 
 const acceptProposal = async (assetID: string, proposalID: string) => {
   try {
-    const response = await axiosDefault.put(
+    const response = await axiosDefault.patch(
       `assets/${assetID}/proposal/${proposalID}/accept`,
       {}
     );
@@ -170,7 +170,7 @@ const acceptProposal = async (assetID: string, proposalID: string) => {
 
 const rejectProposal = async (assetID: string, proposalID: string) => {
   try {
-    const response = await axiosDefault.put(
+    const response = await axiosDefault.patch(
       `assets/${assetID}/proposal/${proposalID}/reject`,
       {}
     );

@@ -63,7 +63,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   mapHistoryData,
   singleAsset,
 }) => {
-  const [assetHistory, setAssetHistory] = useState<ActionType[]>([]);
+  const [assetHistory, setAssetHistory] = useState([]);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -75,10 +75,11 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
 
   const getAssetHistory = async () => {
     try {
-      const response = await AssetsService.getAssetHistory(singleAsset.id);
+      const response = await AssetsService.getAssetHistory(singleAsset.id!);
       setAssetHistory(response.data);
       console.log(response.data);
     } catch (error) {
+      setAssetHistory([]);
       console.log(error);
     }
   };
@@ -99,27 +100,30 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
       dataIndex: 'actionOwner',
       key: 'actionOwner',
     },
-    {
-      title: 'Services',
-      dataIndex: 'services',
-      key: 'services',
-      render: (services: string[]) => (
-        <>
-          {services.map((service, index) => {
-            return (
-              // eslint-disable-next-line react/no-array-index-key
-              <Tag key={index}>{service}</Tag>
-            );
-          })}
-        </>
-      ),
-    },
-    {
-      title: 'Site',
-      dataIndex: 'site',
-      key: 'site',
-      render: (site: SiteType) => <>{site.id}</>,
-    },
+    // {
+    //   title: 'Services',
+    //   dataIndex: 'services',
+    //   key: 'services',
+    //   render: (services: string[]) => {
+    //     if (services.length > 0 && services !== undefined) {
+    //       return (
+    //         services.map((service, index) => {
+    //           return (
+    //             // eslint-disable-next-line react/no-array-index-key
+    //             <Tag key={index}>{service}</Tag>
+    //           );
+    //         }),
+    //         (<></>)
+    //       );
+    //     }
+    //   },
+    // },
+    // {
+    //   title: 'Site',
+    //   dataIndex: 'site',
+    //   key: 'site',
+    //   // render: (site: SiteType) => <>{site.id}</>,
+    // },
     {
       title: 'Status',
       dataIndex: 'status',

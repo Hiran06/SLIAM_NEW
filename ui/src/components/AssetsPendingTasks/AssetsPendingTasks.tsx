@@ -130,11 +130,11 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
         );
       },
     },
-    {
-      title: 'Context',
-      dataIndex: 'reason',
-      key: 'reason',
-    },
+    // {
+    //   title: 'Context',
+    //   dataIndex: 'reason',
+    //   key: 'reason',
+    // },
     {
       title: '',
       key: 'cta',
@@ -169,7 +169,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
 
   useEffect(() => {
     getPendingItems(assetID);
-    console.log(assetID, 'id');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assetID]);
   return (

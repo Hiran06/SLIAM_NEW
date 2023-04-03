@@ -42,7 +42,12 @@ const NCRHome = () => {
     <>
       <Row gutter={16}>
         <Col span={24}>
-          <NCRClientTable />
+          <NCRClientTable
+            searchFields={[
+              { id: 'customerName', value: 'Customer Name' },
+              { id: 'customerId', value: 'Customer ID' },
+            ]}
+          />
         </Col>
       </Row>
       <br />
