@@ -31,6 +31,7 @@ interface AssetActionHistoryProps {
   mapData?: any;
   mapHistoryData?: any;
   singleAsset?: any;
+  tab?: string;
 }
 
 interface TableParams {
@@ -62,6 +63,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   mapData,
   mapHistoryData,
   singleAsset,
+  tab,
 }) => {
   const [assetHistory, setAssetHistory] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -85,9 +87,11 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   };
 
   useEffect(() => {
-    getAssetHistory();
+    if (tab === 'asset-history') {
+      getAssetHistory();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tab]);
 
   const convertDate = (d: string) => {
     const p = d.split('/');

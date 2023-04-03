@@ -51,36 +51,27 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleAsset = () => {
   const { singleClient } = useClient();
-  const [current, setCurrent] = useState('mail');
+  const [current, setCurrent] = useState('pending-tasks');
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [tableData, setTableData] = useState<SiteType[]>([]);
-  const [mapHistoryData, setMapHistoryData] = useState<samplePinDataObj[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
-  const [assetHistory, setAssetHistory] = useState<AssetMoveHistoryType[]>([]);
   const assetID: string = window.location.pathname.split('/').pop()!;
-  const customerID: string = window.location.pathname.split('/').slice(-3)[0];
-  const [successfulAlert, setSuccessfulAlert] = useState(false);
-  const [errorAlert, setErrorAlert] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
   const [api, contextHolder] = notification.useNotification();
   const [serviceData, setServiceData] = useState<ServiceType[]>();
-  const [moveHistoryData, setMoveHistoryData] = useState<samplePinDataObj[]>();
   const [loadingServices, setLoadingServices] = useState(false);
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const navigate = useNavigate();
 
-  const [deleteMessage, setDeleteMessage] = useState(
-    ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
-  );
   const items: TabsProps['items'] = [
     {
       label: 'Pending Tasks',
       key: 'pending-tasks',
-      children: <AssetPendingTasks assetID={singleAsset?.id!} />,
+      children: <AssetPendingTasks assetID={singleAsset?.id!} tab={current} />,
     },
     {
       label: 'Entitlements',
@@ -91,75 +82,25 @@ const SingleAsset = () => {
       label: 'Asset History',
       key: 'asset-history',
       children: (
-        <AssetActionHistory mapData={mapData!} singleAsset={singleAsset!} />
+        <AssetActionHistory
+          mapData={mapData!}
+          singleAsset={singleAsset!}
+          tab={current}
+        />
       ),
     },
     {
       label: 'Location History',
       key: 'location-history',
       children: (
-        <AssetLocationHistory mapData={mapData!} singleAsset={singleAsset!} />
+        <AssetLocationHistory
+          mapData={mapData!}
+          singleAsset={singleAsset!}
+          tab={current}
+        />
       ),
     },
   ];
-  const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || '0, 0';
-    const latLonArray = geotagPoint2.split(', ');
-    const latLon: LatLngTuple = [
-      Number(latLonArray[0]),
-      Number(latLonArray[1]),
-    ];
-    return latLon;
-  };
-  const convertAssetDataToPin = (sites: any) => {
-    const asset: AssetType = sites!;
-    const newAsset: samplePinDataObj[] = [
-      {
-        address: ''.concat(
-          asset.site?.addressLine1!,
-          ', ',
-          asset.site?.city!,
-          ', ',
-          asset.site?.state!,
-          ' ',
-          asset.site?.postalCode!,
-          ', ',
-          asset.site?.country!
-        ),
-        serial: asset.serialNbr!,
-        id: asset.id!,
-        coords: convertGeotagData(asset.site?.geotag!),
-      },
-    ];
-    setMapData(newAsset);
-    return newAsset;
-  };
-
-  const convertAssetHistoryDataToPins = (sites: any) => {
-    const newAssetsList: samplePinDataObj[] = [];
-    const assetsList: AssetType[] = sites!;
-    for (let i = 0; i < assetsList?.length; i += 1) {
-      newAssetsList.push({
-        address: ''.concat(
-          assetsList[i].site?.addressLine1!,
-          ', ',
-          assetsList[i].site?.city!,
-          ', ',
-          assetsList[i].site?.state!,
-          ' ',
-          assetsList[i].site?.postalCode!,
-          ', ',
-          assetsList[i].site?.country!
-        ),
-        serial: singleAsset?.serialNbr,
-        id: singleAsset?.id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag!),
-        moveDate: assetsList[i].updatedAt!,
-      });
-    }
-    setMapHistoryData(newAssetsList);
-    return newAssetsList;
-  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -192,40 +133,28 @@ const SingleAsset = () => {
     }
   };
 
-  const onChange = (e: any) => {
-    setCurrent(e.key);
+  const onChange = (tabID: any) => {
+    setCurrent(tabID);
+    console.log('changes', tabID);
   };
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
-      convertAssetDataToPin(response.data);
       fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
     }
   };
 
-  const fetchSingleAssetHistory = async () => {
-    try {
-      const response = moveHistory1;
-      console.log(response);
-      setAssetHistory(response);
-      convertAssetHistoryDataToPins(response);
-    } catch (error) {
-      console.log(error);
-    }
-  };
   useEffect(() => {
     fetchSingleAsset();
-    fetchSingleAssetHistory();
   }, []);
 
   const deleteAsset = async () => {
     setLoadingDelete(true);
     try {
       const response = await AssetsService.deleteAsset(assetID);
-      setSuccessfulAlert(true);
       setTimeout(() => {
         navigate(`/ncr/assets/`);
         setLoadingDelete(false);
@@ -240,7 +169,6 @@ const SingleAsset = () => {
     } catch (error) {
       setLoadingDelete(false);
       openNotificationWithIcon('error', 'Failed', 'Asset deletion failed');
-      setErrorAlert(true);
       console.log(error);
     }
   };
@@ -248,7 +176,6 @@ const SingleAsset = () => {
   const updateAsset = async () => {
     try {
       const response = await AssetsService.updateAsset(assetID, singleAsset!);
-      setSuccessfulAlert(true);
       openNotificationWithIcon(
         'success',
         'Success',
@@ -256,8 +183,6 @@ const SingleAsset = () => {
       );
       setLoading(false);
     } catch (error) {
-      setSuccessfulAlert(false);
-      setErrorAlert(true);
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
       setLoading(false);
       console.log(error);
@@ -439,8 +364,9 @@ const SingleAsset = () => {
         <Tabs
           defaultActiveKey="1"
           className="custom-tabs"
+          onTabClick={(key) => onChange(key)}
           items={items}
-          onChange={(e) => onChange(e)}
+          activeKey={current}
         />
         <br />
       </Col>

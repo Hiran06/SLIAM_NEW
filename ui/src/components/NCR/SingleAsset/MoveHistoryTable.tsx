@@ -48,7 +48,6 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       pageSize: 10,
     },
   });
-  const navigate = useNavigate();
 
   const getTableData = () => {
     const newTableData: SiteType[] = [currentTableData.site!];

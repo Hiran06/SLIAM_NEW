@@ -9,6 +9,7 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
+  notification,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -29,6 +30,7 @@ interface TableParams {
 
 interface AssetPendingTasksProps {
   assetID: string;
+  tab?: string;
 }
 
 type PendingData = {
@@ -46,16 +48,36 @@ type PendingData = {
   updatedAt: string;
 };
 
-const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
+const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
+  assetID,
+  tab,
+}) => {
   const [pendingItems, setPendingItems] = useState<[]>();
   const [loading, setLoading] = useState(false);
   const [loadingItems, setLoadingItems] = useState(false);
+  const [api, contextHolder] = notification.useNotification();
+  const [approvalLoading, setApprovalLoading] = useState(false);
+  const [rejectLoading, setRejectLoading] = useState(false);
+
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
       pageSize: 10,
     },
   });
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
 
   const getPendingItems = async (value: string) => {
     setLoadingItems(true);
@@ -71,19 +93,35 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
   };
 
   const setAcceptProposal = async (assetNum: string, proposalID: string) => {
+    setApprovalLoading(true);
     try {
       const response = await AssetsService.acceptProposal(assetNum, proposalID);
-      console.log(response);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Asset proposal accepted successfully'
+      );
+      setApprovalLoading(false);
     } catch (error) {
+      openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
+      setApprovalLoading(false);
       console.log(error);
     }
   };
 
   const setRejectProposal = async (assetNum: string, proposalID: string) => {
+    setRejectLoading(true);
     try {
       const response = await AssetsService.rejectProposal(assetNum, proposalID);
-      console.log(response);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Asset proposal rejected successfully'
+      );
+      setRejectLoading(false);
     } catch (error) {
+      openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
+      setRejectLoading(false);
       console.log(error);
     }
   };
@@ -144,6 +182,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
             <Button
               size="small"
               type="primary"
+              loading={approvalLoading}
               onClick={() =>
                 setAcceptProposal(record.assetId, record.proposalId)
               }
@@ -155,6 +194,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
               size="small"
               type="primary"
               danger
+              loading={rejectLoading}
               onClick={() =>
                 setRejectProposal(record.assetId, record.proposalId)
               }
@@ -168,11 +208,15 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetID }) => {
   ];
 
   useEffect(() => {
-    getPendingItems(assetID);
+    if (tab === 'pending-tasks') {
+      getPendingItems(assetID);
+    }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [assetID]);
+  }, [assetID, tab]);
   return (
     <Row className="h-full">
+      {contextHolder}
       <Col span={24}>
         <Card title="Pending Tasks" className="h-full">
           {loadingItems ? (

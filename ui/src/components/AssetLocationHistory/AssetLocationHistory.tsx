@@ -11,12 +11,14 @@ interface AssetHistoryProps {
   mapData?: any;
   mapHistoryData?: any;
   singleAsset?: any;
+  tab?: string;
 }
 
 const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
   mapData,
   mapHistoryData,
   singleAsset,
+  tab,
 }) => {
   const [moveHistory, setMoveHistory] = useState<any>([]);
   const getAssetHistory = async () => {
@@ -33,9 +35,11 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
   };
 
   useEffect(() => {
-    getAssetHistory();
+    if (tab === 'location-history') {
+      getAssetHistory();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tab]);
 
   const moveHistoryItems: TabsProps['items'] = [
     {
