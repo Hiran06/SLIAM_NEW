@@ -26,7 +26,7 @@ data class SiteDto(
     val postalCode: String?,
     val county: String?,
     val country: String?,
-    val geotag: String?,
+    val geotag: List<String>?,
     val serviceLocationCode: String?,
     val siteUsage: String?,
     val channelOrgCode: String?,
@@ -55,7 +55,7 @@ data class SiteDto(
         "",
         "",
         "",
-        "",
+        null,
         "",
         "",
         "",
@@ -85,7 +85,7 @@ data class SiteDto(
         "",
         "",
         "",
-        "",
+        null,
         "",
         "",
         "",
@@ -96,6 +96,72 @@ data class SiteDto(
         LocalDateTime.now(),
         true
     )
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as SiteDto
+
+        if (id != other.id) return false
+        if (ncrSiteId != other.ncrSiteId) return false
+        if (customerId != other.customerId) return false
+        if (name != other.name) return false
+        if (originalCorp != other.originalCorp) return false
+        if (branchNo != other.branchNo) return false
+        if (siteStatus != other.siteStatus) return false
+        if (sitePulse != other.sitePulse) return false
+        if (siteDuns != other.siteDuns) return false
+        if (addressLine1 != other.addressLine1) return false
+        if (addressLine2 != other.addressLine2) return false
+        if (city != other.city) return false
+        if (state != other.state) return false
+        if (province != other.province) return false
+        if (postalCode != other.postalCode) return false
+        if (county != other.county) return false
+        if (country != other.country) return false
+        if (serviceLocationCode != other.serviceLocationCode) return false
+        if (siteUsage != other.siteUsage) return false
+        if (channelOrgCode != other.channelOrgCode) return false
+        if (sitePrefLang != other.sitePrefLang) return false
+        if (createdBy != other.createdBy) return false
+        if (updatedBy != other.updatedBy) return false
+        if (createdAt != other.createdAt) return false
+        if (updatedAt != other.updatedAt) return false
+        if (active != other.active) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = id?.hashCode() ?: 0
+        result = 31 * result + (ncrSiteId?.hashCode() ?: 0)
+        result = 31 * result + (customerId?.hashCode() ?: 0)
+        result = 31 * result + (name?.hashCode() ?: 0)
+        result = 31 * result + (originalCorp?.hashCode() ?: 0)
+        result = 31 * result + (branchNo?.hashCode() ?: 0)
+        result = 31 * result + (siteStatus?.hashCode() ?: 0)
+        result = 31 * result + (sitePulse?.hashCode() ?: 0)
+        result = 31 * result + (siteDuns?.hashCode() ?: 0)
+        result = 31 * result + (addressLine1?.hashCode() ?: 0)
+        result = 31 * result + (addressLine2?.hashCode() ?: 0)
+        result = 31 * result + (city?.hashCode() ?: 0)
+        result = 31 * result + (state?.hashCode() ?: 0)
+        result = 31 * result + (province?.hashCode() ?: 0)
+        result = 31 * result + (postalCode?.hashCode() ?: 0)
+        result = 31 * result + (county?.hashCode() ?: 0)
+        result = 31 * result + (country?.hashCode() ?: 0)
+        result = 31 * result + (serviceLocationCode?.hashCode() ?: 0)
+        result = 31 * result + (siteUsage?.hashCode() ?: 0)
+        result = 31 * result + (channelOrgCode?.hashCode() ?: 0)
+        result = 31 * result + (sitePrefLang?.hashCode() ?: 0)
+        result = 31 * result + (createdBy?.hashCode() ?: 0)
+        result = 31 * result + (updatedBy?.hashCode() ?: 0)
+        result = 31 * result + (createdAt?.hashCode() ?: 0)
+        result = 31 * result + (updatedAt?.hashCode() ?: 0)
+        result = 31 * result + (active?.hashCode() ?: 0)
+        return result
+    }
 }
 
 fun SiteDto.toModel(createdBy: String) = Site(
@@ -116,7 +182,7 @@ fun SiteDto.toModel(createdBy: String) = Site(
     postalCode = postalCode,
     county = county,
     country = country,
-    geotag = geotag,
+    geotag = geotag?.joinToString(","),
     serviceLocationCode = serviceLocationCode,
     siteUsage = siteUsage,
     channelOrgCode = channelOrgCode,
@@ -148,7 +214,7 @@ fun Site.toSiteDto(): SiteDto = SiteDto(
     postalCode = postalCode,
     country = country,
     county = county,
-    geotag = geotag,
+    geotag = geotag?.split(","),
     serviceLocationCode = serviceLocationCode,
     siteUsage = siteUsage,
     channelOrgCode = channelOrgCode,

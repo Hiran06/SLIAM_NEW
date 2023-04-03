@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.flows.contract
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
-import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.states.contract.ContractProposalState
 import com.r3.ncr.cordapp.states.contract.ContractProposalStatus
@@ -37,7 +36,7 @@ object RejectContractProposalFlow {
 
             // Creating the command.
             val requiredSigners = listOf(input.proposer.owningKey, input.proposee.owningKey)
-            val command = Command(ContractProposalContract.Commands.Reject(), requiredSigners)
+            val command = Command(ContractContract.Commands.Reject(), requiredSigners)
 
             // Building the transaction.
             val notary = inputContractProposalStateAndRef.state.notary

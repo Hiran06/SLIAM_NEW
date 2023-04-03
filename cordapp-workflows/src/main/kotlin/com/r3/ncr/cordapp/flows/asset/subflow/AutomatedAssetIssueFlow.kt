@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.flows.asset.subflow
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -92,8 +91,8 @@ object AutomatedAssetIssueFlow {
             lateinit var txBuilder: TransactionBuilder
             try {
                 txBuilder = TransactionBuilder(notary)
-                    .addCommand(AssetProposalContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
-                    .addCommand(AssetContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(AssetContract.Commands.ProposeIssue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(AssetContract.Commands.AutoUpdate(), listOf(owner.owningKey, client.owningKey))
                     .addOutputState(outputProposalState)
                     .addOutputState(outputAsset)
                 txBuilder.verify(serviceHub)

@@ -38,8 +38,8 @@ interface ContractService {
     fun deleteContractDoc(contractDocId: String)
     fun proposeUpdate(contractId: String, modifiedContractDto: ContractDto, proposedBy: String): String
     fun listOpenProposal(contractId: String, contractDto: ContractDto): Page<Contract>
-    fun acceptUpdateProposal(proposalId: String): Unit
-    fun rejectUpdateProposal(proposalId: String, rejectionReason: String): Unit
+    fun acceptContractProposal(contractId: String, proposalId: String, updatedBy: String): Unit
+    fun rejectUpdateProposal(contractId: String, proposalId: String, updatedBy: String, rejectionReason: String?): Unit
     fun reProposeUpdate(proposalId: String, modifiedContractDto: ContractDto): Unit
     fun automatedContractCreateUpdate(contractRecord: ContractRecord, modifiedBy: String): String
 
@@ -47,7 +47,6 @@ interface ContractService {
 
 class ContractServiceImpl(
     private val contractRepository: ContractRepository,
-    private val serviceRepository: ServiceRepository,
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
     private val contractDocRepository: ContractDocRepository,
@@ -59,7 +58,7 @@ class ContractServiceImpl(
             throw DataIntegrityViolationException("Contract already exists with contractNbr ${contractDto.contractNbr}")
 
         val assets: MutableSet<Asset> = mutableSetOf()
-        contractDto.assets?.map {
+        contractDto.assets.map {
             assets.add(assetRepository.findById(it.id!!).orElseThrow {
                 error("Asset Id:${it.id}  does not exist")
             })
@@ -122,7 +121,7 @@ class ContractServiceImpl(
                 endDate = modifiedContractDto.endDate?:contract.endDate,
                 updatedBy = modifiedContractDto.updatedBy,
                 updatedAt = LocalDateTime.now(),
-                services = modifiedContractDto.services?.map { Service(it.id, it.serviceCategory, contractId, null) }?.toMutableSet()?: mutableSetOf()
+                services = modifiedContractDto.services.map { Service(it.id, it.serviceCategory, contractId, null) }.toMutableSet()?: mutableSetOf()
             )
         )
         return updatedContract.id!!
@@ -132,11 +131,11 @@ class ContractServiceImpl(
         TODO("Not yet implemented")
     }
 
-    override fun acceptUpdateProposal(proposalId: String) {
+    override fun acceptContractProposal(contractId: String, proposalId: String, updatedBy: String) {
         TODO("Not yet implemented")
     }
 
-    override fun rejectUpdateProposal(proposalId: String, rejectionReason: String) {
+    override fun rejectUpdateProposal(contractId: String, proposalId: String, updatedBy: String, rejectionReason: String?) {
         TODO("Not yet implemented")
     }
 
@@ -159,11 +158,11 @@ class ContractServiceImpl(
         val optionalContract = contractRepository.findById(uuid)
 
         val contract = if (optionalContract.isPresent) {
-            val serviceSet = contractRecord.services?.map{ Service(null, it, optionalContract.get().id, null) }?.toMutableSet()
+            val serviceSet = contractRecord.services.map{ Service(null, it, optionalContract.get().id, null) }.toMutableSet()
             contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), serviceSet))
         } else {
             val contractId = UUID.randomUUID().toString()
-            val serviceSet = contractRecord.services?.map{ Service(null, it, contractId, null) }?.toMutableSet()
+            val serviceSet = contractRecord.services.map{ Service(null, it, contractId, null) }.toMutableSet()
             contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), serviceSet))
         }
         return contract.id!!
@@ -173,7 +172,6 @@ class ContractServiceImpl(
 
 class StubContractService(
     private val contractRepository: ContractRepository,
-    private val serviceRepository: ServiceRepository,
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
     private val contractDocRepository: ContractDocRepository
@@ -184,7 +182,7 @@ class StubContractService(
             throw DataIntegrityViolationException("Contract already exists with contractNbr ${contractDto.contractNbr}")
 
         val assets: MutableSet<Asset> = mutableSetOf()
-        contractDto.assets?.map {
+        contractDto.assets.map {
             assets.add(assetRepository.findById(it.id!!).orElseThrow {
                 error("Asset Id:${it.id}  does not exist")
             })
@@ -241,7 +239,7 @@ class StubContractService(
                 endDate = modifiedContractDto.endDate?:contract.endDate,
                 updatedBy = proposedBy,
                 updatedAt = LocalDateTime.now(),
-                services = modifiedContractDto.services?.map { Service(it.id, it.serviceCategory, contractId, null) }?.toMutableSet()?: mutableSetOf()
+                services = modifiedContractDto.services.map { Service(it.id, it.serviceCategory, contractId, null) }.toMutableSet()?: mutableSetOf()
             )
         )
         return contractUpdated.id!!
@@ -251,11 +249,11 @@ class StubContractService(
         TODO("Not yet implemented")
     }
 
-    override fun acceptUpdateProposal(proposalId: String) {
+    override fun acceptContractProposal(contractId: String, proposalId: String, updatedBy: String) {
         TODO("Not yet implemented")
     }
 
-    override fun rejectUpdateProposal(proposalId: String, rejectionReason: String) {
+    override fun rejectUpdateProposal(contractId: String, proposalId: String, updatedBy: String, rejectionReason: String?) {
         TODO("Not yet implemented")
     }
 
@@ -270,11 +268,11 @@ class StubContractService(
         val assetList = assetRepository.findBySerialNbrIn(contractRecord.assets!!)
         val optionalContract = contractRepository.findByContractNbr(contractRecord.contractNbr!!)
         val contract = if (optionalContract.isPresent) {
-            val serviceSet = contractRecord.services?.map{ Service(null, it, optionalContract.get().id, null) }?.toMutableSet()
+            val serviceSet = contractRecord.services.map{ Service(null, it, optionalContract.get().id, null) }.toMutableSet()
             contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), serviceSet))
         } else {
             val contractId = UUID.randomUUID().toString()
-            val serviceSet = contractRecord.services?.map{ Service(null, it, contractId, null) }?.toMutableSet()
+            val serviceSet = contractRecord.services.map{ Service(null, it, contractId, null) }.toMutableSet()
             contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), serviceSet))
         }
         return contract.id!!

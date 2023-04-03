@@ -91,7 +91,7 @@ open class KeycloakManagementServiceImpl(
     override fun deleteUser(userId: String) {
         val userResource = keycloak.realm(realm).users()
 
-        var user: UserRepresentation? = userResource.get(userId).toRepresentation()
+        val user: UserRepresentation? = userResource.get(userId).toRepresentation()
         user?.isEnabled = false
         userResource.get(userId).update(user)
     }

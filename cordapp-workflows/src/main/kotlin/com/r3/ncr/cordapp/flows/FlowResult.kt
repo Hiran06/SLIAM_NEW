@@ -14,7 +14,8 @@ enum class StatusCode(val code: Int, val msg: String) {
     NO_SUCH_ASSET(1500, "EC-1500: No Such Asset with Id {{0}}exist"),
     DUPLICATE_CONTRACT(1600, "EC-1600: Contract with ContractNbr {{0}} already exist"),
     ASSET_WITHOUT_CUSTOMER(1700, "EC-1500: No customer assigned to Asset with Id {{0}}exist"),
-    NO_SUCH_CONTRACT(1800, "EC-1800: No Such Contract with Id {{0}}exist");
+    NO_SUCH_CONTRACT(1800, "EC-1800: No Such Contract with Id {{0}}exist"),
+    NO_SUCH_PROPOSAL(1900, "EC-1500: No Such Proposal with Id {{0}}exist");
 
     fun resolveMessage(vararg args: String): String {
         var constructedMessage = msg
@@ -32,11 +33,19 @@ sealed class FlowResult<T>(val code: Int, open val result: T?, open val msg: Str
 
     @CordaSerializable
     class Success<T>(override val result: T) :
-        FlowResult<T>(StatusCode.SUCCESS.code, result, StatusCode.SUCCESS.msg,null)
+        FlowResult<T>(StatusCode.SUCCESS.code, result, StatusCode.SUCCESS.msg,null){
+        override fun toString(): String {
+            return "Success(result=$result)"
+        }
+    }
 
     @CordaSerializable
     class Error<T>(private val statusCode: StatusCode, override val e: Exception?, override val msg: String) :
         FlowResult<T>(statusCode.code, null, msg ,e) {
             constructor(statusCode: StatusCode, e: Exception?, vararg args: String) : this(statusCode, e, statusCode.resolveMessage(*args))
-        }
+            override fun toString(): String {
+                return "Error(statusCode=$statusCode, e=$e, msg='$msg')"
+            }
+
+    }
 }

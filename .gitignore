@@ -19,7 +19,7 @@ cordapp-workflows/build/
 api-service/bin/
 cordapp-contracts/bin/
 cordapp-workflows/bin/
-
+csv-files/
 # Compiled Python bytecode
 *.py[cod]
 

@@ -50,7 +50,7 @@ abstract class BaseController {
         mock.stop()
     }
 
-    fun createContractDto(customerId: String, assets: List<AssetDto>?): ContractDto {
+    fun createContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {
         return ContractDto(
             id = "",
             contractNbr = "CTR-"+ Random().nextInt(),
@@ -63,7 +63,7 @@ abstract class BaseController {
             updatedAt = LocalDateTime.now(),
             updatedBy = "unknown",
             assets = assets,
-            services = null
+            services = emptyList()
         )
     }
 

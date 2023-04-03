@@ -20,8 +20,8 @@ data class ContractState(
     val contractId: UUID,
     val contractNbr: String,
     val customerId: UUID,
-    val assets: List<String>?,
-    val services: List<ServiceCategory>?,
+    val assets: List<String> = emptyList(),
+    val services: List<ServiceCategory> = emptyList(),
 
     val actionOwner: String,
     val updatedAt: LocalDateTime?,
@@ -63,8 +63,8 @@ data class ContractState(
 data class ContractData(
     val contractNbr: String,
     val customerId: UUID,
-    val assets: List<String>? = emptyList(),
-    val services: List<ServiceCategory>? = emptyList()
+    val assets: List<String> = emptyList(),
+    val services: List<ServiceCategory> = emptyList()
 )
 
 @CordaSerializable
