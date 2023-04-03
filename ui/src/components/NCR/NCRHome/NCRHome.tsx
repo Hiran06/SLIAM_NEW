@@ -37,6 +37,7 @@ const NCRHome = () => {
 
   useEffect(() => {
     fetchAssetTableData();
+    sessionStorage.setItem('customer', '');
   }, []);
   return (
     <>
