@@ -73,13 +73,10 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
       pageSize: 10,
     },
   });
-  const navigate = useNavigate();
-
   const getAssetHistory = async () => {
     try {
       const response = await AssetsService.getAssetHistory(singleAsset.id!);
       setAssetHistory(response.data);
-      console.log(response.data);
     } catch (error) {
       setAssetHistory([]);
       console.log(error);

@@ -153,7 +153,6 @@ const SingleAsset = () => {
 
   const onChange = (tabID: any) => {
     setCurrent(tabID);
-    console.log('changes', tabID);
   };
 
   useEffect(() => {

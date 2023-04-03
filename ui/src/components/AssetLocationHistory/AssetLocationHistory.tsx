@@ -28,7 +28,6 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
         '?locationUpdated=true'
       );
       setMoveHistory(response);
-      console.log(response, 'hsitory');
     } catch (error) {
       console.log(error);
     }

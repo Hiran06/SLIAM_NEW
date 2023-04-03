@@ -88,7 +88,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
     try {
       const response = await AssetsService.getPendingActions(value);
       setPendingItems(response.data);
-      console.log(response);
       setLoadingItems(false);
     } catch (error) {
       console.log(error);
@@ -222,7 +221,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
     if (updated) {
       getPendingItems(assetID);
     }
-    console.log('updated', updated);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assetID, tab, updated]);
   return (
