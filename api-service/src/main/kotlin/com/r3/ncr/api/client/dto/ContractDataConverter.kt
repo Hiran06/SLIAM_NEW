@@ -15,8 +15,8 @@ fun ContractDto.toContractData(): ContractData =
     ContractData(
         contractNbr = contractNbr!!,
         customerId = UUID.fromString(customer?.id),
-        assets = assets?.map{ it.serialNbr!! },
-        services = services?.map{ it.serviceCategory!! }
+        assets = assets.map{ it.serialNbr!! },
+        services = services.map{ it.serviceCategory!! }
     )
 
 fun ContractState.toContractDto(): ContractDto =
@@ -24,8 +24,8 @@ fun ContractState.toContractDto(): ContractDto =
         id = contractId.toString(),
         contractNbr = contractNbr,
         customerId = customerId.toString(),
-        services = services?.map{ ServiceDto(it) },
-        assets = assets?.map{AssetDto(null, it)}
+        services = services.map{ ServiceDto(it) },
+        assets = assets.map{AssetDto(null, it)}
     )
 
 fun StateAndRef<ContractState>.toContractDto(): ContractDto = with(state.data) { this.toContractDto() }
@@ -34,8 +34,8 @@ fun ContractDto.toContractUpdateData(): ContractUpdateData =
     ContractUpdateData(
         contractId = UUID.fromString(id),
         customerId = UUID.fromString(customer?.id),
-        assets = assets?.map{ it.serialNbr!! },
-        services = services?.map{ it.serviceCategory!! }
+        assets = assets.map{ it.serialNbr!! },
+        services = services.map{ it.serviceCategory!! }
     )
 
 fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =

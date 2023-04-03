@@ -1,7 +1,7 @@
 package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
-import com.r3.ncr.cordapp.contracts.AssetProposalContract
+import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -19,6 +19,10 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
+/**
+ * Flow to propose the retirement of an Asset which require approval from the counterparty
+ * On Acceptance of the Proposal by counterparty, Asset would be marked as retired on the ledger
+ * */
 object ProposeAssetRetireFlow {
     @InitiatingFlow
     @StartableByRPC
@@ -66,7 +70,7 @@ object ProposeAssetRetireFlow {
             //Compositing the transaction
             val txBuilder = TransactionBuilder(notary)
                 .addOutputState(outputProposalState)
-                .addCommand(AssetProposalContract.Commands.Delete(), listOf(owner.owningKey, client.owningKey))
+                .addCommand(AssetContract.Commands.ProposeRetire(), listOf(owner.owningKey, client.owningKey))
 
             // Verify that the transaction is valid.
             txBuilder.verify(serviceHub)

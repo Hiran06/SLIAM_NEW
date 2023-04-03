@@ -22,7 +22,8 @@ import java.util.*
 
 @RestController
 @RequestMapping("/contracts")
-class ContractController(private val contractService: ContractService, private val assetService: AssetService, private val serviceService: ServiceService) {
+class ContractController(private val contractService: ContractService,
+                         private val assetService: AssetService) {
 
     private val logger: Logger = LoggerFactory.getLogger(ContractController::class.java)
 
@@ -124,14 +125,15 @@ class ContractController(private val contractService: ContractService, private v
         }
     }
 
-    @PatchMapping("/{contractId}/accept")
+    @PatchMapping("/{contractId}/proposal/{proposalId}/accept")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun accept(@PathVariable contractId: String): ResponseEntity<Any?> {
-        logger.info("Accept Contract by id $contractId")
+    fun accept( principal: Principal?,
+                @PathVariable contractId: String,
+               @PathVariable proposalId: String): ResponseEntity<Any?> {
+        logger.info("Accept Contract by id $contractId & proposal Id $proposalId")
         return try {
-            //TODO:: Impl Accept Contract
-
-            ResponseEntity(null, HttpStatus.OK)
+            contractService.acceptContractProposal(contractId, proposalId, principal.getName())
+            ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -142,37 +144,22 @@ class ContractController(private val contractService: ContractService, private v
         }
     }
 
-    @PatchMapping("/{assetId}/reject")
+    @PatchMapping("/{contractId}/proposal/{proposalId}/reject")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun reject(@PathVariable contractId: String): ResponseEntity<Any?> {
+    fun reject(principal: Principal?,
+               @PathVariable contractId: String,
+               @PathVariable proposalId: String,
+               @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
         logger.info("Reject Contract by id $contractId")
         return try {
-            //TODO :: Impl reject contract
-
-            ResponseEntity(null, HttpStatus.OK)
+            contractService.rejectUpdateProposal(contractId, proposalId, principal.getName(), contractDto.proposalRejectionReason)
+            ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
                     (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
-            )
-        }
-    }
-
-    @GetMapping("/{contractId}/services")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun listActiveContractService(@PathVariable contractId: String): ResponseEntity<Any?> {
-        logger.info("getting active contract service list")
-        return try {
-            val serviceList = serviceService.findServiceByContract(contractId)
-            ResponseEntity(serviceList.map { it.toServiceDto() }.toMutableList(), HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.BAD_REQUEST
             )
         }
     }

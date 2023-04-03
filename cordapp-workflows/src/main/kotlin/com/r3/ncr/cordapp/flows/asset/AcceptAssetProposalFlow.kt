@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
@@ -18,7 +17,11 @@ import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import java.util.UUID
 
+/**
+ * Flow to accept the proposals requested for issuance, update or retirement from counterparty
+* */
 object AcceptAssetProposalFlow {
     @InitiatingFlow
     @StartableByRPC
@@ -30,16 +33,16 @@ object AcceptAssetProposalFlow {
             val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
 
             // Retrieving the input from the vault.
-            val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
-            val inputProposalStateAndRef = serviceHub.vaultService.queryBy<AssetProposalState>(inputProposalStateCriteria).states.single()
+            val inputProposalStateAndRef: StateAndRef<AssetProposalState> = ncrRepository.findStateAndRefByAssetProposalId(UUID.fromString(proposalId))
+                ?: return FlowResult.Error(StatusCode.NO_SUCH_PROPOSAL, null, proposalId)
             val inputProposalState = inputProposalStateAndRef.state.data
 
             val inputAssetStateAndRef: StateAndRef<AssetState> = ncrRepository.findStateAndRefByAssetId(inputProposalState.assetId)
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, inputProposalState.assetId.toString())
             val inputAssetState = inputAssetStateAndRef.state.data
-
+            //serviceHub.toStateAndRef<AssetState>(inputAssetStateAndRef.ref)
             // Creating the output.
-            val outputProposalState = inputProposalState.copy(status = AssetProposalStatus.Accepted, assetStateRef = inputAssetStateAndRef?.ref)
+            val outputProposalState = inputProposalState.copy(status = AssetProposalStatus.Accepted, assetStateRef = inputAssetStateAndRef.ref)
 
             //TODO:: Compare the latest AssetState and update the flag accordingly
             val serviceMismatched = false
@@ -60,13 +63,13 @@ object AcceptAssetProposalFlow {
                         serviceMismatched = serviceMismatched
                     )
 
-                    command = AssetContract.Commands.Issue()
+                    command = AssetContract.Commands.Initialized()
                 }
 
                 AssetProposalAction.UPDATE -> {
                     val locationUpdated = inputAssetState.siteId != inputProposalState.siteId || inputAssetState.atDestination != inputProposalState.atDestination
-                    val contractUpdated = (inputAssetState.contracts?: emptyList()) equalsIgnoreOrder (outputProposalState.contracts?: emptyList())
-                    val serviceUpdated  = (inputAssetState.services?: emptyList()) equalsIgnoreOrder (outputProposalState.services?: emptyList())
+                    val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder outputProposalState.contracts)
+                    val serviceUpdated  = !(inputAssetState.services equalsIgnoreOrder outputProposalState.services)
                     val ownerUpdated = inputProposalState.customerId != inputAssetState.customerId
 
                     outputAssetState = inputAssetState.copy(
@@ -108,9 +111,9 @@ object AcceptAssetProposalFlow {
             txBuilder.addInputState(inputProposalStateAndRef)
             txBuilder.addInputState(inputAssetStateAndRef)
 
-            txBuilder.addOutputState(outputProposalState, AssetProposalContract.ID)
+            txBuilder.addOutputState(outputProposalState, AssetContract.ID)
             txBuilder.addOutputState(outputAssetState, AssetContract.ID)
-            txBuilder.addCommand(AssetProposalContract.Commands.Accept(), requiredSigners)
+            txBuilder.addCommand(AssetContract.Commands.Accept(), requiredSigners)
             txBuilder.addCommand(command, requiredSigners)
 
             // Signing the transaction ourselves.

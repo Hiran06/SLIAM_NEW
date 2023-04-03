@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.flows.contract.subflow
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
-import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -69,7 +68,7 @@ object AutomatedContractIssueFlow {
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
                 actionOwner = ourIdentity.name.organisation,
-                action = ContractProposalAction.ADD
+                action = ContractProposalAction.ISSUE
             )
 
             //Compositing the transaction
@@ -78,8 +77,8 @@ object AutomatedContractIssueFlow {
                 val txBuilder = TransactionBuilder(notary)
                     .addOutputState(outputProposalState)
                     .addOutputState(outputContractState)
-                    .addCommand(ContractProposalContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
-                    .addCommand(ContractContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(ContractContract.Commands.ProposeIssue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(ContractContract.Commands.AutoUpdate(), listOf(owner.owningKey, client.owningKey))
 
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {

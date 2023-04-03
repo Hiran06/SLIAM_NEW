@@ -32,11 +32,10 @@ open class DevelopmentConfig {
 
     @Bean
     open fun contractService(@Autowired contractRepository: ContractRepository,
-                             @Autowired serviceRepository: ServiceRepository,
                              @Autowired assetRepository: AssetRepository,
                              @Autowired customerRepository: CustomerRepository,
                              @Autowired contractDocRepository: ContractDocRepository): ContractService {
-        return StubContractService(contractRepository, serviceRepository, assetRepository, customerRepository, contractDocRepository)
+        return StubContractService(contractRepository, assetRepository, customerRepository, contractDocRepository)
     }
 
 }

@@ -1,0 +1,11 @@
+Customer No,Customer Name,Contact Person,Primary Email,Primary Phone,HQ Address Line1,HQ Address Line2,HQ State,HQ City,HQ Province,HQ PostalCode,HQ County,HQ Country,Is Active
+String,String,String,String,String,String,String,String,String,String,String,String,String,Boolean
+20,60,100,80,15,80,80,40,40,10,10,5,5,1
+Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Non-Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory
+Unique Customer Number,Customer Name,Point of Contact Person Name,Primary Email,Primary Phone Number,Headquarter's Address Line 1,Headquarter's Address Line 2,Headquarter's State,Headquarter's City,Headquarter's Province,Headquarter's Postal Code,Headquarter's County Name,Headquarter's Country,Active status
+574,U.S. Bank National Association,Mr John ,admin@usbank.com,13252784234,425 Walnut St FL 14,,OH,Cincinnati,Ohio,452023989,Hamilton,US,Yes
+578,Midland States Bank,Mr Henry,admin@midlandbank.com,12252784234,425 Walnut St FL 14,,OH,Cincinnati,Ohio,452023989,Hamilton,US,Yes
+579,Harborstone Credit Union,Mr Paul,admin@hcubank.com,12252784234,426 Walnut St FL 14,,OH,Cincinnati,Ohio,452023990,Hamilton,US,Yes
+580,Stanbic IBTC Bank,Mr John ,admin@stanbicbank.com,12252784234,427 Walnut St FL 14,,OH,Cincinnati,Ohio,452023991,Hamilton,US,Yes
+581,Wood & Houston Bank,Mr Henry,admin@whbank.com,12252784234,428 Walnut St FL 14,,OH,Cincinnati,Ohio,452023992,Hamilton,US,Yes
+582,First Citizen Bank,Mr Paul,admin@fcbank.com,12252784234,429 Walnut St FL 14,,OH,Cincinnati,Ohio,452023993,Hamilton,US,Yes

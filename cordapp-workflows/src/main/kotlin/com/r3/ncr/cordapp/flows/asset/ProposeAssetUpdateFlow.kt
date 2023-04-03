@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -19,10 +18,14 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
+/**
+ * Flow to propose the update of an Asset such as allocation to New Customer, modify services, modify contracts, modify software keyId which require approval from the counterparty
+ * On Acceptance of the update Proposal by counterparty, Asset would be marked as Updated on the ledger
+ * */
 object ProposeAssetUpdateFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val assetUpdateData: AssetUpdateData) : FlowLogic<FlowResult<UUID>>() {
+    class Initiator(private val assetUpdateData: AssetUpdateData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
@@ -72,7 +75,7 @@ object ProposeAssetUpdateFlow {
             // Building the transaction.
             val txBuilder = TransactionBuilder(notary)
             txBuilder.addOutputState(output, AssetContract.ID)
-            txBuilder.addCommand(Command(AssetProposalContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
+            txBuilder.addCommand(Command(AssetContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)

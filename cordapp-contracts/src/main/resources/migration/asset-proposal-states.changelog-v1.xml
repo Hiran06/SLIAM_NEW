@@ -5,30 +5,31 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
 
     <changeSet author="PRAMOD YADAV" id="create_asset_proposal_state">
-        <createTable tableName="ASSET_PROPOSAL_STATES">
+        <createTable tableName="ASSET_PROPOSALS">
             <column name="OUTPUT_INDEX" type="INT">
                 <constraints nullable="false"/>
             </column>
             <column name="TRANSACTION_ID" type="NVARCHAR(64)">
                 <constraints nullable="false"/>
             </column>
-
-            <column name="ASSET_ID" type="UUID"/>
+            <column name="ID" type="UUID"/>
             <column name="STATUS" type="INT">
                 <constraints nullable="false"/>
             </column>
-
+            <column name="ASSET_ID" type="UUID"/>
             <column name="SERVICE_PROVIDER_ID" type="UUID" >
                 <constraints nullable="true"/>
             </column>
             <column name="CUSTOMER_ID" type="UUID" />
             <column name="SOFTWARE_KEY_ID" type="VARCHAR2(20)" />
-            <column name="REJECTION_REASON" type="VARCHAR2(100)" />
             <column name="SITE_ID" type="UUID" />
             <column name="AT_DESTINATION" type="BOOLEAN" />
             <column name="RETIRED" type="BOOLEAN" />
+            <column name="ACTION" type="INT">
+                <constraints nullable="false"/>
+            </column>
             <column name="ACTION_OWNER" type="VARCHAR2(10)" />
-            <column name="ACTION" type="INT" />
+            <column name="REJECTION_REASON" type="VARCHAR2(100)" />
             <column name="CREATED_AT" type="TIMESTAMP" />
             <column name="UPDATED_AT" type="TIMESTAMP" />
             <column name="SERVICES" type="NVARCHAR2(100)" />

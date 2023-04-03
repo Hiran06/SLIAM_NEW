@@ -1,6 +1,7 @@
 package com.r3.ncr.cordapp.services
 
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
+import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.asset.AssetState
 import kotlin.reflect.KProperty1
 import net.corda.core.contracts.ContractState
@@ -25,9 +26,14 @@ import java.util.*
 @CordaService
 class NcrRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken() {
 
+    fun findAllAssetProposalStateAndRef(): List<StateAndRef<AssetProposalState>> = queryAll()
+
     fun findAllAssetStateAndRef(): List<StateAndRef<AssetState>> = queryAll()
 
     fun findAllContractStateAndRef(): List<StateAndRef<com.r3.ncr.cordapp.states.contract.ContractState>> = queryAll()
+
+    fun findStateAndRefByAssetProposalId(proposalId: UUID): StateAndRef<AssetProposalState>? =
+        customQuerySingle(NcrSchemaV1.PersistentAssetProposal::id, proposalId)
 
     fun findStateAndRefByAssetId(assetId: UUID): StateAndRef<AssetState>? =
         customQuerySingle(NcrSchemaV1.PersistentAsset::id, assetId)

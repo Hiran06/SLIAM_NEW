@@ -98,3 +98,13 @@ enum class AssetStatus {
     Updated,
     Retired
 }
+
+@CordaSerializable
+data class AssetIssueResult(
+    val assetId: UUID,
+    val proposalId: UUID
+) {
+    override fun toString(): String {
+        return "AssetIssueResult(assetId=$assetId, proposalId=$proposalId)"
+    }
+}

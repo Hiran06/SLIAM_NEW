@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.flows.contract
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
-import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -57,7 +56,7 @@ object ProposeContractIssuanceFlow {
             val outputProposalState = ContractProposalState(
                 contractStateRef = null,
                 status = ContractProposalStatus.PendingApproval,
-                contractId = outputContractState.linearId.id,
+                contractId = contractId,
                 customerId = contractData.customerId,
                 services = contractData.services,
                 assets = contractData.assets,
@@ -68,7 +67,7 @@ object ProposeContractIssuanceFlow {
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
                 actionOwner = ourIdentity.name.organisation,
-                action = ContractProposalAction.ADD
+                action = ContractProposalAction.ISSUE
             )
 
             //Compositing the transaction
@@ -77,10 +76,9 @@ object ProposeContractIssuanceFlow {
                 val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
                 val txBuilder = TransactionBuilder(notary)
-                    .addOutputState(outputProposalState, ContractProposalContract.ID)
+                    .addOutputState(outputProposalState, ContractContract.ID)
                     .addOutputState(outputContractState, ContractContract.ID)
-                    .addCommand(ContractProposalContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
-                    .addCommand(ContractContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(ContractContract.Commands.ProposeIssue(), listOf(owner.owningKey, client.owningKey))
 
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {

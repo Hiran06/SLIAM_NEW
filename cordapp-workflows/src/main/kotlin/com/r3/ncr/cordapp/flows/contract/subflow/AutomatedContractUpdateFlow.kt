@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.flows.contract.subflow
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
-import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -70,9 +69,9 @@ object AutomatedContractUpdateFlow {
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
             val txBuilder = TransactionBuilder(notary)
-            txBuilder.addOutputState(outputProposalState, ContractProposalContract.ID)
+            txBuilder.addOutputState(outputProposalState, ContractContract.ID)
             txBuilder.addOutputState(outputContractState, ContractContract.ID)
-            txBuilder.addCommand(Command(ContractProposalContract.Commands.AutoAccept(), listOf(proposer.owningKey, proposee.owningKey)))
+            txBuilder.addCommand(Command(ContractContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
             txBuilder.addCommand(Command(ContractContract.Commands.AutoUpdate(), listOf(owner.owningKey, client.owningKey)))
 
             // Signing the transaction ourselves.
