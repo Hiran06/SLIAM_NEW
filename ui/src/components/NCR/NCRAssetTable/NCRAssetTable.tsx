@@ -305,7 +305,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           </Button>,
         ]}
       >
-        <AssetPendingTasks assetID={asset.ID!} />
+        <AssetPendingTasks assetID={asset.ID!} getSingleAsset={null} />
       </Modal>
       <Modal
         title="Asset Contracts"

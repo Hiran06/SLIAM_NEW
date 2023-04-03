@@ -31,6 +31,8 @@ interface TableParams {
 interface AssetPendingTasksProps {
   assetID: string;
   tab?: string;
+  getSingleAsset: any;
+  updated?: boolean;
 }
 
 type PendingData = {
@@ -53,6 +55,8 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
   assetID,
   tab,
+  getSingleAsset,
+  updated,
 }) => {
   const [pendingItems, setPendingItems] = useState<[]>();
   const [loading, setLoading] = useState(false);
@@ -102,6 +106,8 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
         'Asset proposal accepted successfully'
       );
       setApprovalLoading(false);
+      getPendingItems(assetID);
+      getSingleAsset();
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
       setApprovalLoading(false);
@@ -119,6 +125,8 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
         'Asset proposal rejected successfully'
       );
       setRejectLoading(false);
+      getPendingItems(assetID);
+      // getSingleAsset();
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
       setRejectLoading(false);
@@ -211,9 +219,12 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
     if (tab === 'pending-tasks') {
       getPendingItems(assetID);
     }
-
+    if (updated) {
+      getPendingItems(assetID);
+    }
+    console.log('updated', updated);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [assetID, tab]);
+  }, [assetID, tab, updated]);
   return (
     <Row className="h-full">
       {contextHolder}

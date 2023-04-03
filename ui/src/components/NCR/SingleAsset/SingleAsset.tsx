@@ -65,13 +65,51 @@ const SingleAsset = () => {
   const [loadingServices, setLoadingServices] = useState(false);
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
+  const [updated, setUpdated] = useState(false);
   const navigate = useNavigate();
+
+  const fetchAssetData = async (contractID: string) => {
+    setLoadingServices(true);
+    if (contractID !== undefined) {
+      try {
+        await ContractsService.getAllActiveContractServices(contractID).then(
+          (response) => {
+            if (response.data.length >= 0) {
+              setServiceData(response.data);
+              setLoadingServices(false);
+            } else {
+              setLoadingServices(false);
+            }
+          }
+        );
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  };
+
+  const fetchSingleAsset = async () => {
+    try {
+      const response = await AssetsService.getAssetByID(assetID);
+      setSingleAsset(response.data);
+      fetchAssetData(response.data.contract.id);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const items: TabsProps['items'] = [
     {
       label: 'Pending Tasks',
       key: 'pending-tasks',
-      children: <AssetPendingTasks assetID={singleAsset?.id!} tab={current} />,
+      children: (
+        <AssetPendingTasks
+          assetID={singleAsset?.id!}
+          tab={current}
+          getSingleAsset={fetchSingleAsset}
+          updated={updated}
+        />
+      ),
     },
     {
       label: 'Entitlements',
@@ -113,38 +151,9 @@ const SingleAsset = () => {
     });
   };
 
-  const fetchAssetData = async (contractID: string) => {
-    setLoadingServices(true);
-    if (contractID !== undefined) {
-      try {
-        await ContractsService.getAllActiveContractServices(contractID).then(
-          (response) => {
-            if (response.data.length >= 0) {
-              setServiceData(response.data);
-              setLoadingServices(false);
-            } else {
-              setLoadingServices(false);
-            }
-          }
-        );
-      } catch (error) {
-        console.log(error);
-      }
-    }
-  };
-
   const onChange = (tabID: any) => {
     setCurrent(tabID);
     console.log('changes', tabID);
-  };
-  const fetchSingleAsset = async () => {
-    try {
-      const response = await AssetsService.getAssetByID(assetID);
-      setSingleAsset(response.data);
-      fetchAssetData(response.data.contract.id);
-    } catch (error) {
-      console.log(error);
-    }
   };
 
   useEffect(() => {
@@ -182,6 +191,8 @@ const SingleAsset = () => {
         'Asset update submitted for review'
       );
       setLoading(false);
+      setUpdated(true);
+      fetchSingleAsset();
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
       setLoading(false);
