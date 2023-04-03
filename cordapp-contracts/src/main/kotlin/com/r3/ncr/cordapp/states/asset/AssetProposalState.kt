@@ -1,14 +1,18 @@
 package com.r3.ncr.cordapp.states.asset
 
-import com.r3.ncr.cordapp.contracts.AssetProposalContract
+import com.r3.ncr.cordapp.contracts.AssetContract
+import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.ServiceCategory
 import net.corda.core.contracts.*
 import net.corda.core.identity.Party
+import net.corda.core.schemas.MappedSchema
+import net.corda.core.schemas.PersistentState
+import net.corda.core.schemas.QueryableState
 import net.corda.core.serialization.CordaSerializable
 import java.time.LocalDateTime
 import java.util.*
 
-@BelongsToContract(AssetProposalContract::class)
+@BelongsToContract(AssetContract::class)
 data class AssetProposalState(
     val assetStateRef: StateRef?,
     val status: AssetProposalStatus,
@@ -33,8 +37,35 @@ data class AssetProposalState(
     val proposer: Party,
     val proposee: Party,
     override val linearId: UniqueIdentifier = UniqueIdentifier()
-) : LinearState {
+) : LinearState, QueryableState {
     override val participants: List<Party> = listOf(proposer, proposee)
+    override fun generateMappedObject(schema: MappedSchema): PersistentState {
+        if (schema is NcrSchemaV1) {
+            return NcrSchemaV1.PersistentAssetProposal(
+                id = linearId.id,
+                status = status,
+                assetId = assetId,
+                serviceProviderId = serviceProviderId,
+                customerId = customerId,
+                softwareKeyId = softwareKeyId,
+                siteId = siteId,
+                atDestination = atDestination,
+                retired = retired,
+                actionOwner = actionOwner,
+                rejectionReason = rejectionReason,
+                createdAt = createdAt,
+                updatedAt = updatedAt,
+                action = action,
+                services = services,
+                contracts = contracts
+            )
+        } else
+            throw IllegalArgumentException("Unsupported Schema")
+    }
+
+    override fun supportedSchemas(): Iterable<MappedSchema> {
+        return listOf(NcrSchemaV1)
+    }
 }
 
 @CordaSerializable
@@ -53,6 +84,7 @@ data class AssetUpdateData(
     val rejectionReason: String? = null
 )
 
+@CordaSerializable
 enum class AssetProposalStatus {
     Proposed,
     Initialized,
@@ -63,6 +95,7 @@ enum class AssetProposalStatus {
     Retired
 }
 
+@CordaSerializable
 enum class AssetProposalAction {
     ISSUE,
     UPDATE,

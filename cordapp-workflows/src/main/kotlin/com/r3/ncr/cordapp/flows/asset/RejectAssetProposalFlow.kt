@@ -1,7 +1,7 @@
 package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
-import com.r3.ncr.cordapp.contracts.AssetProposalContract
+import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
@@ -20,6 +20,9 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.UUID
 
+/**
+ * Flow to reject the proposals if any discrepancy identified by counterparty
+ * */
 object RejectAssetProposalFlow {
     @InitiatingFlow
     @StartableByRPC
@@ -46,7 +49,7 @@ object RejectAssetProposalFlow {
 
             // Creating the command.
             val requiredSigners = listOf(inputProposalState.proposer.owningKey, inputProposalState.proposee.owningKey)
-            val command = Command(AssetProposalContract.Commands.Reject(), requiredSigners)
+            val command = Command(AssetContract.Commands.Reject(), requiredSigners)
 
             // Building the transaction.
             val notary = inputStateAndRef.state.notary

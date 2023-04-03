@@ -19,7 +19,7 @@ class NcrNodeHealthIndicator(@Autowired nodeRPCConnection: NodeRPCConnection) :
 
 @Component("node-health-customer")
 @Profile("corda")
-class InvestorNodeHealthIndicator(@Autowired nodeRPCConnection: NodeRPCConnection) :
+class CustomerNodeHealthIndicator(@Autowired nodeRPCConnection: NodeRPCConnection) :
     NodeHealthIndicator(nodeRPCConnection.customerRpcConnection)
 
 open class NodeHealthIndicator(val conn: CordaRPCConnection) : HealthIndicator {
@@ -49,6 +49,6 @@ open class NodeHealthIndicator(val conn: CordaRPCConnection) : HealthIndicator {
     private fun getNotaries(): String {
         return conn.proxy.notaryIdentities()
             .map{ it -> it.name.toString() }
-            .fold(""){ acc, s -> if (acc.length == 0)  s else "$acc, ${s}" }
+            .fold(""){ acc, s -> if (acc.isEmpty())  s else "$acc, $s" }
     }
 }

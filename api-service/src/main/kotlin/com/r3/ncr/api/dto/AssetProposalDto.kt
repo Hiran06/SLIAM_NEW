@@ -25,7 +25,7 @@ data class AssetProposalDto (
     val services: List<ServiceCategory> = emptyList(),
     val contracts: List<String> = emptyList(),
     val rejectionReason: String? = null,
-    val activityHistory: List<AssetProposalActivityDto> = emptyList()
+    val activityHistory: MutableList<AssetProposalActivityDto> = mutableListOf()
 
   )
 
@@ -38,3 +38,13 @@ data class AssetProposalActivityDto (
     val rejectionReason: String? = null
 
 )
+
+fun AssetProposalDto.toAssetProposalActivity() : AssetProposalActivityDto{
+    return AssetProposalActivityDto(
+        status = status,
+        actionOwner = actionOwner,
+        action = action,
+        createdAt = createdAt,
+        rejectionReason = rejectionReason
+    )
+}

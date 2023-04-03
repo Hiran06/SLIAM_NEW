@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.flows.contract
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
-import com.r3.ncr.cordapp.contracts.ContractProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -59,7 +58,7 @@ object ProposeContractUpdateFlow {
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
             val txBuilder = TransactionBuilder(notary)
             txBuilder.addOutputState(output, ContractContract.ID)
-            txBuilder.addCommand(Command(ContractProposalContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
+            txBuilder.addCommand(Command(ContractContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)

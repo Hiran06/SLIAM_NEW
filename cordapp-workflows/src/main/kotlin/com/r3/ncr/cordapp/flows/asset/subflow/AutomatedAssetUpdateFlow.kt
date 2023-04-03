@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.flows.asset.subflow
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
@@ -61,8 +60,8 @@ object AutomatedAssetUpdateFlow {
             )
 
             val locationUpdated = inputAssetState.siteId != outputProposalState.siteId || inputAssetState.atDestination != outputProposalState.atDestination
-            val contractUpdated = (inputAssetState.contracts?: emptyList()) equalsIgnoreOrder (outputProposalState.contracts?: emptyList())
-            val serviceUpdated  = (inputAssetState.services?: emptyList()) equalsIgnoreOrder (outputProposalState.services?: emptyList())
+            val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder outputProposalState.contracts)
+            val serviceUpdated  = !(inputAssetState.services equalsIgnoreOrder outputProposalState.services)
             val ownerUpdated = outputProposalState.customerId != inputAssetState.customerId
             val serviceMismatched = false
 
@@ -92,10 +91,10 @@ object AutomatedAssetUpdateFlow {
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
             val txBuilder = TransactionBuilder(notary)
-            txBuilder.addOutputState(outputProposalState, AssetProposalContract.ID)
+            txBuilder.addOutputState(outputProposalState, AssetContract.ID)
             txBuilder.addOutputState(outputAssetState, AssetContract.ID)
 
-            txBuilder.addCommand(Command(AssetProposalContract.Commands.AutoAccept(), listOf(proposer.owningKey, proposee.owningKey)))
+            txBuilder.addCommand(Command(AssetContract.Commands.Accept(), listOf(proposer.owningKey, proposee.owningKey)))
             txBuilder.addCommand(Command(AssetContract.Commands.AutoUpdate(), listOf(owner.owningKey, client.owningKey)))
 
             // Signing the transaction ourselves.

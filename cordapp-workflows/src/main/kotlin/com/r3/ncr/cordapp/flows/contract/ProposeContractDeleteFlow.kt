@@ -66,8 +66,7 @@ object ProposeContractDeleteFlow {
             val txBuilder = TransactionBuilder(notary)
                 .addOutputState(outputProposalState)
                 .addOutputState(outputContractState)
-                .addCommand(ContractContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
-                .addCommand(ContractContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
+                .addCommand(ContractContract.Commands.ProposeDelete(), listOf(owner.owningKey, client.owningKey))
 
             // Verify that the transaction is valid.
             txBuilder.verify(serviceHub)

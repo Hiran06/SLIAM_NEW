@@ -19,8 +19,8 @@ data class ContractRecord(
     val status: ContractStatus?,
     val startDate: LocalDate,
     val endDate: LocalDate,
-    val assets: List<String>?,
-    val services: List<ServiceCategory>?
+    val assets: List<String> = emptyList(),
+    val services: List<ServiceCategory> = emptyList()
 
 )
 

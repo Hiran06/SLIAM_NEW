@@ -24,15 +24,15 @@ data class ContractDto(
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
     val active: Boolean? = true,
-    val assets: List<AssetDto>?,
-    val services: List<ServiceDto>?,
+    val assets: List<AssetDto> = emptyList(),
+    val services: List<ServiceDto> = emptyList(),
 
     val proposalId: String? = null,
     val proposalRejectionReason: String? = null,
     val proposalStatus: ContractProposalStatus? = null
 
 ) {
-    constructor(id: String, contractNbr: String?, customerId: String?, ncrId: String? = "", assets: List<AssetDto>? = null, services: List<ServiceDto>? = null) : this(
+    constructor(id: String, contractNbr: String?, customerId: String?, ncrId: String? = "", assets: List<AssetDto> = emptyList(), services: List<ServiceDto> = emptyList()) : this(
         id = id,
         contractNbr = contractNbr,
         category = ContractCategory.service,
@@ -87,7 +87,7 @@ fun Contract.toContractDto(): ContractDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        assets = assets?.map {it.toAssetDto()},
-        services = services?.map { it.toServiceDto() }
+        assets = assets.map {it.toAssetDto()},
+        services = services.map { it.toServiceDto() }
     )
 }

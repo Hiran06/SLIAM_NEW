@@ -1,7 +1,7 @@
 package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
-import com.r3.ncr.cordapp.contracts.AssetProposalContract
+import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -20,6 +20,10 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
+/**
+ * Flow to re-propose the rejected Asset proposal after modification
+ *
+ * */
 object ReProposeRejectedAssetProposalFlow {
     @InitiatingFlow
     @StartableByRPC
@@ -72,7 +76,7 @@ object ReProposeRejectedAssetProposalFlow {
             )
 
             // Creating the command.
-            val commandType = AssetProposalContract.Commands.Repropose()
+            val commandType = AssetContract.Commands.Repropose()
             val command = Command(commandType, listOf(proposer.owningKey, proposee.owningKey))
 
             // Building the transaction.
@@ -81,7 +85,7 @@ object ReProposeRejectedAssetProposalFlow {
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
             val txBuilder = TransactionBuilder(notary)
-            txBuilder.addOutputState(outputProposalState, AssetProposalContract.ID)
+            txBuilder.addOutputState(outputProposalState, AssetContract.ID)
             txBuilder.addCommand(command)
 
             // Signing the transaction ourselves.

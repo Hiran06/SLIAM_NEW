@@ -10,7 +10,9 @@ import net.corda.core.contracts.StateAndRef
 import net.corda.core.flows.*
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
-
+/**
+ * This Flow to be called on Bulk ingestion of Asset for issuance, update or retirement
+ * */
 object AutomatedAssetIssueUpdateFlow {
     @InitiatingFlow
     @StartableByRPC

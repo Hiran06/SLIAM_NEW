@@ -1,7 +1,11 @@
 package com.r3.ncr.cordapp.schema
 
 import com.r3.ncr.cordapp.states.ServiceCategory
+import com.r3.ncr.cordapp.states.asset.AssetProposalAction
+import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.contract.ContractProposalAction
+import com.r3.ncr.cordapp.states.contract.ContractProposalStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.io.Serializable
 import java.util.UUID
@@ -24,7 +28,9 @@ object NcrSchemaV1 : MappedSchema(
     version = 1,
     mappedTypes = listOf(
         PersistentAsset::class.java,
-        PersistentContract::class.java
+        PersistentContract::class.java,
+        PersistentAssetProposal::class.java,
+        PersistentContractProposal::class.java
     )
 ) {
 
@@ -133,6 +139,103 @@ object NcrSchemaV1 : MappedSchema(
         val updatedAt: LocalDateTime?
 
     ) : PersistentState(), Serializable
+
+    @Entity
+    @Table(name = "asset_proposals")
+    class PersistentAssetProposal(
+
+        @Column(name = "id")
+        val id: UUID,
+
+        @Column(name = "status")
+        val status: AssetProposalStatus,
+
+        @Column(name = "asset_id")
+        val assetId: UUID,
+
+        @Column(name = "service_provider_id")
+        val serviceProviderId: UUID?,
+
+        @Column(name = "customer_id")
+        val customerId: UUID?,
+
+        @Column(name = "software_key_id")
+        val softwareKeyId: String?,
+
+        @Column(name = "site_id")
+        val siteId: UUID?,
+
+        @Column(name = "at_destination")
+        val atDestination: Boolean?,
+
+        @Column(name = "retired")
+        val retired: Boolean?,
+
+        @Column(name = "action")
+        val action: AssetProposalAction,
+
+        @Column(name = "action_owner")
+        val actionOwner: String,
+
+        @Column(name = "rejection_reason")
+        val rejectionReason: String?,
+
+        @Column(name = "created_at")
+        val createdAt: LocalDateTime?,
+
+        @Column(name = "updated_at")
+        val updatedAt: LocalDateTime?,
+
+        @Column(name = "services")
+        @Convert(converter = ServiceCategoryConverter::class)
+        val services: List<ServiceCategory>?,
+
+        @Column(name = "contracts")
+        @Convert(converter = ListStringConverter::class)
+        val contracts: List<String>?
+
+    ) : PersistentState(), Serializable
+
+    @Entity
+    @Table(name = "contract_proposals")
+    class PersistentContractProposal(
+
+        @Column(name = "ID")
+        val id: UUID,
+
+        @Column(name = "status")
+        val status: ContractProposalStatus,
+
+        @Column(name = "contract_id")
+        val contractId: UUID,
+
+        @Column(name = "customer_id")
+        val customerId: UUID?,
+
+        @Column(name = "services")
+        @Convert(converter = ServiceCategoryConverter::class)
+        val services: List<ServiceCategory>?,
+
+        @Column(name = "assets")
+        @Convert(converter = ListStringConverter::class)
+        val assets: List<String>?,
+
+        @Column(name = "action")
+        val action: ContractProposalAction,
+
+        @Column(name = "action_owner")
+        val actionOwner: String,
+
+        @Column(name = "rejection_reason")
+        val rejectionReason: String?,
+
+        @Column(name = "created_at")
+        val createdAt: LocalDateTime?,
+
+        @Column(name = "updated_at")
+        val updatedAt: LocalDateTime?
+
+        ) : PersistentState(), Serializable
 
 }
 

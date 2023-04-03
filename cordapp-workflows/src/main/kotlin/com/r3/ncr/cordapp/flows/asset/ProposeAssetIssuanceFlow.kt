@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -18,14 +17,18 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
+/**
+ * Flow to propose the issuance of an Asset which require approval from the counterparty.
+ * On Acceptance of the Proposal by counterparty, Asset would be initialized on the ledger
+ * */
 object ProposeAssetIssuanceFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<UUID>>() {
+    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<AssetIssueResult>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<UUID> {
+        override fun call(): FlowResult<AssetIssueResult> {
             logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
             val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
 
@@ -70,7 +73,7 @@ object ProposeAssetIssuanceFlow {
             val outputProposalState = AssetProposalState(
                 assetStateRef = null,
                 status = AssetProposalStatus.Proposed,
-                assetId = outputAsset.linearId.id,
+                assetId = assetId,
                 serviceProviderId = assetData.serviceProviderId,
                 softwareKeyId = assetData.softwareKeyId,
                 customerId = assetData.customerId,
@@ -92,8 +95,7 @@ object ProposeAssetIssuanceFlow {
             lateinit var txBuilder: TransactionBuilder
             try {
                 txBuilder = TransactionBuilder(notary)
-                    .addCommand(AssetProposalContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
-                    .addCommand(AssetContract.Commands.Issue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(AssetContract.Commands.ProposeIssue(), listOf(owner.owningKey, client.owningKey))
                     .addOutputState(outputProposalState)
                     .addOutputState(outputAsset)
                 txBuilder.verify(serviceHub)
@@ -112,7 +114,8 @@ object ProposeAssetIssuanceFlow {
 
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))
-            return FlowResult.Success(finalisedTx.tx.outputsOfType<AssetState>().single().linearId.id)
+
+            return FlowResult.Success(AssetIssueResult(assetId, finalisedTx.tx.outputsOfType<AssetProposalState>().single().linearId.id))
         }
     }
 
