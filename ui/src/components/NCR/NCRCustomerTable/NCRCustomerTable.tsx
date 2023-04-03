@@ -109,7 +109,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
 
   useEffect(() => {
     fetchAssetTableData();
-  }, [tableData]);
+  }, []);
 
   const onSearch = async (value: string) => {
     setLoadingTable(true);

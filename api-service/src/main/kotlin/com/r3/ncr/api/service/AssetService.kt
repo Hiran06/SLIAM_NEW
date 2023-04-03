@@ -636,7 +636,7 @@ class StubAssetService(
         if(proposal?.status == AssetProposalStatus.Proposed){
             val assetProposal = proposal.copy(status = AssetProposalStatus.Rejected, rejectionReason = rejectionReason)
             assetProposal.activityHistory.add(assetProposal.toAssetProposalActivity())
-            proposalList.add(assetProposal)
+            proposalList.remove(proposal)
         } else {
             throw DataIntegrityViolationException("proposal not in valid status. Current Status: "+proposal?.status)
         }

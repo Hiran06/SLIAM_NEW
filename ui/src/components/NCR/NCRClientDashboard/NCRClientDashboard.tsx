@@ -82,24 +82,6 @@ const NCRClientDashboard: React.FC = () => {
 
   return (
     <div className="client-dashboard">
-      <Row gutter={20} className="breadcrumb">
-        <Col span={24}>
-          <Breadcrumb style={{ margin: '16px 0' }}>
-            <Breadcrumb.Item>
-              <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              <Link to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMERS}`}>
-                Customers
-              </Link>
-            </Breadcrumb.Item>
-            <Breadcrumb.Item>
-              Customer: {singleClient?.customerName}
-            </Breadcrumb.Item>
-          </Breadcrumb>
-        </Col>
-      </Row>
-
       <Row>
         <Col span={24} className="client-header" id="clientNav">
           <h1 className="page-title">{singleClient?.customerName}</h1>

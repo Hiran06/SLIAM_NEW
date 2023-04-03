@@ -175,7 +175,6 @@ tr.ant-table-row.ant-table-row-level-0 {
     }
     .ant-tabs-nav-wrap {
       .ant-tabs-nav-list {
-        background-color: #f5f5f5;
         border-radius: 5px;
         padding: 0.5rem;
         border: none;
@@ -209,5 +208,21 @@ tr.ant-table-row.ant-table-row-level-0 {
 .full-width-drawer {
   .ant-drawer-content-wrapper {
     width: 100% !important;
+  }
+}
+
+.custom-tabs {
+  & > .ant-tabs-nav {
+    & > .ant-tabs-nav-wrap {
+      background-color: #fff;
+      border: 1px solid #2c9912;
+      border-radius: 5px;
+      box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+    }
+  }
+  .inner-tabs {
+    .ant-tabs-nav-list {
+      background-color: #f5f5f5;
+    }
   }
 }

@@ -60,11 +60,6 @@ const ServicesTable: React.FC<tableDataProps> = ({
       key: 'serviceDesc',
     },
     {
-      title: 'Entitlements Site',
-      dataIndex: 'siteId',
-      key: 'siteId',
-    },
-    {
       title: 'Entitlements Status',
       dataIndex: 'active',
       key: 'active',

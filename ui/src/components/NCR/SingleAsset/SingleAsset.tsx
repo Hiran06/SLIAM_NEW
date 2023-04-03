@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
-import { ArrowLeftOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, BellFilled, BellOutlined } from '@ant-design/icons';
 import {
   Button,
   Card,
@@ -23,7 +23,7 @@ import {
   Tag,
   Empty,
 } from 'antd';
-import { LatLngTuple } from 'leaflet';
+import { LatLngTuple, map } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
 import MoveHistoryTable from './MoveHistoryTable';
@@ -40,7 +40,10 @@ import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
 import * as ROUTES from '../../../Routes/Routes';
+import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
+import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
 import AssetMap from '../../AssetMap/AssetMap';
+import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
@@ -48,101 +51,94 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleAsset = () => {
   const { singleClient } = useClient();
-  const [current, setCurrent] = useState('mail');
+  const [current, setCurrent] = useState('pending-tasks');
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [tableData, setTableData] = useState<SiteType[]>([]);
-  const [mapHistoryData, setMapHistoryData] = useState<samplePinDataObj[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
-  const [assetHistory, setAssetHistory] = useState<AssetMoveHistoryType[]>([]);
   const assetID: string = window.location.pathname.split('/').pop()!;
-  const customerID: string = window.location.pathname.split('/').slice(-3)[0];
-  const [successfulAlert, setSuccessfulAlert] = useState(false);
-  const [errorAlert, setErrorAlert] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
   const [api, contextHolder] = notification.useNotification();
   const [serviceData, setServiceData] = useState<ServiceType[]>();
-  const [moveHistoryData, setMoveHistoryData] = useState<samplePinDataObj[]>();
   const [loadingServices, setLoadingServices] = useState(false);
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
+  const [updated, setUpdated] = useState(false);
   const navigate = useNavigate();
 
-  const [deleteMessage, setDeleteMessage] = useState(
-    ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
-  );
-  const items: TabsProps['items'] = [
-    // {
-    //   label: 'Asset Pending Tasks',
-    //   key: 'pending-tasks',
-    //   children: <AssetPendingTasks />,
-    // },
-    {
-      label: 'Asset Entitlements',
-      key: 'asset-services',
-      children: <NCRServicesTable tableData={serviceData!} />,
-    },
-  ];
-  const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || '0, 0';
-    const latLonArray = geotagPoint2.split(', ');
-    const latLon: LatLngTuple = [
-      Number(latLonArray[0]),
-      Number(latLonArray[1]),
-    ];
-    return latLon;
-  };
-  const convertAssetDataToPin = (sites: any) => {
-    const asset: AssetType = sites!;
-    const newAsset: samplePinDataObj[] = [
-      {
-        address: ''.concat(
-          asset.site?.addressLine1!,
-          ', ',
-          asset.site?.city!,
-          ', ',
-          asset.site?.state!,
-          ' ',
-          asset.site?.postalCode!,
-          ', ',
-          asset.site?.country!
-        ),
-        serial: asset.serialNbr!,
-        id: asset.id!,
-        coords: convertGeotagData(asset.site?.geotag!),
-      },
-    ];
-    setMapData(newAsset);
-    return newAsset;
+  const fetchAssetData = async (contractID: string) => {
+    setLoadingServices(true);
+    if (contractID !== undefined) {
+      try {
+        await ContractsService.getAllActiveContractServices(contractID).then(
+          (response) => {
+            if (response.data.length >= 0) {
+              setServiceData(response.data);
+              setLoadingServices(false);
+            } else {
+              setLoadingServices(false);
+            }
+          }
+        );
+      } catch (error) {
+        console.log(error);
+      }
+    }
   };
 
-  const convertAssetHistoryDataToPins = (sites: any) => {
-    const newAssetsList: samplePinDataObj[] = [];
-    const assetsList: AssetType[] = sites!;
-    for (let i = 0; i < assetsList?.length; i += 1) {
-      newAssetsList.push({
-        address: ''.concat(
-          assetsList[i].site?.addressLine1!,
-          ', ',
-          assetsList[i].site?.city!,
-          ', ',
-          assetsList[i].site?.state!,
-          ' ',
-          assetsList[i].site?.postalCode!,
-          ', ',
-          assetsList[i].site?.country!
-        ),
-        serial: singleAsset?.serialNbr,
-        id: singleAsset?.id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag!),
-        moveDate: assetsList[i].updatedAt!,
-      });
+  const fetchSingleAsset = async () => {
+    try {
+      const response = await AssetsService.getAssetByID(assetID);
+      setSingleAsset(response.data);
+      fetchAssetData(response.data.contract.id);
+    } catch (error) {
+      console.log(error);
     }
-    setMapHistoryData(newAssetsList);
-    return newAssetsList;
   };
+
+  const items: TabsProps['items'] = [
+    {
+      label: 'Pending Tasks',
+      key: 'pending-tasks',
+      children: (
+        <AssetPendingTasks
+          assetID={singleAsset?.id!}
+          tab={current}
+          getSingleAsset={fetchSingleAsset}
+          updated={updated}
+        />
+      ),
+    },
+    {
+      label: 'Entitlements',
+      key: 'asset-services',
+      children: <NCRServicesTable tableData={singleAsset?.services!} />,
+    },
+    {
+      label: 'Asset History',
+      key: 'asset-history',
+      children: (
+        <AssetActionHistory
+          mapData={mapData!}
+          singleAsset={singleAsset!}
+          tab={current}
+        />
+      ),
+    },
+    {
+      label: 'Location History',
+      key: 'location-history',
+      children: (
+        <AssetLocationHistory
+          mapData={mapData!}
+          singleAsset={singleAsset!}
+          tab={current}
+        />
+      ),
+    },
+  ];
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -155,59 +151,18 @@ const SingleAsset = () => {
     });
   };
 
-  const fetchAssetData = async (contractID: string) => {
-    setLoadingServices(true);
-    try {
-      await ContractsService.getAllActiveContractServices(contractID).then(
-        (response) => {
-          if (response.data.length >= 0) {
-            setServiceData(response.data);
-            setLoadingServices(false);
-          } else {
-            setLoadingServices(false);
-          }
-        }
-      );
-    } catch (error) {
-      console.log(error);
-    }
+  const onChange = (tabID: any) => {
+    setCurrent(tabID);
   };
 
-  const onChange = (e: any) => {
-    setCurrent(e.key);
-  };
-  const fetchSingleAsset = async () => {
-    try {
-      const response = await AssetsService.getAssetByID(assetID);
-      console.log(response.data);
-      setSingleAsset(response.data);
-      convertAssetDataToPin(response.data);
-      fetchAssetData(response.data.contract.id);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
-  const fetchSingleAssetHistory = async () => {
-    try {
-      const response = moveHistory1;
-      console.log(response);
-      setAssetHistory(response);
-      convertAssetHistoryDataToPins(response);
-    } catch (error) {
-      console.log(error);
-    }
-  };
   useEffect(() => {
     fetchSingleAsset();
-    fetchSingleAssetHistory();
   }, []);
 
   const deleteAsset = async () => {
     setLoadingDelete(true);
     try {
       const response = await AssetsService.deleteAsset(assetID);
-      setSuccessfulAlert(true);
       setTimeout(() => {
         navigate(`/ncr/assets/`);
         setLoadingDelete(false);
@@ -222,7 +177,6 @@ const SingleAsset = () => {
     } catch (error) {
       setLoadingDelete(false);
       openNotificationWithIcon('error', 'Failed', 'Asset deletion failed');
-      setErrorAlert(true);
       console.log(error);
     }
   };
@@ -230,16 +184,15 @@ const SingleAsset = () => {
   const updateAsset = async () => {
     try {
       const response = await AssetsService.updateAsset(assetID, singleAsset!);
-      setSuccessfulAlert(true);
       openNotificationWithIcon(
         'success',
         'Success',
         'Asset update submitted for review'
       );
       setLoading(false);
+      setUpdated(true);
+      fetchSingleAsset();
     } catch (error) {
-      setSuccessfulAlert(false);
-      setErrorAlert(true);
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
       setLoading(false);
       console.log(error);
@@ -287,45 +240,9 @@ const SingleAsset = () => {
     );
   };
 
-  const moveHistoryItems: TabsProps['items'] = [
-    {
-      label: 'Map View',
-      key: 'pending-tasks',
-      children: (
-        <>
-          {mapData?.length > 0 ? (
-            <AssetMap
-              // eslint-disable-next-line
-              greenData={mapData!}
-              blueData={mapHistoryData!}
-              height={576}
-            />
-          ) : (
-            <Empty
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              description="No assets found"
-            />
-          )}
-        </>
-      ),
-    },
-    {
-      label: 'Table View',
-      key: 'asset-services',
-      children: (
-        <>
-          <MoveHistoryTable
-            currentTableData={singleAsset!}
-            pastTableData={moveHistory1}
-          />
-        </>
-      ),
-    },
-  ];
-
   return (
     <Row gutter={20} className="h-full">
-      <Col span={24}>
+      {/* <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
             <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
@@ -335,30 +252,32 @@ const SingleAsset = () => {
           </Breadcrumb.Item>
           <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
         </Breadcrumb>
-      </Col>
+      </Col> */}
       <Col span={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
-            <Button
-              className="updateAssetButton"
-              type="primary"
-              size="large"
-              onClick={() => setOpenUpdateAssetModal(true)}
-            >
-              Update Asset
-            </Button>
-            <Button
-              className="updateAssetButton"
-              type="primary"
-              size="large"
-              onClick={() => setOpenRetireAssetModal(true)}
-            >
-              Delete Asset
-            </Button>
+            <div className="asset-actions">
+              <Button
+                className="updateAssetButton"
+                type="primary"
+                size="large"
+                onClick={() => setOpenUpdateAssetModal(true)}
+              >
+                Update Asset
+              </Button>
+              <Button
+                className="updateAssetButton"
+                type="primary"
+                size="large"
+                onClick={() => setOpenRetireAssetModal(true)}
+              >
+                Delete Asset
+              </Button>
+            </div>
           </div>
         </div>
       </Col>
-      <Col span={8}>
+      <Col span={4}>
         <Card title="Asset Information">
           <ul className="AssetPropsList">
             <li>
@@ -451,23 +370,13 @@ const SingleAsset = () => {
           </ul>
         </Card>
       </Col>
-      <Col span={16}>
-        <Card title="Move History">
-          <Tabs
-            defaultActiveKey="1"
-            className="light-tabs"
-            items={moveHistoryItems}
-            onChange={(e) => onChange}
-          />
-        </Card>
-      </Col>
-      <Col span={24}>
-        <br />
+      <Col span={20}>
         <Tabs
           defaultActiveKey="1"
-          className="light-tabs"
+          className="custom-tabs"
+          onTabClick={(key) => onChange(key)}
           items={items}
-          onChange={(e) => onChange}
+          activeKey={current}
         />
         <br />
       </Col>
@@ -594,113 +503,6 @@ const SingleAsset = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Geo Tag">
-            <Input
-              placeholder="Enter Geo Tag"
-              value={singleAsset?.geotag}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, geotag: e.target.value });
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="Expected Address">
-            <Input
-              placeholder="Address 1"
-              value={singleAsset?.addressLine1}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  addressLine1: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="City"
-              value={singleAsset?.city}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  city: e.target.value,
-                })
-              }
-            />
-            <Select
-              placeholder="State"
-              value={singleAsset?.state}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  state: e,
-                })
-              }
-            >
-              {states.map((state: any) => (
-                <Select.Option
-                  key={state.abbreviation}
-                  value={state.abbreviation}
-                >
-                  {state.name}
-                </Select.Option>
-              ))}
-            </Select>
-            <Input
-              placeholder="Zip Code"
-              value={singleAsset?.postalCode}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  postalCode: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="Province"
-              value={singleAsset?.province}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  province: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="Country"
-              value={singleAsset?.country}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  country: e.target.value,
-                })
-              }
-            />
-          </Form.Item>
-          {/* <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract Number"
-              value={singleAsset?.contract}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, contract: e.target.value });
-              }}
-            />
-          </Form.Item> */}
-
-          {/* <Form.Item label="Expected Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item> */}
-          {/* <Form.Item label="Currently at destination?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
-            </Radio.Group>
-          </Form.Item> */}
           <Form.Item label="Is it active">
             <Radio.Group
               value={singleAsset?.active}
@@ -760,6 +562,7 @@ const SingleAsset = () => {
       >
         <NCRContractsTable
           tableData={assetContracts}
+          isCustomer
           searchFields={[
             { id: 'status', value: 'Status' },
             { id: 'contractNbr', value: 'Contract Number' },

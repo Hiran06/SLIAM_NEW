@@ -1,9 +1,4 @@
-import React, {
-  createContext,
-  useContext,
-  useLayoutEffect,
-  useState,
-} from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 
 import { useNavigate } from 'react-router-dom';
 
@@ -38,10 +33,10 @@ export const ClientProvider = ({ children }: any) => {
     navigate('/');
   };
 
-  useLayoutEffect(() => {
-    if (id !== null && id !== undefined) {
-      getClientById(id);
-    } else redirect();
+  useEffect(() => {
+    if (id !== '' || id !== undefined) {
+      getClientById(id!);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 

@@ -31,6 +31,7 @@ const DashboardNCR: React.FC = () => {
     try {
       const response = await AuthServices.logoutUser();
       sessionStorage.removeItem('token');
+      sessionStorage.removeItem('customer');
       navigate('/');
       return response;
     } catch (error) {

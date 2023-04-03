@@ -24,12 +24,10 @@ import {
   Tag,
   notification,
 } from 'antd';
-import { ColumnsType } from 'antd/lib/table';
 import { LatLngTuple } from 'leaflet';
 import './SingleClientContract.scss';
 import { useNavigate, Link, redirect, useLocation } from 'react-router-dom';
 
-import { contract1AssetLocations } from './SampleContracts/SampleContractData';
 import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
 import { useClient } from '../../../Context/ClientContextProvider';
@@ -41,11 +39,11 @@ import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
+import ContractAssets from '../ContractAssets/ContractAssets';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleClientContract = () => {
-  const { singleClient } = useClient();
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [singleContract, setSingleContract] = useState<ContractType>()!;
   const contractID: string = window.location.pathname.split('/').pop()!;
@@ -56,13 +54,9 @@ const SingleClientContract = () => {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [openAddService, setOpenAddService] = useState(false);
   const [contractService, setContractService] = useState<ServiceType>();
-  const [loading, setLoading] = useState(false);
   const [current, setCurrent] = useState('');
-  const location = useLocation();
-  const lastSegment = location.pathname.split('/')[1];
 
   const [api, contextHolder] = notification.useNotification();
-  const navigate = useNavigate();
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -78,26 +72,6 @@ const SingleClientContract = () => {
     setCurrent(e.key);
   };
 
-  const getSingleAssetView = (assetID: string) => {
-    if (lastSegment === 'overview') {
-      navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
-    } else if (
-      location.pathname.includes('ncr') &&
-      location.pathname.includes('contracts') &&
-      location.pathname.includes('customers')
-    ) {
-      navigate(`/ncr/assets/${assetID}`);
-      navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
-    } else if (
-      location.pathname.includes('ncr') &&
-      location.pathname.includes('contracts')
-    ) {
-      navigate(`/ncr/assets/${assetID}`);
-    } else {
-      navigate(`/dashboard/assets/${assetID}`);
-    }
-  };
-
   const items: TabsProps['items'] = [
     {
       label: 'Entitlements',
@@ -107,19 +81,7 @@ const SingleClientContract = () => {
     {
       label: 'Assets',
       key: 'assets',
-      children: (
-        <NCRAssetTable
-          tableData={assetData!}
-          tableAction={getSingleAssetView}
-          isCustomer
-          searchFields={[
-            { id: 'status', value: 'Status' },
-            { id: 'contractNbr', value: 'Contract Number' },
-            { id: 'serialNbr', value: 'Serial Number' },
-            { id: 'productNbr', value: 'Product Number' },
-          ]}
-        />
-      ),
+      children: <ContractAssets assetData={assetData!} mapData={mapData!} />,
     },
   ];
   const convertGeotagData = (geotagPoint: string | undefined) => {
@@ -215,51 +177,9 @@ const SingleClientContract = () => {
     fetchAssetTableData();
   }, []);
 
-  const deleteContract = async () => {
-    setDeleteLoading(true);
-    try {
-      const response = await ContractsService.deleteContract(contractID);
-      console.log(response);
-      setDeleteLoading(false);
-      setTimeout(() => {
-        navigate(`/ncr/customers/${singleClient?.id}/contracts/`);
-        setDeleteLoading(false);
-      }, 3000);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Contract deletion successful'
-      );
-    } catch (error) {
-      setDeleteLoading(false);
-      openNotificationWithIcon('error', 'Error', 'Delete contract failed');
-      console.log(error);
-    }
-  };
-
   const convertDate = (date: any) => {
     const datetime = new Date(date);
     return datetime.toLocaleDateString();
-  };
-
-  const updateContract = async () => {
-    try {
-      const response = await ContractsService.updateContract(
-        contractID,
-        singleContract!
-      );
-
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Contract update successfully'
-      );
-      setLoading(false);
-      return response;
-    } catch (error) {
-      openNotificationWithIcon('error', 'Failed', 'Contract update failed');
-      setLoading(false);
-    }
   };
 
   const addService = async () => {
@@ -276,7 +196,7 @@ const SingleClientContract = () => {
 
   return (
     <Row gutter={20} className="h-full">
-      <Col span={24}>
+      {/* <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
             <Link to={ROUTES.DASHBOARD_NCR_CLIENT}>Home</Link>
@@ -290,10 +210,10 @@ const SingleClientContract = () => {
           </Breadcrumb.Item>
           <Breadcrumb.Item>Contract: {singleContract?.id}</Breadcrumb.Item>
         </Breadcrumb>
-      </Col>
-      <Col span={8}>
+      </Col> */}
+      <Col span={4}>
         <Card id="ContractProps">
-          <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
+          <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
             <b>Contract Information</b>
           </h1>
           <ul className="AssetPropsList">
@@ -353,20 +273,11 @@ const SingleClientContract = () => {
           </ul>
         </Card>
       </Col>
-      <Col span={16}>
-        <Card>
-          <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-            <b>Assets</b>
-          </h1>
-          <AssetMap greenData={mapData!} height={576} />
-        </Card>
-      </Col>
-      <Col span={24}>
-        <br />
+      <Col span={20}>
         <Tabs
           defaultActiveKey="1"
           id="singleClientContractTabs"
-          className="light-tabs"
+          className="custom-tabs"
           items={items}
           onChange={(e) => onChange}
         />
