@@ -99,16 +99,18 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
     setApprovalLoading(true);
     try {
       const response = await AssetsService.acceptProposal(assetNum, proposalID);
+      setApprovalLoading(false);
       openNotificationWithIcon(
         'success',
         'Success',
         'Asset proposal accepted successfully'
       );
-      setApprovalLoading(false);
       getPendingItems(assetID);
-      getSingleAsset();
+      // getSingleAsset();
+      console.log(response, 'response');
+      return response;
     } catch (error) {
-      openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
+      openNotificationWithIcon('error', 'Failed', 'Asset proposal failed1');
       setApprovalLoading(false);
       console.log(error);
     }
@@ -127,7 +129,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
       getPendingItems(assetID);
       // getSingleAsset();
     } catch (error) {
-      openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
+      openNotificationWithIcon('error', 'Failed', 'Asset proposal failed2');
       setRejectLoading(false);
       console.log(error);
     }
@@ -215,14 +217,20 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
   ];
 
   useEffect(() => {
-    if (tab === 'pending-tasks') {
+    if (tab === 'pending-tasks' && assetID !== undefined) {
       getPendingItems(assetID);
     }
-    if (updated) {
+    if (updated && assetID !== undefined) {
       getPendingItems(assetID);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assetID, tab, updated]);
+
+  useEffect(() => {
+    if (assetID !== undefined) {
+      getPendingItems(assetID);
+    }
+  }, [assetID]);
   return (
     <Row className="h-full">
       {contextHolder}
