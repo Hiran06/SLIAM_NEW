@@ -87,6 +87,55 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<AssetType> = [
     {
+      title: 'Action Required',
+      key: 'action-required',
+      dataIndex: 'action-required',
+      filters: [
+        ...dropdownItems.map((item) => ({
+          text: item,
+          value: item,
+        })),
+      ],
+      filterMode: 'menu',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.status?.includes(value),
+      render: (text, { status, id, serialNbr }) => {
+        let color = 'green';
+        text = 'Active';
+        if (status === 'Action Required') {
+          color = 'volcano';
+          text = 'Action Required';
+        }
+        if (status === 'PendingApproval') {
+          color = 'yellow';
+          text = 'Pending Approval';
+        }
+        if (status === 'Retired') {
+          color = 'gray';
+          text = 'Retired';
+        }
+        if (status === 'PendingApproval') {
+          color = 'yellow';
+          text = 'Pending Approval';
+          return (
+            <Tag
+              color={color}
+              key={status}
+              onClick={() => getAssetApproval(id!, serialNbr!)}
+            >
+              {text}
+            </Tag>
+          );
+        }
+        return (
+          <Tag color={color} key={status}>
+            {text}
+          </Tag>
+        );
+      },
+    },
+    {
       title: 'Product ID',
       dataIndex: 'productId',
       key: 'productId',
@@ -220,6 +269,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
   ];
+
   const onSearch = async (value: string) => {
     setLoadingTable(true);
     if (value === 'Pending Approval') {
