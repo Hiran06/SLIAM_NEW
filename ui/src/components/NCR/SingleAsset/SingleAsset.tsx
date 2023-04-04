@@ -41,6 +41,7 @@ import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
+import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
 import AssetMap from '../../AssetMap/AssetMap';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
@@ -78,6 +79,11 @@ const SingleAsset = () => {
   };
 
   const items: TabsProps['items'] = [
+    {
+      label: 'Action Required',
+      key: 'action-required',
+      children: <AssetActions />,
+    },
     {
       label: 'Pending Tasks',
       key: 'pending-tasks',

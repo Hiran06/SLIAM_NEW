@@ -110,14 +110,6 @@ const AssetTable: React.FC<tableDataProps> = ({
         if (status === 'PendingApproval') {
           color = 'yellow';
           text = 'Pending Approval';
-        }
-        if (status === 'Retired') {
-          color = 'gray';
-          text = 'Retired';
-        }
-        if (status === 'PendingApproval') {
-          color = 'yellow';
-          text = 'Pending Approval';
           return (
             <Tag
               color={color}
