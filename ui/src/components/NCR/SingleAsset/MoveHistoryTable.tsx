@@ -32,12 +32,14 @@ interface TableParams {
 interface tableDataProps {
   currentTableData: AssetType;
   pastTableData: AssetMoveHistoryType[];
+  reconData: SiteType[];
   columnParams?: ColumnsType<SiteType>;
 }
 
 const MoveHistoryTable: React.FC<tableDataProps> = ({
   currentTableData,
   pastTableData,
+  reconData,
   columnParams,
 }) => {
   const [data, setData] = useState<SiteType[]>([]);
@@ -51,6 +53,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
 
   const getTableData = () => {
     const newTableData: SiteType[] = [currentTableData.site!];
+    for (let i = 0; i < reconData?.length; i += 1) {
+      newTableData.push(reconData[i]);
+    }
     for (let i = 0; i < pastTableData?.length; i += 1) {
       newTableData.push(pastTableData[i].site!);
     }

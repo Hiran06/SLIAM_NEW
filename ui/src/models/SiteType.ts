@@ -15,7 +15,7 @@ export type SiteType = {
   province: string;
   postalCode: string;
   country: string;
-  geotag?: string;
+  geotag?: any;
   serviceLocationCode: string;
   siteUsage: string;
   channelOrgCode: string;

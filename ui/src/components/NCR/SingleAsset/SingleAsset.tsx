@@ -28,6 +28,7 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import MoveHistoryTable from './MoveHistoryTable';
 import { moveHistory1 } from './SampleMoveHistory';
+import { reconSite1, reconSite2 } from './SampleReconData';
 import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
 import states from '../../../assets/dataStates';
@@ -53,6 +54,7 @@ const SingleAsset = () => {
   const { singleClient } = useClient();
   const [current, setCurrent] = useState('pending-tasks');
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
+  const [mapReconData, setMapReconData] = useState<samplePinDataObj[]>([]);
   const [tableData, setTableData] = useState<SiteType[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
@@ -120,11 +122,38 @@ const SingleAsset = () => {
     return newAssetsList;
   };
 
+  const getAssetReconciliationData = (sites: any) => {
+    const newAssetsList: samplePinDataObj[] = [];
+    // eslint-disable-next-line
+    const assetsList: SiteType[] = sites!;
+    for (let i = 0; i < assetsList?.length; i += 1) {
+      newAssetsList.push({
+        address: ''.concat(
+          assetsList[i].addressLine1!,
+          ', ',
+          assetsList[i].city!,
+          ', ',
+          assetsList[i].state!,
+          ' ',
+          assetsList[i].postalCode!,
+          ', ',
+          assetsList[i].country!
+        ),
+        serial: singleAsset?.serialNbr!,
+        id: singleAsset?.id!,
+        coords: convertGeotagData(assetsList[i].geotag),
+      });
+    }
+    setMapReconData(newAssetsList);
+    return newAssetsList;
+  };
+
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
       getSingleAssetLocationData(response.data);
+      getAssetReconciliationData([reconSite1, reconSite2]);
       fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
@@ -166,6 +195,7 @@ const SingleAsset = () => {
       children: (
         <AssetLocationHistory
           mapData={mapData!}
+          reconMapData={mapReconData!}
           singleAsset={singleAsset!}
           tab={current}
         />

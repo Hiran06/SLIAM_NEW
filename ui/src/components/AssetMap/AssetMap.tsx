@@ -120,7 +120,7 @@ const AssetMap: React.FC<Props> = ({
         zoom={dataZoom(
           redData?.concat(blueData, greenData, yellowData, siteData)
         )}
-        style={{ width: '100%', height: 506 }}
+        style={{ width: '100%', height }}
       >
         <ChangeView />
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
