@@ -1,11 +1,17 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+
 import React, { useEffect, useState } from 'react';
 
 import { Card, Empty, Tabs, TabsProps } from 'antd';
+import { LatLngTuple } from 'leaflet';
 
 import AssetsService from '../../APIServices/AssetsService';
+import { AssetType } from '../../models/AssetType';
+import { samplePinDataObj } from '../../models/PinDataType';
 import AssetMap from '../AssetMap/AssetMap';
 import MoveHistoryTable from '../NCR/SingleAsset/MoveHistoryTable';
-import { moveHistory1 } from '../NCR/SingleAsset/SampleMoveHistory';
 
 interface AssetHistoryProps {
   mapData?: any;
@@ -21,13 +27,50 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
   tab,
 }) => {
   const [moveHistory, setMoveHistory] = useState<any>([]);
+  const [moveHistoryMap, setMoveHistoryMap] = useState<any>([]);
+
+  const convertGeotagData = (geotagPoint: string | undefined) => {
+    const geotagPoint2 = geotagPoint || ['0', ' 0'];
+    const latLon: LatLngTuple = [
+      Number(geotagPoint2[0]),
+      Number(geotagPoint2[1].substring(1)),
+    ];
+    return latLon;
+  };
+  const getAssetHistoryMapData = (sites: any) => {
+    const newAssetsList: samplePinDataObj[] = [];
+    // eslint-disable-next-line
+    const assetsList: AssetType[] = sites!;
+    for (let i = 0; i < assetsList?.length; i += 1) {
+      newAssetsList.push({
+        address: ''.concat(
+          assetsList[i].site?.addressLine1!,
+          ', ',
+          assetsList[i].site?.city!,
+          ', ',
+          assetsList[i].site?.state!,
+          ' ',
+          assetsList[i].site?.postalCode!,
+          ', ',
+          assetsList[i].site?.country!
+        ),
+        serial: assetsList[i].serialNbr!,
+        id: assetsList[i].id!,
+        coords: convertGeotagData(assetsList[i].site?.geotag),
+      });
+    }
+    setMoveHistoryMap(newAssetsList);
+    return newAssetsList;
+  };
+
   const getAssetHistory = async () => {
     try {
-      const response = AssetsService.getAssetHistory(
+      const response = await AssetsService.getAssetHistory(
         singleAsset.id,
         '?locationUpdated=true'
       );
       setMoveHistory(response);
+      getAssetHistoryMapData(response.data);
     } catch (error) {
       console.log(error);
     }
@@ -49,7 +92,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
           <AssetMap
             // eslint-disable-next-line
             greenData={mapData!}
-            blueData={mapHistoryData!}
+            blueData={moveHistoryMap!}
             height={576}
           />
         </>

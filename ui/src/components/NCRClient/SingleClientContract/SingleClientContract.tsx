@@ -85,11 +85,10 @@ const SingleClientContract = () => {
     },
   ];
   const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || '0, 0';
-    const latLonArray = geotagPoint2.split(', ');
+    const geotagPoint2 = geotagPoint || ['0', ' 0'];
     const latLon: LatLngTuple = [
-      Number(latLonArray[0]),
-      Number(latLonArray[1]),
+      Number(geotagPoint2[0]),
+      Number(geotagPoint2[1].substring(1)),
     ];
     return latLon;
   };
@@ -112,7 +111,7 @@ const SingleClientContract = () => {
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag!),
+        coords: convertGeotagData(assetsList[i].site?.geotag),
       });
     }
     setMapData(newAssetsList);
