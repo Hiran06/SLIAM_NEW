@@ -13,7 +13,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../APIServices/AssetsService';
 import { CustomerType } from '../../models/CustomerType';
@@ -64,6 +64,8 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
   const [api, contextHolder] = notification.useNotification();
   const [approvalLoading, setApprovalLoading] = useState(false);
   const [rejectLoading, setRejectLoading] = useState(false);
+  const location = useLocation();
+  const url = location.pathname;
 
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -89,9 +91,12 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
       const response = await AssetsService.getPendingActions(value);
       setPendingItems(response.data);
       setLoadingItems(false);
+      if (!url.endsWith('ncr')) {
+        getSingleAsset();
+      }
     } catch (error) {
-      console.log(error);
       setLoadingItems(false);
+      console.log(error);
     }
   };
 
@@ -99,14 +104,14 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
     setApprovalLoading(true);
     try {
       const response = await AssetsService.acceptProposal(assetNum, proposalID);
+      setApprovalLoading(false);
       openNotificationWithIcon(
         'success',
         'Success',
         'Asset proposal accepted successfully'
       );
-      setApprovalLoading(false);
       getPendingItems(assetID);
-      getSingleAsset();
+      return response;
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
       setApprovalLoading(false);
@@ -125,7 +130,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
       );
       setRejectLoading(false);
       getPendingItems(assetID);
-      // getSingleAsset();
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
       setRejectLoading(false);
@@ -215,14 +219,21 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
   ];
 
   useEffect(() => {
-    if (tab === 'pending-tasks') {
+    if (tab === 'pending-tasks' && assetID !== undefined) {
       getPendingItems(assetID);
     }
-    if (updated) {
+    if (updated && assetID !== undefined) {
       getPendingItems(assetID);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assetID, tab, updated]);
+
+  useEffect(() => {
+    if (assetID !== undefined) {
+      getPendingItems(assetID);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assetID]);
   return (
     <Row className="h-full">
       {contextHolder}
