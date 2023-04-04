@@ -68,31 +68,10 @@ const SingleAsset = () => {
   const [updated, setUpdated] = useState(false);
   const navigate = useNavigate();
 
-  const fetchAssetData = async (contractID: string) => {
-    setLoadingServices(true);
-    if (contractID !== undefined) {
-      try {
-        await ContractsService.getAllActiveContractServices(contractID).then(
-          (response) => {
-            if (response.data.length >= 0) {
-              setServiceData(response.data);
-              setLoadingServices(false);
-            } else {
-              setLoadingServices(false);
-            }
-          }
-        );
-      } catch (error) {
-        console.log(error);
-      }
-    }
-  };
-
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
-      fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
     }

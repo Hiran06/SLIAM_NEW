@@ -11,8 +11,10 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import './NCRClientHome.scss';
 
 import AssetsService from '../../../APIServices/AssetsService';
+import CustomerService from '../../../APIServices/CustomerService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
+import { CustomerType } from '../../../models/CustomerType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import AssetMap from '../../AssetMap/AssetMap';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
@@ -23,6 +25,7 @@ const NCRClientHome = () => {
   const [assetLength, setAssetLength] = useState(0);
   const [assetPending, setAssetPending] = useState(0);
   const [assetChanges, setAssetChanges] = useState(0);
+  const [customerDetails, setCustomerDetails] = useState<CustomerType>();
   const navigate = useNavigate();
   const location = useLocation();
   const lastSegment = location.pathname.split('/').pop();
@@ -82,6 +85,15 @@ const NCRClientHome = () => {
     }
   };
 
+  const getCustomerDetails = async () => {
+    try {
+      const response = await CustomerService.getCustomerByID(singleClient?.id!);
+      setCustomerDetails(response.data);
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssets(
@@ -105,6 +117,7 @@ const NCRClientHome = () => {
 
   useEffect(() => {
     fetchAssetTableData();
+    getCustomerDetails();
   }, [singleClient]);
 
   return (
@@ -122,7 +135,7 @@ const NCRClientHome = () => {
         </Col>
         <Col span={8}>
           <Card title="Assets Active">
-            <p className="status-title">{assetLength}</p>
+            <p className="status-title">{customerDetails?.assetCount}</p>
           </Card>
         </Col>
       </Row>

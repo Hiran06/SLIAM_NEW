@@ -131,43 +131,11 @@ const SingleClientContract = () => {
   const fetchContractData = async () => {
     setLoadingAssets(true);
     try {
-      await ContractsService.getContractByID(contractID)
-        .then((response: { data: any }) => {
-          setSingleContract(response.data);
-        })
-        .then(async () => {
-          const contractNbr = singleContract?.contractNbr;
-          await ContractsService.getAllActiveContractServices(contractID!).then(
-            (response) => {
-              if (response.data.length >= 0) {
-                setServiceData(response.data);
-                setLoadingAssets(false);
-              } else {
-                setLoadingAssets(false);
-              }
-            }
-          );
-        })
-        // .then(async () => {
-        //   await AssetsService.getAssetsByContractID(contractID!).then(
-        //     (response) => {
-        //       if (response.data.length >= 0) {
-        //         setSuccessfulAssetCreation(true);
-        //         setErrorAssetCreation(false);
-        //         setAssetData(response.data);
-        //         setLoadingAssets(false);
-        //       } else {
-        //         setSuccessfulAssetCreation(false);
-        //         setErrorAssetCreation(true);
-        //         setLoadingAssets(false);
-        //       }
-        //     }
-        //   );
-        // })
-        .catch((error: any) => {
-          console.log(error);
-        });
+      const response = await ContractsService.getContractByID(contractID);
+      setServiceData(response.data.services);
+      setLoadingAssets(false);
     } catch (error) {
+      setLoadingAssets(false);
       console.log(error);
     }
   };

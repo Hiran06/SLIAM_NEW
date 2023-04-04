@@ -213,6 +213,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           return (
             <Tag
               color={color}
+              className="asset-approval-link"
               key={status}
               onClick={() => getAssetApproval(id!, serialNbr!)}
             >
