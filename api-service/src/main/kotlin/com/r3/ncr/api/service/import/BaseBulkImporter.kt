@@ -7,7 +7,7 @@ import java.io.File
 
 abstract class BaseBulkImporter {
 
-    abstract fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File): ImportExecutionResponse
+    abstract fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse
 
     fun prepareSummaryHeader(inReader: BufferedReader, outWriter: BufferedWriter, skipLine: Int){
         var i = 0

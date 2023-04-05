@@ -1,13 +1,30 @@
 package com.r3.ncr.api.client.dto
 
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.model.Asset
 import net.corda.core.contracts.StateAndRef
 import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.cordapp.states.asset.*
 import java.util.UUID
 
-fun AssetDto.toAssetData(): AssetData =
+fun Asset.toAssetData(assetId: UUID): AssetData =
     AssetData(
+        assetId = assetId,
+        productId = productId!!,
+        serialNbr = serialNbr!!,
+        serviceProviderId = null,
+        softwareKeyId = softwareKeyId,
+        siteId = if(site?.id != null) UUID.fromString(site.id) else null,
+        customerId = if(customer?.id != null) UUID.fromString(customer.id) else null,
+        atDestination = atDestination,
+        retired = isretired,
+        services = services.map{it.serviceCategory!!},
+        contracts = contracts.map{it.contractNbr}
+    )
+
+fun AssetDto.toAssetData(assetId: UUID): AssetData =
+    AssetData(
+        assetId = assetId,
         productId = productId!!,
         serialNbr = serialNbr!!,
         serviceProviderId = null,
@@ -95,16 +112,3 @@ fun AssetProposalState.toDto(): AssetDto =
 
 fun StateAndRef<AssetProposalState>.toDto(): AssetDto = with(state.data) { toDto() }
 
-fun AssetRecord.toAssetData(siteId: String?, customerId: String?, contracts: List<String>?): AssetData =
-    AssetData(
-        productId = productId,
-        serialNbr = serialNbr,
-        serviceProviderId = null,
-        softwareKeyId = softwareKeyId,
-        siteId = if(siteId?.isNotBlank() == true) UUID.fromString(siteId) else null,
-        customerId = if(customerId?.isNotBlank() == true) UUID.fromString(customerId) else null,
-        atDestination = atDestination,
-        retired = retired,
-        services = services,
-        contracts = contracts?: emptyList()
-    )

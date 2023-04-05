@@ -18,11 +18,10 @@ class AssetContract : Contract {
         class Initialized : Commands
         class ProposeUpdate : Commands
         class ProposeRetire : Commands
-        class Repropose : Commands
         class Accept : Commands
         class Reject : Commands
         class Update : Commands
-        class AutoUpdate : Commands
+        class AutoAccept : Commands
         class Retire : Commands
 
     }
@@ -73,17 +72,6 @@ class AssetContract : Contract {
                 }
             }
 
-            is Commands.Repropose -> {
-                requireThat {
-                    "This transaction should only input one state".using(tx.inputs.size == 1)
-                    "This transaction should have one input AssetState".using(tx.inputsOfType<AssetProposalState>().size == 1)
-                    "This transaction should only output one state".using(tx.outputs.size == 1)
-                    "This transaction should output one AssetProposalState".using(tx.outputsOfType<AssetProposalState>().size == 1)
-                }
-            }
-
-
-
             is Commands.ProposeRetire -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
@@ -102,7 +90,7 @@ class AssetContract : Contract {
                 }
             }
 
-            is Commands.AutoUpdate -> {
+            is Commands.AutoAccept -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
                     "This transaction should have one input AssetState".using(tx.inputsOfType<AssetProposalState>().size == 1)

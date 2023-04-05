@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
-import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetState
@@ -26,19 +26,19 @@ import java.util.UUID
 object RejectAssetProposalFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: String, val rejectionReason: String?) : FlowLogic<FlowResult<UUID>>() {
+    class Initiator(val proposalId: String, private val rejectionReason: String?) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call() : FlowResult<UUID>{
-            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
+            val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
             // Retrieving the input from the vault.
             val inputCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputStateAndRef = serviceHub.vaultService.queryBy<AssetProposalState>(inputCriteria).states.single()
             val inputProposalState = inputStateAndRef.state.data
 
-            val inputAssetStateAndRef: StateAndRef<AssetState>? = ncrRepository.findStateAndRefByAssetId(inputProposalState.assetId)
+            val inputAssetStateAndRef: StateAndRef<AssetState>? = ledgerRepository.findStateAndRefByAssetId(inputProposalState.assetId)
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, inputProposalState.assetId.toString())
 
             // Creating the output.

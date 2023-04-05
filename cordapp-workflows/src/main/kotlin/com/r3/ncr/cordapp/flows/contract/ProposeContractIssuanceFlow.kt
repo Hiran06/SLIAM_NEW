@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.StateAndRef
@@ -25,9 +25,9 @@ object ProposeContractIssuanceFlow {
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
-            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
+            val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val contractStateRef : StateAndRef<ContractState>? = ncrRepository.findContractStateAndRefByContractNbr(contractData.contractNbr)
+            val contractStateRef : StateAndRef<ContractState>? = ledgerRepository.findContractStateAndRefByContractNbr(contractData.contractNbr)
             if(contractStateRef != null){
                 return FlowResult.Error(StatusCode.DUPLICATE_CONTRACT, null, contractStateRef.state.data.linearId.id.toString())
             }
@@ -55,7 +55,7 @@ object ProposeContractIssuanceFlow {
 
             val outputProposalState = ContractProposalState(
                 contractStateRef = null,
-                status = ContractProposalStatus.PendingApproval,
+                status = ContractProposalStatus.Proposed,
                 contractId = contractId,
                 customerId = contractData.customerId,
                 services = contractData.services,

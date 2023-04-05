@@ -6,7 +6,7 @@ import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
@@ -19,12 +19,12 @@ import java.util.*
 
 object AutomatedAssetUpdateFlow {
     @InitiatingFlow
-    class Initiator(val assetId: String, val assetData: AssetData) : FlowLogic<FlowResult<UUID>>() {
+    class Initiator(val assetId: String, val assetData: AssetData) : FlowLogic<FlowResult<AssetIdentifier>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<UUID> {
-            val repository = serviceHub.cordaService(NcrRepository::class.java)
+        override fun call(): FlowResult<AssetIdentifier> {
+            val repository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val inputAssetStateAndRef = repository.findStateAndRefByAssetId(UUID.fromString(assetId))
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetId)
@@ -36,77 +36,48 @@ object AutomatedAssetUpdateFlow {
             val proposer = ourIdentity
             val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){ owner } else { client }
 
+            //TODO:: Check for available Proposal and accordingly update the status to Updated or Pending Approval
             // Creating the output.
-            val outputProposalState = AssetProposalState(
-                assetStateRef = inputAssetStateAndRef.ref,
-                status = AssetProposalStatus.AutoAccepted,
-                assetId = UUID.fromString(assetId),
-                serviceProviderId = assetData.serviceProviderId,
-                softwareKeyId = assetData.softwareKeyId,
-                customerId = assetData.customerId,
-                siteId = assetData.siteId,
-                atDestination = assetData.atDestination,
-                retired = assetData.retired,
-                services = assetData.services,
-                contracts = assetData.contracts,
-                owner = owner,
-                client = client,
-                proposer = proposer,
-                proposee = proposee,
-                actionOwner = ourIdentity.name.organisation,
-                createdAt = serviceHub.localDateTime(),
-                updatedAt = serviceHub.localDateTime(),
-                action = AssetProposalAction.UPDATE
-            )
-
-            val locationUpdated = inputAssetState.siteId != outputProposalState.siteId || inputAssetState.atDestination != outputProposalState.atDestination
-            val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder outputProposalState.contracts)
-            val serviceUpdated  = !(inputAssetState.services equalsIgnoreOrder outputProposalState.services)
-            val ownerUpdated = outputProposalState.customerId != inputAssetState.customerId
-            val serviceMismatched = false
+            val locationUpdated = inputAssetState.siteId != assetData.siteId || inputAssetState.atDestination != assetData.atDestination
+            val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder assetData.contracts)
+            val serviceUpdated  = !(inputAssetState.services equalsIgnoreOrder assetData.services)
+            val ownerUpdated = assetData.customerId != inputAssetState.customerId
 
             val outputAssetState = inputAssetState.copy(status = AssetStatus.Updated,
-                serviceProviderId = outputProposalState.serviceProviderId,
-                softwareKeyId = outputProposalState.softwareKeyId,
-                customerId = if(ownerUpdated) outputProposalState.customerId else outputProposalState.customerId,
-                siteId = if(locationUpdated) outputProposalState.siteId else outputProposalState.siteId,
-                atDestination = if(locationUpdated && outputProposalState.atDestination != null) outputProposalState.atDestination!! else false,
-                retired = if(outputProposalState.retired != null) outputProposalState.retired!! else false,
+                serviceProviderId = assetData.serviceProviderId,
+                softwareKeyId = assetData.softwareKeyId,
+                customerId = if(ownerUpdated) assetData.customerId else inputAssetState.customerId,
+                siteId = if(locationUpdated) assetData.siteId else assetData.siteId,
+                atDestination = if(locationUpdated && assetData.atDestination != null) assetData.atDestination!! else false,
+                retired = if(assetData.retired != null) assetData.retired!! else false,
                 updatedAt = serviceHub.localDateTime(),
-                services = if(serviceUpdated) outputProposalState.services else outputProposalState.services,
-                contracts = if(contractUpdated) outputProposalState.contracts else outputProposalState.contracts,
+                services = if(serviceUpdated) assetData.services else assetData.services,
+                contracts = if(contractUpdated) assetData.contracts else assetData.contracts,
                 actionOwner = ourIdentity.name.organisation,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
                 serviceUpdated  = serviceUpdated,
-                ownerUpdated = ownerUpdated,
-                serviceMismatched = serviceMismatched
+                ownerUpdated = ownerUpdated
             )
-
-            // Creating the command.
-            //TODO:: Add multiple Commands based on
-            // Building the transaction.
 
             // Obtain a reference from a notary we wish to use.
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
             val txBuilder = TransactionBuilder(notary)
-            txBuilder.addOutputState(outputProposalState, AssetContract.ID)
             txBuilder.addOutputState(outputAssetState, AssetContract.ID)
-
-            txBuilder.addCommand(Command(AssetContract.Commands.Accept(), listOf(proposer.owningKey, proposee.owningKey)))
-            txBuilder.addCommand(Command(AssetContract.Commands.AutoUpdate(), listOf(owner.owningKey, client.owningKey)))
+            txBuilder.addCommand(Command(AssetContract.Commands.AutoAccept(), listOf(owner.owningKey, client.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)
 
-            // Gathering the counterparty's signature.
+            // Gathering the counter-party's signature.
             val counterpartySession = initiateFlow(owner)
             val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
 
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
-            return FlowResult.Success(finalisedTx.tx.outputsOfType<AssetState>().single().linearId.id)
+            val ledgerId = finalisedTx.tx.outputsOfType<AssetState>().single().linearId.id
+            return FlowResult.Success(AssetIdentifier(outputAssetState.assetId, ledgerId, outputAssetState.status))
         }
     }
 

@@ -1,0 +1,31 @@
+package com.r3.ncr.api.events.listener
+
+import com.r3.ncr.api.events.AssetAuditEvent
+import com.r3.ncr.api.events.AssetBulkImportEvent
+import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.service.AssetService
+import com.r3.ncr.api.service.FileUploadLogService
+import java.math.BigDecimal
+import java.util.UUID
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import org.springframework.context.ApplicationListener
+import org.springframework.scheduling.annotation.Async
+import org.springframework.stereotype.Component
+
+@Component
+class AssetAuditEventListener(
+    private val assetService: AssetService,
+    private val assetRepository: AssetRepository
+) : ApplicationListener<AssetAuditEvent> {
+    val logger: Logger = LoggerFactory.getLogger(AssetAuditEventListener::class.java)
+
+    @Async
+    override fun onApplicationEvent(event: AssetAuditEvent) {
+        val assets = assetRepository.findByFileId(event.message)
+        for (asset in assets) {
+            assetService.automatedAssetCreateUpdate(asset, asset.id!!)
+        }
+        //fileUploadLogService.updateProgressStatus(event.message, Status.Completed)
+    }
+}

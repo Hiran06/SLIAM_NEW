@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.StateAndRef
@@ -24,22 +24,22 @@ import java.util.*
 object ProposeAssetIssuanceFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<AssetIssueResult>>() {
+    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<AssetIdentifier>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<AssetIssueResult> {
+        override fun call(): FlowResult<AssetIdentifier> {
             logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
-            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
+            val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val assetStateRef : StateAndRef<AssetState>? = ncrRepository.findAssetStateAndRefByProductIdAndSerialNo(assetData.productId, assetData.serialNbr)
+            val assetStateRef : StateAndRef<AssetState>? = ledgerRepository.findAssetStateAndRefByProductIdAndSerialNo(assetData.productId, assetData.serialNbr)
             if(assetStateRef != null){
-                return FlowResult.Error(StatusCode.DUPLICATE_ASSET, null, assetStateRef.state.data.linearId.id.toString())
+                return FlowResult.Error(StatusCode.DUPLICATE_ASSET, null, "ASSET ID: "+assetStateRef.state.data.assetId.toString())
             }
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
-            val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
             val assetId = UUID.randomUUID()
             //Building the output Asset state based on AssetData
@@ -58,17 +58,16 @@ object ProposeAssetIssuanceFlow {
                 contractUpdated = false,
                 serviceUpdated = false,
                 ownerUpdated = false,
-                serviceMismatched = false,
                 actionOwner = ourIdentity.name.organisation,
                 updatedAt = serviceHub.localDateTime(),
                 services = assetData.services,
                 contracts = assetData.contracts,
-                owner = owner,
+                owner = ncr,
                 client = client
             )
 
             val proposer = ourIdentity
-            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
+            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){ncr}else{client}
 
             val outputProposalState = AssetProposalState(
                 assetStateRef = null,
@@ -82,7 +81,7 @@ object ProposeAssetIssuanceFlow {
                 retired = assetData.retired,
                 services = assetData.services,
                 contracts = assetData.contracts,
-                owner = owner,
+                owner = ncr,
                 client = client,
                 proposer = proposer,
                 proposee = proposee,
@@ -95,7 +94,7 @@ object ProposeAssetIssuanceFlow {
             lateinit var txBuilder: TransactionBuilder
             try {
                 txBuilder = TransactionBuilder(notary)
-                    .addCommand(AssetContract.Commands.ProposeIssue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(AssetContract.Commands.ProposeIssue(), listOf(ncr.owningKey, client.owningKey))
                     .addOutputState(outputProposalState)
                     .addOutputState(outputAsset)
                 txBuilder.verify(serviceHub)
@@ -107,15 +106,16 @@ object ProposeAssetIssuanceFlow {
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
 
             // Send the state to the counterparty, and receive it back with their signature.
-            val counterparty = if (ourIdentity == owner) client else owner
+            val counterparty = if (ourIdentity == ncr) client else ncr
             val otherPartySession: FlowSession = initiateFlow(counterparty)
 
             val fullySignedTx = subFlow(CollectSignaturesFlow(partSignedTx, listOf(otherPartySession)))
 
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))
-
-            return FlowResult.Success(AssetIssueResult(assetId, finalisedTx.tx.outputsOfType<AssetProposalState>().single().linearId.id))
+            val proposalId = finalisedTx.tx.outputsOfType<AssetProposalState>().single().linearId.id
+            val ledgerId = finalisedTx.tx.outputsOfType<AssetState>().single().linearId.id
+            return FlowResult.Success(AssetIdentifier(assetId, ledgerId, outputAsset.status, proposalId))
         }
     }
 

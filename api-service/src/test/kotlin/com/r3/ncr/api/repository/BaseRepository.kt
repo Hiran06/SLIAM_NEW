@@ -21,7 +21,7 @@ open class BaseRepository {
     }
 
     fun createSampleSiteModel(): Site{
-        return Site("ST-"+Random().nextInt(), "GT Road")
+        return Site("ST-"+Random().nextInt(), "Site GT Road")
     }
 
 }
