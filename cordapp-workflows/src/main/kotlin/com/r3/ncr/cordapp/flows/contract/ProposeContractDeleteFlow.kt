@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.StateAndRef
@@ -17,6 +17,10 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
+/**
+ * Flow to propose the Delete of an Contract which require approval from the counterparty
+ * On Acceptance of the Proposal by counterparty, Contract status would be marked as deleted on the ledger
+ * */
 object ProposeContractDeleteFlow {
     @InitiatingFlow
     @StartableByRPC
@@ -25,7 +29,7 @@ object ProposeContractDeleteFlow {
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
-            val repository = serviceHub.cordaService(NcrRepository::class.java)
+            val repository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val inputContractStateAndRef: StateAndRef<ContractState>? = repository.findStateAndRefByContractId(UUID.fromString(contractId))
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_CONTRACT, null, contractId.toString())
@@ -47,7 +51,7 @@ object ProposeContractDeleteFlow {
 
             val outputProposalState = ContractProposalState(
                 contractStateRef = inputContractStateAndRef?.ref,
-                status = ContractProposalStatus.Deleted,
+                status = ContractProposalStatus.Proposed,
                 contractId = outputContractState?.linearId?.id!!,
                 customerId = outputContractState.customerId,
                 services = outputContractState.services,

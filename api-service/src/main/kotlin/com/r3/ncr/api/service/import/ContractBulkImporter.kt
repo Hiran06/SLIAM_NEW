@@ -29,7 +29,7 @@ import java.util.*
 @Component
 class ContractBulkImporter(private val contractService: ContractService, private val contractRepository: ContractRepository, private val customerRepository: CustomerRepository, private val assetRepository: AssetRepository) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(ContractBulkImporter::class.java)
-    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File): ImportExecutionResponse {
+    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val inBufferedReader = inputStream.bufferedReader()
 
@@ -61,7 +61,7 @@ class ContractBulkImporter(private val contractService: ContractService, private
                 val contractRecord = ContractRecord(contractNbr, category, customerNo, ncrId, status, startDate.toLocalDate(), endDate.toLocalDate(), assets, serviceList)
 
                 if(validateRecord(contractRecord)){
-                    contractService.automatedContractCreateUpdate(contractRecord, modifiedBy)
+                    contractService.automatedContractCreateUpdate(contractRecord, modifiedBy, fileId)
                     executionStatus = true
                     successCount++
                 }

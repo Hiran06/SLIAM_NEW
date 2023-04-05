@@ -1,10 +1,7 @@
-package com.r3.manawan.api.service
+package com.r3.ncr.api.service
 
-import com.r3.manawan.api.client.dto.TaskDefinition
-import com.r3.manawan.api.client.dto.toTask
-import com.r3.manawan.api.client.dto.toTaskDefinition
-import com.r3.manawan.api.model.Task
-import com.r3.manawan.api.repository.TaskRepository
+import com.r3.ncr.api.client.dto.TaskDefinition
+import com.r3.ncr.api.dto.AssetActivityDto
 import java.util.TimeZone
 import java.util.UUID
 import java.util.concurrent.ScheduledFuture
@@ -18,24 +15,26 @@ import org.springframework.context.event.ContextRefreshedEvent
 import org.springframework.context.event.EventListener
 import org.springframework.scheduling.TaskScheduler
 import org.springframework.scheduling.support.CronTrigger
+import java.util.Collections
+import java.util.HashMap
 
 interface ScheduleTaskService {
     fun createAndScheduleATask(taskDefinition: TaskDefinition): String
     fun removeScheduledTask(taskId: String)
-    fun listScheduledTasks(): List<Task>
+    fun listScheduledTasks(): List<TaskDefinition>
 }
 
 class ScheduleTaskServiceImpl(
     private val scheduler: TaskScheduler,
-    private val conn: CordaRPCConnection,
-    private val taskRepository: TaskRepository
+    private val conn: CordaRPCConnection
 ) : ScheduleTaskService {
 
     private val tasks: MutableMap<String, ScheduledFuture<*>?> = mutableMapOf()
+    private val taskDefinitions: MutableMap<String, TaskDefinition> = mutableMapOf()
 
     override fun createAndScheduleATask(taskDefinition: TaskDefinition): String {
         val taskId = UUID.randomUUID().toString()
-        taskRepository.save(taskDefinition.toTask(taskId))
+        taskDefinitions[taskId] = taskDefinition
         scheduleATask(taskId, taskDefinition)
         return taskId
     }
@@ -43,14 +42,14 @@ class ScheduleTaskServiceImpl(
     override fun removeScheduledTask(taskId: String) {
         tasks[taskId]?.cancel(true)
         tasks.remove(taskId)
-        taskRepository.deleteById(taskId)
+        taskDefinitions.remove(taskId)
     }
 
-    override fun listScheduledTasks(): List<Task> = taskRepository.findAll()
+    override fun listScheduledTasks(): List<TaskDefinition> = ArrayList(taskDefinitions.values)
 
     @EventListener(ContextRefreshedEvent::class)
     fun contextRefreshedEvent() {
-        taskRepository.findAll().forEach { scheduleATask(it.id!!, it.toTaskDefinition()) }
+        taskDefinitions.values.forEach { scheduleATask(it.id, it) }
     }
 
     private fun scheduleATask(taskId: String, taskDefinition: TaskDefinition) {
@@ -69,50 +68,61 @@ class ScheduleTaskServiceImpl(
         private val taskDefinition: TaskDefinition,
         private val constructorParameters: List<Any>
     ) : Runnable {
+        private val logger: Logger = LoggerFactory.getLogger(ScheduleTaskServiceImpl.ScheduleTaskRunner::class.java)
         @Suppress("UNCHECKED_CAST")
         override fun run() {
-            rpcProxy.startFlowDynamic(
-                Class.forName(taskDefinition.flowClassname) as Class<out FlowLogic<*>>,
-                *(constructorParameters).toTypedArray()
-            )
+            logger.info("ScheduleTaskRunner is running....")
         }
     }
 }
 
-class StubScheduleTaskService(
-    private val scheduler: TaskScheduler,
-    private val taskRepository: TaskRepository
-) : ScheduleTaskService {
+class StubScheduleTaskService( private val scheduler: TaskScheduler ) : ScheduleTaskService {
 
     private val tasks: MutableMap<String, ScheduledFuture<*>?> = mutableMapOf()
+    private val taskDefinitions: MutableMap<String, TaskDefinition> = mutableMapOf()
 
     override fun createAndScheduleATask(taskDefinition: TaskDefinition): String {
         val taskId = UUID.randomUUID().toString()
-        taskRepository.save(taskDefinition.toTask(taskId))
-        val scheduledTask = scheduler.schedule(
-            ScheduleTaskRunner(),
-            CronTrigger(taskDefinition.cronExpression, TimeZone.getTimeZone(TimeZone.getDefault().id))
-        )
-        tasks[taskId] = scheduledTask
+        taskDefinitions[taskId] = taskDefinition
+        scheduleATask(taskId, taskDefinition)
         return taskId
     }
 
     override fun removeScheduledTask(taskId: String) {
         tasks[taskId]?.cancel(true)
         tasks.remove(taskId)
-        taskRepository.deleteById(taskId)
+        taskDefinitions.remove(taskId)
     }
 
-    override fun listScheduledTasks(): List<Task> = taskRepository.findAll()
+    override fun listScheduledTasks(): List<TaskDefinition> = ArrayList(taskDefinitions.values)
 
-    class ScheduleTaskRunner() : Runnable {
-        private val logger: Logger = LoggerFactory.getLogger(ScheduleTaskRunner::class.java)
+    @EventListener(ContextRefreshedEvent::class)
+    fun contextRefreshedEvent() {
+        taskDefinitions.values.forEach { scheduleATask(it.id, it) }
+    }
 
+    private fun scheduleATask(taskId: String, taskDefinition: TaskDefinition) {
+        val constructorParameters = taskDefinition.data.map { (key, value) ->
+            mapToObject(value, Class.forName(key).kotlin)
+        }
+        val scheduledTask = scheduler.schedule(
+            ScheduleTaskRunner(taskDefinition, constructorParameters),
+            CronTrigger(taskDefinition.cronExpression, TimeZone.getTimeZone(TimeZone.getDefault().id))
+        )
+        tasks[taskId] = scheduledTask
+    }
+
+    class ScheduleTaskRunner(
+        private val taskDefinition: TaskDefinition,
+        private val constructorParameters: List<Any>
+    ) : Runnable {
+        private val logger: Logger = LoggerFactory.getLogger(ScheduleTaskServiceImpl.ScheduleTaskRunner::class.java)
         @Suppress("UNCHECKED_CAST")
         override fun run() {
             logger.info("ScheduleTaskRunner is running....")
         }
     }
+
 }
 
 /**

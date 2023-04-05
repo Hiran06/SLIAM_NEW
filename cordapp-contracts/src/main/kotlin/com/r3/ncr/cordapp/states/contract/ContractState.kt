@@ -74,3 +74,14 @@ enum class ContractStatus {
     Updated,
     Deleted
 }
+
+@CordaSerializable
+data class ContractIdentifier(
+    val contractId: UUID,
+    val ledgerId: UUID,
+    val proposalId: UUID? = null
+) {
+    override fun toString(): String {
+        return "ContractIdentifier(contractId=$contractId, ledgerId=$ledgerId), proposalId=$proposalId"
+    }
+}

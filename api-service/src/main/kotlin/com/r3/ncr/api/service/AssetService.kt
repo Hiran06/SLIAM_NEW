@@ -12,9 +12,6 @@ import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.ServiceProviderRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
-import com.r3.ncr.api.service.import.data.AssetRecord
-import com.r3.ncr.api.service.import.data.toModel
-import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
@@ -22,6 +19,7 @@ import com.r3.ncr.cordapp.flows.asset.*
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.messaging.FlowHandle
 import net.corda.core.node.services.vault.*
 import net.corda.core.node.services.vault.QueryCriteria.*
@@ -41,10 +39,9 @@ import java.util.*
 
 interface AssetService {
 
-    fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String): AssetIssueResult?
+    fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String): AssetIdentifier?
     fun proposeAssetUpdate(assetId: String, modifiedAssetDto: AssetDto, proposedBy: String): String
     fun proposeAssetRetirement(assetId: String, updatedBy: String): String
-    fun reProposeRejectAssetProposal(assetId: String, proposalId: String, modifiedAssetDto: AssetDto): String
     fun getAssetById(assetId: String): Asset
     fun getAssetProposalByProposalId(assetId: String, proposalId: String): AssetProposalDto
     fun listActiveAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset>
@@ -52,7 +49,7 @@ interface AssetService {
     fun listOpenProposal(assetId: String, customerId: String?, proposalStatus: AssetProposalStatus?, action: AssetProposalAction?, actionOwner: String?): List<Any>
     fun acceptAssetProposal(assetId: String, proposalId: String, updatedBy: String): String
     fun rejectAssetProposal(assetId: String, proposalId: String, updatedBy: String, rejectionReason: String?): String
-    fun automatedAssetCreateUpdate(assetRecord: AssetRecord, modifiedBy: String): String
+    fun automatedAssetCreateUpdate(asset: Asset, assetId: String): AssetIdentifier?
     fun listActivityHistoryByAsset(assetId: String, filterMap: Map<String, String>): List<AssetActivityDto>
 }
 
@@ -68,7 +65,7 @@ class AssetServiceImpl(
         val logger: Logger = LoggerFactory.getLogger(AssetServiceImpl::class.java)
     }
 
-    override fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String): AssetIssueResult? {
+    override fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String): AssetIdentifier? {
         if (assetRepository.findBySerialNbr(assetDto.serialNbr!!).isPresent)
             throw DataIntegrityViolationException("Asset either deleted or exists with serialNbr ${assetDto.serialNbr}")
 
@@ -83,11 +80,13 @@ class AssetServiceImpl(
             }
         }
 
-        val flow: FlowHandle<FlowResult<AssetIssueResult>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(ProposeAssetIssuanceFlow.Initiator::class.java, assetDto.toAssetData())
-        // Wait for the flow to complete
-        val assetId = flow.returnValue.get().result?.assetId
-
+        val assetId = UUID.randomUUID()
         assetRepository.save(assetDto.toModel(createdBy).copy(id = assetId.toString(), status = AssetStatus.PendingApproval))
+
+        val flow: FlowHandle<FlowResult<AssetIdentifier>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(ProposeAssetIssuanceFlow.Initiator::class.java, assetDto.toAssetData(assetId))
+        // Wait for the flow to complete
+        val returnId = flow.returnValue.get().result?.assetId
+
 
         return flow.returnValue.get().result
     }
@@ -145,7 +144,7 @@ class AssetServiceImpl(
                 AssetStatus.Initialized -> {
                     assetRepository.save(
                         asset.copy(
-                            status = AssetStatus.Initialized,
+                            status = assetState.status,
                             updatedBy = updatedBy,
                             updatedAt = LocalDateTime.now()
                         )
@@ -156,7 +155,7 @@ class AssetServiceImpl(
                     assetRepository.save(asset.copy(
                         site = if(assetState.siteId != null) Site(assetState.siteId.toString()) else null,
                         softwareKeyId = assetState.softwareKeyId?: asset.manufacturer,
-                        status = AssetStatus.Updated,
+                        status = assetState.status,
                         atDestination = assetState.atDestination,
                         updatedBy = updatedBy,
                         updatedAt = LocalDateTime.now()
@@ -167,7 +166,7 @@ class AssetServiceImpl(
                 AssetStatus.Retired -> {
                     assetRepository.save(
                         asset.copy(
-                            status = AssetStatus.Retired,
+                            status = assetState.status,
                             isretired = true,
                             updatedBy = updatedBy,
                             updatedAt = LocalDateTime.now()
@@ -200,43 +199,29 @@ class AssetServiceImpl(
         return flow.returnValue.get().toString()
     }
 
-    override fun reProposeRejectAssetProposal(assetId: String, proposalId: String, modifiedAssetDto: AssetDto): String {
-        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(ReProposeRejectedAssetProposalFlow.Initiator::class.java, proposalId, modifiedAssetDto)
+    override fun automatedAssetCreateUpdate(asset: Asset, assetId: String): AssetIdentifier? {
+        val assetData: AssetData = asset.toAssetData(UUID.fromString(assetId))
 
-        val reProposalId = flow.returnValue.get()
-        return reProposalId.toString()
-    }
-
-    override fun automatedAssetCreateUpdate(assetRecord: AssetRecord, modifiedBy: String): String {
-        var customer : Customer? = null
-        if(!assetRecord.customerNbr.isNullOrBlank()){
-            customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
+        val flow: FlowHandle<FlowResult<AssetIdentifier>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(AutomatedAssetIssueUpdateFlow.Initiator::class.java, assetData)
+        val flowResult = flow.returnValue.get()
+        var assetIdentifier: AssetIdentifier? = null
+        when (flowResult.code) {
+            StatusCode.SUCCESS.code -> {
+                assetIdentifier = flowResult.result!!
+                logger.info("Flow succeeded for asset id ${assetIdentifier.assetId}")
+                assetRepository.setLedgerId( assetId, assetIdentifier.ledgerId.toString())
+                assetRepository.updateStatus(assetId, assetIdentifier.status)
+            }
+            StatusCode.DUPLICATE_ASSET.code -> {
+                logger.info("Flow aborted: ${flowResult.msg}")
+                assetRepository.updateStatus(assetId, AssetStatus.Rejected)
+                throw DataIntegrityViolationException("Reason: "+flowResult.code)
+            }
+            else -> {
+                throw DataIntegrityViolationException("Reason: "+flowResult.code)
+            }
         }
-
-        var serviceProvider : ServiceProvider? = null
-        if(!assetRecord.serviceProviderNbr.isNullOrBlank()){
-            serviceProvider = serviceProviderRepository.findByProviderNbr(assetRecord.serviceProviderNbr!!).get()
-        }
-
-        var site: Site? = null
-        if(!assetRecord.ncrSiteId.isNullOrBlank()){
-            site = siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).get()
-        }
-
-        //TODO :: Call to CorDapp flow to create/update
-        val assetData: AssetData = assetRecord.toAssetData(site?.id, customer?.id, emptyList())
-
-        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(AutomatedAssetIssueUpdateFlow.Initiator::class.java, assetData)
-        val uuid = flow.returnValue.get().toString()
-        val optionalAsset = assetRepository.findById(uuid)
-        val asset = if (optionalAsset.isPresent) {
-            val serviceSet = assetRecord.services.map{ Service(null, it, null, optionalAsset.get().id) }.toMutableSet()
-            assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Initialized, assetRecord, customer, serviceProvider, site, serviceSet))
-        } else {
-            val serviceSet = assetRecord.services.map{ Service(null, it, null, uuid) }.toMutableSet()
-            assetRepository.save(assetRecord.toModel(uuid.toString(), modifiedBy, AssetStatus.Initialized, customer, serviceProvider, site, serviceSet))
-        }
-        return asset.id!!
+        return assetIdentifier
     }
 
     override fun listActivityHistoryByAsset(assetId: String, filterMap: Map<String, String>): List<AssetActivityDto> {
@@ -332,14 +317,7 @@ class AssetServiceImpl(
             )
         }
 
-        val serviceMismatched = filterMap["serviceMismatched"]
-        if (!serviceMismatched.isNullOrBlank()){
-            criteria = criteria.and(
-                VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::serviceMismatched.equal( ImpexUtil.toBooleanVal(serviceMismatched))
-                )
-            )
-        }
+        //val serviceMismatched = filterMap["serviceMismatched"]
 
         val locationUpdated = filterMap["locationUpdated"]
         if (!locationUpdated.isNullOrBlank()){
@@ -363,10 +341,10 @@ class StubAssetService(
     private val siteRepository: SiteRepository
 ) : AssetService {
 
-    private val assetHistoryList: MutableMap<UUID, MutableList<AssetActivityDto>> = HashMap()
+    private val assetHistoryMap: MutableMap<UUID, MutableList<AssetActivityDto>> = HashMap()
     private val assetUpdateProposals: MutableMap<UUID, MutableList<AssetProposalDto>> = HashMap()
 
-    override fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String): AssetIssueResult? {
+    override fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String): AssetIdentifier? {
         if (assetRepository.findBySerialNbr(assetDto.serialNbr!!).isPresent)
             throw DataIntegrityViolationException("Asset either deleted or exists with serialNbr ${assetDto.serialNbr}")
 
@@ -399,7 +377,7 @@ class StubAssetService(
             customer = assetDto.customer,
             softwareKeyId = assetDto.softwareKeyId
         )
-        assetHistoryList[assetId] = mutableListOf(assetActivityDto)
+        addToHistory(assetId, assetActivityDto)
 
         val proposalId = UUID.randomUUID()
         val assetProposalDto = AssetProposalDto(
@@ -421,7 +399,13 @@ class StubAssetService(
         )
         assetProposalDto.activityHistory.add(assetProposalDto.toAssetProposalActivity())
         assetUpdateProposals[assetId] = mutableListOf(assetProposalDto)
-        return AssetIssueResult(assetId, proposalId)
+        return AssetIdentifier(assetId, assetId, AssetStatus.PendingApproval, proposalId)
+    }
+
+    private fun addToHistory(assetId: UUID, assetActivityDto: AssetActivityDto){
+        val historyList = assetHistoryMap[assetId]?: mutableListOf()
+        historyList.add(assetActivityDto)
+        assetHistoryMap[assetId] = historyList
     }
 
     override fun proposeAssetUpdate(assetId: String, modifiedAssetDto: AssetDto, proposedBy: String): String {
@@ -487,21 +471,6 @@ class StubAssetService(
         return updateProposalId
     }
 
-    override fun reProposeRejectAssetProposal(assetId: String, proposalId: String, modifiedAssetDto: AssetDto): String {
-        val proposalList: MutableList<AssetProposalDto>? = assetUpdateProposals[UUID.fromString(assetId)]
-        val proposal = proposalList?.first { it.proposalId == proposalId }
-
-        if(proposal?.status == AssetProposalStatus.Rejected){
-            val assetProposal = proposal.copy(status = AssetProposalStatus.Proposed)
-            assetProposal.activityHistory.add(assetProposal.toAssetProposalActivity())
-            proposalList.add(assetProposal) //TODO:: Add all the re-updated parameter in reproposal
-            proposalList.remove(proposal)
-        } else {
-            throw DataIntegrityViolationException("Not in valid status")
-        }
-        return assetId
-    }
-
     override fun getAssetById(assetId: String): Asset = assetRepository.findById(assetId).get()
     override fun getAssetProposalByProposalId(assetId: String, proposalId: String): AssetProposalDto {
         val proposalList: MutableList<AssetProposalDto>? = assetUpdateProposals[UUID.fromString(assetId)]
@@ -522,7 +491,6 @@ class StubAssetService(
     override fun listOpenProposal(assetId: String, customerId: String?, proposalStatus: AssetProposalStatus?, action: AssetProposalAction?, actionOwner: String?): List<Any> {
         var proposals = assetUpdateProposals[UUID.fromString(assetId)]?: listOf<AssetProposalDto>()
 
-        val openProposalStatuses = listOf(AssetProposalStatus.Proposed, AssetProposalStatus.Rejected, AssetProposalStatus.Retired, AssetProposalStatus.Deleted)
         if (customerId != null) {
                 proposals = proposals.filter { it.customer?.id == customerId }.toList()
         }
@@ -530,7 +498,7 @@ class StubAssetService(
         proposals = if(proposalStatus != null){
             proposals.filter { it.status == proposalStatus }.toList()
         }else{
-            proposals.filter { it.status in openProposalStatuses }.toList()
+            proposals.filter { it.status == AssetProposalStatus.Proposed }.toList()
         }
 
         proposals = if(action != null){
@@ -550,6 +518,10 @@ class StubAssetService(
     override fun acceptAssetProposal(assetId: String, proposalId: String, updatedBy: String): String {
 
         val proposalList: MutableList<AssetProposalDto>? = assetUpdateProposals[UUID.fromString(assetId)]
+        val pendingProposalCount: Int =
+            proposalList?.filter { it.status == AssetProposalStatus.Proposed && it.proposalId != proposalId}?.toList()?.size
+                ?: 0
+
         val proposal = proposalList?.first { it.proposalId == proposalId }
 
         if(proposal?.status == AssetProposalStatus.Proposed){
@@ -566,7 +538,7 @@ class StubAssetService(
             when (proposal.action) {
                 AssetProposalAction.ISSUE -> assetRepository.save(
                     asset.copy(
-                        status = AssetStatus.Initialized,
+                        status = if(pendingProposalCount > 0) AssetStatus.PendingApproval else AssetStatus.Initialized ,
                         updatedBy = updatedBy,
                         updatedAt = LocalDateTime.now()
                     )
@@ -576,7 +548,7 @@ class StubAssetService(
                     asset.copy(
                         site = if(proposal.site != null) Site(proposal.site.id) else null,
                         softwareKeyId = proposal.softwareKeyId?: asset.softwareKeyId,
-                        status = AssetStatus.Updated,
+                        status = if(pendingProposalCount > 0) AssetStatus.PendingApproval else AssetStatus.Updated,
                         atDestination = proposal.atDestination,
                         updatedBy = updatedBy,
                         updatedAt = LocalDateTime.now()
@@ -620,9 +592,7 @@ class StubAssetService(
                 ownerUpdated = ownerUpdated,
                 serviceMismatched = serviceMismatched
             )
-            val historyList = assetHistoryList[UUID.fromString(assetId)]?: mutableListOf()
-            historyList.add(assetActivityDto)
-            assetHistoryList[UUID.fromString(assetId)] = historyList
+            addToHistory(UUID.fromString(assetId), assetActivityDto)
         }else{
             throw DataIntegrityViolationException("Proposal not in valid status. Current Status: "+proposal?.status)
         }
@@ -637,43 +607,36 @@ class StubAssetService(
             val assetProposal = proposal.copy(status = AssetProposalStatus.Rejected, rejectionReason = rejectionReason)
             assetProposal.activityHistory.add(assetProposal.toAssetProposalActivity())
             proposalList.add(assetProposal)
+            proposalList.remove(proposal)
         } else {
             throw DataIntegrityViolationException("proposal not in valid status. Current Status: "+proposal?.status)
         }
         return assetId
     }
 
-    override fun automatedAssetCreateUpdate(assetRecord: AssetRecord, modifiedBy: String): String {
-        val optionalAsset = assetRepository.findBySerialNbr(assetRecord.serialNbr)
+    override fun automatedAssetCreateUpdate(asset: Asset, assetId: String): AssetIdentifier? {
+        //TODO:: Logic to Reject Asset if Asset already exist with same Serial & Product Id
 
-        var customer : Customer? = null
-        if(!assetRecord.customerNbr.isNullOrBlank()){
-            customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
-        }
-
-        var serviceProvider : ServiceProvider? = null
-        if(!assetRecord.serviceProviderNbr.isNullOrBlank()){
-            serviceProvider = serviceProviderRepository.findByProviderNbr(assetRecord.serviceProviderNbr!!).get()
-        }
-
-        var site: Site? = null
-        if(!assetRecord.ncrSiteId.isNullOrBlank()){
-            site = siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).get()
-        }
-
-        val asset = if (optionalAsset.isPresent) {
-            val serviceSet = assetRecord.services?.map{ Service(null, it, null, optionalAsset.get().id) }?.toMutableSet()
-            assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Initialized, assetRecord, customer, serviceProvider, site, serviceSet))
-        } else {
-            val assetId = UUID.randomUUID().toString()
-            val serviceSet = assetRecord.services?.map{ Service(null, it, null, assetId) }?.toMutableSet()
-            assetRepository.save(assetRecord.toModel(assetId, modifiedBy, AssetStatus.Initialized, customer, serviceProvider, site, serviceSet))
-        }
-        return asset.id!!
+        val status = if(asset.status != AssetStatus.Initialized) AssetStatus.Updated else AssetStatus.Initialized
+        assetRepository.updateStatus(assetId, status)
+        val assetActivityDto = AssetActivityDto(
+            historyStateId = UUID.randomUUID().toString(),
+            services = asset.services.map{it.serviceCategory!!}.toList(),
+            actionOwner = Parties.NCR.partyName,
+            status = status,
+            updatedAt = LocalDateTime.now(),
+            contracts = null,
+            atDestination = asset.atDestination,
+            site = asset.site?.toSiteDto(),
+            customer = CustomerDto(asset.customer?.id, asset.customer?.customerNbr, asset.customer?.customerName),
+            softwareKeyId = asset.softwareKeyId
+        )
+        addToHistory(UUID.fromString(assetId), assetActivityDto)
+        return AssetIdentifier(UUID.fromString(asset.id), UUID.fromString(asset.id), status)
     }
 
     override fun listActivityHistoryByAsset(assetId: String, filterMap: Map<String, String>): List<AssetActivityDto> {
-        var activities = assetHistoryList[UUID.fromString(assetId)]?: listOf<AssetActivityDto>()
+        var activities = assetHistoryMap[UUID.fromString(assetId)]?: listOf<AssetActivityDto>()
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {

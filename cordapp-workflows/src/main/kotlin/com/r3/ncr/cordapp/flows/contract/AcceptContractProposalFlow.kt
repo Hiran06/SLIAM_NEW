@@ -7,7 +7,7 @@ import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.*
 import net.corda.core.contracts.CommandData
@@ -31,14 +31,14 @@ object AcceptContractProposalFlow {
 
         @Suspendable
         override fun call(): FlowResult<ContractUpdateData> {
-            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
+            val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
             // Retrieving the input from the vault.
             val inputProposalStateCriteria = QueryCriteria.LinearStateQueryCriteria(linearId = listOf(UniqueIdentifier.fromString(proposalId)))
             val inputProposalStateAndRef = serviceHub.vaultService.queryBy<ContractProposalState>(inputProposalStateCriteria).states.single()
             val inputProposalState = inputProposalStateAndRef.state.data
 
-            val inputContractStateAndRef : StateAndRef<ContractState> = ncrRepository.findStateAndRefByContractId(inputProposalState.contractId)
+            val inputContractStateAndRef : StateAndRef<ContractState> = ledgerRepository.findStateAndRefByContractId(inputProposalState.contractId)
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_CONTRACT, null, inputProposalState.contractId.toString())
             val inputContractState = inputContractStateAndRef.state.data
 
@@ -52,6 +52,8 @@ object AcceptContractProposalFlow {
             val requiredSigners = listOf(inputProposalState.proposer.owningKey, inputProposalState.proposee.owningKey)
 
             lateinit var command: CommandData
+
+            //TODO:: Check for available Proposal and accordingly update the status to Updated or Pending Approval
             lateinit var outputContractState: ContractState
 
             when (inputProposalState.action) {

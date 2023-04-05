@@ -3,6 +3,7 @@ package com.r3.ncr.api.controller
 import com.google.common.io.ByteStreams.toByteArray
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.events.Publisher
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.ImportExportService
@@ -36,7 +37,8 @@ import java.util.*
 @RestController
 @RequestMapping("/impex")
 open class ImportExportController(private val importExportService: ImportExportService,
-                                  private val fileUploadLogService: FileUploadLogService) {
+                                  private val fileUploadLogService: FileUploadLogService,
+                                  private val publisher: Publisher) {
 
     val logger: Logger = LoggerFactory.getLogger(ImportExportController::class.java)
 
@@ -115,27 +117,6 @@ open class ImportExportController(private val importExportService: ImportExportS
         } catch (e: Exception) {
             e.printStackTrace()
             return ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message + " "+e.cause?.cause
-                ),
-                HttpStatus.INTERNAL_SERVER_ERROR
-            )
-        }
-    }
-
-    @PostMapping("/import/services")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    open fun uploadServiceBatchFile(
-        principal: Principal?,
-        @RequestParam("file") file: MultipartFile
-    ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file.")
-        return try {
-            executeImport(principal, FileType.service, file)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
                     e.message + " "+e.cause?.cause
@@ -271,7 +252,7 @@ open class ImportExportController(private val importExportService: ImportExportS
             )
         )
 
-        val executionResponse: ImportExecutionResponse = importExportService.performImport(principal?.name?:"unknown", importType, persistImportFile, File(summaryFilePath))
+        val executionResponse: ImportExecutionResponse = importExportService.performImport(principal?.name?:"unknown", importType, persistImportFile, File(summaryFilePath), saveFile.id!!)
 
         fileUploadLogService.saveFile(saveFile.copy(
             successCount = executionResponse.successCount,
@@ -280,8 +261,9 @@ open class ImportExportController(private val importExportService: ImportExportS
             summaryCheckSum = ImpexUtil.getCheckSum(File(summaryFilePath))
         ))
 
-        return ResponseEntity(executionResponse.copy(logId = saveFile.id), HttpStatus.OK)
+        publisher.publishEvent(saveFile.id.toString(), importType)
 
+        return ResponseEntity(executionResponse.copy(logId = saveFile.id), HttpStatus.OK)
     }
 
 }

@@ -1,4 +1,4 @@
-package com.r3.manawan.api.events
+package com.r3.ncr.api.events
 
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration

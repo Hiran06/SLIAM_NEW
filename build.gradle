@@ -150,13 +150,13 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         rpcUsers = [[ user: "corda", "password": "test", "permissions": ["ALL"]]]
         sshdPort 2222
         useTestClock true
-        extraConfig = [
+        /*extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
-                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/postgres",
-                "dataSourceProperties.dataSource.user"    : 'notary_node',
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/notary",
+                "dataSourceProperties.dataSource.user"    : 'postgres',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
-        ]
+        ]*/
     }
 
     node {
@@ -169,13 +169,13 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         rpcUsers = [[ user: "corda", "password": "test", "permissions": ["ALL"]]]
         sshdPort 2223
         useTestClock true
-        extraConfig = [
+        /*extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
-                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/postgres",
-                "dataSourceProperties.dataSource.user"    : 'ncr_node',
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/ncr",
+                "dataSourceProperties.dataSource.user"    : 'postgres',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
-        ]
+        ]*/
     }
 
     node {
@@ -188,13 +188,13 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         rpcUsers = [[ user: "corda", "password": "test", "permissions": ["ALL"]]]
         sshdPort 2224
         useTestClock true
-        extraConfig = [
+        /*extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
-                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/postgres",
-                "dataSourceProperties.dataSource.user"    : 'customer_node',
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/client",
+                "dataSourceProperties.dataSource.user"    : 'postgres',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
-        ]
+        ]*/
     }
 
 }
