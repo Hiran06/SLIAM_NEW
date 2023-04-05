@@ -42,7 +42,6 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const ClientSingleSite = () => {
   const [current, setCurrent] = useState('mail');
-  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [openRetireSiteModal, setOpenRetireSiteModal] = useState(false);
   const [openUpdateSiteModal, setOpenUpdateSiteModal] = useState(false);
   const [singleSite, setSingleSite] = useState<SiteType>();
@@ -64,37 +63,6 @@ const ClientSingleSite = () => {
     ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
   );
 
-  const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || ['0', ' 0'];
-    const latLon: LatLngTuple = [
-      Number(geotagPoint2[0]),
-      Number(geotagPoint2[1].substring(1)),
-    ];
-    return latLon;
-  };
-  const convertSiteDataToPin = (sites: any) => {
-    const site: SiteType = sites!;
-    const newSite: samplePinDataObj[] = [
-      {
-        address: ''.concat(
-          site.addressLine1!,
-          ', ',
-          site.city!,
-          ', ',
-          site.state!,
-          ' ',
-          site.postalCode!,
-          ', ',
-          site.country!
-        ),
-        serial: site.ncrSiteId!,
-        id: site.id!,
-        coords: convertGeotagData(site.geotag!),
-      },
-    ];
-    setMapData(newSite);
-    return newSite;
-  };
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -131,7 +99,6 @@ const ClientSingleSite = () => {
     try {
       const response = await SitesService.getSiteByID(siteID);
       setSingleSite(response.data);
-      convertSiteDataToPin(response.data);
       fetchSiteData();
     } catch (error) {
       console.log(error);
@@ -184,10 +151,6 @@ const ClientSingleSite = () => {
       setLoading(false);
     }
   };
-
-  useEffect(() => {
-    setMapData(mapData);
-  }, [mapData, setMapData]);
 
   const convertDate = (date: any) => {
     const datetime = new Date(date);
@@ -329,7 +292,7 @@ const ClientSingleSite = () => {
       </Col>
       <Col span={16}>
         <Card title="Current Site Location">
-          <AssetMap siteData={mapData!} height={576} />
+          <AssetMap siteData={[singleSite!]} height={576} />
         </Card>
       </Col>
       <Drawer

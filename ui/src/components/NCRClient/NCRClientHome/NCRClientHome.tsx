@@ -30,43 +30,7 @@ const NCRClientHome = () => {
   const location = useLocation();
   const lastSegment = location.pathname.split('/').pop();
 
-  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [tableData, setTableData] = useState<AssetType[]>();
-
-  const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || '0, 0';
-    const latLonArray = geotagPoint2.split(', ');
-    const latLon: LatLngTuple = [
-      Number(latLonArray[0]),
-      Number(latLonArray[1]),
-    ];
-    return latLon;
-  };
-  const getPendingAssetData = (sites: any) => {
-    const newAssetsList: samplePinDataObj[] = [];
-    // eslint-disable-next-line
-    const assetsList: AssetType[] = sites!;
-    for (let i = 0; i < assetsList?.length; i += 1) {
-      newAssetsList.push({
-        address: ''.concat(
-          assetsList[i].site?.addressLine1!,
-          ', ',
-          assetsList[i].site?.city!,
-          ', ',
-          assetsList[i].site?.state!,
-          ' ',
-          assetsList[i].site?.postalCode!,
-          ', ',
-          assetsList[i].site?.country!
-        ),
-        serial: assetsList[i].serialNbr!,
-        id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag!),
-      });
-    }
-    setMapData(newAssetsList);
-    return newAssetsList;
-  };
 
   const fetchAssetByStatus = async (status: string) => {
     try {
@@ -78,7 +42,6 @@ const NCRClientHome = () => {
         setAssetPending(response.data.length);
       }
       setTableData(response.data);
-      getPendingAssetData(response.data);
       console.log(response.data);
     } catch (error: any) {
       console.log(error);
@@ -289,7 +252,7 @@ const NCRClientHome = () => {
         </Col>
         <Col span={16}>
           <Card>
-            <AssetMap yellowData={mapData!} height={576} />
+            <AssetMap yellowData={tableData!} height={576} />
           </Card>
         </Col>
       </Row> */}

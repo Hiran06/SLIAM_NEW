@@ -27,41 +27,6 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
   tab,
 }) => {
   const [moveHistory, setMoveHistory] = useState<any>([]);
-  const [moveHistoryMap, setMoveHistoryMap] = useState<any>([]);
-
-  const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || ['0', ' 0'];
-    const latLon: LatLngTuple = [
-      Number(geotagPoint2[0]),
-      Number(geotagPoint2[1].substring(1)),
-    ];
-    return latLon;
-  };
-  const getAssetHistoryMapData = (sites: any) => {
-    const newAssetsList: samplePinDataObj[] = [];
-    // eslint-disable-next-line
-    const assetsList: AssetType[] = sites!;
-    for (let i = 0; i < assetsList?.length; i += 1) {
-      newAssetsList.push({
-        address: ''.concat(
-          assetsList[i].site?.addressLine1!,
-          ', ',
-          assetsList[i].site?.city!,
-          ', ',
-          assetsList[i].site?.state!,
-          ' ',
-          assetsList[i].site?.postalCode!,
-          ', ',
-          assetsList[i].site?.country!
-        ),
-        serial: assetsList[i].serialNbr!,
-        id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag),
-      });
-    }
-    setMoveHistoryMap(newAssetsList);
-    return newAssetsList;
-  };
 
   const getAssetHistory = async () => {
     try {
@@ -70,7 +35,6 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
         '?locationUpdated=true'
       );
       setMoveHistory(response);
-      getAssetHistoryMapData(response.data);
     } catch (error) {
       console.log(error);
     }
@@ -91,8 +55,8 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
         <>
           <AssetMap
             // eslint-disable-next-line
-            greenData={mapData!}
-            blueData={moveHistoryMap!}
+            greenData={[singleAsset!]}
+            blueData={moveHistory}
             height={576}
           />
         </>
