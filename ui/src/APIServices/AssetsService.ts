@@ -61,9 +61,13 @@ const getAssetByID = async (assetID: string) => {
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
-const getAssetHistory = async (assetID: string) => {
+const getAssetHistory = async (assetID: string, params?: string) => {
+  if (!params) params = '';
   try {
-    const response = await axiosDefault.get(`assets/${assetID}/history`, {});
+    const response = await axiosDefault.get(
+      `assets/${assetID}/history${params}`,
+      {}
+    );
     console.log(response);
     return response;
   } catch (error) {
@@ -144,9 +148,12 @@ const getAssetByCustomerID = async (customerID: string) => {
  * AxiosResponse which resolves either in an error or response data
  */
 
-const acceptAsset = async (assetID: string) => {
+const acceptProposal = async (assetID: string, proposalID: string) => {
   try {
-    const response = await axiosDefault.put(`assets/${assetID}/accept`, {});
+    const response = await axiosDefault.patch(
+      `assets/${assetID}/proposal/${proposalID}/accept`,
+      {}
+    );
     return response;
   } catch (error) {
     throw error;
@@ -161,9 +168,12 @@ const acceptAsset = async (assetID: string) => {
  * AxiosResponse which resolves either in an error or response data
  */
 
-const rejectAsset = async (assetID: string) => {
+const rejectProposal = async (assetID: string, proposalID: string) => {
   try {
-    const response = await axiosDefault.put(`assets/${assetID}/reject`, {});
+    const response = await axiosDefault.patch(
+      `assets/${assetID}/proposal/${proposalID}/reject`,
+      {}
+    );
     return response;
   } catch (error) {
     throw error;
@@ -181,6 +191,18 @@ const getAssetsByStatus = async (status: string, customerID?: string) => {
   }
 };
 
+const getPendingActions = async (assetID: string) => {
+  try {
+    const response = await axiosDefault.get(
+      `assets/${assetID}/pending-action`,
+      {}
+    );
+    return response;
+  } catch (error) {
+    throw error;
+  }
+};
+
 export default {
   getAssetsByContractID,
   getAssets,
@@ -191,6 +213,7 @@ export default {
   deleteAsset,
   updateAsset,
   getAssetByCustomerID,
-  acceptAsset,
-  rejectAsset,
+  acceptProposal,
+  rejectProposal,
+  getPendingActions,
 };

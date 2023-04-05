@@ -198,7 +198,7 @@ const ClientSingleSite = () => {
   return (
     <Row gutter={20} className="h-full">
       {contextHolder}
-      <Col span={24}>
+      {/* <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
             <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
@@ -212,7 +212,7 @@ const ClientSingleSite = () => {
           </Breadcrumb.Item>
           <Breadcrumb.Item>Site: {singleSite?.id}</Breadcrumb.Item>
         </Breadcrumb>
-      </Col>
+      </Col> */}
       <Col span={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">

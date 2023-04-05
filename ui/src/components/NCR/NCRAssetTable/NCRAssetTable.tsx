@@ -25,6 +25,7 @@ import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
+import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 
 interface TableParams {
@@ -52,14 +53,15 @@ const AssetTable: React.FC<tableDataProps> = ({
   searchFields,
 }) => {
   const { singleClient } = useClient();
-  const [loading, setLoading] = useState(false);
   const [loadingTable, setLoadingTable] = useState(false);
-  const [data, setData] = useState<AssetType[]>(tableData);
+  const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const { Search } = Input;
   const [searchField, setSearchField] = useState('Select Field');
+  const [openApprovalModal, setOpenApprovalModal] = useState(false);
   const { Option } = Select;
+  const [asset, setAsset] = useState({ ID: '', serial: '' });
 
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
@@ -67,20 +69,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     'PendingApproval',
     'Issue',
   ]);
-  const [retiredDropdownItems, setRetiredDropdownItems] = useState([
-    'Retired',
-    'Not Retired',
-  ]);
-  const [activeDropdownItems, setActiveDropdownItems] = useState([
-    'Active',
-    'Inactive',
-  ]);
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
 
   const convertDate = (d: string) => {
     const p = d.split('/');
@@ -90,6 +78,11 @@ const AssetTable: React.FC<tableDataProps> = ({
   const openViewContracts = (contractData: [ContractType]) => {
     setAssetContracts(contractData);
     setOpenContractsModal(true);
+  };
+
+  const getAssetApproval = async (ID: string, serial: string) => {
+    setAsset({ ID, serial });
+    setOpenApprovalModal(true);
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -150,7 +143,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       onFilter: (value: string, record) => record.status?.includes(value),
-      render: (text, { status }) => {
+      render: (text, { status, id, serialNbr }) => {
         let color = 'green';
         text = 'Active';
         if (status === 'Action Required') {
@@ -164,6 +157,20 @@ const AssetTable: React.FC<tableDataProps> = ({
         if (status === 'Retired') {
           color = 'gray';
           text = 'Retired';
+        }
+        if (status === 'PendingApproval') {
+          color = 'yellow';
+          text = 'Pending Approval';
+          return (
+            <Tag
+              color={color}
+              className="asset-approval-link"
+              key={status}
+              onClick={() => getAssetApproval(id!, serialNbr!)}
+            >
+              {text}
+            </Tag>
+          );
         }
         return (
           <Tag color={color} key={status}>
@@ -214,13 +221,11 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
   ];
-
-  useEffect(() => {
-    setData(tableData);
-  }, [tableData]);
-
   const onSearch = async (value: string) => {
     setLoadingTable(true);
+    if (value === 'Pending Approval') {
+      value = 'PendingApproval';
+    }
     let apiPath: string;
     if (isCustomer) {
       apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
@@ -238,28 +243,35 @@ const AssetTable: React.FC<tableDataProps> = ({
     }
   };
 
+  useEffect(() => {
+    setData(tableData);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tableData]);
+
   const selectBefore = (
-    <Select
-      defaultValue="Select Field"
-      placeholder="Select Field"
-      value={searchField}
-      onChange={(e) => setSearchField(e)}
-      style={{ width: 200 }}
-    >
-      {searchFields?.map((item) => {
-        return (
-          <Option key={item.id} value={item.id}>
-            {item.value}
-          </Option>
-        );
-      })}
-    </Select>
+    <>
+      <Select
+        defaultValue="Select Field"
+        placeholder="Select Field"
+        value={searchField}
+        onChange={(e) => setSearchField(e)}
+        style={{ width: 200 }}
+      >
+        {searchFields?.map((item) => {
+          return (
+            <Option key={item.id} value={item.id}>
+              {item.value}
+            </Option>
+          );
+        })}
+      </Select>
+    </>
   );
 
   return (
     <Row>
       <Col span={24}>
-        <Card title={tableTitle || 'Assets'} className="h-full">
+        <Card title={tableTitle !== '' ? tableTitle : ''} className="h-full">
           <div className="search-bar">
             <Search
               addonBefore={selectBefore}
@@ -271,7 +283,6 @@ const AssetTable: React.FC<tableDataProps> = ({
             />
           </div>
           <br />
-
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
@@ -280,6 +291,23 @@ const AssetTable: React.FC<tableDataProps> = ({
           />
         </Card>
       </Col>
+      <Modal
+        title={`Asset: Serial Number ${asset?.serial}`}
+        open={openApprovalModal}
+        onCancel={() => setOpenApprovalModal(false)}
+        width="80%"
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenApprovalModal(false)}
+          >
+            Close
+          </Button>,
+        ]}
+      >
+        <AssetPendingTasks assetID={asset.ID!} getSingleAsset={null} />
+      </Modal>
       <Modal
         title="Asset Contracts"
         open={openContractsModal}

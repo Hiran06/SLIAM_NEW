@@ -136,6 +136,7 @@ const ClientAssets = () => {
           <NCRAssetTable
             tableData={data!}
             tableAction={getSingleAssetView}
+            tableTitle="Assets"
             searchFields={[
               { id: 'status', value: 'Status' },
               { id: 'contractNbr', value: 'Contract Number' },

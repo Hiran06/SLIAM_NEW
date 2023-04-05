@@ -9,21 +9,18 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
+  notification,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-interface ContractType {
-  key: string;
-  serialNumber: string;
-  productID: string;
-  address: string;
-  owner: string;
-  lastUpdate: string;
-  status: string;
-  attachedContract: string;
-}
+import AssetsService from '../../APIServices/AssetsService';
+import { CustomerType } from '../../models/CustomerType';
+import { ServiceType } from '../../models/ServiceType';
+import { SiteType } from '../../models/SiteType';
+import Loader from '../Loader/Loader';
+
 interface TableParams {
   pagination?: TablePaginationConfig;
   sortField?: string;
@@ -31,88 +28,228 @@ interface TableParams {
   filters?: Record<string, FilterValue>;
 }
 
-interface PendingData {
-  key: string;
-  lastUpdate: string;
-  status: string;
-  reason: string;
+interface AssetPendingTasksProps {
+  assetID: string;
+  tab?: string;
+  getSingleAsset: any;
+  updated?: boolean;
 }
 
-const PendingData = [
-  {
-    key: '1',
-    lastUpdate: '2021-05-01',
-    status: 'pending approval',
-    reason: 'Change Location',
-  },
-];
+type PendingData = {
+  action: string;
+  actionOwner: string;
+  assetId: string;
+  createdAt: string;
+  customer: CustomerType;
+  proposalId: string;
+  retired: string;
+  services: ServiceType[];
+  site: SiteType;
+  softwareKeyId: string;
+  status: string;
+  updatedAt: string;
+};
 
-const AssetPendingTasks = () => {
-  const [data, setData] = useState<PendingData[]>();
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
+const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
+  assetID,
+  tab,
+  getSingleAsset,
+  updated,
+}) => {
+  const [pendingItems, setPendingItems] = useState<[]>();
   const [loading, setLoading] = useState(false);
+  const [loadingItems, setLoadingItems] = useState(false);
+  const [api, contextHolder] = notification.useNotification();
+  const [approvalLoading, setApprovalLoading] = useState(false);
+  const [rejectLoading, setRejectLoading] = useState(false);
+  const location = useLocation();
+  const url = location.pathname;
+
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
       pageSize: 10,
     },
   });
-  const navigate = useNavigate();
 
-  const getSingleContractView = (assetID: string) => {
-    navigate(`/dashboard/assets/${assetID}`);
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
+
+  const getPendingItems = async (value: string) => {
+    setLoadingItems(true);
+    try {
+      const response = await AssetsService.getPendingActions(value);
+      setPendingItems(response.data);
+      setLoadingItems(false);
+      if (!url.endsWith('ncr')) {
+        getSingleAsset();
+      }
+    } catch (error) {
+      setLoadingItems(false);
+      console.log(error);
+    }
+  };
+
+  const setAcceptProposal = async (assetNum: string, proposalID: string) => {
+    setApprovalLoading(true);
+    try {
+      const response = await AssetsService.acceptProposal(assetNum, proposalID);
+      setApprovalLoading(false);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Asset proposal accepted successfully'
+      );
+      getPendingItems(assetID);
+      return response;
+    } catch (error) {
+      openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
+      setApprovalLoading(false);
+      console.log(error);
+    }
+  };
+
+  const setRejectProposal = async (assetNum: string, proposalID: string) => {
+    setRejectLoading(true);
+    try {
+      const response = await AssetsService.rejectProposal(assetNum, proposalID);
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Asset proposal rejected successfully'
+      );
+      setRejectLoading(false);
+      getPendingItems(assetID);
+    } catch (error) {
+      openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
+      setRejectLoading(false);
+      console.log(error);
+    }
   };
 
   const columns: ColumnsType<PendingData> = [
     {
-      title: 'Task ID',
-      dataIndex: 'key',
-      key: 'key',
-      render: (text) => <p>{text}</p>,
+      title: 'Action',
+      dataIndex: 'action',
+      key: 'action',
+      render: (text) => <span>{text}</span>,
+    },
+    {
+      title: 'Owner',
+      dataIndex: 'actionOwner',
+      key: 'actionOwner',
+      render: (text) => <span>{text}</span>,
     },
     {
       title: 'Status',
+      key: 'status',
       dataIndex: 'status',
-      key: 'stats',
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.status?.includes(value),
+      render: (text, { status }) => {
+        let color = 'green';
+        if (status === 'Rejected') {
+          color = 'volcano';
+        }
+        if (status === 'Proposed') {
+          color = 'blue';
+        }
+        if (status === 'service change') {
+          color = 'yellow';
+        }
+        return (
+          <Tag
+            color={color}
+            key={status}
+            style={{ textTransform: 'capitalize' }}
+          >
+            {text}
+          </Tag>
+        );
+      },
     },
+    // {
+    //   title: 'Context',
+    //   dataIndex: 'reason',
+    //   key: 'reason',
+    // },
     {
-      title: 'Context',
-      dataIndex: 'reason',
-      key: 'reason',
+      title: '',
+      key: 'cta',
+      render: (_, record: any) => {
+        return (
+          <Space size="middle">
+            <Button
+              size="small"
+              type="primary"
+              loading={approvalLoading}
+              onClick={() =>
+                setAcceptProposal(record.assetId, record.proposalId)
+              }
+            >
+              Accept
+            </Button>
+
+            <Button
+              size="small"
+              type="primary"
+              danger
+              loading={rejectLoading}
+              onClick={() =>
+                setRejectProposal(record.assetId, record.proposalId)
+              }
+            >
+              Reject
+            </Button>
+          </Space>
+        );
+      },
     },
   ];
 
-  const fetchData = () => {
-    setLoading(true);
-    setTimeout(() => {
-      setData(PendingData);
-      setLoading(false);
-      setTableParams({
-        ...tableParams,
-        pagination: {
-          ...tableParams.pagination,
-          total: 10,
-          // 200 is mock data, you should read it from server
-          // total: data.totalCount,
-        },
-      });
-    }, 1000);
-  };
+  useEffect(() => {
+    if (tab === 'pending-tasks' && assetID !== undefined) {
+      getPendingItems(assetID);
+    }
+    if (updated && assetID !== undefined) {
+      getPendingItems(assetID);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assetID, tab, updated]);
 
   useEffect(() => {
-    fetchData();
+    if (assetID !== undefined) {
+      getPendingItems(assetID);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [assetID]);
   return (
     <Row className="h-full">
+      {contextHolder}
       <Col span={24}>
         <Card title="Pending Tasks" className="h-full">
-          <Table
-            columns={columns}
-            rowKey={(record) => record.key}
-            dataSource={PendingData}
-            pagination={tableParams.pagination}
-            loading={loading}
-          />
+          {loadingItems ? (
+            <Loader />
+          ) : (
+            <Table
+              columns={columns}
+              rowKey={(record) => record.proposalId}
+              dataSource={pendingItems}
+              pagination={tableParams.pagination}
+              loading={loading}
+            />
+          )}
         </Card>
       </Col>
     </Row>
