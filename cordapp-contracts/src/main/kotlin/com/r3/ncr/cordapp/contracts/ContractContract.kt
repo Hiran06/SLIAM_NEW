@@ -1,6 +1,5 @@
 package com.r3.ncr.cordapp.contracts
 
-import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.contract.ContractProposalState
 import com.r3.ncr.cordapp.states.contract.ContractState
 import net.corda.core.contracts.CommandData
@@ -18,12 +17,11 @@ class ContractContract : Contract {
         class ProposeIssue : Commands
         class ProposeDelete : Commands
         class ProposeUpdate : Commands
-        class AutoUpdate : Commands
+        class AutoAccept : Commands
         class Delete : Commands
         class Accept : Commands
         class Update : Commands
         class Reject : Commands
-        class Repropose : Commands
 
     }
 
@@ -68,7 +66,7 @@ class ContractContract : Contract {
                 }
             }
 
-            is Commands.AutoUpdate -> {
+            is Commands.AutoAccept -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
                     "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)
@@ -92,15 +90,6 @@ class ContractContract : Contract {
                     "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)
                     "This transaction should only output one state".using(tx.outputs.size == 1)
                     "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
-                }
-            }
-
-            is Commands.Repropose -> {
-                requireThat {
-                    "This transaction should only input one state".using(tx.inputs.size == 1)
-                    "This transaction should have one input ContractProposalState".using(tx.inputsOfType<ContractProposalState>().size == 1)
-                    "This transaction should only output one state".using(tx.outputs.size == 1)
-                    "This transaction should output one ContractProposalState".using(tx.outputsOfType<ContractProposalState>().size == 1)
                 }
             }
 

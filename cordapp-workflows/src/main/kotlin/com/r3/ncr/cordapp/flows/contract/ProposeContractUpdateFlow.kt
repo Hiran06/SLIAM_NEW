@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
@@ -21,14 +21,14 @@ import java.util.*
 object ProposeContractUpdateFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val contractUpdateData: ContractUpdateData) : FlowLogic<FlowResult<UUID>>() {
+    class Initiator(private val contractUpdateData: ContractUpdateData) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
-            val repository = serviceHub.cordaService(NcrRepository::class.java)
+            val repository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val inputContractStateAndRef: StateAndRef<ContractState>? = repository.findStateAndRefByContractId(contractUpdateData.contractId)
+            val inputContractStateAndRef: StateAndRef<ContractState> = repository.findStateAndRefByContractId(contractUpdateData.contractId)
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_CONTRACT, null, contractUpdateData.contractId.toString())
 
             val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
@@ -38,8 +38,14 @@ object ProposeContractUpdateFlow {
             val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
 
             // Creating the output.
-            val output = ContractProposalState(
-                contractStateRef = inputContractStateAndRef?.ref,
+            val outputContractState = inputContractStateAndRef.state.data.copy(
+                status = ContractStatus.PendingApproval,
+                updatedAt = serviceHub.localDateTime(),
+                actionOwner = ourIdentity.name.organisation
+            )
+
+            val updateProposalState = ContractProposalState(
+                contractStateRef = inputContractStateAndRef.ref,
                 status = ContractProposalStatus.Proposed,
                 contractId = contractUpdateData.contractId,
                 customerId = contractUpdateData.customerId,
@@ -57,7 +63,9 @@ object ProposeContractUpdateFlow {
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
             val txBuilder = TransactionBuilder(notary)
-            txBuilder.addOutputState(output, ContractContract.ID)
+            txBuilder.addOutputState(outputContractState, ContractContract.ID)
+            txBuilder.addOutputState(updateProposalState, ContractContract.ID)
+
             txBuilder.addCommand(Command(ContractContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
 
             // Signing the transaction ourselves.

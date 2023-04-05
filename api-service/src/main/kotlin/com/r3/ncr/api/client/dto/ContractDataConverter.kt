@@ -52,8 +52,8 @@ fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =
         updatedBy = null,
         createdAt = null,
         updatedAt = null,
-        services = services?.map{ ServiceDto(it) },
-        assets = assets?.map{AssetDto(null, it)},
+        services = services.map{ ServiceDto(it) },
+        assets = assets.map{AssetDto(null, it)},
         proposalRejectionReason = rejectionReason
     )
 

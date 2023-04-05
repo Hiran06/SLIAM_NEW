@@ -24,7 +24,7 @@ import java.time.LocalDateTime
 class SiteBulkImporter(private val siteRepository: SiteRepository, private val customerRepository: CustomerRepository) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(SiteBulkImporter::class.java)
 
-    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File): ImportExecutionResponse {
+    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val inBufferedReader = inputStream.bufferedReader()
 
@@ -45,7 +45,6 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
                 val siteName = csvRecord.get(2)
                 val originalCorp = csvRecord.get(3)
                 val branchNo = csvRecord.get(4)
-                val siteStatus = SiteStatus.valueOf(csvRecord.get(5))
                 val sitePulse = ImpexUtil.toBooleanVal(csvRecord.get(6))
                 val siteDuns = csvRecord.get(7)
                 val addressLine1 = csvRecord.get(8)
@@ -62,7 +61,7 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
                 val channelOrgCode = csvRecord.get(19)
                 val sitePrefLang = csvRecord.get(20)
 
-                val siteRecord = SiteRecord(ncrSiteId, customerNbr, siteName, originalCorp, branchNo, siteStatus, sitePulse, siteDuns,addressLine1, addressLine2, city, state, province, postalCode,county, country, geoTag, serviceLocationCode, siteUsage, channelOrgCode, sitePrefLang)
+                val siteRecord = SiteRecord(ncrSiteId, customerNbr, siteName, originalCorp, branchNo, SiteStatus.UnVerified, sitePulse, siteDuns,addressLine1, addressLine2, city, state, province, postalCode,county, country, geoTag, serviceLocationCode, siteUsage, channelOrgCode, sitePrefLang)
 
                 if(validateRecord(siteRecord)){
                     val optionalSite = siteRepository.findByNcrSiteId(ncrSiteId)

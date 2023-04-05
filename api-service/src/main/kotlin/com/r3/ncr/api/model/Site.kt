@@ -69,6 +69,12 @@ data class Site(
     @Column(name = "geotag")
     val geotag: String?,
 
+    @Column(name = "sugg_geotag")
+    val suggestedGeotag: String? = null,
+
+    @Column(name = "place_id")
+    val placeId: String? = null,
+
     @Column(name = "service_locationcode")
     val serviceLocationCode: String?,
 
@@ -100,43 +106,15 @@ data class Site(
     val isdeleted: Boolean = false
 
 ) {
-    constructor(ncrSiteId: String, name: String) : this(
-        "",
+
+    constructor(id: String?, ncrSiteId: String?, name: String?, addressLine1: String?, addressLine2: String?, city: String?, state: String?, province: String?, postalCode: String?, country: String?, county: String?, geotag: String?) : this(
+        id,
         ncrSiteId,
         null,
         name,
         "",
         "",
-        SiteStatus.Pending,
-        false,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now()
-    )
-
-    constructor(ncrSiteId: String, addressLine1: String?, addressLine2: String?,city: String, state: String?, province: String?, postalCode: String?, country: String, county: String?, geotag: String?) : this(
-        "",
-        ncrSiteId,
-        null,
-        "",
-        "",
-        "",
-        SiteStatus.Pending,
+        SiteStatus.UnVerified,
         false,
         "",
         addressLine1,
@@ -152,39 +130,16 @@ data class Site(
         "",
         "",
         "",
+        "",
+        "",
         "0",
         "0",
         LocalDateTime.now(),
         LocalDateTime.now()
     )
 
-    constructor(id: String?) : this(
-        id,
-        "",
-        null,
-        "",
-        "",
-        "",
-        SiteStatus.Pending,
-        false,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now()
-    )
+    constructor(id: String?, ncrSiteId: String?, name: String?) : this(id, ncrSiteId, name, "", "", null, null, null, null, null, null, null)
+    constructor(ncrSiteId: String?, name: String?): this(null, ncrSiteId, name)
+    constructor(id: String?) : this(id, "","")
 
 }

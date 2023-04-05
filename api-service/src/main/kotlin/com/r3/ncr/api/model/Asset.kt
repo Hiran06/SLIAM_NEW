@@ -20,13 +20,13 @@ data class Asset(
     val itemInstance: String?,
 
     @Column(name = "manufacturer")
-    val manufacturer: String,
+    val manufacturer: String?,
 
     @Column(name = "product_id")
-    val productId: String,
+    val productId: String?,
 
     @Column(name = "serial_nbr")
-    val serialNbr: String,
+    val serialNbr: String?,
 
     @Column(name = "software_key_id")
     val softwareKeyId: String?,
@@ -77,9 +77,24 @@ data class Asset(
     @ManyToMany(mappedBy = "assets", fetch = FetchType.LAZY)
     val contracts: MutableSet<Contract> = mutableSetOf(),
 
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
-    val services: MutableSet<Service> = mutableSetOf()
+    val services: MutableSet<Service> = mutableSetOf(),
+
+    @Column(name = "file_id")
+    val fileId: String? = null,
+
+    @Column(name = "ledger_id")
+    val ledgerId: String? = null,
+
+    @Column(name = "action_required")
+    val actionRequired: Boolean? = false,
+
+    @Column(name = "missing_attributes")
+    val missingAttributes: String? = null,
+
+    @Column(name = "service_mismatched")
+    val serviceMismatched: Boolean? = null
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
@@ -122,8 +137,11 @@ data class Asset(
 
     override fun hashCode(): Int {
         var result = assetType?.hashCode() ?: 0
-        result = 31 * result + productId.hashCode()
-        result = 31 * result + serialNbr.hashCode()
+        result = 31 * result + (productId?.hashCode() ?: 0)
+        result = 31 * result + (serialNbr?.hashCode() ?: 0)
+        result = 31 * result + (itemInstance?.hashCode() ?: 0)
+        result = 31 * result + (softwareKeyId?.hashCode() ?: 0)
+        result = 31 * result + (manufacturer?.hashCode() ?: 0)
         return result
     }
 

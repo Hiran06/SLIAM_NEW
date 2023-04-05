@@ -25,7 +25,7 @@ data class ContractRecord(
 )
 
 
-fun ContractRecord.toModel(id: String, createdBy: String, status: ContractStatus, customer: Customer, contractAssets: MutableSet<Asset>?, services: MutableSet<Service>?) = Contract(
+fun ContractRecord.toModel(id: String, createdBy: String, status: ContractStatus, customer: Customer, contractAssets: MutableSet<Asset>?, services: MutableSet<Service>?, fileId: String) = Contract(
     id = id,
     contractNbr = contractNbr!!,
     category = category!!,
@@ -41,10 +41,11 @@ fun ContractRecord.toModel(id: String, createdBy: String, status: ContractStatus
     isdeleted = false,
     customer = customer,
     assets = contractAssets?:mutableSetOf(),
-    services = services?:mutableSetOf()
+    services = services?:mutableSetOf(),
+    fileId = fileId
 )
 
-fun Contract.toUpdateModel(modifiedBy: String, status: ContractStatus, contractRecord: ContractRecord, customer: Customer, contractAssets: MutableSet<Asset>?, services: MutableSet<Service>?) = Contract(
+fun Contract.toUpdateModel(modifiedBy: String, status: ContractStatus, contractRecord: ContractRecord, customer: Customer, contractAssets: MutableSet<Asset>?, services: MutableSet<Service>?, fileId: String) = Contract(
     id = id,
     contractNbr = contractRecord.contractNbr!!,
     category = contractRecord.category?:ContractCategory.service,
@@ -60,5 +61,6 @@ fun Contract.toUpdateModel(modifiedBy: String, status: ContractStatus, contractR
     isdeleted = false,
     customer = customer,
     assets = contractAssets?:mutableSetOf(),
-    services = services?:mutableSetOf()
+    services = services?:mutableSetOf(),
+    fileId = fileId
 )
