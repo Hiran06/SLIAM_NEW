@@ -229,7 +229,7 @@ const ClientInfo = () => {
           <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
             <b>Contact Info and Location</b>
           </h1>
-          <AssetMap siteData={location} height={400} />
+          <AssetMap height={400} />
         </Card>
       </Col>
     </Row>

@@ -31,57 +31,18 @@ import { reconSite1, reconSite2 } from '../NCR/SingleAsset/SampleReconData';
 import './AssetLocationHistory.scss';
 
 interface AssetHistoryProps {
-  mapData?: any;
   reconMapData?: any;
-  mapHistoryData?: any;
   singleAsset?: any;
   tab?: string;
 }
 
 const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
-  mapData,
   reconMapData,
-  mapHistoryData,
   singleAsset,
   tab,
 }) => {
   const [moveHistory, setMoveHistory] = useState<any>([]);
-  const [moveHistoryMap, setMoveHistoryMap] = useState<any>([]);
   const [showReconciliation, setShowReconciliation] = useState<boolean>(false);
-
-  const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || ['0', ' 0'];
-    const latLon: LatLngTuple = [
-      Number(geotagPoint2[0]),
-      Number(geotagPoint2[1].substring(1)),
-    ];
-    return latLon;
-  };
-  const getAssetHistoryMapData = (sites: any) => {
-    const newAssetsList: samplePinDataObj[] = [];
-    // eslint-disable-next-line
-    const assetsList: AssetType[] = sites!;
-    for (let i = 0; i < assetsList?.length; i += 1) {
-      newAssetsList.push({
-        address: ''.concat(
-          assetsList[i].site?.addressLine1!,
-          ', ',
-          assetsList[i].site?.city!,
-          ', ',
-          assetsList[i].site?.state!,
-          ' ',
-          assetsList[i].site?.postalCode!,
-          ', ',
-          assetsList[i].site?.country!
-        ),
-        serial: assetsList[i].serialNbr!,
-        id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag),
-      });
-    }
-    setMoveHistoryMap(newAssetsList);
-    return newAssetsList;
-  };
 
   const getAssetHistory = async () => {
     try {
@@ -90,7 +51,6 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
         '?locationUpdated=true'
       );
       setMoveHistory(response);
-      getAssetHistoryMapData(response.data);
     } catch (error) {
       console.log(error);
     }
@@ -116,9 +76,9 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
         <>
           <AssetMap
             // eslint-disable-next-line
-            greenData={mapData!}
+            greenData={[singleAsset!]}
             redData={reconMapData!}
-            blueData={moveHistoryMap!}
+            blueData={moveHistory}
             height={721}
           />
         </>

@@ -122,38 +122,11 @@ const SingleAsset = () => {
     return newAssetsList;
   };
 
-  const getAssetReconciliationData = (sites: any) => {
-    const newAssetsList: samplePinDataObj[] = [];
-    // eslint-disable-next-line
-    const assetsList: SiteType[] = sites!;
-    for (let i = 0; i < assetsList?.length; i += 1) {
-      newAssetsList.push({
-        address: ''.concat(
-          assetsList[i].addressLine1!,
-          ', ',
-          assetsList[i].city!,
-          ', ',
-          assetsList[i].state!,
-          ' ',
-          assetsList[i].postalCode!,
-          ', ',
-          assetsList[i].country!
-        ),
-        serial: singleAsset?.serialNbr!,
-        id: singleAsset?.id!,
-        coords: convertGeotagData(assetsList[i].geotag),
-      });
-    }
-    setMapReconData(newAssetsList);
-    return newAssetsList;
-  };
-
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
       getSingleAssetLocationData(response.data);
-      getAssetReconciliationData([reconSite1, reconSite2]);
       fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
@@ -194,8 +167,7 @@ const SingleAsset = () => {
       key: 'location-history',
       children: (
         <AssetLocationHistory
-          mapData={mapData!}
-          reconMapData={mapReconData!}
+          reconMapData={[reconSite1, reconSite2]}
           singleAsset={singleAsset!}
           tab={current}
         />
