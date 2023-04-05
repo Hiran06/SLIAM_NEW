@@ -34,7 +34,6 @@ data class AssetState(
     val contractUpdated: Boolean = false,
     val serviceUpdated: Boolean = false,
     val ownerUpdated: Boolean = false,
-    val serviceMismatched: Boolean = false,
 
     val actionOwner: String,
     val updatedAt: LocalDateTime?,
@@ -62,7 +61,6 @@ data class AssetState(
                 contractUpdated,
                 serviceUpdated,
                 ownerUpdated,
-                serviceMismatched,
                 actionOwner,
                 updatedAt,
                 services,
@@ -79,6 +77,7 @@ data class AssetState(
 
 @CordaSerializable
 data class AssetData(
+    val assetId: UUID,
     val productId: String,
     val serialNbr: String,
     val serviceProviderId: UUID?,
@@ -93,18 +92,22 @@ data class AssetData(
 
 @CordaSerializable
 enum class AssetStatus {
+    OffLedgerCreate,
     PendingApproval,
     Initialized,
     Updated,
-    Retired
+    Retired,
+    Rejected
 }
 
 @CordaSerializable
-data class AssetIssueResult(
+data class AssetIdentifier(
     val assetId: UUID,
-    val proposalId: UUID
+    val ledgerId: UUID,
+    val status: AssetStatus,
+    val proposalId: UUID? = null
 ) {
     override fun toString(): String {
-        return "AssetIssueResult(assetId=$assetId, proposalId=$proposalId)"
+        return "AssetIdentifier(assetId=$assetId, ledgerId=$ledgerId, status=$status, proposalId=$proposalId)"
     }
 }

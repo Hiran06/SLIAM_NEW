@@ -24,7 +24,7 @@ import java.time.LocalDateTime
 class ServiceBulkImporter(private val serviceRepository: ServiceRepository, private val contractRepository: ContractRepository,private val assetRepository: AssetRepository) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(ServiceBulkImporter::class.java)
 
-    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File): ImportExecutionResponse {
+    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val inBufferedReader = inputStream.bufferedReader()
 

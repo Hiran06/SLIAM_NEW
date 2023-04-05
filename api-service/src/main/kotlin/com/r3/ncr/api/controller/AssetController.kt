@@ -4,9 +4,8 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.exception.SiteNotExistException
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.AssetService
-import com.r3.ncr.api.service.ServiceService
 import com.r3.ncr.api.service.SiteService
-import com.r3.ncr.cordapp.states.asset.AssetIssueResult
+import com.r3.ncr.cordapp.states.asset.AssetIdentifier
 import com.r3.ncr.cordapp.states.asset.AssetProposalAction
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import org.slf4j.Logger
@@ -38,7 +37,7 @@ class AssetController(
                     throw SiteNotExistException("Not a valid customer site: "+assetDto.site.id)
             }
 
-            val assetResult: AssetIssueResult? = assetService.proposeAssetIssuance(assetDto, principal.getName())
+            val assetResult: AssetIdentifier? = assetService.proposeAssetIssuance(assetDto, principal.getName())
             ResponseEntity(assetService.getAssetById(assetResult?.assetId.toString()).toAssetDto().copy(proposalId = assetResult?.proposalId.toString()), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(

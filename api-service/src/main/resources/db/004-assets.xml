@@ -85,6 +85,13 @@
             <column name="IS_DELETED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="false"/>
             </column>
+
+            <column name="FILE_ID" type="VARCHAR2(36)" />
+            <column name="LEDGER_ID" type="VARCHAR2(36)" />
+            <column name="ACTION_REQUIRED" type="BOOLEAN" />
+            <column name="MISSING_ATTRIBUTES" type="VARCHAR2(200)" />
+            <column name="SERVICE_MISMATCHED" type="BOOLEAN" />
+
         </createTable>
     </changeSet>
 

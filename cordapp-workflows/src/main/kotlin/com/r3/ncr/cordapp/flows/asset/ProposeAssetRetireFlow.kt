@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.AssetProposalAction
 import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
@@ -21,7 +21,7 @@ import java.util.*
 
 /**
  * Flow to propose the retirement of an Asset which require approval from the counterparty
- * On Acceptance of the Proposal by counterparty, Asset would be marked as retired on the ledger
+ * On Acceptance of the Proposal by counterparty, Asset status would be marked as retired on the ledger
  * */
 object ProposeAssetRetireFlow {
     @InitiatingFlow
@@ -31,7 +31,7 @@ object ProposeAssetRetireFlow {
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
-            val repository = serviceHub.cordaService(NcrRepository::class.java)
+            val repository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val inputAssetStateAndRef = repository.findStateAndRefByAssetId(UUID.fromString(assetId))
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetId)

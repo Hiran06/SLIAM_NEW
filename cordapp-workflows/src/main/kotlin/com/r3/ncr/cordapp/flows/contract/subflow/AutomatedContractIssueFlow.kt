@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.contract.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.StateAndRef
@@ -24,9 +24,9 @@ object AutomatedContractIssueFlow {
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
-            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
+            val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val contractStateRef : StateAndRef<ContractState>? = ncrRepository.findContractStateAndRefByContractNbr(contractData.contractNbr)
+            val contractStateRef : StateAndRef<ContractState>? = ledgerRepository.findContractStateAndRefByContractNbr(contractData.contractNbr)
             if(contractStateRef != null){
                 return FlowResult.Error(StatusCode.DUPLICATE_CONTRACT, null, contractStateRef.state.data.linearId.id.toString())
             }
@@ -54,9 +54,9 @@ object AutomatedContractIssueFlow {
                 actionOwner = ourIdentity.name.organisation
             )
 
-            val outputProposalState = ContractProposalState(
+            /*val outputProposalState = ContractProposalState(
                 contractStateRef = null,
-                status = ContractProposalStatus.Initialized,
+                status = ContractProposalStatus.AutoAccepted,
                 contractId = outputContractState.linearId.id,
                 customerId = contractData.customerId,
                 services = contractData.services,
@@ -69,16 +69,16 @@ object AutomatedContractIssueFlow {
                 updatedAt = serviceHub.localDateTime(),
                 actionOwner = ourIdentity.name.organisation,
                 action = ContractProposalAction.ISSUE
-            )
+            )*/
 
             //Compositing the transaction
             lateinit var txBuilder: TransactionBuilder
             try {
                 val txBuilder = TransactionBuilder(notary)
-                    .addOutputState(outputProposalState)
+                    //.addOutputState(outputProposalState)
                     .addOutputState(outputContractState)
-                    .addCommand(ContractContract.Commands.ProposeIssue(), listOf(owner.owningKey, client.owningKey))
-                    .addCommand(ContractContract.Commands.AutoUpdate(), listOf(owner.owningKey, client.owningKey))
+                    //.addCommand(ContractContract.Commands.ProposeIssue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(ContractContract.Commands.AutoAccept(), listOf(owner.owningKey, client.owningKey))
 
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {

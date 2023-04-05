@@ -14,7 +14,7 @@ class AssetQueryFlow(private val assetId: String): FlowLogic<FlowResult<AssetSta
     @Suspendable
     override fun call(): FlowResult<AssetState?> {
         val finderService = serviceHub.cordaService(AssetFinderService::class.java)
-        val asset: AssetState? = finderService.getAssetState(assetId = assetId)
+        val asset: AssetState? = finderService.getAssetStateById(assetId = assetId)
         return if(asset != null) FlowResult.Success(asset)
         else FlowResult.Error(StatusCode.NO_SUCH_ASSET, null)
     }

@@ -6,7 +6,6 @@ import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
-import java.util.UUID
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class AssetDto(
@@ -32,12 +31,17 @@ data class AssetDto(
     val site: SiteDto? = null,
     val contracts: List<ContractDto> = emptyList(),
     val services: List<ServiceDto> = emptyList(),
+    val ledgerId: String? = null,
+
+    val actionRequired: Boolean? = false,
+    val serviceMismatched: Boolean? = false,
+    val missingAttributes: String? = null,
 
     val proposalId: String? = null,
     val proposalStatus: AssetProposalStatus? = null,
     val proposalRejectionReason: String? = null
 
-) {
+    ) {
     constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?, softwareKeyId: String?) : this(
         id = id,
         itemInstance = itemInstance,
@@ -108,6 +112,10 @@ fun Asset.toAssetDto(): AssetDto {
         serviceProvider = serviceProvider?.let{ ServiceProviderDto(serviceProvider.id!!, serviceProvider.providerNbr, serviceProvider.providerName) },
         site = site?.toSiteDto(),
         services = services.map { it.toServiceDto() },
-        contracts = contracts.map{ ContractDto(it.id!!, it.contractNbr, null) }
+        contracts = contracts.map{ ContractDto(it.id!!, it.contractNbr, null) },
+        ledgerId = ledgerId,
+        actionRequired = actionRequired,
+        missingAttributes = missingAttributes,
+        serviceMismatched = serviceMismatched
     )
 }

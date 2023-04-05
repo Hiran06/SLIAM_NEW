@@ -87,12 +87,8 @@ data class AssetUpdateData(
 @CordaSerializable
 enum class AssetProposalStatus {
     Proposed,
-    Initialized,
-    AutoAccepted,
     Accepted,
-    Rejected,
-    Deleted,
-    Retired
+    Rejected
 }
 
 @CordaSerializable
