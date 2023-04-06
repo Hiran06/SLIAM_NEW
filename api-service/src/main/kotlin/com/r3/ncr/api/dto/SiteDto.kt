@@ -5,6 +5,7 @@ import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
 import java.time.LocalDateTime
+import javax.persistence.Column
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class SiteDto(
@@ -27,7 +28,6 @@ data class SiteDto(
     val county: String?,
     val country: String?,
     val geotag: List<String>?,
-    val placeId: String?,
     val serviceLocationCode: String?,
     val siteUsage: String?,
     val channelOrgCode: String?,
@@ -37,7 +37,12 @@ data class SiteDto(
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
     val active: Boolean? = true,
-    val suggestedGeotag: List<String>? = null
+
+    val previousResponseId: String? = null,
+    val placeId: String? = null,
+    val suggestedGeotag: List<String>? = null,
+    val suggestedAddress: String? = null
+
 ) {
     constructor(id: String? = null, ncrSiteId: String, customerId: String, name: String) : this(
         id,
@@ -58,7 +63,6 @@ data class SiteDto(
         "",
         "",
         null,
-        "",
         "",
         "",
         "",

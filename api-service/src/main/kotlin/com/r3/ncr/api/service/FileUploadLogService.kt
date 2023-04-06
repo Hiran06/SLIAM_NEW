@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import java.net.MalformedURLException
@@ -18,6 +19,7 @@ interface FileUploadLogService {
     fun listFile(pageable: Pageable): Page<FileUploadLog>
     fun listFile(fileType: FileType): List<FileUploadLog>
     fun loadFileAsResource(fileId: String):Resource?
+    fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus)
 
 }
 
@@ -42,6 +44,10 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
         } catch (ex: MalformedURLException) {
             throw IllegalArgumentException("File not found $fileId", ex)
         }
+
+    override fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus) {
+        fileUploadLogRepository.updateProgressStatus(fileId, progressStatus)
+    }
 
 }
 

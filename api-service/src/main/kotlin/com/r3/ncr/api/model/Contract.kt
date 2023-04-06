@@ -63,7 +63,7 @@ data class Contract(
     )
     val assets: MutableSet<Asset> = mutableSetOf(),
 
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "CONTRACT_ID")
     val services: MutableSet<Service> = mutableSetOf(),
 

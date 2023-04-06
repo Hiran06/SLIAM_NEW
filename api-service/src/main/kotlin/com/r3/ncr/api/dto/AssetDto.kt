@@ -35,7 +35,8 @@ data class AssetDto(
 
     val actionRequired: Boolean? = false,
     val serviceMismatched: Boolean? = false,
-    val missingAttributes: String? = null,
+    val mismatchedContractNos: List<String>? = null,
+    val missingAttributes: List<String>? = null,
 
     val proposalId: String? = null,
     val proposalStatus: AssetProposalStatus? = null,
@@ -115,7 +116,8 @@ fun Asset.toAssetDto(): AssetDto {
         contracts = contracts.map{ ContractDto(it.id!!, it.contractNbr, null) },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
-        missingAttributes = missingAttributes,
-        serviceMismatched = serviceMismatched
+        missingAttributes = missingAttributes?.split(","),
+        serviceMismatched = serviceMismatched,
+        mismatchedContractNos = mismatchedContracts?.split(",")
     )
 }

@@ -91,7 +91,7 @@
             <column name="ACTION_REQUIRED" type="BOOLEAN" />
             <column name="MISSING_ATTRIBUTES" type="VARCHAR2(200)" />
             <column name="SERVICE_MISMATCHED" type="BOOLEAN" />
-
+            <column name="MISMATCH_CONTRACT" type="VARCHAR2(200)" />
         </createTable>
     </changeSet>
 

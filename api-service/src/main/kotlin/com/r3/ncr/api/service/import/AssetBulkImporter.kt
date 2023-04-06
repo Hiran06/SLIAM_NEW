@@ -83,7 +83,7 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                         site = siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).get()
                     }
 
-                    val optionalAsset = assetRepository.findByProductIdAndSerialNbr(productId, serialNbr)
+                    val optionalAsset = assetRepository.findBySerialNbr(serialNbr)
                     if (optionalAsset.isPresent) {
                         val serviceSet = assetRecord.services.map{ Service(null, it, null, optionalAsset.get().id) }.toMutableSet()
                         assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Updated, assetRecord, customer, serviceProvider, site, serviceSet, fileId))
@@ -136,9 +136,9 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                 errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
             }
 
-            if(!assetRecord.ncrSiteId.isNullOrBlank() && !siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).isPresent){
+            /*if(!assetRecord.ncrSiteId.isNullOrBlank() && !siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).isPresent){
                 errorMessage.append(" # NCR Site Id ${assetRecord.ncrSiteId} is not available. Try uploading Site datasheet first")
-            }
+            }*/
         } catch(e: Exception){
             throw RecordValidationFailedException(" # Record validation failed")
         }
