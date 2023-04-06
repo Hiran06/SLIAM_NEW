@@ -65,7 +65,13 @@ data class Contract(
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
     @JoinColumn(name = "CONTRACT_ID")
-    val services: MutableSet<Service> = mutableSetOf()
+    val services: MutableSet<Service> = mutableSetOf(),
+
+    @Column(name = "file_id")
+    val fileId: String? = null,
+
+    @Column(name = "ledger_id")
+    val ledgerId: String? = null
 
 ) {
     constructor(id: String?, contractNbr: String, customer: Customer?) : this(

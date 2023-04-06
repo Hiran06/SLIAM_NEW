@@ -68,7 +68,7 @@ run vaultQuery contractStateType: com.r3.ncr.cordapp.states.asset.AssetProposalS
 ` flow start com.r3.ncr.cordapp.flows.asset.ProposeAssetUpdateFlow$Initiator updateAssetData: {"assetId":"877858d1-681a-4338-902b-00c79ecdee60","serviceProviderId":null,"softwareKeyId":"v2.251","siteId":"4db94601-f4c5-4f89-a950-fc8150f2b03f","customerId":"9c1e1f15-6534-46fa-ba70-a44a4ce6fca6","retired":false, "atDestination":false, "services": ["atm_reloca","atm_repairs"]}
 `
 # Accept
-` flow start com.r3.ncr.cordapp.flows.asset.AcceptAssetProposalFlow$Initiator proposalId: e730c20c-05fc-4855-b53c-b2c1afc0c954
+` flow start com.r3.ncr.cordapp.flows.asset.AcceptAssetProposalFlow$Initiator proposalId: cd2dd6f7-3a14-4a64-98f5-c42626fe2f3c
 `        
 # Reject
 ` flow start com.r3.ncr.cordapp.flows.asset.RejectAssetProposalFlow$Initiator proposalId: e730c20c-05fc-4855-b53c-b2c1afc0c954, rejectionReason: "Rejected by Incorrect Serial No"

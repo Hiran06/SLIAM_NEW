@@ -22,7 +22,7 @@ import java.time.LocalDateTime
 @Component
 class CustomerBulkImporter(private val customerRepository: CustomerRepository) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(CustomerBulkImporter::class.java)
-    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File): ImportExecutionResponse {
+    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val inBufferedReader = inputStream.bufferedReader()
 

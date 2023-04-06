@@ -24,7 +24,7 @@ data class AssetRecord(
 
 )
 
-fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, services: MutableSet<Service>?) = Asset(
+fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, services: MutableSet<Service>?, fileId: String) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -45,10 +45,11 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, cus
     customer = customer,
     serviceProvider = serviceProvider,
     site = site,
-    services = services?:mutableSetOf()
+    services = services?:mutableSetOf(),
+    fileId = fileId
 )
 
-fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, services: MutableSet<Service>?) = Asset(
+fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, services: MutableSet<Service>?, fileId: String) = Asset(
     id = id,
     assetType = assetRecord.assetType,
     itemInstance = assetRecord.itemInstance!!,
@@ -69,5 +70,6 @@ fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: A
     customer = customer,
     serviceProvider = serviceProvider,
     site = site,
-    services = services?:mutableSetOf()
+    services = services?:mutableSetOf(),
+    fileId = fileId
 )

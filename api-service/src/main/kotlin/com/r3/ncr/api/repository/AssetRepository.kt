@@ -1,6 +1,7 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
@@ -32,5 +33,17 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Transactional
     @Query("update Asset set isactive = false, isdeleted = true where id = :assetId")
     fun deleteAsset(assetId: String)
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set ledgerId = :ledgerId where id = :assetId")
+    fun setLedgerId(assetId: String, ledgerId: String)
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set status = :status where id = :assetId")
+    fun updateStatus(assetId: String, status: AssetStatus)
+
+    fun findByFileId(fileId: String): List<Asset>
 
 }

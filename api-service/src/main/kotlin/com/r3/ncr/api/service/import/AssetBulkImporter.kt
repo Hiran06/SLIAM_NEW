@@ -2,14 +2,21 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.RecordValidationFailedException
+import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.Service
+import com.r3.ncr.api.model.ServiceProvider
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.ServiceProviderRepository
 import com.r3.ncr.api.repository.SiteRepository
-import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.data.AssetRecord
+import com.r3.ncr.api.service.import.data.toModel
+import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
 import com.r3.ncr.cordapp.states.ServiceCategory
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.slf4j.Logger
@@ -20,13 +27,14 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.time.Duration
 import java.time.LocalDateTime
+import java.util.*
 
 
 @Component
-class AssetBulkImporter(private val assetService: AssetService, private val customerRepository: CustomerRepository, private val siteRepository: SiteRepository) : BaseBulkImporter() {
+class AssetBulkImporter(private val assetRepository: AssetRepository, private val serviceProviderRepository: ServiceProviderRepository, private val customerRepository: CustomerRepository, private val siteRepository: SiteRepository) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(AssetBulkImporter::class.java)
 
-    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File): ImportExecutionResponse {
+    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val inBufferedReader = inputStream.bufferedReader()
 
@@ -59,10 +67,34 @@ class AssetBulkImporter(private val assetService: AssetService, private val cust
 
                 val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId, serialNbr, softwareKeyId, owner, isRetired, customerNo, "", ncrSiteID, atDestination, serviceList)
 
-                if(validateRecord(assetRecord) &&
-                    assetService.automatedAssetCreateUpdate(assetRecord, modifiedBy).isNotBlank()){
-                        executionStatus = true
-                        successCount++
+                if(validateRecord(assetRecord)){
+                    var customer : Customer? = null
+                    if(!assetRecord.customerNbr.isNullOrBlank()){
+                        customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
+                    }
+
+                    var serviceProvider : ServiceProvider? = null
+                    if(!assetRecord.serviceProviderNbr.isNullOrBlank()){
+                        serviceProvider = serviceProviderRepository.findByProviderNbr(assetRecord.serviceProviderNbr!!).get()
+                    }
+
+                    var site: Site? = null
+                    if(!assetRecord.ncrSiteId.isNullOrBlank()){
+                        site = siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).get()
+                    }
+
+                    val optionalAsset = assetRepository.findByProductIdAndSerialNbr(productId, serialNbr)
+                    if (optionalAsset.isPresent) {
+                        val serviceSet = assetRecord.services.map{ Service(null, it, null, optionalAsset.get().id) }.toMutableSet()
+                        assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Updated, assetRecord, customer, serviceProvider, site, serviceSet, fileId))
+                    } else {
+                        val assetUUID = UUID.randomUUID().toString()
+                        val serviceSet = assetRecord.services.map{ Service(null, it, null, assetUUID) }.toMutableSet()
+                        assetRepository.save(assetRecord.toModel(assetUUID.toString(), modifiedBy, AssetStatus.OffLedgerCreate, customer, serviceProvider, site, serviceSet, fileId))
+                    }
+
+                    executionStatus = true
+                    successCount++
                 }else{
                     failedCount++
                 }

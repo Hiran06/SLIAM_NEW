@@ -75,13 +75,9 @@ data class ContractUpdateData(
 
 @CordaSerializable
 enum class ContractProposalStatus {
-    PendingApproval,
-    Initialized,
     Proposed,
     Accepted,
-    AutoAccepted,
-    Rejected,
-    Deleted
+    Rejected
 }
 
 @CordaSerializable

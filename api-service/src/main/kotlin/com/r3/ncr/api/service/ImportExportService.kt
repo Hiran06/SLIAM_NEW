@@ -12,7 +12,7 @@ import java.io.File
 
 interface ImportExportService {
 
-    fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File): ImportExecutionResponse
+    fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse
 
 }
 
@@ -25,27 +25,27 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
 
     private val logger: Logger = LoggerFactory.getLogger(ImportExportService::class.java)
 
-    override fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File): ImportExecutionResponse {
+    override fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
 
         return when (uploadType) {
             FileType.customer -> {
-                customerBulkImporter.processImportFile(userId, importFile, summaryFile)
+                customerBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             FileType.site -> {
-                siteBulkImporter.processImportFile(userId, importFile, summaryFile)
+                siteBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             FileType.asset -> {
-                assetBulkImporter.processImportFile(userId, importFile, summaryFile)
+                assetBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             FileType.service -> {
-                serviceBulkImporter.processImportFile(userId, importFile, summaryFile)
+                serviceBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             FileType.contract -> {
-                contractBulkImporter.processImportFile(userId, importFile, summaryFile)
+                contractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             else -> {

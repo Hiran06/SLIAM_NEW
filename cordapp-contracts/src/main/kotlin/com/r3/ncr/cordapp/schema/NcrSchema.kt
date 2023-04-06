@@ -83,9 +83,6 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "owner_updated")
         val ownerUpdated: Boolean?,
 
-        @Column(name = "service_mismatched")
-        val serviceMismatched: Boolean = false,
-
         @Column(name = "action_owner")
         val actionOwner: String,
 

@@ -15,7 +15,7 @@ data class SiteDto(
     val name: String?,
     val originalCorp: String?,
     val branchNo: String?,
-    val siteStatus: SiteStatus?,
+    val siteStatus: SiteStatus? = SiteStatus.UnVerified,
     val sitePulse: Boolean?,
     val siteDuns: String?,
     val addressLine1: String?,
@@ -27,6 +27,7 @@ data class SiteDto(
     val county: String?,
     val country: String?,
     val geotag: List<String>?,
+    val placeId: String?,
     val serviceLocationCode: String?,
     val siteUsage: String?,
     val channelOrgCode: String?,
@@ -35,16 +36,17 @@ data class SiteDto(
     val updatedBy: String?,
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val active: Boolean? = true
+    val active: Boolean? = true,
+    val suggestedGeotag: List<String>? = null
 ) {
-    constructor(ncrSiteId: String, customerId: String, name: String) : this(
-        "",
+    constructor(id: String? = null, ncrSiteId: String, customerId: String, name: String) : this(
+        id,
         ncrSiteId,
         customerId,
         name,
         "",
         "",
-        SiteStatus.Pending,
+        SiteStatus.UnVerified,
         false,
         "",
         "",
@@ -60,6 +62,7 @@ data class SiteDto(
         "",
         "",
         "",
+        "0",
         "0",
         "0",
         LocalDateTime.now(),
@@ -67,35 +70,7 @@ data class SiteDto(
         true
     )
 
-    constructor(id: String?) : this(
-        id,
-        "",
-        "",
-        "",
-        "",
-        "",
-        SiteStatus.Pending,
-        false,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        null,
-        "",
-        "",
-        "",
-        "",
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true
-    )
+    constructor(id: String?) : this(id, "", "", "")
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -183,6 +158,8 @@ fun SiteDto.toModel(createdBy: String) = Site(
     county = county,
     country = country,
     geotag = geotag?.joinToString(","),
+    suggestedGeotag = suggestedGeotag?.joinToString(","),
+    placeId = placeId,
     serviceLocationCode = serviceLocationCode,
     siteUsage = siteUsage,
     channelOrgCode = channelOrgCode,
@@ -215,6 +192,8 @@ fun Site.toSiteDto(): SiteDto = SiteDto(
     country = country,
     county = county,
     geotag = geotag?.split(","),
+    suggestedGeotag = suggestedGeotag?.split(","),
+    placeId = placeId,
     serviceLocationCode = serviceLocationCode,
     siteUsage = siteUsage,
     channelOrgCode = channelOrgCode,

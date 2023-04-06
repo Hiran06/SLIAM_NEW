@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
-import com.r3.ncr.cordapp.services.NcrRepository
+import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
@@ -30,13 +30,13 @@ object ProposeAssetUpdateFlow {
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
-            val ncrRepository = serviceHub.cordaService(NcrRepository::class.java)
+            val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val inputAssetStateAndRef: StateAndRef<AssetState>? = ncrRepository.findStateAndRefByAssetId(assetUpdateData.assetId)
+            val inputAssetStateAndRef: StateAndRef<AssetState> = ledgerRepository.findStateAndRefByAssetId(assetUpdateData.assetId)
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetUpdateData.assetId.toString())
 
-            val inputAssetState = inputAssetStateAndRef?.state?.data
-            if (inputAssetState?.customerId == null) {
+            val inputAssetState = inputAssetStateAndRef.state.data
+            if (inputAssetState.customerId == null) {
                 return FlowResult.Error(StatusCode.ASSET_WITHOUT_CUSTOMER, null, assetUpdateData.customerId.toString())
             }
 
@@ -46,8 +46,14 @@ object ProposeAssetUpdateFlow {
             val proposer = ourIdentity
             val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
 
+            val outputAssetState = inputAssetState.copy(
+                status = AssetStatus.PendingApproval,
+                updatedAt = serviceHub.localDateTime(),
+                actionOwner = ourIdentity.name.organisation
+            )
+
             // Creating the output.
-            val output = AssetProposalState(
+            val updateProposalState = AssetProposalState(
                 assetStateRef = inputAssetStateAndRef.ref,
                 status = AssetProposalStatus.Proposed,
                 assetId = assetUpdateData.assetId,
@@ -74,7 +80,8 @@ object ProposeAssetUpdateFlow {
 
             // Building the transaction.
             val txBuilder = TransactionBuilder(notary)
-            txBuilder.addOutputState(output, AssetContract.ID)
+            txBuilder.addOutputState(outputAssetState, AssetContract.ID)
+            txBuilder.addOutputState(updateProposalState, AssetContract.ID)
             txBuilder.addCommand(Command(AssetContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
 
             // Signing the transaction ourselves.
@@ -89,7 +96,6 @@ object ProposeAssetUpdateFlow {
             return FlowResult.Success(finalisedTx.tx.outputsOfType<AssetProposalState>().single().linearId.id)
         }
     }
-
 
     @InitiatedBy(Initiator::class)
     class Responder(val counterpartySession: FlowSession) : FlowLogic<SignedTransaction>() {
