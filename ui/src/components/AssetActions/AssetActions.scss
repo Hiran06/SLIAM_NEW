@@ -1,0 +1,26 @@
+.asset-actions {
+  .ant-list-items {
+    .ant-list-item {
+      &.action-item {
+        border: 1px solid #cf1322;
+        border-bottom: 1px solid #cf1322;
+        padding: 1rem;
+        justify-content: flex-start;
+
+        p {
+          padding: 1rem;
+          margin-bottom: 0;
+        }
+        .action-required {
+        }
+        .action-title {
+        }
+        .action-description {
+        }
+        .action-missing {
+          margin: 0 0.5rem;
+        }
+      }
+    }
+  }
+}

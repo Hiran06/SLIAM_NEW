@@ -25,6 +25,7 @@ import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
+import AssetActions from '../../AssetActions/AssetActions';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 
@@ -56,6 +57,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [loadingTable, setLoadingTable] = useState(false);
   const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
+  const [openActionModal, setOpenActionModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const { Search } = Input;
   const [searchField, setSearchField] = useState('Select Field');
@@ -85,6 +87,11 @@ const AssetTable: React.FC<tableDataProps> = ({
     setOpenApprovalModal(true);
   };
 
+  const getAssetActions = async (ID: string, serial: string) => {
+    setAsset({ ID, serial });
+    setOpenActionModal(true);
+  };
+
   const columns: ColumnsType<AssetType> = [
     {
       title: 'Action Required',
@@ -108,13 +115,14 @@ const AssetTable: React.FC<tableDataProps> = ({
           text = 'Action Required';
         }
         if (status === 'PendingApproval') {
-          color = 'yellow';
-          text = 'Pending Approval';
+          color = 'volcano';
+          text = 'Action Required';
           return (
             <Tag
               color={color}
               key={status}
-              onClick={() => getAssetApproval(id!, serialNbr!)}
+              className="asset-approval-link"
+              onClick={() => getAssetActions(id!, serialNbr!)}
             >
               {text}
             </Tag>
@@ -333,6 +341,23 @@ const AssetTable: React.FC<tableDataProps> = ({
           />
         </Card>
       </Col>
+      <Modal
+        title={`Action Required: Serial Number ${asset?.serial}`}
+        open={openActionModal}
+        onCancel={() => setOpenActionModal(false)}
+        width="80%"
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenActionModal(false)}
+          >
+            Close
+          </Button>,
+        ]}
+      >
+        <AssetActions assetID={asset.ID!} />
+      </Modal>
       <Modal
         title={`Asset: Serial Number ${asset?.serial}`}
         open={openApprovalModal}

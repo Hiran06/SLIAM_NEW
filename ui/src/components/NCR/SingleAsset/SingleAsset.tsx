@@ -52,7 +52,7 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleAsset = () => {
   const { singleClient } = useClient();
-  const [current, setCurrent] = useState('pending-tasks');
+  const [current, setCurrent] = useState('action-required');
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [tableData, setTableData] = useState<SiteType[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
@@ -411,7 +411,7 @@ const SingleAsset = () => {
       </Col>
       <Col span={20}>
         <Tabs
-          defaultActiveKey="1"
+          defaultActiveKey="action-required"
           className="custom-tabs"
           onTabClick={(key) => onChange(key)}
           items={items}
