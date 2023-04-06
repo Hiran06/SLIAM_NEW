@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { Card, Collapse, List, Alert, Tag } from 'antd';
+import { SmileOutlined } from '@ant-design/icons';
+import { Card, Collapse, List, Alert, Tag, Button, Result } from 'antd';
 import './AssetActions.scss';
 
 interface AssetActionsProps {
@@ -34,31 +35,38 @@ const AssetActions: React.FC<AssetActionsProps> = ({ assetID }) => {
 
   return (
     <Card title="Asset Actions" className="asset-actions">
-      <List
-        dataSource={data}
-        renderItem={(item) => (
-          <>
-            <List.Item className="action-item">
-              <p className="action-required">
-                <Tag color="red">[Action Required]</Tag>
-              </p>
-              <p className="action-title">{item.title}</p>
-              <p className="action-description">{item.description}</p>
-              {item.actions.map((action) => (
-                <Alert
-                  className="action-missing"
-                  key={item.id}
-                  message={action}
-                  type="error"
-                  showIcon
-                />
-              ))}
-            </List.Item>
+      {data.length !== 0 ? (
+        <List
+          dataSource={data}
+          renderItem={(item) => (
+            <>
+              <List.Item className="action-item">
+                <p className="action-required">
+                  <Tag color="red">[Action Required]</Tag>
+                </p>
+                <p className="action-title">{item.title}</p>
+                <p className="action-description">{item.description}</p>
+                {item.actions.map((action) => (
+                  <Alert
+                    className="action-missing"
+                    key={item.id}
+                    message={action}
+                    type="error"
+                    showIcon
+                  />
+                ))}
+              </List.Item>
 
-            <br />
-          </>
-        )}
-      />
+              <br />
+            </>
+          )}
+        />
+      ) : (
+        <Result
+          icon={<SmileOutlined />}
+          title="Great, no pending tasks for this asset!"
+        />
+      )}
     </Card>
   );
 };

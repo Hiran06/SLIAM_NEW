@@ -11,15 +11,13 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
-  TableProps,
   Modal,
   Input,
-  Cascader,
   Select,
+  Badge,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useNavigate } from 'react-router-dom';
+import { FilterValue } from 'antd/lib/table/interface';
 
 import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
@@ -69,7 +67,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     'Initialized',
     'Active',
     'PendingApproval',
-    'Issue',
+    'Updated',
   ]);
 
   const convertDate = (d: string) => {
@@ -104,35 +102,24 @@ const AssetTable: React.FC<tableDataProps> = ({
         })),
       ],
       filterMode: 'menu',
+      hidden: (record: any) => record.actionRequired === false,
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       onFilter: (value: string, record) => record.status?.includes(value),
-      render: (text, { status, id, serialNbr }) => {
-        let color = 'green';
-        text = 'Active';
-        if (status === 'Action Required') {
-          color = 'volcano';
-          text = 'Action Required';
-        }
-        if (status === 'PendingApproval') {
-          color = 'volcano';
-          text = 'Action Required';
+      render: (_, record: any) => {
+        if (record.actionRequired === true) {
           return (
             <Tag
-              color={color}
-              key={status}
+              color="volcano"
+              key={record.actionRequired}
               className="asset-approval-link"
-              onClick={() => getAssetActions(id!, serialNbr!)}
+              onClick={() => getAssetActions(record.id!, record.serialNbr!)}
             >
-              {text}
+              Action Required
+              <Badge count={3} className="badge-count" />
             </Tag>
           );
         }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
       },
     },
     {
@@ -199,9 +186,13 @@ const AssetTable: React.FC<tableDataProps> = ({
           color = 'volcano';
           text = 'Action Required';
         }
-        if (status === 'PendingApproval') {
-          color = 'yellow';
-          text = 'Pending Approval';
+        if (status === 'Updated') {
+          color = 'blue';
+          text = 'Updated';
+        }
+        if (status === 'Active') {
+          color = 'green';
+          text = 'Active';
         }
         if (status === 'Retired') {
           color = 'gray';
@@ -347,13 +338,15 @@ const AssetTable: React.FC<tableDataProps> = ({
         onCancel={() => setOpenActionModal(false)}
         width="80%"
         footer={[
-          <Button
-            key="back"
-            size="large"
-            onClick={() => setOpenActionModal(false)}
-          >
-            Close
-          </Button>,
+          <>
+            <Button
+              key="back"
+              size="large"
+              onClick={() => setOpenActionModal(false)}
+            >
+              Close
+            </Button>
+          </>,
         ]}
       >
         <AssetActions assetID={asset.ID!} />

@@ -40,6 +40,7 @@ import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
 import * as ROUTES from '../../../Routes/Routes';
+import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
@@ -321,10 +322,28 @@ const SingleAsset = () => {
           <ul className="AssetPropsList">
             <li>
               <p>
+                <span>Active: </span>
+                {singleAsset?.active ? (
+                  <Tag color="green">Active</Tag>
+                ) : (
+                  <Tag color="red">Inactive</Tag>
+                )}
+              </p>
+            </li>
+            <li>
+              <p>
+                {' '}
+                <span>Status: </span>
+                {statusUtil(singleAsset?.status!)}
+              </p>
+            </li>
+            <li>
+              <p>
                 <span>ID: </span>
                 {singleAsset?.id}
               </p>
             </li>
+
             <li>
               <p>
                 <span>Item Instance: </span>
@@ -381,13 +400,7 @@ const SingleAsset = () => {
                 {contractsAction(singleAsset?.contracts)}
               </p>
             </li>
-            <li>
-              <p>
-                {' '}
-                <span>Status: </span>
-                {singleAsset?.status}
-              </p>
-            </li>
+
             <li>
               <p>
                 <span>Created: </span>
@@ -398,12 +411,6 @@ const SingleAsset = () => {
               <p>
                 <span>Last Updated: </span>
                 {convertDate(singleAsset?.updatedAt)}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Active: </span>
-                {singleAsset?.active ? 'Active' : 'Inactive'}
               </p>
             </li>
           </ul>

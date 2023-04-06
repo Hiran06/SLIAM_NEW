@@ -31,4 +31,5 @@ export type AssetType = {
   customer?: CustomerType;
   services?: [ServiceType];
   site?: SiteType;
+  actionRequired?: boolean;
 };

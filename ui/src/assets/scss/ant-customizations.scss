@@ -290,3 +290,12 @@ tr.ant-table-row.ant-table-row-level-0 {
     }
   }
 }
+
+.ant-tag {
+  position: relative;
+  .badge-count {
+    position: absolute;
+    top: -10px;
+    right: -15px;
+  }
+}

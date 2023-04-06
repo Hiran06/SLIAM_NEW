@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+import { SmileOutlined } from '@ant-design/icons';
 import {
   Button,
   Row,
@@ -10,6 +11,7 @@ import {
   TablePaginationConfig,
   Tag,
   notification,
+  Result,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -242,13 +244,23 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
           {loadingItems ? (
             <Loader />
           ) : (
-            <Table
-              columns={columns}
-              rowKey={(record) => record.proposalId}
-              dataSource={pendingItems}
-              pagination={tableParams.pagination}
-              loading={loading}
-            />
+            <>
+              {pendingItems?.length === 0 ? (
+                <Result
+                  icon={<SmileOutlined />}
+                  title="Great, no actions pending!"
+                  extra={<Button type="primary">Next</Button>}
+                />
+              ) : (
+                <Table
+                  columns={columns}
+                  rowKey={(record) => record.proposalId}
+                  dataSource={pendingItems}
+                  pagination={tableParams.pagination}
+                  loading={loading}
+                />
+              )}
+            </>
           )}
         </Card>
       </Col>
