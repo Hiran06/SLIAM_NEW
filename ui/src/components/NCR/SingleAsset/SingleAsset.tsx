@@ -68,10 +68,64 @@ const SingleAsset = () => {
   const [updated, setUpdated] = useState(false);
   const navigate = useNavigate();
 
+  const fetchAssetData = async (contractID: string) => {
+    setLoadingServices(true);
+    if (contractID !== undefined) {
+      try {
+        await ContractsService.getAllActiveContractServices(contractID).then(
+          (response) => {
+            if (response.data.length >= 0) {
+              setServiceData(response.data);
+              setLoadingServices(false);
+            } else {
+              setLoadingServices(false);
+            }
+          }
+        );
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  };
+
+  const convertGeotagData = (geotagPoint: string | undefined) => {
+    const geotagPoint2 = geotagPoint || ['0', ' 0'];
+    const latLon: LatLngTuple = [
+      Number(geotagPoint2[0]),
+      Number(geotagPoint2[1].substring(1)),
+    ];
+    return latLon;
+  };
+  const getSingleAssetLocationData = (sites: any) => {
+    const newAssetsList: samplePinDataObj[] = [];
+    // eslint-disable-next-line
+    const asset: AssetType = sites!;
+    newAssetsList.push({
+      address: ''.concat(
+        asset.site?.addressLine1!,
+        ', ',
+        asset.site?.city!,
+        ', ',
+        asset.site?.state!,
+        ' ',
+        asset.site?.postalCode!,
+        ', ',
+        asset.site?.country!
+      ),
+      serial: asset.serialNbr!,
+      id: asset.id!,
+      coords: convertGeotagData(asset.site?.geotag),
+    });
+    setMapData(newAssetsList);
+    return newAssetsList;
+  };
+
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
+      getSingleAssetLocationData(response.data);
+      fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
     }

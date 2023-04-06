@@ -1,11 +1,17 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+
 import React, { useEffect, useState } from 'react';
 
 import { Card, Empty, Tabs, TabsProps } from 'antd';
+import { LatLngTuple } from 'leaflet';
 
 import AssetsService from '../../APIServices/AssetsService';
+import { AssetType } from '../../models/AssetType';
+import { samplePinDataObj } from '../../models/PinDataType';
 import AssetMap from '../AssetMap/AssetMap';
 import MoveHistoryTable from '../NCR/SingleAsset/MoveHistoryTable';
-import { moveHistory1 } from '../NCR/SingleAsset/SampleMoveHistory';
 
 interface AssetHistoryProps {
   mapData?: any;
@@ -21,9 +27,10 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
   tab,
 }) => {
   const [moveHistory, setMoveHistory] = useState<any>([]);
+
   const getAssetHistory = async () => {
     try {
-      const response = AssetsService.getAssetHistory(
+      const response = await AssetsService.getAssetHistory(
         singleAsset.id,
         '?locationUpdated=true'
       );
@@ -48,8 +55,8 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
         <>
           <AssetMap
             // eslint-disable-next-line
-            greenData={mapData!}
-            blueData={mapHistoryData!}
+            greenData={[singleAsset!]}
+            blueData={moveHistory}
             height={576}
           />
         </>

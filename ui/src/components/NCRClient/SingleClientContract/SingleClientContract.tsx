@@ -81,48 +81,13 @@ const SingleClientContract = () => {
     {
       label: 'Assets',
       key: 'assets',
-      children: <ContractAssets assetData={assetData!} mapData={mapData!} />,
+      children: <ContractAssets assetData={assetData!} />,
     },
   ];
-  const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || '0, 0';
-    const latLonArray = geotagPoint2.split(', ');
-    const latLon: LatLngTuple = [
-      Number(latLonArray[0]),
-      Number(latLonArray[1]),
-    ];
-    return latLon;
-  };
-  const getContractAssetData = (sites: any) => {
-    const newAssetsList: samplePinDataObj[] = [];
-    // eslint-disable-next-line
-    const assetsList: AssetType[] = sites!;
-    for (let i = 0; i < assetsList?.length; i += 1) {
-      newAssetsList.push({
-        address: ''.concat(
-          assetsList[i].site?.addressLine1!,
-          ', ',
-          assetsList[i].site?.city!,
-          ', ',
-          assetsList[i].site?.state!,
-          ' ',
-          assetsList[i].site?.postalCode!,
-          ', ',
-          assetsList[i].site?.country!
-        ),
-        serial: assetsList[i].serialNbr!,
-        id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag!),
-      });
-    }
-    setMapData(newAssetsList);
-    return newAssetsList;
-  };
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssetsByContractID(contractID);
       setAssetData(response.data);
-      getContractAssetData(response.data);
     } catch (error: any) {
       console.log(error);
     }
