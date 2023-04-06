@@ -20,8 +20,7 @@ interface ImportExportService {
 class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImporter,
                               private val contractBulkImporter: ContractBulkImporter,
                               private val assetBulkImporter: AssetBulkImporter,
-                              private val siteBulkImporter: SiteBulkImporter,
-                              private val serviceBulkImporter: ServiceBulkImporter) : ImportExportService {
+                              private val siteBulkImporter: SiteBulkImporter) : ImportExportService {
 
     private val logger: Logger = LoggerFactory.getLogger(ImportExportService::class.java)
 
@@ -38,10 +37,6 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
 
             FileType.asset -> {
                 assetBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            FileType.service -> {
-                serviceBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             FileType.contract -> {

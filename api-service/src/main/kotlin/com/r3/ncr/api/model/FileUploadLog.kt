@@ -1,6 +1,7 @@
 package com.r3.ncr.api.model
 
 import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.enums.FileUploadStatus
 import javax.persistence.Column
 import javax.persistence.Entity
 import javax.persistence.EnumType
@@ -53,9 +54,13 @@ data class FileUploadLog(
     var uploadedBy: String,
 
     @Column(name = "uploaded_at")
-    val uploadedAt: LocalDateTime
+    val uploadedAt: LocalDateTime,
+
+    @Column(name = "progress_status")
+    @Enumerated(EnumType.STRING)
+    val progressStatus: FileUploadStatus?
 
 ) {
-    constructor( uuid: String?, fileLocation: String, srcFile: String, srcChecksum: String, fileType: FileType, summaryFile: String, summaryChecksum: String, uploadedBy: String) : this(
-        uuid, fileLocation, srcFile,summaryFile,srcChecksum,summaryChecksum,0,0,0L, fileType, uploadedBy, LocalDateTime.now())
+    constructor( uuid: String?, fileLocation: String, srcFile: String, srcChecksum: String, fileType: FileType, summaryFile: String, summaryChecksum: String, uploadedBy: String, status: FileUploadStatus) : this(
+        uuid, fileLocation, srcFile,summaryFile,srcChecksum,summaryChecksum,0,0,0L, fileType, uploadedBy, LocalDateTime.now(), FileUploadStatus.Default)
 }

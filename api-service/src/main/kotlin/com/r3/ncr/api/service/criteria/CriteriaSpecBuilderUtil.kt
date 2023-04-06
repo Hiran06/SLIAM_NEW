@@ -22,19 +22,23 @@ object CriteriaSpecBuilderUtil {
 
             paramMap?.let{
                 if (!paramMap["status"].isNullOrEmpty()) {
-                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"), AssetStatus.valueOf(paramMap["status"]!!))))
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"),
+                        AssetStatus.valueOf(paramMap["status"]!!))))
                 }
 
                 if (!paramMap["productId"].isNullOrEmpty()) {
-                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("productId"), paramMap["productId"])))
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("productId"),
+                        paramMap["productId"])))
                 }
 
                 if (!paramMap["serialNbr"].isNullOrEmpty()) {
-                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("serialNbr"), paramMap["serialNbr"])))
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("serialNbr"),
+                        paramMap["serialNbr"])))
                 }
 
                 if (!paramMap["retired"].isNullOrEmpty()) {
-                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isretired"),  ImpexUtil.toBooleanVal(paramMap["retired"]))))
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isretired"),
+                        ImpexUtil.toBooleanVal(paramMap["retired"]))))
                 }
 
                 if (!paramMap["contractId"].isNullOrEmpty()) {
@@ -98,8 +102,40 @@ object CriteriaSpecBuilderUtil {
                 }
 
                 if (!paramMap["atDestination"].isNullOrEmpty()) {
-                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("atDestination"), ImpexUtil.toBooleanVal(paramMap["atDestination"]))))
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("atDestination"),
+                        ImpexUtil.toBooleanVal(paramMap["atDestination"]))))
                 }
+
+                if (!paramMap["serviceMismatched"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("serviceMismatched"),
+                        ImpexUtil.toBooleanVal(paramMap["serviceMismatched"]))))
+                }
+
+                if (!paramMap["actionRequired"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("actionRequired"),
+                        ImpexUtil.toBooleanVal(paramMap["actionRequired"]))))
+                }
+
+                if (!paramMap["isMissingData"].isNullOrEmpty() && ImpexUtil.toBooleanVal(paramMap["isMissingData"])) {
+                    predicates.add(criteriaBuilder.and(
+                        criteriaBuilder.notEqual(root.get<Any>("missingAttributes"),""))
+                    )
+
+                    predicates.add(criteriaBuilder.and(
+                        criteriaBuilder.notEqual(root.get<Any>("missingAttributes"),null))
+                    )
+                }
+
+                if (!paramMap["siteStatus"].isNullOrEmpty()) {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.`in`(
+                                root.join<Asset, Site>("site").get<Any>("siteStatus")
+                            ).value(paramMap["siteStatus"])
+                        )
+                    )
+                }
+
             }
             criteriaBuilder.and(*predicates.toTypedArray())
         }
