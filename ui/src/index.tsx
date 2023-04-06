@@ -1,28 +1,18 @@
 import React from 'react';
 
-import { ConfigProvider } from 'antd';
 import ReactDOM from 'react-dom';
 
 import App from './App';
 import { AuthProvider } from './auth/AuthProvider';
 import reportWebVitals from './reportWebVitals';
+import 'antd/dist/antd.less';
 import './index.scss';
 
 ReactDOM.render(
   <React.StrictMode>
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: '#2c9912',
-          colorLink: '#2c9912',
-          colorPrimaryTextHover: '#00b96b',
-        },
-      }}
-    >
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </ConfigProvider>
+    <AuthProvider>
+      <App />
+    </AuthProvider>
   </React.StrictMode>,
   document.getElementById('root')
 );
