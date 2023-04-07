@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.extensions.readInstanceProperty
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.enum.MandatoryAssetAttribute
@@ -30,14 +31,20 @@ class AssetAuditServiceImpl(
         val logger: Logger = LoggerFactory.getLogger(AssetAuditServiceImpl::class.java)
     }
 
-    @Scheduled(fixedRate = 10000)
+    /**
+     * Scheduled Job to Audit the Asset for case such as missing.
+     * frequency could be once in midnight
+    */
+    @Scheduled(cron = "*/10 * * * * *")
     override fun auditAllAsset() : List<String>? {
-        logger.info("Scheduler started for Audit Asset")
-        val assets = assetRepository.findAll()
-        assets.forEach {
-            auditSingleAsset(it.id!!)
+        logger.info("Audit Asset Scheduler started")
+        val t = System.currentTimeMillis()
+        val assetIds = assetRepository.listAllActiveAssetId()
+        assetIds.forEach {
+            auditSingleAsset(it)
         }
-        return assets.map{it.id!!}.toList()
+        logger.info("Audit Asset Scheduler completed for Asset Count: ${assetIds.size} in "+(System.currentTimeMillis() - t)+" ms")
+        return assetIds
     }
 
     override fun auditSingleAsset(assetId: String): String {
@@ -83,7 +90,7 @@ class AssetAuditServiceImpl(
         val asset: Asset = assetRepository.findById(assetId).get()
         val missingAttribute: MutableList<String> = mutableListOf()
         for(attribute in MandatoryAssetAttribute.values().toList()){
-            val propertyValue: Any? = this.readInstanceProperty(asset, attribute.entityProperty)
+            val propertyValue: Any? = readInstanceProperty(asset, attribute.entityProperty)
 
             if(propertyValue == null){
                 missingAttribute.add(attribute.name)
@@ -96,15 +103,5 @@ class AssetAuditServiceImpl(
             assetRepository.setMissingAttributeAndActionRequired(assetId, missingAttribute.joinToString (separator = ","),true)
         }
     }
-
-    @Suppress("UNCHECKED_CAST")
-    private fun <R> readInstanceProperty(instance: Any, propertyName: String): R {
-        val property = instance::class.members
-            // don't cast here to <Any, R>, it would succeed silently
-            .first { it.name == propertyName } as KProperty1<Any, *>
-        // force a invalid cast exception if incorrect type here
-        return property.get(instance) as R
-    }
-
 
 }
