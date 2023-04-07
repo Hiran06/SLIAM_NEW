@@ -9,6 +9,7 @@ import org.keycloak.KeycloakPrincipal
 import org.keycloak.adapters.springsecurity.token.KeycloakAuthenticationToken
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
+import kotlin.reflect.KProperty1
 
 fun Principal?.getName() = this?.let { (it as KeycloakAuthenticationToken).name } ?: "unknown"
 
@@ -27,4 +28,13 @@ fun getActionOwnerByRole(): String {
     }else {
         Parties.CLIENT.partyName
     }
+}
+
+@Suppress("UNCHECKED_CAST")
+fun <R> readInstanceProperty(instance: Any, propertyName: String): R {
+    val property = instance::class.members
+        // don't cast here to <Any, R>, it would succeed silently
+        .first { it.name == propertyName } as KProperty1<Any, *>
+    // force a invalid cast exception if incorrect type here
+    return property.get(instance) as R
 }

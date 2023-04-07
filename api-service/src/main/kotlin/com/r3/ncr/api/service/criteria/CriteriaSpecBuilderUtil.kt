@@ -117,13 +117,10 @@ object CriteriaSpecBuilderUtil {
                 }
 
                 if (!paramMap["isMissingData"].isNullOrEmpty() && ImpexUtil.toBooleanVal(paramMap["isMissingData"])) {
-                    predicates.add(criteriaBuilder.and(
-                        criteriaBuilder.notEqual(root.get<Any>("missingAttributes"),""))
-                    )
-
-                    predicates.add(criteriaBuilder.and(
-                        criteriaBuilder.notEqual(root.get<Any>("missingAttributes"),null))
-                    )
+                    predicates.add(criteriaBuilder.or(
+                        criteriaBuilder.isNull(root.get<Any>("missingAttributes")),
+                        criteriaBuilder.notEqual(root.get<Any>("missingAttributes"),"")
+                    ))
                 }
 
                 if (!paramMap["siteStatus"].isNullOrEmpty()) {
