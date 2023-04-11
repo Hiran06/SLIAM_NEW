@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+/* eslint-disable no-nested-ternary */
 import React, { useCallback, useEffect, useState } from 'react';
 
 import { Button } from 'antd';
@@ -213,15 +214,25 @@ const AssetMap: React.FC<Props> = ({
             key={`landmark-${index}`}
             position={coord}
             icon={redIcon}
-            title={'LOCATION MISMATCH '.concat(
-              'Serial: ',
-              redDataPinObj[index].serial!,
-              '\n',
-              ' Logged Address: ',
-              redDataPinObj[index].address!,
-              '; Current Location: ',
-              redDataPinObj[index].coords!.toString()
-            )}
+            title={
+              redData[index]?.site?.siteStatus === 'LocationMismatch'
+                ? 'LOCATION MISMATCH '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
+                    ' Logged Address: ',
+                    redDataPinObj[index].address!,
+                    '; Current Location: ',
+                    redDataPinObj[index].coords!.toString()
+                  )
+                : 'UNVERIFIED ADDRESS '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
+                    ' Address: ',
+                    redDataPinObj[index].address!
+                  )
+            }
             eventHandlers={{
               click: (e) => {
                 navigate(
@@ -237,15 +248,23 @@ const AssetMap: React.FC<Props> = ({
             }}
           >
             <Popup>
-              {'LOCATION MISMATCH '.concat(
-                'Serial: ',
-                redDataPinObj[index].serial!,
-                '\n',
-                ' Logged Address: ',
-                redDataPinObj[index].address!,
-                '; Current Location: ',
-                redDataPinObj[index].coords!.toString()
-              )}
+              {redData[index]?.site?.siteStatus === 'LocationMismatch'
+                ? 'LOCATION MISMATCH '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
+                    ' Logged Address: ',
+                    redDataPinObj[index].address!,
+                    '; Current Location: ',
+                    redDataPinObj[index].coords!.toString()
+                  )
+                : 'UNVERIFIED ADDRESS '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
+                    ' Address: ',
+                    redDataPinObj[index].address!
+                  )}
             </Popup>
           </Marker>
         ))}
@@ -329,13 +348,35 @@ const AssetMap: React.FC<Props> = ({
             // eslint-disable-next-line react/no-array-index-key
             key={`landmark-${index}`}
             position={coord}
-            icon={greenIcon}
-            title={'Site No.: '.concat(
-              siteDataPinObj[index].serial!,
-              '\n',
-              'Address: ',
-              siteDataPinObj[index].address!
-            )}
+            icon={
+              siteData[index]?.siteStatus === 'Verified' ? greenIcon : redIcon
+            }
+            title={
+              siteData[index]?.siteStatus === 'Verified'
+                ? 'Site No.: '.concat(
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    'Address: ',
+                    siteDataPinObj[index].address!
+                  )
+                : siteData[index]?.siteStatus === 'LocationMismatch'
+                ? 'LOCATION MISMATCH '.concat(
+                    'Serial: ',
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    ' Logged Address: ',
+                    siteDataPinObj[index].address!,
+                    '; Current Location: ',
+                    siteDataPinObj[index].coords!.toString()
+                  )
+                : 'UNVERIFIED ADDRESS '.concat(
+                    'Serial: ',
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    ' Address: ',
+                    siteDataPinObj[index].address!
+                  )
+            }
             eventHandlers={{
               click: (e) => {
                 navigate(getPath().concat('/sites/', siteData[index].id!));
@@ -349,12 +390,30 @@ const AssetMap: React.FC<Props> = ({
             }}
           >
             <Popup>
-              {'Site No.: '.concat(
-                siteDataPinObj[index].serial!,
-                '\n',
-                '\nAddress: ',
-                siteDataPinObj[index].address!
-              )}
+              {siteData[index]?.siteStatus === 'Verified'
+                ? 'Site No.: '.concat(
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    'Address: ',
+                    siteDataPinObj[index].address!
+                  )
+                : siteData[index]?.siteStatus === 'LocationMismatch'
+                ? 'LOCATION MISMATCH '.concat(
+                    'Serial: ',
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    ' Logged Address: ',
+                    siteDataPinObj[index].address!,
+                    '; Current Location: ',
+                    siteDataPinObj[index].coords!.toString()
+                  )
+                : 'UNVERIFIED ADDRESS '.concat(
+                    'Serial: ',
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    ' Address: ',
+                    siteDataPinObj[index].address!
+                  )}
             </Popup>
           </Marker>
         ))}
