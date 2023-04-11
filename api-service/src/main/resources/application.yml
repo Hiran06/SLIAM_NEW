@@ -76,7 +76,7 @@ management:
               down: 200
 
 uploads-dir: ./csv-files/
-
+validate-address-apikey:
 ---
 spring:
   profiles: local
@@ -91,6 +91,7 @@ keycloak:
   auth-server-url: http://keycloak:8180
 
 uploads-dir: ./csv-files/
+validate-address-apikey:
 
 ---
 spring:
@@ -132,3 +133,4 @@ corda-rpc:
     username: ${NODE_NOTARY_USERNAME}
     password: ${NODE_NOTARY_PASSWORD}
 uploads-dir: /home/spring/csv-files
+validate-address-apikey:

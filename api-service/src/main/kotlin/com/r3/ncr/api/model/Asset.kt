@@ -74,7 +74,7 @@ data class Asset(
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
     val site: Site?,
 
-    @ManyToMany(mappedBy = "assets", fetch = FetchType.LAZY)
+    @ManyToMany(mappedBy = "assets", fetch = FetchType.EAGER)
     val contracts: MutableSet<Contract> = mutableSetOf(),
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
@@ -94,7 +94,10 @@ data class Asset(
     val missingAttributes: String? = null,
 
     @Column(name = "service_mismatched")
-    val serviceMismatched: Boolean? = null
+    val serviceMismatched: Boolean? = null,
+
+    @Column(name = "mismatch_contract")
+    val mismatchedContracts: String? = null
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(

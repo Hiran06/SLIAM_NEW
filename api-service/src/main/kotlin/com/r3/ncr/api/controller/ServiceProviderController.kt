@@ -29,9 +29,6 @@ class ServiceProviderController(private var serviceProviderService: ServiceProvi
     fun createServiceProvider(principal: Principal?, @RequestBody serviceProviderDto: ServiceProviderDto): ResponseEntity<Any?> {
         return try {
             val serviceProviderId = serviceProviderService.createServiceProvider(serviceProviderDto.toModel(principal.getName()))
-            serviceProviderId.let{
-                userService.createSubGroup(serviceProviderDto.providerNbr!!, serviceProviderDto.providerName, UserGroup.NCR_CLIENT_GROUP.groupName)
-            }
             ResponseEntity(serviceProviderService.getServiceProviderById(serviceProviderId).toServiceProviderDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(

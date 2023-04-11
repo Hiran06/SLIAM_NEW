@@ -1,8 +1,8 @@
 package com.r3.ncr.api.controller
 
-import com.google.common.io.ByteStreams.toByteArray
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.events.Publisher
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
@@ -19,7 +19,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
-import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.util.StringUtils
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
@@ -27,8 +26,6 @@ import java.io.File
 import java.io.FileInputStream
 import java.nio.file.Files
 import java.nio.file.Paths
-import java.nio.file.StandardCopyOption
-import java.security.MessageDigest
 import java.security.Principal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -248,7 +245,8 @@ open class ImportExportController(private val importExportService: ImportExportS
                 importType,
                 summaryFileName,
                 "",
-                principal?.name?:"unknown"
+                principal?.name?:"unknown",
+                FileUploadStatus.InProgress
             )
         )
 
@@ -258,7 +256,8 @@ open class ImportExportController(private val importExportService: ImportExportS
             successCount = executionResponse.successCount,
             failedCount = executionResponse.failedCount,
             executionTime = executionResponse.executionTime,
-            summaryCheckSum = ImpexUtil.getCheckSum(File(summaryFilePath))
+            summaryCheckSum = ImpexUtil.getCheckSum(File(summaryFilePath)),
+            progressStatus = FileUploadStatus.OffLRecorded
         ))
 
         publisher.publishEvent(saveFile.id.toString(), importType)
