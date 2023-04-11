@@ -15,6 +15,7 @@ import org.springframework.context.event.ContextRefreshedEvent
 import org.springframework.context.event.EventListener
 import org.springframework.scheduling.TaskScheduler
 import org.springframework.scheduling.support.CronTrigger
+import org.springframework.stereotype.Service
 import java.util.Collections
 import java.util.HashMap
 
@@ -24,10 +25,8 @@ interface ScheduleTaskService {
     fun listScheduledTasks(): List<TaskDefinition>
 }
 
-class ScheduleTaskServiceImpl(
-    private val scheduler: TaskScheduler,
-    private val conn: CordaRPCConnection
-) : ScheduleTaskService {
+@Service
+class ScheduleTaskServiceImpl(private val scheduler: TaskScheduler) : ScheduleTaskService {
 
     private val tasks: MutableMap<String, ScheduledFuture<*>?> = mutableMapOf()
     private val taskDefinitions: MutableMap<String, TaskDefinition> = mutableMapOf()
@@ -57,14 +56,13 @@ class ScheduleTaskServiceImpl(
             mapToObject(value, Class.forName(key).kotlin)
         }
         val scheduledTask = scheduler.schedule(
-            ScheduleTaskRunner(conn.proxy, taskDefinition, constructorParameters),
+            ScheduleTaskRunner(taskDefinition, constructorParameters),
             CronTrigger(taskDefinition.cronExpression, TimeZone.getTimeZone(TimeZone.getDefault().id))
         )
         tasks[taskId] = scheduledTask
     }
 
     class ScheduleTaskRunner(
-        private val rpcProxy: CordaRPCOps,
         private val taskDefinition: TaskDefinition,
         private val constructorParameters: List<Any>
     ) : Runnable {

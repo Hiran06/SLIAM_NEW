@@ -19,7 +19,7 @@
             <column name="NAME" type="VARCHAR2(50)" />
             <column name="ORIGINAL_CORP" type="VARCHAR2(20)" />
             <column name="BRANCH_NO" type="VARCHAR2(20)" />
-            <column name="SITE_STATUS" type="VARCHAR2(15)" />
+            <column name="SITE_STATUS" type="VARCHAR2(20)" />
             <column name="SITE_PULSE" type="BOOLEAN" defaultValueBoolean="false" />
             <column name="SITE_DUNS" type="VARCHAR2(15)" />
             <column name="ADDRESS_LINE1" type="VARCHAR2(80)" />
@@ -31,8 +31,6 @@
             <column name="COUNTY" type="VARCHAR2(20)" />
             <column name="COUNTRY" type="VARCHAR2(20)" />
             <column name="GEOTAG" type="VARCHAR2(30)" />
-            <column name="SUGG_GEOTAG" type="VARCHAR2(30)" />
-            <column name="PLACE_ID" type="VARCHAR2(50)" />
             <column name="SERVICE_LOCATIONCODE" type="VARCHAR2(10)" />
             <column name="SITE_USAGE" type="VARCHAR2(30)" />
             <column name="CHANNEL_ORGCODE" type="VARCHAR2(10)" />
@@ -61,6 +59,11 @@
             <column name="IS_DELETED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="true"/>
             </column>
+
+            <column name="PREV_RESP_ID" type="VARCHAR2(50)" />
+            <column name="PLACE_ID" type="VARCHAR2(50)" />
+            <column name="SUGG_GEOTAG" type="VARCHAR2(30)" />
+            <column name="SUGG_ADDRESS" type="VARCHAR2(250)" />
 
         </createTable>
         <addUniqueConstraint tableName="SITES" columnNames="NCR_SITE_ID"/>

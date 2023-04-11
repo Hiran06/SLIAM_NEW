@@ -1,11 +1,10 @@
 package com.r3.ncr.api.events.listener
 
+import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.events.AssetBulkImportEvent
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.FileUploadLogService
-import java.math.BigDecimal
-import java.util.UUID
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationListener
@@ -30,6 +29,6 @@ class AssetBulkImportEventListener(
                 logger.error("Issue for on-ledger process of Asset", e)
             }
         }
-        //fileUploadLogService.updateProgressStatus(event.message, Status.Completed)
+        fileUploadLogService.updateProgressStatus(event.message, FileUploadStatus.Completed)
     }
 }

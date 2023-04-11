@@ -56,78 +56,7 @@
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "/login",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"username\": \"pramod.yadav@r3.com\",\n    \"password\": \"admin\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/login",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"login"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Sat, 04 Feb 2023 19:22:46 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"access_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI3U043SzJZZ0I3T3JabWNhVUpBVy1RTkFMT1pMRTNQT1ZYcWhnc2Fsbl9VIn0.eyJleHAiOjE2NzU1Mzg4NjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiMmQyYWQ5NGEtZmE5Yy00ZTljLWJlYjktYzU3NGE0MDUzMTNhIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6IjEwNDUxOTk0LTJkOGQtNDY2My1iZGY4LTUwZjJlZjg4MTU2ZCIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsibWFuYWdlLXJlYWxtIiwibWFuYWdlLXVzZXJzIiwib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiMTA0NTE5OTQtMmQ4ZC00NjYzLWJkZjgtNTBmMmVmODgxNTZkIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.V_331ITNrHEQnAY9ZjsHKOv76rVt0sRwjOtyiY80g5rO9XSrYRQ4d2MTtF_igkhwzGACAXziYQDWh_64UbevqTwVeqMaE7sbY9X6CUTdGLWn2maLeeo9fDQVywBgNjzY9GHJO9stWXKmE47x8_G_CdC_TJaPUwngT1rV5y9KTWYIxpmS-L6vIsyyJBnJSsHO_upe2UTtJ8cAaIuYPJjvk_TnCyIDYLUsUfz3eCBqyrlRgZ0qaJEiBbD48a1m_0bEPKLvEwvMniSHhgh0oovOUbyjr5-DfIkeFVvCQvoxNI6FpueLe6r5HRqoc-QHkjAPY9Lks5h4xuMQ9oJFzv173g\",\n    \"expires_in\": 300,\n    \"refresh_expires_in\": 1800,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwY2NiMzFjZS0xN2UyLTQwNzgtYmQ1MS0zNjZmMTllNDNkZmQifQ.eyJleHAiOjE2NzU1NDAzNjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiNmQ5YTg3MzEtNDBmZi00YmYyLWFjY2YtY2ZhZjUwZDczNGFjIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQifQ.sV_gfpMfofIX1o_ANF5Y9LFkLGOCF89FLsBrh8VJwoo\",\n    \"token_type\": \"Bearer\",\n    \"id_token\": null,\n    \"not-before-policy\": 0,\n    \"session_state\": \"10451994-2d8d-4663-bdf8-50f2ef88156d\",\n    \"scope\": \"profile email\",\n    \"error\": null,\n    \"error_description\": null,\n    \"error_uri\": null\n}"
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "Logout session",
@@ -179,78 +108,56 @@
 							]
 						}
 					},
-					"response": [
+					"response": []
+				},
+				{
+					"name": "/refreshAccessToken",
+					"event": [
 						{
-							"name": "/login",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"username\": \"pramod.yadav@r3.com\",\n    \"password\": \"admin\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/login",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"login"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Sat, 04 Feb 2023 19:22:46 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"access_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI3U043SzJZZ0I3T3JabWNhVUpBVy1RTkFMT1pMRTNQT1ZYcWhnc2Fsbl9VIn0.eyJleHAiOjE2NzU1Mzg4NjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiMmQyYWQ5NGEtZmE5Yy00ZTljLWJlYjktYzU3NGE0MDUzMTNhIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6IjEwNDUxOTk0LTJkOGQtNDY2My1iZGY4LTUwZjJlZjg4MTU2ZCIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsibWFuYWdlLXJlYWxtIiwibWFuYWdlLXVzZXJzIiwib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiMTA0NTE5OTQtMmQ4ZC00NjYzLWJkZjgtNTBmMmVmODgxNTZkIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.V_331ITNrHEQnAY9ZjsHKOv76rVt0sRwjOtyiY80g5rO9XSrYRQ4d2MTtF_igkhwzGACAXziYQDWh_64UbevqTwVeqMaE7sbY9X6CUTdGLWn2maLeeo9fDQVywBgNjzY9GHJO9stWXKmE47x8_G_CdC_TJaPUwngT1rV5y9KTWYIxpmS-L6vIsyyJBnJSsHO_upe2UTtJ8cAaIuYPJjvk_TnCyIDYLUsUfz3eCBqyrlRgZ0qaJEiBbD48a1m_0bEPKLvEwvMniSHhgh0oovOUbyjr5-DfIkeFVvCQvoxNI6FpueLe6r5HRqoc-QHkjAPY9Lks5h4xuMQ9oJFzv173g\",\n    \"expires_in\": 300,\n    \"refresh_expires_in\": 1800,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwY2NiMzFjZS0xN2UyLTQwNzgtYmQ1MS0zNjZmMTllNDNkZmQifQ.eyJleHAiOjE2NzU1NDAzNjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiNmQ5YTg3MzEtNDBmZi00YmYyLWFjY2YtY2ZhZjUwZDczNGFjIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQifQ.sV_gfpMfofIX1o_ANF5Y9LFkLGOCF89FLsBrh8VJwoo\",\n    \"token_type\": \"Bearer\",\n    \"id_token\": null,\n    \"not-before-policy\": 0,\n    \"session_state\": \"10451994-2d8d-4663-bdf8-50f2ef88156d\",\n    \"scope\": \"profile email\",\n    \"error\": null,\n    \"error_description\": null,\n    \"error_uri\": null\n}"
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response payload contains id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"access_token\");",
+									"});",
+									"",
+									"pm.collectionVariables.set(\"access_token\", pm.response.json().access_token);",
+									"pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh_token);"
+								],
+								"type": "text/javascript"
+							}
 						}
-					]
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"refreshToken\": \"{{refresh_token}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/refreshAccessToken",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"refreshAccessToken"
+							]
+						}
+					},
+					"response": []
 				},
 				{
 					"name": "KeycloakLogout session",
@@ -309,78 +216,7 @@
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "/login",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"username\": \"pramod.yadav@r3.com\",\n    \"password\": \"admin\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/login",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"login"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Sat, 04 Feb 2023 19:22:46 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"access_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI3U043SzJZZ0I3T3JabWNhVUpBVy1RTkFMT1pMRTNQT1ZYcWhnc2Fsbl9VIn0.eyJleHAiOjE2NzU1Mzg4NjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiMmQyYWQ5NGEtZmE5Yy00ZTljLWJlYjktYzU3NGE0MDUzMTNhIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6IjEwNDUxOTk0LTJkOGQtNDY2My1iZGY4LTUwZjJlZjg4MTU2ZCIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsibWFuYWdlLXJlYWxtIiwibWFuYWdlLXVzZXJzIiwib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiMTA0NTE5OTQtMmQ4ZC00NjYzLWJkZjgtNTBmMmVmODgxNTZkIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.V_331ITNrHEQnAY9ZjsHKOv76rVt0sRwjOtyiY80g5rO9XSrYRQ4d2MTtF_igkhwzGACAXziYQDWh_64UbevqTwVeqMaE7sbY9X6CUTdGLWn2maLeeo9fDQVywBgNjzY9GHJO9stWXKmE47x8_G_CdC_TJaPUwngT1rV5y9KTWYIxpmS-L6vIsyyJBnJSsHO_upe2UTtJ8cAaIuYPJjvk_TnCyIDYLUsUfz3eCBqyrlRgZ0qaJEiBbD48a1m_0bEPKLvEwvMniSHhgh0oovOUbyjr5-DfIkeFVvCQvoxNI6FpueLe6r5HRqoc-QHkjAPY9Lks5h4xuMQ9oJFzv173g\",\n    \"expires_in\": 300,\n    \"refresh_expires_in\": 1800,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwY2NiMzFjZS0xN2UyLTQwNzgtYmQ1MS0zNjZmMTllNDNkZmQifQ.eyJleHAiOjE2NzU1NDAzNjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiNmQ5YTg3MzEtNDBmZi00YmYyLWFjY2YtY2ZhZjUwZDczNGFjIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQifQ.sV_gfpMfofIX1o_ANF5Y9LFkLGOCF89FLsBrh8VJwoo\",\n    \"token_type\": \"Bearer\",\n    \"id_token\": null,\n    \"not-before-policy\": 0,\n    \"session_state\": \"10451994-2d8d-4663-bdf8-50f2ef88156d\",\n    \"scope\": \"profile email\",\n    \"error\": null,\n    \"error_description\": null,\n    \"error_uri\": null\n}"
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "Keycloak User Session Logout",
@@ -439,78 +275,7 @@
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "/login",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"username\": \"pramod.yadav@r3.com\",\n    \"password\": \"admin\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/login",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"login"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Sat, 04 Feb 2023 19:22:46 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"access_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI3U043SzJZZ0I3T3JabWNhVUpBVy1RTkFMT1pMRTNQT1ZYcWhnc2Fsbl9VIn0.eyJleHAiOjE2NzU1Mzg4NjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiMmQyYWQ5NGEtZmE5Yy00ZTljLWJlYjktYzU3NGE0MDUzMTNhIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6IjEwNDUxOTk0LTJkOGQtNDY2My1iZGY4LTUwZjJlZjg4MTU2ZCIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsibWFuYWdlLXJlYWxtIiwibWFuYWdlLXVzZXJzIiwib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiMTA0NTE5OTQtMmQ4ZC00NjYzLWJkZjgtNTBmMmVmODgxNTZkIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.V_331ITNrHEQnAY9ZjsHKOv76rVt0sRwjOtyiY80g5rO9XSrYRQ4d2MTtF_igkhwzGACAXziYQDWh_64UbevqTwVeqMaE7sbY9X6CUTdGLWn2maLeeo9fDQVywBgNjzY9GHJO9stWXKmE47x8_G_CdC_TJaPUwngT1rV5y9KTWYIxpmS-L6vIsyyJBnJSsHO_upe2UTtJ8cAaIuYPJjvk_TnCyIDYLUsUfz3eCBqyrlRgZ0qaJEiBbD48a1m_0bEPKLvEwvMniSHhgh0oovOUbyjr5-DfIkeFVvCQvoxNI6FpueLe6r5HRqoc-QHkjAPY9Lks5h4xuMQ9oJFzv173g\",\n    \"expires_in\": 300,\n    \"refresh_expires_in\": 1800,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwY2NiMzFjZS0xN2UyLTQwNzgtYmQ1MS0zNjZmMTllNDNkZmQifQ.eyJleHAiOjE2NzU1NDAzNjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiNmQ5YTg3MzEtNDBmZi00YmYyLWFjY2YtY2ZhZjUwZDczNGFjIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQifQ.sV_gfpMfofIX1o_ANF5Y9LFkLGOCF89FLsBrh8VJwoo\",\n    \"token_type\": \"Bearer\",\n    \"id_token\": null,\n    \"not-before-policy\": 0,\n    \"session_state\": \"10451994-2d8d-4663-bdf8-50f2ef88156d\",\n    \"scope\": \"profile email\",\n    \"error\": null,\n    \"error_description\": null,\n    \"error_uri\": null\n}"
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "Keycloak endpoint info",
@@ -546,78 +311,7 @@
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "/login",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"username\": \"pramod.yadav@r3.com\",\n    \"password\": \"admin\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/login",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"login"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Sat, 04 Feb 2023 19:22:46 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"access_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI3U043SzJZZ0I3T3JabWNhVUpBVy1RTkFMT1pMRTNQT1ZYcWhnc2Fsbl9VIn0.eyJleHAiOjE2NzU1Mzg4NjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiMmQyYWQ5NGEtZmE5Yy00ZTljLWJlYjktYzU3NGE0MDUzMTNhIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6IjEwNDUxOTk0LTJkOGQtNDY2My1iZGY4LTUwZjJlZjg4MTU2ZCIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsibWFuYWdlLXJlYWxtIiwibWFuYWdlLXVzZXJzIiwib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiMTA0NTE5OTQtMmQ4ZC00NjYzLWJkZjgtNTBmMmVmODgxNTZkIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.V_331ITNrHEQnAY9ZjsHKOv76rVt0sRwjOtyiY80g5rO9XSrYRQ4d2MTtF_igkhwzGACAXziYQDWh_64UbevqTwVeqMaE7sbY9X6CUTdGLWn2maLeeo9fDQVywBgNjzY9GHJO9stWXKmE47x8_G_CdC_TJaPUwngT1rV5y9KTWYIxpmS-L6vIsyyJBnJSsHO_upe2UTtJ8cAaIuYPJjvk_TnCyIDYLUsUfz3eCBqyrlRgZ0qaJEiBbD48a1m_0bEPKLvEwvMniSHhgh0oovOUbyjr5-DfIkeFVvCQvoxNI6FpueLe6r5HRqoc-QHkjAPY9Lks5h4xuMQ9oJFzv173g\",\n    \"expires_in\": 300,\n    \"refresh_expires_in\": 1800,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwY2NiMzFjZS0xN2UyLTQwNzgtYmQ1MS0zNjZmMTllNDNkZmQifQ.eyJleHAiOjE2NzU1NDAzNjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiNmQ5YTg3MzEtNDBmZi00YmYyLWFjY2YtY2ZhZjUwZDczNGFjIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQifQ.sV_gfpMfofIX1o_ANF5Y9LFkLGOCF89FLsBrh8VJwoo\",\n    \"token_type\": \"Bearer\",\n    \"id_token\": null,\n    \"not-before-policy\": 0,\n    \"session_state\": \"10451994-2d8d-4663-bdf8-50f2ef88156d\",\n    \"scope\": \"profile email\",\n    \"error\": null,\n    \"error_description\": null,\n    \"error_uri\": null\n}"
-						}
-					]
+					"response": []
 				},
 				{
 					"name": "Keycloak Refresh Token",
@@ -696,7 +390,7 @@
 					"response": []
 				},
 				{
-					"name": "/refreshAccessToken",
+					"name": "Customer login",
 					"event": [
 						{
 							"listen": "test",
@@ -725,7 +419,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"refreshToken\": \"{{refresh_token}}\"\n}",
+							"raw": "{\n    \"username\": \"john.wes@testmail.com\",\n    \"password\": \"password\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -733,87 +427,16 @@
 							}
 						},
 						"url": {
-							"raw": "{{url}}/refreshAccessToken",
+							"raw": "{{url}}/login",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
-								"refreshAccessToken"
+								"login"
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "/refreshAccessToken",
-							"originalRequest": {
-								"method": "POST",
-								"header": [],
-								"body": {
-									"mode": "raw",
-									"raw": "{\n    \"refreshToken\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwY2NiMzFjZS0xN2UyLTQwNzgtYmQ1MS0zNjZmMTllNDNkZmQifQ.eyJleHAiOjE2NzU1NDAzNjYsImlhdCI6MTY3NTUzODU2NiwianRpIjoiNmQ5YTg3MzEtNDBmZi00YmYyLWFjY2YtY2ZhZjUwZDczNGFjIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQifQ.sV_gfpMfofIX1o_ANF5Y9LFkLGOCF89FLsBrh8VJwoo\"\n}",
-									"options": {
-										"raw": {
-											"language": "json"
-										}
-									}
-								},
-								"url": {
-									"raw": "http://localhost:8080/refreshAccessToken",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"refreshAccessToken"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Sat, 04 Feb 2023 19:32:12 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"access_token\": \"eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI3U043SzJZZ0I3T3JabWNhVUpBVy1RTkFMT1pMRTNQT1ZYcWhnc2Fsbl9VIn0.eyJleHAiOjE2NzU1Mzk0MzIsImlhdCI6MTY3NTUzOTEzMiwianRpIjoiOWYzMjM0ZTktMWMyNC00ZGJhLWFkYjQtOTBkMjIzNTM0OTA3IiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6ImFjY291bnQiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJCZWFyZXIiLCJhenAiOiJuY3ItY2xpZW50Iiwic2Vzc2lvbl9zdGF0ZSI6IjEwNDUxOTk0LTJkOGQtNDY2My1iZGY4LTUwZjJlZjg4MTU2ZCIsImFjciI6IjEiLCJyZWFsbV9hY2Nlc3MiOnsicm9sZXMiOlsibWFuYWdlLXJlYWxtIiwibWFuYWdlLXVzZXJzIiwib2ZmbGluZV9hY2Nlc3MiLCJkZWZhdWx0LXJvbGVzLW5jciIsInVtYV9hdXRob3JpemF0aW9uIl19LCJyZXNvdXJjZV9hY2Nlc3MiOnsiYWNjb3VudCI6eyJyb2xlcyI6WyJtYW5hZ2UtYWNjb3VudCIsIm1hbmFnZS1hY2NvdW50LWxpbmtzIiwidmlldy1wcm9maWxlIl19fSwic2NvcGUiOiJwcm9maWxlIGVtYWlsIiwic2lkIjoiMTA0NTE5OTQtMmQ4ZC00NjYzLWJkZjgtNTBmMmVmODgxNTZkIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsIm5hbWUiOiJQcmFtb2QgWWFkYXYiLCJwcmVmZXJyZWRfdXNlcm5hbWUiOiJwcmFtb2QueWFkYXZAcjMuY29tIiwiZ2l2ZW5fbmFtZSI6IlByYW1vZCIsImZhbWlseV9uYW1lIjoiWWFkYXYiLCJlbWFpbCI6InByYW1vZC55YWRhdkByMy5jb20ifQ.Y0gil7JUW7vuvSJuVOBZH9Q6YY4e0r45fyDxvlp7MdgVLSDPgoe6LoD1kGdj-0P2sQTDXMnFW54S_Ux_uzQqVL_eU-3fRC5oqCQAH51GbImcIBsEUJJ9GOH1CzaEJdDmEFnUpbUBQOI-tQ-4IgtujJFY9nLFaVG_UHOxbpFX-RzdFG2uh8Rp6r4fWyeevOX3hRYKc8ZnH5Jy1eGbNc3Mwdy-g2ZWT-TSJRMjFCCZ610Tex1RTqhEtVXdO2W0gPZwDku8ihw3MZBOZh2hAhpVIQbu3DZTD80e53ux8mxeogJMNTXJSffL-EVqbCqq8YSx57gVnu9RMEq9WJBEorTdmA\",\n    \"expires_in\": 300,\n    \"refresh_expires_in\": 1800,\n    \"refresh_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICIwY2NiMzFjZS0xN2UyLTQwNzgtYmQ1MS0zNjZmMTllNDNkZmQifQ.eyJleHAiOjE2NzU1NDA5MzIsImlhdCI6MTY3NTUzOTEzMiwianRpIjoiZTMyMTcwOTEtNzM3Zi00Nzc3LTk3NzUtNzFhYzljZWI1MzNhIiwiaXNzIjoiaHR0cDovL2tleWNsb2FrOjgyODAvcmVhbG1zL25jciIsImF1ZCI6Imh0dHA6Ly9rZXljbG9hazo4MjgwL3JlYWxtcy9uY3IiLCJzdWIiOiJlYjQ3NTAyYS0zNzI2LTRkMzktYWUwOS1jOTg1N2I3OWQzNGQiLCJ0eXAiOiJSZWZyZXNoIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQiLCJzY29wZSI6InByb2ZpbGUgZW1haWwiLCJzaWQiOiIxMDQ1MTk5NC0yZDhkLTQ2NjMtYmRmOC01MGYyZWY4ODE1NmQifQ.ypBtaoMh8qECyIZqct9kDkiFTuFadXqfusK6LVIjL14\",\n    \"token_type\": \"Bearer\",\n    \"id_token\": null,\n    \"not-before-policy\": 0,\n    \"session_state\": \"10451994-2d8d-4663-bdf8-50f2ef88156d\",\n    \"scope\": \"profile email\",\n    \"error\": null,\n    \"error_description\": null,\n    \"error_uri\": null\n}"
-						}
-					]
+					"response": []
 				}
 			]
 		},
@@ -1021,81 +644,7 @@
 							]
 						}
 					},
-					"response": [
-						{
-							"name": "/users/{:id}",
-							"originalRequest": {
-								"method": "GET",
-								"header": [
-									{
-										"key": "Accept",
-										"value": "application/json",
-										"type": "default"
-									},
-									{
-										"key": "Content-Type",
-										"value": "application/json",
-										"type": "default"
-									}
-								],
-								"url": {
-									"raw": "http://localhost:8080/users/73031225-6b9b-4d5e-a287-d8262af22fd2",
-									"protocol": "http",
-									"host": [
-										"localhost"
-									],
-									"port": "8080",
-									"path": [
-										"users",
-										"73031225-6b9b-4d5e-a287-d8262af22fd2"
-									]
-								}
-							},
-							"status": "OK",
-							"code": 200,
-							"_postman_previewlanguage": "json",
-							"header": [
-								{
-									"key": "X-Content-Type-Options",
-									"value": "nosniff"
-								},
-								{
-									"key": "X-XSS-Protection",
-									"value": "1; mode=block"
-								},
-								{
-									"key": "Cache-Control",
-									"value": "no-cache, no-store, max-age=0, must-revalidate"
-								},
-								{
-									"key": "Pragma",
-									"value": "no-cache"
-								},
-								{
-									"key": "Expires",
-									"value": "0"
-								},
-								{
-									"key": "X-Frame-Options",
-									"value": "DENY"
-								},
-								{
-									"key": "Content-Type",
-									"value": "application/json;charset=UTF-8"
-								},
-								{
-									"key": "Transfer-Encoding",
-									"value": "chunked"
-								},
-								{
-									"key": "Date",
-									"value": "Sun, 05 Feb 2023 17:50:53 GMT"
-								}
-							],
-							"cookie": [],
-							"body": "{\n    \"id\": \"73031225-6b9b-4d5e-a287-d8262af22fd2\",\n    \"email\": \"pramod.yadav@r3.com\",\n    \"password\": null,\n    \"name\": \"Pramod Yadavnull\",\n    \"userType\": \"\",\n    \"phone\": \"\",\n    \"customerId\": \"\",\n    \"createdAt\": \"2023-02-05T20:36:15.884\",\n    \"updatedAt\": \"2023-02-05T20:36:15.884\",\n    \"createdBy\": \"0\",\n    \"updatedBy\": \"0\",\n    \"isactive\": true\n}"
-						}
-					]
+					"response": []
 				}
 			]
 		},
@@ -1524,7 +1073,7 @@
 									"pm.environment.set(\"siteCity\", pm.variables.replaceIn('{{$randomCity}}'));",
 									"pm.environment.set(\"sitePostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
 									"pm.environment.set(\"siteCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
-									"pm.environment.set(\"geotag\", pm.variables.replaceIn('{{$randomLatitude}}'));",
+									"pm.environment.set(\"geotag\", pm.variables.replaceIn('{{$randomLatitude}}'+','+'{{$randomLongitude}}'));",
 									"pm.environment.set(\"serviceLocationCode\", pm.variables.replaceIn('SERV-{{$randomInt}}'));"
 								],
 								"type": "text/javascript"
@@ -1545,7 +1094,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corp\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Accepted\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": \"{{geotag}}\",\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
+							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corp\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Accepted\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": [{{$randomLatitude}}, {{$randomLongitude}}],\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1667,44 +1216,6 @@
 						}
 					},
 					"response": []
-				},
-				{
-					"name": "Accept Site",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/sites/{{siteId}}/accept",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"sites",
-								"{{siteId}}",
-								"accept"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Reject Site",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/sites/{{siteId}}/reject",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"sites",
-								"{{siteId}}",
-								"reject"
-							]
-						}
-					},
-					"response": []
 				}
 			]
 		},
@@ -1754,7 +1265,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"Test manufacturer\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"Test Corp\",\n    \"retired\": false,\n    \"status\": \"PendingApproval\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    }, \n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"Test manufacturer\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"Test Corp\",\n    \"retired\": false,\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"serviceProvider\":{\n        \"id\": \"{{serviceProviderId}}\"\n    },\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    }, \n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1797,7 +1308,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets?page=0&size=5&customerId=&status=&contractId=",
+							"raw": "{{url}}/assets?page=0&size=20&customerId=&status=&contractId=&productId=&customerNbr=&siteStatus=&actionRequired=&serviceMismatched=&retired=&contractNbr=&siteId=&ncrSiteId=&atDestination=&isMissingData=",
 							"host": [
 								"{{url}}"
 							],
@@ -1811,7 +1322,7 @@
 								},
 								{
 									"key": "size",
-									"value": "5"
+									"value": "20"
 								},
 								{
 									"key": "customerId",
@@ -1823,6 +1334,50 @@
 								},
 								{
 									"key": "contractId",
+									"value": ""
+								},
+								{
+									"key": "productId",
+									"value": ""
+								},
+								{
+									"key": "customerNbr",
+									"value": ""
+								},
+								{
+									"key": "siteStatus",
+									"value": ""
+								},
+								{
+									"key": "actionRequired",
+									"value": ""
+								},
+								{
+									"key": "serviceMismatched",
+									"value": ""
+								},
+								{
+									"key": "retired",
+									"value": ""
+								},
+								{
+									"key": "contractNbr",
+									"value": ""
+								},
+								{
+									"key": "siteId",
+									"value": ""
+								},
+								{
+									"key": "ncrSiteId",
+									"value": ""
+								},
+								{
+									"key": "atDestination",
+									"value": ""
+								},
+								{
+									"key": "isMissingData",
 									"value": ""
 								}
 							]
@@ -1855,7 +1410,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/history",
+							"raw": "{{url}}/assets/{{assetId}}/history?customerId&status&locationUpdated&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
 							"host": [
 								"{{url}}"
 							],
@@ -1863,25 +1418,48 @@
 								"assets",
 								"{{assetId}}",
 								"history"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "list Service by Asset Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/services",
-							"host": [
-								"{{url}}"
 							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"services"
+							"query": [
+								{
+									"key": "customerId",
+									"value": null
+								},
+								{
+									"key": "status",
+									"value": null
+								},
+								{
+									"key": "locationUpdated",
+									"value": null
+								},
+								{
+									"key": "softwareKeyId",
+									"value": null
+								},
+								{
+									"key": "siteId",
+									"value": null
+								},
+								{
+									"key": "atDestination",
+									"value": null
+								},
+								{
+									"key": "retired",
+									"value": null
+								},
+								{
+									"key": "ownerUpdated",
+									"value": null
+								},
+								{
+									"key": "serviceUpdated",
+									"value": null
+								},
+								{
+									"key": "contractUpdated",
+									"value": null
+								}
 							]
 						}
 					},
@@ -1953,7 +1531,7 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/proposal/{{proposalId}}/accept",
+							"raw": "{{url}}/assets/{{assetId}}/proposal/dcfc908d-ad31-4556-ac92-391d1d8728ef/accept",
 							"host": [
 								"{{url}}"
 							],
@@ -1961,8 +1539,27 @@
 								"assets",
 								"{{assetId}}",
 								"proposal",
-								"{{proposalId}}",
+								"dcfc908d-ad31-4556-ac92-391d1d8728ef",
 								"accept"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Perform Asset Audit",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/perform-audit/{{assetId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"perform-audit",
+								"{{assetId}}"
 							]
 						}
 					},
@@ -2003,6 +1600,85 @@
 								"assets",
 								"{{assetId}}",
 								"retire"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Manual get Asset by Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/2916cdd8-e0dd-4278-b6f6-f6f95ec66cd9",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"2916cdd8-e0dd-4278-b6f6-f6f95ec66cd9"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Manual Update Asset",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.environment.set(\"serialNbr\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"itemInstance\", pm.variables.replaceIn('{{$randomInt}}{{$randomInt}}'));",
+									"pm.environment.set(\"productId\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"geotag\", pm.variables.replaceIn('{{$randomLatitude}}'));",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"id\": \"ed99c558-c01b-4dc6-b09e-a03a43a641dc\",\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"95970591\",\n    \"manufacturer\": \"NCR\",\n    \"productId\": \"2016-0900-6000\",\n    \"serialNbr\": \"94-49242566\",\n    \"softwareKeyId\": \"v1.02\",\n    \"owner\": \"NCR\",\n    \"retired\": false,\n    \"status\": \"Updated\",\n    \"atDestination\": true,\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-04-05T14:26:40.905\",\n    \"updatedAt\": \"2023-04-05T14:26:50.83\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"c16eafb0-4b4e-4adb-b8e8-1ccafd53a258\",\n        \"customerNbr\": \"574\",\n        \"customerName\": \"U.S. Bank National Association\",\n        \"contactPerson\": \"\",\n        \"primaryEmail\": \"\",\n        \"primaryPhone\": \"\",\n        \"hqAddressline1\": \"\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"\",\n        \"hqProvince\": \"\",\n        \"hqPostalcode\": \"\",\n        \"hqCounty\": \"\",\n        \"hqCountry\": \"\",\n        \"createdBy\": \"\",\n        \"assetCount\": 0,\n        \"contractCount\": 0,\n        \"siteCount\": 0\n    },\n    \"site\": {\n        \"id\": \"0292f257-570b-4ab0-9c88-a6a03d25d0c5\"\n    },\n    \"contracts\": [],\n    \"services\": [\n        {\n            \"id\": \"3060892b-3cd0-413b-b457-538cea3c87a5\",\n            \"serviceNbr\": \"repairs\",\n            \"serviceCategory\": \"repairs\",\n            \"serviceDesc\": \"ATM Repairs\",\n            \"createdBy\": \"0\",\n            \"updatedBy\": \"0\",\n            \"createdAt\": \"2023-04-05T14:26:50.83\",\n            \"updatedAt\": \"2023-04-05T14:26:50.83\",\n            \"active\": true,\n            \"assetId\": \"ed99c558-c01b-4dc6-b09e-a03a43a641dc\"\n        },\n        {\n            \"id\": \"4095be16-685f-45be-a0ce-f460a94949fb\",\n            \"serviceNbr\": \"atm_reloc\",\n            \"serviceCategory\": \"atm_reloc\",\n            \"serviceDesc\": \"ATM Relocation\",\n            \"createdBy\": \"0\",\n            \"updatedBy\": \"0\",\n            \"createdAt\": \"2023-04-05T14:26:50.83\",\n            \"updatedAt\": \"2023-04-05T14:26:50.83\",\n            \"active\": true,\n            \"assetId\": \"ed99c558-c01b-4dc6-b09e-a03a43a641dc\"\n        },\n        {\n            \"id\": \"ed2f6baf-8958-4594-927e-a3a63e903864\",\n            \"serviceNbr\": \"cash_replenishment\",\n            \"serviceCategory\": \"cash_replenishment\",\n            \"serviceDesc\": \"Cash Replenishment\",\n            \"createdBy\": \"0\",\n            \"updatedBy\": \"0\",\n            \"createdAt\": \"2023-04-05T14:26:50.83\",\n            \"updatedAt\": \"2023-04-05T14:26:50.83\",\n            \"active\": true,\n            \"assetId\": \"ed99c558-c01b-4dc6-b09e-a03a43a641dc\"\n        },\n        {\n            \"id\": \"c500f78a-cc1a-4913-bdd3-25bb6fc84804\",\n            \"serviceNbr\": \"atm_installation\",\n            \"serviceCategory\": \"atm_installation\",\n            \"serviceDesc\": \"ATM Installation\",\n            \"createdBy\": \"0\",\n            \"updatedBy\": \"0\",\n            \"createdAt\": \"2023-04-05T14:26:50.83\",\n            \"updatedAt\": \"2023-04-05T14:26:50.83\",\n            \"active\": true,\n            \"assetId\": \"ed99c558-c01b-4dc6-b09e-a03a43a641dc\"\n        }\n    ],\n    \"actionRequired\": false\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/assets/ed99c558-c01b-4dc6-b09e-a03a43a641dc",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"ed99c558-c01b-4dc6-b09e-a03a43a641dc"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Manual get PendingActionItem by Asset Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/478d47bc-4a51-4714-bdeb-88b2095aadf2/pending-action",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"478d47bc-4a51-4714-bdeb-88b2095aadf2",
+								"pending-action"
 							]
 						}
 					},
@@ -2541,7 +2217,7 @@
 									"key": "file",
 									"contentType": "",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/customer-sample.csv"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/customer-sample.csv"
 								}
 							]
 						},
@@ -2581,7 +2257,7 @@
 								{
 									"key": "file",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/site-sample.csv"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/site-sample.csv"
 								}
 							]
 						},
@@ -2621,7 +2297,7 @@
 								{
 									"key": "file",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/asset-sample.csv"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/asset-sample.csv"
 								}
 							]
 						},
@@ -2661,7 +2337,7 @@
 								{
 									"key": "file",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/contract-sample.csv"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/contract-sample.csv"
 								}
 							]
 						},

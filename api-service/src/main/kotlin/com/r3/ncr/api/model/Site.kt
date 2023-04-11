@@ -69,12 +69,6 @@ data class Site(
     @Column(name = "geotag")
     val geotag: String?,
 
-    @Column(name = "sugg_geotag")
-    val suggestedGeotag: String? = null,
-
-    @Column(name = "place_id")
-    val placeId: String? = null,
-
     @Column(name = "service_locationcode")
     val serviceLocationCode: String?,
 
@@ -103,7 +97,19 @@ data class Site(
     val isactive: Boolean = true,
 
     @Column(name = "is_deleted")
-    val isdeleted: Boolean = false
+    val isdeleted: Boolean = false,
+
+    @Column(name = "PREV_RESP_ID")
+    val previousResponseId: String? = null,
+
+    @Column(name = "place_id")
+    val placeId: String? = null,
+
+    @Column(name = "sugg_geotag")
+    val suggestedGeotag: String? = null,
+
+    @Column(name = "sugg_address")
+    val suggestedAddress: String? = null
 
 ) {
 
@@ -126,8 +132,6 @@ data class Site(
         county,
         country,
         geotag,
-        "",
-        "",
         "",
         "",
         "",

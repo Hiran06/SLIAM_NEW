@@ -46,4 +46,16 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     fun findByFileId(fileId: String): List<Asset>
 
+    @Modifying
+    @Transactional
+    @Query("update Asset set missingAttributes = :missingAttributes, actionRequired = :actionRequired where id = :assetId")
+    fun setMissingAttributeAndActionRequired(assetId: String, missingAttributes: String, actionRequired: Boolean)
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set serviceMismatched = :serviceMismatched, mismatchedContracts= :mismatchedContracts, actionRequired = :actionRequired where id = :assetId")
+    fun setServiceMismatchAndContractAndActionRequired(assetId: String, mismatchedContracts: String, serviceMismatched: Boolean, actionRequired: Boolean)
+
+    @Query("select u.id from Asset u where u.isactive = true and u.isdeleted = false and (u.isretired is null or u.isretired = false) ")
+    fun listAllActiveAssetId(): List<String>
 }

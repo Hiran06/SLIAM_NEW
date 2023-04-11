@@ -18,6 +18,7 @@
             <column name="FILE_TYPE" type="VARCHAR2(10)" />
             <column name="UPLOADED_BY" type="VARCHAR2(36)" />
             <column name="UPLOADED_AT" type="TIMESTAMP" />
+            <column name="PROGRESS_STATUS" type="VARCHAR2(15)" />
         </createTable>
 
     </changeSet>

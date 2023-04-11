@@ -27,6 +27,8 @@ interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificatio
     @Query("select u.customer from Contract u where u.id = :contractId")
     fun getCustomerByContractId(contractId: String): Customer
 
+    fun findByIdIn(ids: List<String>): List<Contract>?
+
     @Modifying
     @Transactional
     @Query("update Contract set isactive = false, isdeleted = true where id = :contractId")
