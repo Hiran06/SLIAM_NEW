@@ -15,7 +15,7 @@ import 'esri-leaflet-geocoder';
 import 'esri-leaflet-vector';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { blueIcon, greenIcon, redIcon, yellowIcon } from './PinMarkerIcons';
+import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
 import { useClient } from '../../Context/ClientContextProvider';
 import { AssetType } from '../../models/AssetType';
 import { samplePinDataObj } from '../../models/PinDataType';
@@ -27,7 +27,7 @@ type Props = {
   redData?: AssetType[];
   blueData?: any;
   greenData?: AssetType[];
-  siteData?: any;
+  siteData?: SiteType[];
   height: number;
 };
 

@@ -98,6 +98,8 @@ const ClientSingleSite = () => {
   const fetchSingleSite = async () => {
     try {
       const response = await SitesService.getSiteByID(siteID);
+      console.log('SINGLE SITE');
+      console.log(response.data);
       setSingleSite(response.data);
       fetchSiteData();
     } catch (error) {
