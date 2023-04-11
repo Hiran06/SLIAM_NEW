@@ -27,17 +27,14 @@ import { AssetType } from '../../models/AssetType';
 import { samplePinDataObj } from '../../models/PinDataType';
 import AssetMap from '../AssetMap/AssetMap';
 import MoveHistoryTable from '../NCR/SingleAsset/MoveHistoryTable';
-import { reconSite1, reconSite2 } from '../NCR/SingleAsset/SampleReconData';
 import './AssetLocationHistory.scss';
 
 interface AssetHistoryProps {
-  reconMapData?: any;
   singleAsset?: any;
   tab?: string;
 }
 
 const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
-  reconMapData,
   singleAsset,
   tab,
 }) => {
@@ -74,13 +71,22 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
       key: 'pending-tasks',
       children: (
         <>
-          <AssetMap
-            // eslint-disable-next-line
-            greenData={[singleAsset!]}
-            redData={reconMapData!}
-            blueData={moveHistory}
-            height={721}
-          />
+          {singleAsset.site.siteStatus === 'LocationMismatch' ||
+          singleAsset.site.siteStatus === 'UnVerified' ? (
+            <AssetMap
+              // eslint-disable-next-line
+              redData={[singleAsset!]}
+              blueData={moveHistory}
+              height={721}
+            />
+          ) : (
+            <AssetMap
+              // eslint-disable-next-line
+              greenData={[singleAsset!]}
+              blueData={moveHistory}
+              height={721}
+            />
+          )}
         </>
       ),
     },
@@ -89,63 +95,31 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
       key: 'asset-services',
       children: (
         <>
-          <MoveHistoryTable
-            currentTableData={singleAsset!}
-            pastTableData={moveHistory}
-            reconData={[reconSite1, reconSite2]}
-          />
+          {singleAsset.site.siteStatus === 'LocationMismatch' ||
+          singleAsset.site.siteStatus === 'UnVerified' ? (
+            <MoveHistoryTable
+              pastTableData={moveHistory}
+              reconData={[singleAsset.site!]}
+            />
+          ) : (
+            <MoveHistoryTable
+              pastTableData={moveHistory}
+              currentTableData={singleAsset!}
+            />
+          )}
         </>
       ),
     },
   ];
   return (
     <Card title="Location History">
-      <div className="asset-location-history-tabs">
-        <div className="asset-reconcile-location">
-          {!showReconciliation && (
-            <Button
-              className="reconcile-button"
-              type="primary"
-              size="large"
-              onClick={() => setShowReconciliation(true)}
-            >
-              Reconcile Assets
-            </Button>
-          )}
-        </div>
-      </div>
       <Row gutter={20} className="h-full">
-        <Col span={showReconciliation ? 16 : 24}>
+        <Col span={24}>
           <Tabs
             defaultActiveKey="1"
             items={moveHistoryItems}
             className="inner-tabs"
           />
-          <br />
-        </Col>
-        <Col span={showReconciliation ? 8 : 0} style={{ marginTop: '70px' }}>
-          {showReconciliation && (
-            <>
-              <SingleAssetReconciliation
-                reconAddress={[
-                  reconMapData[0].address,
-                  reconMapData[1].address,
-                ]}
-              />
-              <div className="asset-resolve-reconciliation">
-                <div className="asset-resolve-button">
-                  <Button
-                    type="primary"
-                    className="resolve-button"
-                    size="large"
-                    onClick={() => setShowReconciliation(false)}
-                  >
-                    Resolve
-                  </Button>
-                </div>
-              </div>
-            </>
-          )}
         </Col>
       </Row>
     </Card>

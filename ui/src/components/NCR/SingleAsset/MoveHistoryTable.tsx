@@ -1,3 +1,6 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -30,9 +33,9 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  currentTableData: AssetType;
+  currentTableData?: AssetType;
   pastTableData: AssetMoveHistoryType[];
-  reconData: SiteType[];
+  reconData?: SiteType[];
   columnParams?: ColumnsType<SiteType>;
 }
 
@@ -42,7 +45,6 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   reconData,
   columnParams,
 }) => {
-  const [data, setData] = useState<SiteType[]>([]);
   const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -52,12 +54,19 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   });
 
   const getTableData = () => {
-    const newTableData: SiteType[] = [currentTableData.site!];
-    for (let i = 0; i < reconData?.length; i += 1) {
-      newTableData.push(reconData[i]);
+    const newTableData: SiteType[] = [];
+    if (currentTableData) {
+      newTableData.push(currentTableData?.site!);
     }
-    for (let i = 0; i < pastTableData?.length; i += 1) {
-      newTableData.push(pastTableData[i].site!);
+    if (reconData) {
+      for (let i = 0; i < reconData?.length!; i += 1) {
+        newTableData.push(reconData![i]);
+      }
+    }
+    if (pastTableData) {
+      for (let i = 0; i < pastTableData?.length; i += 1) {
+        newTableData.push(pastTableData[i].site!);
+      }
     }
     return newTableData;
   };
@@ -68,15 +77,19 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'siteStatus',
       key: 'siteStatus',
       render: (text, { siteStatus }) => {
-        let color = 'green';
-        text = 'CURRENT';
-        if (siteStatus === 'current') {
+        let color = 'gray';
+        text = 'NO STATUS';
+        if (siteStatus === 'Verified') {
           color = 'green';
           text = 'CURRENT';
         }
-        if (siteStatus === 'recon') {
+        if (siteStatus === 'LocationMismatch') {
           color = 'volcano';
-          text = 'RECONCILIATION';
+          text = 'LOCATION MISMATCH';
+        }
+        if (siteStatus === 'UnVerified') {
+          color = 'volcano';
+          text = 'UNVERIFIED';
         }
         if (siteStatus === 'past') {
           color = 'blue';
@@ -98,6 +111,11 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Site ID',
       dataIndex: 'id',
       key: 'id',
+    },
+    {
+      title: 'Site Coordinates',
+      dataIndex: 'geotag',
+      key: 'geotag',
     },
     {
       title: 'Move Date',
