@@ -102,9 +102,9 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
     <Card title="Location History">
       <div className="asset-location-history-tabs">
         <div className="asset-reconcile-location">
-          {showReconciliation ? null : (
+          {!showReconciliation && (
             <Button
-              className="reconcileButton"
+              className="reconcile-button"
               type="primary"
               size="large"
               onClick={() => setShowReconciliation(true)}
@@ -124,7 +124,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
           <br />
         </Col>
         <Col span={showReconciliation ? 8 : 0} style={{ marginTop: '70px' }}>
-          {showReconciliation ? (
+          {showReconciliation && (
             <>
               <SingleAssetReconciliation
                 reconAddress={[
@@ -136,7 +136,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
                 <div className="asset-resolve-button">
                   <Button
                     type="primary"
-                    className="resolveButton"
+                    className="resolve-button"
                     size="large"
                     onClick={() => setShowReconciliation(false)}
                   >
@@ -145,7 +145,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
                 </div>
               </div>
             </>
-          ) : null}
+          )}
         </Col>
       </Row>
     </Card>

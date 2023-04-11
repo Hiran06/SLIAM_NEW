@@ -30,7 +30,7 @@ const SingleAssetReconciliation: React.FC<ReconciliationProps> = ({
   };
   return (
     <Card title="Reconcile Assets">
-      <ul className="ReconPropsList">
+      <ul className="recon-props-list">
         <li>
           <p>
             <span>Logged Address: {reconAddress[0]}</span>
