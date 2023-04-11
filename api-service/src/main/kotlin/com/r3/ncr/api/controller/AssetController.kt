@@ -3,6 +3,7 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.exception.SiteNotExistException
 import com.r3.ncr.api.extensions.getName
+import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.SiteService
 import com.r3.ncr.cordapp.states.asset.AssetIdentifier
@@ -24,7 +25,8 @@ import java.security.Principal
 @RequestMapping("/assets")
 class AssetController(
     private val assetService: AssetService,
-    private val siteService: SiteService
+    private val siteService: SiteService,
+    private val assetAuditService: AssetAuditService
 ) {
 
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
@@ -264,6 +266,26 @@ class AssetController(
                     ), HttpStatus.BAD_REQUEST
                 )
             }
+        }
+    }
+
+    @PatchMapping("/perform-audit/{assetId}")
+    fun performAudit(principal: Principal?,
+                     @PathVariable assetId: String?): ResponseEntity<Any?> {
+        logger.info("perform Audit of all the Asset")
+        return try {
+            if(!assetId.isNullOrBlank()){
+                ResponseEntity(assetAuditService.auditSingleAsset(assetId!!), HttpStatus.OK)
+            }else{
+                ResponseEntity(assetAuditService.auditAllAsset(), HttpStatus.OK)
+            }
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
+                    (" Cause: " + e.cause) ?: e.message
+                ), HttpStatus.NOT_FOUND
+            )
         }
     }
 

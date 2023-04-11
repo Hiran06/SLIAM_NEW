@@ -74,27 +74,27 @@ run vaultQuery contractStateType: com.r3.ncr.cordapp.states.asset.AssetProposalS
 ` flow start com.r3.ncr.cordapp.flows.asset.RejectAssetProposalFlow$Initiator proposalId: e730c20c-05fc-4855-b53c-b2c1afc0c954, rejectionReason: "Rejected by Incorrect Serial No"
 `
 
-# Repropose Flow
-` flow start com.r3.ncr.cordapp.flows.asset.ReProposeRejectedAssetProposalFlow$Initiator proposalId: e730c20c-05fc-4855-b53c-b2c1afc0c954e730c20c-05fc-4855-b53c-b2c1afc0c954, updateAssetData: {"assetId":"35-515-2142521","serviceProviderId":null, "softwareKeyId":"v2.251222.","siteId":"4db94601-f4c5-4f89-a950-fc8150f2b03f","customerId":"9c1e1f15-6534-46fa-ba70-a44a4ce6fca6","retired":false, "atDestination":false, "services": ["atm_reloca","atm_repairs"]}
-`
-
 # Retire Flow
 ` flow start com.r3.ncr.cordapp.flows.asset.ProposeAssetRetireFlow$Initiator assetId: 877858d1-681a-4338-902b-00c79ecdee60
 `
 
 # AutoUpdateFlow
 ```
- flow start com.r3.ncr.cordapp.flows.asset.AutomatedAssetUpdateFlow$Initiator assetId: 877858d1-681a-4338-902b-00c79ecdee60, assetData: {"productId":"PR-2142521","serialNbr":"SR-512985","softwareKeyId":"v2.2512","siteId":"4ab94601-f4c5-4f89-a950-fc8150f2b03f","customerId":"9c1e1f15-6534-46fa-ba70-a44a4ce6fca6","retired":false,"atDestination":true,"services": ["atm_reloc","repairs","atm_installation","cash_replenishment"]}
+ flow start com.r3.ncr.cordapp.flows.asset.AutomatedAssetIssueUpdateFlow$Initiator assetId: 877858d1-681a-4338-902b-00c79ecdee60, assetData: {"productId":"PR-2142521","serialNbr":"SR-512985","softwareKeyId":"v2.2512","siteId":"4ab94601-f4c5-4f89-a950-fc8150f2b03f","customerId":"9c1e1f15-6534-46fa-ba70-a44a4ce6fca6","retired":false,"atDestination":true,"services": ["atm_reloc","repairs","atm_installation","cash_replenishment"]}
 ```
 
 ## Contract flows
 
-# IssueContractFlow
-` flow start com.r3.ncr.cordapp.flows.contract.IssueContractFlow$Initiator contractData: {"contractNbr":"CR-522521","serialNbr":"SR-512985","serviceProviderId":"NCR", "assets":["355325","743235"],"services": ["atm_reloca","atm_repairs"]}
+# Propose Contract Issue Flow
+` flow start com.r3.ncr.cordapp.flows.contract.ProposeContractIssuanceFlow$Initiator contractData: {"contractNbr":"CR-522521","serialNbr":"SR-512985","serviceProviderId":"NCR", "assets":["355325","743235"],"services": ["atm_reloca","atm_repairs"]}
 `
 
 # ProposeUpdate Flow
-` flow start com.r3.ncr.cordapp.flows.contract.ContractUpdateProposalFlow$Initiator proposalId: b531c20b-19fd-2855-c33b-a2b1afc2c974, contractData: {"contractNbr":"CR-522521","serialNbr":"SR-512985","serviceProviderId":"NCR", "assets":["355325","743235"],"services": ["atm_reloca","atm_repairs"]}
+` flow start com.r3.ncr.cordapp.flows.contract.ProposeContractUpdateFlow$Initiator proposalId: b531c20b-19fd-2855-c33b-a2b1afc2c974, contractData: {"contractNbr":"CR-522521","serialNbr":"SR-512985","serviceProviderId":"NCR", "assets":["355325","743235"],"services": ["atm_reloca","atm_repairs"]}
+`
+
+# Propose Delete Flow
+` flow start com.r3.ncr.cordapp.flows.contract.ProposeContractDeleteFlow$Initiator contractId: 413858d1-481b-7318-302c-00b72eddeb63
 `
 
 # Accept
@@ -105,14 +105,6 @@ run vaultQuery contractStateType: com.r3.ncr.cordapp.states.asset.AssetProposalS
 ` flow start com.r3.ncr.cordapp.flows.contract.RejectContractProposalFlow$Initiator proposalId: b531c20b-19fd-2855-c33b-a2b1afc2c974, rejectionReason: "Rejected by Incorrect Serial No"
 `
 
-# Re-proposal FLow 
-` flow start com.r3.ncr.cordapp.flows.contract.ReProposeRejectedContractProposalFlow$Initiator proposalId: b531c20b-19fd-2855-c33b-a2b1afc2c974, contractData: {"contractNbr":"CR-522521","serialNbr":"SR-512985","serviceProviderId":"NCR", "assets":["355325","743235"],"services": ["atm_reloca","atm_repairs"]}
-`
-
-# Propose Delete Flow
-` flow start com.r3.ncr.cordapp.flows.contract.ProposeContractDeleteFlow$Initiator contractId: 413858d1-481b-7318-302c-00b72eddeb63
-`
-
 # Auto Update Flow
-` flow start com.r3.ncr.cordapp.flows.contract.AutomatedContractUpdateFlow$Initiator contractId: 413858d1-481b-7318-302c-00b72eddeb63, contractData: {"contractNbr":"CR-522521","serialNbr":"SR-512985","serviceProviderId":"NCR", "assets":["355325","743235"],"services": ["atm_reloca","atm_repairs"]}
+` flow start com.r3.ncr.cordapp.flows.contract.AutomatedContractIssueUpdateFlow$Initiator contractId: 413858d1-481b-7318-302c-00b72eddeb63, contractData: {"contractNbr":"CR-522521","serialNbr":"SR-512985","serviceProviderId":"NCR", "assets":["355325","743235"],"services": ["atm_reloca","atm_repairs"]}
 `

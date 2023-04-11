@@ -1,13 +1,22 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.model.FileUploadLog
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
+import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 
 @Repository
 interface FileUploadLogRepository : JpaRepository<FileUploadLog, String?> {
 
     fun findAllByFileType(fileType: FileType): List<FileUploadLog>
+
+    @Modifying
+    @Transactional
+    @Query("update FileUploadLog set progressStatus = :progressStatus where id = :fileId")
+    fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus)
 
 }

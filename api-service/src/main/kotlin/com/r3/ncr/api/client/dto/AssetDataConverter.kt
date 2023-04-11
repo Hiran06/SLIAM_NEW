@@ -84,8 +84,8 @@ fun AssetDto.toAssetUpdateData(): AssetUpdateData =
         softwareKeyId = softwareKeyId,
         atDestination = atDestination,
         retired = retired,
-        services = services?.map{it.serviceCategory!!},
-        contracts = contracts?.map{it.contractNbr!!},
+        services = services.map{it.serviceCategory!!},
+        contracts = contracts.map{it.contractNbr!!},
         rejectionReason = proposalRejectionReason
     )
 
