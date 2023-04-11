@@ -9,6 +9,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpEntity
+import org.springframework.http.HttpHeaders
 import org.springframework.http.client.ClientHttpRequestFactory
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory
 import org.springframework.stereotype.Service
@@ -29,15 +30,17 @@ class OutboundApiServiceImpl() : OutboundApiService {
     }
 
     @Value("\${validate-address-apikey}")
-    private val validateAddressAPIkey = ""
+    private val validateAddressAPIkey = "AIzaSyDwFJLfv2EmdCkTpM4AGVLKVS2HcQjr_WM"
 
     override fun validateCustomerSiteAddress(site: Site): ValidateAddressResponse? {
         logger.info("validate site Address : $site")
         val validateAddressAPIUrl = "https://addressvalidation.googleapis.com/v1:validateAddress?key=$validateAddressAPIkey"
         val restTemplate = RestTemplate(getClientHttpRequestFactory())
+        val headers = HttpHeaders()
+        headers["x-referer"] = listOf("https://developers-dot-devsite-v2-prod.appspot.com") //This is only for testing purpose to support google map web platform api keys, later need to removed once actual api key available
 
         val addressRequest = prepareAddressRequestPayload(site)
-        val request: HttpEntity<ValidateAddressRequest> = HttpEntity(ValidateAddressRequest(addressRequest, site.previousResponseId))
+        val request: HttpEntity<ValidateAddressRequest> = HttpEntity(ValidateAddressRequest(addressRequest, site.previousResponseId), headers)
         return restTemplate.postForObject(validateAddressAPIUrl, request, ValidateAddressResponse::class.java)
     }
 

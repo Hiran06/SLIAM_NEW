@@ -58,7 +58,7 @@ object AutomatedAssetIssueFlow {
                 updatedAt = serviceHub.localDateTime(),
                 services = assetData.services,
                 contracts = assetData.contracts,
-                owner = owner,
+                ncr = owner,
                 client = client
             )
 

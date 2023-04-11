@@ -49,7 +49,7 @@ object AutomatedContractIssueFlow {
                 updatedAt = serviceHub.localDateTime(),
                 services = contractData.services,
                 assets = contractData.assets,
-                owner = owner,
+                ncr = owner,
                 client = client,
                 actionOwner = ourIdentity.name.organisation
             )

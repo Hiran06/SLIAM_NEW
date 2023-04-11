@@ -7,7 +7,7 @@ import javax.persistence.*
 
 @Entity
 @Table(name = "services")
-data class Service(
+data class Entitlement(
 
     @Id
     @Column(name = "id")
@@ -72,7 +72,7 @@ data class Service(
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
 
-        other as Service
+        other as Entitlement
 
         if (id != other.id) return false
         if (serviceCategory != other.serviceCategory) return false

@@ -28,13 +28,13 @@ data class ContractState(
     val assetUpdated: Boolean? = false,
     val serviceUpdated: Boolean? = false,
 
-    val owner: Party,
+    val ncr: Party,
     val client: Party,
 
     override val linearId: UniqueIdentifier = UniqueIdentifier()
 ) : LinearState, QueryableState {
 
-    override val participants: List<Party> = listOf(owner, client)
+    override val participants: List<Party> = listOf(ncr, client)
     override fun generateMappedObject(schema: MappedSchema): PersistentState {
         if (schema is NcrSchemaV1) {
             return NcrSchemaV1.PersistentContract(

@@ -3,7 +3,6 @@ package com.r3.ncr.api.client.dto
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Asset
 import net.corda.core.contracts.StateAndRef
-import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.cordapp.states.asset.*
 import java.util.UUID
 
@@ -18,7 +17,7 @@ fun Asset.toAssetData(assetId: UUID): AssetData =
         customerId = if(customer?.id != null) UUID.fromString(customer.id) else null,
         atDestination = atDestination,
         retired = isretired,
-        services = services.map{it.serviceCategory!!},
+        services = entitlements.map{it.serviceCategory!!},
         contracts = contracts.map{it.contractNbr}
     )
 
@@ -52,7 +51,7 @@ fun AssetState.toAssetDto(): AssetDto =
         atDestination = atDestination,
         site = if(siteId != null) SiteDto(siteId.toString()) else null,
         customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
-        services = services.map{ServiceDto(it)},
+        services = services.map{EntitlementDto(it)},
         contracts = contracts.map{ContractDto(it, null, null)}
     )
 
@@ -105,7 +104,7 @@ fun AssetProposalState.toDto(): AssetDto =
         atDestination = atDestination,
         site = null,
         customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
-        services = services.map{ServiceDto(it)},
+        services = services.map{EntitlementDto(it)},
         contracts = contracts.map{ContractDto(it, null, null)},
         proposalRejectionReason = rejectionReason
     )

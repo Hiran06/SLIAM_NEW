@@ -37,18 +37,18 @@ class LoginStepDefinitions {
         return response
     }
 
-    @Given("an admin user is logged in")
-    @When("an admin user logs in")
+    @Given("a ncr admin user is logged in")
+    @When("a ncr admin user logs in")
     fun login_admin_user() {
         testContext.response = loginUser("ncr-admin", "password")
     }
 
-    @And("an investor user is logged in")
+    @And("a customer user is logged in")
     fun login_customer_user() {
-        testContext.response = loginUser("investora-user1", "password")
+        testContext.response = loginUser("customer-user1", "password")
     }
 
-    @When("an admin user logs in with a bad password")
+    @When("a ncr admin user logs in with a invalid credential")
     fun login_admin_with_bad_password() {
         testContext.response = RestAssured
             .given()

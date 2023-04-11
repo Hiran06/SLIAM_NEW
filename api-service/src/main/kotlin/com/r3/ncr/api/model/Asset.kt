@@ -79,7 +79,13 @@ data class Asset(
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
-    val services: MutableSet<Service> = mutableSetOf(),
+    val entitlements: MutableSet<Entitlement> = mutableSetOf(),
+
+    @Column(name = "scan_latitude")
+    val scanLatitude: String? = null,
+
+    @Column(name = "scan_longitude")
+    val scanLongitude: String? = null,
 
     @Column(name = "file_id")
     val fileId: String? = null,
@@ -89,6 +95,9 @@ data class Asset(
 
     @Column(name = "action_required")
     val actionRequired: Boolean? = false,
+
+    @Column(name = "location_mismatched")
+    val locationMismatched: Boolean? = false,
 
     @Column(name = "missing_attributes")
     val missingAttributes: String? = null,

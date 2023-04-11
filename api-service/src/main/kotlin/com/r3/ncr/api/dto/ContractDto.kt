@@ -25,14 +25,14 @@ data class ContractDto(
     val updatedAt: LocalDateTime?,
     val active: Boolean? = true,
     val assets: List<AssetDto> = emptyList(),
-    val services: List<ServiceDto> = emptyList(),
+    val services: List<EntitlementDto> = emptyList(),
 
     val proposalId: String? = null,
     val proposalRejectionReason: String? = null,
     val proposalStatus: ContractProposalStatus? = null
 
 ) {
-    constructor(id: String, contractNbr: String?, customerId: String?, ncrId: String? = "", assets: List<AssetDto> = emptyList(), services: List<ServiceDto> = emptyList()) : this(
+    constructor(id: String, contractNbr: String?, customerId: String?, ncrId: String? = "", assets: List<AssetDto> = emptyList(), services: List<EntitlementDto> = emptyList()) : this(
         id = id,
         contractNbr = contractNbr,
         category = ContractCategory.service,
@@ -69,7 +69,7 @@ fun ContractDto.toModel(createdBy: String, assets: MutableSet<Asset>?) = Contrac
     isdeleted = false,
     customer = if (customer?.id != null) Customer(id = customer.id) else null,
     assets = assets?: mutableSetOf(),
-    services = services?.map{Service(it.id, it.serviceCategory, id, null)}?.toMutableSet() ?: mutableSetOf()
+    entitlements = services?.map{Entitlement(it.id, it.serviceCategory, id, null)}?.toMutableSet() ?: mutableSetOf()
 )
 
 fun Contract.toContractDto(): ContractDto {
@@ -88,6 +88,6 @@ fun Contract.toContractDto(): ContractDto {
         updatedAt = updatedAt,
         active = isactive,
         assets = assets.map {it.toAssetDto()},
-        services = services.map { it.toServiceDto() }
+        services = entitlements.map { it.toServiceDto() }
     )
 }
