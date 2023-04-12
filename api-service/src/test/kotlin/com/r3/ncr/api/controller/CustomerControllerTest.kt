@@ -9,14 +9,12 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.Random
 import java.util.UUID
 
 class CustomerControllerTest : BaseController() {
 
     @Test
     fun should_no_authentication_fails() {
-        //TODO:: Change this code once Authentication brought in place
         RestAssured.given().`when`().get("/customers").then().statusCode(200)
     }
 
@@ -25,7 +23,7 @@ class CustomerControllerTest : BaseController() {
         // Given & When
         val customer = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createCustomerDto())
+            .body(sampleCustomerDto())
             .post("/customers")
             .then().log().all()
             .statusCode(200).extract().body().`as`(CustomerDto::class.java)
@@ -38,7 +36,7 @@ class CustomerControllerTest : BaseController() {
         // Given
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createCustomerDto())
+            .body(sampleCustomerDto())
             .post("/customers")
             .then().log().all()
             .statusCode(200)
@@ -80,7 +78,7 @@ class CustomerControllerTest : BaseController() {
         // Given
         val customer = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createCustomerDto())
+            .body(sampleCustomerDto())
             .post("/customers")
             .then().log().all()
             .statusCode(200).extract().body().`as`(CustomerDto::class.java)
@@ -97,7 +95,7 @@ class CustomerControllerTest : BaseController() {
     @Test
     fun should_update_existing_customer() {
         // Given
-        val customerDto = createCustomerDto()
+        val customerDto = sampleCustomerDto()
 
         val customer = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
@@ -124,7 +122,7 @@ class CustomerControllerTest : BaseController() {
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
-            .body(createCustomerDto())
+            .body(sampleCustomerDto())
             .put("/customers/${UUID.randomUUID()}")
             .then()
             .statusCode(404)

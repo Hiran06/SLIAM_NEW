@@ -65,7 +65,7 @@ data class Contract(
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "CONTRACT_ID")
-    val services: MutableSet<Service> = mutableSetOf(),
+    val entitlements: MutableSet<Entitlement> = mutableSetOf(),
 
     @Column(name = "file_id")
     val fileId: String? = null,

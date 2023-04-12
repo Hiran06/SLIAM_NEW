@@ -2,15 +2,12 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.model.Service
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.import.data.ContractRecord
-import com.r3.ncr.api.service.import.data.toModel
-import com.r3.ncr.api.service.import.data.toUpdateModel
 import com.r3.ncr.api.utils.ImpexUtil
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
@@ -24,7 +21,6 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.time.Duration
 import java.time.LocalDateTime
-import java.util.*
 
 @Component
 class ContractBulkImporter(private val contractService: ContractService, private val contractRepository: ContractRepository, private val customerRepository: CustomerRepository, private val assetRepository: AssetRepository) : BaseBulkImporter() {

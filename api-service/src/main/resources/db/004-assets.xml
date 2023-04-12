@@ -85,10 +85,12 @@
             <column name="IS_DELETED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="false"/>
             </column>
-
+            <column name="SCAN_LATITUDE" type="VARCHAR2(15)" />
+            <column name="SCAN_LONGITUDE" type="VARCHAR2(15)" />
             <column name="FILE_ID" type="VARCHAR2(36)" />
             <column name="LEDGER_ID" type="VARCHAR2(36)" />
             <column name="ACTION_REQUIRED" type="BOOLEAN" />
+            <column name="LOCATION_MISMATCHED" type="BOOLEAN" />
             <column name="MISSING_ATTRIBUTES" type="VARCHAR2(200)" />
             <column name="SERVICE_MISMATCHED" type="BOOLEAN" />
             <column name="MISMATCH_CONTRACT" type="VARCHAR2(200)" />

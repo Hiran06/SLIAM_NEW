@@ -65,7 +65,7 @@ object ProposeAssetUpdateFlow {
                 retired = assetUpdateData.retired,
                 services = assetUpdateData.services,
                 contracts = assetUpdateData.contracts,
-                owner = owner,
+                ncr = owner,
                 client = client,
                 proposer = proposer,
                 proposee = proposee,

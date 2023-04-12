@@ -1,4 +1,3 @@
-/*
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.config.SecurityRole
@@ -14,7 +13,7 @@ import java.util.UUID
 
 class UserControllerTest : BaseController() {
 
-    fun createUserDto(): UserDto {
+    fun sampleUserDto(): UserDto {
         return UserDto(
             email = "test1@testsmtp.com",
             firstName = "Harry",
@@ -26,95 +25,94 @@ class UserControllerTest : BaseController() {
         RestAssured.given().`when`().get("/users").then().statusCode(200)
     }
 
-    @Test
+    /*@Test
     fun should_create_User() {
         // Given & When
         val user = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createUserDto())
+            .body(sampleUserDto())
             .post("/users")
             .then().log().all()
             .statusCode(200).extract().body().`as`(UserDto::class.java)
         // Then
         assertNotNull(user)
-    }
+    }*/
 
-    @Test
+    /*@Test
     fun should_get_User() {
         // Given
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createUserDto())
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .body(sampleUserDto())
             .post("/users")
             .then().log().all()
             .statusCode(200)
         // When
         val result = RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/users")
             .then()
             .statusCode(200).extract().body().`as`(Array<UserDto>::class.java)
         // Then
         assertTrue(result.isNotEmpty())
-        //assertTrue(result[0].approvalStatus == ApprovalStatus.NotApproved)
-    }
+    }*/
 
     @Test
     fun should_get_user_by_id_should_fail_because_does_not_exist() {
         // Given & When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .get("/users/"+UUID.randomUUID())
             .then()
             .statusCode(404)
     }
 
-    @Test
+    /*@Test
     fun should_delete_not_existing_user() {
         // Given & When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/users/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
-    }
+    }*/
 
-    @Test
+    /*@Test
     fun should_delete_existing_user() {
         // Given
         val user = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createUserDto())
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .body(sampleUserDto())
             .post("/users")
             .then().log().all()
             .statusCode(200).extract().body().`as`(UserDto::class.java)
 
         // When & Then
         RestAssured.given()
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/users/${user.id}")
             .then()
             .statusCode(200)
-    }
+    }*/
 
-    @Test
+    /*@Test
     fun should_update_existing_user() {
         // Given
-        val userDto = createUserDto()
+        val userDto = sampleUserDto()
 
         val user = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(userDto)
             .post("/users")
             .then().log().all()
             .statusCode(200).extract().body().`as`(UserDto::class.java)
         // When
         val result = RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .body(userDto.copy(firstName = "Hardew"))
             .put("/users/${user.id}")
@@ -123,18 +121,18 @@ class UserControllerTest : BaseController() {
         // Then
         assertNotNull(result)
         assertEquals("Hardew", result.firstName)
-    }
+    }*/
 
-    @Test
+    /*@Test
     fun should_update_not_existing_users() {
         // Given & When & Then
         RestAssured.given().contentType(ContentType.JSON)
-            //.auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
-            .body(createUserDto())
+            .body(sampleUserDto())
             .put("/users/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
-    }
+    }*/
 
-}*/
+}

@@ -17,7 +17,6 @@ interface FileUploadLogService {
     fun saveFile(file: FileUploadLog): FileUploadLog
     fun getById(id: String): FileUploadLog
     fun listFile(pageable: Pageable): Page<FileUploadLog>
-    fun listFile(fileType: FileType): List<FileUploadLog>
     fun loadFileAsResource(fileId: String):Resource?
     fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus)
 
@@ -31,8 +30,6 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
     override fun getById(id: String): FileUploadLog = fileUploadLogRepository.findById(id).get()
 
     override fun listFile(pageable: Pageable): Page<FileUploadLog> = fileUploadLogRepository.findAll(pageable)
-
-    override fun listFile(fileType: FileType): List<FileUploadLog> = fileUploadLogRepository.findAllByFileType(fileType)
 
     override fun loadFileAsResource(fileId: String): Resource? =
         try {

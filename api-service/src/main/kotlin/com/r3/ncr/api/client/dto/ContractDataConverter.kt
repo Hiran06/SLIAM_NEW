@@ -4,10 +4,8 @@ import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.CustomerDto
 import net.corda.core.contracts.StateAndRef
-import com.r3.ncr.api.dto.ServiceDto
-import com.r3.ncr.api.service.import.data.AssetRecord
+import com.r3.ncr.api.dto.EntitlementDto
 import com.r3.ncr.api.service.import.data.ContractRecord
-import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.contract.*
 import java.util.UUID
 
@@ -24,7 +22,7 @@ fun ContractState.toContractDto(): ContractDto =
         id = contractId.toString(),
         contractNbr = contractNbr,
         customerId = customerId.toString(),
-        services = services.map{ ServiceDto(it) },
+        services = services.map{ EntitlementDto(it) },
         assets = assets.map{AssetDto(null, it)}
     )
 
@@ -52,7 +50,7 @@ fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =
         updatedBy = null,
         createdAt = null,
         updatedAt = null,
-        services = services.map{ ServiceDto(it) },
+        services = services.map{ EntitlementDto(it) },
         assets = assets.map{AssetDto(null, it)},
         proposalRejectionReason = rejectionReason
     )

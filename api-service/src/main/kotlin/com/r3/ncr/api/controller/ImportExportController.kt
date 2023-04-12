@@ -66,7 +66,7 @@ open class ImportExportController(private val importExportService: ImportExportS
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file.")
+        logger.info("User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.contract, file)
         } catch (e: Exception) {
@@ -87,7 +87,7 @@ open class ImportExportController(private val importExportService: ImportExportS
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file.")
+        logger.info("User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.asset, file)
         } catch (e: Exception) {
@@ -108,7 +108,7 @@ open class ImportExportController(private val importExportService: ImportExportS
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file.")
+        logger.info("User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.site, file)
         } catch (e: Exception) {
@@ -238,15 +238,15 @@ open class ImportExportController(private val importExportService: ImportExportS
 
         val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
-                null,
-                fileStorageLocation.toString(),
-                newFileName,
-                ImpexUtil.getCheckSum(persistImportFile),
-                importType,
-                summaryFileName,
-                "",
-                principal?.name?:"unknown",
-                FileUploadStatus.InProgress
+                uuid = null,
+                fileLocation = fileStorageLocation.toString(),
+                srcFile = newFileName,
+                srcChecksum = ImpexUtil.getCheckSum(persistImportFile.inputStream()),
+                fileType = importType,
+                summaryFile = summaryFileName,
+                summaryChecksum = "",
+                uploadedBy = principal?.name?:"unknown",
+                status = FileUploadStatus.InProgress
             )
         )
 
@@ -256,7 +256,7 @@ open class ImportExportController(private val importExportService: ImportExportS
             successCount = executionResponse.successCount,
             failedCount = executionResponse.failedCount,
             executionTime = executionResponse.executionTime,
-            summaryCheckSum = ImpexUtil.getCheckSum(File(summaryFilePath)),
+            summaryCheckSum = ImpexUtil.getCheckSum(File(summaryFilePath).inputStream()),
             progressStatus = FileUploadStatus.OffLRecorded
         ))
 
