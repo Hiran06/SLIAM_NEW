@@ -51,7 +51,7 @@ object ProposeContractUpdateFlow {
                 customerId = contractUpdateData.customerId,
                 services = contractUpdateData.services,
                 assets = contractUpdateData.assets,
-                owner = owner,
+                ncr = owner,
                 client = client,
                 proposer = proposer,
                 proposee = proposee,

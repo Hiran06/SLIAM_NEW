@@ -35,7 +35,7 @@ class AssetController(
     public fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
             if(assetDto.site != null && assetDto.customer != null && assetDto.site.id != null
-                && !siteService.isValidCustomerSite(assetDto.site.id!!, assetDto.customer.id!!)){
+                && !siteService.isValidCustomerSite(assetDto.site.id, assetDto.customer.id!!)){
                     throw SiteNotExistException("Not a valid customer site: "+assetDto.site.id)
             }
 
@@ -159,7 +159,7 @@ class AssetController(
     }
 
     @PatchMapping("/{assetId}/proposal/{proposalId}/accept")
-    fun accept(principal: Principal?,
+    fun approveProposal(principal: Principal?,
                 @PathVariable assetId: String,
                @PathVariable proposalId: String
     ): ResponseEntity<Any?> {

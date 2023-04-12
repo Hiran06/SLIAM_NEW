@@ -7,5 +7,6 @@ enum class ServiceCategory(val description: String) {
     atm_installation("ATM Installation"),
     atm_reloc("ATM Relocation"),
     cash_replenishment("Cash Replenishment"),
-    repairs("ATM Repairs")
+    repairs("ATM Repairs"),
+    software_upgrade("Software Upgrade")
 }

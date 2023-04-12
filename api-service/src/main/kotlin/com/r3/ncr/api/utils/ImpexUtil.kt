@@ -20,7 +20,7 @@ object ImpexUtil {
         return "text/csv" == file.contentType
     }
 
-    fun getCheckSum(file: File) = MessageDigest.getInstance("MD5").digest(ByteStreams.toByteArray(file.inputStream())).toString()
+    fun getCheckSum(ins: InputStream) = MessageDigest.getInstance("MD5").digest(ByteStreams.toByteArray(ins)).toString()
 
     fun toBooleanVal(inputVal: String?): Boolean {
         return inputVal?.toLowerCase() in trueValSet

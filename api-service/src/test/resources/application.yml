@@ -15,5 +15,8 @@ spring:
     username: sa
     driverClassName: org.h2.Driver
     url: jdbc:h2:mem:db1
+  jpa:
+    show-sql: false
 
 uploads-dir: ./build/uploads
+validate-address-apikey:

@@ -56,7 +56,7 @@ object ProposeContractDeleteFlow {
                 customerId = outputContractState.customerId,
                 services = outputContractState.services,
                 assets = outputContractState.assets,
-                owner = owner,
+                ncr = owner,
                 client = client,
                 proposer = proposer,
                 proposee = proposee,

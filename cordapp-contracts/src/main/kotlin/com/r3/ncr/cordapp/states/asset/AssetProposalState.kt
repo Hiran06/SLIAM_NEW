@@ -32,7 +32,7 @@ data class AssetProposalState(
     val actionOwner: String,
     val action: AssetProposalAction,
 
-    val owner: Party,
+    val ncr: Party,
     val client: Party,
     val proposer: Party,
     val proposee: Party,

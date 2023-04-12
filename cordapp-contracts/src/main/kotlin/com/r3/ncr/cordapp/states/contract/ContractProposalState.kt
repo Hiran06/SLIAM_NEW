@@ -30,7 +30,7 @@ data class ContractProposalState(
     val actionOwner: String,
     val action: ContractProposalAction,
 
-    val owner: Party,
+    val ncr: Party,
     val client: Party,
     val proposer: Party,
     val proposee: Party,
@@ -38,7 +38,7 @@ data class ContractProposalState(
     override val linearId: UniqueIdentifier = UniqueIdentifier()
 ) : LinearState, QueryableState {
 
-    override val participants: List<Party> = listOf(owner, client)
+    override val participants: List<Party> = listOf(ncr, client)
     override fun generateMappedObject(schema: MappedSchema): PersistentState {
         if (schema is NcrSchemaV1) {
             return NcrSchemaV1.PersistentContractProposal(

@@ -20,11 +20,13 @@ data class AssetRecord(
     val serviceProviderNbr: String?,
     val ncrSiteId: String?,
     val atDestination: Boolean = false,
-    val services: List<ServiceCategory> = emptyList()
+    val services: List<ServiceCategory> = emptyList(),
+    val scanLatitude: String?,
+    val scanLongitude: String?
 
 )
 
-fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, services: MutableSet<Service>?, fileId: String) = Asset(
+fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, entitlements: MutableSet<Entitlement>?, fileId: String) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
@@ -45,11 +47,13 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, cus
     customer = customer,
     serviceProvider = serviceProvider,
     site = site,
-    services = services?:mutableSetOf(),
-    fileId = fileId
+    entitlements = entitlements?:mutableSetOf(),
+    fileId = fileId,
+    scanLatitude = scanLatitude,
+    scanLongitude = scanLongitude
 )
 
-fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, services: MutableSet<Service>?, fileId: String) = Asset(
+fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, entitlements: MutableSet<Entitlement>?, fileId: String, scanLatitude: String?, scanLongitude: String?) = Asset(
     id = id,
     assetType = assetRecord.assetType,
     itemInstance = assetRecord.itemInstance!!,
@@ -70,6 +74,8 @@ fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: A
     customer = customer,
     serviceProvider = serviceProvider,
     site = site,
-    services = services?:mutableSetOf(),
-    fileId = fileId
+    entitlements = entitlements?:mutableSetOf(),
+    fileId = fileId,
+    scanLatitude = scanLatitude,
+    scanLongitude = scanLongitude
 )

@@ -24,7 +24,7 @@ class SiteControllerTest : BaseController() {
         val customer = createTestCustomer()
         val site = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createSiteDto(customer.id!!))
+            .body(sampleSiteDto(customer.id!!))
             .post("/sites")
             .then().log().all()
             .statusCode(200).extract().body().`as`(SiteDto::class.java)
@@ -38,7 +38,7 @@ class SiteControllerTest : BaseController() {
         val customer = createTestCustomer()
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createSiteDto(customer.id!!))
+            .body(sampleSiteDto(customer.id!!))
             .post("/sites")
             .then().log().all()
             .statusCode(200)
@@ -51,7 +51,6 @@ class SiteControllerTest : BaseController() {
             .statusCode(200).extract().body().`as`(Array<SiteDto>::class.java)
         // Then
         assertTrue(result.isNotEmpty())
-        //assertTrue(result[0].approvalStatus == ApprovalStatus.NotApproved)
     }
 
     @Test
@@ -69,7 +68,7 @@ class SiteControllerTest : BaseController() {
     fun should_get_site_by_customer() {
         // Given
         val customer = createTestCustomer()
-        val siteDto = createSiteDto(customer.id!!)
+        val siteDto = sampleSiteDto(customer.id!!)
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(siteDto)
@@ -104,7 +103,7 @@ class SiteControllerTest : BaseController() {
         val customer = createTestCustomer()
         val site = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createSiteDto(customer.id!!))
+            .body(sampleSiteDto(customer.id!!))
             .post("/sites")
             .then().log().all()
             .statusCode(200).extract().body().`as`(SiteDto::class.java)
@@ -122,7 +121,7 @@ class SiteControllerTest : BaseController() {
     fun should_update_existing_site() {
         // Given
         val customer = createTestCustomer()
-        val siteDto = createSiteDto(customer.id!!)
+        val siteDto = sampleSiteDto(customer.id!!)
 
         val site = RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
@@ -151,7 +150,7 @@ class SiteControllerTest : BaseController() {
         RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
-            .body(createSiteDto(customer.id!!))
+            .body(sampleSiteDto(customer.id!!))
             .put("/sites/${UUID.randomUUID()}")
             .then()
             .statusCode(404)

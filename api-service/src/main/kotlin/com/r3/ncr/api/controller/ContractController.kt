@@ -4,7 +4,6 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
-import com.r3.ncr.api.service.ServiceService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value

@@ -48,7 +48,7 @@ object ProposeContractIssuanceFlow {
                 updatedAt = serviceHub.localDateTime(),
                 services = contractData.services,
                 assets = contractData.assets,
-                owner = owner,
+                ncr = owner,
                 client = client,
                 actionOwner = ourIdentity.name.organisation
             )
@@ -60,7 +60,7 @@ object ProposeContractIssuanceFlow {
                 customerId = contractData.customerId,
                 services = contractData.services,
                 assets = contractData.assets,
-                owner = owner,
+                ncr = owner,
                 client = client,
                 proposer = proposer,
                 proposee = proposee,

@@ -62,7 +62,7 @@ object ProposeAssetIssuanceFlow {
                 updatedAt = serviceHub.localDateTime(),
                 services = assetData.services,
                 contracts = assetData.contracts,
-                owner = ncr,
+                ncr = ncr,
                 client = client
             )
 
@@ -81,7 +81,7 @@ object ProposeAssetIssuanceFlow {
                 retired = assetData.retired,
                 services = assetData.services,
                 contracts = assetData.contracts,
-                owner = ncr,
+                ncr = ncr,
                 client = client,
                 proposer = proposer,
                 proposee = proposee,

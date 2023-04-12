@@ -11,7 +11,6 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
-import kotlin.reflect.KProperty1
 
 interface AssetAuditService {
 
@@ -32,10 +31,10 @@ class AssetAuditServiceImpl(
     }
 
     /**
-     * Scheduled Job to Audit the Asset for case such as missing.
+     * Scheduled Job to Audit the Asset for cases such as missing data, geocode mismatch, entitlements mismatch
      * frequency could be once in midnight
     */
-    @Scheduled(cron = "*/10 * * * * *")
+    @Scheduled(cron = "0 */1 * * * *")
     override fun auditAllAsset() : List<String>? {
         logger.info("Audit Asset Scheduler started")
         val t = System.currentTimeMillis()
@@ -50,20 +49,20 @@ class AssetAuditServiceImpl(
     override fun auditSingleAsset(assetId: String): String {
         performMissingDataAudit(assetId)
         performEntitlementsMismatchAudit(assetId)
-        //performLocationAudit(assetId)
+        performLocationAudit(assetId)
         return assetId
     }
 
     private fun performEntitlementsMismatchAudit(assetId: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
         if(asset.contracts.isNotEmpty()){
-            val assetServices = asset.services.map{it.serviceCategory}.toList()
+            val assetServices = asset.entitlements.map{it.serviceCategory}.toList()
             val contractIds = asset.contracts.map{it.id!!}.toList()
             val contractList: List<Contract>? = contractRepository.findByIdIn(contractIds)
             val mismatchedContract: MutableList<String> = mutableListOf()
             contractList?.forEach{ contract ->
                 val contractNbr = contract.contractNbr
-                val contractServices = contract.services.map{it.serviceCategory}.toList()
+                val contractServices = contract.entitlements.map{it.serviceCategory}.toList()
                 if(!(assetServices equalsIgnoreOrder contractServices)){
                     mismatchedContract.add(contractNbr)
                     logger.info("contractNbr: $contractNbr contractServices: $contractServices, assetServices: $assetServices mismatched")
@@ -81,8 +80,14 @@ class AssetAuditServiceImpl(
 
     private fun performLocationAudit(assetId: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
-        if(asset.site != null){
-            outboundApiService.validateCustomerSiteAddress(asset.site)
+        if(asset.site != null && !asset.scanLatitude.isNullOrBlank() && !asset.scanLongitude.isNullOrBlank() && asset.site.geotag != null && !asset.site.geotag.isNullOrBlank()){
+            val siteLatLong = asset.site.geotag.split(",")
+            val diffDistance = haversineDistance(asset.scanLatitude?.toDouble()!!, asset.scanLongitude?.toDouble()!!, siteLatLong[0].toDouble(), siteLatLong[1].toDouble())
+            if(diffDistance > 0.01){ //If range > 100meter
+                assetRepository.setLocationMismatchAndActionRequired(assetId, locationMismatched = true, actionRequired = true)
+                logger.info("diffDistance: $diffDistance")
+            }
+        //outboundApiService.validateCustomerSiteAddress(asset.site)
         }
     }
 
@@ -102,6 +107,22 @@ class AssetAuditServiceImpl(
         if(missingAttribute.isNotEmpty()){
             assetRepository.setMissingAttributeAndActionRequired(assetId, missingAttribute.joinToString (separator = ","),true)
         }
+    }
+
+    /**
+     * Haversine formula used to get distances between two points on a sphere from their longitudes and latitudes.
+     * @return Distance in kilometers
+     */
+    private fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double {
+        val earthRadiusKm: Double = 6372.8
+        val dLat = Math.toRadians(destLat - sourceLat);
+        val dLon = Math.toRadians(destLong - destLong);
+        val originLat = Math.toRadians(sourceLat);
+        val destinationLat = Math.toRadians(destLat);
+
+        val a = Math.pow(Math.sin(dLat / 2), 2.toDouble()) + Math.pow(Math.sin(dLon / 2), 2.toDouble()) * Math.cos(originLat) * Math.cos(destinationLat);
+        val c = 2 * Math.asin(Math.sqrt(a));
+        return earthRadiusKm * c;
     }
 
 }

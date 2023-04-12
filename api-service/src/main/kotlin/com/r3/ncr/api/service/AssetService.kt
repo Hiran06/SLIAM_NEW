@@ -416,7 +416,7 @@ class StubAssetService(
         if(asset.status == AssetStatus.PendingApproval)
             throw DataIntegrityViolationException("Asset is not yet Initialized. Still in ${asset.status} status")
 
-        val serviceUpdated = !(asset.services.map{it.serviceCategory}.toList() equalsIgnoreOrder modifiedAssetDto.services.map{it.serviceCategory}.toList())
+        val serviceUpdated = !(asset.entitlements.map{it.serviceCategory}.toList() equalsIgnoreOrder modifiedAssetDto.services.map{it.serviceCategory}.toList())
         val contractUpdated = !(asset.contracts.map{it.contractNbr}.toList() equalsIgnoreOrder modifiedAssetDto.contracts.map{it.contractNbr}.toList())
 
         val updateProposalId = UUID.randomUUID().toString()
@@ -530,7 +530,7 @@ class StubAssetService(
 
             val locationUpdated = asset.site?.id != proposal.site?.id || asset.atDestination != proposal.atDestination
             val contractUpdated = !(asset.contracts.map{it.contractNbr}.toList() equalsIgnoreOrder proposal.contracts) //TODO:: Find all the Contract belongs to this Asset from Master Table
-            val serviceUpdated = !(asset.services.map{it.serviceCategory}.toList() equalsIgnoreOrder proposal.services)
+            val serviceUpdated = !(asset.entitlements.map{it.serviceCategory}.toList() equalsIgnoreOrder proposal.services)
             val ownerUpdated = asset.customer?.id != proposal.customer?.id
             val serviceMismatched = false  // TODO: Scheduler to find out Service mismatch among Asset & Contract
             //asset.contracts.map{it.services.map}
@@ -621,7 +621,7 @@ class StubAssetService(
         assetRepository.updateStatus(assetId, status)
         val assetActivityDto = AssetActivityDto(
             historyStateId = UUID.randomUUID().toString(),
-            services = asset.services.map{it.serviceCategory!!}.toList(),
+            services = asset.entitlements.map{it.serviceCategory!!}.toList(),
             actionOwner = Parties.NCR.partyName,
             status = status,
             updatedAt = LocalDateTime.now(),
