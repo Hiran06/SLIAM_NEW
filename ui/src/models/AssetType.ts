@@ -32,4 +32,7 @@ export type AssetType = {
   services?: [ServiceType];
   site?: SiteType;
   actionRequired?: boolean;
+  mismatchedContractNos: string[];
+  serviceMismatched: boolean;
+  missingAttributes: string[];
 };

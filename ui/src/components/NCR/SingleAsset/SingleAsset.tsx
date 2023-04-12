@@ -137,7 +137,7 @@ const SingleAsset = () => {
     {
       label: 'Action Required',
       key: 'action-required',
-      children: <AssetActions />,
+      children: <AssetActions singleAsset={singleAsset} />,
     },
     {
       label: 'Pending Tasks',

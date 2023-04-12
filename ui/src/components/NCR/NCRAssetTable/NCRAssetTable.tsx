@@ -62,6 +62,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [openApprovalModal, setOpenApprovalModal] = useState(false);
   const { Option } = Select;
   const [asset, setAsset] = useState({ ID: '', serial: '' });
+  const [singleAsset, setSingleAsset] = useState<AssetType>({} as AssetType);
 
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
@@ -86,7 +87,12 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const getAssetActions = async (ID: string, serial: string) => {
-    setAsset({ ID, serial });
+    try {
+      const response = await AssetsService.getAssetByID(ID);
+      setSingleAsset(response.data);
+    } catch (error) {
+      console.log(error);
+    }
     setOpenActionModal(true);
   };
 
@@ -102,9 +108,11 @@ const AssetTable: React.FC<tableDataProps> = ({
         })),
       ],
       filterMode: 'menu',
-      hidden: (record: any) => record.actionRequired === false,
+      hidden: (record: any) => record.actionRequired === true,
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
+      // mismatchedContractNos serviceMismatched missingAttributes
+
       onFilter: (value: string, record) => record.status?.includes(value),
       render: (_, record: any) => {
         if (record.actionRequired === true) {
@@ -116,7 +124,6 @@ const AssetTable: React.FC<tableDataProps> = ({
               onClick={() => getAssetActions(record.id!, record.serialNbr!)}
             >
               Action Required
-              <Badge count={3} className="badge-count" />
             </Tag>
           );
         }
@@ -349,7 +356,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           </>,
         ]}
       >
-        <AssetActions assetID={asset.ID!} />
+        <AssetActions assetID={asset.ID!} singleAsset={singleAsset!} />
       </Modal>
       <Modal
         title={`Asset: Serial Number ${asset?.serial}`}

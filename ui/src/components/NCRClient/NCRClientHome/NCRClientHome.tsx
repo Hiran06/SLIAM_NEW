@@ -38,6 +38,7 @@ const NCRClientHome = () => {
       const response = await AssetsService.getAssets(
         `?customerId=${singleClient?.id}&status=PendingApproval`
       );
+      console.log(response, 'ss');
       if (status === 'PendingApproval') {
         setAssetPending(response.data.length);
       }
@@ -105,7 +106,7 @@ const NCRClientHome = () => {
       <br />
       <NCRAssetTable
         tableData={tableData!}
-        tableTitle="Asset Updates"
+        tableTitle="Assets"
         tableAction={getSingleAssetView}
         searchFields={[
           { id: 'status', value: 'Status' },
