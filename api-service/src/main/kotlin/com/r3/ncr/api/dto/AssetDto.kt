@@ -6,6 +6,7 @@ import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
+import javax.persistence.Column
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class AssetDto(
@@ -29,11 +30,14 @@ data class AssetDto(
     val customer: CustomerDto? = null,
     val serviceProvider: ServiceProviderDto? = null,
     val site: SiteDto? = null,
+    val scanLatitude: String? = null,
+    val scanLongitude: String? = null,
     val contracts: List<ContractDto> = emptyList(),
-    val services: List<ServiceDto> = emptyList(),
+    val services: List<EntitlementDto> = emptyList(),
     val ledgerId: String? = null,
 
     val actionRequired: Boolean? = false,
+    val locationMismatched: Boolean? = false,
     val serviceMismatched: Boolean? = false,
     val mismatchedContractNos: List<String>? = null,
     val missingAttributes: List<String>? = null,
@@ -85,10 +89,12 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active!!,
     isdeleted = false,
+    scanLatitude = scanLatitude,
+    scanLongitude = scanLongitude,
     customer = customer?.id?.let{Customer(id = customer.id)},
     serviceProvider = serviceProvider?.id?.let{ServiceProvider(id = serviceProvider.id)},
     site = if(site?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy) },
-    services = services.map{Service(it.id, it.serviceCategory, null, id)}.toMutableSet() ?: mutableSetOf()
+    entitlements = services.map{Entitlement(it.id, it.serviceCategory, null, id)}.toMutableSet() ?: mutableSetOf()
 )
 
 fun Asset.toAssetDto(): AssetDto {
@@ -112,10 +118,13 @@ fun Asset.toAssetDto(): AssetDto {
         customer = customer?.let{ CustomerDto(customer.id!!, customer.customerNbr, customer.customerName) },
         serviceProvider = serviceProvider?.let{ ServiceProviderDto(serviceProvider.id!!, serviceProvider.providerNbr, serviceProvider.providerName) },
         site = site?.toSiteDto(),
-        services = services.map { it.toServiceDto() },
+        scanLatitude = scanLatitude,
+        scanLongitude = scanLongitude,
+        services = entitlements.map { it.toServiceDto() },
         contracts = contracts.map{ ContractDto(it.id!!, it.contractNbr, null) },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
+        locationMismatched = locationMismatched,
         missingAttributes = missingAttributes?.split(","),
         serviceMismatched = serviceMismatched,
         mismatchedContractNos = mismatchedContracts?.split(",")

@@ -16,7 +16,7 @@ import java.util.*
     classes = [com.r3.ncr.api.NcrAppApplication::class],
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
-class AssetServiceTest {
+class AssetEntitlementTest {
 
     @LocalServerPort
     val port = 0

@@ -26,11 +26,11 @@ data class AssetState(
     val siteId: UUID?,
     val softwareKeyId: String?,
     val retired: Boolean = false,
+    val atDestination: Boolean = false,
     val services: List<ServiceCategory> = emptyList(),
     val contracts: List<String> = emptyList(),
 
     val locationUpdated: Boolean = false,
-    val atDestination: Boolean = false,
     val contractUpdated: Boolean = false,
     val serviceUpdated: Boolean = false,
     val ownerUpdated: Boolean = false,
@@ -38,11 +38,11 @@ data class AssetState(
     val actionOwner: String,
     val updatedAt: LocalDateTime?,
 
-    val owner: Party,
+    val ncr: Party,
     val client: Party,
     override val linearId: UniqueIdentifier = UniqueIdentifier()
 ) : LinearState, QueryableState {
-    override val participants: List<Party> = listOf(owner, client)
+    override val participants: List<Party> = listOf(ncr, client)
 
     override fun generateMappedObject(schema: MappedSchema): PersistentState {
         if (schema is NcrSchemaV1) {

@@ -57,7 +57,7 @@ object ProposeAssetRetireFlow {
                 retired = null,
                 services = emptyList(),
                 contracts = emptyList(),
-                owner = owner,
+                ncr = owner,
                 client = client,
                 proposer = proposer,
                 proposee = proposee,

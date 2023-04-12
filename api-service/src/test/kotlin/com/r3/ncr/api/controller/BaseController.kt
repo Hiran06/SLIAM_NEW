@@ -3,7 +3,9 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.service.KeycloakManagementService
+import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
@@ -50,68 +52,126 @@ abstract class BaseController {
         mock.stop()
     }
 
-    fun createContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {
+    fun sampleContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {
         return ContractDto(
-            id = "",
             contractNbr = "CTR-"+ Random().nextInt(),
             customer = CustomerDto(customerId),
-            ncrId = "NCR-"+ Random().nextInt(),
+            ncrId = "Test-"+ Random().nextInt(),
             startDate = LocalDate.now(),
             endDate = LocalDate.now().plusMonths(15),
             createdAt = LocalDateTime.now(),
             createdBy = "unknown",
             updatedAt = LocalDateTime.now(),
             updatedBy = "unknown",
-            assets = assets,
-            services = emptyList()
+            assets = assets
+            //services = listOf(ServiceCategory.repairs, ServiceCategory.atm_installation, ServiceCategory.software_upgrade)
         )
     }
 
-    fun createCustomerDto(customerNbr: String = "CS-" + Random().nextInt()): CustomerDto {
+    fun sampleServiceProviderDto(providerNbr: String = "SP-" + Random().nextInt()): ServiceProviderDto {
+        return ServiceProviderDto(
+            providerNbr = providerNbr,
+            providerName = "Test Bank 1",
+            primaryEmail= "test@test.com",
+            primaryPhone = "+1 425 9525 42",
+            addressLine1 = "Test Address Line 1",
+            addressLine2 = "Test Address Line 2",
+            state = "California",
+            city = "",
+            province = "",
+            postalCode = "154125",
+            county = "TestCounty",
+            country = "US",
+            createdBy = "0",
+            createdAt = LocalDateTime.now(),
+            updatedAt = LocalDateTime.now(),
+            active = true
+        )
+    }
+
+    fun sampleCustomerDto(customerNbr: String = "CS-" + Random().nextInt()): CustomerDto {
         return CustomerDto(
             customerNbr = customerNbr,
-            customerName = "Test Bank 1"
+            customerName = "Test Bank 1",
+            contactPerson = "Test",
+            primaryEmail= "test@test.com",
+            primaryPhone = "+1 425 9525 42",
+            hqAddressline1 = "Test Address Line 1",
+            hqAddressline2 = "Test Address Line 2",
+            hqState = "California",
+            hqCity = "",
+            hqProvince = "",
+            hqPostalcode = "154125",
+            hqCounty = "TestCounty",
+            hqCountry = "US",
+            createdBy = "0",
+            createdAt = LocalDateTime.now(),
+            updatedAt = LocalDateTime.now(),
+            active = true
         )
     }
 
-    fun createAssetDto(customerId: String, siteId: String, services: List<ServiceDto>?): AssetDto {
+    fun sampleAssetDto(customerId: String, siteId: String, services: List<EntitlementDto>?): AssetDto {
         return AssetDto(
-            "",
-            AssetType.ATM,
-            "IT-ATM" + Random().nextInt(),
-            "NCR",
-            "PR-ATM-" + Random().nextInt(),
-            "#SR-ATM-" + Random().nextInt(),
-            "v2.1",
-            "NCR",
-            false,
-            AssetStatus.Initialized,
-            false,
-            "0",
-            "0",
-            LocalDateTime.now(),
-            LocalDateTime.now(),
-            true,
-            CustomerDto(customerId),
-            null,
-            SiteDto(siteId),
-            emptyList(),
-            services?:emptyList()
+            assetType = AssetType.ATM,
+            itemInstance = "IT-ATM" + Random().nextInt(),
+            manufacturer = "Test",
+            productId = "PR-ATM-" + Random().nextInt(),
+            serialNbr = "#SR-ATM-" + Random().nextInt(),
+            softwareKeyId = "v2.1",
+            owner = "Test",
+            retired = false,
+            status = AssetStatus.Initialized,
+            atDestination = false,
+            createdBy = "0",
+            updatedBy = "0",
+            createdAt = LocalDateTime.now(),
+            updatedAt = LocalDateTime.now(),
+            active = true,
+            customer = CustomerDto(customerId),
+            serviceProvider = null,
+            site = SiteDto(siteId),
+            scanLatitude = "13.24215",
+            scanLongitude = "-80.523517",
+            contracts = emptyList(),
+            services = services?:emptyList()
         )
     }
 
-    fun createSiteDto(customerId: String, ncrSiteId: String = "SIT-"+Random().nextInt()): SiteDto {
+    fun sampleSiteDto(customerId: String, ncrSiteId: String = "SIT-"+Random().nextInt()): SiteDto {
         return SiteDto(
             ncrSiteId = ncrSiteId,
             customerId = customerId,
-            name = "Site "+Random().nextInt()
+            name = "Site "+Random().nextInt(),
+            originalCorp = "TestCorp",
+            branchNo = "BR-745128",
+            siteStatus = SiteStatus.UnVerified,
+            sitePulse = true,
+            siteDuns = "Dn-325753",
+            addressLine1 = "Test Address Line 1",
+            addressLine2 = "Test Address Line 2",
+            city = "Test City",
+            state = "test state",
+            province = "Test Province",
+            postalCode = "37826561",
+            county = "testCounty",
+            country = "US",
+            geotag = listOf("13.552667", "-80.462257"),
+            serviceLocationCode = "SL-3985617",
+            siteUsage = "",
+            channelOrgCode = "ORG-3256",
+            sitePrefLang = "EN",
+            createdBy = "0",
+            updatedBy = "0",
+            createdAt = LocalDateTime.now(),
+            updatedAt = LocalDateTime.now()
         )
     }
 
     fun createTestCustomer(): CustomerDto {
         return RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createCustomerDto())
+            .body(sampleCustomerDto())
             .post("/customers")
             .then().log().all()
             .statusCode(200).extract().body().`as`(CustomerDto::class.java)
@@ -120,7 +180,7 @@ abstract class BaseController {
     fun createTestSite(customerId: String): SiteDto {
         return RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(createSiteDto(customerId))
+            .body(sampleSiteDto(customerId))
             .post("/sites")
             .then().log().all()
             .statusCode(200).extract().body().`as`(SiteDto::class.java)

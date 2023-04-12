@@ -7,7 +7,7 @@ import com.r3.ncr.api.dto.toModel
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.ContractDoc
-import com.r3.ncr.api.model.Service
+import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.api.service.import.data.ContractRecord
@@ -120,7 +120,7 @@ class ContractServiceImpl(
                 endDate = modifiedContractDto.endDate?:contract.endDate,
                 updatedBy = modifiedContractDto.updatedBy,
                 updatedAt = LocalDateTime.now(),
-                services = modifiedContractDto.services.map { Service(it.id, it.serviceCategory, contractId, null) }.toMutableSet()?: mutableSetOf()
+                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceCategory, contractId, null) }.toMutableSet()?: mutableSetOf()
             )
         )
         return updatedContract.id!!
@@ -153,12 +153,12 @@ class ContractServiceImpl(
         val optionalContract = contractRepository.findById(uuid)
 
         val contract = if (optionalContract.isPresent) {
-            val serviceSet = contractRecord.services.map{ Service(null, it, optionalContract.get().id, null) }.toMutableSet()
-            contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), serviceSet, fileId))
+            val entitlementSet = contractRecord.services.map{ Entitlement(null, it, optionalContract.get().id, null) }.toMutableSet()
+            contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), entitlementSet, fileId))
         } else {
             val contractId = UUID.randomUUID().toString()
-            val serviceSet = contractRecord.services.map{ Service(null, it, contractId, null) }.toMutableSet()
-            contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), serviceSet, fileId))
+            val entitlementSet = contractRecord.services.map{ Entitlement(null, it, contractId, null) }.toMutableSet()
+            contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), entitlementSet, fileId))
         }
         return contract.id!!
     }
@@ -234,7 +234,7 @@ class StubContractService(
                 endDate = modifiedContractDto.endDate?:contract.endDate,
                 updatedBy = proposedBy,
                 updatedAt = LocalDateTime.now(),
-                services = modifiedContractDto.services.map { Service(it.id, it.serviceCategory, contractId, null) }.toMutableSet()?: mutableSetOf()
+                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceCategory, contractId, null) }.toMutableSet()?: mutableSetOf()
             )
         )
         return contractUpdated.id!!
@@ -259,12 +259,12 @@ class StubContractService(
         val assetList = assetRepository.findBySerialNbrIn(contractRecord.assets)
         val optionalContract = contractRepository.findByContractNbr(contractRecord.contractNbr!!)
         val contract = if (optionalContract.isPresent) {
-            val serviceSet = contractRecord.services.map{ Service(null, it, optionalContract.get().id, null) }.toMutableSet()
-            contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), serviceSet, fileId))
+            val entitlementSet = contractRecord.services.map{ Entitlement(null, it, optionalContract.get().id, null) }.toMutableSet()
+            contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), entitlementSet, fileId))
         } else {
             val contractId = UUID.randomUUID().toString()
-            val serviceSet = contractRecord.services.map{ Service(null, it, contractId, null) }.toMutableSet()
-            contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), serviceSet, fileId))
+            val entitlementSet = contractRecord.services.map{ Entitlement(null, it, contractId, null) }.toMutableSet()
+            contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), entitlementSet, fileId))
         }
         return contract.id!!
     }

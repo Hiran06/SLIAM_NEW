@@ -1,12 +1,12 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.r3.ncr.api.model.Service
+import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.cordapp.states.ServiceCategory
 import java.time.LocalDateTime
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-data class ServiceDto(
+data class EntitlementDto(
 
     val id: String? = null,
     val serviceNbr: String?,
@@ -38,13 +38,13 @@ data class ServiceDto(
     constructor(serviceCategory: ServiceCategory) : this(serviceCategory, null, null)
 }
 
-fun ServiceDto.toModel(createdBy: String) = toModel(createdBy, null, null)
+fun EntitlementDto.toModel(createdBy: String) = toModel(createdBy, null, null)
 
-fun ServiceDto.toModelAssetService(createdBy: String, assetId: String) = toModel(createdBy, assetId, null)
+fun EntitlementDto.toModelAssetService(createdBy: String, assetId: String) = toModel(createdBy, assetId, null)
 
-fun ServiceDto.toModelContractService(createdBy: String, contractId: String) = toModel(createdBy, null, contractId)
+fun EntitlementDto.toModelContractService(createdBy: String, contractId: String) = toModel(createdBy, null, contractId)
 
-fun ServiceDto.toModel(createdBy: String, assetId: String?, contractId: String?) = Service(
+fun EntitlementDto.toModel(createdBy: String, assetId: String?, contractId: String?) = Entitlement(
     id = id,
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory,
@@ -59,7 +59,7 @@ fun ServiceDto.toModel(createdBy: String, assetId: String?, contractId: String?)
     contractId = contractId
 )
 
-fun Service.toServiceDto(): ServiceDto = ServiceDto (
+fun Entitlement.toServiceDto(): EntitlementDto = EntitlementDto (
     id = id,
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory,

@@ -16,13 +16,20 @@ class TestContext {
     }
 
     @Value("\${int-test-api-url}")
-    val apiUrl = "http://localhost:8080/v1"
+    val apiUrl = "http://localhost:8080"
 
     lateinit var accessToken: String
     lateinit var refreshToken: String
 
-    lateinit var assetName: String
-    lateinit var assetId: UUID
+    lateinit var customerNbr: String
+    lateinit var customerId: String
+
+    lateinit var providerNbr: String
+    lateinit var providerId: String
+
+    lateinit var ncrSiteId: String
+    lateinit var siteId: String
+
 
     lateinit var response: Response
 

@@ -1,5 +1,0 @@
-﻿Service No,Service Category,Service Desc,Contract No,Asset Serial Nbr,,
-String,String,String,String,String,,
-20,20,80,20,20,,
-Mandatory,Mandatory,Mandatory,Non-Mandatory,Non-Mandatory,,
-Unique Service No,"Services category include ATM installation, cash replenishment, repairs, etc. → 12 defined services",Description of the Service,Contract No,Unique Asset Identifier,,

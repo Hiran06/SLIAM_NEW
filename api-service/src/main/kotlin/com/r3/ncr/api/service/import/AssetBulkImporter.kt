@@ -3,7 +3,7 @@ package com.r3.ncr.api.service.import
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.Service
+import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.ServiceProvider
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
@@ -64,8 +64,9 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                 val atDestination = ImpexUtil.toBooleanVal(csvRecord.get(10))
                 val services = ImpexUtil.splitToArray(csvRecord.get(11))
                 val serviceList: List<ServiceCategory> = services.map { ServiceCategory.valueOf(it) }
-
-                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId, serialNbr, softwareKeyId, owner, isRetired, customerNo, "", ncrSiteID, atDestination, serviceList)
+                val scanLatitude = csvRecord.get(12)
+                val scanLongitude = csvRecord.get(13)
+                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId, serialNbr, softwareKeyId, owner, isRetired, customerNo, "", ncrSiteID, atDestination, serviceList, scanLatitude, scanLongitude)
 
                 if(validateRecord(assetRecord)){
                     var customer : Customer? = null
@@ -85,12 +86,12 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
 
                     val optionalAsset = assetRepository.findBySerialNbr(serialNbr)
                     if (optionalAsset.isPresent) {
-                        val serviceSet = assetRecord.services.map{ Service(null, it, null, optionalAsset.get().id) }.toMutableSet()
-                        assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Updated, assetRecord, customer, serviceProvider, site, serviceSet, fileId))
+                        val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, optionalAsset.get().id) }.toMutableSet()
+                        assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Updated, assetRecord, customer, serviceProvider, site, entitlementSet, fileId, scanLatitude, scanLongitude))
                     } else {
                         val assetUUID = UUID.randomUUID().toString()
-                        val serviceSet = assetRecord.services.map{ Service(null, it, null, assetUUID) }.toMutableSet()
-                        assetRepository.save(assetRecord.toModel(assetUUID.toString(), modifiedBy, AssetStatus.OffLedgerCreate, customer, serviceProvider, site, serviceSet, fileId))
+                        val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, assetUUID) }.toMutableSet()
+                        assetRepository.save(assetRecord.toModel(assetUUID.toString(), modifiedBy, AssetStatus.OffLedgerCreate, customer, serviceProvider, site, entitlementSet, fileId))
                     }
 
                     executionStatus = true

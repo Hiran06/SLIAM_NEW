@@ -58,4 +58,10 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Query("select u.id from Asset u where u.isactive = true and u.isdeleted = false and (u.isretired is null or u.isretired = false) ")
     fun listAllActiveAssetId(): List<String>
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set locationMismatched = :locationMismatched, actionRequired = :actionRequired where id = :assetId")
+    fun setLocationMismatchAndActionRequired(assetId: String, locationMismatched: Boolean, actionRequired: Boolean)
+
 }
