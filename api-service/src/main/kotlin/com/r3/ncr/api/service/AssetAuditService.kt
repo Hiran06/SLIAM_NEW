@@ -85,8 +85,8 @@ class AssetAuditServiceImpl(
             val diffDistance = haversineDistance(asset.scanLatitude?.toDouble()!!, asset.scanLongitude?.toDouble()!!, siteLatLong[0].toDouble(), siteLatLong[1].toDouble())
             if(diffDistance > 0.01){ //If range > 100meter
                 assetRepository.setLocationMismatchAndActionRequired(assetId, locationMismatched = true, actionRequired = true)
+                logger.info("diffDistance: $diffDistance")
             }
-            logger.info("diffDistance: $diffDistance")
         //outboundApiService.validateCustomerSiteAddress(asset.site)
         }
     }

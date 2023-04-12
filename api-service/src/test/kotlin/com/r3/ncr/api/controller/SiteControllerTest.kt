@@ -51,7 +51,6 @@ class SiteControllerTest : BaseController() {
             .statusCode(200).extract().body().`as`(Array<SiteDto>::class.java)
         // Then
         assertTrue(result.isNotEmpty())
-        //assertTrue(result[0].approvalStatus == ApprovalStatus.NotApproved)
     }
 
     @Test

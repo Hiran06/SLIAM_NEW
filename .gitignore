@@ -14,11 +14,13 @@ package-lock.json
 # build files
 build/
 api-service/build/
-cordapp-contracts/build/
-cordapp-workflows/build/
 api-service/bin/
 cordapp-contracts/bin/
+cordapp-contracts/logs
 cordapp-workflows/bin/
+cordapp-workflows/logs
+cordapp-contracts/build/
+cordapp-workflows/build/
 csv-files/
 # Compiled Python bytecode
 *.py[cod]

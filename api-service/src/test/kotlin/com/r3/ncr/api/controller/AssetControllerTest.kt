@@ -142,6 +142,30 @@ class AssetControllerTest : BaseController() {
     }
 
     @Test
+    fun should_accept_open_proposal_to_asset() {
+        // Given
+        val customer = createTestCustomer()
+        val site = createTestSite(customer.id!!)
+        val assetDto = sampleAssetDto(customer.id!!,site.id!!, null)
+
+        val asset = RestAssured.given().contentType(ContentType.JSON)
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .body(assetDto)
+            .post("/assets")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(AssetDto::class.java)
+
+        // When
+        val proposalAcceptResponse = RestAssured.given().contentType(ContentType.JSON)
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .patch("/assets/${asset.id}/proposal/${asset.proposalId}/accept")
+            .then().log().all()
+            .statusCode(200)
+        // Then
+        assertNotNull(proposalAcceptResponse)
+    }
+
+    @Test
     fun should_propose_update_to_existing_asset() {
         // Given
         val customer = createTestCustomer()
@@ -170,6 +194,7 @@ class AssetControllerTest : BaseController() {
             .then()
             .statusCode(200)
         // Then
+        assertNotNull(proposalAcceptResponse)
         assertNotNull(result)
     }
 
