@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { ReactKeycloakProvider } from '@react-keycloak/web';
+import { ReactKeycloakProvider, useKeycloak } from '@react-keycloak/web';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 import AuthContext from './auth/AuthProvider';
@@ -11,6 +11,7 @@ import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
 import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
 import NCRUserProfileWrapper from './components/NCR/NCRUserProfile/NCRUserProfileWrapper';
 import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
+import NotFoundPage from './components/NotFoundPage/NotFoundPage';
 import { ScrollToTop } from './components/ScrollToTop/ScrollToTop';
 import { ClientProvider } from './Context/ClientContextProvider';
 import keycloak from './Keycloak';
@@ -40,6 +41,7 @@ const App = () => {
                 <ScrollToTop />
                 <Routes>
                   <Route path="/" element={<Login />} />
+                  <Route path="*" element={<NotFoundPage />} />
                   <Route path="/ncr" element={<DashboardNCR />}>
                     {NCRRoutes.map((route) => {
                       if (
