@@ -63,6 +63,8 @@ const AssetTable: React.FC<tableDataProps> = ({
   const { Option } = Select;
   const [asset, setAsset] = useState({ ID: '', serial: '' });
   const [singleAsset, setSingleAsset] = useState<AssetType>({} as AssetType);
+  const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
+  const [isSubField, setIsSubField] = useState(false);
 
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
@@ -271,12 +273,11 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const onSearch = async (value: string) => {
     setLoadingTable(true);
-    if (value === 'Pending Approval') {
-      value = 'PendingApproval';
-    }
     let apiPath: string;
-    if (isCustomer) {
-      apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
+    if (isSubField && isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}&${searchField}${value}&${searchFieldSub}`;
+    } else if (isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}&${searchField}${value}`;
     } else {
       apiPath = `?${searchField}=${value}`;
     }
@@ -296,6 +297,22 @@ const AssetTable: React.FC<tableDataProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableData]);
 
+  const searchFieldsSubs = [
+    {
+      id: 'serviceMismatched=true',
+      value: 'Service Mismatched',
+    },
+    {
+      id: 'isMissingData=true',
+      value: 'Missing Data',
+    },
+  ];
+
+  const setSubSearch = (value: string) => {
+    setSearchFieldSub(value);
+    setIsSubField(true);
+  };
+
   const selectBefore = (
     <>
       <Select
@@ -313,6 +330,23 @@ const AssetTable: React.FC<tableDataProps> = ({
           );
         })}
       </Select>
+      {searchField === 'actionRequired=true' && (
+        <Select
+          defaultValue="Select Field"
+          placeholder="Select Field"
+          value={searchFieldSub}
+          onChange={(e) => setSubSearch(e)}
+          style={{ width: 200 }}
+        >
+          {searchFieldsSubs?.map((item) => {
+            return (
+              <Option key={item.id} value={item.id}>
+                {item.value}
+              </Option>
+            );
+          })}
+        </Select>
+      )}
     </>
   );
 

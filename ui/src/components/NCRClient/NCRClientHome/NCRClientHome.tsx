@@ -36,9 +36,8 @@ const NCRClientHome = () => {
     try {
       // /assets?status=PendingApproval&page=0&size=5
       const response = await AssetsService.getAssets(
-        `?customerId=${singleClient?.id}&status=PendingApproval`
+        `?customerId=${singleClient?.id}&actionRequired=true`
       );
-      console.log(response, 'ss');
       if (status === 'PendingApproval') {
         setAssetPending(response.data.length);
       }
@@ -88,12 +87,12 @@ const NCRClientHome = () => {
     <>
       <Row gutter={20}>
         <Col span={8}>
-          <Card title="Assets Pending Approval">
+          <Card title="Assets Action Required">
             <p className="status-title">{assetPending}</p>
           </Card>
         </Col>
         <Col span={8}>
-          <Card title="Assets Changes">
+          <Card title="Assets Pending Approval">
             <p className="status-title">{assetChanges}</p>
           </Card>
         </Col>
@@ -108,7 +107,9 @@ const NCRClientHome = () => {
         tableData={tableData!}
         tableTitle="Assets"
         tableAction={getSingleAssetView}
+        isCustomer
         searchFields={[
+          { id: 'actionRequired=true', value: 'Action Required' },
           { id: 'status', value: 'Status' },
           { id: 'contractNbr', value: 'Contract Number' },
           { id: 'serialNbr', value: 'Serial Number' },
