@@ -8,12 +8,6 @@ import { Button } from 'antd';
 import L, { LatLngExpression, LatLngLiteral, LatLngTuple } from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-// eslint-disable-next-line import/no-extraneous-dependencies
-import 'esri-leaflet';
-// eslint-disable-next-line import/no-extraneous-dependencies
-import 'esri-leaflet-geocoder';
-// eslint-disable-next-line import/no-extraneous-dependencies
-import 'esri-leaflet-vector';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
@@ -43,13 +37,6 @@ const AssetMap: React.FC<Props> = ({
   const { singleClient } = useClient();
   const origLocation = useLocation().pathname;
   const customerID = singleClient?.id;
-  const apiKey =
-    'AAPK7c3465db78d54a6a89e29781e43d65caVz3URB-H6YP5B2BcA-vt8NwunU3z-IeIidCmaVlaquuIPhd0MAp4PV3VGSJ0sp0l';
-  const basemapEnum = 'ArcGIS:Navigation';
-
-  // const geocodeService = L.esri.Geocoding.geocodeService({
-  //   apikey: apiKey,
-  // });
 
   const convertGeotagData = (geotagPoint: string | undefined) => {
     const geotagPoint2 = geotagPoint || ['0', ' 0'];
