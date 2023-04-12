@@ -89,6 +89,8 @@ const SingleAsset = () => {
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
+      console.log('HELLOOOOOO');
+      console.log(response.data);
       setSingleAsset(response.data);
       fetchAssetData(response.data.contract.id);
     } catch (error) {
