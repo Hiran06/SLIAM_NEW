@@ -133,11 +133,7 @@ const SingleAssetClient = () => {
       label: 'Location History',
       key: 'location-history',
       children: (
-        <AssetLocationHistory
-          mapData={mapData!}
-          singleAsset={singleAsset!}
-          tab={current}
-        />
+        <AssetLocationHistory singleAsset={singleAsset!} tab={current} />
       ),
     },
   ];
