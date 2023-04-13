@@ -22,11 +22,8 @@ const NCRHome = () => {
 
   const fetchAssetTableData = async () => {
     try {
-      const response = await AssetsService.getAssets(
-        `?page=0&size=20&actionRequired=true`
-      );
+      const response = await AssetsService.getAssets(`&actionRequired=true`);
       setTableData(response.data);
-      console.log(response, 'ss');
     } catch (error: any) {
       setTableData([]);
       console.log(error);
@@ -62,6 +59,7 @@ const NCRHome = () => {
             tableTitle="Assets"
             tableAction={getSingleAssetView}
             searchFields={[
+              { id: 'actionRequired=true', value: 'Action Required' },
               { id: 'status', value: 'Status' },
               { id: 'customerId', value: 'Customer ID' },
               { id: 'contractNbr', value: 'Contract Number' },

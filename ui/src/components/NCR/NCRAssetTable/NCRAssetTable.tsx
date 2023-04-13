@@ -15,9 +15,10 @@ import {
   Input,
   Select,
   Badge,
+  Pagination,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue } from 'antd/lib/table/interface';
+import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 
 import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
@@ -65,13 +66,31 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [singleAsset, setSingleAsset] = useState<AssetType>({} as AssetType);
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
   const [isSubField, setIsSubField] = useState(false);
+  const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
+
+  const [tableParams, setTableParams] = useState<TableParams>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
 
   const [dropdownItems, setDropdownItems] = useState([
-    'Initialized',
-    'Active',
-    'PendingApproval',
-    'Updated',
+    { id: 'Initialized', value: 'Initialized' },
+    { id: 'PendingApproval', value: 'Pending Approval' },
+    { id: 'Updated', value: 'Updated' },
   ]);
+
+  const searchFieldsSubs = [
+    {
+      id: 'serviceMismatched=true',
+      value: 'Service Mismatched',
+    },
+    {
+      id: 'isMissingData=true',
+      value: 'Missing Data',
+    },
+  ];
 
   const convertDate = (d: string) => {
     const p = d.split('/');
@@ -104,17 +123,15 @@ const AssetTable: React.FC<tableDataProps> = ({
       key: 'action-required',
       dataIndex: 'action-required',
       filters: [
-        ...dropdownItems.map((item) => ({
-          text: item,
-          value: item,
+        ...searchFieldsSubs.map((item) => ({
+          text: item.id,
+          value: item.value,
         })),
       ],
       filterMode: 'menu',
-      hidden: (record: any) => record.actionRequired === true,
+      hidden: (record: any) => record.actionRequired === false,
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
-      // mismatchedContractNos serviceMismatched missingAttributes
-
       onFilter: (value: string, record) => record.status?.includes(value),
       render: (_, record: any) => {
         if (record.actionRequired === true) {
@@ -129,6 +146,15 @@ const AssetTable: React.FC<tableDataProps> = ({
             </Tag>
           );
         }
+        return (
+          <Tag
+            color="green"
+            key={record.actionRequired}
+            className="asset-approval-link"
+          >
+            No Action Required
+          </Tag>
+        );
       },
     },
     {
@@ -180,8 +206,8 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'status',
       filters: [
         ...dropdownItems.map((item) => ({
-          text: item,
-          value: item,
+          text: item.id,
+          value: item.value,
         })),
       ],
       filterMode: 'menu',
@@ -274,12 +300,15 @@ const AssetTable: React.FC<tableDataProps> = ({
   const onSearch = async (value: string) => {
     setLoadingTable(true);
     let apiPath: string;
-    if (isSubField && isCustomer) {
-      apiPath = `?customerId=${singleClient?.id}&${searchField}${value}&${searchFieldSub}`;
-    } else if (isCustomer) {
-      apiPath = `?customerId=${singleClient?.id}&${searchField}${value}`;
+    if (isCustomer) {
+      apiPath = `&customerId=${singleClient?.id}&${selectSearchTerms}`;
     } else {
-      apiPath = `?${searchField}=${value}`;
+      // eslint-disable-next-line no-lonely-if
+      if (value !== '') {
+        apiPath = `&${selectSearchTerms}${searchField}=${value}`;
+      } else {
+        apiPath = `&${selectSearchTerms}`;
+      }
     }
     try {
       const response = await AssetsService.getAssets(apiPath);
@@ -297,21 +326,34 @@ const AssetTable: React.FC<tableDataProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableData]);
 
-  const searchFieldsSubs = [
-    {
-      id: 'serviceMismatched=true',
-      value: 'Service Mismatched',
-    },
-    {
-      id: 'isMissingData=true',
-      value: 'Missing Data',
-    },
-  ];
-
-  const setSubSearch = (value: string) => {
+  const setSearchTerms = (value: string) => {
     setSearchFieldSub(value);
+    if (searchField === 'status') {
+      setSelectSearchTerms(`${searchField}=${value}`);
+    } else {
+      setSelectSearchTerms(`${searchField}&${value}`);
+    }
     setIsSubField(true);
   };
+
+  const setMainSearchTerms = (value: string) => {
+    setSearchField(value);
+    console.log(value, 'see');
+    setIsSubField(false);
+    setSearchFieldSub('');
+  };
+
+  useEffect(() => {
+    if (searchField === 'actionRequired=true' || searchField === 'status') {
+      setIsSubField(true);
+      setSearchFieldSub('Select Field');
+    } else {
+      setIsSubField(false);
+      setSearchFieldSub('Select Field');
+      setSelectSearchTerms('');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchField]);
 
   const selectBefore = (
     <>
@@ -319,7 +361,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
-        onChange={(e) => setSearchField(e)}
+        onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
       >
         {searchFields?.map((item) => {
@@ -335,7 +377,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           defaultValue="Select Field"
           placeholder="Select Field"
           value={searchFieldSub}
-          onChange={(e) => setSubSearch(e)}
+          onChange={(e) => setSearchTerms(e)}
           style={{ width: 200 }}
         >
           {searchFieldsSubs?.map((item) => {
@@ -347,8 +389,58 @@ const AssetTable: React.FC<tableDataProps> = ({
           })}
         </Select>
       )}
+      {searchField === 'status' && (
+        <Select
+          defaultValue="Select Field"
+          placeholder="Select Field"
+          value={searchFieldSub}
+          onChange={(e) => setSearchTerms(e)}
+          style={{ width: 200 }}
+        >
+          {dropdownItems?.map((item) => {
+            return (
+              <Option key={item.id} value={item.id}>
+                {item.value}
+              </Option>
+            );
+          })}
+        </Select>
+      )}
     </>
   );
+
+  const fetchAssetTableData = async (pageParams: any, filters?: any) => {
+    console.log(pageParams, 'pageParams');
+    try {
+      const response = await AssetsService.getAssets(
+        filters,
+        pageParams.current - 1,
+        pageParams.pageSize
+      );
+      setData(response.data);
+      setTableParams({
+        pagination: {
+          current: pageParams.current,
+          pageSize: pageParams.pageSize,
+          total: Number(response.headers['x-total-count']),
+        },
+      });
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssetTableData(tableParams.pagination);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleTableChange = (pagination: any) => {
+    fetchAssetTableData({
+      current: pagination.current,
+      pageSize: pagination.pageSize,
+    });
+  };
 
   return (
     <Row>
@@ -370,6 +462,13 @@ const AssetTable: React.FC<tableDataProps> = ({
             rowKey={(record) => record.id!}
             dataSource={data}
             loading={loadingTable}
+            onChange={handleTableChange}
+            pagination={{
+              defaultPageSize: 10,
+              total: tableParams.pagination?.total,
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+            }}
           />
         </Card>
       </Col>
