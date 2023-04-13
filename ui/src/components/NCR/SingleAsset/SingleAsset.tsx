@@ -584,8 +584,7 @@ const SingleAsset = () => {
                 />
                 Are you sure you want to Remove these ATM(s)? This action will
                 remove the selected ATMs and all associated information from the
-                ledger. If you wish to Retire any ATMs, select Update ATM and
-                set Retired to True. This action cannot be undone!
+                ledger. This action cannot be undone!
               </h1>
             </div>
           ) : (
