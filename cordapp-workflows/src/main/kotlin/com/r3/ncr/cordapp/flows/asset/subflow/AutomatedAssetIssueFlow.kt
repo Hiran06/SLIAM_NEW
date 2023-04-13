@@ -62,9 +62,6 @@ object AutomatedAssetIssueFlow {
                 client = client
             )
 
-            val proposer = ourIdentity
-            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
-
             lateinit var txBuilder: TransactionBuilder
             try {
                 txBuilder = TransactionBuilder(notary)

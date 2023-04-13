@@ -3,9 +3,12 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.extensions.readInstanceProperty
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
+import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.MandatoryAssetAttribute
+import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
+import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -23,6 +26,7 @@ interface AssetAuditService {
 @Service
 class AssetAuditServiceImpl(
     private val assetRepository: AssetRepository,
+    private val siteRepository: SiteRepository,
     private val contractRepository: ContractRepository,
     private val outboundApiService: OutboundApiService) : AssetAuditService{
 
@@ -87,7 +91,31 @@ class AssetAuditServiceImpl(
                 assetRepository.setLocationMismatchAndActionRequired(assetId, locationMismatched = true, actionRequired = true)
                 logger.info("diffDistance: $diffDistance")
             }
-        //outboundApiService.validateCustomerSiteAddress(asset.site)
+
+            // Perform checking the validity of Site Address[status=UnVerified] using GoogleAddress Validation API. If
+            if(asset.site.siteStatus == null || asset.site.siteStatus == SiteStatus.UnVerified){
+                val validateAddressResponse = outboundApiService.validateCustomerSiteAddress(asset.site)
+                if(validateAddressResponse?.result?.verdict != null && (validateAddressResponse.result.verdict.hasInferredComponents == true
+                            || validateAddressResponse.result.verdict.hasReplacedComponents == true
+                            || validateAddressResponse.result.verdict.hasUnconfirmedComponents == true)
+                ){
+                    var suggestedAddress: String? = null
+                    var suggestedGeotag: String? = null
+                    var placeId: String? = null
+
+                    if(validateAddressResponse.result.address != null){
+                        suggestedAddress = validateAddressResponse.result.address.formattedAddress
+                    }
+
+                    if(validateAddressResponse.result.geocode?.location != null){
+                        suggestedGeotag = validateAddressResponse.result.geocode.location.latitude + ","+ validateAddressResponse.result.geocode.location.longitude
+                        placeId = validateAddressResponse.result.geocode.placeId
+                    }
+                    siteRepository.setSiteStatusSuggestedAddressAndGeotagAndPlaceIdAndResponseId(asset.site.id!!, SiteStatus.LocationMismatch, suggestedAddress, suggestedGeotag, placeId, validateAddressResponse.responseId)
+                }else{
+                    siteRepository.setSiteStatusSuggestedAddressAndGeotagAndPlaceIdAndResponseId(asset.site.id!!, SiteStatus.Verified, null, null, asset.site.placeId, validateAddressResponse?.responseId)
+                }
+            }
         }
     }
 
