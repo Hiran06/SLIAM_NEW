@@ -71,6 +71,49 @@ const AssetMap: React.FC<Props> = ({
     return newAssetsList;
   };
 
+  const convertToPinObjectRed = (sites: any) => {
+    const newAssetsList: samplePinDataObj[] = [];
+    const assetsList: AssetType[] = sites!;
+    for (let i = 0; i < assetsList?.length; i += 1) {
+      newAssetsList.push({
+        address: ''.concat(
+          assetsList[i].site?.addressLine1!,
+          ', ',
+          assetsList[i].site?.city!,
+          ', ',
+          assetsList[i].site?.state!,
+          ' ',
+          assetsList[i].site?.postalCode!,
+          ', ',
+          assetsList[i].site?.country!
+        ),
+        serial: assetsList[i].serialNbr!,
+        id: assetsList[i].id!,
+        coords: convertGeotagData(assetsList[i].site?.geotag),
+      });
+      newAssetsList.push({
+        address: ''.concat(
+          assetsList[i].site?.addressLine1!,
+          ', ',
+          assetsList[i].site?.city!,
+          ', ',
+          assetsList[i].site?.state!,
+          ' ',
+          assetsList[i].site?.postalCode!,
+          ', ',
+          assetsList[i].site?.country!
+        ),
+        serial: assetsList[i].serialNbr!,
+        id: assetsList[i].id!,
+        coords: [
+          Number(assetsList[i].scanLatitude!),
+          Number(assetsList[i].scanLongitude!),
+        ],
+      });
+    }
+    return newAssetsList;
+  };
+
   const convertSiteToPinObject = (sites: any) => {
     const newSitesList: samplePinDataObj[] = [];
     const sitesList: SiteType[] = sites!;
@@ -95,7 +138,7 @@ const AssetMap: React.FC<Props> = ({
     return newSitesList;
   };
 
-  const redDataPinObj = convertToPinObject(redData);
+  const redDataPinObj = convertToPinObjectRed(redData);
   const blueDataPinObj = convertToPinObject(blueData);
   const greenDataPinObj = convertToPinObject(greenData);
   const siteDataPinObj = convertSiteToPinObject(siteData);
@@ -202,8 +245,15 @@ const AssetMap: React.FC<Props> = ({
             position={coord}
             icon={redIcon}
             title={
-              redData[index]?.site?.siteStatus === 'LocationMismatch'
-                ? 'LOCATION MISMATCH '.concat(
+              redData[index]?.site?.siteStatus === 'UnVerified'
+                ? 'UNVERIFIED ADDRESS '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
+                    ' Address: ',
+                    redDataPinObj[index].address!
+                  )
+                : 'LOCATION MISMATCH '.concat(
                     'Serial: ',
                     redDataPinObj[index].serial!,
                     '\n',
@@ -211,13 +261,6 @@ const AssetMap: React.FC<Props> = ({
                     redDataPinObj[index].address!,
                     '; Current Location: ',
                     redDataPinObj[index].coords!.toString()
-                  )
-                : 'UNVERIFIED ADDRESS '.concat(
-                    'Serial: ',
-                    redDataPinObj[index].serial!,
-                    '\n',
-                    ' Address: ',
-                    redDataPinObj[index].address!
                   )
             }
             eventHandlers={{
@@ -235,8 +278,15 @@ const AssetMap: React.FC<Props> = ({
             }}
           >
             <Popup>
-              {redData[index]?.site?.siteStatus === 'LocationMismatch'
-                ? 'LOCATION MISMATCH '.concat(
+              {redData[index]?.site?.siteStatus === 'UnVerified'
+                ? 'UNVERIFIED ADDRESS '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
+                    ' Address: ',
+                    redDataPinObj[index].address!
+                  )
+                : 'LOCATION MISMATCH '.concat(
                     'Serial: ',
                     redDataPinObj[index].serial!,
                     '\n',
@@ -244,13 +294,6 @@ const AssetMap: React.FC<Props> = ({
                     redDataPinObj[index].address!,
                     '; Current Location: ',
                     redDataPinObj[index].coords!.toString()
-                  )
-                : 'UNVERIFIED ADDRESS '.concat(
-                    'Serial: ',
-                    redDataPinObj[index].serial!,
-                    '\n',
-                    ' Address: ',
-                    redDataPinObj[index].address!
                   )}
             </Popup>
           </Marker>
