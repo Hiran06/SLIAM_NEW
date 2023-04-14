@@ -40,7 +40,9 @@ import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
 import * as ROUTES from '../../../Routes/Routes';
+import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
+import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
@@ -50,7 +52,7 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleAsset = () => {
   const { singleClient } = useClient();
-  const [current, setCurrent] = useState('pending-tasks');
+  const [current, setCurrent] = useState('action-required');
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
@@ -97,6 +99,11 @@ const SingleAsset = () => {
   };
 
   const items: TabsProps['items'] = [
+    {
+      label: 'Action Required',
+      key: 'action-required',
+      children: <AssetActions singleAsset={singleAsset} />,
+    },
     {
       label: 'Pending Tasks',
       key: 'pending-tasks',
@@ -272,10 +279,28 @@ const SingleAsset = () => {
           <ul className="AssetPropsList">
             <li>
               <p>
+                <span>Active: </span>
+                {singleAsset?.active ? (
+                  <Tag color="green">Active</Tag>
+                ) : (
+                  <Tag color="red">Inactive</Tag>
+                )}
+              </p>
+            </li>
+            <li>
+              <p>
+                {' '}
+                <span>Status: </span>
+                {statusUtil(singleAsset?.status!)}
+              </p>
+            </li>
+            <li>
+              <p>
                 <span>ID: </span>
                 {singleAsset?.id}
               </p>
             </li>
+
             <li>
               <p>
                 <span>Item Instance: </span>
@@ -332,13 +357,7 @@ const SingleAsset = () => {
                 {contractsAction(singleAsset?.contracts)}
               </p>
             </li>
-            <li>
-              <p>
-                {' '}
-                <span>Status: </span>
-                {singleAsset?.status}
-              </p>
-            </li>
+
             <li>
               <p>
                 <span>Created: </span>
@@ -351,18 +370,12 @@ const SingleAsset = () => {
                 {convertDate(singleAsset?.updatedAt)}
               </p>
             </li>
-            <li>
-              <p>
-                <span>Active: </span>
-                {singleAsset?.active ? 'Active' : 'Inactive'}
-              </p>
-            </li>
           </ul>
         </Card>
       </Col>
       <Col span={20}>
         <Tabs
-          defaultActiveKey="1"
+          defaultActiveKey="action-required"
           className="custom-tabs"
           onTabClick={(key) => onChange(key)}
           items={items}

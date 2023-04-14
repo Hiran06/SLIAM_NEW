@@ -33,4 +33,9 @@ export type AssetType = {
   customer?: CustomerType;
   services?: [ServiceType];
   site?: SiteType;
+  actionRequired?: boolean;
+  mismatchedContractNos: string[];
+  serviceMismatched: boolean;
+  missingAttributes: string[];
+  locationMismatched: boolean;
 };

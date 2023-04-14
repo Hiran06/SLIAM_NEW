@@ -30,29 +30,6 @@ import { AssetType } from '../../../models/AssetType';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import './NCRAssets.scss';
 
-const { Dragger } = Upload;
-
-const props: UploadProps = {
-  name: 'file',
-  multiple: false,
-  accept: '.csv',
-  action: 'https://www.mocky.io/v2/5cc8019d300000980a055e76',
-  onChange(info) {
-    const { status } = info.file;
-    if (status !== 'uploading') {
-      console.log(info.file, info.fileList);
-    }
-    if (status === 'done') {
-      message.success(`${info.file.name} file uploaded successfully.`);
-    } else if (status === 'error') {
-      message.error(`${info.file.name} file upload failed.`);
-    }
-  },
-  onDrop(e) {
-    console.log('Dropped files', e.dataTransfer.files);
-  },
-};
-
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const NCRAssets = () => {
@@ -64,6 +41,7 @@ const NCRAssets = () => {
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
+  const [tableParams, setTableParams] = useState<any>();
   const navigate = useNavigate();
   const { singleClient } = useClient();
   const openNotificationWithIcon = (
@@ -81,13 +59,14 @@ const NCRAssets = () => {
     try {
       const response = await AssetsService.getAssets();
       setData(response.data);
+      setTableParams(response.headers);
     } catch (error: any) {
       console.log(error);
     }
   };
 
   useEffect(() => {
-    fetchAssetTableData();
+    // fetchAssetTableData();
   }, []);
 
   const onCreateAsset = async () => {
@@ -148,6 +127,7 @@ const NCRAssets = () => {
           tableAction={getSingleAssetView}
           tableTitle="Assets"
           searchFields={[
+            { id: 'actionRequired=true', value: 'Action Required' },
             { id: 'status', value: 'Status' },
             { id: 'customerId', value: 'Customer ID' },
             { id: 'contractNbr', value: 'Contract Number' },

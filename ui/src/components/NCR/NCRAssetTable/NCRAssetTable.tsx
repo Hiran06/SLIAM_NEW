@@ -11,20 +11,20 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
-  TableProps,
   Modal,
   Input,
-  Cascader,
   Select,
+  Badge,
+  Pagination,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
+import AssetActions from '../../AssetActions/AssetActions';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 
@@ -56,19 +56,46 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [loadingTable, setLoadingTable] = useState(false);
   const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
+  const [openActionModal, setOpenActionModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const { Search } = Input;
   const [searchField, setSearchField] = useState('Select Field');
   const [openApprovalModal, setOpenApprovalModal] = useState(false);
   const { Option } = Select;
   const [asset, setAsset] = useState({ ID: '', serial: '' });
+  const [singleAsset, setSingleAsset] = useState<AssetType>({} as AssetType);
+  const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
+  const [isSubField, setIsSubField] = useState(false);
+  const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
+  const [disableSearch, setDisableSearch] = useState(false);
+
+  const [tableParams, setTableParams] = useState<TableParams>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
 
   const [dropdownItems, setDropdownItems] = useState([
-    'Initialized',
-    'Active',
-    'PendingApproval',
-    'Issue',
+    { id: 'Initialized', value: 'Initialized' },
+    { id: 'PendingApproval', value: 'Pending Approval' },
+    { id: 'Updated', value: 'Updated' },
   ]);
+
+  const searchFieldsSubs = [
+    {
+      id: 'serviceMismatched=true',
+      value: 'Service Mismatched',
+    },
+    {
+      id: 'isMissingData=true',
+      value: 'Missing Data',
+    },
+    {
+      id: 'locationMismatched=true',
+      value: 'Location Mismatch',
+    },
+  ];
 
   const convertDate = (d: string) => {
     const p = d.split('/');
@@ -85,7 +112,56 @@ const AssetTable: React.FC<tableDataProps> = ({
     setOpenApprovalModal(true);
   };
 
+  const getAssetActions = async (ID: string, serial: string) => {
+    try {
+      const response = await AssetsService.getAssetByID(ID);
+      setSingleAsset(response.data);
+    } catch (error) {
+      console.log(error);
+    }
+    setOpenActionModal(true);
+  };
+
   const columns: ColumnsType<AssetType> = [
+    {
+      title: 'Action Required',
+      key: 'action-required',
+      dataIndex: 'action-required',
+      filters: [
+        ...searchFieldsSubs.map((item) => ({
+          text: item.id,
+          value: item.value,
+        })),
+      ],
+      filterMode: 'menu',
+      hidden: (record: any) => record.actionRequired === false,
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
+      onFilter: (value: string, record) => record.status?.includes(value),
+      render: (_, record: any) => {
+        if (record.actionRequired === true) {
+          return (
+            <Tag
+              color="volcano"
+              key={record.actionRequired}
+              className="asset-approval-link"
+              onClick={() => getAssetActions(record.id!, record.serialNbr!)}
+            >
+              Action Required
+            </Tag>
+          );
+        }
+        return (
+          <Tag
+            color="green"
+            key={record.actionRequired}
+            className="asset-approval-link"
+          >
+            No Action Required
+          </Tag>
+        );
+      },
+    },
     {
       title: 'Product ID',
       dataIndex: 'productId',
@@ -135,8 +211,8 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'status',
       filters: [
         ...dropdownItems.map((item) => ({
-          text: item,
-          value: item,
+          text: item.id,
+          value: item.value,
         })),
       ],
       filterMode: 'menu',
@@ -217,16 +293,19 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
   ];
+
   const onSearch = async (value: string) => {
     setLoadingTable(true);
-    if (value === 'Pending Approval') {
-      value = 'PendingApproval';
-    }
     let apiPath: string;
     if (isCustomer) {
-      apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
+      apiPath = `&customerId=${singleClient?.id}&${selectSearchTerms}`;
     } else {
-      apiPath = `?${searchField}=${value}`;
+      // eslint-disable-next-line no-lonely-if
+      if (value !== '') {
+        apiPath = `&${selectSearchTerms}${searchField}=${value}`;
+      } else {
+        apiPath = `&${selectSearchTerms}`;
+      }
     }
     try {
       const response = await AssetsService.getAssets(apiPath);
@@ -244,13 +323,44 @@ const AssetTable: React.FC<tableDataProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableData]);
 
+  const setSearchTerms = (value: string) => {
+    setSearchFieldSub(value);
+    if (searchField === 'status') {
+      setSelectSearchTerms(`${searchField}=${value}`);
+    } else {
+      setSelectSearchTerms(`${searchField}&${value}`);
+    }
+    setIsSubField(true);
+  };
+
+  const setMainSearchTerms = (value: string) => {
+    setSearchField(value);
+    setSelectSearchTerms(value);
+    setIsSubField(false);
+    setSearchFieldSub('');
+  };
+
+  useEffect(() => {
+    if (searchField === 'actionRequired=true' || searchField === 'status') {
+      setIsSubField(true);
+      setSearchFieldSub('Select Field');
+      setDisableSearch(true);
+    } else {
+      setIsSubField(false);
+      setSearchFieldSub('Select Field');
+      setSelectSearchTerms('');
+      setDisableSearch(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchField]);
+
   const selectBefore = (
     <>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
-        onChange={(e) => setSearchField(e)}
+        onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
       >
         {searchFields?.map((item) => {
@@ -261,8 +371,74 @@ const AssetTable: React.FC<tableDataProps> = ({
           );
         })}
       </Select>
+      {searchField === 'actionRequired=true' && (
+        <Select
+          defaultValue="Select Field"
+          placeholder="Select Field"
+          value={searchFieldSub}
+          onChange={(e) => setSearchTerms(e)}
+          style={{ width: 200 }}
+        >
+          {searchFieldsSubs?.map((item) => {
+            return (
+              <Option key={item.id} value={item.id}>
+                {item.value}
+              </Option>
+            );
+          })}
+        </Select>
+      )}
+      {searchField === 'status' && (
+        <Select
+          defaultValue="Select Field"
+          placeholder="Select Field"
+          value={searchFieldSub}
+          onChange={(e) => setSearchTerms(e)}
+          style={{ width: 200 }}
+        >
+          {dropdownItems?.map((item) => {
+            return (
+              <Option key={item.id} value={item.id}>
+                {item.value}
+              </Option>
+            );
+          })}
+        </Select>
+      )}
     </>
   );
+
+  const fetchAssetTableData = async (pageParams: any, filters?: any) => {
+    try {
+      const response = await AssetsService.getAssets(
+        filters,
+        pageParams.current - 1,
+        pageParams.pageSize
+      );
+      setData(response.data);
+      setTableParams({
+        pagination: {
+          current: pageParams.current,
+          pageSize: pageParams.pageSize,
+          total: Number(response.headers['x-total-count']),
+        },
+      });
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchAssetTableData(tableParams.pagination);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleTableChange = (pagination: any) => {
+    fetchAssetTableData({
+      current: pagination.current,
+      pageSize: pagination.pageSize,
+    });
+  };
 
   return (
     <Row>
@@ -273,6 +449,7 @@ const AssetTable: React.FC<tableDataProps> = ({
               addonBefore={selectBefore}
               placeholder="Search"
               enterButton="Search"
+              className={`${disableSearch ? 'disabled' : ''}`}
               size="large"
               allowClear
               onSearch={(e) => onSearch(e)}
@@ -284,9 +461,35 @@ const AssetTable: React.FC<tableDataProps> = ({
             rowKey={(record) => record.id!}
             dataSource={data}
             loading={loadingTable}
+            onChange={handleTableChange}
+            pagination={{
+              defaultPageSize: 10,
+              total: tableParams.pagination?.total,
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+            }}
           />
         </Card>
       </Col>
+      <Modal
+        title={`Action Required: Serial Number ${asset?.serial}`}
+        open={openActionModal}
+        onCancel={() => setOpenActionModal(false)}
+        width="80%"
+        footer={[
+          <>
+            <Button
+              key="back"
+              size="large"
+              onClick={() => setOpenActionModal(false)}
+            >
+              Close
+            </Button>
+          </>,
+        ]}
+      >
+        <AssetActions assetID={asset.ID!} singleAsset={singleAsset!} />
+      </Modal>
       <Modal
         title={`Asset: Serial Number ${asset?.serial}`}
         open={openApprovalModal}

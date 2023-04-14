@@ -22,9 +22,9 @@ import ClientAssets from '../ClientAssets/ClientAssets';
 
 const NCRClientHome = () => {
   const { singleClient } = useClient();
-  const [assetLength, setAssetLength] = useState(0);
-  const [assetPending, setAssetPending] = useState(0);
-  const [assetChanges, setAssetChanges] = useState(0);
+  const [assetLength, setAssetLength] = useState('0');
+  const [assetPending, setAssetPending] = useState('0');
+  const [assetChanges, setAssetChanges] = useState('0');
   const [customerDetails, setCustomerDetails] = useState<CustomerType>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -36,13 +36,12 @@ const NCRClientHome = () => {
     try {
       // /assets?status=PendingApproval&page=0&size=5
       const response = await AssetsService.getAssets(
-        `?customerId=${singleClient?.id}&status=PendingApproval`
+        `&customerId=${singleClient?.id}&actionRequired=true`
       );
       if (status === 'PendingApproval') {
-        setAssetPending(response.data.length);
+        setAssetPending(response.headers['x-total-count']);
       }
       setTableData(response.data);
-      console.log(response.data);
     } catch (error: any) {
       console.log(error);
     }
@@ -60,9 +59,9 @@ const NCRClientHome = () => {
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssets(
-        `?customerId=${singleClient?.id}`
+        `&customerId=${singleClient?.id}`
       );
-      setAssetLength(response.data.length);
+      setAssetLength(response.headers['x-total-count']);
       fetchAssetByStatus('PendingApproval');
     } catch (error: any) {
       setTableData([]);
@@ -87,12 +86,12 @@ const NCRClientHome = () => {
     <>
       <Row gutter={20}>
         <Col span={8}>
-          <Card title="Assets Pending Approval">
+          <Card title="Assets Action Required">
             <p className="status-title">{assetPending}</p>
           </Card>
         </Col>
         <Col span={8}>
-          <Card title="Assets Changes">
+          <Card title="Assets Pending Approval">
             <p className="status-title">{assetChanges}</p>
           </Card>
         </Col>
@@ -105,9 +104,11 @@ const NCRClientHome = () => {
       <br />
       <NCRAssetTable
         tableData={tableData!}
-        tableTitle="Asset Updates"
+        tableTitle="Assets"
         tableAction={getSingleAssetView}
+        isCustomer
         searchFields={[
+          { id: 'actionRequired=true', value: 'Action Required' },
           { id: 'status', value: 'Status' },
           { id: 'contractNbr', value: 'Contract Number' },
           { id: 'serialNbr', value: 'Serial Number' },

@@ -138,6 +138,7 @@ const ClientAssets = () => {
             tableAction={getSingleAssetView}
             tableTitle="Assets"
             searchFields={[
+              { id: 'actionRequired=true', value: 'Action Required' },
               { id: 'status', value: 'Status' },
               { id: 'contractNbr', value: 'Contract Number' },
               { id: 'serialNbr', value: 'Serial Number' },

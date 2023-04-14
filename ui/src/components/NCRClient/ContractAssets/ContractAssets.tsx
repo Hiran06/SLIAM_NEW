@@ -53,6 +53,7 @@ const ContractAssets: React.FC<ContractAssetsProps> = ({
             tableAction={getSingleAssetView}
             isCustomer
             searchFields={[
+              { id: 'actionRequired=true', value: 'Action Required' },
               { id: 'status', value: 'Status' },
               { id: 'contractNbr', value: 'Contract Number' },
               { id: 'serialNbr', value: 'Serial Number' },
