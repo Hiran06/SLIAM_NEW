@@ -338,7 +338,6 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const setMainSearchTerms = (value: string) => {
     setSearchField(value);
-    console.log(value, 'see');
     setIsSubField(false);
     setSearchFieldSub('');
   };
@@ -410,7 +409,6 @@ const AssetTable: React.FC<tableDataProps> = ({
   );
 
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
-    console.log(pageParams, 'pageParams');
     try {
       const response = await AssetsService.getAssets(
         filters,
