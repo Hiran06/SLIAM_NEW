@@ -264,17 +264,37 @@ tr.ant-table-row.ant-table-row-level-0 {
 }
 
 .search-bar {
-  .ant-input-group {
-    .ant-input-affix-wrapper {
-      &:hover,
-      &:focus {
-        border-color: #2c9912;
+  .ant-input-group-wrapper {
+    &.disabled {
+      background-color: #f5f5f5;
+      .ant-input-group {
+        .ant-input-affix-wrapper {
+          cursor: not-allowed;
+          pointer-events: none;
+          &:focus {
+            border-color: #f5f5f5;
+            box-shadow: none;
+          }
+
+          .ant-input {
+            cursor: not-allowed;
+            pointer-events: none;
+          }
+        }
       }
-      &:not(:first-child) {
-        .ant-input-search {
-          input {
-            &:hover {
-              border-color: #2c9912;
+    }
+    .ant-input-group {
+      .ant-input-affix-wrapper {
+        &:hover,
+        &:focus {
+          border-color: #2c9912;
+        }
+        &:not(:first-child) {
+          .ant-input-search {
+            input {
+              &:hover {
+                border-color: #2c9912;
+              }
             }
           }
         }

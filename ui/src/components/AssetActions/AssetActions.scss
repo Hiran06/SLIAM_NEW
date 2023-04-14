@@ -17,6 +17,16 @@
         }
         .action-description {
         }
+        .action-atts {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: flex-start;
+          margin: 0 0.5rem;
+          .ant-upload-list-item {
+            margin: 0;
+          }
+        }
         .action-missing {
           margin: 0 0.5rem;
         }

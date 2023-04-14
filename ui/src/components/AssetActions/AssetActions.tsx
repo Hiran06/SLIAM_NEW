@@ -28,13 +28,12 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         data: singleAsset?.missingAttributes,
       });
     }
-    if (singleAsset?.mismatchedContractNos) {
+    if (singleAsset?.locationMismatched) {
       data.push({
         id: '2',
-        title: 'Contract Number Mismatch',
+        title: 'Location Mismatch',
         description:
-          'The following contract number is incorrect, please update before proceeding',
-        data: singleAsset?.mismatchedContractNos,
+          'The following asset location is incorrect, please update before proceeding',
       });
     }
     if (singleAsset?.serviceMismatched) {
@@ -43,7 +42,6 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         title: 'Service Mismatch',
         description:
           'The following service is incorrect, please update before proceeding',
-        data: singleAsset?.serviceMismatched,
       });
     }
     return data;
@@ -67,24 +65,26 @@ const AssetActions: React.FC<AssetActionsProps> = ({
               </p>
               <p className="action-title">{item.title}</p>
               <p className="action-description">{item.description}</p>
-              {typeof item.data !== 'boolean'
-                ? item?.data?.map((action: any) => (
-                    <Alert
-                      className="action-missing"
-                      key={`${item.title}-${action}`}
-                      message={action}
-                      type="error"
-                      showIcon
-                    />
-                  ))
-                : // <Alert
-                  //   className="action-missing"
-                  //   key={`${item.id}-${item.data}`}
-                  //   message={item.data}
-                  //   type="error"
-                  //   showIcon
-                  // />
-                  null}
+              <div className="action-atts">
+                {typeof item.data !== 'boolean'
+                  ? item?.data?.map((action: any) => (
+                      <Alert
+                        className="action-missing"
+                        key={`${item.title}-${action}`}
+                        message={action}
+                        type="error"
+                        showIcon
+                      />
+                    ))
+                  : // <Alert
+                    //   className="action-missing"
+                    //   key={`${item.id}-${item.data}`}
+                    //   message={item.data}
+                    //   type="error"
+                    //   showIcon
+                    // />
+                    null}
+              </div>
             </List.Item>
           )}
         />

@@ -104,7 +104,7 @@ const NCRClientHome = () => {
       <br />
       <NCRAssetTable
         tableData={tableData!}
-        tableTitle="Assets Action Required"
+        tableTitle="Assets"
         tableAction={getSingleAssetView}
         isCustomer
         searchFields={[

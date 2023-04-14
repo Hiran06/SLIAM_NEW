@@ -67,6 +67,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
   const [isSubField, setIsSubField] = useState(false);
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
+  const [disableSearch, setDisableSearch] = useState(false);
 
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -89,6 +90,10 @@ const AssetTable: React.FC<tableDataProps> = ({
     {
       id: 'isMissingData=true',
       value: 'Missing Data',
+    },
+    {
+      id: 'locationMismatched=true',
+      value: 'Location Mismatch',
     },
   ];
 
@@ -330,6 +335,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const setMainSearchTerms = (value: string) => {
     setSearchField(value);
+    setSelectSearchTerms(value);
     setIsSubField(false);
     setSearchFieldSub('');
   };
@@ -338,10 +344,12 @@ const AssetTable: React.FC<tableDataProps> = ({
     if (searchField === 'actionRequired=true' || searchField === 'status') {
       setIsSubField(true);
       setSearchFieldSub('Select Field');
+      setDisableSearch(true);
     } else {
       setIsSubField(false);
       setSearchFieldSub('Select Field');
       setSelectSearchTerms('');
+      setDisableSearch(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchField]);
@@ -441,6 +449,7 @@ const AssetTable: React.FC<tableDataProps> = ({
               addonBefore={selectBefore}
               placeholder="Search"
               enterButton="Search"
+              className={`${disableSearch ? 'disabled' : ''}`}
               size="large"
               allowClear
               onSearch={(e) => onSearch(e)}

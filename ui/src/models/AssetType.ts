@@ -37,4 +37,5 @@ export type AssetType = {
   mismatchedContractNos: string[];
   serviceMismatched: boolean;
   missingAttributes: string[];
+  locationMismatched: boolean;
 };
