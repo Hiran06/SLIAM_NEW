@@ -66,7 +66,8 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
 
     override fun configure(http: HttpSecurity) {
         super.configure(http)
-        http.cors().configurationSource(corsConfigurationSource()).and()
+        http.cors().and().csrf().disable()
+            .cors().configurationSource(corsConfigurationSource()).and()
             .authorizeRequests()
             .antMatchers("/","/login", "/refreshAccessToken").permitAll()
             .anyRequest().permitAll()
