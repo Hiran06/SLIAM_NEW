@@ -3,7 +3,13 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
-import { ArrowLeftOutlined, BellFilled, BellOutlined } from '@ant-design/icons';
+import {
+  ArrowLeftOutlined,
+  BellFilled,
+  BellOutlined,
+  ExclamationCircleOutlined,
+  CheckCircleOutlined,
+} from '@ant-design/icons';
 import {
   Button,
   Card,
@@ -56,6 +62,8 @@ const SingleAsset = () => {
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
+  const [pendingItems, setPendingItems] = useState<[]>([]);
+  const [loadingItems, setLoadingItems] = useState(false);
   const [singleAsset, setSingleAsset] = useState<AssetType>()!;
   const assetID: string = window.location.pathname.split('/').pop()!;
   const [loading, setLoading] = useState(false);
@@ -88,10 +96,23 @@ const SingleAsset = () => {
     }
   };
 
+  const getPendingItems = async (value: string) => {
+    setLoadingItems(true);
+    try {
+      const response = await AssetsService.getPendingActions(value);
+      setPendingItems(response.data);
+      setLoadingItems(false);
+    } catch (error) {
+      setLoadingItems(false);
+      console.log(error);
+    }
+  };
+
   const fetchSingleAsset = async () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
+      getPendingItems(response.data.id);
       fetchAssetData(response.data.contract.id);
     } catch (error) {
       console.log(error);
@@ -268,7 +289,7 @@ const SingleAsset = () => {
                 size="large"
                 onClick={() => setOpenRetireAssetModal(true)}
               >
-                Delete Asset
+                Retire Asset
               </Button>
             </div>
           </div>
@@ -538,15 +559,59 @@ const SingleAsset = () => {
             danger
             loading={loadingDelete}
             onClick={() => deleteAsset()}
+            disabled={!(pendingItems.length === 0)}
           >
             Retire Asset
           </Button>,
         ]}
       >
-        Are you sure you want to Remove these ATM(s)? This action will remove
-        the selected ATMs and all associated information from the ledger. If you
-        wish to Retire any ATMs, select Update ATM and set Retired to True. This
-        action cannot be undone!
+        <div>
+          {pendingItems.length === 0 ? (
+            <div>
+              <CheckCircleOutlined
+                style={{
+                  fontSize: '40px',
+                  color: 'green',
+                  marginLeft: '215px',
+                }}
+              />
+              <h1 style={{ fontSize: '15px', textAlign: 'center' }}>
+                No pending tasks on this asset, able to safely retire
+              </h1>
+            </div>
+          ) : (
+            <AssetPendingTasks
+              assetID={singleAsset?.id!}
+              tab={current}
+              getSingleAsset={fetchSingleAsset}
+              updated={updated}
+            />
+          )}
+          <br />
+          <br />
+          {pendingItems.length === 0 ? (
+            <div>
+              <h1 style={{ fontSize: '15px' }}>
+                <ExclamationCircleOutlined
+                  style={{ marginRight: '10px', color: 'red' }}
+                />
+                Are you sure you want to Remove these ATM(s)? This action will
+                remove the selected ATMs and all associated information from the
+                ledger. This action cannot be undone!
+              </h1>
+            </div>
+          ) : (
+            <div>
+              <h1 style={{ fontSize: '15px' }}>
+                <ExclamationCircleOutlined
+                  style={{ marginRight: '10px', color: 'red' }}
+                />
+                Cannot retire this asset, there are still remaining pending
+                tasks.
+              </h1>
+            </div>
+          )}
+        </div>
       </Modal>{' '}
       <Modal
         title="Asset Contracts"
