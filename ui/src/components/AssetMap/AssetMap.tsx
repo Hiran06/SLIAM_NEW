@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+/* eslint-disable no-nested-ternary */
 import React, { useCallback, useEffect, useState } from 'react';
 
 import { Button } from 'antd';
@@ -9,7 +10,8 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { blueIcon, greenIcon, redIcon, yellowIcon } from './PinMarkerIcons';
+import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
+import { useClient } from '../../Context/ClientContextProvider';
 import { AssetType } from '../../models/AssetType';
 import { samplePinDataObj } from '../../models/PinDataType';
 import { SiteType } from '../../models/SiteType';
@@ -17,11 +19,10 @@ import Loader from '../Loader/Loader';
 import './AssetMap.scss';
 
 type Props = {
-  redData?: any;
+  redData?: AssetType[];
   blueData?: any;
-  greenData?: any;
-  yellowData?: any;
-  siteData?: any;
+  greenData?: AssetType[];
+  siteData?: SiteType[];
   height: number;
 };
 
@@ -29,13 +30,13 @@ const AssetMap: React.FC<Props> = ({
   redData = [],
   greenData = [],
   blueData = [],
-  yellowData = [],
   siteData = [],
   height,
 }) => {
   const navigate = useNavigate();
+  const { singleClient } = useClient();
   const origLocation = useLocation().pathname;
-  const customerID = window.location.pathname.split('/').slice(3)[0];
+  const customerID = singleClient?.id;
 
   const convertGeotagData = (geotagPoint: string | undefined) => {
     const geotagPoint2 = geotagPoint || ['0', ' 0'];
@@ -70,6 +71,49 @@ const AssetMap: React.FC<Props> = ({
     return newAssetsList;
   };
 
+  const convertToPinObjectRed = (sites: any) => {
+    const newAssetsList: samplePinDataObj[] = [];
+    const assetsList: AssetType[] = sites!;
+    for (let i = 0; i < assetsList?.length; i += 1) {
+      newAssetsList.push({
+        address: ''.concat(
+          assetsList[i].site?.addressLine1!,
+          ', ',
+          assetsList[i].site?.city!,
+          ', ',
+          assetsList[i].site?.state!,
+          ' ',
+          assetsList[i].site?.postalCode!,
+          ', ',
+          assetsList[i].site?.country!
+        ),
+        serial: assetsList[i].serialNbr!,
+        id: assetsList[i].id!,
+        coords: convertGeotagData(assetsList[i].site?.geotag),
+      });
+      newAssetsList.push({
+        address: ''.concat(
+          assetsList[i].site?.addressLine1!,
+          ', ',
+          assetsList[i].site?.city!,
+          ', ',
+          assetsList[i].site?.state!,
+          ' ',
+          assetsList[i].site?.postalCode!,
+          ', ',
+          assetsList[i].site?.country!
+        ),
+        serial: assetsList[i].serialNbr!,
+        id: assetsList[i].id!,
+        coords: [
+          Number(assetsList[i].scanLatitude!),
+          Number(assetsList[i].scanLongitude!),
+        ],
+      });
+    }
+    return newAssetsList;
+  };
+
   const convertSiteToPinObject = (sites: any) => {
     const newSitesList: samplePinDataObj[] = [];
     const sitesList: SiteType[] = sites!;
@@ -94,10 +138,9 @@ const AssetMap: React.FC<Props> = ({
     return newSitesList;
   };
 
-  const redDataPinObj = convertToPinObject(redData);
+  const redDataPinObj = convertToPinObjectRed(redData);
   const blueDataPinObj = convertToPinObject(blueData);
   const greenDataPinObj = convertToPinObject(greenData);
-  const yellowDataPinObj = convertToPinObject(yellowData);
   const siteDataPinObj = convertSiteToPinObject(siteData);
 
   const dataCenter = (data: samplePinDataObj[]) => {
@@ -145,20 +188,10 @@ const AssetMap: React.FC<Props> = ({
     const map = useMap();
     map.setView(
       dataCenter(
-        redDataPinObj?.concat(
-          blueDataPinObj,
-          greenDataPinObj,
-          yellowDataPinObj,
-          siteDataPinObj
-        )
+        redDataPinObj?.concat(blueDataPinObj, greenDataPinObj, siteDataPinObj)
       ),
       dataZoom(
-        redDataPinObj?.concat(
-          blueDataPinObj,
-          greenDataPinObj,
-          yellowDataPinObj,
-          siteDataPinObj
-        )
+        redDataPinObj?.concat(blueDataPinObj, greenDataPinObj, siteDataPinObj)
       )
     );
     return null;
@@ -186,12 +219,8 @@ const AssetMap: React.FC<Props> = ({
 
   return (
     <div className="asset-map">
-      {redDataPinObj?.concat(
-        blueDataPinObj,
-        greenDataPinObj,
-        yellowDataPinObj,
-        siteDataPinObj
-      ).length === 0 && (
+      {redDataPinObj?.concat(blueDataPinObj, greenDataPinObj, siteDataPinObj)
+        .length === 0 && (
         <div className="no-map-data-container">
           <div className="no-map-data">
             <h1>No Asset Data</h1>
@@ -200,20 +229,10 @@ const AssetMap: React.FC<Props> = ({
       )}
       <MapContainer
         center={dataCenter(
-          redDataPinObj?.concat(
-            blueDataPinObj,
-            greenDataPinObj,
-            yellowDataPinObj,
-            siteDataPinObj
-          )
+          redDataPinObj?.concat(blueDataPinObj, greenDataPinObj, siteDataPinObj)
         )}
         zoom={dataZoom(
-          redDataPinObj?.concat(
-            blueDataPinObj,
-            greenDataPinObj,
-            yellowDataPinObj,
-            siteDataPinObj
-          )
+          redDataPinObj?.concat(blueDataPinObj, greenDataPinObj, siteDataPinObj)
         )}
         style={{ width: '100%', height }}
       >
@@ -225,14 +244,25 @@ const AssetMap: React.FC<Props> = ({
             key={`landmark-${index}`}
             position={coord}
             icon={redIcon}
-            title={'Serial: '.concat(
-              redDataPinObj[0].serial!,
-              '\n',
-              'Logged Address: ',
-              redDataPinObj[0].address!,
-              ' Reported Address: ',
-              redDataPinObj[1].address!
-            )}
+            title={
+              redData[index]?.site?.siteStatus === 'UnVerified'
+                ? 'UNVERIFIED ADDRESS '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
+                    ' Address: ',
+                    redDataPinObj[index].address!
+                  )
+                : 'LOCATION MISMATCH '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
+                    ' Logged Address: ',
+                    redDataPinObj[index].address!,
+                    '; Current Location: ',
+                    redDataPinObj[index].coords!.toString()
+                  )
+            }
             eventHandlers={{
               click: (e) => {
                 navigate(
@@ -247,21 +277,24 @@ const AssetMap: React.FC<Props> = ({
               },
             }}
           >
-            <Popup
-              eventHandlers={{
-                mouseover: (e) => {
-                  e.target.openPopup();
-                },
-              }}
-            >
-              {'Serial: '.concat(
-                redDataPinObj[0].serial!,
-                '\n',
-                'Logged Address: ',
-                redDataPinObj[0].address!,
-                ' Reported Address: ',
-                redDataPinObj[1].address!
-              )}
+            <Popup>
+              {redData[index]?.site?.siteStatus === 'UnVerified'
+                ? 'UNVERIFIED ADDRESS '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
+                    ' Address: ',
+                    redDataPinObj[index].address!
+                  )
+                : 'LOCATION MISMATCH '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
+                    ' Logged Address: ',
+                    redDataPinObj[index].address!,
+                    '; Current Location: ',
+                    redDataPinObj[index].coords!.toString()
+                  )}
             </Popup>
           </Marker>
         ))}
@@ -340,52 +373,40 @@ const AssetMap: React.FC<Props> = ({
             </Popup>
           </Marker>
         ))}
-        {getCoords(yellowDataPinObj).map((coord, index) => (
-          <Marker
-            // eslint-disable-next-line react/no-array-index-key
-            key={`landmark-${index}`}
-            position={coord}
-            icon={yellowIcon}
-            title={'Serial: '.concat(
-              yellowDataPinObj[index].serial!,
-              '\n',
-              'Address: ',
-              yellowDataPinObj[index].address!
-            )}
-            eventHandlers={{
-              click: (e) => {
-                navigate(getPath().concat('/assets/', yellowData[index].id!));
-              },
-              mouseover: (e) => {
-                e.target.openPopup();
-              },
-              mouseout: (e) => {
-                e.target.closePopup();
-              },
-            }}
-          >
-            <Popup>
-              {'Serial: '.concat(
-                yellowDataPinObj[index].serial!,
-                '\n',
-                'Address: ',
-                yellowDataPinObj[index].address!
-              )}
-            </Popup>
-          </Marker>
-        ))}
         {getCoords(siteDataPinObj).map((coord, index) => (
           <Marker
             // eslint-disable-next-line react/no-array-index-key
             key={`landmark-${index}`}
             position={coord}
-            icon={greenIcon}
-            title={'Site No.: '.concat(
-              siteDataPinObj[index].serial!,
-              '\n',
-              'Address: ',
-              siteDataPinObj[index].address!
-            )}
+            icon={
+              siteData[index]?.siteStatus === 'Verified' ? greenIcon : redIcon
+            }
+            title={
+              siteData[index]?.siteStatus === 'Verified'
+                ? 'Site No.: '.concat(
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    'Address: ',
+                    siteDataPinObj[index].address!
+                  )
+                : siteData[index]?.siteStatus === 'LocationMismatch'
+                ? 'LOCATION MISMATCH '.concat(
+                    'Serial: ',
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    ' Logged Address: ',
+                    siteDataPinObj[index].address!,
+                    '; Current Location: ',
+                    siteDataPinObj[index].coords!.toString()
+                  )
+                : 'UNVERIFIED ADDRESS '.concat(
+                    'Serial: ',
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    ' Address: ',
+                    siteDataPinObj[index].address!
+                  )
+            }
             eventHandlers={{
               click: (e) => {
                 navigate(getPath().concat('/sites/', siteData[index].id!));
@@ -399,12 +420,30 @@ const AssetMap: React.FC<Props> = ({
             }}
           >
             <Popup>
-              {'Site No.: '.concat(
-                siteDataPinObj[index].serial!,
-                '\n',
-                '\nAddress: ',
-                siteDataPinObj[index].address!
-              )}
+              {siteData[index]?.siteStatus === 'Verified'
+                ? 'Site No.: '.concat(
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    'Address: ',
+                    siteDataPinObj[index].address!
+                  )
+                : siteData[index]?.siteStatus === 'LocationMismatch'
+                ? 'LOCATION MISMATCH '.concat(
+                    'Serial: ',
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    ' Logged Address: ',
+                    siteDataPinObj[index].address!,
+                    '; Current Location: ',
+                    siteDataPinObj[index].coords!.toString()
+                  )
+                : 'UNVERIFIED ADDRESS '.concat(
+                    'Serial: ',
+                    siteDataPinObj[index].serial!,
+                    '\n',
+                    ' Address: ',
+                    siteDataPinObj[index].address!
+                  )}
             </Popup>
           </Marker>
         ))}

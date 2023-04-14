@@ -19,6 +19,8 @@ export type AssetType = {
   postalCode?: string | undefined;
   country?: string | undefined;
   geotag?: string;
+  scanLatitude?: string;
+  scanLongitude?: string;
   contracts?: [ContractType];
   status?: string;
   createdBy?: string;

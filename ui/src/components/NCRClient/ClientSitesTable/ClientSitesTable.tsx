@@ -114,17 +114,17 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       onFilter: (value: string, record) => record.siteStatus.startsWith(value),
       render: (text, { siteStatus }) => {
         let color = 'green';
-
-        if (siteStatus === 'UnVerified') {
-          text = 'Unverified';
-          color = 'volcano';
-        }
         if (siteStatus === 'LocationMismatch') {
-          text = 'Location Mismatch';
-          color = 'orange';
+          color = 'volcano';
+          text = 'LOCATION MISMATCH';
         }
-        if (siteStatus === 'service change') {
+        if (siteStatus === 'UnVerified') {
           color = 'yellow';
+          text = 'UNVERIFIED';
+        }
+        if (siteStatus === 'Verified') {
+          color = 'green';
+          text = 'VERIFIED';
         }
         return (
           <Tag color={color} key={siteStatus}>

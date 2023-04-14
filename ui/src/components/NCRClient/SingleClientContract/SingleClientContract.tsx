@@ -50,6 +50,8 @@ const SingleClientContract = () => {
 
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [assetData, setAssetData] = useState<AssetType[]>([]);
+  const [assetMismatchData, setAssetMismatchData] = useState<AssetType[]>([]);
+  const [assetVerifiedData, setAssetVerifiedData] = useState<AssetType[]>([]);
   const [serviceData, setServiceData] = useState<ServiceType[]>([]);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [openAddService, setOpenAddService] = useState(false);
@@ -81,13 +83,33 @@ const SingleClientContract = () => {
     {
       label: 'Assets',
       key: 'assets',
-      children: <ContractAssets assetData={assetData!} />,
+      children: (
+        <ContractAssets
+          assetData={assetData!}
+          mismatchedData={assetMismatchData}
+          verifiedData={assetVerifiedData}
+        />
+      ),
     },
   ];
+  const sortMismatchedData = (data: AssetType[]) => {
+    const newMismatch: AssetType[] = [];
+    const newVerified: AssetType[] = [];
+    for (let i = 0; i < data?.length; i += 1) {
+      if (data[i]?.site?.siteStatus === 'LocationMismatch') {
+        newMismatch.push(data[i]);
+      } else {
+        newVerified.push(data[i]);
+      }
+    }
+    setAssetMismatchData(newMismatch);
+    setAssetVerifiedData(newVerified);
+  };
   const fetchAssetTableData = async () => {
     try {
       const response = await AssetsService.getAssetsByContractID(contractID);
       setAssetData(response.data);
+      sortMismatchedData(response.data);
     } catch (error: any) {
       console.log(error);
     }

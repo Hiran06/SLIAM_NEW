@@ -9,9 +9,15 @@ import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
 interface ContractAssetsProps {
   assetData?: any;
+  mismatchedData?: any;
+  verifiedData?: any;
 }
 
-const ContractAssets: React.FC<ContractAssetsProps> = ({ assetData }) => {
+const ContractAssets: React.FC<ContractAssetsProps> = ({
+  assetData,
+  mismatchedData,
+  verifiedData,
+}) => {
   const location = useLocation();
   const lastSegment = location.pathname.split('/')[1];
   const navigate = useNavigate();
@@ -62,7 +68,11 @@ const ContractAssets: React.FC<ContractAssetsProps> = ({ assetData }) => {
       key: 'pending-tasks',
       children: (
         <>
-          <AssetMap greenData={assetData!} height={576} />
+          <AssetMap
+            redData={mismatchedData!}
+            greenData={verifiedData!}
+            height={576}
+          />
         </>
       ),
     },
