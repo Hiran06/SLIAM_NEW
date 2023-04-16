@@ -1,4 +1,4 @@
-package com.r3.ncr.cordapp.flows.contract.subflow
+package com.r3.ncr.cordapp.flows.contract
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.ContractContract
@@ -17,13 +17,13 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object AutomatedContractIssueFlow {
+object IssueContractFlow {
     @InitiatingFlow
-    class Initiator(private val contractData: ContractData) : FlowLogic<FlowResult<UUID>>() {
+    class Initiator(private val contractData: ContractData) : FlowLogic<FlowResult<ContractIdentifier>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<UUID> {
+        override fun call(): FlowResult<ContractIdentifier> {
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val contractStateRef : StateAndRef<ContractState>? = ledgerRepository.findContractStateAndRefByContractNbr(contractData.contractNbr)
@@ -33,11 +33,8 @@ object AutomatedContractIssueFlow {
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
-            val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
-
-            val proposer = ourIdentity
-            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
 
             val contractId = UUID.randomUUID()
             //Building the output Contract state based on ContractData
@@ -49,42 +46,22 @@ object AutomatedContractIssueFlow {
                 updatedAt = serviceHub.localDateTime(),
                 services = contractData.services,
                 assets = contractData.assets,
-                ncr = owner,
+                ncr = ncr,
                 client = client,
                 actionOwner = ourIdentity.name.organisation
             )
 
-            /*val outputProposalState = ContractProposalState(
-                contractStateRef = null,
-                status = ContractProposalStatus.AutoAccepted,
-                contractId = outputContractState.linearId.id,
-                customerId = contractData.customerId,
-                services = contractData.services,
-                assets = contractData.assets,
-                owner = owner,
-                client = client,
-                proposer = proposer,
-                proposee = proposee,
-                createdAt = serviceHub.localDateTime(),
-                updatedAt = serviceHub.localDateTime(),
-                actionOwner = ourIdentity.name.organisation,
-                action = ContractProposalAction.ISSUE
-            )*/
-
             //Compositing the transaction
             lateinit var txBuilder: TransactionBuilder
             try {
-                val txBuilder = TransactionBuilder(notary)
-                    //.addOutputState(outputProposalState)
+                txBuilder = TransactionBuilder(notary)
                     .addOutputState(outputContractState)
-                    //.addCommand(ContractContract.Commands.ProposeIssue(), listOf(owner.owningKey, client.owningKey))
-                    .addCommand(ContractContract.Commands.AutoAccept(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(ContractContract.Commands.Initialized(), listOf(ncr.owningKey, client.owningKey))
 
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {
                 return FlowResult.Error(StatusCode.CONTRACT_VERIFICATION_FAILURE, e, "ContractProposalContract, ContractContract", "Match")
             }
-
 
             // Sign the transaction.
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
@@ -95,8 +72,9 @@ object AutomatedContractIssueFlow {
 
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))
+            val ledgerId = finalisedTx.tx.outputsOfType<ContractState>().single().linearId.id
+            return FlowResult.Success(ContractIdentifier(contractId, ledgerId, ContractStatus.Initialized))
 
-            return FlowResult.Success(finalisedTx.tx.outputsOfType<ContractState>().single().linearId.id)
         }
     }
 

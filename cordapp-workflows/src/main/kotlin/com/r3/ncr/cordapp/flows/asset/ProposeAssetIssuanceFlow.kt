@@ -41,7 +41,7 @@ object ProposeAssetIssuanceFlow {
 
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
-            val assetId = UUID.randomUUID()
+            val assetId = assetData.assetId
             //Building the output Asset state based on AssetData
             val outputAsset = AssetState(
                 status = AssetStatus.PendingApproval,
@@ -66,9 +66,6 @@ object ProposeAssetIssuanceFlow {
                 client = client
             )
 
-            val proposer = ourIdentity
-            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){ncr}else{client}
-
             val outputProposalState = AssetProposalState(
                 assetStateRef = null,
                 status = AssetProposalStatus.Proposed,
@@ -81,10 +78,8 @@ object ProposeAssetIssuanceFlow {
                 retired = assetData.retired,
                 services = assetData.services,
                 contracts = assetData.contracts,
-                ncr = ncr,
-                client = client,
-                proposer = proposer,
-                proposee = proposee,
+                proposer = ourIdentity,
+                proposee = if(ourIdentity == client){ ncr } else { client },
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),

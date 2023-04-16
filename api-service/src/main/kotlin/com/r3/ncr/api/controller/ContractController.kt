@@ -1,13 +1,10 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
-import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
-import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
@@ -25,31 +22,6 @@ class ContractController(private val contractService: ContractService,
                          private val assetService: AssetService) {
 
     private val logger: Logger = LoggerFactory.getLogger(ContractController::class.java)
-
-    @Value("\${uploads-dir}")
-    private val downloadDir = "uploads"
-
-    @PostMapping
-    fun createContract(principal: Principal?, @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
-        return try {
-            val contractId = contractService.createContract(contractDto, principal.getName())
-            ResponseEntity(contractService.getContractById(contractId).toContractDto(), HttpStatus.OK)
-        } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.INTERNAL_SERVER_ERROR
-            )
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.INTERNAL_SERVER_ERROR
-            )
-        }
-    }
 
     @GetMapping
     fun listActiveContract(
@@ -70,7 +42,7 @@ class ContractController(private val contractService: ContractService,
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -87,77 +59,7 @@ class ContractController(private val contractService: ContractService,
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.NOT_FOUND
-            )
-        }
-    }
-
-    @PutMapping("/{contractId}")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun updateContract(
-        principal: Principal?,
-        @PathVariable contractId: String,
-        @RequestBody contractDto: ContractDto
-    ): ResponseEntity<Any?> {
-        logger.info("Updating contract by id $contractId")
-        return try {
-            val proposalId = contractService.proposeUpdate(contractId, contractDto, principal.getName())
-            ResponseEntity(proposalId, HttpStatus.OK)
-        } catch (ex: Exception) {
-            when (ex) {
-                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
-                    ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause + " "+ex.cause?.cause),
-                        HttpStatus.NOT_FOUND
-                    )
-                }
-
-                else -> ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.INVALID_REQUEST_ERROR,
-                        ex.message,
-                        " Cause: " + ex.cause + " "+ex.cause?.cause
-                    ), HttpStatus.BAD_REQUEST
-                )
-            }
-        }
-    }
-
-    @PatchMapping("/{contractId}/proposal/{proposalId}/accept")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun accept( principal: Principal?,
-                @PathVariable contractId: String,
-               @PathVariable proposalId: String): ResponseEntity<Any?> {
-        logger.info("Accept Contract by id $contractId & proposal Id $proposalId")
-        return try {
-            contractService.acceptContractProposal(contractId, proposalId, principal.getName())
-            ResponseEntity(proposalId, HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.NOT_FOUND
-            )
-        }
-    }
-
-    @PatchMapping("/{contractId}/proposal/{proposalId}/reject")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun reject(principal: Principal?,
-               @PathVariable contractId: String,
-               @PathVariable proposalId: String,
-               @RequestBody contractDto: ContractDto): ResponseEntity<Any?> {
-        logger.info("Reject Contract by id $contractId")
-        return try {
-            contractService.rejectUpdateProposal(contractId, proposalId, principal.getName(), contractDto.proposalRejectionReason)
-            ResponseEntity(proposalId, HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -174,7 +76,7 @@ class ContractController(private val contractService: ContractService,
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause + " "+ex.cause?.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: $ex " + ex.cause + " "+ex.cause?.cause),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -183,153 +85,11 @@ class ContractController(private val contractService: ContractService,
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause + " "+ex.cause?.cause
+                        " Cause: $ex " + ex.cause + " "+ex.cause?.cause
                     ), HttpStatus.BAD_REQUEST
                 )
             }
         }
     }
-
-    /*@PostMapping("/{contractId}/docs")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun uploadContractDoc(
-        principal: Principal?,
-        @PathVariable contractId: String,
-        @RequestParam("file") file: MultipartFile
-    ): ResponseEntity<Any?> {
-        return try {
-            //TODO:: Verify the all applicable file formats of Contract document
-
-            val fileStorageLocation = Paths.get("$downloadDir/contract-doc/$contractId").toAbsolutePath().normalize()
-
-            val fileName = StringUtils.cleanPath(file.originalFilename!!)
-            val fileChecksum = MessageDigest.getInstance("MD5").digest(ByteStreams.toByteArray(file.inputStream))
-            val docUUID = UUID.randomUUID().toString()
-
-            Files.createDirectories(fileStorageLocation)
-
-            // Check if the file's name contains invalid characters
-            if (fileName.contains("..")) {
-                return ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.FILE_UPLOAD_BAD_FILE_NAME,
-                        "Filename contains invalid path sequence $fileName"
-                    ),
-                    HttpStatus.BAD_REQUEST
-                )
-            }
-
-            // Copy file to the target location (Replacing existing file with the same name)
-            val targetLocation = fileStorageLocation.resolve(file.name)
-
-            val contract = contractService.getContractById(contractId)
-            contractService.createContractDoc(
-                ContractDoc(
-                    docUUID,
-                    fileName,
-                    targetLocation.toString(),
-                    fileChecksum.toString(),
-                    contract,
-                    principal?.name!!
-                )
-            )
-
-            Files.copy(file.inputStream, targetLocation, StandardCopyOption.REPLACE_EXISTING)
-            return ResponseEntity("Upload Successful", HttpStatus.OK)
-
-        } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.INTERNAL_SERVER_ERROR
-            )
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.INTERNAL_SERVER_ERROR
-            )
-        }
-    }
-
-    @GetMapping("/{contractId}/docs")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun getContractDocs(@PathVariable contractId: String): ResponseEntity<Any?> {
-        logger.info("fetching contract documents for ContractId: $contractId")
-        return try {
-            val contractDocList = contractService.listContractDocs(contractId)
-            ResponseEntity(contractDocList.map { it.toContractDocDto() }.toMutableList(), HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.BAD_REQUEST
-            )
-        }
-    }
-
-    @GetMapping("/{contractId}/docs/{documentId}/download")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun downloadContractDoc(
-        @PathVariable contractId: String,
-        @PathVariable documentId: String) : ResponseEntity<Any?> {
-        logger.info("fetching contract documents for ContractId: $contractId docId: $documentId")
-        return try {
-            val contractDoc = contractService.getContractDocById(documentId)
-            contractDoc.run {
-                val fileStorageLocation = Paths.get(contractDoc.docLocation).toAbsolutePath().normalize()
-                val targetLocation = fileStorageLocation.resolve(contractDoc.docFile)
-                val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
-
-                ResponseEntity.ok()
-                    .contentLength(targetLocation.toFile().length())
-                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .body(resource)
-            }
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
-                ), HttpStatus.BAD_REQUEST
-            )
-        }
-    }
-
-
-    @DeleteMapping("/{contractId}/docs/{documentId}")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun deleteContractDocs(
-        principal: Principal?,
-        @PathVariable contractId: String,
-        @PathVariable documentId: String
-    ): ResponseEntity<Any> {
-        logger.info("Deleting contractDoc by id $documentId")
-        return try {
-            contractService.deleteContractDoc(documentId)
-            ResponseEntity("Contract deleted by id $contractId", HttpStatus.OK)
-        } catch (ex: Exception) {
-            when (ex) {
-                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
-                    ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause + " "+ex.cause?.cause),
-                        HttpStatus.NOT_FOUND
-                    )
-                }
-
-                else -> ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.INVALID_REQUEST_ERROR,
-                        ex.message,
-                        " Cause: " + ex.cause + " "+ex.cause?.cause
-                    ), HttpStatus.BAD_REQUEST
-                )
-            }
-        }
-    }
-*/
 
 }

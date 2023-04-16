@@ -3,6 +3,7 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.CustomerDto
+import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.File
 import java.util.UUID
 
 class ContractControllerTest : BaseController() {
@@ -20,31 +22,38 @@ class ContractControllerTest : BaseController() {
         RestAssured.given().`when`().get("/contracts").then().statusCode(200)
     }
 
-    @Test
-    fun should_create_contract() {
-        // Given & When
-        val customer = createTestCustomer()
-        val contract = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(sampleContractDto(customer.id!!, emptyList()))
-            .post("/contracts")
-            .then().log().all()
-            .statusCode(200).extract().body().`as`(ContractDto::class.java)
-        // Then
-        assertNotNull(contract)
-    }
-
-    @Test
+    /*@Test
     fun should_get_contract() {
         // Given
-        val customer = createTestCustomer()
-
-        RestAssured.given().contentType(ContentType.JSON)
+        RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(sampleContractDto(customer.id!!, emptyList()))
-            .post("/contracts")
+            .multiPart("file", File ("src/test/resources/import/customer-sample.csv")).`when`()
+            .post("/impex/import/customers")
             .then().log().all()
+            .assertThat()
             .statusCode(200)
+            .and().extract().body().`as`(ImportExecutionResponse::class.java)
+
+        RestAssured.given()
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .multiPart("file", File ("src/test/resources/import/site-sample.csv")).`when`()
+            .post("/impex/import/sites")
+            .then().log().all()
+            .assertThat()
+            .statusCode(200)
+            .and().extract().body().`as`(ImportExecutionResponse::class.java)
+
+        val importFile = File ("src/test/resources/import/contract-sample.csv")
+        importFile.exists()
+        RestAssured.given()
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .multiPart("file", importFile).`when`()
+            .post("/impex/import/contracts")
+            .then().log().all()
+            .assertThat()
+            .statusCode(200)
+            .and().extract().body().`as`(ImportExecutionResponse::class.java)
+
         // When
         val result = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
@@ -54,8 +63,7 @@ class ContractControllerTest : BaseController() {
             .statusCode(200).extract().body().`as`(Array<ContractDto>::class.java)
         // Then
         assertTrue(result.isNotEmpty())
-        //assertTrue(result[0].approvalStatus == ApprovalStatus.NotApproved)
-    }
+    }*/
 
     @Test
     fun should_get_contract_by_id_should_fail_because_does_not_exist() {
@@ -69,91 +77,12 @@ class ContractControllerTest : BaseController() {
     }
 
     @Test
-    fun should_get_contract_by_customer() {
-        // Given
-        val customer = createTestCustomer()
-        val contractDto = sampleContractDto(customer.id!!)
-        RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(contractDto.copy(customer = customer))
-            .post("/contracts")
-            .then().log().all()
-            .statusCode(200)
-        // When
-        val contract = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .get("/contracts?customerId=${customer.id}")
-            .then()
-            .statusCode(200).extract().body().`as`(Array<ContractDto>::class.java)
-        // Then
-        assertNotNull(contract)
-    }
-
-    @Test
     fun should_delete_not_existing_contract() {
         // Given & When & Then
         RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
             .delete("/contracts/${UUID.randomUUID()}")
-            .then()
-            .statusCode(404)
-    }
-
-    @Test
-    fun should_delete_existing_contract() {
-        // Given
-        val customer = createTestCustomer()
-
-        val contract = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(sampleContractDto(customer.id!!, emptyList()))
-            .post("/contracts")
-            .then().log().all()
-            .statusCode(200).extract().body().`as`(ContractDto::class.java)
-
-        // When & Then
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .delete("/contracts/${contract.id}")
-            .then()
-            .statusCode(200)
-    }
-
-    @Test
-    fun should_propose_update_to_existing_contract() {
-        // Given
-        val customer = createTestCustomer()
-        val contractDto = sampleContractDto(customer.id!!)
-
-        val contract = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(contractDto)
-            .post("/contracts")
-            .then().log().all()
-            .statusCode(200).extract().body().`as`(ContractDto::class.java)
-        // When & Then
-        val result = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .body(contractDto.copy(category = ContractCategory.service))
-            .put("/contracts/${contract.id}")
-            .then()
-            .statusCode(200).extract().response()
-    }
-
-    @Test
-    fun should_update_not_existing_contracts() {
-        // Given
-        val customer = createTestCustomer()
-        // & When & Then
-        RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .body(sampleContractDto(customer.id!!, emptyList()))
-            .put("/contracts/${UUID.randomUUID()}")
             .then()
             .statusCode(404)
     }

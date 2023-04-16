@@ -1,19 +1,23 @@
 package com.r3.ncr.api.dto.offledger
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonInclude
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonIgnoreProperties(ignoreUnknown = true)
 data class ValidateAddressResponse(
     val result: ValidationResult?,
     val responseId: String?
 )
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 data class ValidationResult(
     val verdict: Verdict?,
     val address: AddressResponse?,
     val geocode: GeoCode?
 )
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 data class Verdict(
 
     val regionCode: String?,
@@ -23,10 +27,11 @@ data class Verdict(
     val addressComplete: Boolean?,
     val hasUnconfirmedComponents: Boolean?,
     val hasInferredComponents: Boolean?,
-    val hasReplacedComponents: Boolean
+    val hasReplacedComponents: Boolean?
 
 )
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 data class AddressResponse(
 
     val formattedAddress: String?,
@@ -38,11 +43,13 @@ data class AddressResponse(
 
 )
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 data class GeoCode(
     val location: LatLng?,
     val placeId: String?
 )
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 data class AddressComponent(
     val componentName: ComponentName?,
     val componentType: String?,
@@ -53,11 +60,13 @@ data class AddressComponent(
     val unexpected: Boolean?
 )
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 data class ComponentName(
-    val text: String,
-    val languageCode: String
+    val text: String?,
+    val languageCode: String?
 )
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 data class PostalAddress(
     val postalCode: String?,
     val administrativeArea: String?,
@@ -66,7 +75,8 @@ data class PostalAddress(
     val addressLines: List<String>?
 )
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 data class LatLng(
-    val latitude: String,
-    val longitude: String
+    val latitude: String?,
+    val longitude: String?
 )

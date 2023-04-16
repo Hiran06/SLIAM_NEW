@@ -21,21 +21,6 @@ fun Asset.toAssetData(assetId: UUID): AssetData =
         contracts = contracts.map{it.contractNbr}
     )
 
-fun AssetDto.toAssetData(assetId: UUID): AssetData =
-    AssetData(
-        assetId = assetId,
-        productId = productId!!,
-        serialNbr = serialNbr!!,
-        serviceProviderId = null,
-        softwareKeyId = softwareKeyId,
-        siteId = if(site?.id != null) UUID.fromString(site.id) else null,
-        customerId = if(customer?.id != null) UUID.fromString(customer.id) else null,
-        atDestination = atDestination,
-        retired = retired,
-        services = services.map{it.serviceCategory!!},
-        contracts = contracts.map{it.contractNbr!!}
-    )
-
 fun AssetState.toAssetDto(): AssetDto =
     AssetDto(
         id = assetId.toString(),
@@ -67,16 +52,20 @@ fun AssetState.toAssetActivityDto(): AssetActivityDto =
         services = services,
         contracts = contracts,
         actionOwner = actionOwner,
-        updatedAt = updatedAt
+        updatedAt = updatedAt,
+        locationUpdated = locationUpdated,
+        contractUpdated = contractUpdated,
+        serviceUpdated = serviceUpdated,
+        ownerUpdated = ownerUpdated
     )
 
 fun StateAndRef<AssetState>.toAssetDto(): AssetDto = with(state.data) { this.toAssetDto() }
 
 fun StateAndRef<AssetState>.toAssetActivityDto(): AssetActivityDto = with(state.data) { this.toAssetActivityDto() }
 
-fun AssetDto.toAssetUpdateData(): AssetUpdateData =
+fun AssetDto.toAssetUpdateData(assetId: String): AssetUpdateData =
     AssetUpdateData(
-        assetId = UUID.fromString(id),
+        assetId = UUID.fromString(assetId),
         serviceProviderId = null,
         customerId = if(customer?.id != null) UUID.fromString(customer.id) else null,
         siteId = null,
@@ -88,26 +77,25 @@ fun AssetDto.toAssetUpdateData(): AssetUpdateData =
         rejectionReason = proposalRejectionReason
     )
 
-fun AssetProposalState.toDto(): AssetDto =
-    AssetDto(
-        id = assetId.toString(),
+fun AssetProposalState.toDto(): AssetProposalDto =
+    AssetProposalDto(
         proposalId = linearId.id.toString(),
-        itemInstance = null,
-        manufacturer = null,
-        productId = null,
-        serialNbr = null,
-        softwareKeyId = softwareKeyId,
-        owner = null,
-        retired = retired,
-        active = retired,
-        status = AssetStatus.PendingApproval,
+        status = status,
+        action = action,
+        services = services,
+        contracts = contracts,
+        actionOwner = actionOwner,
         atDestination = atDestination,
-        site = null,
+        updatedAt = updatedAt,
+        assetId = assetId.toString(),
+        createdAt = createdAt,
+        retired = retired,
+        site = if(siteId != null) SiteDto(siteId.toString()) else null,
         customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
-        services = services.map{EntitlementDto(it)},
-        contracts = contracts.map{ContractDto(it, null, null)},
-        proposalRejectionReason = rejectionReason
+        softwareKeyId = softwareKeyId,
+        serviceProviderId = serviceProviderId.toString(),
+        rejectionReason = rejectionReason
     )
 
-fun StateAndRef<AssetProposalState>.toDto(): AssetDto = with(state.data) { toDto() }
+fun StateAndRef<AssetProposalState>.toDto(): AssetProposalDto = with(state.data) { toDto() }
 

@@ -61,6 +61,7 @@ data class ContractState(
 
 @CordaSerializable
 data class ContractData(
+    val contractId: UUID,
     val contractNbr: String,
     val customerId: UUID,
     val assets: List<String> = emptyList(),
@@ -69,19 +70,22 @@ data class ContractData(
 
 @CordaSerializable
 enum class ContractStatus {
+    OffLedgerCreated,
     PendingApproval,
     Initialized,
+    OffLedgerUpdated,
     Updated,
-    Deleted
+    Deleted,
+    Expired
 }
 
 @CordaSerializable
 data class ContractIdentifier(
     val contractId: UUID,
     val ledgerId: UUID,
-    val proposalId: UUID? = null
+    val status: ContractStatus
 ) {
     override fun toString(): String {
-        return "ContractIdentifier(contractId=$contractId, ledgerId=$ledgerId), proposalId=$proposalId"
+        return "ContractIdentifier(contractId=$contractId, ledgerId=$ledgerId, status=$status)"
     }
 }

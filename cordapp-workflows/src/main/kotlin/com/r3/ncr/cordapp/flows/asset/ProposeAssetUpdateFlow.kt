@@ -40,11 +40,8 @@ object ProposeAssetUpdateFlow {
                 return FlowResult.Error(StatusCode.ASSET_WITHOUT_CUSTOMER, null, assetUpdateData.customerId.toString())
             }
 
-            val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
-
-            val proposer = ourIdentity
-            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
 
             val outputAssetState = inputAssetState.copy(
                 status = AssetStatus.PendingApproval,
@@ -65,10 +62,8 @@ object ProposeAssetUpdateFlow {
                 retired = assetUpdateData.retired,
                 services = assetUpdateData.services,
                 contracts = assetUpdateData.contracts,
-                ncr = owner,
-                client = client,
-                proposer = proposer,
-                proposee = proposee,
+                proposer = ourIdentity,
+                proposee = if(ourIdentity == client){ ncr } else { client },
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
@@ -80,15 +75,17 @@ object ProposeAssetUpdateFlow {
 
             // Building the transaction.
             val txBuilder = TransactionBuilder(notary)
+            txBuilder.addInputState(inputAssetStateAndRef)
             txBuilder.addOutputState(outputAssetState, AssetContract.ID)
             txBuilder.addOutputState(updateProposalState, AssetContract.ID)
-            txBuilder.addCommand(Command(AssetContract.Commands.ProposeUpdate(), listOf(proposer.owningKey, proposee.owningKey)))
+            txBuilder.addCommand(Command(AssetContract.Commands.ProposeUpdate(), listOf(ncr.owningKey, client.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)
 
             // Gathering the counterparty's signature.
-            val counterpartySession = initiateFlow(owner)
+            val counterparty = if (ourIdentity == ncr) client else ncr
+            val counterpartySession = initiateFlow(counterparty)
             val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
 
             // Finalising the transaction.
@@ -104,11 +101,7 @@ object ProposeAssetUpdateFlow {
             logger.info("Running Flow: Asset Update Propose Responder Flow on $ourIdentity")
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
                 override fun checkTransaction(stx: SignedTransaction) = requireThat {
-                    val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
-                    val proposee = ledgerTx.inputsOfType<AssetProposalState>().single().proposee
-                    if (proposee != counterpartySession.counterparty) {
-                        throw FlowException("Only the proposee can modify a proposal.")
-                    }
+
                 }
             }
             subFlow(signTransactionFlow)

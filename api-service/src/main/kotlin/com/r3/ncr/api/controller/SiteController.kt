@@ -119,42 +119,6 @@ class SiteController(private var siteService: SiteService) {
         }
     }
 
-    @PatchMapping("/{siteId}/accept")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun accept(@PathVariable siteId: String): ResponseEntity<Any?> {
-        logger.info("Accept Contract by id $siteId")
-        return try {
-            //TODO:: Impl Accept Site Functionality
-
-            ResponseEntity(null, HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
-                ), HttpStatus.NOT_FOUND
-            )
-        }
-    }
-
-    @PatchMapping("/{siteId}/reject")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun reject(@PathVariable siteId: String): ResponseEntity<Any?> {
-        logger.info("Reject Contract by id $siteId")
-        return try {
-            //TODO:: Impl reject Site Functionality
-
-            ResponseEntity(null, HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
-                ), HttpStatus.NOT_FOUND
-            )
-        }
-    }
-
     @DeleteMapping("/{siteId}")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun deleteSiteById(principal: Principal?, @PathVariable siteId: String): ResponseEntity<Any> {

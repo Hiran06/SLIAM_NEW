@@ -15,20 +15,6 @@ Operations performed on Asset & Contract are ADD/UPDATE/CANCEL/MOVE/CHANGE
 
 ## Architecture
 
-
-### Running the nodes:
-Open a terminal and go to the project root directory and type: (to deploy the nodes using bootstrapper)
-```
-./gradlew clean deployNodes
-```
-Then type: (to run the nodes)
-```
-./build/nodes/runnodes
-```
-
-We will interact with this CorDapp via the nodes' [CRaSH](https://docs.corda.net/docs/corda-os/shell.html) shells.
-
-
 ## NCR - SLiAM [ReactJS UI webapp + Spring Boot CorDapp Client + Cordapp]
 
 ## /Cordapp Client - Spring boot api-service  
@@ -50,16 +36,12 @@ available at {Project_Root}}/api-service/keycloak
 ## /CorDapp
 Builds the NCR CorDapp: the states, contracts and flows that make up the CorDapp
 
-### Running the CorDapp with Docker:
+### Running the CorDapp in Local Dockerized Container environment
 
 ````
  ./gradlew clean build
-
  ./gradlew prepareDockerNodes
-
-./docker-compose -f cordapp/build/nodes/docker-compose.yml up
-OR
-./docker-compose -f docker-compose/full-network.yml up
+ ./docker-compose -f docker-compose/full-network.yml up
 ````
 
 In order to make an RPC connection to a node, you will need the local port that
@@ -77,54 +59,20 @@ ed04004ff59b   corda/corda-zulu-java1.8-4.8.5:latest   "sh -c 'java -jar /o…" 
 In this example, to make an RPC connection to the Corda App running on node 'nodes_client_1'
 you would need to open localhost:65461
 
-## /cordapp-client
-Builds a client-jar for the above CorDapp, allowing clients to invoke CorDapp flows via RPC
-
-### Asset Flows
-#### 1. Propose Asset Issuance Flow
-` flow start com.r3.ncr.cordapp.flows.asset.ProposeAssetIssuanceFlow$Initiator assetData: {"productId":"PR-2142521","serialNbr":"SR-512985","softwareKeyId":"v2.2512","siteId":"4ab94601-f4c5-4f89-a950-fc8150f2b03f","customerId":"9c1e1f15-6534-46fa-ba70-a44a4ce6fca6","retired":false,"atDestination":true,"services": ["atm_reloc","repairs","atm_installation","cash_replenishment"]}
-`
-#### 2. Propose Asset Update Flow
-` flow start com.r3.ncr.cordapp.flows.asset.ProposeAssetUpdateFlow$Initiator updateAssetData: {"assetId":"877858d1-681a-4338-902b-00c79ecdee60","serviceProviderId":null,"softwareKeyId":"v2.251","siteId":"4db94601-f4c5-4f89-a950-fc8150f2b03f","customerId":"9c1e1f15-6534-46fa-ba70-a44a4ce6fca6","retired":false, "atDestination":false, "services": ["atm_reloca","atm_repairs"]}
-`
-#### 3. Accept
-` flow start com.r3.ncr.cordapp.flows.asset.AcceptAssetProposalFlow$Initiator proposalId: cd2dd6f7-3a14-4a64-98f5-c42626fe2f3c
-`        
-#### 4. Reject
-` flow start com.r3.ncr.cordapp.flows.asset.RejectAssetProposalFlow$Initiator proposalId: e730c20c-05fc-4855-b53c-b2c1afc0c954, rejectionReason: "Rejected by Incorrect Serial No"
-`
-
-#### 5. Retire Flow
-` flow start com.r3.ncr.cordapp.flows.asset.ProposeAssetRetireFlow$Initiator assetId: 877858d1-681a-4338-902b-00c79ecdee60
-`
-
-#### 6. Auto Update Flow
+#### To connect CorDapp Dockerized Node Shell through Open ssh port and credentials
 ```
- flow start com.r3.ncr.cordapp.flows.asset.AutomatedAssetIssueUpdateFlow$Initiator assetId: 877858d1-681a-4338-902b-00c79ecdee60, assetData: {"productId":"PR-2142521","serialNbr":"SR-512985","softwareKeyId":"v2.2512","siteId":"4ab94601-f4c5-4f89-a950-fc8150f2b03f","customerId":"9c1e1f15-6534-46fa-ba70-a44a4ce6fca6","retired":false,"atDestination":true,"services": ["atm_reloc","repairs","atm_installation","cash_replenishment"]}
+ sudo ssh -o "StrictHostKeyChecking no" corda@localhost -p <node_sshd_port>
 ```
 
-### Contract flows
+### Running the nodes(Non-Dockerized Setup):
+Open a terminal and navigate to the project root directory and execute below commands: (to deploy the nodes using bootstrapper)
+```
+./gradlew clean deployNodes
+```
+Then execute: (to run the nodes)
+```
+./build/nodes/runnodes
+```
 
-#### 1. Propose Contract Issue Flow
-` flow start com.r3.ncr.cordapp.flows.contract.ProposeContractIssuanceFlow$Initiator contractData: {"contractNbr":"CR-522521","serialNbr":"SR-512985","serviceProviderId":"NCR", "assets":["355325","743235"],"services": ["atm_reloca","atm_repairs"]}
-`
+We will interact with this CorDapp via the nodes' [CRaSH](https://docs.corda.net/docs/corda-os/shell.html) shells.
 
-#### 2. ProposeUpdate Flow
-` flow start com.r3.ncr.cordapp.flows.contract.ProposeContractUpdateFlow$Initiator proposalId: b531c20b-19fd-2855-c33b-a2b1afc2c974, contractData: {"contractNbr":"CR-522521","serialNbr":"SR-512985","serviceProviderId":"NCR", "assets":["355325","743235"],"services": ["atm_reloca","atm_repairs"]}
-`
-
-#### 3. Propose Delete Flow
-` flow start com.r3.ncr.cordapp.flows.contract.ProposeContractDeleteFlow$Initiator contractId: 413858d1-481b-7318-302c-00b72eddeb63
-`
-
-#### 4. Accept
-` flow start com.r3.ncr.cordapp.flows.contract.AcceptContractProposalFlow$Initiator proposalId: b531c20b-19fd-2855-c33b-a2b1afc2c974
-`
-
-#### 5. Reject
-` flow start com.r3.ncr.cordapp.flows.contract.RejectContractProposalFlow$Initiator proposalId: b531c20b-19fd-2855-c33b-a2b1afc2c974, rejectionReason: "Rejected by Incorrect Serial No"
-`
-
-#### 6. Auto Update Flow
-` flow start com.r3.ncr.cordapp.flows.contract.AutomatedContractIssueUpdateFlow$Initiator contractId: 413858d1-481b-7318-302c-00b72eddeb63, contractData: {"contractNbr":"CR-522521","serialNbr":"SR-512985","serviceProviderId":"NCR", "assets":["355325","743235"],"services": ["atm_reloca","atm_repairs"]}
-`

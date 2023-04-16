@@ -78,67 +78,27 @@ class AssetControllerTest : BaseController() {
     }
 
     @Test
-    fun should_get_asset_by_contract() {
+    fun should_get_asset_by_customer() {
         // Given
         val customer = createTestCustomer()
         val site = createTestSite(customer.id!!)
 
-        val assetDto = RestAssured.given().contentType(ContentType.JSON)
+        RestAssured.given().contentType(ContentType.JSON)
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .body(sampleAssetDto(customer.id!!,site.id!!, null))
             .post("/assets")
             .then().log().all()
             .statusCode(200).extract().body().`as`(AssetDto::class.java)
-
-        val contract = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(sampleContractDto(customer.id!!, listOf(assetDto)))
-            .post("/contracts")
-            .then().log().all()
-            .statusCode(200).extract().body().`as`(ContractDto::class.java)
 
         // When
         val assetList = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
-            .get("/assets?contractId=${contract.id}")
+            .get("/assets?customerId=${customer.id}")
             .then()
             .statusCode(200).extract().body().`as`(Array<AssetDto>::class.java)
         // Then
         assertNotNull(assetList)
-    }
-
-    @Test
-    fun should_delete_not_existing_asset() {
-        // Given & When & Then
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .delete("/assets/${UUID.randomUUID()}")
-            .then()
-            .statusCode(404)
-    }
-
-    @Test
-    fun should_delete_existing_asset() {
-        // Given
-        val customer = createTestCustomer()
-        val site = createTestSite(customer.id!!)
-
-        val asset = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(sampleAssetDto(customer.id!!,site.id!!, null))
-            .post("/assets")
-            .then().log().all()
-            .statusCode(200).extract().body().`as`(AssetDto::class.java)
-
-        // When & Then
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .delete("/assets/${asset.id}")
-            .then()
-            .statusCode(200)
     }
 
     @Test

@@ -262,8 +262,6 @@ data class AssetProposalStateBuilder(
             action = action,
             createdAt = createdAt,
             updatedAt = updatedAt,
-            ncr = ncr,
-            client = client,
             proposee = proposee,
             proposer = proposer
         )

@@ -21,3 +21,8 @@ fun TransactionBuilder.addReferenceStates(states: Iterable<StateAndRef<ContractS
 fun ServiceHub.localDate(): LocalDate = clock.instant().atZone(clock.zone).toLocalDate()
 
 fun ServiceHub.localDateTime(): LocalDateTime = clock.instant().atZone(clock.zone).toLocalDateTime()
+
+private val trueValSet = setOf<String>("true", "yes", "1")
+fun String.toBooleanVal(): Boolean {
+    return this.toLowerCase() in trueValSet
+}

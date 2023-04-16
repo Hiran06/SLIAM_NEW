@@ -5,6 +5,7 @@ import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.CustomerDto
 import com.r3.ncr.api.dto.FileUploadLogDto
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.utils.ImpexUtil
 import com.tngtech.keycloakmock.api.TokenConfig
@@ -33,14 +34,13 @@ class ImportExportControllerTest : BaseController()  {
             .and().extract().body().`as`(ImportExecutionResponse::class.java)
         //Then
         assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.successCount > 0)
-        assertThat(executionResponse.failedCount == 0)
+        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
     }
 
     @Test
     fun test_should_upload_site_batch_file() {
         //Given
-        val customerExecutionResponse = RestAssured.given()
+        RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .multiPart("file", File ("src/test/resources/import/customer-sample.csv")).`when`()
             .post("/impex/import/customers")
@@ -62,14 +62,13 @@ class ImportExportControllerTest : BaseController()  {
             .and().extract().body().`as`(ImportExecutionResponse::class.java)
         //Then
         assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.successCount > 0)
-        assertThat(executionResponse.failedCount == 0)
+        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
     }
 
     @Test
     fun test_should_upload_asset_batch_file() {
         //Given
-        val customerExecutionResponse = RestAssured.given()
+        RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .multiPart("file", File ("src/test/resources/import/customer-sample.csv")).`when`()
             .post("/impex/import/customers")
@@ -78,7 +77,7 @@ class ImportExportControllerTest : BaseController()  {
             .statusCode(200)
             .and().extract().body().`as`(ImportExecutionResponse::class.java)
 
-        val siteExecutionResponse = RestAssured.given()
+        RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .multiPart("file", File ("src/test/resources/import/site-sample.csv")).`when`()
             .post("/impex/import/sites")
@@ -100,14 +99,13 @@ class ImportExportControllerTest : BaseController()  {
             .and().extract().body().`as`(ImportExecutionResponse::class.java)
         //Then
         assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.successCount > 0)
-        assertThat(executionResponse.failedCount == 0)
+        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
     }
 
     @Test
     fun test_upload_contract_batch_file() {
         //Given
-        val customerExecutionResponse = RestAssured.given()
+        RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .multiPart("file", File ("src/test/resources/import/customer-sample.csv")).`when`()
             .post("/impex/import/customers")
@@ -116,7 +114,7 @@ class ImportExportControllerTest : BaseController()  {
             .statusCode(200)
             .and().extract().body().`as`(ImportExecutionResponse::class.java)
 
-        val siteExecutionResponse = RestAssured.given()
+        RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .multiPart("file", File ("src/test/resources/import/site-sample.csv")).`when`()
             .post("/impex/import/sites")
@@ -138,8 +136,7 @@ class ImportExportControllerTest : BaseController()  {
             .and().extract().body().`as`(ImportExecutionResponse::class.java)
         //Then
         assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.successCount > 0)
-        assertThat(executionResponse.failedCount == 0)
+        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
     }
 
     @Test
@@ -165,8 +162,7 @@ class ImportExportControllerTest : BaseController()  {
             .statusCode(200).extract().body().`as`(Array<FileUploadLogDto>::class.java)
         // Then
         assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.successCount > 0)
-        assertThat(executionResponse.failedCount == 0)
+        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
         Assertions.assertTrue(result.isNotEmpty())
     }
 
@@ -193,7 +189,6 @@ class ImportExportControllerTest : BaseController()  {
             .statusCode(200).extract().body().`as`(Array<FileUploadLogDto>::class.java)
 
         val logId = logs[0].id
-        val srcChecksum = logs[0].srcCheckSum
 
         val inputStream = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
@@ -204,8 +199,7 @@ class ImportExportControllerTest : BaseController()  {
 
         // Then
         assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.successCount > 0)
-        assertThat(executionResponse.failedCount == 0)
+        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
         assertThat(inputStream.available() > 0)
     }
 
@@ -232,7 +226,6 @@ class ImportExportControllerTest : BaseController()  {
             .statusCode(200).extract().body().`as`(Array<FileUploadLogDto>::class.java)
 
         val logId = logs[0].id
-        val srcChecksum = logs[0].srcCheckSum
 
         val inputStream = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
@@ -243,8 +236,7 @@ class ImportExportControllerTest : BaseController()  {
 
         // Then
         assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.successCount > 0)
-        assertThat(executionResponse.failedCount == 0)
+        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
         assertThat(inputStream.available() > 0)
     }
 }

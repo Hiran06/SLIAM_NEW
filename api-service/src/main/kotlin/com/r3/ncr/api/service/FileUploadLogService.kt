@@ -18,7 +18,7 @@ interface FileUploadLogService {
     fun getById(id: String): FileUploadLog
     fun listFile(pageable: Pageable): Page<FileUploadLog>
     fun loadFileAsResource(fileId: String):Resource?
-    fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus)
+    fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long, summaryChecksum: String)
 
 }
 
@@ -42,8 +42,8 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
             throw IllegalArgumentException("File not found $fileId", ex)
         }
 
-    override fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus) {
-        fileUploadLogRepository.updateProgressStatus(fileId, progressStatus)
+    override fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long, summaryChecksum: String) {
+        fileUploadLogRepository.updateProgressStatus(fileId, progressStatus, successCount, failedCount, executionTime, summaryChecksum)
     }
 
 }

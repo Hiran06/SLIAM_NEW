@@ -256,9 +256,12 @@ class ListStringConverter : AttributeConverter<List<String>, String> {
 @Converter
 class ServiceCategoryConverter : AttributeConverter<List<ServiceCategory>, String> {
     override fun convertToDatabaseColumn(attribute: List<ServiceCategory>?): String? {
-        return attribute?.stream()
-            ?.map(ServiceCategory::toString)
-            ?.collect(Collectors.joining(","))
+        return if(attribute != null && attribute.isNotEmpty()){
+            attribute.stream().map(ServiceCategory::toString)
+                ?.collect(Collectors.joining(","))
+        }else{
+            null
+        }
     }
 
     override fun convertToEntityAttribute(dbData: String?): List<ServiceCategory>? {

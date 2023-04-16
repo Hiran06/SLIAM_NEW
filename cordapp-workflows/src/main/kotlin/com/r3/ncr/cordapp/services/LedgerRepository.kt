@@ -6,7 +6,6 @@ import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetState
 import kotlin.reflect.KProperty1
 import net.corda.core.contracts.ContractState
-import net.corda.core.contracts.LinearState
 import net.corda.core.contracts.StateAndRef
 import net.corda.core.node.AppServiceHub
 import net.corda.core.node.services.CordaService
@@ -16,6 +15,7 @@ import net.corda.core.node.services.vault.PageSpecification
 import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.node.services.vault.builder
 import net.corda.core.node.services.vault.Builder.equal
+import net.corda.core.node.services.vault.Builder.notEqual
 import net.corda.core.schemas.PersistentState
 import net.corda.core.schemas.QueryableState
 import net.corda.core.serialization.SingletonSerializeAsToken
@@ -25,8 +25,6 @@ import java.util.*
 class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken() {
 
     fun findAllAssetProposalStateAndRef(): List<StateAndRef<AssetProposalState>> = queryAll()
-
-    fun findAllAssetStateAndRef(): List<StateAndRef<AssetState>> = queryAll()
 
     fun findAllContractStateAndRef(): List<StateAndRef<com.r3.ncr.cordapp.states.contract.ContractState>> = queryAll()
 
@@ -57,20 +55,17 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
         criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
     ): List<StateAndRef<S>> = serviceHub.vaultService.queryBy<S>(criteria = criteria).states
 
-    fun findOpenAssetProposalStateAndRefByAssetId(assetId: UUID): Int? {
-        val expression = builder {NcrSchemaV1.PersistentAssetProposal::id.count()}
-        val results = querySingle<AssetProposalState>(
-            QueryCriteria.VaultCustomQueryCriteria(expression)
-            .and(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAssetProposal::assetId.equal(assetId)))
+    fun isPendingAssetProposalExist(assetId: UUID, excludeProposalId: UUID? = null): Boolean {
+        var criteria: QueryCriteria = QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAssetProposal::assetId.equal(assetId))
             .and(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAssetProposal::status.equal(AssetProposalStatus.Proposed)))
-            .and(QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED))
-        )
 
-        // the order of rows not guaranteed, a row has format 'NUM, NUM, NUM, CURRENCY_CODE'
-        /*val actualRows = mapOf(results.otherResults[4] as String to results.otherResults.subList(0,4),
-            results.otherResults[9] as String to results.otherResults.subList(5,9),
-            results.otherResults[14] as String to results.otherResults.subList(10,14))*/
-        return 0
+        if(excludeProposalId != null){
+            criteria = criteria.and(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAssetProposal::id.notEqual(excludeProposalId)))
+        }
+
+        val states = serviceHub.vaultService.queryBy<AssetProposalState>(criteria,
+            paging = PageSpecification(1, 1)).states
+        return states.isNotEmpty()
     }
 
     fun findAssetStateAndRefByProductIdAndSerialNo(productId: String, serialNbr: String): StateAndRef<AssetState>? {

@@ -1,11 +1,8 @@
-package com.r3.ncr.cordapp.flows.asset.subflow
+package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.StatusCode
-import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
-import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.flows.*
 import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
@@ -17,9 +14,9 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object AutomatedAssetUpdateFlow {
+object UpdateAssetFlow {
     @InitiatingFlow
-    class Initiator(val assetId: String, val assetData: AssetData) : FlowLogic<FlowResult<AssetIdentifier>>() {
+    class Initiator(val assetId: String, private val assetData: AssetData) : FlowLogic<FlowResult<AssetIdentifier>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
@@ -30,26 +27,29 @@ object AutomatedAssetUpdateFlow {
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetId)
             val inputAssetState = inputAssetStateAndRef.state.data
 
-            val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val isOpenProposal = repository.isPendingAssetProposalExist(UUID.fromString(assetId))
+
+            if(isOpenProposal && assetData.retired == true){
+                return FlowResult.Error(StatusCode.OPEN_PROPOSAL_EXIST, null, "Can not Retire. Open Proposal Exist for Asset ID: $assetId")
+            }
+
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
-            val proposer = ourIdentity
-            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){ owner } else { client }
-
-            //TODO:: Check for available Proposal and accordingly update the status to Updated or Pending Approval
             // Creating the output.
             val locationUpdated = inputAssetState.siteId != assetData.siteId || inputAssetState.atDestination != assetData.atDestination
             val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder assetData.contracts)
             val serviceUpdated  = !(inputAssetState.services equalsIgnoreOrder assetData.services)
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
 
-            val outputAssetState = inputAssetState.copy(status = AssetStatus.Updated,
+            val outputAssetState = inputAssetState.copy(
+                status = if(assetData.retired == true) AssetStatus.Retired else AssetStatus.Updated,
                 serviceProviderId = assetData.serviceProviderId,
                 softwareKeyId = assetData.softwareKeyId,
                 customerId = if(ownerUpdated) assetData.customerId else inputAssetState.customerId,
                 siteId = if(locationUpdated) assetData.siteId else assetData.siteId,
                 atDestination = if(locationUpdated && assetData.atDestination != null) assetData.atDestination!! else false,
-                retired = if(assetData.retired != null) assetData.retired!! else false,
+                retired = assetData.retired == true,
                 updatedAt = serviceHub.localDateTime(),
                 services = if(serviceUpdated) assetData.services else assetData.services,
                 contracts = if(contractUpdated) assetData.contracts else assetData.contracts,
@@ -64,14 +64,15 @@ object AutomatedAssetUpdateFlow {
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
             val txBuilder = TransactionBuilder(notary)
+            txBuilder.addInputState(inputAssetStateAndRef)
             txBuilder.addOutputState(outputAssetState, AssetContract.ID)
-            txBuilder.addCommand(Command(AssetContract.Commands.AutoAccept(), listOf(owner.owningKey, client.owningKey)))
+            txBuilder.addCommand(Command(AssetContract.Commands.Update(), listOf(ncr.owningKey, client.owningKey)))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)
 
             // Gathering the counter-party's signature.
-            val counterpartySession = initiateFlow(owner)
+            val counterpartySession = initiateFlow(ncr)
             val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
 
             // Finalising the transaction.
@@ -87,11 +88,7 @@ object AutomatedAssetUpdateFlow {
         override fun call() {
             val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
                 override fun checkTransaction(stx: SignedTransaction) {
-                    val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
-                    val proposee = ledgerTx.inputsOfType<AssetProposalState>().single().proposee
-                    if (proposee != counterpartySession.counterparty) {
-                        throw FlowException("Only the proposee can modify a proposal.")
-                    }
+
                 }
             }
 

@@ -11,11 +11,12 @@ enum class StatusCode(val code: Int, val msg: String) {
     DUPLICATE_ASSET(1200, "EC-1200: Asset with SerialNbr {{0}} already exist"),
     LIST_IS_EMPTY(1300, "The list should not be empty"),
     FLOW_CHECK_FAILURE(1400, "EC-1400: Contract {{0}} failed to verify command {{1}}"),
-    NO_SUCH_ASSET(1500, "EC-1500: No Such Asset with Id {{0}}exist"),
+    NO_SUCH_ASSET(1500, "EC-1500: No Such Asset with Id {{0}} exist"),
     DUPLICATE_CONTRACT(1600, "EC-1600: Contract with ContractNbr {{0}} already exist"),
-    ASSET_WITHOUT_CUSTOMER(1700, "EC-1500: No customer assigned to Asset with Id {{0}}exist"),
-    NO_SUCH_CONTRACT(1800, "EC-1800: No Such Contract with Id {{0}}exist"),
-    NO_SUCH_PROPOSAL(1900, "EC-1500: No Such Proposal with Id {{0}}exist");
+    ASSET_WITHOUT_CUSTOMER(1700, "EC-1500: No customer assigned to Asset with Id {{0}} exist"),
+    NO_SUCH_CONTRACT(1800, "EC-1800: No Such Contract with Id {{0}} exist"),
+    NO_SUCH_PROPOSAL(1900, "EC-1900: No Such Proposal with Id {{0}} exist"),
+    OPEN_PROPOSAL_EXIST(2000, "EC-2000: Open Proposal Exist for AssetID {{0}}");
 
     fun resolveMessage(vararg args: String): String {
         var constructedMessage = msg

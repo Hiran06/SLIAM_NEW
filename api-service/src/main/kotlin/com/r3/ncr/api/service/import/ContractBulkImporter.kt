@@ -1,13 +1,18 @@
 package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
+import com.r3.ncr.api.extensions.toLocalDateTime
+import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.import.data.ContractRecord
+import com.r3.ncr.api.service.import.data.toModel
+import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
@@ -21,6 +26,7 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.time.Duration
 import java.time.LocalDateTime
+import java.util.*
 
 @Component
 class ContractBulkImporter(private val contractService: ContractService, private val contractRepository: ContractRepository, private val customerRepository: CustomerRepository, private val assetRepository: AssetRepository) : BaseBulkImporter() {
@@ -47,19 +53,39 @@ class ContractBulkImporter(private val contractService: ContractService, private
                 val customerNo = csvRecord.get(2)
                 val ncrId = csvRecord.get(3)
                 val status = ContractStatus.valueOf(csvRecord.get(4))
-                val startDate = ImpexUtil.toLocalDateTime(csvRecord.get(5))
-                val endDate = ImpexUtil.toLocalDateTime(csvRecord.get(6))
+                val startDate = csvRecord.get(5).toLocalDateTime()
+                val endDate = csvRecord.get(6).toLocalDateTime()
                 val assets = ImpexUtil.splitToList(csvRecord.get(7))
                 val services = ImpexUtil.splitToList(csvRecord.get(8))
 
                 val serviceList: List<ServiceCategory> = services.map { ServiceCategory.valueOf(it) }
-
                 val contractRecord = ContractRecord(contractNbr, category, customerNo, ncrId, status, startDate.toLocalDate(), endDate.toLocalDate(), assets, serviceList)
 
                 if(validateRecord(contractRecord)){
-                    contractService.automatedContractCreateUpdate(contractRecord, modifiedBy, fileId)
+                    val customer = if(!customerNo.isNullOrBlank()){
+                        customerRepository.findByCustomerNbr(customerNo).get()
+                    } else {
+                        null
+                    }
+
+                    val optionalContract = contractRepository.findByContractNbr(contractNbr)
+                    val assetSet = assets.map { assetRepository.findBySerialNbr(it).get() }.toMutableSet()
+
+                    if (optionalContract.isPresent) {
+                        val entitlementSet = contractRecord.services.map{ Entitlement(null, it, optionalContract.get().id,null) }.toMutableSet()
+                        contractRepository.save(optionalContract.get().toUpdatedModel(modifiedBy, ContractStatus.Updated, contractRecord, assetSet, entitlementSet, fileId))
+                        contractService.onLedgerContractCreateUpdate(optionalContract.get(), optionalContract.get().id!!)
+                    } else {
+                        val contractID = UUID.randomUUID().toString()
+                        val entitlementSet = contractRecord.services.map{ Entitlement(null, it, contractID, null) }.toMutableSet()
+                        val contract = contractRepository.save(contractRecord.toModel(contractID, modifiedBy, ContractStatus.OffLedgerCreated, customer!!, assetSet, entitlementSet, fileId))
+                        contractService.onLedgerContractCreateUpdate(contract, contract.id!!)
+                    }
+
                     executionStatus = true
                     successCount++
+                }else{
+                    failedCount++
                 }
             } catch (e: Exception) {
                 failedCount++
@@ -80,11 +106,12 @@ class ContractBulkImporter(private val contractService: ContractService, private
         }
 
         return ImportExecutionResponse(
+            FileUploadStatus.Completed,
             successCount,
             failedCount,
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
-            ""
+            FileUploadStatus.Completed.name
         )
     }
 

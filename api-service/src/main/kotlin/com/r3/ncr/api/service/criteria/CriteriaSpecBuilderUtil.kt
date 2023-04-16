@@ -6,6 +6,7 @@ import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.utils.ImpexUtil
+import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.springframework.data.jpa.domain.Specification
 import java.util.*
@@ -38,7 +39,7 @@ object CriteriaSpecBuilderUtil {
 
                 if (!paramMap["retired"].isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isretired"),
-                        ImpexUtil.toBooleanVal(paramMap["retired"]))))
+                        paramMap["retired"]!!.toBooleanVal())))
                 }
 
                 if (!paramMap["contractId"].isNullOrEmpty()) {
@@ -103,24 +104,29 @@ object CriteriaSpecBuilderUtil {
 
                 if (!paramMap["atDestination"].isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("atDestination"),
-                        ImpexUtil.toBooleanVal(paramMap["atDestination"]))))
+                        paramMap["atDestination"]!!.toBooleanVal())))
                 }
 
                 if (!paramMap["serviceMismatched"].isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("serviceMismatched"),
-                        ImpexUtil.toBooleanVal(paramMap["serviceMismatched"]))))
+                        paramMap["serviceMismatched"]!!.toBooleanVal())))
                 }
 
                 if (!paramMap["actionRequired"].isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("actionRequired"),
-                        ImpexUtil.toBooleanVal(paramMap["actionRequired"]))))
+                        paramMap["actionRequired"]!!.toBooleanVal())))
                 }
 
-                if (!paramMap["isMissingData"].isNullOrEmpty() && ImpexUtil.toBooleanVal(paramMap["isMissingData"])) {
+                if (!paramMap["isMissingData"].isNullOrEmpty() && paramMap["isMissingData"]!!.toBooleanVal()) {
                     predicates.add(criteriaBuilder.or(
                         criteriaBuilder.isNull(root.get<Any>("missingAttributes")),
                         criteriaBuilder.notEqual(root.get<Any>("missingAttributes"),"")
                     ))
+                }
+
+                if (!paramMap["locationMismatched"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("locationMismatched"),
+                        paramMap["locationMismatched"]!!.toBooleanVal())))
                 }
 
                 if (!paramMap["siteStatus"].isNullOrEmpty()) {
