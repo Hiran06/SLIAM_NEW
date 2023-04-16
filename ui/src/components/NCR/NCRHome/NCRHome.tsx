@@ -22,7 +22,7 @@ const NCRHome = () => {
 
   const fetchAssetTableData = async () => {
     try {
-      const response = await AssetsService.getAssets(`?status=PendingApproval`);
+      const response = await AssetsService.getAssets(`&actionRequired=true`);
       setTableData(response.data);
     } catch (error: any) {
       setTableData([]);
@@ -56,9 +56,10 @@ const NCRHome = () => {
         <Col span={24}>
           <NCRAssetTable
             tableData={tableData!}
-            tableTitle="Asset Updates"
+            tableTitle="Assets"
             tableAction={getSingleAssetView}
             searchFields={[
+              { id: 'actionRequired=true', value: 'Action Required' },
               { id: 'status', value: 'Status' },
               { id: 'customerId', value: 'Customer ID' },
               { id: 'contractNbr', value: 'Contract Number' },

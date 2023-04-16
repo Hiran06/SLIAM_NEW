@@ -19,6 +19,8 @@ export type AssetType = {
   postalCode?: string | undefined;
   country?: string | undefined;
   geotag?: string;
+  scanLatitude?: string;
+  scanLongitude?: string;
   contracts?: [ContractType];
   status?: string;
   createdBy?: string;
@@ -31,4 +33,9 @@ export type AssetType = {
   customer?: CustomerType;
   services?: [ServiceType];
   site?: SiteType;
+  actionRequired?: boolean;
+  mismatchedContractNos: string[];
+  serviceMismatched: boolean;
+  missingAttributes: string[];
+  locationMismatched: boolean;
 };

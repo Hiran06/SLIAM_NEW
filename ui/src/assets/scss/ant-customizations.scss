@@ -39,6 +39,13 @@ section.ant-layout {
   }
 }
 
+.ant-menu-light.ant-menu-horizontal > .ant-menu-item:hover {
+  &:after {
+    border-bottom-color: #2c9912;
+    border-bottom-width: 3px;
+  }
+}
+
 .ant-layout-sider {
   background-color: #fff;
   border-right: 1px solid #f4f4f4;
@@ -178,12 +185,31 @@ tr.ant-table-row.ant-table-row-level-0 {
         border-radius: 5px;
         padding: 0.5rem;
         border: none;
+        .ant-tabs-ink-bar {
+          background-color: #2c9912;
+        }
         .ant-tabs-tab {
           padding: 0.5rem;
+          .ant-tabs-tab-btn {
+            color: inherit;
+            font-weight: normal;
+            text-shadow: none;
+            &:hover {
+              color: #2c9912;
+            }
+          }
           &.ant-tabs-tab-active {
             background-color: #fff;
             border: none;
             border-radius: 5px;
+            .ant-tabs-tab-btn {
+              color: inherit;
+              font-weight: normal;
+              text-shadow: none;
+              &:hover {
+                color: #2c9912;
+              }
+            }
           }
         }
       }
@@ -234,5 +260,62 @@ tr.ant-table-row.ant-table-row-level-0 {
     color: #2c9912;
     background: #feffe6;
     border-color: #2c9912;
+  }
+}
+
+.search-bar {
+  .ant-input-group-wrapper {
+    &.disabled {
+      background-color: #f5f5f5;
+      .ant-input-group {
+        .ant-input-affix-wrapper {
+          cursor: not-allowed;
+          pointer-events: none;
+          &:focus {
+            border-color: #f5f5f5;
+            box-shadow: none;
+          }
+
+          .ant-input {
+            cursor: not-allowed;
+            pointer-events: none;
+          }
+        }
+      }
+    }
+    .ant-input-group {
+      .ant-input-affix-wrapper {
+        &:hover,
+        &:focus {
+          border-color: #2c9912;
+        }
+        &:not(:first-child) {
+          .ant-input-search {
+            input {
+              &:hover {
+                border-color: #2c9912;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.ant-select {
+  &:hover {
+    .ant-select-selector {
+      border-color: #2c9912 !important;
+    }
+  }
+}
+
+.ant-tag {
+  position: relative;
+  .badge-count {
+    position: absolute;
+    top: -10px;
+    right: -15px;
   }
 }

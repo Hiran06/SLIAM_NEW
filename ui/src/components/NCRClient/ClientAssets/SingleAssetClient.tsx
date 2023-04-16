@@ -33,6 +33,7 @@ import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import * as ROUTES from '../../../Routes/Routes';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
+import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
 import AssetMap from '../../AssetMap/AssetMap';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
@@ -42,7 +43,7 @@ import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleAssetClient = () => {
-  const [current, setCurrent] = useState('pending-tasks');
+  const [current, setCurrent] = useState('action-required');
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
@@ -103,6 +104,11 @@ const SingleAssetClient = () => {
 
   const items: TabsProps['items'] = [
     {
+      label: 'Action Required',
+      key: 'action-required',
+      children: <AssetActions singleAsset={singleAsset} />,
+    },
+    {
       label: 'Pending Tasks',
       key: 'pending-tasks',
       children: (
@@ -133,11 +139,7 @@ const SingleAssetClient = () => {
       label: 'Location History',
       key: 'location-history',
       children: (
-        <AssetLocationHistory
-          mapData={mapData!}
-          singleAsset={singleAsset!}
-          tab={current}
-        />
+        <AssetLocationHistory singleAsset={singleAsset!} tab={current} />
       ),
     },
   ];
