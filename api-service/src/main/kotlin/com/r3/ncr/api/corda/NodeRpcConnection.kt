@@ -1,7 +1,6 @@
 package com.r3.ncr.api.corda
 
 import com.r3.ncr.api.config.SecurityRole
-import com.r3.ncr.api.exception.InvalidUserRoleException
 import javax.annotation.PostConstruct
 import javax.annotation.PreDestroy
 import net.corda.client.rpc.CordaRPCClient
@@ -46,8 +45,7 @@ open class NodeRPCConnection(
 
     lateinit var ncrRpcConnection: CordaRPCConnection
     lateinit var customerRpcConnection: CordaRPCConnection
-
-    var notaryRpcConnection: CordaRPCConnection? = null
+    private var notaryRpcConnection: CordaRPCConnection? = null
 
     @PostConstruct
     fun initialiseNodeRPCConnection() {
@@ -103,7 +101,7 @@ open class NodeRPCConnection(
         notaryRpcConnection?.notifyServerAndClose()
     }
 
-    fun getNodeConnectionNodeByRole(): CordaRPCConnection {
+    fun getNodeConnectionByRole(): CordaRPCConnection {
         val auth: Authentication = SecurityContextHolder.getContext().authentication
         val roles = auth.authorities.map { a -> a.toString() }
 
@@ -112,7 +110,8 @@ open class NodeRPCConnection(
         }else if(roles.contains(SecurityRole.NCR_CLIENT.roleName)){
             customerRpcConnection
         }else{
-            throw InvalidUserRoleException("Role $roles is not associate to any Corda Node")
+            ncrRpcConnection
+        //throw InvalidUserRoleException("Role $roles is not associate to any Corda Node")
         }
     }
 

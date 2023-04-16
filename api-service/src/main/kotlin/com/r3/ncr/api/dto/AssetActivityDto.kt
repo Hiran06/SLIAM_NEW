@@ -27,7 +27,6 @@ data class AssetActivityDto (
     val locationUpdated: Boolean? = null,
     val contractUpdated: Boolean? = null,
     val serviceUpdated: Boolean? = null,
-    val ownerUpdated: Boolean? = null,
-    val serviceMismatched: Boolean? = null
+    val ownerUpdated: Boolean? = null
 
 )

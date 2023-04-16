@@ -1,10 +1,10 @@
 package com.r3.ncr.api.enums
 
 enum class FileUploadStatus {
+    FilePersisted,
+    NonStarted,
     InProgress,
-    OffLRecorded,
     Completed,
     Aborted,
-    NonStarted,
-    Default
+    Paused
 }

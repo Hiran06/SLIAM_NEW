@@ -3,7 +3,6 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.extensions.readInstanceProperty
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.MandatoryAssetAttribute
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.AssetRepository
@@ -38,7 +37,7 @@ class AssetAuditServiceImpl(
      * Scheduled Job to Audit the Asset for cases such as missing data, geocode mismatch, entitlements mismatch
      * frequency could be once in midnight
     */
-    @Scheduled(cron = "0 */1 * * * *")
+    @Scheduled(cron = "0 */10 * * * *")
     override fun auditAllAsset() : List<String>? {
         logger.info("Audit Asset Scheduler started")
         val t = System.currentTimeMillis()

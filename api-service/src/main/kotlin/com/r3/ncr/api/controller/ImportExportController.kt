@@ -3,10 +3,9 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
-import com.r3.ncr.api.events.Publisher
+import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
-import com.r3.ncr.api.service.ImportExportService
 import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
@@ -33,9 +32,8 @@ import java.util.*
 
 @RestController
 @RequestMapping("/impex")
-open class ImportExportController(private val importExportService: ImportExportService,
-                                  private val fileUploadLogService: FileUploadLogService,
-                                  private val publisher: Publisher) {
+open class ImportExportController(private val fileUploadLogService: FileUploadLogService,
+                                  private val publisher: EventPublisher) {
 
     val logger: Logger = LoggerFactory.getLogger(ImportExportController::class.java)
 
@@ -250,19 +248,8 @@ open class ImportExportController(private val importExportService: ImportExportS
             )
         )
 
-        val executionResponse: ImportExecutionResponse = importExportService.performImport(principal?.name?:"unknown", importType, persistImportFile, File(summaryFilePath), saveFile.id!!)
-
-        fileUploadLogService.saveFile(saveFile.copy(
-            successCount = executionResponse.successCount,
-            failedCount = executionResponse.failedCount,
-            executionTime = executionResponse.executionTime,
-            summaryCheckSum = ImpexUtil.getCheckSum(File(summaryFilePath).inputStream()),
-            progressStatus = FileUploadStatus.OffLRecorded
-        ))
-
-        publisher.publishEvent(saveFile.id.toString(), importType)
-
-        return ResponseEntity(executionResponse.copy(logId = saveFile.id), HttpStatus.OK)
+        publisher.publishImportEvent(saveFile.id.toString(), importType)
+        return ResponseEntity(ImportExecutionResponse(status = FileUploadStatus.FilePersisted, logId = saveFile.id, description = "Under-Process"), HttpStatus.OK)
     }
 
 }

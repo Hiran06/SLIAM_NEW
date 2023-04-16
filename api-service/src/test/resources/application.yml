@@ -19,4 +19,4 @@ spring:
     show-sql: false
 
 uploads-dir: ./build/uploads
-validate-address-apikey: AIzaSyDwFJLfv2EmdCkTpM4AGVLKVS2HcQjr_WM
+validate-address-apikey:

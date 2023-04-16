@@ -1,4 +1,4 @@
-package com.r3.ncr.cordapp.flows.asset.subflow
+package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
@@ -17,7 +17,7 @@ import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
-object AutomatedAssetIssueFlow {
+object IssueAssetFlow {
     @InitiatingFlow
     class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<AssetIdentifier>>() {
         override val progressTracker = ProgressTracker()
@@ -34,7 +34,7 @@ object AutomatedAssetIssueFlow {
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
-            val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             val assetId = assetData.assetId
@@ -58,15 +58,14 @@ object AutomatedAssetIssueFlow {
                 updatedAt = serviceHub.localDateTime(),
                 services = assetData.services,
                 contracts = assetData.contracts,
-                ncr = owner,
+                ncr = ncr,
                 client = client
             )
 
             lateinit var txBuilder: TransactionBuilder
             try {
                 txBuilder = TransactionBuilder(notary)
-                    .addCommand(AssetContract.Commands.AutoAccept() , listOf(owner.owningKey, client.owningKey))
-                    //.addOutputState(outputProposalState)
+                    .addCommand(AssetContract.Commands.Initialized() , listOf(ncr.owningKey, client.owningKey))
                     .addOutputState(outputAsset)
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {
@@ -77,7 +76,7 @@ object AutomatedAssetIssueFlow {
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
 
             // Send the state to the counterparty, and receive it back with their signature.
-            val counterparty = if (ourIdentity == owner) client else owner
+            val counterparty = if (ourIdentity == ncr) client else ncr
             val otherPartySession: FlowSession = initiateFlow(counterparty)
 
             val fullySignedTx = subFlow(CollectSignaturesFlow(partSignedTx, listOf(otherPartySession)))

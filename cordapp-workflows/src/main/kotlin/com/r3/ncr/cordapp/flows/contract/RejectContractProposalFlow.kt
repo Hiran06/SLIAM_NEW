@@ -68,7 +68,7 @@ object RejectContractProposalFlow {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
                     val proposee = ledgerTx.inputsOfType<ContractProposalState>().single().proposee
                     if (proposee != counterpartySession.counterparty) {
-                        throw FlowException("Only the proposee can accept a proposal.")
+                        throw FlowException("Only the proposee/CounterParty can accept a proposal."+proposee.name.organisation)
                     }
                 }
             }

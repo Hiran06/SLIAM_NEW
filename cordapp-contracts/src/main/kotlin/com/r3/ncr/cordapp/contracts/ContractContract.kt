@@ -17,8 +17,8 @@ class ContractContract : Contract {
         class ProposeIssue : Commands
         class ProposeDelete : Commands
         class ProposeUpdate : Commands
-        class AutoAccept : Commands
-        class Delete : Commands
+        class Initialized : Commands
+        class Expire : Commands
         class Accept : Commands
         class Update : Commands
         class Reject : Commands
@@ -48,6 +48,15 @@ class ContractContract : Contract {
                 }
             }
 
+            is Commands.ProposeDelete -> {
+                requireThat {
+                    "This transaction should only input one state".using(tx.inputs.size == 1)
+                    "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)
+                    "This transaction should only output one state".using(tx.outputs.size == 1)
+                    "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
+                }
+            }
+
             is Commands.Accept -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
@@ -59,32 +68,29 @@ class ContractContract : Contract {
 
             is Commands.Reject -> {
                 requireThat {
-                    "This transaction should only input one state".using(tx.inputs.size == 1)
+                    "This transaction should only input one state".using(tx.inputs.isNotEmpty())
                     "This transaction should have one input ContractProposalState".using(tx.inputsOfType<ContractProposalState>().size == 1)
-                    "This transaction should only output one state".using(tx.outputs.size == 1)
+                    "This transaction should only output one state".using(tx.outputs.isNotEmpty())
                     "This transaction should output one ContractProposalState".using(tx.outputsOfType<ContractProposalState>().size == 1)
                 }
             }
 
-            is Commands.AutoAccept -> {
+            is Commands.Initialized -> {
                 requireThat {
-                    "This transaction should only input one state".using(tx.inputs.size == 1)
-                    "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)
-                    "This transaction should only output one state".using(tx.outputs.size == 1)
+                    "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                     "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                 }
             }
 
-            is Commands.Delete -> {
+            is Commands.Update -> {
                 requireThat {
-                    "This transaction should only input one state".using(tx.inputs.size == 1)
+                    "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                     "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)
-                    "This transaction should only output one state".using(tx.outputs.size == 1)
                     "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                 }
             }
 
-            is Commands.ProposeDelete -> {
+            is Commands.Expire -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
                     "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)

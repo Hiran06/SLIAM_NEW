@@ -15,5 +15,6 @@ import org.springframework.scheduling.annotation.EnableScheduling
 open class NcrAppApplication
 
 fun main(args: Array<String>) {
-	runApplication<com.r3.ncr.api.NcrAppApplication>(*args)
+	runApplication<NcrAppApplication>(*args)
 }
+

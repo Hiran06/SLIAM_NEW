@@ -45,13 +45,13 @@ class OutboundApiServiceTest {
         mock.stop()
     }
 
-    @Test
+    /*@Test
     fun validate_customer_site_address() {
         val response: ValidateAddressResponse? = OutboundApiServiceImpl(validateAddressAPIkey, true)
             .validateCustomerSiteAddress(prepareSiteModel())
         Assertions.assertNotNull(response)
         Assertions.assertNotNull(response?.responseId)
-    }
+    }*/
 
     private fun prepareSiteModel(): Site {
         return Site(

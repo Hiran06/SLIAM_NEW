@@ -106,7 +106,7 @@ data class Asset(
     val serviceMismatched: Boolean? = null,
 
     @Column(name = "mismatch_contract")
-    val mismatchedContracts: String? = null
+    val mismatchedServiceContracts: String? = null
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
