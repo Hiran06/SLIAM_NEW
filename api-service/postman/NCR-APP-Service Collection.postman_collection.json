@@ -749,7 +749,7 @@
 							"urlencoded": []
 						},
 						"url": {
-							"raw": "{{url}}/customers?customerNbr=&customerName=Test Bank&searchKeyword=Test Bank",
+							"raw": "{{url}}/customers?customerNbr=&customerName=&searchKeyword",
 							"host": [
 								"{{url}}"
 							],
@@ -763,11 +763,11 @@
 								},
 								{
 									"key": "customerName",
-									"value": "Test Bank"
+									"value": ""
 								},
 								{
 									"key": "searchKeyword",
-									"value": "Test Bank"
+									"value": null
 								}
 							]
 						}
@@ -887,7 +887,7 @@
 							"script": {
 								"exec": [
 									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"customerNbr\", pm.variables.replaceIn('CUST-{{$randomInt}}'));",
+									"pm.environment.set(\"customerNbr\", pm.variables.replaceIn('SP-{{$randomInt}}'));",
 									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Test Provider '+'{{$randomCountry}}'));",
 									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
 									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
@@ -1223,7 +1223,7 @@
 			"name": "Asset",
 			"item": [
 				{
-					"name": "Create Asset",
+					"name": "Propose Create Asset",
 					"event": [
 						{
 							"listen": "prerequest",
@@ -1308,7 +1308,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets?page=0&size=1&customerId=&status=&contractId=&productId=&customerNbr=&siteStatus=&actionRequired=&serviceMismatched=&retired=&contractNbr=&siteId=&ncrSiteId=&atDestination=&isMissingData=true",
+							"raw": "{{url}}/assets?page=0&size=10&customerId=&status=&contractId=&productId=&customerNbr=&siteStatus=&actionRequired=&serviceMismatched=&retired=&contractNbr=&siteId=&ncrSiteId=&atDestination=&isMissingData=&locationMismatched",
 							"host": [
 								"{{url}}"
 							],
@@ -1322,7 +1322,7 @@
 								},
 								{
 									"key": "size",
-									"value": "1"
+									"value": "10"
 								},
 								{
 									"key": "customerId",
@@ -1378,7 +1378,11 @@
 								},
 								{
 									"key": "isMissingData",
-									"value": "true"
+									"value": ""
+								},
+								{
+									"key": "locationMismatched",
+									"value": null
 								}
 							]
 						}
@@ -1386,7 +1390,7 @@
 					"response": []
 				},
 				{
-					"name": "get PendingActionItem by Asset Id Copy",
+					"name": "List Pending ActionItem by Asset Id",
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -1405,7 +1409,7 @@
 					"response": []
 				},
 				{
-					"name": "list Asset history",
+					"name": "List Asset history",
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -1466,7 +1470,7 @@
 					"response": []
 				},
 				{
-					"name": "Update Asset",
+					"name": "Propose Update Asset",
 					"event": [
 						{
 							"listen": "prerequest",
@@ -1508,48 +1512,12 @@
 					"response": []
 				},
 				{
-					"name": "Delete Asset by Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Perform Audit by Asset Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/perform-audit/{{assetId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"perform-audit",
-								"{{assetId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Accept Asset",
 					"request": {
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/proposal/dcfc908d-ad31-4556-ac92-391d1d8728ef/accept",
+							"raw": "{{url}}/assets/{{assetId}}/proposal/4b3d4244-45a7-4543-b278-e5cfa656cd04/accept",
 							"host": [
 								"{{url}}"
 							],
@@ -1557,8 +1525,54 @@
 								"assets",
 								"{{assetId}}",
 								"proposal",
-								"dcfc908d-ad31-4556-ac92-391d1d8728ef",
+								"4b3d4244-45a7-4543-b278-e5cfa656cd04",
 								"accept"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reject Asset",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/proposal/97790968-5ef3-4bd7-9328-2eca160714be/reject?rejectionReason=Incorrect Value",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"proposal",
+								"97790968-5ef3-4bd7-9328-2eca160714be",
+								"reject"
+							],
+							"query": [
+								{
+									"key": "rejectionReason",
+									"value": "Incorrect Value"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Propose Asset Retirement",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/retire",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"retire"
 							]
 						}
 					},
@@ -1582,218 +1596,12 @@
 						}
 					},
 					"response": []
-				},
-				{
-					"name": "Reject Asset",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/proposal/{{proposalId}}/reject",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"proposal",
-								"{{proposalId}}",
-								"reject"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Retire Asset",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/retire",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"retire"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Manual get Asset by Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/2916cdd8-e0dd-4278-b6f6-f6f95ec66cd9",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"2916cdd8-e0dd-4278-b6f6-f6f95ec66cd9"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Manual Update Asset",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.environment.set(\"serialNbr\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"itemInstance\", pm.variables.replaceIn('{{$randomInt}}{{$randomInt}}'));",
-									"pm.environment.set(\"productId\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"geotag\", pm.variables.replaceIn('{{$randomLatitude}}'));",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"id\": \"ed99c558-c01b-4dc6-b09e-a03a43a641dc\",\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"95970591\",\n    \"manufacturer\": \"NCR\",\n    \"productId\": \"2016-0900-6000\",\n    \"serialNbr\": \"94-49242566\",\n    \"softwareKeyId\": \"v1.02\",\n    \"owner\": \"NCR\",\n    \"retired\": false,\n    \"status\": \"Updated\",\n    \"atDestination\": true,\n    \"createdBy\": \"unknown\",\n    \"updatedBy\": \"unknown\",\n    \"createdAt\": \"2023-04-05T14:26:40.905\",\n    \"updatedAt\": \"2023-04-05T14:26:50.83\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"c16eafb0-4b4e-4adb-b8e8-1ccafd53a258\",\n        \"customerNbr\": \"574\",\n        \"customerName\": \"U.S. Bank National Association\",\n        \"contactPerson\": \"\",\n        \"primaryEmail\": \"\",\n        \"primaryPhone\": \"\",\n        \"hqAddressline1\": \"\",\n        \"hqAddressline2\": \"\",\n        \"hqState\": \"\",\n        \"hqCity\": \"\",\n        \"hqProvince\": \"\",\n        \"hqPostalcode\": \"\",\n        \"hqCounty\": \"\",\n        \"hqCountry\": \"\",\n        \"createdBy\": \"\",\n        \"assetCount\": 0,\n        \"contractCount\": 0,\n        \"siteCount\": 0\n    },\n    \"site\": {\n        \"id\": \"0292f257-570b-4ab0-9c88-a6a03d25d0c5\"\n    },\n    \"contracts\": [],\n    \"services\": [\n        {\n            \"id\": \"3060892b-3cd0-413b-b457-538cea3c87a5\",\n            \"serviceNbr\": \"repairs\",\n            \"serviceCategory\": \"repairs\",\n            \"serviceDesc\": \"ATM Repairs\",\n            \"createdBy\": \"0\",\n            \"updatedBy\": \"0\",\n            \"createdAt\": \"2023-04-05T14:26:50.83\",\n            \"updatedAt\": \"2023-04-05T14:26:50.83\",\n            \"active\": true,\n            \"assetId\": \"ed99c558-c01b-4dc6-b09e-a03a43a641dc\"\n        },\n        {\n            \"id\": \"4095be16-685f-45be-a0ce-f460a94949fb\",\n            \"serviceNbr\": \"atm_reloc\",\n            \"serviceCategory\": \"atm_reloc\",\n            \"serviceDesc\": \"ATM Relocation\",\n            \"createdBy\": \"0\",\n            \"updatedBy\": \"0\",\n            \"createdAt\": \"2023-04-05T14:26:50.83\",\n            \"updatedAt\": \"2023-04-05T14:26:50.83\",\n            \"active\": true,\n            \"assetId\": \"ed99c558-c01b-4dc6-b09e-a03a43a641dc\"\n        },\n        {\n            \"id\": \"ed2f6baf-8958-4594-927e-a3a63e903864\",\n            \"serviceNbr\": \"cash_replenishment\",\n            \"serviceCategory\": \"cash_replenishment\",\n            \"serviceDesc\": \"Cash Replenishment\",\n            \"createdBy\": \"0\",\n            \"updatedBy\": \"0\",\n            \"createdAt\": \"2023-04-05T14:26:50.83\",\n            \"updatedAt\": \"2023-04-05T14:26:50.83\",\n            \"active\": true,\n            \"assetId\": \"ed99c558-c01b-4dc6-b09e-a03a43a641dc\"\n        },\n        {\n            \"id\": \"c500f78a-cc1a-4913-bdd3-25bb6fc84804\",\n            \"serviceNbr\": \"atm_installation\",\n            \"serviceCategory\": \"atm_installation\",\n            \"serviceDesc\": \"ATM Installation\",\n            \"createdBy\": \"0\",\n            \"updatedBy\": \"0\",\n            \"createdAt\": \"2023-04-05T14:26:50.83\",\n            \"updatedAt\": \"2023-04-05T14:26:50.83\",\n            \"active\": true,\n            \"assetId\": \"ed99c558-c01b-4dc6-b09e-a03a43a641dc\"\n        }\n    ],\n    \"actionRequired\": false\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/assets/ed99c558-c01b-4dc6-b09e-a03a43a641dc",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"ed99c558-c01b-4dc6-b09e-a03a43a641dc"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Manual get PendingActionItem by Asset Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/478d47bc-4a51-4714-bdeb-88b2095aadf2/pending-action",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"478d47bc-4a51-4714-bdeb-88b2095aadf2",
-								"pending-action"
-							]
-						}
-					},
-					"response": []
 				}
 			]
 		},
 		{
 			"name": "Contract",
 			"item": [
-				{
-					"name": "Create Contract",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.environment.set(\"contractNbr\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"ncrId\", pm.variables.replaceIn('{{$randomInt}}{{$randomInt}}'));",
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"",
-									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
-									"});",
-									"",
-									"pm.collectionVariables.set(\"contractId\", pm.response.json().id);",
-									"pm.collectionVariables.set(\"contractNbr\", pm.response.json().contractNbr);",
-									"pm.collectionVariables.set(\"ncrId\", pm.response.json().ncrId);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"contractNbr\":\"{{contractNbr}}\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"ncrId\": \"{{ncrId}}\",\n    \"status\": \"Initialized\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\",\n    \"assets\":[\n        {\"id\":\"{{assetId}}\"}\n    ],\n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/contracts",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Upload Contract Document",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "file",
-									"value": "",
-									"type": "default"
-								}
-							]
-						},
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/docs",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"docs"
-							]
-						}
-					},
-					"response": []
-				},
 				{
 					"name": "get Contract by Id",
 					"request": {
@@ -1848,55 +1656,6 @@
 					"response": []
 				},
 				{
-					"name": "Update Contract",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.environment.set(\"contractNbr\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"ncrId\", pm.variables.replaceIn('{{$randomInt}}{{$randomInt}}'));",
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"contractNbr\":\"{{contractNbr}}\",\n    \"category\": \"service\",\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"ncrId\": \"{{ncrId}}\",\n    \"status\": \"PendingApproval\",\n    \"startDate\":\"2023-02-15T00:00:00\",\n    \"endDate\": \"2024-02-15T00:00:00\",\n    \"assets\":[\n        {\"id\":\"{{assetId}}\"}\n    ],\n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"},\n        {\"serviceCategory\": \"atm_reloc\"}\n    ]\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Delete Contract by Id",
 					"request": {
 						"method": "DELETE",
@@ -1909,48 +1668,6 @@
 							"path": [
 								"contracts",
 								"{{contractId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Accept Contract",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:8080/contracts/{{contractId}}/accept",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"accept"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Reject Contract",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:8080/contracts/{{contractId}}/reject",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8080",
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"reject"
 							]
 						}
 					},
@@ -1985,71 +1702,6 @@
 					"response": []
 				},
 				{
-					"name": "Deprecated: Find Contract by Customer",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/findByCustomer?customer={{customerId}}&page=0&size=5",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"findByCustomer"
-							],
-							"query": [
-								{
-									"key": "customer",
-									"value": "{{customerId}}"
-								},
-								{
-									"key": "page",
-									"value": "0"
-								},
-								{
-									"key": "size",
-									"value": "5"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deprecated - Download Contract doc by DocId",
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/docs/{{docId}}/download",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"docs",
-								"{{docId}}",
-								"download"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Deprecated - List All Active Contract Service",
 					"request": {
 						"method": "GET",
@@ -2069,25 +1721,6 @@
 					"response": []
 				},
 				{
-					"name": "Deprecated - List All Contract Document",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/docs",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"docs"
-							]
-						}
-					},
-					"response": []
-				},
-				{
 					"name": "Deprecated - Delete Contract Service by Id",
 					"request": {
 						"method": "DELETE",
@@ -2101,26 +1734,6 @@
 								"contracts",
 								"{{siteId}}",
 								"services",
-								"cccab620-63c8-406a-aacb-2b400ba7e091"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deprecated - Delete Contract Doc by Document Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/docs/cccab620-63c8-406a-aacb-2b400ba7e091",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"docs",
 								"cccab620-63c8-406a-aacb-2b400ba7e091"
 							]
 						}
@@ -2502,7 +2115,7 @@
 									"key": "file",
 									"contentType": "",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/customer-sample.csv"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/customer-sample.csv"
 								}
 							]
 						},
