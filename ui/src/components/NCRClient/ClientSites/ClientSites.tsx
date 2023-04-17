@@ -24,7 +24,7 @@ const ClientSites = () => {
     getSitesByCustomer();
   }, [singleClient?.id]);
 
-  return <ClientSitesTable tableData={siteData!} />;
+  return <ClientSitesTable tableData={siteData!} siteSelector={false} />;
 };
 
 export default ClientSites;
