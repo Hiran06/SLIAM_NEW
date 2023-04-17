@@ -84,5 +84,5 @@ enum class ContractProposalStatus {
 enum class ContractProposalAction {
     ISSUE,
     UPDATE,
-    DELETE
+    EXPIRE
 }

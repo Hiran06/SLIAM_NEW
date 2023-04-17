@@ -185,7 +185,7 @@ class StubContractService(
                 endDate = modifiedContractDto.endDate?:contract.endDate,
                 updatedBy = proposedBy,
                 updatedAt = LocalDateTime.now(),
-                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceCategory, contractId, null) }.toMutableSet()?: mutableSetOf()
+                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceCategory, contractId, null) }.toMutableSet()
             )
         )
         return contractUpdated.id!!

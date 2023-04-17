@@ -75,7 +75,6 @@ enum class ContractStatus {
     Initialized,
     OffLedgerUpdated,
     Updated,
-    Deleted,
     Expired
 }
 
