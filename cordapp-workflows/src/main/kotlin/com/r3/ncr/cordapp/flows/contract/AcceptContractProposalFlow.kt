@@ -84,9 +84,9 @@ object AcceptContractProposalFlow {
                     command = ContractContract.Commands.Update()
                 }
 
-                ContractProposalAction.DELETE -> {
+                ContractProposalAction.EXPIRE -> {
                     outputContractState = inputContractState.copy(
-                        status = ContractStatus.Deleted,
+                        status = ContractStatus.Expired,
                         updatedAt = serviceHub.localDateTime(),
                         actionOwner = inputProposalState.actionOwner
                     )

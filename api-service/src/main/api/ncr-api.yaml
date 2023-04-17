@@ -231,10 +231,13 @@ components:
         status:
           type: string
           enum:
+            - OffLedgerCreated
             - PendingApproval
             - Initialized
-            - Deleted
+            - OffLedgerUpdated
+            - Retired
             - Updated
+            - Rejected
         createdBy:
           type: string
         updatedBy:
@@ -338,8 +341,10 @@ components:
         status:
           type: string
           enum:
+            - OffLedgerCreated
             - Initialized
             - PendingApproval
+            - OffLedgerUpdated
             - Updated
             - Deleted
             - Expired

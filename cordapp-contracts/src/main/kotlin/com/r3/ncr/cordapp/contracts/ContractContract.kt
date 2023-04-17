@@ -15,7 +15,7 @@ class ContractContract : Contract {
 
     interface Commands : CommandData {
         class ProposeIssue : Commands
-        class ProposeDelete : Commands
+        class ProposeExpire : Commands
         class ProposeUpdate : Commands
         class Initialized : Commands
         class Expire : Commands
@@ -48,7 +48,7 @@ class ContractContract : Contract {
                 }
             }
 
-            is Commands.ProposeDelete -> {
+            is Commands.ProposeExpire -> {
                 requireThat {
                     "This transaction should only input one state".using(tx.inputs.size == 1)
                     "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)

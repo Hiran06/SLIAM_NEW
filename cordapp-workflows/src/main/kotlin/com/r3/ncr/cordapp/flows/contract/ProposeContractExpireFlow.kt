@@ -40,19 +40,13 @@ object ProposeContractExpireFlow {
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
-            //Building the output Contract state based on ContractData
-            val outputContractState = inputContractState?.copy(
-                status = ContractStatus.Deleted,
-                actionOwner = ourIdentity.name.organisation
-            )
-
             val outputProposalState = ContractProposalState(
                 contractStateRef = inputContractStateAndRef?.ref,
                 status = ContractProposalStatus.Proposed,
-                contractId = outputContractState?.linearId?.id!!,
-                customerId = outputContractState.customerId,
-                services = outputContractState.services,
-                assets = outputContractState.assets,
+                contractId = inputContractState?.contractId!!,
+                customerId = inputContractState.customerId,
+                services = inputContractState.services,
+                assets = inputContractState.assets,
                 ncr = ncr,
                 client = client,
                 proposer = ourIdentity,
@@ -60,14 +54,13 @@ object ProposeContractExpireFlow {
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
                 actionOwner = ourIdentity.name.organisation,
-                action = ContractProposalAction.DELETE
+                action = ContractProposalAction.EXPIRE
             )
 
             //Compositing the transaction
             val txBuilder = TransactionBuilder(notary)
                 .addOutputState(outputProposalState)
-                .addOutputState(outputContractState)
-                .addCommand(ContractContract.Commands.ProposeDelete(), listOf(ncr.owningKey, client.owningKey))
+                .addCommand(ContractContract.Commands.ProposeExpire(), listOf(ncr.owningKey, client.owningKey))
 
             // Verify that the transaction is valid.
             txBuilder.verify(serviceHub)
