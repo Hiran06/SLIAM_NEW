@@ -3,6 +3,8 @@ package com.r3.ncr.api.repository
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
+import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
@@ -18,9 +20,6 @@ interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificatio
 
     fun findByContractNbr(contractNbr: String): Optional<Contract>
 
-    @Query("from Contract u where u.customer.id = :customerId")
-    fun findByCustomerIdWithPagination(customerId: String, pageable: Pageable): Page<Contract>
-
     @Query("from Contract u where u.isactive = true and isdeleted = false")
     fun listActiveContractWithPagination(pageable: Pageable): Page<Contract>
 
@@ -33,5 +32,15 @@ interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificatio
     @Transactional
     @Query("update Contract set isactive = false, isdeleted = true where id = :contractId")
     fun deleteContract(contractId: String)
+
+    @Modifying
+    @Transactional
+    @Query("update Contract set ledgerId = :ledgerId where id = :contractId")
+    fun setLedgerId(contractId: String, ledgerId: String)
+
+    @Modifying
+    @Transactional
+    @Query("update Contract set status = :status where id = :contractId")
+    fun updateStatus(contractId: String, status: ContractStatus)
 
 }

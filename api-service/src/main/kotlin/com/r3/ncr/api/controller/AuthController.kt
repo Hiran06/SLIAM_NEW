@@ -53,8 +53,8 @@ class AuthController(private val loginService: LoginService) {
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getUser(): ResponseEntity<Any> =
         try {
-            val authentication = SecurityContextHolder.getContext().getAuthentication();
-            val principal = authentication.getPrincipal();
+            val authentication = SecurityContextHolder.getContext().authentication;
+            val principal = authentication.principal
 
             if (principal is KeycloakPrincipal<*>) {
                 val kPrincipal = principal as KeycloakPrincipal<KeycloakSecurityContext>

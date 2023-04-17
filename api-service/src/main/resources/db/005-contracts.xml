@@ -22,7 +22,7 @@
                 <constraints nullable="true"/>
             </column>
 
-            <column name="STATUS" type="VARCHAR2(15)">
+            <column name="STATUS" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
 

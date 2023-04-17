@@ -2,6 +2,7 @@ package com.r3.ncr.api.repository
 
 
 import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.enum.SiteStatus
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -27,4 +28,10 @@ interface SiteRepository : JpaRepository<Site, String?> {
     @Transactional
     @Query("update Site set isactive = false, isdeleted = true where id = :siteId")
     fun deleteSite(siteId: String)
+
+    @Modifying
+    @Transactional
+    @Query("update Site set siteStatus = :siteStatus ,suggestedAddress = :suggestedAddress, suggestedGeotag = :suggestedGeotag, placeId= :placeId, previousResponseId= :previousResponseId  where id = :siteId")
+    fun setSiteStatusSuggestedAddressAndGeotagAndPlaceIdAndResponseId(siteId: String, siteStatus: SiteStatus, suggestedAddress: String?, suggestedGeotag: String?, placeId: String?, previousResponseId: String?)
+
 }

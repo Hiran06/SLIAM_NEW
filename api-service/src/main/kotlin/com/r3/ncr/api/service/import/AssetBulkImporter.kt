@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Entitlement
@@ -11,10 +12,13 @@ import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.ServiceProviderRepository
 import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.service.AssetAuditService
+import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
+import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.apache.commons.csv.CSVFormat
@@ -31,7 +35,11 @@ import java.util.*
 
 
 @Component
-class AssetBulkImporter(private val assetRepository: AssetRepository, private val serviceProviderRepository: ServiceProviderRepository, private val customerRepository: CustomerRepository, private val siteRepository: SiteRepository) : BaseBulkImporter() {
+class AssetBulkImporter(private val assetService: AssetService,
+                        private val assetRepository: AssetRepository,
+                        private val serviceProviderRepository: ServiceProviderRepository,
+                        private val customerRepository: CustomerRepository,
+                        private val siteRepository: SiteRepository) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(AssetBulkImporter::class.java)
 
     override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
@@ -58,10 +66,10 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                 val serialNbr = csvRecord.get(4)
                 val softwareKeyId = csvRecord.get(5)
                 val owner = csvRecord.get(6)
-                val isRetired = ImpexUtil.toBooleanVal(csvRecord.get(7))
+                val isRetired = csvRecord.get(7).toBooleanVal()
                 val customerNo = csvRecord.get(8)
                 val ncrSiteID = csvRecord.get(9)
-                val atDestination = ImpexUtil.toBooleanVal(csvRecord.get(10))
+                val atDestination = csvRecord.get(10).toBooleanVal()
                 val services = ImpexUtil.splitToArray(csvRecord.get(11))
                 val serviceList: List<ServiceCategory> = services.map { ServiceCategory.valueOf(it) }
                 val scanLatitude = csvRecord.get(12)
@@ -88,10 +96,12 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
                     if (optionalAsset.isPresent) {
                         val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, optionalAsset.get().id) }.toMutableSet()
                         assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Updated, assetRecord, customer, serviceProvider, site, entitlementSet, fileId, scanLatitude, scanLongitude))
+                        assetService.onLedgerAssetCreateUpdate(optionalAsset.get(), optionalAsset.get().id!!)
                     } else {
-                        val assetUUID = UUID.randomUUID().toString()
-                        val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, assetUUID) }.toMutableSet()
-                        assetRepository.save(assetRecord.toModel(assetUUID.toString(), modifiedBy, AssetStatus.OffLedgerCreate, customer, serviceProvider, site, entitlementSet, fileId))
+                        val assetId = UUID.randomUUID().toString()
+                        val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, assetId) }.toMutableSet()
+                        val asset = assetRepository.save(assetRecord.toModel(assetId, modifiedBy, AssetStatus.OffLedgerCreated, customer, serviceProvider, site, entitlementSet, fileId))
+                        assetService.onLedgerAssetCreateUpdate(asset, asset.id!!)
                     }
 
                     executionStatus = true
@@ -118,11 +128,12 @@ class AssetBulkImporter(private val assetRepository: AssetRepository, private va
         }
 
         return ImportExecutionResponse(
+            FileUploadStatus.Completed,
             successCount,
             failedCount,
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
-            ""
+            FileUploadStatus.Completed.name
         )
     }
 

@@ -1,0 +1,18 @@
+package com.r3.ncr.api.events
+
+import com.r3.ncr.api.enums.FileType
+import org.springframework.context.ApplicationEventPublisher
+import org.springframework.stereotype.Component
+
+@Component
+class EventPublisher(private val publisher: ApplicationEventPublisher) {
+    fun publishImportEvent(fileLogId: String, fileType: FileType) {
+        // Publishing event created by extending ApplicationEvent
+        publisher.publishEvent(BulkImportEvent(this, fileLogId, fileType))
+    }
+
+    fun publishAssetAuditEvent(assetId: String) {
+        // Publishing event created by extending ApplicationEvent
+        publisher.publishEvent(AssetAuditEvent(this, assetId))
+    }
+}

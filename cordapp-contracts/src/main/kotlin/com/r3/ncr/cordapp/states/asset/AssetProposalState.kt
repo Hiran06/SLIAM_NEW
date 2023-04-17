@@ -32,8 +32,6 @@ data class AssetProposalState(
     val actionOwner: String,
     val action: AssetProposalAction,
 
-    val ncr: Party,
-    val client: Party,
     val proposer: Party,
     val proposee: Party,
     override val linearId: UniqueIdentifier = UniqueIdentifier()
@@ -81,7 +79,16 @@ data class AssetUpdateData(
     val services: List<ServiceCategory> = emptyList(),
     val contracts: List<String> = emptyList(),
 
-    val rejectionReason: String? = null
+    val rejectionReason: String? = null,
+
+    val assetStatus: AssetStatus? = null,
+    val proposalAction: AssetProposalAction? = null
+)
+
+@CordaSerializable
+data class AssetProposalResponse(
+    val proposalAction: AssetProposalAction,
+    val updatedAsset: AssetState
 )
 
 @CordaSerializable

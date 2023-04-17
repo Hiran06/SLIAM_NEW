@@ -32,27 +32,28 @@ class AssetController(
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
     @PostMapping
-    public fun createAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
+    public fun proposeCreateAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
             if(assetDto.site != null && assetDto.customer != null && assetDto.site.id != null
                 && !siteService.isValidCustomerSite(assetDto.site.id, assetDto.customer.id!!)){
                     throw SiteNotExistException("Not a valid customer site: "+assetDto.site.id)
             }
 
-            val assetResult: AssetIdentifier? = assetService.proposeAssetIssuance(assetDto, principal.getName())
-            ResponseEntity(assetService.getAssetById(assetResult?.assetId.toString()).toAssetDto().copy(proposalId = assetResult?.proposalId.toString()), HttpStatus.OK)
+            val assetResult: AssetIdentifier? = assetService.proposeAssetIssuance(assetDto, principal.getName(), false)
+            ResponseEntity(assetService.getAssetById(assetResult?.assetId.toString()).toAssetDto()
+                .copy(proposalId = assetResult?.proposalId.toString()), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -77,7 +78,7 @@ class AssetController(
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -93,7 +94,7 @@ class AssetController(
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -112,7 +113,7 @@ class AssetController(
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -124,13 +125,13 @@ class AssetController(
                @PathVariable proposalId: String): ResponseEntity<Any?> {
         logger.info("Get asset proposal by id $proposalId")
         return try {
-            val proposalDto = assetService.getAssetProposalByProposalId(assetId, proposalId)
+            val proposalDto = assetService.getAssetProposalByProposalId(assetId, proposalId, false)
             ResponseEntity(proposalDto, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: $e " + e.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -145,14 +146,13 @@ class AssetController(
                                @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
         logger.info("getting asset pending action Items")
         return try {
-            val actionOwner: String? = null //TODO :: Need to identify actionOwner from the User Group
-            val assetPendingActionItems = assetService.listOpenProposal(assetId, customerId, proposalStatus, action, actionOwner)
+            val assetPendingActionItems = assetService.listProposal(assetId, customerId, AssetProposalStatus.Proposed, action, true)
             ResponseEntity(assetPendingActionItems, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -165,49 +165,50 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Accept asset proposal by id $proposalId")
         return try {
-            assetService.acceptAssetProposal(assetId, proposalId, principal.getName())
+            assetService.acceptAssetProposal(assetId, proposalId, principal.getName(), true)
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
             )
         }
     }
 
     @PatchMapping("/{assetId}/proposal/{proposalId}/reject")
-    fun reject(principal: Principal?,
+    fun rejectProposal(principal: Principal?,
                @PathVariable assetId: String,
                @PathVariable proposalId: String,
-               @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
+               @RequestParam rejectionReason: String?
+    ): ResponseEntity<Any?> {
         logger.info("Reject asset proposal by id $proposalId")
         return try {
-            assetService.rejectAssetProposal(assetId, proposalId, principal.getName(), assetDto.proposalRejectionReason)
+            assetService.rejectAssetProposal(assetId, proposalId, principal.getName(), rejectionReason, true)
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: $e " + e.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
             )
         }
     }
 
     @PatchMapping("/{assetId}/retire")
-    fun retireAsset(principal: Principal?,
+    fun retireAssetProposal(principal: Principal?,
                @PathVariable assetId: String): ResponseEntity<Any?> {
         logger.info("Retire asset by id $assetId")
         return try {
-            val proposalId = assetService.proposeAssetRetirement(assetId, principal.getName())
+            val proposalId = assetService.proposeAssetRetirement(assetId, principal.getName(), false)
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: $e " +e.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -221,13 +222,13 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Updating asset by id $assetId")
         return try {
-            val proposalId = assetService.proposeAssetUpdate(assetId, assetDto, principal.getName())
+            val proposalId = assetService.proposeAssetUpdate(assetId, assetDto, principal.getName(), false)
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (ex: Exception) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause + " "+ex.cause?.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex+" "+ ex.cause + " "+ex.cause?.cause),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -236,33 +237,7 @@ class AssetController(
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause + " "+ex.cause?.cause
-                    ), HttpStatus.BAD_REQUEST
-                )
-            }
-        }
-    }
-
-    @DeleteMapping("/{assetId}")
-    fun deleteAssetById(principal: Principal?, @PathVariable assetId: String): ResponseEntity<Any> {
-        logger.info("Deleting asset id: $assetId By $principal")
-        return try {
-            assetService.deleteAsset(assetId)
-            ResponseEntity("Asset deleted by id $assetId", HttpStatus.OK)
-        } catch (ex: Exception) {
-            when (ex) {
-                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
-                    ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause + " "+ex.cause?.cause),
-                        HttpStatus.NOT_FOUND
-                    )
-                }
-
-                else -> ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.INVALID_REQUEST_ERROR,
-                        ex.message,
-                        " Cause: " + ex.cause + " "+ex.cause?.cause
+                        " Cause: $ex" + ex.cause + " "+ex.cause?.cause
                     ), HttpStatus.BAD_REQUEST
                 )
             }
@@ -283,7 +258,7 @@ class AssetController(
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause) ?: e.message
+                    (" Cause: $e " + e.cause) ?: e.message
                 ), HttpStatus.NOT_FOUND
             )
         }

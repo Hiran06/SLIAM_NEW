@@ -5,15 +5,17 @@ import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.services.LedgerRepository
-import com.r3.ncr.cordapp.states.asset.AssetProposalAction
-import com.r3.ncr.cordapp.states.asset.AssetProposalState
-import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
-import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.requireThat
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
+import net.corda.core.node.services.queryBy
+import net.corda.core.node.services.vault.Builder.equal
+import net.corda.core.node.services.vault.PageSpecification
+import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
@@ -38,17 +40,18 @@ object ProposeAssetRetireFlow {
             val inputAssetState = inputAssetStateAndRef.state.data
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
-            val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
-            val proposer = ourIdentity
-            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){ owner } else { client }
+            if(repository.isPendingAssetProposalExist(UUID.fromString(assetId))){
+                return FlowResult.Error(StatusCode.OPEN_PROPOSAL_EXIST, null, "Can not Retire. Open Proposal Exist for Asset ID: $assetId")
+            }
 
             // Creating the output.
             val outputProposalState = AssetProposalState(
                 assetStateRef = inputAssetStateAndRef.ref,
                 status = AssetProposalStatus.Proposed,
-                assetId = inputAssetState.linearId.id,
+                assetId = inputAssetState.assetId,
                 serviceProviderId = null,
                 softwareKeyId = null,
                 customerId = inputAssetState.customerId,
@@ -57,20 +60,26 @@ object ProposeAssetRetireFlow {
                 retired = null,
                 services = emptyList(),
                 contracts = emptyList(),
-                ncr = owner,
-                client = client,
-                proposer = proposer,
-                proposee = proposee,
+                proposer = ourIdentity,
+                proposee = if(ourIdentity == client){ ncr } else { client },
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
                 action = AssetProposalAction.RETIRE
             )
 
+            val outputAssetState = inputAssetState.copy(
+                status = AssetStatus.PendingApproval,
+                updatedAt = serviceHub.localDateTime(),
+                actionOwner = ourIdentity.name.organisation
+            )
+
             //Compositing the transaction
             val txBuilder = TransactionBuilder(notary)
+                .addInputState(inputAssetStateAndRef)
+                .addOutputState(outputAssetState, AssetContract.ID)
                 .addOutputState(outputProposalState)
-                .addCommand(AssetContract.Commands.ProposeRetire(), listOf(owner.owningKey, client.owningKey))
+                .addCommand(AssetContract.Commands.ProposeRetire(), listOf(ncr.owningKey, client.owningKey))
 
             // Verify that the transaction is valid.
             txBuilder.verify(serviceHub)
@@ -79,7 +88,7 @@ object ProposeAssetRetireFlow {
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
 
             // Send the state to the counterparty, and receive it back with their signature.
-            val counterparty = if (ourIdentity == owner) client else owner
+            val counterparty = if (ourIdentity == ncr) client else ncr
             val otherPartySession = initiateFlow(counterparty)
             val fullySignedTx = subFlow(CollectSignaturesFlow(partSignedTx, listOf(otherPartySession)))
 

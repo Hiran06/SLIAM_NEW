@@ -32,11 +32,8 @@ object ProposeContractIssuanceFlow {
                 return FlowResult.Error(StatusCode.DUPLICATE_CONTRACT, null, contractStateRef.state.data.linearId.id.toString())
             }
 
-            val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
-
-            val proposer = ourIdentity
-            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){owner}else{client}
 
             val contractId = UUID.randomUUID()
             //Building the output Contract state based on ContractData
@@ -48,7 +45,7 @@ object ProposeContractIssuanceFlow {
                 updatedAt = serviceHub.localDateTime(),
                 services = contractData.services,
                 assets = contractData.assets,
-                ncr = owner,
+                ncr = ncr,
                 client = client,
                 actionOwner = ourIdentity.name.organisation
             )
@@ -60,10 +57,10 @@ object ProposeContractIssuanceFlow {
                 customerId = contractData.customerId,
                 services = contractData.services,
                 assets = contractData.assets,
-                ncr = owner,
+                ncr = ncr,
                 client = client,
-                proposer = proposer,
-                proposee = proposee,
+                proposer = ourIdentity,
+                proposee = if(ourIdentity == client){ ncr } else { client },
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
                 actionOwner = ourIdentity.name.organisation,
@@ -78,7 +75,7 @@ object ProposeContractIssuanceFlow {
                 val txBuilder = TransactionBuilder(notary)
                     .addOutputState(outputProposalState, ContractContract.ID)
                     .addOutputState(outputContractState, ContractContract.ID)
-                    .addCommand(ContractContract.Commands.ProposeIssue(), listOf(owner.owningKey, client.owningKey))
+                    .addCommand(ContractContract.Commands.ProposeIssue(), listOf(ncr.owningKey, client.owningKey))
 
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {

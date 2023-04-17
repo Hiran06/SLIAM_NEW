@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.CustomerRepository
@@ -9,6 +10,7 @@ import com.r3.ncr.api.service.import.data.SiteRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
+import com.r3.ncr.cordapp.flows.toBooleanVal
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.slf4j.Logger
@@ -46,7 +48,7 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
                 val originalCorp = csvRecord.get(3)
                 val branchNo = csvRecord.get(4)
                 val siteStatus = SiteStatus.valueOf(if(csvRecord.get(5).isNullOrBlank()) SiteStatus.UnVerified.name else csvRecord.get(5))
-                val sitePulse = ImpexUtil.toBooleanVal(csvRecord.get(6))
+                val sitePulse = csvRecord.get(6).toBooleanVal()
                 val siteDuns = csvRecord.get(7)
                 val addressLine1 = csvRecord.get(8)
                 val addressLine2 = csvRecord.get(9)
@@ -98,11 +100,12 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
         }
 
         return ImportExecutionResponse(
+            FileUploadStatus.Completed,
             successCount,
             failedCount,
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
-            ""
+            FileUploadStatus.Completed.name
         )
     }
 

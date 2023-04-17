@@ -38,7 +38,7 @@ open class KeycloakConfig(
     }
 
     /**
-        TODO::Client "ncr-client" needs service-account with at least
+        Client "ncr-client" needs service-account with at least
         "manage-realm", "manage-users" roles for "realm-management"
     **/
     @Bean

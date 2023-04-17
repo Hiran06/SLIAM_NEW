@@ -14,19 +14,22 @@ import net.corda.core.flows.*
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import java.time.LocalDateTime
 import java.util.UUID
 
 /**
  * Flow to accept the proposals requested for issuance, update or retirement from counterparty
+ * and update the status of an Asset to "Updated/Initialized/Retired" if no more Pending Task/Proposal exist
 * */
 object AcceptAssetProposalFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: String) : FlowLogic<FlowResult<AssetState>>() {
+    class Initiator(val proposalId: String) : FlowLogic<FlowResult<AssetProposalResponse>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<AssetState> {
+        override fun call(): FlowResult<AssetProposalResponse> {
+            logger.info("initiated Flow: AcceptAssetProposalFlow $ourIdentity")
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
             // Retrieving the input from the vault.
@@ -34,26 +37,37 @@ object AcceptAssetProposalFlow {
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_PROPOSAL, null, proposalId)
             val inputProposalState = inputProposalStateAndRef.state.data
 
+            if (ourIdentity != inputProposalState.proposee){
+                throw FlowException("Only the proposee/CounterParty ${inputProposalState.proposee} can accept this proposal.")
+            }
+
             val inputAssetStateAndRef: StateAndRef<AssetState> = ledgerRepository.findStateAndRefByAssetId(inputProposalState.assetId)
                 ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, inputProposalState.assetId.toString())
             val inputAssetState = inputAssetStateAndRef.state.data
-            //serviceHub.toStateAndRef<AssetState>(inputAssetStateAndRef.ref)
-            // Creating the output.
+
+            // Creating the output
             val outputProposalState = inputProposalState.copy(status = AssetProposalStatus.Accepted, assetStateRef = inputAssetStateAndRef.ref)
 
             // Creating the command.
             val requiredSigners = listOf(inputProposalState.proposer.owningKey, inputProposalState.proposee.owningKey)
 
+            val isPendingAssetProposalExist = ledgerRepository.isPendingAssetProposalExist(inputProposalState.assetId, UUID.fromString(proposalId))
+            logger.info("Asset ID: ${inputProposalState.assetId}. IsOpenProposal: $isPendingAssetProposalExist")
+
+            if(isPendingAssetProposalExist && inputProposalState.action == AssetProposalAction.RETIRE){
+                return FlowResult.Error(StatusCode.OPEN_PROPOSAL_EXIST, null, "Can not Retire. Open Proposal Exist with Asset ID: ${inputProposalState.assetId}")
+            }
+
             // Building the transaction.
             lateinit var command: CommandData
 
-            //TODO:: Check for available Proposal and accordingly update the status to Updated or Pending Approval
+            //ledgerRepository.isPendingAssetProposalExist()
             lateinit var outputAssetState: AssetState
 
             when (inputProposalState.action) {
                 AssetProposalAction.ISSUE -> {
                     outputAssetState = inputAssetState.copy(
-                        status = AssetStatus.Initialized,
+                        status = if(isPendingAssetProposalExist) AssetStatus.PendingApproval else AssetStatus.Initialized,
                         updatedAt = serviceHub.localDateTime(),
                         actionOwner = inputProposalState.actionOwner
                     )
@@ -62,29 +76,8 @@ object AcceptAssetProposalFlow {
                 }
 
                 AssetProposalAction.UPDATE -> {
-                    val locationUpdated = inputAssetState.siteId != inputProposalState.siteId || inputAssetState.atDestination != inputProposalState.atDestination
-                    val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder outputProposalState.contracts)
-                    val serviceUpdated  = !(inputAssetState.services equalsIgnoreOrder outputProposalState.services)
-                    val ownerUpdated = inputProposalState.customerId != inputAssetState.customerId
-
-                    outputAssetState = inputAssetState.copy(
-                        status = AssetStatus.Updated,
-                        serviceProviderId = inputProposalState.serviceProviderId,
-                        softwareKeyId = inputProposalState.softwareKeyId,
-                        customerId = if(ownerUpdated) inputProposalState.customerId else inputAssetState.customerId,
-                        siteId = if(locationUpdated) inputProposalState.siteId else inputAssetState.siteId,
-                        atDestination = if(locationUpdated && inputProposalState.atDestination != null) inputProposalState.atDestination!! else inputAssetState.atDestination,
-                        retired = if(inputProposalState.retired != null) inputProposalState.retired!! else inputAssetState.retired,
-                        updatedAt = serviceHub.localDateTime(),
-                        services = if(serviceUpdated) inputProposalState.services else inputAssetState.services,
-                        contracts = if(contractUpdated) inputProposalState.contracts else inputAssetState.contracts,
-                        actionOwner = inputProposalState.actionOwner,
-                        locationUpdated = locationUpdated,
-                        contractUpdated = contractUpdated,
-                        serviceUpdated  = serviceUpdated,
-                        ownerUpdated = ownerUpdated
-                    )
-
+                    outputAssetState = prepareUpdatedOutputAssetState(serviceHub.localDateTime(),isPendingAssetProposalExist,
+                        inputAssetState, inputProposalState, outputProposalState)
                     command = AssetContract.Commands.Update()
                 }
 
@@ -113,14 +106,14 @@ object AcceptAssetProposalFlow {
             val partStx = serviceHub.signInitialTransaction(txBuilder)
 
             // Gathering the counter-party's signature.
-            val counterparty = if (ourIdentity == inputProposalState.proposer) inputProposalState.proposee else inputProposalState.proposer
+            val counterparty = inputProposalState.proposer
             val counterpartySession = initiateFlow(counterparty)
             val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
 
             // Finalising the transaction.
             subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
 
-            return FlowResult.Success(outputAssetState)
+            return FlowResult.Success(AssetProposalResponse(inputProposalState.action, outputAssetState))
         }
     }
 
@@ -133,7 +126,7 @@ object AcceptAssetProposalFlow {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
                     val proposee = ledgerTx.inputsOfType<AssetProposalState>().single().proposee
                     if (proposee != counterpartySession.counterparty) {
-                        throw FlowException("Only the proposee can accept a proposal.")
+                        throw FlowException("Only the proposee/CounterParty can accept a proposal."+proposee.name.organisation)
                     }
                 }
             }
@@ -143,4 +136,33 @@ object AcceptAssetProposalFlow {
             return subFlow(ReceiveFinalityFlow(counterpartySession, txId))
         }
     }
+
+    private fun prepareUpdatedOutputAssetState(updatedAt: LocalDateTime,
+                                               isPendingAssetProposalExist: Boolean, inputAssetState: AssetState,
+                                               inputProposalState: AssetProposalState, outputProposalState: AssetProposalState): AssetState{
+        val locationUpdated = inputAssetState.siteId != inputProposalState.siteId || inputAssetState.atDestination != inputProposalState.atDestination
+        val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder outputProposalState.contracts)
+        val serviceUpdated  = !(inputAssetState.services equalsIgnoreOrder outputProposalState.services)
+        val ownerUpdated = inputProposalState.customerId != inputAssetState.customerId
+
+        return inputAssetState.copy(
+            status = if(isPendingAssetProposalExist) AssetStatus.PendingApproval else AssetStatus.Updated,
+            serviceProviderId = inputProposalState.serviceProviderId,
+            softwareKeyId = inputProposalState.softwareKeyId,
+            customerId = if(ownerUpdated) inputProposalState.customerId else inputAssetState.customerId,
+            siteId = if(locationUpdated) inputProposalState.siteId else inputAssetState.siteId,
+            atDestination = if(locationUpdated && inputProposalState.atDestination != null) inputProposalState.atDestination!! else inputAssetState.atDestination,
+            retired = if(inputProposalState.retired != null) inputProposalState.retired!! else inputAssetState.retired,
+            updatedAt = updatedAt,
+            services = if(serviceUpdated) inputProposalState.services else inputAssetState.services,
+            contracts = if(contractUpdated) inputProposalState.contracts else inputAssetState.contracts,
+            actionOwner = inputProposalState.actionOwner,
+            locationUpdated = locationUpdated,
+            contractUpdated = contractUpdated,
+            serviceUpdated  = serviceUpdated,
+            ownerUpdated = ownerUpdated
+        )
+
+    }
+
 }

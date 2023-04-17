@@ -92,9 +92,10 @@ data class AssetData(
 
 @CordaSerializable
 enum class AssetStatus {
-    OffLedgerCreate,
+    OffLedgerCreated,
     PendingApproval,
     Initialized,
+    OffLedgerUpdated,
     Updated,
     Retired,
     Rejected

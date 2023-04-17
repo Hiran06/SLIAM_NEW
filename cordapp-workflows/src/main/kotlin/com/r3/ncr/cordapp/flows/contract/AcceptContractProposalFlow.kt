@@ -84,14 +84,14 @@ object AcceptContractProposalFlow {
                     command = ContractContract.Commands.Update()
                 }
 
-                ContractProposalAction.DELETE -> {
+                ContractProposalAction.EXPIRE -> {
                     outputContractState = inputContractState.copy(
-                        status = ContractStatus.Deleted,
+                        status = ContractStatus.Expired,
                         updatedAt = serviceHub.localDateTime(),
                         actionOwner = inputProposalState.actionOwner
                     )
 
-                    command = ContractContract.Commands.Delete()
+                    command = ContractContract.Commands.Expire()
                 }
             }
 
@@ -104,6 +104,7 @@ object AcceptContractProposalFlow {
             txBuilder.addOutputState(outputProposalState, ContractContract.ID)
             txBuilder.addOutputState(outputContractState, ContractContract.ID)
             txBuilder.addCommand(ContractContract.Commands.Accept(), requiredSigners)
+            txBuilder.addCommand(command, requiredSigners)
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)
@@ -135,7 +136,7 @@ object AcceptContractProposalFlow {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
                     val proposee = ledgerTx.inputsOfType<ContractProposalState>().single().proposee
                     if (proposee != counterpartySession.counterparty) {
-                        throw FlowException("Only the proposee can accept a proposal.")
+                        throw FlowException("Only the proposee/CounterParty can accept a proposal."+proposee.name.organisation)
                     }
                 }
             }

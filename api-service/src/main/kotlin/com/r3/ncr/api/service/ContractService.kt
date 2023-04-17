@@ -1,24 +1,23 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.toContractData
-import com.r3.ncr.api.corda.NodeRPCConnection
 import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.toModel
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.ContractDoc
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
-import com.r3.ncr.api.service.import.data.ContractRecord
-import com.r3.ncr.api.service.import.data.toModel
-import com.r3.ncr.api.service.import.data.toUpdateModel
 import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.contract.subflow.AutomatedContractIssueFlow
-import com.r3.ncr.cordapp.flows.contract.AutomatedContractIssueUpdateFlow
-import com.r3.ncr.cordapp.states.contract.ContractData
+import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.contract.ContractIssueUpdateFlow
+import com.r3.ncr.cordapp.states.contract.ContractIdentifier
 import com.r3.ncr.cordapp.states.contract.ContractStatus
+import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
+import net.corda.core.utilities.getOrThrow
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -27,20 +26,12 @@ import java.util.*
 
 interface ContractService {
 
-    fun createContract(contractDto: ContractDto, createdBy: String): String
-    fun createContractDoc(contractDoc: ContractDoc): String
+    fun createContract(contractDto: ContractDto, createdBy: String): ContractIdentifier?
+    fun proposeUpdate(contractId: String, modifiedContractDto: ContractDto, proposedBy: String): String
     fun getContractById(contractId: String): Contract
-    fun getContractDocById(contractDocId: String): ContractDoc
     fun listActiveContract(paramMap: Map<String, String>, pageable: Pageable): Page<Contract>
     fun deleteContract(contractId: String)
-    fun getContractByCustomer(customerId: String, pageable: Pageable): Page<Contract>
-    fun listContractDocs(contractId: String): List<ContractDoc>
-    fun deleteContractDoc(contractDocId: String)
-    fun proposeUpdate(contractId: String, modifiedContractDto: ContractDto, proposedBy: String): String
-    fun listOpenProposal(contractId: String, contractDto: ContractDto): Page<Contract>
-    fun acceptContractProposal(contractId: String, proposalId: String, updatedBy: String): Unit
-    fun rejectUpdateProposal(contractId: String, proposalId: String, updatedBy: String, rejectionReason: String?): Unit
-    fun automatedContractCreateUpdate(contractRecord: ContractRecord, modifiedBy: String, fileId: String): String
+    fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier
 
 }
 
@@ -49,10 +40,15 @@ class ContractServiceImpl(
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
     private val contractDocRepository: ContractDocRepository,
-    private val connectionWrap: NodeRPCConnection
+    private val ncrRpcConnection: CordaRPCConnection,
+    private val customerRpcConnection: CordaRPCConnection
 ) : ContractService {
 
-    override fun createContract(contractDto: ContractDto, createdBy: String): String {
+    companion object {
+        val logger: Logger = LoggerFactory.getLogger(ContractServiceImpl::class.java)
+    }
+
+    override fun createContract(contractDto: ContractDto, createdBy: String): ContractIdentifier? {
         if (contractRepository.findByContractNbr(contractDto.contractNbr!!).isPresent)
             throw DataIntegrityViolationException("Contract already exists with contractNbr ${contractDto.contractNbr}")
 
@@ -63,49 +59,17 @@ class ContractServiceImpl(
             })
         }
 
-        //val uuid = UUID.randomUUID().toString()
-        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(
-            AutomatedContractIssueFlow.Initiator::class.java, contractDto.toContractData())
+        val contractUUID = UUID.randomUUID()
+        val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
+            ContractIssueUpdateFlow.Initiator::class.java, contractDto.toContractData(contractUUID))
         // Wait for the flow to complete
-        val uuid = flow.returnValue.get()
-
-        contractRepository.save(contractDto.toModel(createdBy, assets).copy(id = uuid.toString(), status = ContractStatus.PendingApproval))
-        return uuid.toString()
-    }
-
-    override fun getContractById(contractId: String): Contract = contractRepository.findById(contractId).get()
-
-    override fun getContractDocById(contractDocId: String): ContractDoc = contractDocRepository.findById(contractDocId).get()
-
-    override fun listActiveContract(paramMap: Map<String, String>, pageable: Pageable): Page<Contract> {
-        return contractRepository.findAll(CriteriaSpecBuilderUtil.buildContractSpecification(paramMap), pageable)
-    }
-
-    override fun getContractByCustomer(customerId: String, pageable: Pageable): Page<Contract> {
-        return contractRepository.findByCustomerIdWithPagination(customerId, pageable)
-    }
-
-
-    override fun deleteContract(contractId: String) {
-        contractRepository.findById(contractId).orElseThrow {
-            error("Contract Id:$contractId  does not exist")
+        val flowResult = flow.returnValue.getOrThrow()
+        return if (flowResult.code == StatusCode.SUCCESS.code) {
+            contractRepository.save(contractDto.toModel(createdBy, assets).copy(id = contractUUID.toString(), status = ContractStatus.Initialized))
+            flowResult.result
+        }else {
+            throw DataIntegrityViolationException("Reason: Code- "+flowResult.code+" Message- "+flowResult.msg, flowResult.e)
         }
-        contractRepository.deleteContract(contractId)
-    }
-
-    override fun createContractDoc(contractDoc: ContractDoc): String {
-        contractDocRepository.save(contractDoc)
-        return contractDoc.id!!
-    }
-
-    override fun listContractDocs(contractId: String): List<ContractDoc> =
-        contractDocRepository.listActiveContractDoc(contractId)
-
-    override fun deleteContractDoc(contractDocId: String) {
-        contractDocRepository.findById(contractDocId).orElseThrow {
-            error("ContractDoc Id:$contractDocId  does not exist")
-        }
-        contractDocRepository.deleteContractDoc(contractDocId)
     }
 
     override fun proposeUpdate(contractId: String, modifiedContractDto: ContractDto, proposedBy: String): String {
@@ -123,44 +87,66 @@ class ContractServiceImpl(
                 entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceCategory, contractId, null) }.toMutableSet()?: mutableSetOf()
             )
         )
+
+        val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
+            ContractIssueUpdateFlow.Initiator::class.java, contract.toContractData(UUID.fromString(contractId)))
+
+        val flowResult = flow.returnValue.getOrThrow()
+        var contractIdentifier: ContractIdentifier? = null
+        when (flowResult.code) {
+            StatusCode.SUCCESS.code -> {
+                contractIdentifier = flowResult.result!!
+                logger.info("Flow succeeded for contract id ${contractIdentifier.contractId}")
+                contractRepository.updateStatus(contractId, contractIdentifier.status)
+            }
+            StatusCode.DUPLICATE_ASSET.code -> {
+                logger.info("Flow aborted: ${flowResult.msg}")
+                throw DataIntegrityViolationException("Reason: "+flowResult.code)
+            }
+            else -> {
+                throw DataIntegrityViolationException("Reason: "+flowResult.code)
+            }
+        }
+
         return updatedContract.id!!
     }
 
-    override fun listOpenProposal(contractId: String, contractDto: ContractDto): Page<Contract> {
-        TODO("Not yet implemented")
+    override fun getContractById(contractId: String): Contract = contractRepository.findById(contractId).get()
+
+    override fun listActiveContract(paramMap: Map<String, String>, pageable: Pageable): Page<Contract> {
+        return contractRepository.findAll(CriteriaSpecBuilderUtil.buildContractSpecification(paramMap), pageable)
     }
 
-    override fun acceptContractProposal(contractId: String, proposalId: String, updatedBy: String) {
-        TODO("Not yet implemented")
-    }
-
-    override fun rejectUpdateProposal(contractId: String, proposalId: String, updatedBy: String, rejectionReason: String?) {
-        TODO("Not yet implemented")
-    }
-
-    override fun automatedContractCreateUpdate(contractRecord: ContractRecord, modifiedBy: String, fileId: String): String {
-        val customer = customerRepository.findByCustomerNbr(contractRecord.customerNbr!!).orElseThrow {
-            error("Customer doesn't exist. customerNo: ${contractRecord.customerNbr}")
+    override fun deleteContract(contractId: String) {
+        contractRepository.findById(contractId).orElseThrow {
+            error("Contract Id:$contractId  does not exist")
         }
-        val assetList = assetRepository.findBySerialNbrIn(contractRecord.assets)
+        contractRepository.deleteContract(contractId)
+    }
 
-        //TODO :: Call to CorDapp flow to create/update
-        val contractData: ContractData = contractRecord.toContractData(customer?.id)
+    override fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier {
+        val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
+            ContractIssueUpdateFlow.Initiator::class.java, contract.toContractData(UUID.fromString(contractId)))
 
-        val flow: FlowHandle<FlowResult<UUID>> = connectionWrap.getNodeConnectionNodeByRole().proxy.startFlowDynamic(
-            AutomatedContractIssueUpdateFlow.Initiator::class.java, contractData)
-        val uuid = flow.returnValue.get().toString()
-        val optionalContract = contractRepository.findById(uuid)
-
-        val contract = if (optionalContract.isPresent) {
-            val entitlementSet = contractRecord.services.map{ Entitlement(null, it, optionalContract.get().id, null) }.toMutableSet()
-            contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), entitlementSet, fileId))
-        } else {
-            val contractId = UUID.randomUUID().toString()
-            val entitlementSet = contractRecord.services.map{ Entitlement(null, it, contractId, null) }.toMutableSet()
-            contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), entitlementSet, fileId))
+        val flowResult = flow.returnValue.getOrThrow()
+        var contractIdentifier: ContractIdentifier? = null
+        when (flowResult.code) {
+            StatusCode.SUCCESS.code -> {
+                contractIdentifier = flowResult.result!!
+                logger.info("Flow succeeded for contract id ${contractIdentifier.contractId}")
+                contractRepository.setLedgerId(contractId, contractIdentifier.ledgerId.toString())
+                contractRepository.updateStatus(contractId, contractIdentifier.status)
+            }
+            StatusCode.DUPLICATE_ASSET.code -> {
+                logger.info("Flow aborted: ${flowResult.msg}")
+                throw DataIntegrityViolationException("Reason: "+flowResult.code)
+            }
+            else -> {
+                throw DataIntegrityViolationException("Reason: "+flowResult.code)
+            }
         }
-        return contract.id!!
+
+        return contractIdentifier
     }
 
 }
@@ -172,7 +158,7 @@ class StubContractService(
     private val contractDocRepository: ContractDocRepository
 ) : ContractService {
 
-    override fun createContract(contractDto: ContractDto, createdBy: String): String {
+    override fun createContract(contractDto: ContractDto, createdBy: String): ContractIdentifier {
         if (contractRepository.findByContractNbr(contractDto.contractNbr!!).isPresent)
             throw DataIntegrityViolationException("Contract already exists with contractNbr ${contractDto.contractNbr}")
 
@@ -182,44 +168,9 @@ class StubContractService(
                 error("Asset Id:${it.id}  does not exist")
             })
         }
-        val uuid = UUID.randomUUID().toString()
-        contractRepository.save(contractDto.toModel(createdBy, assets).copy(id = uuid, status = ContractStatus.PendingApproval))
-        return uuid
-    }
-
-    override fun getContractById(contractId: String): Contract = contractRepository.findById(contractId).get()
-
-    override fun getContractDocById(contractDocId: String): ContractDoc = contractDocRepository.findById(contractDocId).get()
-
-    override fun listActiveContract(paramMap: Map<String, String>, pageable: Pageable): Page<Contract> {
-        return contractRepository.findAll(CriteriaSpecBuilderUtil.buildContractSpecification(paramMap), pageable)
-    }
-
-    override fun getContractByCustomer(customerId: String, pageable: Pageable): Page<Contract> {
-        return contractRepository.findByCustomerIdWithPagination(customerId, pageable)
-    }
-
-
-    override fun deleteContract(contractId: String) {
-        contractRepository.findById(contractId).orElseThrow {
-            error("Contract Id:$contractId  does not exist")
-        }
-        contractRepository.deleteContract(contractId)
-    }
-
-    override fun createContractDoc(contractDoc: ContractDoc): String {
-        contractDocRepository.save(contractDoc)
-        return contractDoc.id!!
-    }
-
-    override fun listContractDocs(contractId: String): List<ContractDoc> =
-        contractDocRepository.listActiveContractDoc(contractId)
-
-    override fun deleteContractDoc(contractDocId: String) {
-        contractDocRepository.findById(contractDocId).orElseThrow {
-            error("ContractDoc Id:$contractDocId  does not exist")
-        }
-        contractDocRepository.deleteContractDoc(contractDocId)
+        val contractUUID = UUID.randomUUID()
+        contractRepository.save(contractDto.toModel(createdBy, assets).copy(id = contractUUID.toString(), status = ContractStatus.Initialized))
+        return ContractIdentifier(contractUUID, UUID.randomUUID(), ContractStatus.Initialized)
     }
 
     override fun proposeUpdate(contractId: String, modifiedContractDto: ContractDto, proposedBy: String): String {
@@ -234,39 +185,40 @@ class StubContractService(
                 endDate = modifiedContractDto.endDate?:contract.endDate,
                 updatedBy = proposedBy,
                 updatedAt = LocalDateTime.now(),
-                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceCategory, contractId, null) }.toMutableSet()?: mutableSetOf()
+                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceCategory, contractId, null) }.toMutableSet()
             )
         )
         return contractUpdated.id!!
     }
 
-    override fun listOpenProposal(contractId: String, contractDto: ContractDto): Page<Contract> {
-        TODO("Not yet implemented")
+    override fun getContractById(contractId: String): Contract = contractRepository.findById(contractId).get()
+
+    override fun listActiveContract(paramMap: Map<String, String>, pageable: Pageable): Page<Contract> {
+        return contractRepository.findAll(CriteriaSpecBuilderUtil.buildContractSpecification(paramMap), pageable)
     }
 
-    override fun acceptContractProposal(contractId: String, proposalId: String, updatedBy: String) {
-        TODO("Not yet implemented")
-    }
-
-    override fun rejectUpdateProposal(contractId: String, proposalId: String, updatedBy: String, rejectionReason: String?) {
-        TODO("Not yet implemented")
-    }
-
-    override fun automatedContractCreateUpdate(contractRecord: ContractRecord, modifiedBy: String, fileId: String): String {
-        val customer = customerRepository.findByCustomerNbr(contractRecord.customerNbr!!).orElseThrow {
-            error("Customer doesn't exist. customerNo: ${contractRecord.customerNbr}")
+    override fun deleteContract(contractId: String) {
+        contractRepository.findById(contractId).orElseThrow {
+            error("Contract Id:$contractId  does not exist")
         }
-        val assetList = assetRepository.findBySerialNbrIn(contractRecord.assets)
-        val optionalContract = contractRepository.findByContractNbr(contractRecord.contractNbr!!)
-        val contract = if (optionalContract.isPresent) {
-            val entitlementSet = contractRecord.services.map{ Entitlement(null, it, optionalContract.get().id, null) }.toMutableSet()
-            contractRepository.save(optionalContract.get().toUpdateModel(modifiedBy, ContractStatus.Initialized, contractRecord, customer, assetList.toMutableSet(), entitlementSet, fileId))
-        } else {
-            val contractId = UUID.randomUUID().toString()
-            val entitlementSet = contractRecord.services.map{ Entitlement(null, it, contractId, null) }.toMutableSet()
-            contractRepository.save(contractRecord.toModel(contractId, modifiedBy, ContractStatus.Initialized, customer, assetList.toMutableSet(), entitlementSet, fileId))
+        contractRepository.deleteContract(contractId)
+    }
+
+    override fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier {
+        val status = when (contract.status) {
+            ContractStatus.OffLedgerCreated -> {
+                ContractStatus.Initialized
+            }
+            ContractStatus.OffLedgerUpdated -> {
+                ContractStatus.Updated
+            }
+            else -> {
+                throw DataIntegrityViolationException("contract not in valid Status ${contract.status}")
+            }
         }
-        return contract.id!!
+
+        contractRepository.updateStatus(contractId, status)
+        return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), status)
     }
 
 }

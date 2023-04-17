@@ -23,25 +23,31 @@ interface OutboundApiService {
 }
 
 @Service
-class OutboundApiServiceImpl() : OutboundApiService {
+class OutboundApiServiceImpl(@Value("\${validate-address-apikey}") val validateAddressAPIkey: String?, private val isDevEnv: Boolean?) : OutboundApiService {
 
     companion object {
         val logger: Logger = LoggerFactory.getLogger(OutboundApiServiceImpl::class.java)
     }
 
-    @Value("\${validate-address-apikey}")
-    private val validateAddressAPIkey = "AIzaSyDwFJLfv2EmdCkTpM4AGVLKVS2HcQjr_WM"
-
     override fun validateCustomerSiteAddress(site: Site): ValidateAddressResponse? {
         logger.info("validate site Address : $site")
-        val validateAddressAPIUrl = "https://addressvalidation.googleapis.com/v1:validateAddress?key=$validateAddressAPIkey"
-        val restTemplate = RestTemplate(getClientHttpRequestFactory())
-        val headers = HttpHeaders()
-        headers["x-referer"] = listOf("https://developers-dot-devsite-v2-prod.appspot.com") //This is only for testing purpose to support google map web platform api keys, later need to removed once actual api key available
+        return if(!validateAddressAPIkey.isNullOrBlank()){
+            val validateAddressAPIUrl = "https://addressvalidation.googleapis.com/v1:validateAddress?key=$validateAddressAPIkey"
+            val restTemplate = RestTemplate(getClientHttpRequestFactory())
+            val headers = HttpHeaders()
+            if(isDevEnv == true){
+                headers["x-referer"] = listOf("https://developers-dot-devsite-v2-prod.appspot.com") //Temporary hack for testing purpose to use google map web platform api keys, bcz of no PS-Dev account available at the moment
+            }
+            headers["Content-Type"] = listOf("application/json")
 
-        val addressRequest = prepareAddressRequestPayload(site)
-        val request: HttpEntity<ValidateAddressRequest> = HttpEntity(ValidateAddressRequest(addressRequest, site.previousResponseId), headers)
-        return restTemplate.postForObject(validateAddressAPIUrl, request, ValidateAddressResponse::class.java)
+            val addressRequest = prepareAddressRequestPayload(site)
+            val request: HttpEntity<ValidateAddressRequest> = HttpEntity(ValidateAddressRequest(addressRequest, site.previousResponseId), headers)
+            restTemplate.postForObject(validateAddressAPIUrl, request, ValidateAddressResponse::class.java)
+        }else{
+            logger.warn("No APIKey configured for Google Address Validation Service")
+            null
+        }
+
     }
 
 

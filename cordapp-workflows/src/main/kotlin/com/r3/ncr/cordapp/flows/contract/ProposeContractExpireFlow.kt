@@ -18,10 +18,10 @@ import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
 /**
- * Flow to propose the Delete of an Contract which require approval from the counterparty
+ * Flow to propose the Expire of an Contract which require approval from the counterparty
  * On Acceptance of the Proposal by counterparty, Contract status would be marked as deleted on the ledger
  * */
-object ProposeContractDeleteFlow {
+object ProposeContractExpireFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(val contractId: String) : FlowLogic<FlowResult<UUID>>() {
@@ -37,40 +37,30 @@ object ProposeContractDeleteFlow {
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
-            val owner: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
+            val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
-
-            //Building the output Contract state based on ContractData
-            val outputContractState = inputContractState?.copy(
-                status = ContractStatus.Deleted,
-                actionOwner = ourIdentity.name.organisation
-            )
-
-            val proposer = ourIdentity
-            val proposee : Party = if(Parties.CLIENT.name == ourIdentity.name.organisation){ owner } else { client }
 
             val outputProposalState = ContractProposalState(
                 contractStateRef = inputContractStateAndRef?.ref,
                 status = ContractProposalStatus.Proposed,
-                contractId = outputContractState?.linearId?.id!!,
-                customerId = outputContractState.customerId,
-                services = outputContractState.services,
-                assets = outputContractState.assets,
-                ncr = owner,
+                contractId = inputContractState?.contractId!!,
+                customerId = inputContractState.customerId,
+                services = inputContractState.services,
+                assets = inputContractState.assets,
+                ncr = ncr,
                 client = client,
-                proposer = proposer,
-                proposee = proposee,
+                proposer = ourIdentity,
+                proposee = if(ourIdentity == client){ ncr } else { client },
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
                 actionOwner = ourIdentity.name.organisation,
-                action = ContractProposalAction.DELETE
+                action = ContractProposalAction.EXPIRE
             )
 
             //Compositing the transaction
             val txBuilder = TransactionBuilder(notary)
                 .addOutputState(outputProposalState)
-                .addOutputState(outputContractState)
-                .addCommand(ContractContract.Commands.ProposeDelete(), listOf(owner.owningKey, client.owningKey))
+                .addCommand(ContractContract.Commands.ProposeExpire(), listOf(ncr.owningKey, client.owningKey))
 
             // Verify that the transaction is valid.
             txBuilder.verify(serviceHub)

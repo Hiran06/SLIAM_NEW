@@ -16,7 +16,7 @@ data class SiteDto(
     val name: String?,
     val originalCorp: String?,
     val branchNo: String?,
-    val siteStatus: SiteStatus? = SiteStatus.UnVerified,
+    val siteStatus: SiteStatus? = null,
     val sitePulse: Boolean?,
     val siteDuns: String?,
     val addressLine1: String?,

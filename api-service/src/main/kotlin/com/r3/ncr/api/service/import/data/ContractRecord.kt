@@ -45,21 +45,11 @@ fun ContractRecord.toModel(id: String, createdBy: String, status: ContractStatus
     fileId = fileId
 )
 
-fun Contract.toUpdateModel(modifiedBy: String, status: ContractStatus, contractRecord: ContractRecord, customer: Customer, contractAssets: MutableSet<Asset>?, entitlements: MutableSet<Entitlement>?, fileId: String) = Contract(
-    id = id,
-    contractNbr = contractRecord.contractNbr!!,
+fun Contract.toUpdatedModel(modifiedBy: String, status: ContractStatus, contractRecord: ContractRecord, contractAssets: MutableSet<Asset>?, entitlements: MutableSet<Entitlement>?, fileId: String) = this.copy(
     category = contractRecord.category?:ContractCategory.service,
-    ncrId = contractRecord.ncrId,
     status = status,
-    startDate = contractRecord.startDate,
-    endDate = contractRecord.endDate,
-    createdBy = modifiedBy,
     updatedBy = modifiedBy,
-    createdAt = createdAt,
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    isactive = true,
-    isdeleted = false,
-    customer = customer,
     assets = contractAssets?:mutableSetOf(),
     entitlements = entitlements?:mutableSetOf(),
     fileId = fileId

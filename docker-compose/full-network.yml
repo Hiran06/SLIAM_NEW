@@ -39,7 +39,7 @@ services:
     volumes:
       - ./keycloak-imports:/data/realm-config
     ports:
-      - 8180:8180
+      - "8280:8180"
 
   notary:
     depends_on:
@@ -56,7 +56,7 @@ services:
     environment:
     - ACCEPT_LICENSE=${ACCEPT_LICENSE}
     ports:
-    - "6000:10003"
+    - "10003:10003"
     - "2222:2222"
     image: corda/corda-zulu-java1.8-4.8.5:latest
     command: ["sh", "-c", "java -jar /opt/corda/bin/corda.jar run-migration-scripts --core-schemas --app-schemas -f /etc/corda/node.conf ; java -jar /opt/corda/bin/corda.jar -f /etc/corda/node.conf"]
@@ -76,7 +76,7 @@ services:
     environment:
     - ACCEPT_LICENSE=${ACCEPT_LICENSE}
     ports:
-    - "6001:10003"
+    - "10006:10006"
     - "2223:2223"
     - "7007:7007"
     image: corda/corda-zulu-java1.8-4.8.5:latest
@@ -97,7 +97,7 @@ services:
     environment:
     - ACCEPT_LICENSE=${ACCEPT_LICENSE}
     ports:
-    - "6002:10003"
+    - "10009:10009"
     - "2224:2224"
     - "8008:8008"
     image: corda/corda-zulu-java1.8-4.8.5:latest

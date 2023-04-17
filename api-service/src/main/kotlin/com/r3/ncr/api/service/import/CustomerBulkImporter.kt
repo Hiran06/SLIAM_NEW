@@ -1,12 +1,14 @@
 package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.import.data.CustomerRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
+import com.r3.ncr.cordapp.flows.toBooleanVal
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.slf4j.Logger
@@ -52,7 +54,7 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository) :
                 val hqPostalCode = csvRecord.get(10)
                 val hqCounty = csvRecord.get(11)
                 val hqCountry = csvRecord.get(12)
-                val isActive = ImpexUtil.toBooleanVal(csvRecord.get(13))
+                val isActive = csvRecord.get(13).toBooleanVal()
 
                 val customerRecord = CustomerRecord(customerNbr, customerName, contactPerson, primaryEmail, primaryPhone, hqAddressLine1, hqAddressLine2, hqState, hqCity, hqProvince, hqPostalCode, hqCounty, hqCountry, isActive)
                 if( validateRecord(customerRecord) ){
@@ -85,11 +87,12 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository) :
         }
 
         return ImportExecutionResponse(
+            FileUploadStatus.Completed,
             successCount,
             failedCount,
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
-            ""
+            FileUploadStatus.Completed.name
         )
     }
 

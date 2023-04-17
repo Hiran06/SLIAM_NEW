@@ -39,8 +39,8 @@ fun CodeLookupDto.toModel(createdBy: String) = CodeLookup(
     seq = seq,
     createdBy = createdBy,
     updatedBy = createdBy,
-    createdAt = createdAt ?: LocalDateTime.now(),
-    updatedAt = updatedAt ?: LocalDateTime.now(),
+    createdAt = createdAt,
+    updatedAt = updatedAt,
     isactive = active ?: true,
     isdeleted = false
 )

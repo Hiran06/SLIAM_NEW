@@ -6,7 +6,6 @@ import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
-import javax.persistence.Column
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class AssetDto(
@@ -127,6 +126,6 @@ fun Asset.toAssetDto(): AssetDto {
         locationMismatched = locationMismatched,
         missingAttributes = missingAttributes?.split(","),
         serviceMismatched = serviceMismatched,
-        mismatchedContractNos = mismatchedContracts?.split(",")
+        mismatchedContractNos = mismatchedServiceContracts?.split(",")
     )
 }
