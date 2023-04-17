@@ -33,6 +33,8 @@ interface tableDataProps {
   columnParams?: ColumnsType<SiteType>;
   searchFields?: { id: string; value: string }[];
   isCustomer?: boolean;
+  tableAction?: (site: string) => void;
+  siteSelector?: boolean;
 }
 
 const ClientSitesTable: React.FC<tableDataProps> = ({
@@ -40,6 +42,8 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   columnParams,
   searchFields,
   isCustomer,
+  siteSelector,
+  tableAction,
 }) => {
   const [data, setData] = useState<SiteType[]>(tableData!);
   const [loading, setLoading] = useState(false);
@@ -49,9 +53,9 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const { Option } = Select;
   const { Search } = Input;
   const [dropdownItems, setDropdownItems] = useState([
-    'Active',
-    'PendingApproval',
-    'Issue',
+    'LocationMismatch',
+    'Verified',
+    'UnVerified',
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -172,7 +176,20 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     {
       title: 'View',
       key: 'view',
-      render: (_, record) => (
+      render: (_, record) => {
+        if (siteSelector) {
+          return (
+            <Space size="middle">
+              <Button
+                size="small"
+                type="primary"
+                onClick={() => tableAction?.(record.id!)}
+              >
+                Select
+              </Button>
+            </Space>
+          );
+        }
         <Space size="middle">
           <Button
             size="small"
@@ -181,8 +198,8 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
           >
             View
           </Button>
-        </Space>
-      ),
+        </Space>;
+      },
     },
   ];
   const onSearch = async (value: string) => {

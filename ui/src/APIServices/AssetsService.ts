@@ -16,7 +16,6 @@ const getAssets = async (params?: string, pageNum = 0, pageSize = 10) => {
       `assets?page=${pageNum}&size=${pageSize}${params}`,
       {}
     );
-    console.log(response, 'res assets');
     return response;
   } catch (error) {
     throw error;
