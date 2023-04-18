@@ -34,10 +34,7 @@ const NCRClientHome = () => {
 
   const fetchAssetByStatus = async (status: string) => {
     try {
-      // /assets?status=PendingApproval&page=0&size=5
-      const response = await AssetsService.getAssets(
-        `&customerId=${singleClient?.id}&actionRequired=true`
-      );
+      const response = await AssetsService.getAssets(`&actionRequired=true&`);
       if (status === 'PendingApproval') {
         setAssetPending(response.headers['x-total-count']);
       }

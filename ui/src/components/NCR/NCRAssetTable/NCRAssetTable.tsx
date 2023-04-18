@@ -411,6 +411,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
     try {
       const response = await AssetsService.getAssets(
+        singleClient?.id !== undefined ? `customerId=${singleClient?.id}&` : '',
         filters,
         pageParams.current - 1,
         pageParams.pageSize

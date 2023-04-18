@@ -61,7 +61,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
-      pageSize: 10,
+      pageSize: 5,
     },
   });
 
@@ -76,38 +76,70 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     }
   };
 
-  const fetchContractTableData = async () => {
-    setLoading(true);
-    let apiPath: string;
+  // const fetchContractTableData = async () => {
+  //   setLoading(true);
+  //   let apiPath: string;
 
-    if (isCustomer) {
-      apiPath = `?customerId=${singleClient?.id}`;
-    } else {
-      apiPath = ``;
-    }
+  //   if (isCustomer) {
+  //     apiPath = `?customerId=${singleClient?.id}`;
+  //   } else {
+  //     apiPath = ``;
+  //   }
+  //   try {
+  //     const response = await ContractService.getContracts(apiPath);
+  //     setData(response.data);
+  //     setTableParams({
+  //       ...tableParams,
+  //       pagination: {
+  //         ...tableParams.pagination,
+  //         total: Number(response.headers['x-total-count']),
+  //         // 200 is mock data, you should read it from server
+  //         // total: data.totalCount,
+  //       },
+  //     });
+  //     setLoading(false);
+  //   } catch (error: any) {
+  //     setData([]);
+  //     console.log(error);
+  //     setLoading(false);
+  //   }
+  // };
+  // useEffect(() => {
+  //   fetchContractTableData();
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
+
+  const fetchContractTableData = async (pageParams: any, filters?: any) => {
     try {
-      const response = await ContractService.getContracts(apiPath);
+      const response = await ContractService.getContracts(
+        filters,
+        pageParams.current - 1,
+        pageParams.pageSize
+      );
       setData(response.data);
       setTableParams({
-        ...tableParams,
         pagination: {
-          ...tableParams.pagination,
-          total: 10,
-          // 200 is mock data, you should read it from server
-          // total: data.totalCount,
+          current: pageParams.current,
+          pageSize: pageParams.pageSize,
+          total: Number(response.headers['x-total-count']),
         },
       });
-      setLoading(false);
     } catch (error: any) {
-      setData([]);
       console.log(error);
-      setLoading(false);
     }
   };
+
   useEffect(() => {
-    fetchContractTableData();
+    fetchContractTableData(tableParams.pagination);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleTableChange = (pagination: any) => {
+    fetchContractTableData({
+      current: pagination.current,
+      pageSize: pagination.pageSize,
+    });
+  };
 
   const convertDate = (d: string) => {
     const p = d.split('/');
@@ -259,8 +291,14 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
             columns={columns}
             rowKey={(record) => record.id!}
             dataSource={data}
-            pagination={tableParams.pagination}
             loading={loading}
+            onChange={handleTableChange}
+            pagination={{
+              defaultPageSize: 10,
+              total: tableParams.pagination?.total,
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+            }}
           />
         </Card>
       </Col>

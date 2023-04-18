@@ -10,11 +10,13 @@ import { ServiceType } from '../models/ServiceType';
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
-const getContracts = async (params?: string) => {
+const getContracts = async (params?: string, pageNum = 0, pageSize = 10) => {
   if (!params) params = '';
-
   try {
-    const response = await axiosDefault.get(`contracts${params}`, {});
+    const response = await axiosDefault.get(
+      `contracts?${params}&page=${pageNum}&size=${pageSize}`,
+      {}
+    );
     return response;
   } catch (error) {
     throw error;

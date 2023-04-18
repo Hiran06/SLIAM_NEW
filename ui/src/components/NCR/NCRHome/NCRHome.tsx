@@ -22,7 +22,7 @@ const NCRHome = () => {
 
   const fetchAssetTableData = async () => {
     try {
-      const response = await AssetsService.getAssets(`&actionRequired=true`);
+      const response = await AssetsService.getAssets(`&actionRequired=true&`);
       setTableData(response.data);
     } catch (error: any) {
       setTableData([]);
