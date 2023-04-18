@@ -9,10 +9,13 @@ import { CustomerType } from '../models/CustomerType';
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
-const getCustomers = async (params?: string) => {
+const getCustomers = async (params?: string, pageNum = 0, pageSize = 10) => {
   if (!params) params = '';
   try {
-    const response = await axiosDefault.get(`customers${params}`, {});
+    const response = await axiosDefault.get(
+      `customers?page=${pageNum}&size=${pageSize}${params}`,
+      {}
+    );
     return response;
   } catch (error) {
     throw error;

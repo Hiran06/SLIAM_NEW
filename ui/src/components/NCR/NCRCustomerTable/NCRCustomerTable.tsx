@@ -42,7 +42,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
-      pageSize: 10,
+      pageSize: 2,
     },
   });
   const navigate = useNavigate();
@@ -94,22 +94,37 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
     },
   ];
 
-  const fetchAssetTableData = async () => {
-    setLoadingTable(true);
+  const fetchAssetTableData = async (pageParams: any, filters?: any) => {
     try {
-      const response = await CustomerService.getCustomers();
+      const response = await CustomerService.getCustomers(
+        filters,
+        pageParams.current - 1,
+        pageParams.pageSize
+      );
       setData(response.data);
-      setLoadingTable(false);
+      setTableParams({
+        pagination: {
+          current: pageParams.current,
+          pageSize: pageParams.pageSize,
+          total: Number(response.headers['x-total-count']),
+        },
+      });
     } catch (error: any) {
-      setData([]);
-      setLoadingTable(false);
       console.log(error);
     }
   };
 
   useEffect(() => {
-    fetchAssetTableData();
+    fetchAssetTableData(tableParams.pagination);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleTableChange = (pagination: any) => {
+    fetchAssetTableData({
+      current: pagination.current,
+      pageSize: pagination.pageSize,
+    });
+  };
 
   const onSearch = async (value: string) => {
     setLoadingTable(true);
@@ -165,6 +180,13 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
             rowKey={(record) => record.customerNbr!}
             dataSource={data}
             loading={loadingTable}
+            onChange={handleTableChange}
+            pagination={{
+              defaultPageSize: 10,
+              total: tableParams.pagination?.total,
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+            }}
           />
         </Card>
       </Col>

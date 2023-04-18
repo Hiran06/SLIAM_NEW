@@ -49,15 +49,6 @@ const NCRCustomers = () => {
     });
   };
 
-  const fetchCustomerTableData = async () => {
-    try {
-      const response = await CustomerService.getCustomers();
-      setData(response.data);
-    } catch (error: any) {
-      console.log(error);
-    }
-  };
-
   const setUserDetails = () => {
     setNewCustomer({ ...newCustomer!, createdBy: '0' });
     setNewCustomer({ ...newCustomer!, updatedBy: '0' });
@@ -67,10 +58,6 @@ const NCRCustomers = () => {
     setUserDetails();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    fetchCustomerTableData();
-  }, [successfulCustomerCreation]);
 
   const onCreateCustomer = async () => {
     setCreateLoading(true);
@@ -84,7 +71,6 @@ const NCRCustomers = () => {
       );
       setCreateLoading(false);
       setAddNewCustomerOpen(false);
-      fetchCustomerTableData();
       return response;
     } catch (error: any) {
       console.log(error?.response.data);

@@ -68,6 +68,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [isSubField, setIsSubField] = useState(false);
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
+  const client = sessionStorage.getItem('customer');
 
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -411,9 +412,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
     try {
       const response = await AssetsService.getAssets(
-        singleClient?.id !== undefined && isCustomer
-          ? `customerId=${singleClient?.id}&`
-          : '',
+        client !== undefined && isCustomer ? `customerId=${client}&` : '',
         filters,
         pageParams.current - 1,
         pageParams.pageSize

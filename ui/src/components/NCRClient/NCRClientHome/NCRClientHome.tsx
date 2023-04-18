@@ -32,19 +32,19 @@ const NCRClientHome = () => {
 
   const [tableData, setTableData] = useState<AssetType[]>();
 
-  const fetchAssetByStatus = async (status: string) => {
-    try {
-      const response = await AssetsService.getAssets(
-        `customerId=${singleClient?.id}&actionRequired=true&`
-      );
-      if (status === 'PendingApproval') {
-        setAssetPending(response.headers['x-total-count']);
-      }
-      setTableData(response.data);
-    } catch (error: any) {
-      console.log(error);
-    }
-  };
+  // const fetchAssetByStatus = async (status: string) => {
+  //   try {
+  //     const response = await AssetsService.getAssets(
+  //       `customerId=${singleClient?.id}&actionRequired=true&`
+  //     );
+  //     if (status === 'PendingApproval') {
+  //       setAssetPending(response.headers['x-total-count']);
+  //     }
+  //     setTableData(response.data);
+  //   } catch (error: any) {
+  //     console.log(error);
+  //   }
+  // };
 
   const getCustomerDetails = async (customer: string) => {
     try {
@@ -54,19 +54,6 @@ const NCRClientHome = () => {
       console.log(error);
     }
   };
-
-  // const fetchAssetTableData = async () => {
-  //   try {
-  //     const response = await AssetsService.getAssets(
-  //       `&customerId=${singleClient?.id}`
-  //     );
-  //     setAssetLength(response.headers['x-total-count']);
-  //     fetchAssetByStatus('PendingApproval');
-  //   } catch (error: any) {
-  //     setTableData([]);
-  //     console.log(error);
-  //   }
-  // };
 
   const getSingleAssetView = (assetID: string) => {
     if (lastSegment === 'overview') {
