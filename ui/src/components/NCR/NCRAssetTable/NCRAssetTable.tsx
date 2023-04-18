@@ -68,6 +68,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [isSubField, setIsSubField] = useState(false);
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
   const client = sessionStorage.getItem('customer');
 
   const [tableParams, setTableParams] = useState<TableParams>({
@@ -303,9 +304,9 @@ const AssetTable: React.FC<tableDataProps> = ({
     } else {
       // eslint-disable-next-line no-lonely-if
       if (value !== '') {
-        apiPath = `&${selectSearchTerms}${searchField}=${value}`;
+        apiPath = `${selectSearchTerms}${searchField}=${value}&`;
       } else {
-        apiPath = `&${selectSearchTerms}`;
+        apiPath = `${selectSearchTerms}&`;
       }
     }
     try {
@@ -346,6 +347,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       setIsSubField(true);
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
+      setSearchValue('');
     } else {
       setIsSubField(false);
       setSearchFieldSub('Select Field');
@@ -455,6 +457,8 @@ const AssetTable: React.FC<tableDataProps> = ({
               size="large"
               allowClear
               onSearch={(e) => onSearch(e)}
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
           <br />
