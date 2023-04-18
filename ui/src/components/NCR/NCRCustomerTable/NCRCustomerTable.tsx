@@ -42,7 +42,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
-      pageSize: 2,
+      pageSize: 10,
     },
   });
   const navigate = useNavigate();

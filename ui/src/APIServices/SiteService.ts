@@ -19,7 +19,7 @@ const getSites = async (
   if (!customerID) customerID = '';
   try {
     const response = await axiosDefault.get(
-      `sites?${customerID}page=${pageNum}&size=${pageSize}${params}`,
+      `sites?${customerID}&page=${pageNum}&size=${pageSize}${params}`,
       {}
     );
     return response;
