@@ -36,7 +36,7 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData: AssetType[];
+  tableData?: AssetType[];
   columnParams?: ColumnsType<AssetType>;
   tableTitle?: string;
   tableAction: (actionRoute: string, actionID: string) => void;
@@ -411,7 +411,9 @@ const AssetTable: React.FC<tableDataProps> = ({
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
     try {
       const response = await AssetsService.getAssets(
-        singleClient?.id !== undefined ? `customerId=${singleClient?.id}&` : '',
+        singleClient?.id !== undefined && isCustomer
+          ? `customerId=${singleClient?.id}&`
+          : '',
         filters,
         pageParams.current - 1,
         pageParams.pageSize

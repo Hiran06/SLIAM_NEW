@@ -50,7 +50,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
 
   const dashboard = location.pathname.split('/')[1];
   const lastSegment = location.pathname.split('/').pop();
-
+  const clientID = sessionStorage.getItem('clientID');
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'Active',
@@ -61,7 +61,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
-      pageSize: 5,
+      pageSize: 10,
     },
   });
 
@@ -112,11 +112,15 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const fetchContractTableData = async (pageParams: any, filters?: any) => {
     try {
       const response = await ContractService.getContracts(
+        singleClient?.id !== undefined && isCustomer
+          ? `customerId=${singleClient?.id}`
+          : '',
         filters,
         pageParams.current - 1,
         pageParams.pageSize
       );
       setData(response.data);
+      console.log('called', response.headers['x-total-count']);
       setTableParams({
         pagination: {
           current: pageParams.current,
@@ -131,6 +135,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
 
   useEffect(() => {
     fetchContractTableData(tableParams.pagination);
+    console.log('called effect');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -294,7 +299,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
             loading={loading}
             onChange={handleTableChange}
             pagination={{
-              defaultPageSize: 10,
               total: tableParams.pagination?.total,
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
