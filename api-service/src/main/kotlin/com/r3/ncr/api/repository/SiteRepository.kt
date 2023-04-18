@@ -3,6 +3,8 @@ package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -22,7 +24,7 @@ interface SiteRepository : JpaRepository<Site, String?> {
     fun findByCustomer(customerId: String): List<Site>
 
     @Query("from Site u where u.isactive = true and u.isdeleted = false")
-    fun listActiveSite(): List<Site>
+    fun listActiveSiteWithPagination(pageable: Pageable): Page<Site>
 
     @Modifying
     @Transactional
