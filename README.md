@@ -29,6 +29,17 @@ How To Run the API Service
 
 ### PostMan API Collection
 API Collection available at {Project_Root}}/api-service/postman
+#### SLiAM applications operations API
+This includes CRUD, bulk import, download file & other related operations on entities such as 
+1. Customer 
+2. Site
+3. ServiceProvider 
+4. Asset
+5. Contract
+6. Service/Entitlement
+
+#### Google Map - Address Validation API
+This API to validate Customer Site Address with the help of Address Validation API provided by GoogleMaps Platform
 
 ### Keycloak Realm & User, group Settings
 available at {Project_Root}}/api-service/keycloak
@@ -41,27 +52,32 @@ Builds the NCR CorDapp: the states, contracts and flows that make up the CorDapp
 ````
  ./gradlew clean build
  ./gradlew prepareDockerNodes
- ./docker-compose -f docker-compose/full-network.yml up
+ docker-compose -f ./docker-compose/full-network.yml up
 ````
 
 In order to make an RPC connection to a node, you will need the local port that
 docker has mapped to the standard Corda RPC port on the Docker container. To identify this
 run:
-
-`> docker ps`
-
+```
+`docker ps`
 ````
+
 CONTAINER ID   IMAGE                                   COMMAND                  CREATED      STATUS              PORTS                                                                                      NAMES
 06a0568e2f52   corda/corda-zulu-java1.8-4.8.5:latest   "sh -c 'java -jar /o…"   2 days ago   Up 12 seconds       0.0.0.0:2222->2222/tcp, 10200-10202/tcp, 0.0.0.0:6000->10003/tcp                           docker-compose-notary-1
 ed04004ff59b   corda/corda-zulu-java1.8-4.8.5:latest   "sh -c 'java -jar /o…"   2 days ago   Up 10 seconds       0.0.0.0:2224->2224/tcp, 0.0.0.0:8008->8008/tcp, 10200-10202/tcp, 0.0.0.0:6002->10003/tcp   docker-compose-client-1
 346fb50ada6c   corda/corda-zulu-java1.8-4.8.5:latest   "sh -c 'java -jar /o…"   2 days ago   Up 8 seconds        0.0.0.0:2223->2223/tcp, 0.0.0.0:7007->7007/tcp, 10200-10202/tcp, 0.0.0.0:6001->10003/tcp   docker-compose-ncr-1
-````
+
 In this example, to make an RPC connection to the Corda App running on node 'nodes_client_1'
 you would need to open localhost:65461
 
 #### To connect CorDapp Dockerized Node Shell through Open ssh port and credentials
 ```
- sudo ssh -o "StrictHostKeyChecking no" corda@localhost -p <node_sshd_port>
+sudo ssh -o "StrictHostKeyChecking no" corda@localhost -p <node_sshd_port>
+```
+
+#### TO bring down docker cluster
+```
+docker-compose -f ./docker-compose/full-network.yml down
 ```
 
 ### Running the nodes(Non-Dockerized Setup):
@@ -75,4 +91,3 @@ Then execute: (to run the nodes)
 ```
 
 We will interact with this CorDapp via the nodes' [CRaSH](https://docs.corda.net/docs/corda-os/shell.html) shells.
-

@@ -4,6 +4,5 @@ enum class FileType {
     customer,
     asset,
     contract,
-    site,
-    default
+    site
 }

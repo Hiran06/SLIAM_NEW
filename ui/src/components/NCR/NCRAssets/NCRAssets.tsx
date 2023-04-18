@@ -12,23 +12,23 @@ import {
   Select,
   Form,
   Input,
-  Radio,
-  Alert,
-  Divider,
-  Upload,
-  message,
   notification,
-  Space,
+  List,
+  Modal,
 } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../../APIServices/AssetsService';
+import CustomerService from '../../../APIServices/CustomerService';
+import SiteService from '../../../APIServices/SiteService';
 import states from '../../../assets/dataStates';
 import { useClient } from '../../../Context/ClientContextProvider';
 import { AssetType } from '../../../models/AssetType';
+import SiteSelector from '../../SiteSelector/SiteSelector';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import './NCRAssets.scss';
+import NCRCustomerTable from '../NCRCustomerTable/NCRCustomerTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -42,8 +42,12 @@ const NCRAssets = () => {
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
   const [tableParams, setTableParams] = useState<any>();
+  const [customers, setCustomers] = useState<any>();
+  const [sites, setSites] = useState<any>();
+  const [openSearchModal, setOpenSearchModal] = useState(false);
   const navigate = useNavigate();
   const { singleClient } = useClient();
+  const [selectedSite, setSelectedSite] = useState<any>();
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -108,6 +112,43 @@ const NCRAssets = () => {
     navigate(`/ncr/assets/${assetID}`);
   };
 
+  const fetchCustomers = async (search: string) => {
+    try {
+      const response = await CustomerService.getCustomers();
+      setCustomers(response.data);
+      return response.data;
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
+  const fetchSites = async (search: string) => {
+    try {
+      const response = await SiteService.getSites();
+      setSites(response.data);
+      return response.data;
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+  const setSelectedSiteAction = (site: any) => {
+    setSelectedSite(site.id);
+    setNewAsset({
+      ...newAsset!,
+      site: {
+        ...sites.id,
+        id: site,
+      },
+    });
+    setOpenSearchModal(false);
+  };
+
+  useEffect(() => {
+    fetchCustomers('');
+    fetchSites('');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <Row gutter={16}>
       <Col span={24}>
@@ -166,24 +207,29 @@ const NCRAssets = () => {
 
         <Form>
           <Form.Item label="Customer ID">
-            <Input
-              placeholder="Enter Customer Number"
-              value={newAsset?.customer?.id}
-              status={
-                errorAssetCreation || newAsset?.customer?.id === ''
-                  ? 'error'
-                  : ''
+            <Select
+              showSearch
+              placeholder="Select Customer"
+              optionFilterProp="children"
+              filterOption={(input, option: any) =>
+                option?.children.toLowerCase().indexOf(input.toLowerCase()) >= 0
               }
-              onChange={(e) => {
+              onChange={(value) => {
                 setNewAsset({
                   ...newAsset!,
                   customer: {
                     ...newAsset?.customer,
-                    id: e.target.value,
+                    id: value,
                   },
                 });
               }}
-            />
+            >
+              {customers?.map((customer: any) => (
+                <Select.Option key={customer.id} value={customer.id}>
+                  {customer.customerName}
+                </Select.Option>
+              ))}
+            </Select>
           </Form.Item>
           <Form.Item label="Manufacturer">
             <Input
@@ -203,7 +249,6 @@ const NCRAssets = () => {
               }}
             />
           </Form.Item>
-
           <Form.Item label="Asset Type">
             <Select
               placeholder="Select Asset Type"
@@ -215,7 +260,7 @@ const NCRAssets = () => {
               <Select.Option value="ATM">ATM</Select.Option>
             </Select>
           </Form.Item>
-          <Form.Item label="Geo Tag">
+          {/* <Form.Item label="Geo Tag">
             <Input
               placeholder="Enter Geo Tag"
               value={newAsset?.geotag}
@@ -223,7 +268,7 @@ const NCRAssets = () => {
                 setNewAsset({ ...newAsset!, geotag: e.target.value });
               }}
             />
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item label="Software Key ID">
             <Input
               placeholder="Enter Software Key ID"
@@ -267,126 +312,47 @@ const NCRAssets = () => {
               }}
             />
           </Form.Item>
-          <Form.Item label="Status">
-            <Input
-              placeholder="Enter Status"
-              value={newAsset?.status}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, status: e.target.value });
-              }}
-            />
-          </Form.Item>
-
-          <Form.Item label="Expected Address">
-            <Input
-              placeholder="Address 1"
-              value={newAsset?.addressLine1}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  addressLine1: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="City"
-              value={newAsset?.city}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  city: e.target.value,
-                })
-              }
-            />
-            <Select
-              placeholder="State"
-              value={newAsset?.state}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  state: e,
-                })
-              }
-            >
-              {states.map((state: any) => (
-                <Select.Option
-                  key={state.abbreviation}
-                  value={state.abbreviation}
-                >
-                  {state.name}
-                </Select.Option>
-              ))}
-            </Select>
-            <Input
-              placeholder="Zip Code"
-              value={newAsset?.postalCode}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  postalCode: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="Province"
-              value={newAsset?.province}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  province: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="Country"
-              value={newAsset?.country}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  country: e.target.value,
-                })
-              }
-            />
-          </Form.Item>
-          {/* <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract Number"
-              value={newAsset?.contract}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, contract: e.target.value });
-              }}
-            />
-          </Form.Item> */}
-
-          {/* <Form.Item label="Expected Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item> */}
-          {/* <Form.Item label="Currently at destination?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
-            </Radio.Group>
-          </Form.Item> */}
-          <Form.Item label="Is it active">
-            <Radio.Group
-              onChange={(e) =>
-                setNewAsset({ ...newAsset!, active: e.target.value })
-              }
-            >
-              <Radio value="true">Yes</Radio>
-              <Radio value="false">No</Radio>
-            </Radio.Group>
+          <Form.Item label="Site">
+            <div className="search-field">
+              <Input
+                placeholder="Enter Site Number"
+                value={newAsset?.site?.id}
+                status={
+                  errorAssetCreation || newAsset?.site?.id === '' ? 'error' : ''
+                }
+                onClick={() => setOpenSearchModal(true)}
+              />
+              <Button
+                size="large"
+                type="primary"
+                onClick={() => setOpenSearchModal(true)}
+              >
+                Search
+              </Button>
+            </div>
           </Form.Item>
         </Form>
       </Drawer>
+      <Modal
+        title="Select Site"
+        open={openSearchModal}
+        onCancel={() => setOpenSearchModal(false)}
+        width="80%"
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenSearchModal(false)}
+          >
+            Close
+          </Button>,
+        ]}
+      >
+        <SiteSelector
+          onSiteSelect={setSelectedSiteAction}
+          selectedSite={selectedSite}
+        />
+      </Modal>
     </Row>
   );
 };
