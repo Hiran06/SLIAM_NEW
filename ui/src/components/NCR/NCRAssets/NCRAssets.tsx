@@ -90,6 +90,7 @@ const NCRAssets = () => {
         'Asset created successfully'
       );
       setCreateLoading(false);
+      setAddNewAssetOpen(!addNewAssetOpen);
       fetchAssetTableData();
       return response;
     } catch (error: any) {
