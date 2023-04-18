@@ -120,6 +120,8 @@ const SingleClientContract = () => {
     try {
       const response = await ContractsService.getContractByID(contractID);
       setServiceData(response.data.services);
+      setSingleContract(response.data);
+      console.log(response.data);
       setLoadingAssets(false);
     } catch (error) {
       setLoadingAssets(false);
