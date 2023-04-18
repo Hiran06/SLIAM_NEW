@@ -35,11 +35,6 @@ const NCRUserProfileWrapper = () => {
   };
 
   const items: TabsProps['items'] = [
-    // {
-    //   label: 'Asset Pending Tasks',
-    //   key: 'pending-tasks',
-    //   children: <AssetPendingTasks />,
-    // },
     {
       label: 'User Profile',
       key: 'user-profile',

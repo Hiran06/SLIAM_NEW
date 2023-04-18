@@ -39,7 +39,6 @@ const ClientUserProfile = () => {
               User Info
             </Title>
           }
-          style={{ marginTop: '119px' }}
           id="ContractProps"
         >
           <Avatar size={100} icon={<UserOutlined />} />
@@ -74,7 +73,6 @@ const ClientUserProfile = () => {
               Update Info
             </Title>
           }
-          style={{ marginTop: '119px' }}
           id="UpdateProps"
         >
           <ul
