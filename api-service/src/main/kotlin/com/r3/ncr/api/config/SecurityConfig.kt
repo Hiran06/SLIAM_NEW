@@ -5,10 +5,12 @@ import org.keycloak.adapters.springsecurity.authentication.KeycloakAuthenticatio
 import org.keycloak.adapters.springsecurity.config.KeycloakWebSecurityConfigurerAdapter
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
+import org.springframework.http.HttpMethod
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.core.authority.mapping.SimpleAuthorityMapper
 import org.springframework.security.core.session.SessionRegistryImpl
 import org.springframework.security.web.authentication.session.RegisterSessionAuthenticationStrategy
@@ -54,24 +56,31 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
         return RegisterSessionAuthenticationStrategy(SessionRegistryImpl())
     }
 
-    /*override fun configure(http: HttpSecurity) {
-        super.configure(http)
-        http.authorizeRequests()
-            .antMatchers("/authenticated/admin*").hasAuthority(SecurityRole.manawan_ADMIN.roleName)
-            .antMatchers("/authenticated/onboarder*").hasAuthority(SecurityRole.manawan_ONBOARDER.roleName)
-            .antMatchers("/authenticated/investor*").hasAuthority(SecurityRole.manawan_INVESTOR.roleName)
-            .anyRequest().permitAll()
-            .and().csrf().disable()
-    }*/
-
     override fun configure(http: HttpSecurity) {
+        super.configure(http)
+        http
+            .csrf().disable()
+            .cors().configurationSource(corsConfigurationSource()).and()
+            .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
+            .authorizeRequests()
+            .antMatchers(HttpMethod.GET, "/customers**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
+            .antMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+            .antMatchers(HttpMethod.GET, "/users/profile**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+            .antMatchers("/logout**", "/assets**","/assets/**","/contracts**",
+                "/contracts/**","/sites**","/sites/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+            .antMatchers("/","/login", "/refreshAccessToken","/logout").permitAll()
+            .anyRequest().hasAuthority(SecurityRole.NCR_ADMIN.roleName)
+    }
+
+    /*override fun configure(http: HttpSecurity) {
         super.configure(http)
         http.cors().and().csrf().disable()
             .cors().configurationSource(corsConfigurationSource()).and()
             .authorizeRequests()
-            .antMatchers("/","/login", "/refreshAccessToken").permitAll()
+            .antMatchers().permitAll()
             .anyRequest().permitAll()
-    }
+    }*/
+
     @Bean
     open fun corsConfigurationSource(): CorsConfigurationSource {
         val source = UrlBasedCorsConfigurationSource()

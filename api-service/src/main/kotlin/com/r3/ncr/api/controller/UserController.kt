@@ -1,5 +1,6 @@
 package com.r3.ncr.api.controller
 
+import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
 import com.r3.ncr.api.dto.UserDto
@@ -8,10 +9,14 @@ import com.r3.ncr.api.exception.KeycloakUserCreationFailedException
 import com.r3.ncr.api.exception.UserAlreadyExistException
 import com.r3.ncr.api.service.KeycloakManagementService
 import org.keycloak.KeycloakPrincipal
+import org.keycloak.KeycloakSecurityContext
+import org.keycloak.admin.client.Keycloak
 import org.keycloak.authorization.client.util.HttpResponseException
+import org.keycloak.representations.idm.GroupRepresentation
 import org.keycloak.representations.idm.UserRepresentation
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -24,7 +29,10 @@ import java.security.Principal
 
 @RestController
 @RequestMapping("/users")
-class UserController(private var userService: KeycloakManagementService) {
+class UserController(private var userService: KeycloakManagementService,
+                     private val keycloak: Keycloak,
+                     @Value("\${keycloak.realm}")
+                     private val realm: String = "ncr") {
 
     private val logger: Logger = LoggerFactory.getLogger(UserController::class.java)
 
@@ -98,14 +106,16 @@ class UserController(private var userService: KeycloakManagementService) {
     fun getUserProfile(principal: Principal?): ResponseEntity<Any> =
         try {
             val authentication = SecurityContextHolder.getContext().authentication
-            val kPrincipal = authentication.principal;
+            val kPrincipal = authentication.principal
 
             if (kPrincipal is KeycloakPrincipal<*>) {
-                val token = kPrincipal.keycloakSecurityContext.token
-                ResponseEntity(
-                    UserDto(token.id, token.email, token.givenName, token.familyName, "", null, true),
-                    HttpStatus.OK
-                )
+                val token = (kPrincipal as KeycloakPrincipal<KeycloakSecurityContext>).keycloakSecurityContext.token
+                //val customClaims = token.otherClaims
+                val userGroups: List<GroupRepresentation> = keycloak.realm(realm).users().get(token.subject).groups()
+
+                val customerGroups = userGroups.filter { it.path.startsWith("/"+ UserGroup.NCR_CLIENT_GROUP.groupName) }
+                val customerId = if(customerGroups.isNotEmpty()){ customerGroups[0].name.toString() } else {null}
+                ResponseEntity(UserInfo(token.givenName, token.familyName, token.email, customerId), HttpStatus.OK)
             } else {
                 ResponseEntity(
                     ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, "Cannot verify user"),

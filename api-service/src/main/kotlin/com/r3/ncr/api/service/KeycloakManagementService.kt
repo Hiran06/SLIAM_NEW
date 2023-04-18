@@ -6,7 +6,7 @@ import org.keycloak.representations.idm.UserRepresentation
 import javax.ws.rs.core.Response
 
 interface KeycloakManagementService {
-    fun createSubGroup(code: String, name: String?, parentGroupName: String)
+    fun createSubGroup(id: String, code: String, name: String?, parentGroupName: String)
     fun findAllGroups(): List<GroupRepresentation>
     fun createKeycloakUser(userDto: UserDto): Response
     fun isUserExist(email: String): Boolean

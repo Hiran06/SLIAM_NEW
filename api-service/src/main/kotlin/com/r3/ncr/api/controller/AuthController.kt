@@ -1,15 +1,18 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.dto.ErrorCodes
-import com.r3.ncr.api.dto.ErrorResponse
-import com.r3.ncr.api.dto.LoginDto
-import com.r3.ncr.api.dto.RefreshTokenDto
+import com.r3.ncr.api.config.SecurityRole
+import com.r3.ncr.api.config.UserGroup
+import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.service.LoginService
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.KeycloakSecurityContext
+import org.keycloak.admin.client.Keycloak
 import org.keycloak.authorization.client.util.HttpResponseException
+import org.keycloak.representations.AccessTokenResponse
+import org.keycloak.representations.idm.GroupRepresentation
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.context.SecurityContextHolder
@@ -17,9 +20,13 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import java.security.Principal
 
 @RestController
-class AuthController(private val loginService: LoginService) {
+class AuthController(private val loginService: LoginService,
+                     private val keycloak: Keycloak,
+                     @Value("\${keycloak.realm}")
+                     private val realm: String = "ncr") {
 
     private val logger: Logger = LoggerFactory.getLogger(AuthController::class.java)
 
@@ -27,7 +34,8 @@ class AuthController(private val loginService: LoginService) {
     fun login(@RequestBody loginDto: LoginDto): ResponseEntity<Any> =
         try {
             logger.info("Logging in user: ${loginDto.username}")
-            ResponseEntity(loginService.login(loginDto), HttpStatus.OK)
+            val response: AccessTokenResponse = loginService.login(loginDto)
+            ResponseEntity(response, HttpStatus.OK)
         } catch (e: HttpResponseException) {
             logger.warn("Cannot authenticate user", e)
             ResponseEntity(ErrorResponse(ErrorCodes.AUTHENTICATION_ERROR, e.message), HttpStatus.UNAUTHORIZED)
@@ -49,43 +57,13 @@ class AuthController(private val loginService: LoginService) {
             ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.UNAUTHORIZED)
         }
 
-    @GetMapping("/userinfo")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun getUser(): ResponseEntity<Any> =
-        try {
-            val authentication = SecurityContextHolder.getContext().getAuthentication();
-            val principal = authentication.getPrincipal();
-
-            if (principal is KeycloakPrincipal<*>) {
-                val kPrincipal = principal as KeycloakPrincipal<KeycloakSecurityContext>
-                val token = kPrincipal.keycloakSecurityContext.token
-                ResponseEntity(UserInfo(token.givenName, token.familyName, token.email), HttpStatus.OK)
-            } else
-                ResponseEntity(
-                    ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, "Cannot verify user"),
-                    HttpStatus.UNAUTHORIZED
-                )
-        } catch (e: HttpResponseException) {
-            logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.message), HttpStatus.UNAUTHORIZED)
-        } catch (e: Exception) {
-            logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.UNAUTHORIZED)
-        }
-
-    @GetMapping("/logout")
+    @PostMapping("/logout")
     //@PreAuthorize("hasAuthority('ncr_admin')")
-    fun logoutUser(): ResponseEntity<Any?> {
+    fun logoutUser(@RequestBody refreshToken: RefreshTokenDto): ResponseEntity<Any?> {
         logger.info("logout session")
         return try {
-            val authentication = SecurityContextHolder.getContext().authentication
-            val kPrincipal = authentication.principal;
-
-            if (kPrincipal is KeycloakPrincipal<*>) {
-                val token = kPrincipal.keycloakSecurityContext.tokenString
-                val user = loginService.revokeAccessToken(token)
-            }
-            ResponseEntity("Session Expired", HttpStatus.OK)
+            val user = loginService.revokeRefreshToken(refreshToken.refreshToken)
+            ResponseEntity("RefreshToken Expired", HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -98,7 +76,8 @@ class AuthController(private val loginService: LoginService) {
 }
 
 data class UserInfo(
-    val firstName: String,
-    val lastName: String,
-    val email: String
+    val firstName: String?,
+    val lastName: String?,
+    val email: String?,
+    val customerId: String? = null
 )

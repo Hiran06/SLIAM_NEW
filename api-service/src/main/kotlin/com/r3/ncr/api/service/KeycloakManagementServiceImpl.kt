@@ -32,11 +32,12 @@ open class KeycloakManagementServiceImpl(
         return keycloak.realm(realm).users().search(null, firstResult, maxResult, true, null)
     }
 
-    override fun createSubGroup(code: String, name: String?, parentGroupName: String) {
+    override fun createSubGroup(id: String, code: String, name: String?, parentGroupName: String) {
         val group = GroupRepresentation()
-        group.name = code
-        group.singleAttribute("organisation", name?:code)
-        val parentGroupId = findAllGroups().filter { it.name.equals(parentGroupName) }.get(0).id
+        group.name = id
+        group.singleAttribute("org-name", name)
+        group.singleAttribute("org-code", code)
+        val parentGroupId = findAllGroups().filter { it.name.equals(parentGroupName) }[0].id
         keycloak
             .realm(realm)
             .groups()
@@ -76,7 +77,7 @@ open class KeycloakManagementServiceImpl(
     }
 
     override fun updateUser(userId: String, modifiedUserDto: UserDto): UserRepresentation {
-        val userResource = keycloak.realm(realm).users().get(userId);
+        val userResource = keycloak.realm(realm).users().get(userId)
 
         val userRepresentation = UserRepresentation()
         userRepresentation.firstName = modifiedUserDto.firstName
