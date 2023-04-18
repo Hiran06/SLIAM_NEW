@@ -171,14 +171,11 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       render: (text, { status }) => {
         let color = 'green';
         text = 'Active';
-        if (status === 'Rejected') {
+        if (status === 'Expired') {
           color = 'volcano';
         }
-        if (status === 'Pending') {
+        if (status === 'PendingApproval') {
           color = 'yellow';
-        }
-        if (status === 'service change') {
-          color = 'blue';
         }
         return (
           <Tag color={color} key={status}>
