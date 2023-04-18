@@ -6,6 +6,9 @@ import com.r3.ncr.api.service.SiteService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
+import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
@@ -39,11 +42,19 @@ class SiteController(private var siteService: SiteService) {
 
     @GetMapping
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun listActiveSite(@RequestParam customerId: UUID?): ResponseEntity<Any?> {
+    fun listActiveSite(@RequestParam customerId: UUID?,
+                       @RequestParam paramMap: Map<String, String>,
+                       @RequestParam(defaultValue = "0") page: Int,
+                       @RequestParam(defaultValue = "50") size: Int): ResponseEntity<Any?> {
         logger.info("Getting active site list")
         return try {
-            val siteList = siteService.listActiveSite()
-            ResponseEntity(siteList.map { it.toSiteDto() }.toMutableList(), HttpStatus.OK)
+            val pageable: Pageable = PageRequest.of(page, size)
+            val sitePage = siteService.listActiveSite(paramMap, pageable)
+
+            val headers = HttpHeaders()
+            headers.add("X-Total-Count", sitePage.totalElements.toString())
+            headers.add("X-PAGE-Count", sitePage.totalPages.toString())
+            ResponseEntity(sitePage.content.map { it.toSiteDto() }.toMutableList(), headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
