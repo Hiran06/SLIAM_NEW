@@ -1,4 +1,5 @@
 /* eslint-disable react/jsx-props-no-spreading */
+/* eslint-disable react/jsx-boolean-value */
 import React, { useState, useEffect } from 'react';
 
 import { InboxOutlined } from '@ant-design/icons';
@@ -15,6 +16,8 @@ import {
   notification,
   List,
   Modal,
+  Radio,
+  RadioChangeEvent,
 } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { useNavigate } from 'react-router-dom';
@@ -48,6 +51,8 @@ const NCRAssets = () => {
   const navigate = useNavigate();
   const { singleClient } = useClient();
   const [selectedSite, setSelectedSite] = useState<any>();
+  const [radioActiveValue, setRadioActiveValue] = useState<boolean>();
+  const [radioRetiredValue, setRadioRetiredValue] = useState<boolean>();
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -75,6 +80,7 @@ const NCRAssets = () => {
 
   const onCreateAsset = async () => {
     setCreateLoading(true);
+    console.log(newAsset);
     try {
       const response = await AssetsService.createNewAsset(newAsset!);
       setSuccessfulAssetCreation(true);
@@ -308,7 +314,11 @@ const NCRAssets = () => {
               placeholder="Enter Owner"
               value={newAsset?.owner}
               onChange={(e) => {
-                setNewAsset({ ...newAsset!, owner: e.target.value });
+                setNewAsset({
+                  ...newAsset!,
+                  owner: e.target.value,
+                  retired: false,
+                });
               }}
             />
           </Form.Item>
@@ -330,6 +340,44 @@ const NCRAssets = () => {
                 Search
               </Button>
             </div>
+          </Form.Item>
+          <Form.Item label="Active">
+            <Radio.Group
+              onChange={(e) => {
+                setRadioActiveValue(e.target.value);
+                setNewAsset({
+                  ...newAsset!,
+                  active: e.target.value,
+                });
+              }}
+              value={radioActiveValue}
+            >
+              <Radio value={true} defaultChecked={false}>
+                True
+              </Radio>
+              <Radio value={false} defaultChecked={false}>
+                False
+              </Radio>
+            </Radio.Group>
+          </Form.Item>
+          <Form.Item label="Retired">
+            <Radio.Group
+              onChange={(e) => {
+                setRadioRetiredValue(e.target.value);
+                setNewAsset({
+                  ...newAsset!,
+                  retired: e.target.value,
+                });
+              }}
+              value={radioRetiredValue}
+            >
+              <Radio value={true} defaultChecked={false}>
+                True
+              </Radio>
+              <Radio value={false} defaultChecked={false}>
+                False
+              </Radio>
+            </Radio.Group>
           </Form.Item>
         </Form>
       </Drawer>
