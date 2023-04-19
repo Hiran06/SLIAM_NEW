@@ -112,7 +112,6 @@ const SingleAsset = () => {
     try {
       const response = await AssetsService.getAssetByID(assetID);
       setSingleAsset(response.data);
-      console.log(response.data);
       getPendingItems(response.data.id);
       fetchAssetData(response.data.contract.id);
     } catch (error) {

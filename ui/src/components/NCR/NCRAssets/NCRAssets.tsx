@@ -80,7 +80,6 @@ const NCRAssets = () => {
 
   const onCreateAsset = async () => {
     setCreateLoading(true);
-    console.log(newAsset);
     try {
       const response = await AssetsService.createNewAsset(newAsset!);
       setSuccessfulAssetCreation(true);
