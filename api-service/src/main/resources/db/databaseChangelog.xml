@@ -4,9 +4,8 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd
     http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
 
-    <include file="db/001-code_lookup.xml"/>
-    <include file="db/002-customers.xml"/>
-    <include file="db/010-service-providers.xml" />
+    <include file="db/001-customers.xml"/>
+    <include file="db/002-service-providers.xml" />
     <include file="db/003-sites.xml"/>
     <include file="db/004-assets.xml"/>
     <include file="db/005-contracts.xml"/>
