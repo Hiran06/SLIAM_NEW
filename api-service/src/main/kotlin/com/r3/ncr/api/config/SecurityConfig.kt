@@ -58,10 +58,9 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
 
     override fun configure(http: HttpSecurity) {
         super.configure(http)
-        http
-            .csrf().disable()
+        http.cors().and().csrf().disable()
             .cors().configurationSource(corsConfigurationSource()).and()
-            .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
+            //.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
             .authorizeRequests()
             .antMatchers(HttpMethod.GET, "/customers**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
             .antMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
@@ -69,6 +68,7 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
             .antMatchers("/logout**", "/assets**","/assets/**","/contracts**",
                 "/contracts/**","/sites**","/sites/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
             .antMatchers("/","/login", "/refreshAccessToken","/logout").permitAll()
+            .antMatchers("/impex**", "/impex/**").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
             .anyRequest().hasAuthority(SecurityRole.NCR_ADMIN.roleName)
     }
 
@@ -87,7 +87,7 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
         val config = CorsConfiguration()
         config.allowedOrigins = listOf ("localhost:3000","*");
         config.allowCredentials = true
-        config.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With","Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count")
+        config.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With","Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count", "Authorization")
         config.exposedHeaders = listOf<String> ("Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count")
         config.allowedMethods = listOf<String>("POST", "PUT", "GET", "DELETE", "PATCH")
         source.registerCorsConfiguration("/**", config);
