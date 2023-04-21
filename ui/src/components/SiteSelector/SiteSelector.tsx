@@ -39,21 +39,6 @@ const SiteSelector: React.FC<SiteSelectorProps> = ({
       tableAction={onSiteSelect}
       siteSelector
     />
-    // <List>
-    //   {sites.map((site: SiteType) => (
-    //     <List.Item key={site.id}>
-    //       {site.name} - {site.ncrSiteId} - {site.addressLine1} - {site.city} -{' '}
-    //       {site.state} - {site.postalCode}
-    //       <Button
-    //         size="small"
-    //         type="primary"
-    //         onClick={() => onSiteSelect(site.id)}
-    //       >
-    //         Select
-    //       </Button>
-    //     </List.Item>
-    //   ))}
-    // </List>
   );
 };
 

@@ -56,10 +56,12 @@ object RejectAssetProposalFlow {
             //If No Open Proposal exist, then update the Status of Asset to either Updated or Initialized
             val isPendingAssetProposalExist = ledgerRepository.isPendingAssetProposalExist(inputProposalState.assetId, UUID.fromString(proposalId))
 
-            //TODO:: What would be resultant Status of Asset if Issuance Proposal got rejected
-            if(!isPendingAssetProposalExist){
-                val outputAssetState = inputAssetStateAndRef.state.data.copy(status = AssetStatus.Updated)
+            //if Issuance Proposal got rejected, then Asset should no more on ledger
+            if(inputProposalState.action == AssetProposalAction.ISSUE){
                 txBuilder.addInputState(inputAssetStateAndRef)
+            }else if(!isPendingAssetProposalExist){
+                txBuilder.addInputState(inputAssetStateAndRef)
+                val outputAssetState = inputAssetStateAndRef.state.data.copy(status = AssetStatus.Updated)
                 txBuilder.addOutputState(outputAssetState, AssetContract.ID)
             }
 

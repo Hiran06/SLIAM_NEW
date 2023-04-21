@@ -156,7 +156,6 @@ const NCRAssets = () => {
 
       <Col span={24}>
         <NCRAssetTable
-          tableData={data!}
           tableAction={getSingleAssetView}
           tableTitle="Assets"
           searchFields={[

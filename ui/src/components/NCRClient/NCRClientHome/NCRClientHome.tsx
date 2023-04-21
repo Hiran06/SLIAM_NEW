@@ -24,47 +24,39 @@ const NCRClientHome = () => {
   const { singleClient } = useClient();
   const [assetLength, setAssetLength] = useState('0');
   const [assetPending, setAssetPending] = useState('0');
-  const [assetChanges, setAssetChanges] = useState('0');
+  const [assetActions, setAssetActions] = useState('0');
   const [customerDetails, setCustomerDetails] = useState<CustomerType>();
   const navigate = useNavigate();
   const location = useLocation();
   const lastSegment = location.pathname.split('/').pop();
-
-  const [tableData, setTableData] = useState<AssetType[]>();
+  const client = sessionStorage.getItem('customer');
 
   const fetchAssetByStatus = async (status: string) => {
     try {
-      // /assets?status=PendingApproval&page=0&size=5
       const response = await AssetsService.getAssets(
-        `&customerId=${singleClient?.id}&actionRequired=true`
+        `customerId=${client}&${status}&`
       );
       if (status === 'PendingApproval') {
         setAssetPending(response.headers['x-total-count']);
       }
-      setTableData(response.data);
+      if (status === 'ActionRequired=true') {
+        setAssetActions(response.headers['x-total-count']);
+      }
     } catch (error: any) {
       console.log(error);
     }
   };
 
-  const getCustomerDetails = async () => {
+  useEffect(() => {
+    fetchAssetByStatus('status=PendingApproval');
+    fetchAssetByStatus('ActionRequired=true');
+  }, []);
+
+  const getCustomerDetails = async (customer: string) => {
     try {
-      const response = await CustomerService.getCustomerByID(singleClient?.id!);
+      const response = await CustomerService.getCustomerByID(customer!);
       setCustomerDetails(response.data);
     } catch (error: any) {
-      console.log(error);
-    }
-  };
-
-  const fetchAssetTableData = async () => {
-    try {
-      const response = await AssetsService.getAssets(
-        `&customerId=${singleClient?.id}`
-      );
-      setAssetLength(response.headers['x-total-count']);
-      fetchAssetByStatus('PendingApproval');
-    } catch (error: any) {
-      setTableData([]);
       console.log(error);
     }
   };
@@ -78,8 +70,8 @@ const NCRClientHome = () => {
   };
 
   useEffect(() => {
-    fetchAssetTableData();
-    getCustomerDetails();
+    getCustomerDetails(singleClient?.id!);
+    // fetchAssetTableData();
   }, [singleClient]);
 
   return (
@@ -87,12 +79,12 @@ const NCRClientHome = () => {
       <Row gutter={20}>
         <Col span={8}>
           <Card title="Assets Action Required">
-            <p className="status-title">{assetPending}</p>
+            <p className="status-title">{assetActions}</p>
           </Card>
         </Col>
         <Col span={8}>
           <Card title="Assets Pending Approval">
-            <p className="status-title">{assetChanges}</p>
+            <p className="status-title">{assetPending}</p>
           </Card>
         </Col>
         <Col span={8}>
@@ -103,10 +95,10 @@ const NCRClientHome = () => {
       </Row>
       <br />
       <NCRAssetTable
-        tableData={tableData!}
         tableTitle="Assets"
         tableAction={getSingleAssetView}
         isCustomer
+        tableFilter="&actionRequired=true"
         searchFields={[
           { id: 'actionRequired=true', value: 'Action Required' },
           { id: 'status', value: 'Status' },

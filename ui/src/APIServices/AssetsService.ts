@@ -9,8 +9,14 @@ import { AssetType } from '../models/AssetType';
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
-const getAssets = async (params?: string, pageNum = 0, pageSize = 10) => {
+const getAssets = async (
+  customerID?: string,
+  params?: string,
+  pageNum = 0,
+  pageSize = 10
+) => {
   if (!params) params = '';
+  if (!customerID) customerID = '';
   try {
     const response = await axiosPrivate.get(
       `assets?page=${pageNum}&size=${pageSize}${params}`,

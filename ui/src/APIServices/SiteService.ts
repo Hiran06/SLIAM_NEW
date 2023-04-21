@@ -9,7 +9,14 @@ import { SiteType } from '../models/SiteType';
  * @returns
  * AxiosResponse which resolves either in an error or response data
  */
-const getSites = async () => {
+const getSites = async (
+  customerID?: string,
+  params?: string,
+  pageNum = 0,
+  pageSize = 10
+) => {
+  if (!params) params = '';
+  if (!customerID) customerID = '';
   try {
     const response = await axiosPrivate.get(`sites`, {});
     return response;
@@ -60,7 +67,13 @@ const deleteSiteByID = async (siteID: string) => {
  * AxiosResponse which resolves either in an error or response data
  */
 
-const getAllSitesByCustomerID = async (customerID: string) => {
+const getAllSitesByCustomerID = async (
+  customerID?: string,
+  params?: string,
+  pageNum = 0,
+  pageSize = 10
+) => {
+  if (!params) params = '';
   try {
     const response = await axiosPrivate.get(
       `sites/findByCustomer?customer=${customerID}`,

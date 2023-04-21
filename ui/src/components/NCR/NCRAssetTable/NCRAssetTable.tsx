@@ -37,21 +37,23 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData: AssetType[];
   columnParams?: ColumnsType<AssetType>;
   tableTitle?: string;
   tableAction: (actionRoute: string, actionID: string) => void;
   isCustomer?: boolean;
   searchFields?: { id: string; value: string }[];
+  tableFilter?: string;
+  tableData?: AssetType[];
 }
 
 const AssetTable: React.FC<tableDataProps> = ({
-  tableData,
   columnParams,
   tableTitle,
   tableAction,
   isCustomer,
   searchFields,
+  tableFilter,
+  tableData,
 }) => {
   const { singleClient } = useClient();
   const [loadingTable, setLoadingTable] = useState(false);
@@ -69,6 +71,8 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [isSubField, setIsSubField] = useState(false);
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const client = sessionStorage.getItem('customer');
 
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -303,9 +307,9 @@ const AssetTable: React.FC<tableDataProps> = ({
     } else {
       // eslint-disable-next-line no-lonely-if
       if (value !== '') {
-        apiPath = `&${selectSearchTerms}${searchField}=${value}`;
+        apiPath = `${selectSearchTerms}${searchField}=${value}&`;
       } else {
-        apiPath = `&${selectSearchTerms}`;
+        apiPath = `${selectSearchTerms}&`;
       }
     }
     try {
@@ -346,6 +350,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       setIsSubField(true);
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
+      setSearchValue('');
     } else {
       setIsSubField(false);
       setSearchFieldSub('Select Field');
@@ -435,7 +440,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   useEffect(() => {
-    fetchAssetTableData(tableParams.pagination);
+    fetchAssetTableData(tableParams.pagination, tableFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -459,6 +464,8 @@ const AssetTable: React.FC<tableDataProps> = ({
               size="large"
               allowClear
               onSearch={(e) => onSearch(e)}
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
           <br />

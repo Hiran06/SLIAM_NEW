@@ -68,10 +68,6 @@ const NCRCustomers = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // useEffect(() => {
-  //   fetchCustomerTableData();
-  // }, [successfulCustomerCreation]);
-
   const onCreateCustomer = async () => {
     setCreateLoading(true);
     try {
@@ -84,7 +80,6 @@ const NCRCustomers = () => {
       );
       setCreateLoading(false);
       setAddNewCustomerOpen(false);
-      // fetchCustomerTableData();
       return response;
     } catch (error: any) {
       console.log(error?.response.data);

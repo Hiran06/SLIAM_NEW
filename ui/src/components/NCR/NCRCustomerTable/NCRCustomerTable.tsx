@@ -128,6 +128,13 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleTableChange = (pagination: any) => {
+    fetchCustomerTableData({
+      current: pagination.current,
+      pageSize: pagination.pageSize,
+    });
+  };
+
   const onSearch = async (value: string) => {
     setLoadingTable(true);
     try {
@@ -182,6 +189,13 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
             rowKey={(record) => record.customerNbr!}
             dataSource={data}
             loading={loadingTable}
+            onChange={handleTableChange}
+            pagination={{
+              defaultPageSize: 10,
+              total: tableParams.pagination?.total,
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+            }}
           />
         </Card>
       </Col>

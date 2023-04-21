@@ -76,23 +76,6 @@ const ClientAssets = () => {
     });
   };
 
-  const fetchAssetTableData = async () => {
-    try {
-      const response = await AssetsService.getAssetByCustomerID(
-        clientId as string
-      );
-      setData(response.data);
-    } catch (error: any) {
-      setData([]);
-      console.log(error);
-    }
-  };
-
-  useEffect(() => {
-    fetchAssetTableData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const getSingleAssetView = (assetID: string) => {
     navigate(`${assetID}`);
   };
@@ -109,8 +92,6 @@ const ClientAssets = () => {
         'Success',
         'Asset created successfully'
       );
-
-      fetchAssetTableData();
       return response;
     } catch (error) {
       setLoadingButton(false);
@@ -129,7 +110,7 @@ const ClientAssets = () => {
                 type="primary"
                 onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
               >
-                Create New Asset
+                Create New Asset 1
               </Button>
             </div>
           </Col>
@@ -137,6 +118,7 @@ const ClientAssets = () => {
             tableData={data!}
             tableAction={getSingleAssetView}
             tableTitle="Assets"
+            isCustomer
             searchFields={[
               { id: 'actionRequired=true', value: 'Action Required' },
               { id: 'status', value: 'Status' },
