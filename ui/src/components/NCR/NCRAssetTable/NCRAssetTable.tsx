@@ -411,19 +411,6 @@ const AssetTable: React.FC<tableDataProps> = ({
   const axiosPrivate = useAxiosPrivate();
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
     try {
-      // const response = await AssetsService.getAssets(
-      //   filters,
-      //   pageParams.current - 1,
-      //   pageParams.pageSize
-      // );
-      // setData(response.data);
-      // setTableParams({
-      //   pagination: {
-      //     current: pageParams.current,
-      //     pageSize: pageParams.pageSize,
-      //     total: Number(response.headers['x-total-count']),
-      //   },
-      // });
       axiosPrivate({
         method: 'GET',
         url: '/assets',
