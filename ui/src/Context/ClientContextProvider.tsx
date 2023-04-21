@@ -33,12 +33,12 @@ export const ClientProvider = ({ children }: any) => {
     navigate('/');
   };
 
-  useEffect(() => {
-    if (id !== '' || id !== undefined) {
-      getClientById(id!);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  // useEffect(() => {
+  //   if (id !== '' || id !== undefined) {
+  //     getClientById(id!);
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [id]);
 
   return (
     // eslint-disable-next-line react/jsx-no-constructed-context-values

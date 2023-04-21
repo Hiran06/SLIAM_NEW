@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import { axiosDefault } from '../api/axios';
+import { axiosPrivate } from '../api/axios';
 import { ContractType } from '../models/ContractType';
 import { ServiceType } from '../models/ServiceType';
 
@@ -14,7 +14,7 @@ const getContracts = async (params?: string) => {
   if (!params) params = '';
 
   try {
-    const response = await axiosDefault.get(`contracts${params}`, {});
+    const response = await axiosPrivate.get(`contracts${params}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -30,7 +30,7 @@ const getContracts = async (params?: string) => {
  */
 const createNewContract = async (contract: ContractType) => {
   try {
-    const response = await axiosDefault.post(`contracts`, contract);
+    const response = await axiosPrivate.post(`contracts`, contract);
     return response;
   } catch (error) {
     throw error;
@@ -46,7 +46,7 @@ const createNewContract = async (contract: ContractType) => {
  */
 const getContractByID = async (contractID: string) => {
   try {
-    const response = await axiosDefault.get(`contracts/${contractID}`, {});
+    const response = await axiosPrivate.get(`contracts/${contractID}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -62,7 +62,7 @@ const getContractByID = async (contractID: string) => {
  */
 const deleteContract = async (contractID: string) => {
   try {
-    const response = await axiosDefault.delete(`contracts/${contractID}`, {});
+    const response = await axiosPrivate.delete(`contracts/${contractID}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -78,7 +78,7 @@ const deleteContract = async (contractID: string) => {
  */
 const updateContract = async (contractID: string, contract: ContractType) => {
   try {
-    const response = await axiosDefault.put(
+    const response = await axiosPrivate.put(
       `contracts/${contractID}`,
       contract
     );
@@ -90,7 +90,7 @@ const updateContract = async (contractID: string, contract: ContractType) => {
 
 const getContractServiceByID = async (contractID: string) => {
   try {
-    const response = await axiosDefault.get(
+    const response = await axiosPrivate.get(
       `contracts/services/${contractID}`,
       {}
     );
@@ -102,7 +102,7 @@ const getContractServiceByID = async (contractID: string) => {
 
 const getAllActiveContractServices = async (contractID: string) => {
   try {
-    const response = await axiosDefault.get(
+    const response = await axiosPrivate.get(
       `contracts/${contractID}/services`,
       {}
     );
@@ -117,7 +117,7 @@ const deleteContractServiceById = async (
   serviceID: string
 ) => {
   try {
-    const response = await axiosDefault.delete(
+    const response = await axiosPrivate.delete(
       `contracts/${contractID}/services/${serviceID}`,
       {}
     );
@@ -129,7 +129,7 @@ const deleteContractServiceById = async (
 
 const acceptContract = async (contractID: string) => {
   try {
-    const response = await axiosDefault.put(
+    const response = await axiosPrivate.put(
       `contracts/${contractID}/accept`,
       {}
     );
@@ -141,7 +141,7 @@ const acceptContract = async (contractID: string) => {
 
 const rejectContract = async (contractID: string) => {
   try {
-    const response = await axiosDefault.put(
+    const response = await axiosPrivate.put(
       `contracts/${contractID}/reject`,
       {}
     );
@@ -156,7 +156,7 @@ const createContractService = async (
   service: ServiceType
 ) => {
   try {
-    const response = await axiosDefault.post(
+    const response = await axiosPrivate.post(
       `contracts/${contractID}/services`,
       service
     );
@@ -168,7 +168,7 @@ const createContractService = async (
 
 const getAllContractsByCustomer = async (customerID: string) => {
   try {
-    const response = await axiosDefault.get(
+    const response = await axiosPrivate.get(
       `contracts?customerId=${customerID}`
     );
     return response;

@@ -2,19 +2,22 @@ import React, { useEffect, useRef, useState } from 'react';
 
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import { Button, Divider, Form, Input } from 'antd';
+import Cookies from 'js-cookie';
+import jwt from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
 
 import AuthServices from '../../APIServices/AuthServices';
 import Logo from '../../assets/images/ncr-black-logo.svg';
 import smallLogo from '../../assets/images/ncr-green-logo-small.png';
 import './Login.scss';
+import useAuth from '../../hooks/useAuth';
 
 const Login = () => {
   const userRef = useRef<any>(null);
   const errRef = useRef<HTMLParagraphElement>(null);
   const navigate = useNavigate();
   const [showRegister, setShowRegister] = useState<boolean>(false);
-
+  const { setAuth } = useAuth();
   const [username, setUsername] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [errMsg, setErrMsg] = useState<string>('');
@@ -67,21 +70,37 @@ const Login = () => {
         username,
         password,
       });
-      setLoading(false);
-      if (response.status === 200) {
-        sessionStorage.setItem('token', response.data.access_token);
-        navigate('ncr');
-      }
-    } catch (error: any) {
-      setLoading(false);
-      if (error.response.status === 401) {
-        setIsError(true);
-        setErrMsg('Please check your username and password are correct');
+      const accessToken = response?.data?.access_token;
+      const refreshToken = response?.data?.refresh_token;
+      const decodedUser = jwt(accessToken);
+      const roles = (decodedUser as any)?.realm_access.roles;
+      setAuth({
+        username,
+        password,
+        roles,
+        accessToken,
+      });
+      // WARN: this is a no-no from security point of view
+      // Ideally the refreshToken should come as an httpOnly cookie
+      await sessionStorage.setItem('refreshToken', refreshToken); // expires in 30min
+      setUsername('');
+      setPassword('');
+      navigate('/ncr');
+    } catch (err: any) {
+      console.error(err);
+      if (!err?.response) {
+        setErrMsg('No Server Response');
+      } else if (err.response?.status === 400) {
+        setErrMsg('Invalid Username or Password');
+      } else if (err.response?.status === 401) {
+        setErrMsg('Unauthorized');
       } else {
-        setIsError(true);
-        setErrMsg('Something went wrong, please try again later');
+        setErrMsg('Login Failed');
       }
-      errRef.current?.focus();
+      const errMsgNode = errRef.current;
+      errMsgNode?.focus();
+    } finally {
+      setLoading(false);
     }
   };
 

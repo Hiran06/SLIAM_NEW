@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 
-// eslint-disable-next-line import/no-extraneous-dependencies
-import { ReactKeycloakProvider, useKeycloak } from '@react-keycloak/web';
+import { ReactKeycloakProvider } from '@react-keycloak/web';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
-import AuthContext from './auth/AuthProvider';
-import Loader from './components/Loader/Loader';
+import AuthProvider from './auth/AuthProvider';
 import Login from './components/Login/Login';
 import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
 import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
@@ -23,88 +21,86 @@ const App = () => {
     boolean | null
   >(null);
 
+  const eventLogger = (event: unknown, error: unknown) => {
+    console.log('onKeycloakEvent', event, error);
+  };
+
+  const tokenLogger = (tokens: unknown) => {
+    console.log('onKeycloakTokens', tokens);
+  };
+
   return (
     <>
       <main>
-        <ReactKeycloakProvider
-          authClient={keycloak}
-          onTokens={({ token }: any) => {
-            sessionStorage.setItem('token', token);
-          }}
-        >
-          <AuthContext.Provider
-            // eslint-disable-next-line react/jsx-no-constructed-context-values
-            value={{ userIsAuthenticated, setUserIsAuthenticated }}
-          >
-            <Router>
-              <ClientProvider>
-                <ScrollToTop />
-                <Routes>
-                  <Route path="/" element={<Login />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                  <Route path="/ncr" element={<DashboardNCR />}>
-                    {NCRRoutes.map((route) => {
-                      if (
-                        route.routeType === routeType.ncr ||
-                        route.routeType === routeType.ncrClient
-                      )
-                        return (
-                          <Route
-                            key={routeType.ncr}
-                            path={route.path}
-                            element={route.element}
-                          />
-                        );
-                    })}
-                    {/* NESTED PROJECT ROUTES */}
+        <ReactKeycloakProvider authClient={keycloak} onEvent={eventLogger}>
+          <Router>
+            <ClientProvider>
+              <ScrollToTop />
+              <Routes>
+                <Route path="/" element={<Login />} />
+                <Route path="*" element={<NotFoundPage />} />
+                <Route path="/ncr" element={<DashboardNCR />}>
+                  {NCRRoutes.map((route) => {
+                    if (
+                      route.routeType === routeType.ncr ||
+                      route.routeType === routeType.ncrClient
+                    )
+                      return (
+                        <Route
+                          key={routeType.ncr}
+                          path={route.path}
+                          element={route.element}
+                        />
+                      );
+                  })}
+                  {/* NESTED PROJECT ROUTES */}
 
-                    <Route
-                      path={ROUTES.CLIENT_PROFILE}
-                      element={<NCRClientDashboard />}
-                    >
-                      {NCRRoutes.map((route, index: any) => {
-                        if (route.routeType === routeType.client)
-                          return (
-                            <Route
-                              key={routeType.client}
-                              path={route.path}
-                              element={route.element}
-                            />
-                          );
-                      })}
-                    </Route>
-                    <Route
-                      path={ROUTES.USER_PROFILE}
-                      element={<NCRUserProfileWrapper />}
-                    >
-                      {NCRRoutes.map((route, index: any) => {
-                        if (route.routeType === routeType.client)
-                          return (
-                            <Route
-                              key={routeType.client}
-                              path={route.path}
-                              element={route.element}
-                            />
-                          );
-                      })}
-                    </Route>
-                  </Route>
-                  <Route path="/dashboard" element={<DashboardNCRClient />}>
-                    {NCRClientRoutes.map((route) => {
-                      if (route.routeType === routeType.ncrClient)
+                  <Route
+                    path={ROUTES.CLIENT_PROFILE}
+                    element={<NCRClientDashboard />}
+                  >
+                    {NCRRoutes.map((route, index: any) => {
+                      if (route.routeType === routeType.client)
                         return (
                           <Route
-                            key={routeType.ncrClient}
+                            key={routeType.client}
                             path={route.path}
                             element={route.element}
                           />
                         );
                     })}
                   </Route>
-                </Routes>
-              </ClientProvider>
-            </Router>
-          </AuthContext.Provider>
+                  <Route
+                    path={ROUTES.USER_PROFILE}
+                    element={<NCRUserProfileWrapper />}
+                  >
+                    {NCRRoutes.map((route, index: any) => {
+                      if (route.routeType === routeType.client)
+                        return (
+                          <Route
+                            key={routeType.client}
+                            path={route.path}
+                            element={route.element}
+                          />
+                        );
+                    })}
+                  </Route>
+                </Route>
+                <Route path="/dashboard" element={<DashboardNCRClient />}>
+                  {NCRClientRoutes.map((route) => {
+                    if (route.routeType === routeType.ncrClient)
+                      return (
+                        <Route
+                          key={routeType.ncrClient}
+                          path={route.path}
+                          element={route.element}
+                        />
+                      );
+                  })}
+                </Route>
+              </Routes>
+            </ClientProvider>
+          </Router>
         </ReactKeycloakProvider>
       </main>
     </>

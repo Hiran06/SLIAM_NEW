@@ -1,14 +1,14 @@
 import React, { createContext, useMemo, useState } from 'react';
 
+// TODO: move this to more appropriate place
+export enum UserRole {
+  admin = 'ncr-admin',
+}
+
 const AuthContext = createContext<any | null>(null);
-
-type AuthProps = {
-  children: React.ReactNode;
-};
-
-export const AuthProvider: React.FC<AuthProps> = ({
-  children,
-}): JSX.Element => {
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore next-line
+export const AuthProvider: React.FC = ({ children }): JSX.Element => {
   const [auth, setAuth] = useState({});
 
   const value = useMemo(() => {

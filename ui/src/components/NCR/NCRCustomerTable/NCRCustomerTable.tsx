@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 
 import AssetsService from '../../../APIServices/AssetsService';
 import CustomerService from '../../../APIServices/CustomerService';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../../models/CustomerType';
 
 interface TableParams {
@@ -46,7 +47,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
     },
   });
   const navigate = useNavigate();
-
+  const axiosPrivate = useAxiosPrivate();
   const getSingleCustomerView = (customerID: string) => {
     navigate(`/ncr/customers/${customerID}/overview`);
     sessionStorage.setItem('customer', customerID);
@@ -97,9 +98,16 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
   const fetchAssetTableData = async () => {
     setLoadingTable(true);
     try {
-      const response = await CustomerService.getCustomers();
-      setData(response.data);
-      setLoadingTable(false);
+      // const response = await CustomerService.getCustomers();
+      // setData(response.data);
+      // setLoadingTable(false);
+      axiosPrivate({
+        method: 'GET',
+        url: '/customers',
+      }).then((response) => {
+        setData(response.data);
+        setLoadingTable(false);
+      });
     } catch (error: any) {
       setData([]);
       setLoadingTable(false);
@@ -109,6 +117,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
 
   useEffect(() => {
     fetchAssetTableData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onSearch = async (value: string) => {

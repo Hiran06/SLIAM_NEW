@@ -24,6 +24,7 @@ import CustomerService from '../../../APIServices/CustomerService';
 import SiteService from '../../../APIServices/SiteService';
 import states from '../../../assets/dataStates';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import SiteSelector from '../../SiteSelector/SiteSelector';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
@@ -58,12 +59,19 @@ const NCRAssets = () => {
       description,
     });
   };
-
+  const axiosPrivate = useAxiosPrivate();
   const fetchAssetTableData = async () => {
     try {
-      const response = await AssetsService.getAssets();
-      setData(response.data);
-      setTableParams(response.headers);
+      // const response = await AssetsService.getAssets();
+      // setData(response.data);
+      // setTableParams(response.headers);
+      axiosPrivate({
+        method: 'GET',
+        url: '/assets',
+      }).then((response) => {
+        setData(response.data);
+        setTableParams(response.headers);
+      });
     } catch (error: any) {
       console.log(error);
     }

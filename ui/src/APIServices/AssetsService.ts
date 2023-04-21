@@ -1,5 +1,5 @@
 /* eslint-disable no-useless-catch */
-import { axiosDefault } from '../api/axios';
+import { axiosPrivate } from '../api/axios';
 import { AssetType } from '../models/AssetType';
 
 /**
@@ -12,7 +12,7 @@ import { AssetType } from '../models/AssetType';
 const getAssets = async (params?: string, pageNum = 0, pageSize = 10) => {
   if (!params) params = '';
   try {
-    const response = await axiosDefault.get(
+    const response = await axiosPrivate.get(
       `assets?page=${pageNum}&size=${pageSize}${params}`,
       {}
     );
@@ -31,7 +31,7 @@ const getAssets = async (params?: string, pageNum = 0, pageSize = 10) => {
  */
 const createNewAsset = async (asset: AssetType) => {
   try {
-    const response = await axiosDefault.post(`assets`, {
+    const response = await axiosPrivate.post(`assets`, {
       ...asset,
       contract: null,
     });
@@ -50,7 +50,7 @@ const createNewAsset = async (asset: AssetType) => {
  */
 const getAssetByID = async (assetID: string) => {
   try {
-    const response = await axiosDefault.get(`assets/${assetID}`, {});
+    const response = await axiosPrivate.get(`assets/${assetID}`, {});
     return response;
   } catch (error) {
     throw error;
@@ -67,7 +67,7 @@ const getAssetByID = async (assetID: string) => {
 const getAssetHistory = async (assetID: string, params?: string) => {
   if (!params) params = '';
   try {
-    const response = await axiosDefault.get(
+    const response = await axiosPrivate.get(
       `assets/${assetID}/history${params}`,
       {}
     );
@@ -87,7 +87,7 @@ const getAssetHistory = async (assetID: string, params?: string) => {
  */
 const deleteAsset = async (assetID: string) => {
   try {
-    const response = await axiosDefault.delete(`assets/${assetID}`);
+    const response = await axiosPrivate.delete(`assets/${assetID}`);
     return response;
   } catch (error) {
     throw error;
@@ -103,7 +103,7 @@ const deleteAsset = async (assetID: string) => {
  */
 const updateAsset = async (assetID: string, asset: AssetType) => {
   try {
-    const response = await axiosDefault.put(`assets/${assetID}`, asset);
+    const response = await axiosPrivate.put(`assets/${assetID}`, asset);
     return response;
   } catch (error) {
     throw error;
@@ -121,7 +121,7 @@ const updateAsset = async (assetID: string, asset: AssetType) => {
 
 const getAssetsByContractID = async (contractID: string) => {
   try {
-    const response = await axiosDefault.get(
+    const response = await axiosPrivate.get(
       `/assets?contractId=${contractID}`,
       {}
     );
@@ -133,7 +133,7 @@ const getAssetsByContractID = async (contractID: string) => {
 
 const getAssetByCustomerID = async (customerID: string) => {
   try {
-    const response = await axiosDefault.get(
+    const response = await axiosPrivate.get(
       `/assets?customerId=${customerID}`,
       {}
     );
@@ -153,7 +153,7 @@ const getAssetByCustomerID = async (customerID: string) => {
 
 const acceptProposal = async (assetID: string, proposalID: string) => {
   try {
-    const response = await axiosDefault.patch(
+    const response = await axiosPrivate.patch(
       `assets/${assetID}/proposal/${proposalID}/accept`,
       {}
     );
@@ -173,7 +173,7 @@ const acceptProposal = async (assetID: string, proposalID: string) => {
 
 const rejectProposal = async (assetID: string, proposalID: string) => {
   try {
-    const response = await axiosDefault.patch(
+    const response = await axiosPrivate.patch(
       `assets/${assetID}/proposal/${proposalID}/reject`,
       {}
     );
@@ -185,7 +185,7 @@ const rejectProposal = async (assetID: string, proposalID: string) => {
 
 const getAssetsByStatus = async (status: string, customerID?: string) => {
   try {
-    const response = await axiosDefault.get(`assets?status=${status}`, {
+    const response = await axiosPrivate.get(`assets?status=${status}`, {
       params: { customerId: customerID },
     });
     return response;
@@ -196,7 +196,7 @@ const getAssetsByStatus = async (status: string, customerID?: string) => {
 
 const getPendingActions = async (assetID: string) => {
   try {
-    const response = await axiosDefault.get(
+    const response = await axiosPrivate.get(
       `assets/${assetID}/pending-action`,
       {}
     );

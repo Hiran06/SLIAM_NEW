@@ -22,6 +22,7 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 
 import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import AssetActions from '../../AssetActions/AssetActions';
@@ -407,21 +408,39 @@ const AssetTable: React.FC<tableDataProps> = ({
       )}
     </>
   );
-
+  const axiosPrivate = useAxiosPrivate();
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
     try {
-      const response = await AssetsService.getAssets(
-        filters,
-        pageParams.current - 1,
-        pageParams.pageSize
-      );
-      setData(response.data);
-      setTableParams({
-        pagination: {
-          current: pageParams.current,
+      // const response = await AssetsService.getAssets(
+      //   filters,
+      //   pageParams.current - 1,
+      //   pageParams.pageSize
+      // );
+      // setData(response.data);
+      // setTableParams({
+      //   pagination: {
+      //     current: pageParams.current,
+      //     pageSize: pageParams.pageSize,
+      //     total: Number(response.headers['x-total-count']),
+      //   },
+      // });
+      axiosPrivate({
+        method: 'GET',
+        url: '/assets',
+        params: {
+          filters,
+          page: pageParams.current - 1,
           pageSize: pageParams.pageSize,
-          total: Number(response.headers['x-total-count']),
         },
+      }).then((response) => {
+        setData(response.data);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
       });
     } catch (error: any) {
       console.log(error);
