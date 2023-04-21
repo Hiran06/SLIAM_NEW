@@ -95,28 +95,36 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
     },
   ];
 
-  const fetchAssetTableData = async () => {
+  const fetchCustomerTableData = async (pageParams: any, filters?: any) => {
     setLoadingTable(true);
     try {
-      // const response = await CustomerService.getCustomers();
-      // setData(response.data);
-      // setLoadingTable(false);
       axiosPrivate({
         method: 'GET',
         url: '/customers',
+        params: {
+          filters,
+          page: pageParams.current - 1,
+          pageSize: pageParams.pageSize,
+        },
       }).then((response) => {
         setData(response.data);
         setLoadingTable(false);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
       });
     } catch (error: any) {
-      setData([]);
-      setLoadingTable(false);
       console.log(error);
+      setLoadingTable(false);
     }
   };
 
   useEffect(() => {
-    fetchAssetTableData();
+    fetchCustomerTableData(tableParams.pagination);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

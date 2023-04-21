@@ -60,40 +60,24 @@ const NCRAssets = () => {
     });
   };
   const axiosPrivate = useAxiosPrivate();
-  const fetchAssetTableData = async () => {
-    try {
-      // const response = await AssetsService.getAssets();
-      // setData(response.data);
-      // setTableParams(response.headers);
-      axiosPrivate({
-        method: 'GET',
-        url: '/assets',
-      }).then((response) => {
-        setData(response.data);
-        setTableParams(response.headers);
-      });
-    } catch (error: any) {
-      console.log(error);
-    }
-  };
-
-  useEffect(() => {
-    // fetchAssetTableData();
-  }, []);
-
   const onCreateAsset = async () => {
     setCreateLoading(true);
     try {
-      const response = await AssetsService.createNewAsset(newAsset!);
-      setSuccessfulAssetCreation(true);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Asset created successfully'
-      );
-      setCreateLoading(false);
-      fetchAssetTableData();
-      return response;
+      axiosPrivate({
+        method: 'POST',
+        url: '/assets',
+        params: {
+          asset: newAsset,
+          contract: null,
+        },
+      }).then((response) => {
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset created successfully'
+        );
+        setCreateLoading(false);
+      });
     } catch (error: any) {
       console.log(error?.response.data);
       setErrorAssetCreation(true);

@@ -145,13 +145,7 @@ const SingleAsset = () => {
     {
       label: 'Asset History',
       key: 'asset-history',
-      children: (
-        <AssetActionHistory
-          mapData={mapData!}
-          singleAsset={singleAsset!}
-          tab={current}
-        />
-      ),
+      children: <AssetActionHistory singleAsset={singleAsset!} tab={current} />,
     },
     {
       label: 'Location History',
