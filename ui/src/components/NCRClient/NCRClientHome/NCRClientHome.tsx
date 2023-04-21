@@ -10,9 +10,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 
 import './NCRClientHome.scss';
 
-import AssetsService from '../../../APIServices/AssetsService';
 import CustomerService from '../../../APIServices/CustomerService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { CustomerType } from '../../../models/CustomerType';
 import { samplePinDataObj } from '../../../models/PinDataType';
@@ -30,18 +30,20 @@ const NCRClientHome = () => {
   const location = useLocation();
   const lastSegment = location.pathname.split('/').pop();
   const client = sessionStorage.getItem('customer');
-
+  const axiosPrivate = useAxiosPrivate();
   const fetchAssetByStatus = async (status: string) => {
     try {
-      const response = await AssetsService.getAssets(
-        `customerId=${client}&${status}&`
-      );
-      if (status === 'PendingApproval') {
-        setAssetPending(response.headers['x-total-count']);
-      }
-      if (status === 'ActionRequired=true') {
-        setAssetActions(response.headers['x-total-count']);
-      }
+      axiosPrivate({
+        method: 'GET',
+        url: `customerId=${client}&${status}`,
+      }).then((response: any) => {
+        if (status === 'PendingApproval') {
+          setAssetPending(response.headers['x-total-count']);
+        }
+        if (status === 'ActionRequired=true') {
+          setAssetActions(response.headers['x-total-count']);
+        }
+      });
     } catch (error: any) {
       console.log(error);
     }

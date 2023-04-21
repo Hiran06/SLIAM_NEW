@@ -20,7 +20,6 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 
-import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
@@ -73,7 +72,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const client = sessionStorage.getItem('customer');
-
+  const axiosPrivate = useAxiosPrivate();
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -119,8 +118,12 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const getAssetActions = async (ID: string, serial: string) => {
     try {
-      const response = await AssetsService.getAssetByID(ID);
-      setSingleAsset(response.data);
+      axiosPrivate({
+        method: 'GET',
+        url: `/assets/${ID}`,
+      }).then((response) => {
+        setSingleAsset(response.data);
+      });
     } catch (error) {
       console.log(error);
     }
@@ -299,7 +302,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const onSearch = async (value: string) => {
+  const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
     let apiPath: string;
     if (isCustomer) {
@@ -307,15 +310,30 @@ const AssetTable: React.FC<tableDataProps> = ({
     } else {
       // eslint-disable-next-line no-lonely-if
       if (value !== '') {
-        apiPath = `${selectSearchTerms}${searchField}=${value}&`;
+        apiPath = `${selectSearchTerms}${searchField}=${value}`;
       } else {
-        apiPath = `${selectSearchTerms}&`;
+        apiPath = `${selectSearchTerms}`;
       }
     }
     try {
-      const response = await AssetsService.getAssets(apiPath);
-      setData(response.data);
-      setLoadingTable(false);
+      axiosPrivate({
+        method: 'GET',
+        url: `/assets?${apiPath}`,
+        params: {
+          page: pageParams!.current - 1,
+          size: pageParams?.pageSize,
+        },
+      }).then((response) => {
+        setData(response.data);
+        setLoadingTable(false);
+        setTableParams({
+          pagination: {
+            current: tableParams.pagination!.current! - 1,
+            pageSize: tableParams.pagination?.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
       console.log(error);
       setData([]);
@@ -413,23 +431,27 @@ const AssetTable: React.FC<tableDataProps> = ({
       )}
     </>
   );
-  const axiosPrivate = useAxiosPrivate();
+
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
+    const { current, pageSize } = pageParams;
+    setLoadingTable(true);
+    const pageIndex = current - 1;
     try {
       axiosPrivate({
         method: 'GET',
         url: '/assets',
         params: {
           filters,
-          page: pageParams.current - 1,
-          pageSize: pageParams.pageSize,
+          page: pageIndex,
+          size: pageSize,
         },
       }).then((response) => {
         setData(response.data);
+        setLoadingTable(false);
         setTableParams({
           pagination: {
-            current: pageParams.current,
-            pageSize: pageParams.pageSize,
+            current: pageIndex,
+            pageSize,
             total: Number(response.headers['x-total-count']),
           },
         });
@@ -463,7 +485,7 @@ const AssetTable: React.FC<tableDataProps> = ({
               className={`${disableSearch ? 'disabled' : ''}`}
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e)}
+              onSearch={(e) => onSearch(e, tableParams.pagination)}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />

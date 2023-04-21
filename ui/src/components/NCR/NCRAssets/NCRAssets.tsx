@@ -19,7 +19,6 @@ import {
 import { ColumnsType } from 'antd/lib/table';
 import { useNavigate } from 'react-router-dom';
 
-import AssetsService from '../../../APIServices/AssetsService';
 import CustomerService from '../../../APIServices/CustomerService';
 import SiteService from '../../../APIServices/SiteService';
 import states from '../../../assets/dataStates';
@@ -48,6 +47,7 @@ const NCRAssets = () => {
   const [openSearchModal, setOpenSearchModal] = useState(false);
   const navigate = useNavigate();
   const { singleClient } = useClient();
+  const axiosPrivate = useAxiosPrivate();
   const [selectedSite, setSelectedSite] = useState<any>();
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -59,7 +59,7 @@ const NCRAssets = () => {
       description,
     });
   };
-  const axiosPrivate = useAxiosPrivate();
+
   const onCreateAsset = async () => {
     setCreateLoading(true);
     try {

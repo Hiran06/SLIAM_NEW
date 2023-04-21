@@ -16,7 +16,6 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import AssetsService from '../../../APIServices/AssetsService';
 import CustomerService from '../../../APIServices/CustomerService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../../models/CustomerType';

@@ -17,7 +17,6 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import AssetsService from '../../APIServices/AssetsService';
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../models/CustomerType';
 import { ServiceType } from '../../models/ServiceType';
@@ -120,15 +119,18 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
   const setAcceptProposal = async (assetNum: string, proposalID: string) => {
     setApprovalLoading(true);
     try {
-      const response = await AssetsService.acceptProposal(assetNum, proposalID);
-      setApprovalLoading(false);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Asset proposal accepted successfully'
-      );
-      getPendingItems(tableParams.pagination, assetID);
-      return response;
+      axiosPrivate({
+        method: 'PUT',
+        url: `assets/${assetNum}/proposal/${proposalID}/accept`,
+      }).then((response) => {
+        setApprovalLoading(false);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset proposal accepted successfully'
+        );
+        getPendingItems(tableParams.pagination, assetID);
+      });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
       setApprovalLoading(false);
@@ -139,14 +141,19 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
   const setRejectProposal = async (assetNum: string, proposalID: string) => {
     setRejectLoading(true);
     try {
-      const response = await AssetsService.rejectProposal(assetNum, proposalID);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Asset proposal rejected successfully'
-      );
-      setRejectLoading(false);
-      getPendingItems(tableParams.pagination, assetID);
+      axiosPrivate({
+        method: 'PUT',
+        url: `assets/${assetNum}/proposal/${proposalID}/reject`,
+      }).then((response) => {
+        setApprovalLoading(false);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset proposal rejected successfully'
+        );
+        setRejectLoading(false);
+        getPendingItems(tableParams.pagination, assetID);
+      });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
       setRejectLoading(false);

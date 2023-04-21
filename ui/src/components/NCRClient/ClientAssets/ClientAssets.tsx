@@ -24,9 +24,9 @@ import { ColumnsType } from 'antd/lib/table';
 import { useNavigate } from 'react-router-dom';
 
 import SingleAssetClient from './SingleAssetClient';
-import AssetsService from '../../../APIServices/AssetsService';
 import states from '../../../assets/dataStates';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
@@ -62,7 +62,9 @@ const ClientAssets = () => {
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [data, setData] = useState<AssetType[]>();
   const clientId = sessionStorage.getItem('customer');
-
+  const axiosPrivate = useAxiosPrivate();
+  const [errorAssetCreation, setErrorAssetCreation] = useState(false);
+  const [createLoading, setCreateLoading] = useState(false);
   const [api, contextHolder] = notification.useNotification();
   const navigate = useNavigate();
   const openNotificationWithIcon = (
@@ -81,21 +83,41 @@ const ClientAssets = () => {
   };
 
   const onCreateAsset = async () => {
-    setLoadingButton(true);
-    // setNewAsset({ ...newAsset!, owner: clientID });
+    setCreateLoading(true);
     try {
-      setLoadingButton(false);
-      const response = await AssetsService.createNewAsset(newAsset!);
-      setAddNewAssetOpen(false);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Asset created successfully'
-      );
-      return response;
-    } catch (error) {
-      setLoadingButton(false);
-      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
+      axiosPrivate({
+        method: 'POST',
+        url: '/assets',
+        params: {
+          asset: newAsset,
+          contract: null,
+        },
+      }).then((response) => {
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset created successfully'
+        );
+        setCreateLoading(false);
+      });
+    } catch (error: any) {
+      console.log(error?.response.data);
+      setErrorAssetCreation(true);
+      if (error.response.data.status === 400) {
+        openNotificationWithIcon(
+          'error',
+          `Error please check your form fields`,
+          'Asset creation failed'
+        );
+      } else {
+        openNotificationWithIcon(
+          'error',
+          `${error?.response.data.message}`,
+          'Asset creation failed'
+        );
+      }
+
+      setCreateLoading(false);
       return error;
     }
   };

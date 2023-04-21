@@ -20,17 +20,19 @@ import {
   Space,
   Table,
   Tabs,
-  TabsProps,
   Tag,
   notification,
+  TablePaginationConfig,
+  TabsProps,
 } from 'antd';
+import { FilterValue } from 'antd/lib/table/interface';
 import { LatLngTuple } from 'leaflet';
 import './SingleClientContract.scss';
 import { useNavigate, Link, redirect, useLocation } from 'react-router-dom';
 
-import AssetsService from '../../../APIServices/AssetsService';
 import ContractsService from '../../../APIServices/ContractsService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
@@ -42,6 +44,13 @@ import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 import ContractAssets from '../ContractAssets/ContractAssets';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
+interface TableParams {
+  pagination?: TablePaginationConfig;
+  sortField?: string;
+  sortOrder?: string;
+  filters?: Record<string, FilterValue>;
+}
 
 const SingleClientContract = () => {
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
@@ -57,19 +66,15 @@ const SingleClientContract = () => {
   const [openAddService, setOpenAddService] = useState(false);
   const [contractService, setContractService] = useState<ServiceType>();
   const [current, setCurrent] = useState('');
-
+  const axiosPrivate = useAxiosPrivate();
   const [api, contextHolder] = notification.useNotification();
-
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
+  const [tableParams, setTableParams] = useState<TableParams>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
+  const [loadingTable, setLoadingTable] = useState(false);
   const onChange = (e: any) => {
     setCurrent(e.key);
   };
@@ -105,11 +110,29 @@ const SingleClientContract = () => {
     setAssetMismatchData(newMismatch);
     setAssetVerifiedData(newVerified);
   };
-  const fetchAssetTableData = async () => {
+
+  const fetchAssetTableData = async (pageParams: any, filters?: any) => {
+    setLoadingTable(true);
     try {
-      const response = await AssetsService.getAssetsByContractID(contractID);
-      setAssetData(response.data);
-      sortMismatchedData(response.data);
+      axiosPrivate({
+        method: 'GET',
+        url: '/assets',
+        params: {
+          filters,
+          page: pageParams!.current - 1,
+          size: pageParams?.pageSize,
+        },
+      }).then((response) => {
+        setAssetData(response.data);
+        sortMismatchedData(response.data);
+        setTableParams({
+          pagination: {
+            current: pageParams!.current - 1,
+            pageSize: pageParams?.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
       console.log(error);
     }
@@ -130,7 +153,7 @@ const SingleClientContract = () => {
 
   useEffect(() => {
     fetchContractData();
-    fetchAssetTableData();
+    fetchAssetTableData(tableParams.pagination);
   }, []);
 
   const convertDate = (date: any) => {

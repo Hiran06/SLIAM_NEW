@@ -3,9 +3,6 @@ import React, { useState, useEffect } from 'react';
 import { Row, Col, Card, List, Tooltip } from 'antd';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
-import AssetsService from '../../../APIServices/AssetsService';
-import { useClient } from '../../../Context/ClientContextProvider';
-import { AssetType } from '../../../models/AssetType';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
 

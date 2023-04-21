@@ -4,9 +4,6 @@
 import React, { useEffect, useState } from 'react';
 
 import {
-  ArrowLeftOutlined,
-  BellFilled,
-  BellOutlined,
   ExclamationCircleOutlined,
   CheckCircleOutlined,
 } from '@ant-design/icons';
@@ -15,37 +12,27 @@ import {
   Card,
   Col,
   Row,
-  Table,
   Modal,
   Form,
   Input,
   Radio,
   Select,
-  Breadcrumb,
   Drawer,
   Tabs,
   TabsProps,
   notification,
   Tag,
-  Empty,
 } from 'antd';
-import { LatLngTuple, map } from 'leaflet';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
-import MoveHistoryTable from './MoveHistoryTable';
-import { moveHistory1 } from './SampleMoveHistory';
-import AssetsService from '../../../APIServices/AssetsService';
-import ContractsService from '../../../APIServices/ContractsService';
-import states from '../../../assets/dataStates';
 import './SingleAsset.scss';
+import ContractsService from '../../../APIServices/ContractsService';
 import { useClient } from '../../../Context/ClientContextProvider';
-import { AssetMoveHistoryType } from '../../../models/AssetMoveHistoryType';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
-import { SiteType } from '../../../models/SiteType';
-import * as ROUTES from '../../../Routes/Routes';
 import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
@@ -57,9 +44,8 @@ import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleAsset = () => {
-  const { singleClient } = useClient();
   const [current, setCurrent] = useState('action-required');
-  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
+
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const [pendingItems, setPendingItems] = useState<[]>([]);
@@ -74,6 +60,7 @@ const SingleAsset = () => {
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const [updated, setUpdated] = useState(false);
+  const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
   const fetchAssetData = async (contractID: string) => {
@@ -99,9 +86,13 @@ const SingleAsset = () => {
   const getPendingItems = async (value: string) => {
     setLoadingItems(true);
     try {
-      const response = await AssetsService.getPendingActions(value);
-      setPendingItems(response.data);
-      setLoadingItems(false);
+      axiosPrivate({
+        method: 'GET',
+        url: `assets/${value}/pending-action`,
+      }).then((response) => {
+        setPendingItems(response.data);
+        setLoadingItems(false);
+      });
     } catch (error) {
       setLoadingItems(false);
       console.log(error);
@@ -110,10 +101,14 @@ const SingleAsset = () => {
 
   const fetchSingleAsset = async () => {
     try {
-      const response = await AssetsService.getAssetByID(assetID);
-      setSingleAsset(response.data);
-      getPendingItems(response.data.id);
-      fetchAssetData(response.data.contract.id);
+      axiosPrivate({
+        method: 'GET',
+        url: `/assets/${assetID}`,
+      }).then((response) => {
+        setSingleAsset(response.data);
+        getPendingItems(response.data.id);
+        fetchAssetData(response.data.contract.id);
+      });
     } catch (error) {
       console.log(error);
     }
@@ -178,18 +173,20 @@ const SingleAsset = () => {
   const deleteAsset = async () => {
     setLoadingDelete(true);
     try {
-      const response = await AssetsService.deleteAsset(assetID);
-      setTimeout(() => {
-        navigate(`/ncr/assets/`);
-        setLoadingDelete(false);
-      }, 3000);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Asset deletion successful'
-      );
-
-      return response;
+      axiosPrivate({
+        method: 'DELETE',
+        url: `/assets/${assetID}`,
+      }).then((response) => {
+        setTimeout(() => {
+          navigate(`/ncr/assets/`);
+          setLoadingDelete(false);
+        }, 3000);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset deletion successful'
+        );
+      });
     } catch (error) {
       setLoadingDelete(false);
       openNotificationWithIcon('error', 'Failed', 'Asset deletion failed');
@@ -199,15 +196,22 @@ const SingleAsset = () => {
 
   const updateAsset = async () => {
     try {
-      const response = await AssetsService.updateAsset(assetID, singleAsset!);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Asset update submitted for review'
-      );
-      setLoading(false);
-      setUpdated(true);
-      fetchSingleAsset();
+      axiosPrivate({
+        method: 'PUT',
+        url: `/assets/${assetID}`,
+        params: {
+          asset: singleAsset,
+        },
+      }).then((response) => {
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset update submitted for review'
+        );
+        setLoading(false);
+        setUpdated(true);
+        fetchSingleAsset();
+      });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
       setLoading(false);
