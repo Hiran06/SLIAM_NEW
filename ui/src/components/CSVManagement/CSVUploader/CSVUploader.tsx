@@ -5,7 +5,6 @@ import { InboxOutlined } from '@ant-design/icons';
 import { UploadProps, message, Select, Collapse } from 'antd';
 import Dragger from 'antd/lib/upload/Dragger';
 
-import CSVServices from '../../../APIServices/CSVServices';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 
 const CSVUploader = () => {
