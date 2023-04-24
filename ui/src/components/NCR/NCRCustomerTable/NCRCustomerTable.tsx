@@ -102,7 +102,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
         params: {
           filters,
           page: pageParams.current - 1,
-          pageSize: pageParams.pageSize,
+          size: pageParams.pageSize,
         },
       }).then((response) => {
         setData(response.data);
@@ -141,7 +141,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
         url: `/customers?${searchField}=${value}`,
         params: {
           page: pageParams.current - 1,
-          pageSize: pageParams.pageSize,
+          size: pageParams.pageSize,
         },
       }).then((response) => {
         setData(response.data);

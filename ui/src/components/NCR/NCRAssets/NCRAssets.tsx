@@ -16,7 +16,6 @@ import {
 import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import SiteService from '../../../APIServices/SiteService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
@@ -135,15 +134,6 @@ const NCRAssets = () => {
     }
   };
 
-  const fetchSites = async (search: string) => {
-    try {
-      const response = await SiteService.getSites();
-      setSites(response.data);
-      return response.data;
-    } catch (error: any) {
-      console.log(error);
-    }
-  };
   const setSelectedSiteAction = (site: any) => {
     setSelectedSite(site.id);
     setNewAsset({
@@ -158,7 +148,6 @@ const NCRAssets = () => {
 
   useEffect(() => {
     fetchCustomers('', tableParams.pagination);
-    fetchSites('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

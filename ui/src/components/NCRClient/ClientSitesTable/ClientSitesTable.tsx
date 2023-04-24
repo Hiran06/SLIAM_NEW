@@ -17,8 +17,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import SiteService from '../../../APIServices/SiteService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { SiteType } from '../../../models/SiteType';
 
 interface TableParams {
@@ -53,7 +53,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const { Option } = Select;
   const { Search } = Input;
   const client = sessionStorage.getItem('customer');
-
+  const axiosPrivate = useAxiosPrivate();
   const [dropdownItems, setDropdownItems] = useState([
     'ncrSiteId',
     'Name',
@@ -69,11 +69,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
 
   const getSingleSiteView = (siteID: string) => {
     navigate(`${siteID}`);
-  };
-
-  const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
   };
 
   const columns: ColumnsType<SiteType> = [
@@ -206,7 +201,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       },
     },
   ];
-  const onSearch = async (value: string) => {
+  const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
     let apiPath: string;
     if (!siteSelector) {
@@ -214,11 +209,24 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     } else {
       apiPath = `${searchField}=${value}`;
     }
-    console.log(apiPath);
     try {
-      const response = await SiteService.getSites(apiPath);
-      setData(response.data);
-      setLoadingTable(false);
+      axiosPrivate({
+        method: 'GET',
+        url: `sites?${apiPath}`,
+        params: {
+          page: pageParams.current - 1,
+          size: pageParams.pageSize,
+        },
+      }).then((response) => {
+        setData(response.data);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
       console.log(error);
       setData([]);
@@ -246,19 +254,22 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
 
   const fetchSiteTableData = async (pageParams: any, filters?: any) => {
     try {
-      const response = await SiteService.getSites(
-        siteSelector === false ? `customerId=${client}` : '',
-        filters,
-        pageParams.current - 1,
-        pageParams.pageSize
-      );
-      setData(response.data);
-      setTableParams({
-        pagination: {
-          current: pageParams.current,
-          pageSize: pageParams.pageSize,
-          total: Number(response.headers['x-total-count']),
+      axiosPrivate({
+        method: 'GET',
+        url: `sites`,
+        params: {
+          page: pageParams.current - 1,
+          size: pageParams.pageSize,
         },
+      }).then((response) => {
+        setData(response.data);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
       });
     } catch (error: any) {
       console.log(error);
@@ -288,7 +299,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
               enterButton="Search"
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e)}
+              onSearch={(e) => onSearch(e, tableParams.pagination)}
             />
           </div>
           <br />
