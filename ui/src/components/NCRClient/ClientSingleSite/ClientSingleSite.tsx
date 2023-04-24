@@ -26,9 +26,9 @@ import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
-import ContractsService from '../../../APIServices/ContractsService';
 import SitesService from '../../../APIServices/SiteService';
 import states from '../../../assets/dataStates';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
@@ -56,7 +56,7 @@ const ClientSingleSite = () => {
   const [serviceData, setServiceData] = useState<ServiceType[]>();
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [loadingServices, setLoadingServices] = useState(false);
-
+  const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
   const [deleteMessage, setDeleteMessage] = useState(
@@ -74,21 +74,21 @@ const ClientSingleSite = () => {
     });
   };
 
+  // `contracts/${contractID}/services`
+
   const fetchSiteData = async () => {
     setLoadingServices(true);
     try {
-      await ContractsService.getAllActiveContractServices(contractID!).then(
-        (response) => {
-          if (response.data.length >= 0) {
-            setServiceData(response.data);
-            setLoadingServices(false);
-          } else {
-            setLoadingServices(false);
-          }
-        }
-      );
-    } catch (error) {
+      axiosPrivate({
+        method: 'GET',
+        url: `contracts/${contractID}/services`,
+      }).then((response) => {
+        setServiceData(response.data);
+        setLoadingServices(false);
+      });
+    } catch (error: any) {
       console.log(error);
+      setLoadingServices(false);
     }
   };
 
@@ -160,21 +160,6 @@ const ClientSingleSite = () => {
   return (
     <Row gutter={20} className="h-full">
       {contextHolder}
-      {/* <Col span={24}>
-        <Breadcrumb style={{ margin: '16px 0' }}>
-          <Breadcrumb.Item>
-            <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <Link
-              to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.CLIENT_PROFILE}/${ROUTES.CLIENT_PROFILE_ASSETS}`}
-            >
-              Sites
-            </Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>Site: {singleSite?.id}</Breadcrumb.Item>
-        </Breadcrumb>
-      </Col> */}
       <Col span={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
@@ -465,24 +450,6 @@ const ClientSingleSite = () => {
               }}
             />
           </Form.Item>
-
-          {/* <Form.Item label="Expected Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item> */}
-          {/* <Form.Item label="Currently at destination?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
-            </Radio.Group>
-          </Form.Item> */}
         </Form>
       </Drawer>
       <Modal
@@ -514,31 +481,6 @@ const ClientSingleSite = () => {
         wish to Retire any Sites, select Update Site and set Retired to True.
         This action cannot be undone!
       </Modal>{' '}
-      {/* <Modal
-        title="Update Location"
-        open={openUpdateSiteLocationModal}
-        onCancel={() => setOpenUpdateSiteLocationModal(false)}
-      >
-        <Form>
-          <Form.Item label="Location">
-            <Input placeholder="Enter Location" />
-          </Form.Item>
-          <Form.Item label="Geo Location Co-ordinates">
-            <Input placeholder="Enter Geo Co-Ordinates" />
-          </Form.Item>
-          <Form.Item label="Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item>
-        </Form>
-      </Modal> */}
     </Row>
   );
 };

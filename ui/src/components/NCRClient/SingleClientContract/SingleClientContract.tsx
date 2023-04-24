@@ -30,7 +30,6 @@ import { LatLngTuple } from 'leaflet';
 import './SingleClientContract.scss';
 import { useNavigate, Link, redirect, useLocation } from 'react-router-dom';
 
-import ContractsService from '../../../APIServices/ContractsService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
@@ -43,8 +42,6 @@ import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 import ContractAssets from '../ContractAssets/ContractAssets';
 
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
-
 interface TableParams {
   pagination?: TablePaginationConfig;
   sortField?: string;
@@ -53,7 +50,6 @@ interface TableParams {
 }
 
 const SingleClientContract = () => {
-  const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [singleContract, setSingleContract] = useState<ContractType>()!;
   const contractID: string = window.location.pathname.split('/').pop()!;
 
@@ -62,8 +58,6 @@ const SingleClientContract = () => {
   const [assetMismatchData, setAssetMismatchData] = useState<AssetType[]>([]);
   const [assetVerifiedData, setAssetVerifiedData] = useState<AssetType[]>([]);
   const [serviceData, setServiceData] = useState<ServiceType[]>([]);
-  const [deleteLoading, setDeleteLoading] = useState(false);
-  const [openAddService, setOpenAddService] = useState(false);
   const [contractService, setContractService] = useState<ServiceType>();
   const [current, setCurrent] = useState('');
   const axiosPrivate = useAxiosPrivate();
@@ -141,10 +135,14 @@ const SingleClientContract = () => {
   const fetchContractData = async () => {
     setLoadingAssets(true);
     try {
-      const response = await ContractsService.getContractByID(contractID);
-      setServiceData(response.data.services);
-      setSingleContract(response.data);
-      setLoadingAssets(false);
+      axiosPrivate({
+        method: 'GET',
+        url: `contracts/${contractID}`,
+      }).then((response) => {
+        setServiceData(response.data.services);
+        setSingleContract(response.data);
+        setLoadingAssets(false);
+      });
     } catch (error) {
       setLoadingAssets(false);
       console.log(error);
@@ -163,11 +161,16 @@ const SingleClientContract = () => {
 
   const addService = async () => {
     try {
-      const response = await ContractsService.createContractService(
-        contractID,
-        contractService!
-      );
-      return response;
+      axiosPrivate({
+        method: 'PUT',
+        url: `contracts`,
+        params: {
+          id: contractID,
+          service: contractService!,
+        },
+      }).then((response) => {
+        return response;
+      });
     } catch (error) {
       console.log(error);
     }
@@ -175,21 +178,6 @@ const SingleClientContract = () => {
 
   return (
     <Row gutter={20} className="h-full">
-      {/* <Col span={24}>
-        <Breadcrumb style={{ margin: '16px 0' }}>
-          <Breadcrumb.Item>
-            <Link to={ROUTES.DASHBOARD_NCR_CLIENT}>Home</Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <Link
-              to={`${ROUTES.DASHBOARD_NCR_CLIENT}/${ROUTES.CLIENT_CONTRACTS}`}
-            >
-              Contracts
-            </Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>Contract: {singleContract?.id}</Breadcrumb.Item>
-        </Breadcrumb>
-      </Col> */}
       <Col span={4}>
         <Card id="ContractProps">
           <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>

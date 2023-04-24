@@ -17,8 +17,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate, useLocation } from 'react-router-dom';
 
-import ContractService from '../../../APIServices/ContractsService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
 import { CustomerType } from '../../../models/CustomerType';
 
@@ -30,7 +30,7 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData: ContractType[];
+  tableData?: ContractType[];
   searchFields?: { id: string; value: string }[];
   isCustomer?: boolean;
 }
@@ -47,7 +47,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const [loadingTable, setLoadingTable] = useState(false);
   const { Search } = Input;
   const { Option } = Select;
-
+  const axiosPrivate = useAxiosPrivate();
   const dashboard = location.pathname.split('/')[1];
   const lastSegment = location.pathname.split('/').pop();
   const clientID = sessionStorage.getItem('clientID');
@@ -76,60 +76,37 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     }
   };
 
-  // const fetchContractTableData = async () => {
-  //   setLoading(true);
-  //   let apiPath: string;
-
-  //   if (isCustomer) {
-  //     apiPath = `?customerId=${singleClient?.id}`;
-  //   } else {
-  //     apiPath = ``;
-  //   }
-  //   try {
-  //     const response = await ContractService.getContracts(apiPath);
-  //     setData(response.data);
-  //     setTableParams({
-  //       ...tableParams,
-  //       pagination: {
-  //         ...tableParams.pagination,
-  //         total: Number(response.headers['x-total-count']),
-  //         // 200 is mock data, you should read it from server
-  //         // total: data.totalCount,
-  //       },
-  //     });
-  //     setLoading(false);
-  //   } catch (error: any) {
-  //     setData([]);
-  //     console.log(error);
-  //     setLoading(false);
-  //   }
-  // };
-  // useEffect(() => {
-  //   fetchContractTableData();
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, []);
-
   const fetchContractTableData = async (pageParams: any, filters?: any) => {
+    setLoading(true);
+    let apiPath: string;
+    if (isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}`;
+    } else {
+      apiPath = ``;
+    }
     try {
-      const response = await ContractService.getContracts(
-        singleClient?.id !== undefined && isCustomer
-          ? `customerId=${singleClient?.id}`
-          : '',
-        filters,
-        pageParams.current - 1,
-        pageParams.pageSize
-      );
-      setData(response.data);
-      console.log('called', response.headers['x-total-count']);
-      setTableParams({
-        pagination: {
-          current: pageParams.current,
-          pageSize: pageParams.pageSize,
-          total: Number(response.headers['x-total-count']),
+      axiosPrivate({
+        method: 'GET',
+        url: `contracts${apiPath}`,
+        params: {
+          filters,
+          page: pageParams.current - 1,
+          size: pageParams.pageSize,
         },
+      }).then((response) => {
+        setData(response.data);
+        setLoading(false);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
       });
     } catch (error: any) {
       console.log(error);
+      setLoadingTable(false);
     }
   };
 
@@ -236,7 +213,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const onSearch = async (value: string) => {
+  const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
     let apiPath: string;
     if (isCustomer) {
@@ -245,12 +222,26 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       apiPath = `?${searchField}=${value}`;
     }
     try {
-      const response = await ContractService.getContracts(apiPath);
-      setData(response.data);
-      setLoadingTable(false);
+      axiosPrivate({
+        method: 'GET',
+        url: `contracts${apiPath}`,
+        params: {
+          page: pageParams!.current - 1,
+          size: pageParams?.pageSize,
+        },
+      }).then((response) => {
+        setData(response.data);
+        setLoadingTable(false);
+        setTableParams({
+          pagination: {
+            current: tableParams.pagination!.current! - 1,
+            pageSize: tableParams.pagination?.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
       console.log(error);
-      setData([]);
       setLoadingTable(false);
     }
   };
@@ -283,7 +274,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
               enterButton="Search"
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e)}
+              onSearch={(e) => onSearch(e, tableParams.pagination)}
             />
           </div>
           <br />

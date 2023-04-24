@@ -1,41 +1,33 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
-import { ArrowLeftOutlined } from '@ant-design/icons';
 import {
   Button,
   Card,
   Col,
   Row,
-  Table,
   Modal,
   Form,
   Input,
   Radio,
   Select,
-  Breadcrumb,
   Drawer,
   Tabs,
   TabsProps,
   notification,
   Tag,
-  Empty,
 } from 'antd';
-import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
-import ContractsService from '../../../APIServices/ContractsService';
 import './SingleAssetClient.scss';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
-import * as ROUTES from '../../../Routes/Routes';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
-import AssetMap from '../../AssetMap/AssetMap';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../../NCR/NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
@@ -66,25 +58,22 @@ const SingleAssetClient = () => {
   const navigate = useNavigate();
   const axiosPrivate = useAxiosPrivate();
 
-  const fetchAssetData = async () => {
+  const fetchServiceData = async () => {
     setLoadingServices(true);
-    try {
-      await ContractsService.getAllActiveContractServices(contractID!).then(
-        (response) => {
-          if (response.data.length >= 0) {
-            setSuccessfulAssetCreation(true);
-            setErrorAssetCreation(false);
-            setServiceData(response.data);
-            setLoadingServices(false);
-          } else {
-            setSuccessfulAssetCreation(false);
-            setErrorAssetCreation(true);
-            setLoadingServices(false);
-          }
-        }
-      );
-    } catch (error) {
-      console.log(error);
+    if (contractID !== undefined) {
+      try {
+        axiosPrivate({
+          method: 'GET',
+          url: `contracts/${contractID}/services`,
+        }).then((response) => {
+          setServiceData(response.data);
+          setLoadingServices(false);
+        });
+      } catch (error: any) {
+        console.log(error);
+        setServiceData([]);
+        setLoadingServices(false);
+      }
     }
   };
   const openViewContracts = (contractData: [ContractType]) => {
@@ -102,7 +91,7 @@ const SingleAssetClient = () => {
         url: `/assets/${assetID}`,
       }).then((response) => {
         setSingleAsset(response.data);
-        fetchAssetData();
+        fetchServiceData();
       });
     } catch (error) {
       console.log(error);

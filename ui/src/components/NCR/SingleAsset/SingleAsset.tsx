@@ -22,16 +22,15 @@ import {
   TabsProps,
   notification,
   Tag,
+  TablePaginationConfig,
 } from 'antd';
+import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import './SingleAsset.scss';
-import ContractsService from '../../../APIServices/ContractsService';
-import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
-import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
@@ -42,6 +41,12 @@ import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
+interface TableParams {
+  pagination?: TablePaginationConfig;
+  sortField?: string;
+  sortOrder?: string;
+  filters?: Record<string, FilterValue>;
+}
 
 const SingleAsset = () => {
   const [current, setCurrent] = useState('action-required');
@@ -63,22 +68,39 @@ const SingleAsset = () => {
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
-  const fetchAssetData = async (contractID: string) => {
+  const [tableParams, setTableParams] = useState<TableParams>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
+
+  const fetchServiceData = async (contractID: string, pageParams: any) => {
     setLoadingServices(true);
     if (contractID !== undefined) {
       try {
-        await ContractsService.getAllActiveContractServices(contractID).then(
-          (response) => {
-            if (response.data.length >= 0) {
-              setServiceData(response.data);
-              setLoadingServices(false);
-            } else {
-              setLoadingServices(false);
-            }
-          }
-        );
-      } catch (error) {
+        axiosPrivate({
+          method: 'GET',
+          url: `contracts/${contractID}/services`,
+          params: {
+            page: pageParams!.current - 1,
+            size: pageParams?.pageSize,
+          },
+        }).then((response) => {
+          setServiceData(response.data);
+          setLoadingServices(false);
+          setTableParams({
+            pagination: {
+              current: tableParams.pagination!.current! - 1,
+              pageSize: tableParams.pagination?.pageSize,
+              total: Number(response.headers['x-total-count']),
+            },
+          });
+        });
+      } catch (error: any) {
         console.log(error);
+        setServiceData([]);
+        setLoadingServices(false);
       }
     }
   };
@@ -107,7 +129,7 @@ const SingleAsset = () => {
       }).then((response) => {
         setSingleAsset(response.data);
         getPendingItems(response.data.id);
-        fetchAssetData(response.data.contract.id);
+        fetchServiceData(response.data.contract.id, tableParams.pagination);
       });
     } catch (error) {
       console.log(error);
