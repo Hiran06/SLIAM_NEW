@@ -10,7 +10,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 
 import './NCRClientHome.scss';
 
-import CustomerService from '../../../APIServices/CustomerService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
@@ -56,8 +55,12 @@ const NCRClientHome = () => {
 
   const getCustomerDetails = async (customer: string) => {
     try {
-      const response = await CustomerService.getCustomerByID(customer!);
-      setCustomerDetails(response.data);
+      axiosPrivate({
+        method: 'GET',
+        url: `/customers/${customer!}`,
+      }).then((response) => {
+        setCustomerDetails(response.data);
+      });
     } catch (error: any) {
       console.log(error);
     }
@@ -109,148 +112,6 @@ const NCRClientHome = () => {
           { id: 'productNbr', value: 'Product Number' },
         ]}
       />
-      {/* <Row gutter={20} style={{ marginTop: '20px' }}>
-        <Col span={8}>
-          <Card>
-            <h1 style={{ fontSize: 'xx-large', color: '#5a5a5a' }}>
-              <b>Entitlements</b>
-            </h1>
-            <ul className="buttonsList">
-              <li>
-                <Button
-                  className="service-btn"
-                  type="text"
-                  onClick={() => {
-                    getPendingAssetData(tableData);
-                  }}
-                >
-                  <b>
-                    {}
-                    {tableData?.length! > 0
-                      ? tableData?.length.toString().concat(' ')
-                      : '0 '}
-                    {}
-                  </b>
-                  Break Fixes
-                </Button>
-              </li>
-              <li>
-                <Button
-                  className="service-btn"
-                  type="text"
-                  onClick={() => {
-                    getPendingAssetData(tableData);
-                  }}
-                >
-                  <b>
-                    {}
-                    {tableData?.length! > 0
-                      ? tableData?.length.toString().concat(' ')
-                      : '0 '}
-                    {}
-                  </b>
-                  Software Update
-                </Button>
-              </li>
-              <li>
-                <Button
-                  className="service-btn"
-                  type="text"
-                  onClick={() => {
-                    getPendingAssetData(tableData);
-                  }}
-                >
-                  <b>
-                    {}
-                    {tableData?.length! > 0
-                      ? tableData?.length.toString().concat(' ')
-                      : '0 '}
-                    {}
-                  </b>
-                  Parts Replacement
-                </Button>
-              </li>
-              <li>
-                <Button
-                  className="service-btn"
-                  type="text"
-                  onClick={() => {
-                    getPendingAssetData(tableData);
-                  }}
-                >
-                  <b>
-                    {}
-                    {tableData?.length! > 0
-                      ? tableData?.length.toString().concat(' ')
-                      : '0 '}
-                    {}
-                  </b>
-                  Service A
-                </Button>
-              </li>
-              <li>
-                <Button
-                  className="service-btn"
-                  type="text"
-                  onClick={() => {
-                    getPendingAssetData(tableData);
-                  }}
-                >
-                  <b>
-                    {}
-                    {tableData?.length! > 0
-                      ? tableData?.length.toString().concat(' ')
-                      : '0 '}
-                    {}
-                  </b>
-                  Service B
-                </Button>
-              </li>
-              <li>
-                <Button
-                  className="service-btn"
-                  type="text"
-                  onClick={() => {
-                    getPendingAssetData(tableData);
-                  }}
-                >
-                  <b>
-                    {}
-                    {tableData?.length! > 0
-                      ? tableData?.length.toString().concat(' ')
-                      : '0 '}
-                    {}
-                  </b>
-                  Service C
-                </Button>
-              </li>
-              <li>
-                <Button
-                  className="service-btn"
-                  type="text"
-                  onClick={() => {
-                    getPendingAssetData(tableData);
-                  }}
-                >
-                  <b>
-                    {}
-                    {tableData?.length! > 0
-                      ? tableData?.length.toString().concat(' ')
-                      : '0 '}
-                    {}
-                  </b>
-                  Service D
-                </Button>
-              </li>
-            </ul>
-          </Card>
-        </Col>
-        <Col span={16}>
-          <Card>
-            <AssetMap yellowData={tableData!} height={576} />
-          </Card>
-        </Col>
-      </Row> */}
     </>
   );
 };

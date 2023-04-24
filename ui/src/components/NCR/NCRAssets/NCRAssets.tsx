@@ -1,10 +1,7 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import React, { useState, useEffect } from 'react';
 
-import { InboxOutlined } from '@ant-design/icons';
 import {
-  Tag,
-  UploadProps,
   Row,
   Col,
   Button,
@@ -13,25 +10,27 @@ import {
   Form,
   Input,
   notification,
-  List,
   Modal,
+  TablePaginationConfig,
 } from 'antd';
-import { ColumnsType } from 'antd/lib/table';
+import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import CustomerService from '../../../APIServices/CustomerService';
 import SiteService from '../../../APIServices/SiteService';
-import states from '../../../assets/dataStates';
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import SiteSelector from '../../SiteSelector/SiteSelector';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import './NCRAssets.scss';
-import NCRCustomerTable from '../NCRCustomerTable/NCRCustomerTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
-
+interface TableParams {
+  pagination?: TablePaginationConfig;
+  sortField?: string;
+  sortOrder?: string;
+  filters?: Record<string, FilterValue>;
+}
 const NCRAssets = () => {
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
@@ -41,7 +40,6 @@ const NCRAssets = () => {
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
-  const [tableParams, setTableParams] = useState<any>();
   const [customers, setCustomers] = useState<any>();
   const [sites, setSites] = useState<any>();
   const [openSearchModal, setOpenSearchModal] = useState(false);
@@ -59,6 +57,13 @@ const NCRAssets = () => {
       description,
     });
   };
+
+  const [tableParams, setTableParams] = useState<TableParams>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
 
   const onCreateAsset = async () => {
     setCreateLoading(true);
@@ -104,13 +109,29 @@ const NCRAssets = () => {
     navigate(`/ncr/assets/${assetID}`);
   };
 
-  const fetchCustomers = async (search: string) => {
+  const fetchCustomers = async (search: string, pageParams: any) => {
     try {
-      const response = await CustomerService.getCustomers();
-      setCustomers(response.data);
-      return response.data;
+      axiosPrivate({
+        method: 'GET',
+        url: '/customers',
+        params: {
+          page: pageParams.current - 1,
+          size: pageParams.pageSize,
+        },
+      }).then((response) => {
+        setCustomers(response.data);
+        setLoading(false);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
       console.log(error);
+      setLoading(false);
     }
   };
 
@@ -136,7 +157,7 @@ const NCRAssets = () => {
   };
 
   useEffect(() => {
-    fetchCustomers('');
+    fetchCustomers('', tableParams.pagination);
     fetchSites('');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

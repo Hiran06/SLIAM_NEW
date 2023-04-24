@@ -20,8 +20,8 @@ import {
   Space,
 } from 'antd';
 
-import CustomerService from '../../../APIServices/CustomerService';
 import states from '../../../assets/dataStates';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../../models/CustomerType';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
 
@@ -37,7 +37,7 @@ const NCRCustomers = () => {
   const [newCustomer, setNewCustomer] = useState<CustomerType>();
   const [data, setData] = useState<CustomerType[]>();
   const [api, contextHolder] = notification.useNotification();
-
+  const axiosPrivate = useAxiosPrivate();
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -48,15 +48,6 @@ const NCRCustomers = () => {
       description,
     });
   };
-
-  // const fetchCustomerTableData = async () => {
-  //   try {
-  //     const response = await CustomerService.getCustomers();
-  //     setData(response.data);
-  //   } catch (error: any) {
-  //     console.log(error);
-  //   }
-  // };
 
   const setUserDetails = () => {
     setNewCustomer({ ...newCustomer!, createdBy: '0' });
@@ -71,16 +62,22 @@ const NCRCustomers = () => {
   const onCreateCustomer = async () => {
     setCreateLoading(true);
     try {
-      const response = await CustomerService.createNewCustomer(newCustomer!);
-      setSuccessfulCustomerCreation(true);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Customer created successfully'
-      );
-      setCreateLoading(false);
-      setAddNewCustomerOpen(false);
-      return response;
+      axiosPrivate({
+        method: 'PUT',
+        url: '/customers',
+        params: {
+          customer: newCustomer,
+        },
+      }).then((response) => {
+        setLoading(false);
+        setCreateLoading(false);
+        setAddNewCustomerOpen(false);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Customer created successfully'
+        );
+      });
     } catch (error: any) {
       console.log(error?.response.data);
       setErrorCustomerCreation(true);

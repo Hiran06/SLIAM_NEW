@@ -16,7 +16,6 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import CustomerService from '../../../APIServices/CustomerService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../../models/CustomerType';
 
@@ -134,14 +133,27 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
     });
   };
 
-  const onSearch = async (value: string) => {
+  const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
     try {
-      const response = await CustomerService.getCustomers(
-        `?${searchField}=${value}`
-      );
-      setData(response.data);
-      setLoadingTable(false);
+      axiosPrivate({
+        method: 'GET',
+        url: `/customers?${searchField}=${value}`,
+        params: {
+          page: pageParams.current - 1,
+          pageSize: pageParams.pageSize,
+        },
+      }).then((response) => {
+        setData(response.data);
+        setLoadingTable(false);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
       console.log(error);
       setData([]);
@@ -178,7 +190,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
               enterButton="Search"
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e)}
+              onSearch={(e) => onSearch(e, tableParams.pagination!)}
             />
           </div>
           <br />

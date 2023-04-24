@@ -21,18 +21,10 @@ const App = () => {
     boolean | null
   >(null);
 
-  const eventLogger = (event: unknown, error: unknown) => {
-    console.log('onKeycloakEvent', event, error);
-  };
-
-  const tokenLogger = (tokens: unknown) => {
-    console.log('onKeycloakTokens', tokens);
-  };
-
   return (
     <>
       <main>
-        <ReactKeycloakProvider authClient={keycloak} onEvent={eventLogger}>
+        <ReactKeycloakProvider authClient={keycloak}>
           <Router>
             <ClientProvider>
               <ScrollToTop />

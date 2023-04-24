@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
+import { useKeycloak } from '@react-keycloak/web';
 import { useNavigate } from 'react-router-dom';
 
-import CustomerService from '../APIServices/CustomerService';
+import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import { CustomerType } from '../models/CustomerType';
 
 export type ClientContextType = {
@@ -18,12 +19,22 @@ export const ClientContext = createContext<ClientContextType | undefined>(
 export const ClientProvider = ({ children }: any) => {
   const navigate = useNavigate();
   const id = sessionStorage.getItem('customer');
+  const token = sessionStorage.getItem('token');
   const [singleClient, setSingleClient] = useState<CustomerType>();
+  const axiosPrivate = useAxiosPrivate();
 
   const getClientById = async (value: string) => {
     try {
-      const response = await CustomerService.getCustomerByID(value);
-      setSingleClient(response.data);
+      try {
+        axiosPrivate({
+          method: 'GET',
+          url: `/customers/${value!}`,
+        }).then((response) => {
+          setSingleClient(response.data);
+        });
+      } catch (error: any) {
+        console.log(error);
+      }
     } catch (error) {
       console.log(error, 'error');
     }
@@ -33,12 +44,12 @@ export const ClientProvider = ({ children }: any) => {
     navigate('/');
   };
 
-  // useEffect(() => {
-  //   if (id !== '' || id !== undefined) {
-  //     getClientById(id!);
-  //   }
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  // }, [id]);
+  useEffect(() => {
+    if ((id !== '' && token) || (id !== undefined && token)) {
+      getClientById(id!);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   return (
     // eslint-disable-next-line react/jsx-no-constructed-context-values
