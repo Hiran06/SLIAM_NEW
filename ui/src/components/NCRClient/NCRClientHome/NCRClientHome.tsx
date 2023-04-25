@@ -28,12 +28,13 @@ const NCRClientHome = () => {
   const location = useLocation();
   const lastSegment = location.pathname.split('/').pop();
   const axiosPrivate = useAxiosPrivate();
+  const id = sessionStorage.getItem('customer');
 
   const fetchAssetByStatus = async (status: string) => {
     try {
       axiosPrivate({
         method: 'GET',
-        url: `assets?customerId=${singleClient?.id}&${status}`,
+        url: `assets?customerId=${id}&${status}`,
       }).then((response: any) => {
         if (status === 'PendingApproval') {
           setAssetPending(response.headers['x-total-count']);
@@ -54,7 +55,7 @@ const NCRClientHome = () => {
 
   const getSingleAssetView = (assetID: string) => {
     if (lastSegment === 'overview') {
-      navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
+      navigate(`/ncr/customers/${id}/assets/${assetID}`);
     } else {
       navigate(`assets/${assetID}`);
     }

@@ -40,11 +40,6 @@ const ClientUserProfileWrapper = () => {
       key: 'user-profile',
       children: <ClientUserProfile />,
     },
-    {
-      label: 'Data Management',
-      key: 'data-management',
-      children: <CSVManagement />,
-    },
   ];
 
   return (

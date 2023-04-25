@@ -28,9 +28,10 @@ export const ClientProvider = ({ children }: any) => {
     try {
       axiosPrivate({
         method: 'GET',
-        url: `/customers/${value!}`,
+        url: `/customers/${id!}`,
       }).then((response) => {
         setSingleClient(response.data);
+        console.log(id, 'id');
       });
     } catch (error: any) {
       console.log(error, 'id');
@@ -42,7 +43,7 @@ export const ClientProvider = ({ children }: any) => {
   };
 
   useEffect(() => {
-    if ((id !== '' && token) || (id !== undefined && token)) {
+    if (id !== '' || id !== undefined) {
       getClientById(id!);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -306,7 +306,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     setLoadingTable(true);
     let apiPath: string;
     if (isCustomer) {
-      apiPath = `&customerId=${singleClient?.id}&${selectSearchTerms}`;
+      apiPath = `&customerId=${client}&${selectSearchTerms}`;
     } else {
       // eslint-disable-next-line no-lonely-if
       if (value !== '') {
@@ -438,7 +438,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     let apiPath: string;
     const pageIndex = current - 1;
     if (isCustomer) {
-      apiPath = `?customerId=${singleClient?.id}`;
+      apiPath = `?customerId=${client}`;
     } else {
       apiPath = '';
     }
