@@ -3,6 +3,7 @@ import React, { createContext, useMemo, useState } from 'react';
 // TODO: move this to more appropriate place
 export enum UserRole {
   admin = 'ncr-admin',
+  client = 'ncr-client',
 }
 
 const AuthContext = createContext<any | null>(null);

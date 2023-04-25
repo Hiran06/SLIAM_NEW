@@ -12,7 +12,7 @@ const RequireAuth = ({ allowedRoles, children }: any) => {
   return auth?.roles?.find((role: string) => allowedRoles?.includes(role)) ? (
     <>{children}</>
   ) : auth?.accessToken ? (
-    <Navigate to="/unauthorized" state={{ from: location }} replace />
+    <Navigate to="/page-not-found" state={{ from: location }} replace />
   ) : (
     <Navigate to="/" state={{ from: location }} replace />
   );

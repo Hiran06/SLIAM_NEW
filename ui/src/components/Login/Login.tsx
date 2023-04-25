@@ -10,12 +10,14 @@ import AuthServices from '../../APIServices/AuthServices';
 import Logo from '../../assets/images/ncr-black-logo.svg';
 import smallLogo from '../../assets/images/ncr-green-logo-small.png';
 import './Login.scss';
+import { useClient } from '../../Context/ClientContextProvider';
 import useAuth from '../../hooks/useAuth';
 
 const Login = () => {
   const userRef = useRef<any>(null);
   const errRef = useRef<HTMLParagraphElement>(null);
   const navigate = useNavigate();
+  const { setSingleClient, getClientById } = useClient();
   const [showRegister, setShowRegister] = useState<boolean>(false);
   const { setAuth } = useAuth();
   const [username, setUsername] = useState<string>('');
@@ -74,6 +76,9 @@ const Login = () => {
       const refreshToken = response?.data?.refresh_token;
       const decodedUser = jwt(accessToken);
       const roles = (decodedUser as any)?.realm_access.roles;
+      const customerId = (decodedUser as any)?.customerId;
+      console.log('decodedUser', decodedUser);
+
       setAuth({
         username,
         password,
@@ -82,10 +87,16 @@ const Login = () => {
       });
       // WARN: this is a no-no from security point of view
       // Ideally the refreshToken should come as an httpOnly cookie
-      await sessionStorage.setItem('refreshToken', refreshToken); // expires in 30min
+      sessionStorage.setItem('refreshToken', refreshToken);
+      sessionStorage.setItem('customer', customerId); // expires in 30min
       setUsername('');
       setPassword('');
-      navigate('/ncr');
+      if (roles.includes('ncr-admin')) {
+        navigate('/ncr');
+      } else {
+        navigate('/dashboard');
+        getClientById(customerId);
+      }
     } catch (err: any) {
       console.error(err);
       if (!err?.response) {

@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-import { useKeycloak } from '@react-keycloak/web';
 import { useNavigate } from 'react-router-dom';
 
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
@@ -10,6 +9,7 @@ export type ClientContextType = {
   singleClient?: CustomerType | undefined;
   setSingleClient: (value: CustomerType | undefined) => void;
   redirect: () => void;
+  getClientById: (value: any) => void;
 };
 
 export const ClientContext = createContext<ClientContextType | undefined>(
@@ -19,24 +19,21 @@ export const ClientContext = createContext<ClientContextType | undefined>(
 export const ClientProvider = ({ children }: any) => {
   const navigate = useNavigate();
   const id = sessionStorage.getItem('customer');
-  const token = sessionStorage.getItem('token');
+  const token = sessionStorage.getItem('refreshToken');
   const [singleClient, setSingleClient] = useState<CustomerType>();
+
   const axiosPrivate = useAxiosPrivate();
 
-  const getClientById = async (value: string) => {
+  const getClientById = async (value: any) => {
     try {
-      try {
-        axiosPrivate({
-          method: 'GET',
-          url: `/customers/${value!}`,
-        }).then((response) => {
-          setSingleClient(response.data);
-        });
-      } catch (error: any) {
-        console.log(error);
-      }
-    } catch (error) {
-      console.log(error, 'error');
+      axiosPrivate({
+        method: 'GET',
+        url: `/customers/${value!}`,
+      }).then((response) => {
+        setSingleClient(response.data);
+      });
+    } catch (error: any) {
+      console.log(error, 'id');
     }
   };
 
@@ -52,8 +49,10 @@ export const ClientProvider = ({ children }: any) => {
   }, [id]);
 
   return (
-    // eslint-disable-next-line react/jsx-no-constructed-context-values
-    <ClientContext.Provider value={{ singleClient, setSingleClient, redirect }}>
+    <ClientContext.Provider
+      // eslint-disable-next-line react/jsx-no-constructed-context-values
+      value={{ singleClient, setSingleClient, redirect, getClientById }}
+    >
       {children}
     </ClientContext.Provider>
   );

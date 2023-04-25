@@ -30,3 +30,5 @@ export const CLIENT_USER_PROFILE = 'profile';
 export const SINGLE_CLIENT_ASSETS = 'assets/:id';
 export const SITES = 'sites';
 export const SINGLE_SITE = 'sites/:id';
+
+export const PAGE_NOT_FOUND = '/page-not-found';

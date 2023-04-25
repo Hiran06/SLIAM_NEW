@@ -30,7 +30,7 @@ const ClientUserProfileWrapper = () => {
   const [userView, setUserView] = useState<boolean>(true);
   const location = useLocation();
   const logoutUser = () => {
-    localStorage.removeItem('user');
+    sessionStorage.removeItem('user');
     console.log('user logged out');
   };
 

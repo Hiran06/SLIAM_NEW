@@ -435,11 +435,17 @@ const AssetTable: React.FC<tableDataProps> = ({
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
     const { current, pageSize } = pageParams;
     setLoadingTable(true);
+    let apiPath: string;
     const pageIndex = current - 1;
+    if (isCustomer) {
+      apiPath = `?customerId=${singleClient?.id}`;
+    } else {
+      apiPath = '';
+    }
     try {
       axiosPrivate({
         method: 'GET',
-        url: '/assets',
+        url: `/assets${apiPath}`,
         params: {
           filters,
           page: pageIndex,
@@ -458,6 +464,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       });
     } catch (error: any) {
       console.log(error);
+      setLoadingTable(false);
     }
   };
 

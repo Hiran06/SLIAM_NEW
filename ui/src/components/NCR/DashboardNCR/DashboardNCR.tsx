@@ -31,16 +31,10 @@ const { Header, Content } = Layout;
 
 const DashboardNCR: React.FC = () => {
   const location = useLocation();
-  const navigate = useNavigate();
-
-  const { keycloak } = useKeycloak();
-  const isLoggedIn = keycloak.authenticated;
-  console.log('isLoggedIn', keycloak);
   const logout = useLogout();
 
   const handleLogout = async () => {
     await logout();
-    navigate('/');
   };
 
   const items: MenuProps['items'] = [

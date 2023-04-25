@@ -24,17 +24,16 @@ const NCRClientHome = () => {
   const [assetLength, setAssetLength] = useState('0');
   const [assetPending, setAssetPending] = useState('0');
   const [assetActions, setAssetActions] = useState('0');
-  const [customerDetails, setCustomerDetails] = useState<CustomerType>();
   const navigate = useNavigate();
   const location = useLocation();
   const lastSegment = location.pathname.split('/').pop();
-  const client = sessionStorage.getItem('customer');
   const axiosPrivate = useAxiosPrivate();
+
   const fetchAssetByStatus = async (status: string) => {
     try {
       axiosPrivate({
         method: 'GET',
-        url: `customerId=${client}&${status}`,
+        url: `assets?customerId=${singleClient?.id}&${status}`,
       }).then((response: any) => {
         if (status === 'PendingApproval') {
           setAssetPending(response.headers['x-total-count']);
@@ -53,19 +52,6 @@ const NCRClientHome = () => {
     fetchAssetByStatus('ActionRequired=true');
   }, []);
 
-  const getCustomerDetails = async (customer: string) => {
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/customers/${customer!}`,
-      }).then((response) => {
-        setCustomerDetails(response.data);
-      });
-    } catch (error: any) {
-      console.log(error);
-    }
-  };
-
   const getSingleAssetView = (assetID: string) => {
     if (lastSegment === 'overview') {
       navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
@@ -73,11 +59,6 @@ const NCRClientHome = () => {
       navigate(`assets/${assetID}`);
     }
   };
-
-  useEffect(() => {
-    getCustomerDetails(singleClient?.id!);
-    // fetchAssetTableData();
-  }, [singleClient]);
 
   return (
     <>
@@ -94,7 +75,7 @@ const NCRClientHome = () => {
         </Col>
         <Col span={8}>
           <Card title="Assets Active">
-            <p className="status-title">{customerDetails?.assetCount}</p>
+            <p className="status-title">{singleClient?.assetCount}</p>
           </Card>
         </Col>
       </Row>
