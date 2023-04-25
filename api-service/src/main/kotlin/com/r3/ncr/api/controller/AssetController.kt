@@ -6,6 +6,7 @@ import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.extensions.isCustomerUser
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
+import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.SiteService
 import com.r3.ncr.cordapp.states.asset.AssetIdentifier
 import com.r3.ncr.cordapp.states.asset.AssetProposalAction
@@ -27,7 +28,8 @@ import java.security.Principal
 class AssetController(
     private val assetService: AssetService,
     private val siteService: SiteService,
-    private val assetAuditService: AssetAuditService
+    private val assetAuditService: AssetAuditService,
+    private var userService: KeycloakManagementService
 ) {
 
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
@@ -139,15 +141,22 @@ class AssetController(
     }
 
     @GetMapping("/{assetId}/pending-action")
-    fun listPendingActionItems(@PathVariable assetId: String,
-                               @RequestParam customerId: String?,
-                               @RequestParam proposalStatus: AssetProposalStatus?,
+    fun listPendingActionItems(principal: Principal?,
+                                @PathVariable assetId: String,
+                               @RequestParam paramCustomerId: String?,
                                @RequestParam action: AssetProposalAction?,
                                @RequestParam(defaultValue = "0") page: Int,
                                @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
         logger.info("getting asset pending action Items")
         return try {
-            val assetPendingActionItems = assetService.listProposal(assetId, customerId, AssetProposalStatus.Proposed, action, isCustomerUser())
+
+            val filterCustomerId: String? = if(isCustomerUser()){
+                userService.getLoggedInCustomerId()
+            }else{
+                paramCustomerId
+            }
+
+            val assetPendingActionItems = assetService.listProposal(assetId, filterCustomerId, AssetProposalStatus.Proposed, action, isCustomerUser())
             ResponseEntity(assetPendingActionItems, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(

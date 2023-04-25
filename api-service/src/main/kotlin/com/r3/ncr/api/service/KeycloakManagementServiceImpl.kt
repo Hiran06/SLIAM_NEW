@@ -1,12 +1,16 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.UserDto
+import org.keycloak.KeycloakPrincipal
+import org.keycloak.KeycloakSecurityContext
 import org.keycloak.adapters.springsecurity.authentication.KeycloakLogoutHandler
 import org.keycloak.admin.client.Keycloak
 import org.keycloak.representations.idm.CredentialRepresentation
 import org.keycloak.representations.idm.GroupRepresentation
 import org.keycloak.representations.idm.UserRepresentation
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.security.core.context.SecurityContextHolder
 import java.util.*
 import javax.ws.rs.core.Response
 
@@ -89,12 +93,34 @@ open class KeycloakManagementServiceImpl(
         return this.getUserById(userId)
     }
 
+    override fun updateCredential(userId: String, modifiedUserDto: UserDto) {
+        keycloak.realm(realm).users().get(userId).resetPassword(createPasswordCredentials(modifiedUserDto.password))
+    }
+
     override fun deleteUser(userId: String) {
         val userResource = keycloak.realm(realm).users()
 
         val user: UserRepresentation? = userResource.get(userId).toRepresentation()
         user?.isEnabled = false
         userResource.get(userId).update(user)
+    }
+
+    override fun getLoggedInCustomerId(): String? {
+        val authentication = SecurityContextHolder.getContext().authentication
+        val kPrincipal = authentication.principal
+
+        if (kPrincipal is KeycloakPrincipal<*>) {
+            val token = (kPrincipal as KeycloakPrincipal<KeycloakSecurityContext>).keycloakSecurityContext.token
+            val userGroups: List<GroupRepresentation> = keycloak.realm(realm).users().get(token.subject).groups()
+
+            val customerGroups = userGroups.filter { it.path.startsWith("/" + UserGroup.NCR_CLIENT_GROUP.groupName) }
+            return if (customerGroups.isNotEmpty()) {
+                customerGroups[0].name.toString()
+            } else {
+                null
+            }
+        }
+        return null
     }
 
 }

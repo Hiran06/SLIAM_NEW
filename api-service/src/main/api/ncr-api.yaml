@@ -110,6 +110,15 @@ components:
           type: boolean
           example: true
 
+    UserCredential:
+      type: object
+      required:
+        - password
+      properties:
+        password:
+          type: string
+          example: "Pa$$w0Rd+R3"
+
     Customer :
       type: object
       required:
@@ -393,6 +402,51 @@ components:
           format: date-time
         active:
           type: boolean
+
+    AssetProposal:
+      type: object
+      required:
+        - proposalId
+        - assetId
+        - status
+      properties:
+        proposalId:
+          type: string
+        status:
+          type: string
+        assetId:
+          type: string
+        customer:
+          type: object
+        site:
+          type: string
+        softwareKeyId:
+          type: string
+        actionOwner:
+          type: string
+        action:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        serviceProviderId:
+          type: string
+        atDestination:
+          type: boolean
+        retired:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+        services:
+          type: array
+        contracts:
+          type: array
+        rejectionReason:
+          type: string
+        activityHistory:
+          type: array
+
 
     FileUploadLog:
       type: object
@@ -693,6 +747,98 @@ paths:
                 $ref: '#/components/schemas/User'
         '400':
           description: There was an error with the user data provided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users/{user-id}/reset-credential:
+    patch:
+      summary: Reset credential by user id
+      operationId: resetCredentialById
+      tags:
+        - ResetCredentials
+      description: Reset credentials by id
+      parameters:
+        - name: user-id
+          in: path
+          description: The PK of the user to find
+          required: true
+          schema:
+            type: string
+      requestBody:
+        description: 'update password'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCredential'
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+        '404':
+          description: Cannot find the specified user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /users/reset-credential:
+    patch:
+      summary: Reset credential for logged in User
+      operationId: resetCredential
+      tags:
+        - ResetCredentials
+      description: Reset credentials
+      requestBody:
+        description: 'update password'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCredential'
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+
+        '404':
+          description: Cannot find the specified user
           content:
             application/json:
               schema:
@@ -1462,6 +1608,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /assets/{id}/pending-action:
+    get:
+      summary: Get asset proposals of an asset by id
+      operationId: findAssetProposals
+      tags:
+        - AssetProposals
+      description: Look up a specific asset proposal by Asset id
+      parameters:
+        - name: id
+          in: path
+          description: The PK of the asset to find proposals
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssetProposal'
+        '404':
+          description: Cannot find the specified asset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
     put:
       summary: update existing Asset
       operationId: updateAsset
@@ -1992,6 +2182,95 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ImportExecutionResponse'
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+
+  /impex/import/service-contracts:
+    post:
+      summary: ingest service contracts csv file
+      operationId: importServiceContractFile
+      tags:
+        - ImportServiceContractFile
+      description: import service contract file
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportExecutionResponse'
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /impex/import/geotag-import:
+    post:
+      summary: ingest Geotag file
+      operationId: importGeotagFile
+      tags:
+        - ImportGeotagFile
+      description: import geotag file
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportExecutionResponse'
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /impex/export/complete-extract:
+    post:
+      summary: Export Complete extract
+      operationId: exportCompleteExtract
+      tags:
+        - ExportCompleteExtract
+      description: download complete extract
+      responses:
+        '200':
+          description: OK
+          content:
+            text/csv: { }
+        '404':
+          description: Cannot find the specified log id
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401':
           description: Unauthorised
           content:

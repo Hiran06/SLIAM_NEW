@@ -14,5 +14,7 @@ interface KeycloakManagementService {
     fun listActiveUser(firstResult: Int, maxResult: Int): List<UserRepresentation>
     fun updateUser(userId: String, modifiedUserDto: UserDto): UserRepresentation
     fun deleteUser(userId: String)
+    fun getLoggedInCustomerId(): String?
 
+    fun updateCredential(userId: String, modifiedUserDto: UserDto)
 }

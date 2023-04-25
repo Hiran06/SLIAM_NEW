@@ -64,11 +64,11 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
             .authorizeRequests()
             .antMatchers(HttpMethod.GET, "/customers**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
             .antMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
-            .antMatchers(HttpMethod.GET, "/users/profile**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+            .antMatchers(HttpMethod.GET, "/users/profile**","/users/reset-credential**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
             .antMatchers("/logout**", "/assets**","/assets/**","/contracts**",
                 "/contracts/**","/sites**","/sites/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
-            .antMatchers("/","/login", "/refreshAccessToken","/logout").permitAll()
-            .antMatchers("/impex**", "/impex/**").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
+            .antMatchers("/login", "/refreshAccessToken","/logout").permitAll()
+            .antMatchers("/impex**", "/impex/**","/users/**/reset-credential**").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
             .anyRequest().hasAuthority(SecurityRole.NCR_ADMIN.roleName)
     }
 

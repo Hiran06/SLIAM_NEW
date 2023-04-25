@@ -20,9 +20,9 @@ data class UserDto(
     val customerId: String?,
     val createdAt: LocalDateTime?,
     val updatedAt: LocalDateTime?,
-    val createdBy: String = "0",
-    val updatedBy: String = "0",
-    val active: Boolean
+    val createdBy: String? = "0",
+    val updatedBy: String? = "0",
+    val active: Boolean?
 
 ) {
     constructor(
