@@ -16,8 +16,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import AssetsService from '../../../APIServices/AssetsService';
-import CustomerService from '../../../APIServices/CustomerService';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../../models/CustomerType';
 
 interface TableParams {
@@ -46,7 +45,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
     },
   });
   const navigate = useNavigate();
-
+  const axiosPrivate = useAxiosPrivate();
   const getSingleCustomerView = (customerID: string) => {
     navigate(`/ncr/customers/${customerID}/overview`);
     sessionStorage.setItem('customer', customerID);
@@ -94,31 +93,67 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
     },
   ];
 
-  const fetchAssetTableData = async () => {
+  const fetchCustomerTableData = async (pageParams: any, filters?: any) => {
     setLoadingTable(true);
     try {
-      const response = await CustomerService.getCustomers();
-      setData(response.data);
-      setLoadingTable(false);
+      axiosPrivate({
+        method: 'GET',
+        url: '/customers',
+        params: {
+          filters,
+          page: pageParams.current - 1,
+          size: pageParams.pageSize,
+        },
+      }).then((response) => {
+        setData(response.data);
+        setLoadingTable(false);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
-      setData([]);
-      setLoadingTable(false);
       console.log(error);
+      setLoadingTable(false);
     }
   };
 
   useEffect(() => {
-    fetchAssetTableData();
+    fetchCustomerTableData(tableParams.pagination);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onSearch = async (value: string) => {
+  const handleTableChange = (pagination: any) => {
+    fetchCustomerTableData({
+      current: pagination.current,
+      pageSize: pagination.pageSize,
+    });
+  };
+
+  const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
     try {
-      const response = await CustomerService.getCustomers(
-        `?${searchField}=${value}`
-      );
-      setData(response.data);
-      setLoadingTable(false);
+      axiosPrivate({
+        method: 'GET',
+        url: `/customers?${searchField}=${value}`,
+        params: {
+          page: pageParams.current - 1,
+          size: pageParams.pageSize,
+        },
+      }).then((response) => {
+        setData(response.data);
+        setLoadingTable(false);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
       console.log(error);
       setData([]);
@@ -155,7 +190,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
               enterButton="Search"
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e)}
+              onSearch={(e) => onSearch(e, tableParams.pagination!)}
             />
           </div>
           <br />
@@ -165,6 +200,13 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
             rowKey={(record) => record.customerNbr!}
             dataSource={data}
             loading={loadingTable}
+            onChange={handleTableChange}
+            pagination={{
+              defaultPageSize: 10,
+              total: tableParams.pagination?.total,
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+            }}
           />
         </Card>
       </Col>

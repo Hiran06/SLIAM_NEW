@@ -4,27 +4,9 @@
 
 import React, { useEffect, useState } from 'react';
 
-import {
-  Button,
-  Card,
-  Col,
-  Empty,
-  Input,
-  Radio,
-  RadioChangeEvent,
-  Row,
-  Select,
-  Space,
-  Tabs,
-  TabsProps,
-} from 'antd';
-import { LatLngTuple } from 'leaflet';
+import { Card, Col, Tabs, Row, TabsProps } from 'antd';
 
-import SingleAssetReconciliation from './SingleAssetReconciliation';
-import AssetsService from '../../APIServices/AssetsService';
-import states from '../../assets/dataStates';
-import { AssetType } from '../../models/AssetType';
-import { samplePinDataObj } from '../../models/PinDataType';
+import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import AssetMap from '../AssetMap/AssetMap';
 import MoveHistoryTable from '../NCR/SingleAsset/MoveHistoryTable';
 import './AssetLocationHistory.scss';
@@ -40,14 +22,18 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
 }) => {
   const [moveHistory, setMoveHistory] = useState<any>([]);
   const [showReconciliation, setShowReconciliation] = useState<boolean>(false);
-
+  const axiosPrivate = useAxiosPrivate();
   const getAssetHistory = async () => {
     try {
-      const response = await AssetsService.getAssetHistory(
-        singleAsset.id,
-        '?locationUpdated=true'
-      );
-      setMoveHistory(response);
+      axiosPrivate({
+        method: 'GET',
+        url: `assets/${singleAsset.id!}/history`,
+        params: {
+          filters: '?locationUpdated=true',
+        },
+      }).then((response) => {
+        setMoveHistory(response);
+      });
     } catch (error) {
       console.log(error);
     }
@@ -59,11 +45,6 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
-
-  const [value, setValue] = useState(1);
-  const onRadioChange = (e: RadioChangeEvent) => {
-    setValue(e.target.value);
-  };
 
   const moveHistoryItems: TabsProps['items'] = [
     {

@@ -10,6 +10,8 @@ import './index.scss';
 
 ReactDOM.render(
   <React.StrictMode>
+    {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+    {/* @ts-ignore next-line */}
     <AuthProvider>
       <App />
     </AuthProvider>

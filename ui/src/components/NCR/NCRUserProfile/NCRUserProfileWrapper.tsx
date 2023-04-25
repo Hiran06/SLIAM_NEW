@@ -18,20 +18,24 @@ import {
 } from 'antd';
 import './NCRUserProfile.scss';
 import Title from 'antd/lib/typography/Title';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import NCRUserProfile from './NCRUserProfile';
 import NCRUserProfileAccountInfo from './NCRUserProfileAccountInfo';
 import uploadIcon from '../../../assets/images/upload-icon.png';
+import useLogout from '../../../hooks/useLogout';
 import * as ROUTES from '../../../Routes/Routes';
 import CSVManagement from '../../CSVManagement/CSVManagement';
 
 const NCRUserProfileWrapper = () => {
   const [userView, setUserView] = useState<boolean>(true);
   const location = useLocation();
-  const logoutUser = () => {
-    localStorage.removeItem('user');
-    console.log('user logged out');
+  const navigate = useNavigate();
+  const logout = useLogout();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
   };
 
   const items: TabsProps['items'] = [

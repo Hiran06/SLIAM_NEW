@@ -205,8 +205,16 @@ class AssetServiceImpl(
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
-            if(flowResult.result != null && flowResult.result?.updatedAsset?.status != null){
-                assetRepository.updateStatus(assetId, flowResult.result?.updatedAsset?.status!!)
+            val proposalResponse: AssetProposalResponse? = flowResult.result
+            if(proposalResponse != null ){
+                if(proposalResponse.proposalAction != AssetProposalAction.ISSUE){
+                    assetRepository.updateStatus(assetId, proposalResponse.updatedAsset.status)
+                }else{
+                    //TO Delete the Asset if Asset Issuance Proposal rejected
+                    assetRepository.deleteAsset(assetId)
+                    assetRepository.deleteById(assetId)
+                    assetRepository.flush()
+                }
             }
             flowResult.code.toString()
         }else{

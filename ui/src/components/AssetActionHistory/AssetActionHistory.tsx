@@ -2,34 +2,17 @@ import { type } from 'os';
 
 import React, { useState, useEffect } from 'react';
 
-import {
-  Card,
-  Col,
-  Empty,
-  Row,
-  Table,
-  TablePaginationConfig,
-  Tabs,
-  TabsProps,
-  Tag,
-} from 'antd';
+import { Card, Col, Row, Table, TablePaginationConfig, Tag } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { FilterValue } from 'antd/lib/table/interface';
-import { useNavigate } from 'react-router-dom';
 
-import AssetsService from '../../APIServices/AssetsService';
+import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import { AssetMoveHistoryType } from '../../models/AssetMoveHistoryType';
 import { AssetType } from '../../models/AssetType';
 import { CustomerType } from '../../models/CustomerType';
-import { ServiceType } from '../../models/ServiceType';
 import { SiteType } from '../../models/SiteType';
-import AssetMap from '../AssetMap/AssetMap';
-import MoveHistoryTable from '../NCR/SingleAsset/MoveHistoryTable';
-import { moveHistory1 } from '../NCR/SingleAsset/SampleMoveHistory';
 
 interface AssetActionHistoryProps {
-  mapData?: any;
-  mapHistoryData?: any;
   singleAsset?: any;
   tab?: string;
 }
@@ -60,8 +43,6 @@ type ActionType = {
 };
 
 const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
-  mapData,
-  mapHistoryData,
   singleAsset,
   tab,
 }) => {
@@ -73,10 +54,27 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
       pageSize: 10,
     },
   });
-  const getAssetHistory = async () => {
+  const axiosPrivate = useAxiosPrivate();
+  const getAssetHistory = async (pageParams: any, filters?: any) => {
     try {
-      const response = await AssetsService.getAssetHistory(singleAsset.id!);
-      setAssetHistory(response.data);
+      axiosPrivate({
+        method: 'GET',
+        url: `assets/${singleAsset.id!}/history`,
+        params: {
+          filters,
+          page: pageParams.current - 1,
+          pageSize: pageParams.pageSize,
+        },
+      }).then((response) => {
+        setAssetHistory(response.data);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error) {
       setAssetHistory([]);
       console.log(error);
@@ -85,7 +83,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
 
   useEffect(() => {
     if (tab === 'asset-history') {
-      getAssetHistory();
+      getAssetHistory(tableParams.pagination);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);

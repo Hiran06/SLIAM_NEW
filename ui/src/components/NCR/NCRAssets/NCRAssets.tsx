@@ -1,10 +1,8 @@
 /* eslint-disable react/jsx-props-no-spreading */
+/* eslint-disable react/jsx-boolean-value */
 import React, { useState, useEffect } from 'react';
 
-import { InboxOutlined } from '@ant-design/icons';
 import {
-  Tag,
-  UploadProps,
   Row,
   Col,
   Button,
@@ -13,25 +11,28 @@ import {
   Form,
   Input,
   notification,
-  List,
   Modal,
+  TablePaginationConfig,
+  Radio,
+  RadioChangeEvent,
 } from 'antd';
-import { ColumnsType } from 'antd/lib/table';
+import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import AssetsService from '../../../APIServices/AssetsService';
-import CustomerService from '../../../APIServices/CustomerService';
-import SiteService from '../../../APIServices/SiteService';
-import states from '../../../assets/dataStates';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import SiteSelector from '../../SiteSelector/SiteSelector';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import './NCRAssets.scss';
-import NCRCustomerTable from '../NCRCustomerTable/NCRCustomerTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
-
+interface TableParams {
+  pagination?: TablePaginationConfig;
+  sortField?: string;
+  sortOrder?: string;
+  filters?: Record<string, FilterValue>;
+}
 const NCRAssets = () => {
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
   const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
@@ -41,13 +42,15 @@ const NCRAssets = () => {
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
-  const [tableParams, setTableParams] = useState<any>();
   const [customers, setCustomers] = useState<any>();
   const [sites, setSites] = useState<any>();
   const [openSearchModal, setOpenSearchModal] = useState(false);
   const navigate = useNavigate();
   const { singleClient } = useClient();
+  const axiosPrivate = useAxiosPrivate();
   const [selectedSite, setSelectedSite] = useState<any>();
+  const [radioActiveValue, setRadioActiveValue] = useState<boolean>();
+  const [radioRetiredValue, setRadioRetiredValue] = useState<boolean>();
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -59,33 +62,33 @@ const NCRAssets = () => {
     });
   };
 
-  const fetchAssetTableData = async () => {
-    try {
-      const response = await AssetsService.getAssets();
-      setData(response.data);
-      setTableParams(response.headers);
-    } catch (error: any) {
-      console.log(error);
-    }
-  };
-
-  useEffect(() => {
-    // fetchAssetTableData();
-  }, []);
+  const [tableParams, setTableParams] = useState<TableParams>({
+    pagination: {
+      current: 1,
+      pageSize: 10,
+    },
+  });
 
   const onCreateAsset = async () => {
     setCreateLoading(true);
     try {
-      const response = await AssetsService.createNewAsset(newAsset!);
-      setSuccessfulAssetCreation(true);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Asset created successfully'
-      );
-      setCreateLoading(false);
-      fetchAssetTableData();
-      return response;
+      axiosPrivate({
+        method: 'POST',
+        url: '/assets',
+        params: {
+          asset: newAsset,
+          contract: null,
+        },
+      }).then((response) => {
+        setSuccessfulAssetCreation(true);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset created successfully'
+        );
+        setCreateLoading(false);
+        setAddNewAssetOpen(!addNewAssetOpen);
+      });
     } catch (error: any) {
       console.log(error?.response.data);
       setErrorAssetCreation(true);
@@ -112,25 +115,32 @@ const NCRAssets = () => {
     navigate(`/ncr/assets/${assetID}`);
   };
 
-  const fetchCustomers = async (search: string) => {
+  const fetchCustomers = async (search: string, pageParams: any) => {
     try {
-      const response = await CustomerService.getCustomers();
-      setCustomers(response.data);
-      return response.data;
+      axiosPrivate({
+        method: 'GET',
+        url: '/customers',
+        params: {
+          page: pageParams.current - 1,
+          size: pageParams.pageSize,
+        },
+      }).then((response) => {
+        setCustomers(response.data);
+        setLoading(false);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
       console.log(error);
+      setLoading(false);
     }
   };
 
-  const fetchSites = async (search: string) => {
-    try {
-      const response = await SiteService.getSites();
-      setSites(response.data);
-      return response.data;
-    } catch (error: any) {
-      console.log(error);
-    }
-  };
   const setSelectedSiteAction = (site: any) => {
     setSelectedSite(site.id);
     setNewAsset({
@@ -144,8 +154,7 @@ const NCRAssets = () => {
   };
 
   useEffect(() => {
-    fetchCustomers('');
-    fetchSites('');
+    fetchCustomers('', tableParams.pagination);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -164,7 +173,6 @@ const NCRAssets = () => {
 
       <Col span={24}>
         <NCRAssetTable
-          tableData={data!}
           tableAction={getSingleAssetView}
           tableTitle="Assets"
           searchFields={[
@@ -308,7 +316,11 @@ const NCRAssets = () => {
               placeholder="Enter Owner"
               value={newAsset?.owner}
               onChange={(e) => {
-                setNewAsset({ ...newAsset!, owner: e.target.value });
+                setNewAsset({
+                  ...newAsset!,
+                  owner: e.target.value,
+                  retired: false,
+                });
               }}
             />
           </Form.Item>
@@ -330,6 +342,44 @@ const NCRAssets = () => {
                 Search
               </Button>
             </div>
+          </Form.Item>
+          <Form.Item label="Active">
+            <Radio.Group
+              onChange={(e) => {
+                setRadioActiveValue(e.target.value);
+                setNewAsset({
+                  ...newAsset!,
+                  active: e.target.value,
+                });
+              }}
+              value={radioActiveValue}
+            >
+              <Radio value={true} defaultChecked={false}>
+                True
+              </Radio>
+              <Radio value={false} defaultChecked={false}>
+                False
+              </Radio>
+            </Radio.Group>
+          </Form.Item>
+          <Form.Item label="Retired">
+            <Radio.Group
+              onChange={(e) => {
+                setRadioRetiredValue(e.target.value);
+                setNewAsset({
+                  ...newAsset!,
+                  retired: e.target.value,
+                });
+              }}
+              value={radioRetiredValue}
+            >
+              <Radio value={true} defaultChecked={false}>
+                True
+              </Radio>
+              <Radio value={false} defaultChecked={false}>
+                False
+              </Radio>
+            </Radio.Group>
           </Form.Item>
         </Form>
       </Drawer>

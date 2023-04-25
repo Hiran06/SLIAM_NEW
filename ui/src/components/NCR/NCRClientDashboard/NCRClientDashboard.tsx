@@ -9,6 +9,9 @@ import { Menu, Breadcrumb, Row, Col, MenuProps } from 'antd';
 import './NCRClientDashboard.scss';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 
+import { UserRole } from '../../../auth/AuthProvider';
+import PersistLogin from '../../../auth/PersistLogin';
+import RequireAuth from '../../../auth/RequireAuth';
 import { useClient } from '../../../Context/ClientContextProvider';
 import * as ROUTES from '../../../Routes/Routes';
 
@@ -81,27 +84,31 @@ const NCRClientDashboard: React.FC = () => {
   ];
 
   return (
-    <div className="client-dashboard">
-      <Row>
-        <Col span={24} className="client-header" id="clientNav">
-          <h1 className="page-title">{singleClient?.customerName}</h1>
-        </Col>
-        <Col span={24}>
-          <Menu
-            mode="horizontal"
-            theme="light"
-            className="main-nav"
-            items={menuItems}
-          />
-        </Col>
-      </Row>
-      <Row>
-        <Col span={24} className="dashboard-outlet">
-          <br />
-          <Outlet />
-        </Col>
-      </Row>
-    </div>
+    <PersistLogin>
+      <RequireAuth allowedRoles={[UserRole.client]}>
+        <div className="client-dashboard">
+          <Row>
+            <Col span={24} className="client-header" id="clientNav">
+              <h1 className="page-title">{singleClient?.customerName}</h1>
+            </Col>
+            <Col span={24}>
+              <Menu
+                mode="horizontal"
+                theme="light"
+                className="main-nav"
+                items={menuItems}
+              />
+            </Col>
+          </Row>
+          <Row>
+            <Col span={24} className="dashboard-outlet">
+              <br />
+              <Outlet />
+            </Col>
+          </Row>
+        </div>
+      </RequireAuth>
+    </PersistLogin>
   );
 };
 

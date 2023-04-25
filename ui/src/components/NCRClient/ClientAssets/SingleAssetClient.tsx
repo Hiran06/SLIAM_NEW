@@ -1,41 +1,33 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
-import { ArrowLeftOutlined } from '@ant-design/icons';
 import {
   Button,
   Card,
   Col,
   Row,
-  Table,
   Modal,
   Form,
   Input,
   Radio,
   Select,
-  Breadcrumb,
   Drawer,
   Tabs,
   TabsProps,
   notification,
   Tag,
-  Empty,
 } from 'antd';
-import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
-import AssetsService from '../../../APIServices/AssetsService';
-import ContractsService from '../../../APIServices/ContractsService';
 import './SingleAssetClient.scss';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
-import * as ROUTES from '../../../Routes/Routes';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
-import AssetMap from '../../AssetMap/AssetMap';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../../NCR/NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
@@ -61,27 +53,27 @@ const SingleAssetClient = () => {
   const [loadingServices, setLoadingServices] = useState(false);
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
-  const navigate = useNavigate();
 
-  const fetchAssetData = async () => {
+  const [updated, setUpdated] = useState(false);
+  const navigate = useNavigate();
+  const axiosPrivate = useAxiosPrivate();
+
+  const fetchServiceData = async () => {
     setLoadingServices(true);
-    try {
-      await ContractsService.getAllActiveContractServices(contractID!).then(
-        (response) => {
-          if (response.data.length >= 0) {
-            setSuccessfulAssetCreation(true);
-            setErrorAssetCreation(false);
-            setServiceData(response.data);
-            setLoadingServices(false);
-          } else {
-            setSuccessfulAssetCreation(false);
-            setErrorAssetCreation(true);
-            setLoadingServices(false);
-          }
-        }
-      );
-    } catch (error) {
-      console.log(error);
+    if (contractID !== undefined) {
+      try {
+        axiosPrivate({
+          method: 'GET',
+          url: `contracts/${contractID}/services`,
+        }).then((response) => {
+          setServiceData(response.data);
+          setLoadingServices(false);
+        });
+      } catch (error: any) {
+        console.log(error);
+        setServiceData([]);
+        setLoadingServices(false);
+      }
     }
   };
   const openViewContracts = (contractData: [ContractType]) => {
@@ -94,9 +86,13 @@ const SingleAssetClient = () => {
   };
   const fetchSingleAsset = async () => {
     try {
-      const response = await AssetsService.getAssetByID(assetID);
-      setSingleAsset(response.data);
-      fetchAssetData();
+      axiosPrivate({
+        method: 'GET',
+        url: `/assets/${assetID}`,
+      }).then((response) => {
+        setSingleAsset(response.data);
+        fetchServiceData();
+      });
     } catch (error) {
       console.log(error);
     }
@@ -127,13 +123,7 @@ const SingleAssetClient = () => {
     {
       label: 'Asset History',
       key: 'asset-history',
-      children: (
-        <AssetActionHistory
-          mapData={mapData!}
-          singleAsset={singleAsset!}
-          tab={current}
-        />
-      ),
+      children: <AssetActionHistory singleAsset={singleAsset!} tab={current} />,
     },
     {
       label: 'Location History',
@@ -162,47 +152,51 @@ const SingleAssetClient = () => {
   const deleteAsset = async () => {
     setLoadingDelete(true);
     try {
-      const response = await AssetsService.deleteAsset(assetID);
-      setSuccessfulAlert(true);
-      setTimeout(() => {
-        navigate(`/ncr/assets/`);
-      }, 3000);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Asset deletion successful'
-      );
-      setLoadingDelete(false);
-      return response;
+      axiosPrivate({
+        method: 'DELETE',
+        url: `/assets/${assetID}`,
+      }).then((response) => {
+        setTimeout(() => {
+          navigate(`/ncr/assets/`);
+          setLoadingDelete(false);
+        }, 3000);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset deletion successful'
+        );
+      });
     } catch (error) {
       setLoadingDelete(false);
       openNotificationWithIcon('error', 'Failed', 'Asset deletion failed');
-      setErrorAlert(true);
       console.log(error);
     }
   };
 
   const updateAsset = async () => {
     try {
-      const response = await AssetsService.updateAsset(assetID, singleAsset!);
-      setSingleAsset(response.data);
-      setSuccessfulAlert(true);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Asset update successfully'
-      );
-      setLoading(false);
-      setOpenUpdateAssetModal(false);
-      fetchSingleAsset();
-      return response;
+      axiosPrivate({
+        method: 'PUT',
+        url: `/assets/${assetID}`,
+        params: {
+          asset: singleAsset,
+        },
+      }).then((response) => {
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset update submitted for review'
+        );
+        setLoading(false);
+        setUpdated(true);
+        fetchSingleAsset();
+      });
     } catch (error) {
-      setErrorAlert(true);
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
       setLoading(false);
+      console.log(error);
     }
   };
-
   useEffect(() => {
     setMapData(mapData);
   }, [mapData, setMapData]);
