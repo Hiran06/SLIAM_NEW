@@ -190,15 +190,17 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
             </Space>
           );
         }
-        <Space size="middle">
-          <Button
-            size="small"
-            type="primary"
-            onClick={() => getSingleSiteView(record.id!)}
-          >
-            View
-          </Button>
-        </Space>;
+        return (
+          <Space size="middle">
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => getSingleSiteView(record.id!)}
+            >
+              View
+            </Button>
+          </Space>
+        );
       },
     },
   ];
