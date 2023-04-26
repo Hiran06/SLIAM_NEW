@@ -7,6 +7,7 @@ import useAuth from '../hooks/useAuth';
 const RequireAuth = ({ allowedRoles, children }: any) => {
   const { auth } = useAuth();
   const location = useLocation();
+  console.log(location.pathname, 'location.pathname');
 
   // eslint-disable-next-line no-nested-ternary
   return auth?.roles?.find((role: string) => allowedRoles?.includes(role)) ? (

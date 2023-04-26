@@ -18,6 +18,7 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
 import { CustomerType } from '../../../models/CustomerType';
@@ -43,6 +44,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   assetId,
 }) => {
   const [data, setData] = useState<ContractType[]>(tableData!);
+  const { auth } = useAuth();
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
   const location = useLocation();
   const [searchField, setSearchField] = useState('Select Field');
@@ -71,10 +73,13 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   const { singleClient } = useClient();
 
   const getSingleContractView = (contractID: string, customerID: string) => {
-    if (isCustomer) {
+    console.log('getSingleContractView');
+    if (isCustomer && auth.roles.includes('ncr-admin')) {
       navigate(`/ncr/customers/${clientID}/contracts/${contractID}`);
-    } else {
+    } else if (auth.roles.includes('ncr-admin')) {
       navigate(`/ncr/contracts/${contractID}`);
+    } else if (auth.roles.includes('ncr-client')) {
+      navigate(`/dashboard/contracts/${contractID}`);
     }
   };
 
@@ -147,7 +152,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
     setLoadingTable(true);
     let apiPath: string;
     if (isCustomer) {
-      apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
+      apiPath = `?customerId=${clientID}&${searchField}=${value}`;
     } else {
       apiPath = `?${searchField}=${value}`;
     }
