@@ -5,15 +5,31 @@ import { InboxOutlined } from '@ant-design/icons';
 import { UploadProps, message, Select, Collapse } from 'antd';
 import Dragger from 'antd/lib/upload/Dragger';
 
-import CSVServices from '../../../APIServices/CSVServices';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 
 const CSVUploader = () => {
   const [uploadFileType, setUploadFileType] = React.useState('customers');
+  const axiosPrivate = useAxiosPrivate();
   const props: UploadProps = {
     name: 'file',
     multiple: false,
     accept: '.csv',
-    action: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
+    // action: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
+    customRequest: (options: any) => {
+      const formData = new FormData();
+      formData.append('file', options.file);
+      axiosPrivate({
+        method: 'POST',
+        url: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
+        data: formData,
+      })
+        .then((res) => {
+          options.onSuccess(res, options.file);
+        })
+        .catch((err) => {
+          options.onError(err, options.file);
+        });
+    },
     onChange(info) {
       const { status } = info.file;
       if (status !== 'uploading') {

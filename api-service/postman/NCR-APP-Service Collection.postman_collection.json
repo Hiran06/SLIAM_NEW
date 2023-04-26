@@ -59,6 +59,55 @@
 					"response": []
 				},
 				{
+					"name": "Customer login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response payload contains id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"access_token\");",
+									"});",
+									"",
+									"pm.collectionVariables.set(\"access_token\", pm.response.json().access_token);",
+									"pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh_token);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"john.wes@testmail.com\",\n    \"password\": \"password\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/login",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Logout session",
 					"event": [
 						{
@@ -80,18 +129,15 @@
 							}
 						}
 					],
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
 					"request": {
 						"auth": {
 							"type": "noauth"
 						},
-						"method": "GET",
+						"method": "POST",
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "",
+							"raw": "{\n    \"refreshToken\": \"{{refresh_token}}\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -160,7 +206,7 @@
 					"response": []
 				},
 				{
-					"name": "KeycloakLogout session",
+					"name": "X-Keycloak revoke session",
 					"event": [
 						{
 							"listen": "test",
@@ -173,6 +219,78 @@
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "client_id",
+									"value": "ncr-client",
+									"type": "default"
+								},
+								{
+									"key": "token",
+									"value": "{{refresh_token}}",
+									"description": "access_token or refresh_token",
+									"type": "default"
+								},
+								{
+									"key": "token_type_hint",
+									"value": "refresh_token",
+									"type": "default"
+								},
+								{
+									"key": "client_secret",
+									"value": "",
+									"type": "default",
+									"disabled": true
+								}
+							],
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8280/realms/ncr/protocol/openid-connect/revoke",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8280",
+							"path": [
+								"realms",
+								"ncr",
+								"protocol",
+								"openid-connect",
+								"revoke"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "X-KeycloakLogout session",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "POST",
 						"header": [],
 						"body": {
@@ -191,6 +309,11 @@
 								{
 									"key": "client_secret",
 									"value": "",
+									"type": "default"
+								},
+								{
+									"key": "access_token",
+									"value": "{{access_token}}",
 									"type": "default"
 								}
 							],
@@ -219,7 +342,7 @@
 					"response": []
 				},
 				{
-					"name": "Keycloak User Session Logout",
+					"name": "X-Keycloak User Session Logout",
 					"event": [
 						{
 							"listen": "test",
@@ -231,25 +354,34 @@
 							}
 						}
 					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
 					"request": {
-						"method": "POST",
+						"method": "GET",
 						"header": [],
 						"body": {
 							"mode": "urlencoded",
 							"urlencoded": [
 								{
 									"key": "client_id",
-									"value": "ncr-client",
+									"value": "admin-cli",
 									"type": "default"
 								},
 								{
-									"key": "refresh_token",
-									"value": "{{refresh_token}}",
+									"key": "username",
+									"value": "admin",
+									"description": "a",
 									"type": "default"
 								},
 								{
-									"key": "client_secret",
-									"value": "",
+									"key": "password",
+									"value": "admin",
+									"type": "default"
+								},
+								{
+									"key": "grant_type",
+									"value": "password",
 									"type": "default"
 								}
 							],
@@ -260,25 +392,26 @@
 							}
 						},
 						"url": {
-							"raw": "http://localhost:8280/realms/ncr/users/{{userId}}/logout",
+							"raw": "http://localhost:8280/auth/realms/ncr/protocol/openid-connect/token",
 							"protocol": "http",
 							"host": [
 								"localhost"
 							],
 							"port": "8280",
 							"path": [
+								"auth",
 								"realms",
 								"ncr",
-								"users",
-								"{{userId}}",
-								"logout"
+								"protocol",
+								"openid-connect",
+								"token"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Keycloak endpoint info",
+					"name": "X-Keycloak endpoint info",
 					"event": [
 						{
 							"listen": "test",
@@ -314,7 +447,7 @@
 					"response": []
 				},
 				{
-					"name": "Keycloak Refresh Token",
+					"name": "X-Keycloak Refresh Token",
 					"event": [
 						{
 							"listen": "test",
@@ -384,55 +517,6 @@
 								"protocol",
 								"openid-connect",
 								"token"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Customer login",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"",
-									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"access_token\");",
-									"});",
-									"",
-									"pm.collectionVariables.set(\"access_token\", pm.response.json().access_token);",
-									"pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh_token);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"username\": \"john.wes@testmail.com\",\n    \"password\": \"password\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/login",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"login"
 							]
 						}
 					},
@@ -618,6 +702,61 @@
 					"response": []
 				},
 				{
+					"name": "Update User Credential",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"password\": \"P@$$w0rD\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/users/{{userId}}/reset-credential",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"users",
+								"{{userId}}",
+								"reset-credential"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update logged-in User Credential",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"password\": \"password123\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/users/reset-credential",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"users",
+								"reset-credential"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Delete/Disable User By UserId",
 					"request": {
 						"method": "DELETE",
@@ -677,7 +816,7 @@
 							"script": {
 								"exec": [
 									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"customerNbr\", pm.variables.replaceIn('CUST-{{$randomInt}}'));",
+									"pm.environment.set(\"customerNbr\", pm.variables.replaceIn('CR-{{$randomInt}}'));",
 									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Test Bank '+'{{$randomCountry}}'));",
 									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
 									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
@@ -749,7 +888,7 @@
 							"urlencoded": []
 						},
 						"url": {
-							"raw": "{{url}}/customers?customerNbr=&customerName=&searchKeyword",
+							"raw": "{{url}}/customers?page=0&size=10&customerNbr=&customerName=&searchKeyword",
 							"host": [
 								"{{url}}"
 							],
@@ -757,6 +896,14 @@
 								"customers"
 							],
 							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								},
 								{
 									"key": "customerNbr",
 									"value": ""
@@ -929,7 +1076,7 @@
 					"response": []
 				},
 				{
-					"name": "get Service Provider by Id",
+					"name": "Get Service Provider by Id",
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -1137,12 +1284,22 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/sites",
+							"raw": "{{url}}/sites?page=0&size=10",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"sites"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								}
 							]
 						}
 					},
@@ -1626,7 +1783,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/contracts?page=0&size=5&status=&customerId=",
+							"raw": "{{url}}/contracts?page=0&size=10&status=&customerId=",
 							"host": [
 								"{{url}}"
 							],
@@ -1640,7 +1797,7 @@
 								},
 								{
 									"key": "size",
-									"value": "5"
+									"value": "10"
 								},
 								{
 									"key": "status",
@@ -2084,6 +2241,125 @@
 					"response": []
 				},
 				{
+					"name": "Download Slam complete extract",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/impex/export/complete-extract",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"export",
+								"complete-extract"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ServiceContract-Extract Bulk Import",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"contentType": "",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/service-contracts",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"service-contracts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "GeoTag-Extract Bulk Import",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"contentType": "",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/geotag-import",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"geotag-import"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Customer Bulk Import",
 					"event": [
 						{
@@ -2307,6 +2583,16 @@
 			]
 		}
 	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
 	"event": [
 		{
 			"listen": "prerequest",
@@ -2335,13 +2621,8 @@
 	],
 	"variable": [
 		{
-			"key": "access-token",
-			"value": null,
-			"type": "default"
-		},
-		{
 			"key": "siteId",
-			"value": "4e0878d7-db6f-4988-9fcd-dfb3094cb222"
+			"value": ""
 		},
 		{
 			"key": "url",

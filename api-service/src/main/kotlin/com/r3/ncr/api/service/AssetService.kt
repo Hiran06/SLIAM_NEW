@@ -131,7 +131,7 @@ class AssetServiceImpl(
     override fun listProposal(assetId: String, customerId: String?, proposalStatus: AssetProposalStatus?, action: AssetProposalAction?, isCustomerActioned: Boolean): List<AssetProposalDto>? {
         val nodeRpcConnection = if(isCustomerActioned){customerRpcConnection}else{ncrRpcConnection}
 
-        val flow: FlowHandle<FlowResult<List<AssetProposalState>?>> = nodeRpcConnection.proxy.startFlowDynamic(AssetQueryFlows.GetOpenProposalsByAssetId::class.java, assetId)
+        val flow: FlowHandle<FlowResult<List<AssetProposalState>?>> = nodeRpcConnection.proxy.startFlowDynamic(AssetQueryFlows.GetOpenProposalsByAssetIdAndCustomerIdAndAction::class.java, assetId, customerId, action)
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
@@ -464,6 +464,12 @@ class StubAssetService(
 
         val proposal = proposalList?.first { it.proposalId == proposalId }
 
+        if(isCustomerInitiated && proposal?.actionOwner == Parties.CLIENT.partyName){
+            throw DataIntegrityViolationException("Only the CounterParty: "+Parties.NCR.partyName+" can take an action")
+        }else if(!isCustomerInitiated && proposal?.actionOwner == Parties.NCR.partyName){
+            throw DataIntegrityViolationException("Only the CounterParty: "+Parties.CLIENT.partyName+" can take an action")
+        }
+        
         if(proposalList != null && proposal != null){
             if(proposalList.size > 1 && proposal.action == AssetProposalAction.RETIRE){
                 throw DataIntegrityViolationException("Still, ${proposalList.size} proposals are open for action ")
@@ -545,6 +551,12 @@ class StubAssetService(
     override fun rejectAssetProposal(assetId: String, proposalId: String, updatedBy: String, rejectionReason: String?, isCustomerInitiated: Boolean): String {
         val proposalList: MutableList<AssetProposalDto>? = assetUpdateProposals[UUID.fromString(assetId)]
         val proposal = proposalList?.first { it.proposalId == proposalId }
+
+        if(isCustomerInitiated && proposal?.actionOwner == Parties.CLIENT.partyName){
+            throw DataIntegrityViolationException("Only the CounterParty: "+Parties.NCR.partyName+" can take an action")
+        }else if(!isCustomerInitiated && proposal?.actionOwner == Parties.NCR.partyName){
+            throw DataIntegrityViolationException("Only the CounterParty: "+Parties.CLIENT.partyName+" can take an action")
+        }
 
         if(proposal?.status == AssetProposalStatus.Proposed){
             val assetProposal = proposal.copy(status = AssetProposalStatus.Rejected, rejectionReason = rejectionReason)

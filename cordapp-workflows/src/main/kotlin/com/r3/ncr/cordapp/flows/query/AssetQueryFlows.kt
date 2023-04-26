@@ -4,11 +4,11 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.services.asset.AssetFinderService
+import com.r3.ncr.cordapp.states.asset.AssetProposalAction
 import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.asset.AssetState
 import net.corda.core.flows.FlowLogic
 import net.corda.core.flows.StartableByRPC
-import java.util.UUID
 
 object AssetQueryFlows{
     @StartableByRPC
@@ -45,6 +45,16 @@ object AssetQueryFlows{
             return FlowResult.Success(assetProposalList)
         }
 
+    }
+
+    @StartableByRPC
+    class GetOpenProposalsByAssetIdAndCustomerIdAndAction(private val assetId: String, private val customerId: String, private val action: AssetProposalAction?): FlowLogic<FlowResult<List<AssetProposalState>?>>() {
+        @Suspendable
+        override fun call(): FlowResult<List<AssetProposalState>?> {
+            val finderService = serviceHub.cordaService(AssetFinderService::class.java)
+            val assetProposalList: List<AssetProposalState> = finderService.getAssetProposalByAssetIdAndCustomerId(assetId = assetId, customerId= customerId, action = action)
+            return FlowResult.Success(assetProposalList)
+        }
     }
 
     @StartableByRPC

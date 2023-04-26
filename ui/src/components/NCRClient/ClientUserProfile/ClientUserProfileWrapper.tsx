@@ -30,7 +30,7 @@ const ClientUserProfileWrapper = () => {
   const [userView, setUserView] = useState<boolean>(true);
   const location = useLocation();
   const logoutUser = () => {
-    localStorage.removeItem('user');
+    sessionStorage.removeItem('user');
     console.log('user logged out');
   };
 
@@ -39,11 +39,6 @@ const ClientUserProfileWrapper = () => {
       label: 'User Profile',
       key: 'user-profile',
       children: <ClientUserProfile />,
-    },
-    {
-      label: 'Data Management',
-      key: 'data-management',
-      children: <CSVManagement />,
     },
   ];
 

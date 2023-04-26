@@ -33,7 +33,9 @@ const MainHeader = () => {
           alt="NCR-Logo-Transparent"
         />
 
-        <p className="text-xl font-bold tracking-tight text-gray-900 logo-text" />
+        <p className="text-xl font-bold tracking-tight text-gray-900 logo-text">
+          SLiAM
+        </p>
       </div>
     </div>
   );

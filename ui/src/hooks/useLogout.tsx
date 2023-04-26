@@ -9,8 +9,9 @@ const useLogout = () => {
 
   const logout = async () => {
     setAuth({});
-    Cookies.remove('refreshToken');
-    // navigate('/login');
+    sessionStorage.removeItem('refreshToken');
+    sessionStorage.removeItem('customer');
+    navigate('/');
   };
 
   return logout;

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { BellOutlined, UserOutlined } from '@ant-design/icons';
+import { useKeycloak } from '@react-keycloak/web';
 import {
   Layout,
   Menu,
@@ -14,10 +15,15 @@ import {
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import AuthServices from '../../../APIServices/AuthServices';
+import { UserRole } from '../../../auth/AuthProvider';
+import PersistLogin from '../../../auth/PersistLogin';
+import RequireAuth from '../../../auth/RequireAuth';
+import useLogout from '../../../hooks/useLogout';
 import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
 import MainHeader from '../../Header/Header';
 import './DashboardNCR.scss';
+import NotFoundPage from '../../NotFoundPage/NotFoundPage';
 
 const { SubMenu } = Menu;
 const MenuItemGroup = Menu.ItemGroup;
@@ -25,18 +31,10 @@ const { Header, Content } = Layout;
 
 const DashboardNCR: React.FC = () => {
   const location = useLocation();
-  const navigate = useNavigate();
+  const logout = useLogout();
 
-  const logout = async () => {
-    try {
-      const response = await AuthServices.logoutUser();
-      sessionStorage.removeItem('token');
-      sessionStorage.removeItem('customer');
-      navigate('/');
-      return response;
-    } catch (error) {
-      console.log(error);
-    }
+  const handleLogout = async () => {
+    await logout();
   };
 
   const items: MenuProps['items'] = [
@@ -56,7 +54,7 @@ const DashboardNCR: React.FC = () => {
     {
       key: '2',
       label: (
-        <Button type="link" size="small" onClick={() => logout()}>
+        <Button type="link" size="small" onClick={() => handleLogout()}>
           Logout
         </Button>
       ),
@@ -134,23 +132,27 @@ const DashboardNCR: React.FC = () => {
 
   return (
     <div className="site-layout">
-      <Header>
-        <Row>
-          <Col span={24}>
-            <MainHeader />
-            <Menu
-              mode="horizontal"
-              theme="light"
-              className="main-nav"
-              items={mainMenuItems}
-            />
-          </Col>
-        </Row>
-      </Header>
-      <section className="content">
-        <Outlet />
-      </section>
-      <Footer />
+      <PersistLogin>
+        <RequireAuth allowedRoles={[UserRole.admin]}>
+          <Header>
+            <Row>
+              <Col span={24}>
+                <MainHeader />
+                <Menu
+                  mode="horizontal"
+                  theme="light"
+                  className="main-nav"
+                  items={mainMenuItems}
+                />
+              </Col>
+            </Row>
+          </Header>
+          <section className="content">
+            <Outlet />
+          </section>
+          <Footer />
+        </RequireAuth>
+      </PersistLogin>
     </div>
   );
 };

@@ -1,29 +1,14 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useEffect } from 'react';
+import React from 'react';
 
-import { InboxOutlined } from '@ant-design/icons';
-import {
-  Card,
-  Divider,
-  Select,
-  Tabs,
-  TabsProps,
-  Upload,
-  UploadProps,
-  message,
-} from 'antd';
+import { Card, Tabs, TabsProps, Upload } from 'antd';
 
 import CSVUploader from './CSVUploader/CSVUploader';
 import CSVUploads from './CSVUploads/CSVUploads';
-import CSVSevices from '../../APIServices/CSVServices';
-import CSVServices from '../../APIServices/CSVServices';
-import NCRUserProfile from '../NCR/NCRUserProfile/NCRUserProfile';
 
 const { Dragger } = Upload;
 
 const CSVManagement = () => {
-  const [uploadFileType, setUploadFileType] = React.useState('asset');
-
   const items: TabsProps['items'] = [
     {
       label: 'Uploader',

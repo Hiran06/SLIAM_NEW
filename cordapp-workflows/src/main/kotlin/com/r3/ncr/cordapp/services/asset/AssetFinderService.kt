@@ -2,10 +2,7 @@ package com.r3.ncr.cordapp.services.asset
 
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.states.asset.AssetProposalState
-import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
-import com.r3.ncr.cordapp.states.asset.AssetState
-import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.asset.*
 import java.util.UUID
 import net.corda.core.node.AppServiceHub
 import net.corda.core.node.services.CordaService
@@ -33,6 +30,28 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         ).and(VaultCustomQueryCriteria(
             NcrSchemaV1.PersistentAssetProposal::status.equal(AssetProposalStatus.Proposed)
         ))
+
+        return serviceHub.vaultService.queryBy<AssetProposalState>(inputCriteria).states.map { it.state.data }
+    }
+
+    fun getAssetProposalByAssetIdAndCustomerId(assetId: String, customerId: String?, action: AssetProposalAction?): List<AssetProposalState> {
+        var inputCriteria = VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentAssetProposal::assetId.equal(UUID.fromString(assetId))
+        ).and(VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentAssetProposal::status.equal(AssetProposalStatus.Proposed)
+        ))
+
+        if(customerId != null){
+            inputCriteria = inputCriteria.and(VaultCustomQueryCriteria(
+                NcrSchemaV1.PersistentAssetProposal::customerId.equal(customerId)
+            ))
+        }
+
+        if(action != null){
+            inputCriteria = inputCriteria.and(VaultCustomQueryCriteria(
+                NcrSchemaV1.PersistentAssetProposal::action.equal(action)
+            ))
+        }
 
         return serviceHub.vaultService.queryBy<AssetProposalState>(inputCriteria).states.map { it.state.data }
     }

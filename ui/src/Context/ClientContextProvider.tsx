@@ -2,13 +2,14 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 
 import { useNavigate } from 'react-router-dom';
 
-import CustomerService from '../APIServices/CustomerService';
+import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import { CustomerType } from '../models/CustomerType';
 
 export type ClientContextType = {
   singleClient?: CustomerType | undefined;
   setSingleClient: (value: CustomerType | undefined) => void;
   redirect: () => void;
+  getClientById: (value: any) => void;
 };
 
 export const ClientContext = createContext<ClientContextType | undefined>(
@@ -20,12 +21,18 @@ export const ClientProvider = ({ children }: any) => {
   const id = sessionStorage.getItem('customer');
   const [singleClient, setSingleClient] = useState<CustomerType>();
 
-  const getClientById = async (value: string) => {
+  const axiosPrivate = useAxiosPrivate();
+
+  const getClientById = async (value: any) => {
     try {
-      const response = await CustomerService.getCustomerByID(value);
-      setSingleClient(response.data);
-    } catch (error) {
-      console.log(error, 'error');
+      axiosPrivate({
+        method: 'GET',
+        url: `/customers/${id!}`,
+      }).then((response) => {
+        setSingleClient(response.data);
+      });
+    } catch (error: any) {
+      console.log(error, 'id');
     }
   };
 
@@ -41,8 +48,10 @@ export const ClientProvider = ({ children }: any) => {
   }, [id]);
 
   return (
-    // eslint-disable-next-line react/jsx-no-constructed-context-values
-    <ClientContext.Provider value={{ singleClient, setSingleClient, redirect }}>
+    <ClientContext.Provider
+      // eslint-disable-next-line react/jsx-no-constructed-context-values
+      value={{ singleClient, setSingleClient, redirect, getClientById }}
+    >
       {children}
     </ClientContext.Provider>
   );

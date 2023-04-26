@@ -15,7 +15,7 @@ const useRefreshToken = () => {
         method: 'POST',
         url: '/refreshAccessToken',
         // Ideally the refreshToken should come as an httpOnly cookie on /login
-        data: { refreshToken: Cookies.get('refreshToken') },
+        data: { refreshToken: sessionStorage.getItem('refreshToken') },
       });
       const accessToken = response?.data?.access_token;
       const decodedUser = jwt(accessToken);

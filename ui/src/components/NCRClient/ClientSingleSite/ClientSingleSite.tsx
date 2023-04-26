@@ -3,7 +3,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
-import { ArrowLeftOutlined } from '@ant-design/icons';
 import {
   Button,
   Card,
@@ -15,28 +14,18 @@ import {
   Input,
   Radio,
   Select,
-  Breadcrumb,
   Drawer,
-  Tabs,
-  TabsProps,
   notification,
-  Empty,
 } from 'antd';
-import { LatLngTuple } from 'leaflet';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
-import ContractsService from '../../../APIServices/ContractsService';
-import SitesService from '../../../APIServices/SiteService';
 import states from '../../../assets/dataStates';
-import { AssetType } from '../../../models/AssetType';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
-import * as ROUTES from '../../../Routes/Routes';
 import AssetMap from '../../AssetMap/AssetMap';
 import './ClientSingleSite.scss';
-// eslint-disable-next-line import/order
-import { samplePinDataObj } from '../../../models/PinDataType';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -56,7 +45,7 @@ const ClientSingleSite = () => {
   const [serviceData, setServiceData] = useState<ServiceType[]>();
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [loadingServices, setLoadingServices] = useState(false);
-
+  const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
   const [deleteMessage, setDeleteMessage] = useState(
@@ -74,21 +63,21 @@ const ClientSingleSite = () => {
     });
   };
 
+  // `contracts/${contractID}/services`
+
   const fetchSiteData = async () => {
     setLoadingServices(true);
     try {
-      await ContractsService.getAllActiveContractServices(contractID!).then(
-        (response) => {
-          if (response.data.length >= 0) {
-            setServiceData(response.data);
-            setLoadingServices(false);
-          } else {
-            setLoadingServices(false);
-          }
-        }
-      );
-    } catch (error) {
+      axiosPrivate({
+        method: 'GET',
+        url: `contracts/${contractID}/services`,
+      }).then((response) => {
+        setServiceData(response.data);
+        setLoadingServices(false);
+      });
+    } catch (error: any) {
       console.log(error);
+      setLoadingServices(false);
     }
   };
 
@@ -97,9 +86,13 @@ const ClientSingleSite = () => {
   };
   const fetchSingleSite = async () => {
     try {
-      const response = await SitesService.getSiteByID(siteID);
-      setSingleSite(response.data);
-      fetchSiteData();
+      axiosPrivate({
+        method: 'GET',
+        url: `sites/${siteID}`,
+      }).then((response) => {
+        setSingleSite(response.data);
+        fetchSiteData();
+      });
     } catch (error) {
       console.log(error);
     }
@@ -111,19 +104,21 @@ const ClientSingleSite = () => {
   const deleteSite = async () => {
     setLoadingDelete(true);
     try {
-      const response = await SitesService.deleteSiteByID(siteID);
-      setSuccessfulAlert(true);
-      setTimeout(() => {
-        navigate(`/ncr/customers/${customerID}/assets/`);
-        setLoadingDelete(false);
-      }, 3000);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Site deletion successful'
-      );
-
-      return response;
+      axiosPrivate({
+        method: 'DELETE',
+        url: `sites/${siteID}`,
+      }).then((response) => {
+        setSuccessfulAlert(true);
+        setTimeout(() => {
+          navigate(`/ncr/customers/${customerID}/assets/`);
+          setLoadingDelete(false);
+        }, 3000);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Site deletion successful'
+        );
+      });
     } catch (error) {
       setLoadingDelete(false);
       openNotificationWithIcon('error', 'Failed', 'Site deletion failed');
@@ -134,17 +129,21 @@ const ClientSingleSite = () => {
 
   const updateSite = async () => {
     try {
-      const response = await SitesService.updateSite(siteID, singleSite!);
-      setSingleSite(response.data);
-      setSuccessfulAlert(true);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Site update successfully'
-      );
-      setLoading(false);
-      setOpenUpdateSiteModal(false);
-      return response;
+      axiosPrivate({
+        method: 'PUT',
+        url: `sites/${siteID}`,
+        data: singleSite,
+      }).then((response) => {
+        setSingleSite(response.data);
+        setSuccessfulAlert(true);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Site update successfully'
+        );
+        setLoading(false);
+        setOpenUpdateSiteModal(false);
+      });
     } catch (error) {
       setErrorAlert(true);
       openNotificationWithIcon('error', 'Failed', 'Site update failed');
@@ -160,21 +159,6 @@ const ClientSingleSite = () => {
   return (
     <Row gutter={20} className="h-full">
       {contextHolder}
-      {/* <Col span={24}>
-        <Breadcrumb style={{ margin: '16px 0' }}>
-          <Breadcrumb.Item>
-            <Link to={ROUTES.DASHBOARD_NCR}>Home</Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <Link
-              to={`${ROUTES.DASHBOARD_NCR}/${ROUTES.CLIENT_PROFILE}/${ROUTES.CLIENT_PROFILE_ASSETS}`}
-            >
-              Sites
-            </Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>Site: {singleSite?.id}</Breadcrumb.Item>
-        </Breadcrumb>
-      </Col> */}
       <Col span={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
@@ -465,24 +449,6 @@ const ClientSingleSite = () => {
               }}
             />
           </Form.Item>
-
-          {/* <Form.Item label="Expected Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item> */}
-          {/* <Form.Item label="Currently at destination?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
-            </Radio.Group>
-          </Form.Item> */}
         </Form>
       </Drawer>
       <Modal
@@ -514,31 +480,6 @@ const ClientSingleSite = () => {
         wish to Retire any Sites, select Update Site and set Retired to True.
         This action cannot be undone!
       </Modal>{' '}
-      {/* <Modal
-        title="Update Location"
-        open={openUpdateSiteLocationModal}
-        onCancel={() => setOpenUpdateSiteLocationModal(false)}
-      >
-        <Form>
-          <Form.Item label="Location">
-            <Input placeholder="Enter Location" />
-          </Form.Item>
-          <Form.Item label="Geo Location Co-ordinates">
-            <Input placeholder="Enter Geo Co-Ordinates" />
-          </Form.Item>
-          <Form.Item label="Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item>
-        </Form>
-      </Modal> */}
     </Row>
   );
 };

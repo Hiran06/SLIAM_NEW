@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-import { List, Button } from 'antd';
-
-import SiteService from '../../APIServices/SiteService';
-import { SiteType } from '../../models/SiteType';
+import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import ClientSitesTable from '../NCRClient/ClientSitesTable/ClientSitesTable';
 
 // functional component that allows for item to be selected from list and state passed to parent
@@ -18,11 +15,19 @@ const SiteSelector: React.FC<SiteSelectorProps> = ({
   selectedSite,
 }) => {
   const [sites, setSites] = useState([]);
-
+  const axiosPrivate = useAxiosPrivate();
   const getSites = async () => {
     try {
-      const response = await SiteService.getSites();
-      setSites(response.data);
+      axiosPrivate({
+        method: 'GET',
+        url: `sites`,
+        params: {
+          page: 0,
+          size: 10,
+        },
+      }).then((response) => {
+        setSites(response.data);
+      });
     } catch (error) {
       console.log(error);
     }
@@ -39,21 +44,6 @@ const SiteSelector: React.FC<SiteSelectorProps> = ({
       tableAction={onSiteSelect}
       siteSelector
     />
-    // <List>
-    //   {sites.map((site: SiteType) => (
-    //     <List.Item key={site.id}>
-    //       {site.name} - {site.ncrSiteId} - {site.addressLine1} - {site.city} -{' '}
-    //       {site.state} - {site.postalCode}
-    //       <Button
-    //         size="small"
-    //         type="primary"
-    //         onClick={() => onSiteSelect(site.id)}
-    //       >
-    //         Select
-    //       </Button>
-    //     </List.Item>
-    //   ))}
-    // </List>
   );
 };
 

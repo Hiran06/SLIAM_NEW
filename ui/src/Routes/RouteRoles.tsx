@@ -21,10 +21,11 @@ import ClientSites from '../components/NCRClient/ClientSites/ClientSites';
 import ClientUserProfileWrapper from '../components/NCRClient/ClientUserProfile/ClientUserProfileWrapper';
 import NCRClientHome from '../components/NCRClient/NCRClientHome/NCRClientHome';
 import SingleClientContract from '../components/NCRClient/SingleClientContract/SingleClientContract';
+import NotFoundPage from '../components/NotFoundPage/NotFoundPage';
 
 export const routeType = {
-  ncr: 'NCR',
-  ncrClient: 'NCR_Client',
+  ncr: 'ncr-admin',
+  ncrClient: 'ncr-client',
   client: 'Client',
 };
 
@@ -118,6 +119,11 @@ export const NCRRoutes: Routes[] = [
 ];
 
 export const NCRClientRoutes: Routes[] = [
+  {
+    path: ROUTES.ASSETS_SINGLE,
+    element: <SingleAssetNCR />,
+    routeType: routeType.ncrClient,
+  },
   {
     path: ROUTES.DASHBOARD_NCR_CLIENT,
     element: <NCRClientHome />,
