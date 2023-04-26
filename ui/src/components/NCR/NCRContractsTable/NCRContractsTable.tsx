@@ -50,7 +50,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const axiosPrivate = useAxiosPrivate();
   const dashboard = location.pathname.split('/')[1];
   const lastSegment = location.pathname.split('/').pop();
-  const clientID = sessionStorage.getItem('clientID');
+  const clientID = sessionStorage.getItem('customer');
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'Active',
@@ -70,7 +70,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
 
   const getSingleContractView = (contractID: string, customerID: string) => {
     if (isCustomer) {
-      navigate(`/ncr/customers/${customerID}/contracts/${contractID}`);
+      navigate(`/ncr/customers/${clientID}/contracts/${contractID}`);
     } else {
       navigate(`/ncr/contracts/${contractID}`);
     }
@@ -112,7 +112,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
 
   useEffect(() => {
     fetchContractTableData(tableParams.pagination);
-    console.log('called effect');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -204,7 +203,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       render: (_, record: any) => (
         <Button
           type="primary"
-          onClick={() => getSingleContractView(record.id!, record.customer.id!)}
+          onClick={() => getSingleContractView(record.id!, clientID!)}
           size="small"
         >
           View

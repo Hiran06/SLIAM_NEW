@@ -38,6 +38,7 @@ const NCRHome = () => {
             tableTitle="Assets"
             tableFilter="&actionRequired=true"
             tableAction={getSingleAssetView}
+            isCustomer={false}
             searchFields={[
               { id: 'actionRequired=true', value: 'Action Required' },
               { id: 'status', value: 'Status' },

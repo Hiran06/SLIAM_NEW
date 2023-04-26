@@ -106,6 +106,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
             total: Number(response.headers['x-total-count']),
           },
         });
+        setLoadingItems(false);
         if (!url.endsWith('ncr')) {
           getSingleAsset();
         }

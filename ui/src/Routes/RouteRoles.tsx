@@ -24,8 +24,8 @@ import SingleClientContract from '../components/NCRClient/SingleClientContract/S
 import NotFoundPage from '../components/NotFoundPage/NotFoundPage';
 
 export const routeType = {
-  ncr: 'NCR',
-  ncrClient: 'NCR_Client',
+  ncr: 'ncr-admin',
+  ncrClient: 'ncr-client',
   client: 'Client',
 };
 
@@ -119,6 +119,11 @@ export const NCRRoutes: Routes[] = [
 ];
 
 export const NCRClientRoutes: Routes[] = [
+  {
+    path: ROUTES.ASSETS_SINGLE,
+    element: <SingleAssetNCR />,
+    routeType: routeType.ncrClient,
+  },
   {
     path: ROUTES.DASHBOARD_NCR_CLIENT,
     element: <NCRClientHome />,

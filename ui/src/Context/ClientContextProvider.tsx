@@ -19,7 +19,6 @@ export const ClientContext = createContext<ClientContextType | undefined>(
 export const ClientProvider = ({ children }: any) => {
   const navigate = useNavigate();
   const id = sessionStorage.getItem('customer');
-  const token = sessionStorage.getItem('refreshToken');
   const [singleClient, setSingleClient] = useState<CustomerType>();
 
   const axiosPrivate = useAxiosPrivate();
@@ -31,7 +30,6 @@ export const ClientProvider = ({ children }: any) => {
         url: `/customers/${id!}`,
       }).then((response) => {
         setSingleClient(response.data);
-        console.log(id, 'id');
       });
     } catch (error: any) {
       console.log(error, 'id');
