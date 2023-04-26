@@ -95,34 +95,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
       dataIndex: 'category',
       key: 'category',
     },
-    {
-      title: 'Customer',
-      dataIndex: 'customer',
-      key: 'customer',
-      render: (customer: CustomerType) => <span>{customer?.customerName}</span>,
-    },
-    {
-      title: 'Start Date',
-      dataIndex: 'startDate',
-      key: 'startDate',
-      sortDirections: ['descend', 'ascend'],
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-      sorter: (a, b) => convertDate(a.startDate!) - convertDate(b.startDate!),
-    },
-    {
-      title: 'End Date',
-      dataIndex: 'endDate',
-      key: 'endDate',
-      sortDirections: ['descend', 'ascend'],
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-      sorter: (a, b) => convertDate(a.endDate!) - convertDate(b.endDate!),
-    },
+
     {
       title: 'Status',
       key: 'status',
@@ -139,12 +112,14 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
       onFilter: (value: string, record) => record.status.startsWith(value),
       render: (text, { status }) => {
         let color = 'green';
-        text = 'Active';
+
         if (status === 'Expired') {
           color = 'volcano';
+          text = 'Expired';
         }
         if (status === 'PendingApproval') {
           color = 'yellow';
+          text = 'Pending Approval';
         }
         return (
           <Tag color={color} key={status}>
