@@ -277,7 +277,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     {
       title: 'Action',
       key: 'action',
-      // fixed: 'right',
+      fixed: 'right',
       width: 100,
       render: (_, record: any) => {
         if (singleClient?.id === undefined) {
