@@ -24,9 +24,9 @@ import { ColumnsType } from 'antd/lib/table';
 import { useNavigate } from 'react-router-dom';
 
 import SingleAssetClient from './SingleAssetClient';
-import AssetsService from '../../../APIServices/AssetsService';
 import states from '../../../assets/dataStates';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
@@ -62,7 +62,9 @@ const ClientAssets = () => {
   const [newAsset, setNewAsset] = useState<AssetType>();
   const [data, setData] = useState<AssetType[]>();
   const clientId = sessionStorage.getItem('customer');
-
+  const axiosPrivate = useAxiosPrivate();
+  const [errorAssetCreation, setErrorAssetCreation] = useState(false);
+  const [createLoading, setCreateLoading] = useState(false);
   const [api, contextHolder] = notification.useNotification();
   const navigate = useNavigate();
   const openNotificationWithIcon = (
@@ -76,45 +78,46 @@ const ClientAssets = () => {
     });
   };
 
-  const fetchAssetTableData = async () => {
-    try {
-      const response = await AssetsService.getAssetByCustomerID(
-        clientId as string
-      );
-      setData(response.data);
-    } catch (error: any) {
-      setData([]);
-      console.log(error);
-    }
-  };
-
-  useEffect(() => {
-    fetchAssetTableData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const getSingleAssetView = (assetID: string) => {
     navigate(`${assetID}`);
   };
 
   const onCreateAsset = async () => {
-    setLoadingButton(true);
-    // setNewAsset({ ...newAsset!, owner: clientID });
+    setCreateLoading(true);
     try {
-      setLoadingButton(false);
-      const response = await AssetsService.createNewAsset(newAsset!);
-      setAddNewAssetOpen(false);
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Asset created successfully'
-      );
+      axiosPrivate({
+        method: 'POST',
+        url: '/assets',
+        params: {
+          asset: newAsset,
+          contract: null,
+        },
+      }).then((response) => {
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Asset created successfully'
+        );
+        setCreateLoading(false);
+      });
+    } catch (error: any) {
+      console.log(error?.response.data);
+      setErrorAssetCreation(true);
+      if (error.response.data.status === 400) {
+        openNotificationWithIcon(
+          'error',
+          `Error please check your form fields`,
+          'Asset creation failed'
+        );
+      } else {
+        openNotificationWithIcon(
+          'error',
+          `${error?.response.data.message}`,
+          'Asset creation failed'
+        );
+      }
 
-      fetchAssetTableData();
-      return response;
-    } catch (error) {
-      setLoadingButton(false);
-      openNotificationWithIcon('error', 'Failed', 'Asset creation failed');
+      setCreateLoading(false);
       return error;
     }
   };
@@ -130,7 +133,7 @@ const ClientAssets = () => {
                 type="primary"
                 onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
               >
-                Create New Asset
+                Create New Asset 1
               </Button>
             </div>
           </Col>
@@ -138,6 +141,7 @@ const ClientAssets = () => {
             tableData={data!}
             tableAction={getSingleAssetView}
             tableTitle="Assets"
+            isCustomer
             searchFields={[
               { id: 'actionRequired=true', value: 'Action Required' },
               { id: 'status', value: 'Status' },

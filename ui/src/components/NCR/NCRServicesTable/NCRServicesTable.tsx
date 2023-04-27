@@ -14,7 +14,6 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import AssetsService from '../../../APIServices/AssetsService';
 import { ServiceType } from '../../../models/ServiceType';
 
 interface TableParams {
@@ -77,7 +76,7 @@ const ServicesTable: React.FC<tableDataProps> = ({
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}
-            pagination={tableParams.pagination}
+            pagination={false}
             loading={loading}
           />
         </Card>

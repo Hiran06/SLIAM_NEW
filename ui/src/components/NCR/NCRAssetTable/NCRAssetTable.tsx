@@ -20,8 +20,9 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 
-import AssetsService from '../../../APIServices/AssetsService';
+import NCRAssetsContractsTable from './NCRAssetContractsTable';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import AssetActions from '../../AssetActions/AssetActions';
@@ -36,21 +37,23 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData: AssetType[];
   columnParams?: ColumnsType<AssetType>;
   tableTitle?: string;
   tableAction: (actionRoute: string, actionID: string) => void;
   isCustomer?: boolean;
   searchFields?: { id: string; value: string }[];
+  tableFilter?: string;
+  tableData?: AssetType[];
 }
 
 const AssetTable: React.FC<tableDataProps> = ({
-  tableData,
   columnParams,
   tableTitle,
   tableAction,
   isCustomer,
   searchFields,
+  tableFilter,
+  tableData,
 }) => {
   const { singleClient } = useClient();
   const [loadingTable, setLoadingTable] = useState(false);
@@ -58,6 +61,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [openActionModal, setOpenActionModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
+  const [assetId, setAssetId] = useState('');
   const { Search } = Input;
   const [searchField, setSearchField] = useState('Select Field');
   const [openApprovalModal, setOpenApprovalModal] = useState(false);
@@ -68,7 +72,9 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [isSubField, setIsSubField] = useState(false);
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
-
+  const [searchValue, setSearchValue] = useState('');
+  const client = sessionStorage.getItem('customer');
+  const axiosPrivate = useAxiosPrivate();
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -102,8 +108,10 @@ const AssetTable: React.FC<tableDataProps> = ({
     return +(p[2] + p[1] + p[0]);
   };
 
-  const openViewContracts = (contractData: [ContractType]) => {
+  const openViewContracts = (contractData: [ContractType], id: string) => {
     setAssetContracts(contractData);
+    console.log(id, 'contractData');
+    setAssetId(id);
     setOpenContractsModal(true);
   };
 
@@ -114,8 +122,12 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const getAssetActions = async (ID: string, serial: string) => {
     try {
-      const response = await AssetsService.getAssetByID(ID);
-      setSingleAsset(response.data);
+      axiosPrivate({
+        method: 'GET',
+        url: `/assets/${ID}`,
+      }).then((response) => {
+        setSingleAsset(response.data);
+      });
     } catch (error) {
       console.log(error);
     }
@@ -183,7 +195,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             <Button
               type="primary"
               size="small"
-              onClick={() => openViewContracts(contracts!)}
+              onClick={() => openViewContracts(contracts!, id!)}
             >
               View Contracts
             </Button>
@@ -296,23 +308,38 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const onSearch = async (value: string) => {
+  const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
     let apiPath: string;
     if (isCustomer) {
-      apiPath = `&customerId=${singleClient?.id}&${selectSearchTerms}`;
+      apiPath = `&customerId=${client}&${selectSearchTerms}`;
     } else {
       // eslint-disable-next-line no-lonely-if
       if (value !== '') {
-        apiPath = `&${selectSearchTerms}${searchField}=${value}`;
+        apiPath = `${selectSearchTerms}${searchField}=${value}`;
       } else {
-        apiPath = `&${selectSearchTerms}`;
+        apiPath = `${selectSearchTerms}`;
       }
     }
     try {
-      const response = await AssetsService.getAssets(apiPath);
-      setData(response.data);
-      setLoadingTable(false);
+      axiosPrivate({
+        method: 'GET',
+        url: `/assets?${apiPath}`,
+        params: {
+          page: pageParams!.current - 1,
+          size: pageParams?.pageSize,
+        },
+      }).then((response) => {
+        setData(response.data);
+        setLoadingTable(false);
+        setTableParams({
+          pagination: {
+            current: tableParams.pagination!.current! - 1,
+            pageSize: tableParams.pagination?.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
       console.log(error);
       setData([]);
@@ -347,6 +374,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       setIsSubField(true);
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
+      setSearchValue('');
     } else {
       setIsSubField(false);
       setSearchFieldSub('Select Field');
@@ -411,27 +439,43 @@ const AssetTable: React.FC<tableDataProps> = ({
   );
 
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
+    const { current, pageSize } = pageParams;
+    setLoadingTable(true);
+    let apiPath: string;
+    const pageIndex = current - 1;
+    if (isCustomer) {
+      apiPath = `?customerId=${client}`;
+    } else {
+      apiPath = '';
+    }
     try {
-      const response = await AssetsService.getAssets(
-        filters,
-        pageParams.current - 1,
-        pageParams.pageSize
-      );
-      setData(response.data);
-      setTableParams({
-        pagination: {
-          current: pageParams.current,
-          pageSize: pageParams.pageSize,
-          total: Number(response.headers['x-total-count']),
+      axiosPrivate({
+        method: 'GET',
+        url: `/assets${apiPath}`,
+        params: {
+          filters,
+          page: pageIndex,
+          size: pageSize,
         },
+      }).then((response) => {
+        setData(response.data);
+        setLoadingTable(false);
+        setTableParams({
+          pagination: {
+            current: pageIndex,
+            pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
       });
     } catch (error: any) {
       console.log(error);
+      setLoadingTable(false);
     }
   };
 
   useEffect(() => {
-    fetchAssetTableData(tableParams.pagination);
+    fetchAssetTableData(tableParams.pagination, tableFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -454,7 +498,9 @@ const AssetTable: React.FC<tableDataProps> = ({
               className={`${disableSearch ? 'disabled' : ''}`}
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e)}
+              onSearch={(e) => onSearch(e, tableParams.pagination)}
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
           <br />
@@ -525,9 +571,10 @@ const AssetTable: React.FC<tableDataProps> = ({
           </Button>,
         ]}
       >
-        <NCRContractsTable
+        <NCRAssetsContractsTable
+          assetId={assetId}
           tableData={assetContracts}
-          isCustomer
+          isCustomer={isCustomer}
           searchFields={[
             { id: 'status', value: 'Status' },
             { id: 'customerNbr', value: 'Customer Number' },

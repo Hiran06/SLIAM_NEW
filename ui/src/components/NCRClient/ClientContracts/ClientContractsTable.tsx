@@ -15,8 +15,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import ContractService from '../../../APIServices/ContractsService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
 
 interface TableParams {
@@ -34,6 +34,8 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
   const { singleClient } = useClient();
   const [data, setData] = useState<ContractType[]>(tableData!);
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
+  const axiosPrivate = useAxiosPrivate();
+
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'Active',
@@ -55,31 +57,34 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
     navigate(contractID);
   };
 
-  const fetchAssetTableData = async () => {
+  const fetchAssetTableData = async (pageParams: any) => {
     setLoading(true);
     try {
-      const response = await ContractService.getAllContractsByCustomer(
-        singleClient?.id as string
-      );
-      setData(response.data);
-      setTableParams({
-        ...tableParams,
-        pagination: {
-          ...tableParams.pagination,
-          total: 10,
-          // 200 is mock data, you should read it from server
-          // total: data.totalCount,
+      axiosPrivate({
+        method: 'GET',
+        url: `contracts?customerId=${singleClient?.id as string}`,
+        params: {
+          page: pageParams.current - 1,
+          size: pageParams.pageSize,
         },
+      }).then((response) => {
+        setData(response.data);
+        setLoading(false);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
       });
-      setLoading(false);
     } catch (error: any) {
-      setData([]);
       console.log(error);
       setLoading(false);
     }
   };
   useEffect(() => {
-    fetchAssetTableData();
+    fetchAssetTableData(tableParams.pagination);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableData]);
 

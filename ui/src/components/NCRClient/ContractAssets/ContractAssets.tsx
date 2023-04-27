@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
 import AssetMap from '../../AssetMap/AssetMap';
-import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
+import NCRSingleContractAssets from '../../NCR/NCRAssetTable/NCRSingleContractAssets';
 
 interface ContractAssetsProps {
   assetData?: any;
@@ -48,10 +48,9 @@ const ContractAssets: React.FC<ContractAssetsProps> = ({
       key: 'asset-services',
       children: (
         <>
-          <NCRAssetTable
+          <NCRSingleContractAssets
             tableData={assetData!}
             tableAction={getSingleAssetView}
-            isCustomer
             searchFields={[
               { id: 'actionRequired=true', value: 'Action Required' },
               { id: 'status', value: 'Status' },

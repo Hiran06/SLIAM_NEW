@@ -17,8 +17,8 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import AssetsService from '../../../APIServices/AssetsService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { SiteType } from '../../../models/SiteType';
 
 interface TableParams {
@@ -29,7 +29,7 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData: SiteType[];
+  tableData?: SiteType[];
   columnParams?: ColumnsType<SiteType>;
   searchFields?: { id: string; value: string }[];
   isCustomer?: boolean;
@@ -52,10 +52,12 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const [searchField, setSearchField] = useState('Select Field');
   const { Option } = Select;
   const { Search } = Input;
+  const client = sessionStorage.getItem('customer');
+  const axiosPrivate = useAxiosPrivate();
   const [dropdownItems, setDropdownItems] = useState([
-    'LocationMismatch',
-    'Verified',
-    'UnVerified',
+    'ncrSiteId',
+    'Name',
+    'Status',
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -92,11 +94,11 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       key: 'name',
     },
 
-    {
-      title: 'Original Corp',
-      dataIndex: 'originalCorp',
-      key: 'originalCorp',
-    },
+    // {
+    //   title: 'Original Corp',
+    //   dataIndex: 'originalCorp',
+    //   key: 'originalCorp',
+    // },
     {
       title: 'Branch No.',
       dataIndex: 'branchNo',
@@ -147,11 +149,11 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       dataIndex: 'addressLine1',
       key: 'addressLine1',
     },
-    {
-      title: 'Address Line 2',
-      dataIndex: 'addressLine2',
-      key: 'addressLine2',
-    },
+    // {
+    //   title: 'Address Line 2',
+    //   dataIndex: 'addressLine2',
+    //   key: 'addressLine2',
+    // },
     {
       title: 'City',
       dataIndex: 'city',
@@ -163,6 +165,16 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       key: 'state',
     },
 
+    // {
+    //   title: 'Updated At',
+    //   dataIndex: 'updatedAt',
+    //   key: 'updatedAt',
+    //   render: (time) => {
+    //     const datetime = new Date(time);
+    //     return datetime.toLocaleDateString();
+    //   },
+    //   sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
+    // },
     {
       title: 'Updated At',
       dataIndex: 'updatedAt',
@@ -205,18 +217,32 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       },
     },
   ];
-  const onSearch = async (value: string) => {
+  const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
     let apiPath: string;
-    if (isCustomer) {
-      apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
+    if (!siteSelector) {
+      apiPath = `customerId=${singleClient?.id}&${searchField}=${value}`;
     } else {
-      apiPath = `?${searchField}=${value}`;
+      apiPath = `${searchField}=${value}`;
     }
     try {
-      const response = await AssetsService.getAssets(apiPath);
-      setData(response.data);
-      setLoadingTable(false);
+      axiosPrivate({
+        method: 'GET',
+        url: `sites?${apiPath}`,
+        params: {
+          page: pageParams.current - 1,
+          size: pageParams.pageSize,
+        },
+      }).then((response) => {
+        setData(response.data);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
     } catch (error: any) {
       console.log(error);
       setData([]);
@@ -232,15 +258,51 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       onChange={(e) => setSearchField(e)}
       style={{ width: 200 }}
     >
-      {searchFields?.map((item) => {
+      {dropdownItems?.map((item) => {
         return (
-          <Option key={item.id} value={item.id}>
-            {item.value}
+          <Option key={item} value={item}>
+            {item}
           </Option>
         );
       })}
     </Select>
   );
+
+  const fetchSiteTableData = async (pageParams: any, filters?: any) => {
+    try {
+      axiosPrivate({
+        method: 'GET',
+        url: `sites`,
+        params: {
+          page: pageParams.current - 1,
+          size: pageParams.pageSize,
+        },
+      }).then((response) => {
+        setData(response.data);
+        setTableParams({
+          pagination: {
+            current: pageParams.current,
+            pageSize: pageParams.pageSize,
+            total: Number(response.headers['x-total-count']),
+          },
+        });
+      });
+    } catch (error: any) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchSiteTableData(tableParams.pagination);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleTableChange = (pagination: any) => {
+    fetchSiteTableData({
+      current: pagination.current,
+      pageSize: pagination.pageSize,
+    });
+  };
 
   return (
     <Row>
@@ -253,7 +315,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
               enterButton="Search"
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e)}
+              onSearch={(e) => onSearch(e, tableParams.pagination)}
             />
           </div>
           <br />
@@ -261,9 +323,15 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
             // scroll={{ x: 1300 }}
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
-            dataSource={tableData}
-            pagination={tableParams.pagination}
+            dataSource={data}
             loading={loading}
+            onChange={handleTableChange}
+            pagination={{
+              defaultPageSize: 10,
+              total: tableParams.pagination?.total,
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+            }}
           />
         </Card>
       </Col>

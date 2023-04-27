@@ -9,7 +9,13 @@ import org.keycloak.representations.AccessTokenResponse
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.HttpEntity
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
 import org.springframework.stereotype.Service
+import org.springframework.util.LinkedMultiValueMap
+import org.springframework.util.MultiValueMap
+import org.springframework.web.client.RestTemplate
 
 @Service
 class LoginService(
@@ -58,22 +64,20 @@ class LoginService(
             .execute()
     }
 
-    fun revokeAccessToken(accessToken: String): String {
-        logger.info("accessToken : $accessToken")
+    fun revokeRefreshToken(refreshToken: String): String {
+        logger.info("revoking refreshToken : $refreshToken")
         val url = "$authServerUrl/realms/$realm/protocol/openid-connect/revoke"
-        val http = Http(
-            buildConfiguration()
-        ) { _: Map<String?, List<String?>?>?, _: Map<String?, String?>? -> }
-        return http.post<String>(url)
-            .authentication()
-            .client()
-            .form()
-            .param("access_token", accessToken)
-            .param("client_id", clientId)
-            .param("client_secret", "")
-            .param("token_type_hint", "access_token")
-            .response()
-            .execute()
+
+        val headers = HttpHeaders()
+        headers.contentType = MediaType.APPLICATION_FORM_URLENCODED;
+
+        val map = LinkedMultiValueMap<String, String>();
+        map.add("client_id", clientId)
+        map.add("token", refreshToken)
+        map.add("token_type_hint", "refreshToken")
+        val request = HttpEntity<MultiValueMap<String, String>>(map, headers)
+        return RestTemplate().postForEntity( url, request , String::class.java).toString()
+
     }
 
 }

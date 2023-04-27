@@ -16,6 +16,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.lang.IllegalStateException
 import java.security.Principal
@@ -27,12 +28,12 @@ class CustomerController(private var customerService: CustomerService, private v
     private val logger: Logger = LoggerFactory.getLogger(CustomerController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
+    //@PreAuthorize("hasAuthority('ncr-admin')")
     fun createCustomer(principal: Principal?, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         return try {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
             customerId.let{
-                userService.createSubGroup(customerDto.customerNbr!!, customerDto.customerName, UserGroup.NCR_CLIENT_GROUP.groupName)
+                userService.createSubGroup(customerId, customerDto.customerNbr!!, customerDto.customerName, UserGroup.NCR_CLIENT_GROUP.groupName)
             }
             ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
@@ -46,7 +47,7 @@ class CustomerController(private var customerService: CustomerService, private v
     }
 
     @GetMapping
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
+    //@PreAuthorize("hasAuthority('ncr-admin')")
     fun listActiveCustomer(
         @RequestParam searchKeyword: String?,
         @RequestParam customerNbr: String?,
@@ -97,7 +98,7 @@ class CustomerController(private var customerService: CustomerService, private v
     }
 
     @PutMapping("/{customerId}")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
+    //@PreAuthorize("hasAuthority('ncr-admin')")
     fun updateCustomer(@PathVariable customerId: String, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         logger.info("Updating customer by id $customerId")
         return try {
@@ -124,7 +125,7 @@ class CustomerController(private var customerService: CustomerService, private v
     }
 
     @DeleteMapping("/{customerId}")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
+    //@PreAuthorize("hasAuthority('ncr-admin')")
     fun deleteCustomerById(@PathVariable customerId: String): ResponseEntity<Any> {
         logger.info("Deleting customer by id $customerId")
         return try {
