@@ -182,21 +182,6 @@ const SingleClientContract = () => {
       className="h-full"
       style={{ display: 'flex', flexWrap: 'wrap' }}
     >
-      {/* <Col span={24}>
-        <Breadcrumb style={{ margin: '16px 0' }}>
-          <Breadcrumb.Item>
-            <Link to={ROUTES.DASHBOARD_NCR_CLIENT}>Home</Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <Link
-              to={`${ROUTES.DASHBOARD_NCR_CLIENT}/${ROUTES.CLIENT_CONTRACTS}`}
-            >
-              Contracts
-            </Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>Contract: {singleContract?.id}</Breadcrumb.Item>
-        </Breadcrumb>
-      </Col> */}
       <Col xs={24} xl={4}>
         <Card id="ContractProps">
           <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>

@@ -128,6 +128,10 @@ tr.ant-table-row.ant-table-row-level-0 {
   background: #fafafa;
 }
 
+@media ant-table-row and (max-width: 900px) {
+  #main {overflow-x: scroll}
+}
+
 .ant-tag-yellow {
   border-color: #d4b106;
 }
