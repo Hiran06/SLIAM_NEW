@@ -35,7 +35,7 @@ const App = () => {
                   {NCRRoutes.map((route) => {
                     if (
                       route.routeType === routeType.ncr ||
-                      route.routeType === routeType.ncrClient
+                      route.routeType === routeType.client
                     )
                       return (
                         <Route

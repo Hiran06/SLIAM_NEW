@@ -4,7 +4,7 @@ import { Outlet } from 'react-router-dom';
 
 const NCRRoutes = () => {
   return (
-    <div className="portal">
+    <div className="portal ncr">
       <Outlet />
     </div>
   );

@@ -437,10 +437,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   );
 
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
-    const { current, pageSize } = pageParams;
-    setLoadingTable(true);
     let apiPath: string;
-    const pageIndex = current - 1;
     if (isCustomer) {
       apiPath = `?customerId=${client}`;
     } else {
@@ -452,16 +449,16 @@ const AssetTable: React.FC<tableDataProps> = ({
         url: `/assets${apiPath}`,
         params: {
           filters,
-          page: pageIndex,
-          size: pageSize,
+          page: pageParams.current,
+          size: pageParams?.pageSize,
         },
       }).then((response) => {
         setData(response.data);
         setLoadingTable(false);
         setTableParams({
           pagination: {
-            current: pageIndex,
-            pageSize,
+            current: pageParams.current! - 1,
+            pageSize: pageParams.pageSize,
             total: Number(response.headers['x-total-count']),
           },
         });

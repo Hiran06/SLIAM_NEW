@@ -272,7 +272,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
                 <Result
                   icon={<SmileOutlined />}
                   title="Great, no actions pending!"
-                  extra={<Button type="primary">Next</Button>}
                 />
               ) : (
                 <Table

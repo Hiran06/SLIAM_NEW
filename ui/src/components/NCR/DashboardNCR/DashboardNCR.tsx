@@ -32,6 +32,7 @@ const { Header, Content } = Layout;
 const DashboardNCR: React.FC = () => {
   const location = useLocation();
   const logout = useLogout();
+  const [current, setCurrent] = useState('home');
 
   const handleLogout = async () => {
     await logout();
@@ -63,7 +64,7 @@ const DashboardNCR: React.FC = () => {
 
   const mainMenuItems: MenuProps['items'] = [
     {
-      key: '1',
+      key: 'ncr',
       title: 'Home',
       label: (
         <Link
@@ -119,7 +120,23 @@ const DashboardNCR: React.FC = () => {
       ),
     },
     {
-      key: '5',
+      key: 'Data Management',
+      title: 'Data Management',
+      label: (
+        <Link
+          className={
+            location.pathname.includes(`${ROUTES.DATA_MANAGEMENT}`) === true
+              ? 'active'
+              : ''
+          }
+          to={ROUTES.DATA_MANAGEMENT}
+        >
+          Data Management
+        </Link>
+      ),
+    },
+    {
+      key: '6',
       title: 'My Account',
       style: { marginLeft: 'auto' },
       label: (
@@ -143,6 +160,9 @@ const DashboardNCR: React.FC = () => {
                   theme="light"
                   className="main-nav"
                   items={mainMenuItems}
+                  selectedKeys={
+                    current.includes(location.pathname) ? [current] : []
+                  }
                 />
               </Col>
             </Row>

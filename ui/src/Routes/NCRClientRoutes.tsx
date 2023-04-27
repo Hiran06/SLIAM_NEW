@@ -12,12 +12,13 @@ const NCRClientRoutes = () => {
   const { isAdmin } = useUserAccount();
 
   return isLoggedIn && isAdmin ? (
-    <div className="portal">
+    <div className="portal 1">
       <Outlet />
     </div>
   ) : (
     <>
-      <NotFoundPage />
+      <h1>this</h1>
+      {/* <NotFoundPage /> */}
     </>
   );
 };
