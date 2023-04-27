@@ -265,6 +265,8 @@ const AssetTable: React.FC<tableDataProps> = ({
     {
       title: 'Action',
       key: 'action',
+      fixed: 'right',
+      width: 100,
       render: (_, record: any) => {
         if (singleClient?.id === undefined) {
           return (
@@ -457,6 +459,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           </div>
           <br />
           <Table
+            scroll={{ x: 1300 }}
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={data}

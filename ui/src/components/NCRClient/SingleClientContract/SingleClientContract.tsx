@@ -151,7 +151,11 @@ const SingleClientContract = () => {
   };
 
   return (
-    <Row gutter={20} className="h-full">
+    <Row
+      gutter={20}
+      className="h-full"
+      style={{ display: 'flex', flexWrap: 'wrap' }}
+    >
       {/* <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
@@ -167,7 +171,7 @@ const SingleClientContract = () => {
           <Breadcrumb.Item>Contract: {singleContract?.id}</Breadcrumb.Item>
         </Breadcrumb>
       </Col> */}
-      <Col span={4}>
+      <Col xs={24} xl={4}>
         <Card id="ContractProps">
           <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
             <b>Contract Information</b>
@@ -229,7 +233,7 @@ const SingleClientContract = () => {
           </ul>
         </Card>
       </Col>
-      <Col span={20}>
+      <Col xs={24} xl={20}>
         <Tabs
           defaultActiveKey="1"
           id="singleClientContractTabs"

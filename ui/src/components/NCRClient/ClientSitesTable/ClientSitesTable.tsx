@@ -123,7 +123,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
           text = 'LOCATION MISMATCH';
         }
         if (siteStatus === 'UnVerified') {
-          color = 'yellow';
+          color = 'volcano';
           text = 'UNVERIFIED';
         }
         if (siteStatus === 'Verified') {
@@ -176,6 +176,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     {
       title: 'View',
       key: 'view',
+      fixed: 'right',
       render: (_, record) => {
         if (siteSelector) {
           return (
@@ -257,6 +258,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
           </div>
           <br />
           <Table
+            // scroll={{ x: 1300 }}
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}

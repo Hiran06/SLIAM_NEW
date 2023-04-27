@@ -259,7 +259,11 @@ const SingleAsset = () => {
   };
 
   return (
-    <Row gutter={20} className="h-full">
+    <Row
+      gutter={20}
+      className="h-full"
+      style={{ display: 'flex', flexWrap: 'wrap' }}
+    >
       {/* <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
@@ -271,7 +275,7 @@ const SingleAsset = () => {
           <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
         </Breadcrumb>
       </Col> */}
-      <Col span={24}>
+      <Col xs={24} xl={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
             <div className="asset-actions">
@@ -295,7 +299,7 @@ const SingleAsset = () => {
           </div>
         </div>
       </Col>
-      <Col span={4}>
+      <Col xs={24} xl={4}>
         <Card title="Asset Information">
           <ul className="AssetPropsList">
             <li>
@@ -394,7 +398,7 @@ const SingleAsset = () => {
           </ul>
         </Card>
       </Col>
-      <Col span={20}>
+      <Col xs={24} xl={20}>
         <Tabs
           defaultActiveKey="action-required"
           className="custom-tabs"

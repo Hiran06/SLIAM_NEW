@@ -158,7 +158,11 @@ const ClientSingleSite = () => {
   };
 
   return (
-    <Row gutter={20} className="h-full">
+    <Row
+      gutter={20}
+      className="h-full"
+      style={{ display: 'flex', flexWrap: 'wrap' }}
+    >
       {contextHolder}
       {/* <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
@@ -197,7 +201,7 @@ const ClientSingleSite = () => {
           </div>
         </div>
       </Col>
-      <Col span={8}>
+      <Col xs={24} xl={8}>
         <Card title="Site Information">
           <ul className="SitePropsList">
             <li>
@@ -290,7 +294,7 @@ const ClientSingleSite = () => {
           </ul>
         </Card>
       </Col>
-      <Col span={16}>
+      <Col xs={24} xl={16}>
         <Card title="Current Site Location">
           <AssetMap siteData={[singleSite!]} height={576} />
         </Card>

@@ -49,7 +49,7 @@ const ClientUserProfileWrapper = () => {
 
   return (
     <>
-      <Row gutter={16}>
+      <Row gutter={16} style={{ display: 'flex', flexWrap: 'wrap' }}>
         <Col span={4}>
           <Breadcrumb>
             <Breadcrumb.Item>
