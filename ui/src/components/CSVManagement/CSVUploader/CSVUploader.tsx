@@ -75,7 +75,7 @@ const CSVUploader: React.FC<Props> = ({ sliam }) => {
       >
         {sliam ? (
           <>
-            <Select.Option value="geo">Geo Data</Select.Option>
+            <Select.Option value="geotag-import">Geo Data</Select.Option>
             <Select.Option value="Geo">Sliam Data</Select.Option>
           </>
         ) : (

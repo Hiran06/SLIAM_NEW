@@ -10,19 +10,19 @@ const Downloader: React.FC = () => {
   const axiosPrivate = useAxiosPrivate();
   const downloadExtract = () => {
     axiosPrivate({
-      url: 'download/extract',
       method: 'GET',
-      responseType: 'blob',
-    })
-      .then((response) => {
-        const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement('a');
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
+      url: `/impex/import/complete-extract`,
+    }).then((response) => {
+      const downloadUrl = window.URL.createObjectURL(new Blob([response.data]));
 
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.setAttribute('download', 'SLiAM Data Extract'); // any other extension
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    });
+  };
   return (
     <Card title="Downloader" className="downloader-container">
       <div className="download-item">
