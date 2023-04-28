@@ -15,7 +15,7 @@ const DataManagement = () => {
     {
       label: 'SliAM Uploader',
       key: 'sliamUploader',
-      children: <CSVUploader />,
+      children: <CSVUploader sliam />,
     },
     {
       label: 'Downloader',

@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React from 'react';
+import React, { useState } from 'react';
 
 import { InboxOutlined } from '@ant-design/icons';
 import { UploadProps, message, Select, Collapse } from 'antd';
@@ -7,9 +7,28 @@ import Dragger from 'antd/lib/upload/Dragger';
 
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 
-const CSVUploader = () => {
-  const [uploadFileType, setUploadFileType] = React.useState('Geo');
+interface Props {
+  sliam?: boolean;
+}
+
+const CSVUploader: React.FC<Props> = ({ sliam }) => {
+  const [uploadFileType, setUploadFileType] = React.useState('Select Field');
   const axiosPrivate = useAxiosPrivate();
+
+  // const [dropdownDataItems, setDropdownDataItems] = useState([
+  //   { id: 'customers', value: 'Customers' },
+  //   { id: 'sites', value: 'Sites' },
+  //   { id: 'assets', value: 'Assets' },
+  //   { id: 'contracts', value: 'Contracts' },
+  // ]);
+
+  //  const [dropdownItems, setDropdownDataItems] = useState([
+  //    { id: 'customers', value: 'Customers' },
+  //    { id: 'sites', value: 'Sites' },
+  //    { id: 'assets', value: 'Assets' },
+  //    { id: 'contracts', value: 'Contracts' },
+  //  ]);
+
   const props: UploadProps = {
     name: 'file',
     multiple: false,
@@ -49,33 +68,27 @@ const CSVUploader = () => {
   return (
     <>
       <Select
-        defaultValue="Assets"
+        defaultValue="assets"
         value={uploadFileType}
         onChange={(e) => setUploadFileType(e)}
         style={{ width: 120 }}
       >
-        <Select.Option value="geo">Geo</Select.Option>
-        <Select.Option value="customers">Customers</Select.Option>
-        <Select.Option value="sites">Sites</Select.Option>
-        <Select.Option value="assets">Assets</Select.Option>
-        <Select.Option value="contracts">Contracts</Select.Option>
+        {sliam ? (
+          <>
+            <Select.Option value="geo">Geo Data</Select.Option>
+            <Select.Option value="Geo">Sliam Data</Select.Option>
+          </>
+        ) : (
+          <>
+            <Select.Option value="customers">Customers</Select.Option>
+            <Select.Option value="sites">Sites</Select.Option>
+            <Select.Option value="assets">Assets</Select.Option>
+            <Select.Option value="contracts">Contracts</Select.Option>
+          </>
+        )}
       </Select>
       <br />
       <br />
-      {/* <Collapse>
-        <Collapse.Panel
-          header="For manual upload please follow this order:"
-          key="1"
-        >
-          <ol style={{ marginLeft: '1rem' }}>
-            <li>Upload customers</li>
-            <li>Upload sites</li>
-            <li>Upload assets</li>
-            <li>Upload contracts</li>
-          </ol>
-        </Collapse.Panel>
-      </Collapse> */}
-
       <h3
         style={{
           textAlign: 'center',
@@ -86,7 +99,11 @@ const CSVUploader = () => {
         Upload {uploadFileType} data
       </h3>
 
-      <Dragger {...props} height={200}>
+      <Dragger
+        {...props}
+        height={200}
+        disabled={uploadFileType === 'Select Field'}
+      >
         <p className="ant-upload-drag-icon">
           <InboxOutlined />
         </p>
