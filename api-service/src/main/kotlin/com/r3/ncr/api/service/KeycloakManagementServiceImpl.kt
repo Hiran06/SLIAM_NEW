@@ -1,10 +1,11 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.UserDto
+import com.r3.ncr.api.repository.CustomerRepository
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.KeycloakSecurityContext
-import org.keycloak.adapters.springsecurity.authentication.KeycloakLogoutHandler
 import org.keycloak.admin.client.Keycloak
 import org.keycloak.representations.idm.CredentialRepresentation
 import org.keycloak.representations.idm.GroupRepresentation
@@ -17,9 +18,10 @@ import javax.ws.rs.core.Response
 open class KeycloakManagementServiceImpl(
     private val keycloak: Keycloak,
 
+    private var customerRepository: CustomerRepository,
+
     @Value("\${keycloak.realm}")
     private val realm: String = "ncr"
-
 ) : KeycloakManagementService {
     override fun isUserExist(email: String): Boolean {
         if (keycloak.realm(realm).users().search(email).size > 0) {
@@ -67,8 +69,24 @@ open class KeycloakManagementServiceImpl(
         kcUser.lastName = userDto.lastName
         kcUser.isEmailVerified = true
         kcUser.isEnabled = true
-        kcUser.attributes = Collections.singletonMap("customerId", listOf(userDto.customerId))
 
+        val realmRoles = mutableListOf<String>()
+        val groups = mutableListOf<String>()
+        if(userDto.customerId?.isNotBlank() == true){
+            customerRepository.findById(userDto.customerId).orElseThrow {
+                error("Customer with Id:${userDto.customerId} does not exist")
+            }
+            kcUser.attributes = Collections.singletonMap("customerId", listOf(userDto.customerId))
+            //val roleId = keycloak.realm(realm).roles().get(SecurityRole.NCR_CLIENT.roleName).toRepresentation().id
+            realmRoles.add(SecurityRole.NCR_CLIENT.roleName)
+            groups.add("/"+UserGroup.NCR_CLIENT_GROUP.groupName+"/"+userDto.customerId)
+        }else{
+            //val roleId = keycloak.realm(realm).roles().get(SecurityRole.NCR_ADMIN.roleName).toRepresentation().id
+            realmRoles.add(SecurityRole.NCR_ADMIN.roleName)
+            groups.add("/"+UserGroup.NCR_GROUP.groupName+"/" + "ncr-admins")
+        }
+        kcUser.groups = groups
+        kcUser.realmRoles = realmRoles
         return usersResource.create(kcUser)
     }
 
@@ -105,7 +123,7 @@ open class KeycloakManagementServiceImpl(
         userResource.get(userId).update(user)
     }
 
-    override fun getLoggedInCustomerId(): String? {
+    override fun getAuthenticCustomerId(): String? {
         val authentication = SecurityContextHolder.getContext().authentication
         val kPrincipal = authentication.principal
 

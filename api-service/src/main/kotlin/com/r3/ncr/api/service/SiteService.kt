@@ -36,7 +36,7 @@ class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService 
     override fun getSiteById(siteId: String): Site = siteRepository.findById(siteId).get()
 
     override fun listActiveSite(paramMap: Map<String, String>, pageable: Pageable): Page<Site> {
-        return siteRepository.listActiveSiteWithPagination(pageable)
+        return siteRepository.findAll(CriteriaSpecBuilderUtil.buildSiteSpecification(paramMap), pageable)
     }
 
     override fun findSitesByCustomerId(customerId: String): List<Site> {
