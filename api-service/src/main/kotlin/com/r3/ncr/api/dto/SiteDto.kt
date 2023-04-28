@@ -143,10 +143,10 @@ data class SiteDto(
     }
 }
 
-fun SiteDto.toModel(createdBy: String) = Site(
+fun SiteDto.toModel(createdBy: String, customerId: String) = Site(
     id = id,
     ncrSiteId = ncrSiteId,
-    customer = customerId?.let{ Customer(customerId) },
+    customer = Customer(customerId),
     name = name,
     originalCorp = originalCorp,
     branchNo = branchNo,

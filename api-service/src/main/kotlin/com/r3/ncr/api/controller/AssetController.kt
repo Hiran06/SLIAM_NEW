@@ -64,13 +64,17 @@ class AssetController(
 
     @GetMapping
     fun getAllActiveAsset(
-        @RequestParam paramMap: Map<String, String>,
+        @RequestParam paramMap: MutableMap<String, String>,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
         logger.info("getting active asset list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
+
+            if(isCustomerUser()){
+                paramMap["customerId"] = userService.getAuthenticCustomerId()!!
+            }
             val assetPage = assetService.listActiveAsset(paramMap , pageable)
 
             val headers = HttpHeaders()
@@ -151,7 +155,7 @@ class AssetController(
         return try {
 
             val filterCustomerId: String? = if(isCustomerUser()){
-                userService.getLoggedInCustomerId()
+                userService.getAuthenticCustomerId()
             }else{
                 paramCustomerId
             }

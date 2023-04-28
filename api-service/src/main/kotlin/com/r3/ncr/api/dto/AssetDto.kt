@@ -92,7 +92,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     scanLongitude = scanLongitude,
     customer = customer?.id?.let{Customer(id = customer.id)},
     serviceProvider = serviceProvider?.id?.let{ServiceProvider(id = serviceProvider.id)},
-    site = if(site?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy) },
+    site = if(site?.id != null && customer?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy, customer?.id!!) },
     entitlements = services.map{Entitlement(it.id, it.serviceCategory, null, id)}.toMutableSet() ?: mutableSetOf()
 )
 
