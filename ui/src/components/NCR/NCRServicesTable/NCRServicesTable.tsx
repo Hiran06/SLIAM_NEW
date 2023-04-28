@@ -76,7 +76,7 @@ const ServicesTable: React.FC<tableDataProps> = ({
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}
-            pagination={tableParams.pagination}
+            pagination={false}
             loading={loading}
           />
         </Card>

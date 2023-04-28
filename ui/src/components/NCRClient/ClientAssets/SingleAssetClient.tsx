@@ -174,13 +174,12 @@ const SingleAssetClient = () => {
   };
 
   const updateAsset = async () => {
+    setLoading(true);
     try {
       axiosPrivate({
         method: 'PUT',
         url: `/assets/${assetID}`,
-        params: {
-          asset: singleAsset,
-        },
+        data: singleAsset,
       }).then((response) => {
         openNotificationWithIcon(
           'success',
@@ -189,7 +188,7 @@ const SingleAssetClient = () => {
         );
         setLoading(false);
         setUpdated(true);
-        fetchSingleAsset();
+        // fetchSingleAsset();
       });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');

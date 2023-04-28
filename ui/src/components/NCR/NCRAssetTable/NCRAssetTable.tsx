@@ -20,6 +20,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 
+import NCRAssetsContractsTable from './NCRAssetContractsTable';
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
@@ -60,6 +61,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [openActionModal, setOpenActionModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
+  const [assetId, setAssetId] = useState('');
   const { Search } = Input;
   const [searchField, setSearchField] = useState('Select Field');
   const [openApprovalModal, setOpenApprovalModal] = useState(false);
@@ -106,8 +108,10 @@ const AssetTable: React.FC<tableDataProps> = ({
     return +(p[2] + p[1] + p[0]);
   };
 
-  const openViewContracts = (contractData: [ContractType]) => {
+  const openViewContracts = (contractData: [ContractType], id: string) => {
     setAssetContracts(contractData);
+    console.log(id, 'contractData');
+    setAssetId(id);
     setOpenContractsModal(true);
   };
 
@@ -191,7 +195,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             <Button
               type="primary"
               size="small"
-              onClick={() => openViewContracts(contracts!)}
+              onClick={() => openViewContracts(contracts!, id!)}
             >
               View Contracts
             </Button>
@@ -564,9 +568,10 @@ const AssetTable: React.FC<tableDataProps> = ({
           </Button>,
         ]}
       >
-        <NCRContractsTable
+        <NCRAssetsContractsTable
+          assetId={assetId}
           tableData={assetContracts}
-          isCustomer
+          isCustomer={isCustomer}
           searchFields={[
             { id: 'status', value: 'Status' },
             { id: 'customerNbr', value: 'Customer Number' },

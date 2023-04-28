@@ -110,7 +110,7 @@ const SingleClientContract = () => {
     try {
       axiosPrivate({
         method: 'GET',
-        url: '/assets',
+        url: `/assets?contractId=${contractID}`,
         params: {
           filters,
           page: pageParams!.current - 1,

@@ -18,6 +18,7 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
 import { CustomerType } from '../../../models/CustomerType';
@@ -50,7 +51,8 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const axiosPrivate = useAxiosPrivate();
   const dashboard = location.pathname.split('/')[1];
   const lastSegment = location.pathname.split('/').pop();
-  const clientID = sessionStorage.getItem('clientID');
+  const clientID = sessionStorage.getItem('customer');
+  const { auth } = useAuth();
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'Active',
@@ -69,10 +71,13 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const { singleClient } = useClient();
 
   const getSingleContractView = (contractID: string, customerID: string) => {
-    if (isCustomer) {
-      navigate(`/ncr/customers/${customerID}/contracts/${contractID}`);
-    } else {
+    console.log('getSingleContractView');
+    if (isCustomer && auth.roles.includes('ncr-admin')) {
+      navigate(`/ncr/customers/${clientID}/contracts/${contractID}`);
+    } else if (auth.roles.includes('ncr-admin')) {
       navigate(`/ncr/contracts/${contractID}`);
+    } else if (auth.roles.includes('ncr-client')) {
+      navigate(`/dashboard/contracts/${contractID}`);
     }
   };
 
@@ -80,7 +85,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     setLoading(true);
     let apiPath: string;
     if (isCustomer) {
-      apiPath = `?customerId=${singleClient?.id}`;
+      apiPath = `?customerId=${clientID}`;
     } else {
       apiPath = ``;
     }
@@ -112,7 +117,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
 
   useEffect(() => {
     fetchContractTableData(tableParams.pagination);
-    console.log('called effect');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -204,7 +208,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       render: (_, record: any) => (
         <Button
           type="primary"
-          onClick={() => getSingleContractView(record.id!, record.customer.id!)}
+          onClick={() => getSingleContractView(record.id!, clientID!)}
           size="small"
         >
           View

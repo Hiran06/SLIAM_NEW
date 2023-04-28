@@ -85,7 +85,7 @@ const NCRClientDashboard: React.FC = () => {
 
   return (
     <PersistLogin>
-      <RequireAuth allowedRoles={[UserRole.client]}>
+      <RequireAuth allowedRoles={[UserRole.client, UserRole.admin]}>
         <div className="client-dashboard">
           <Row>
             <Col span={24} className="client-header" id="clientNav">
