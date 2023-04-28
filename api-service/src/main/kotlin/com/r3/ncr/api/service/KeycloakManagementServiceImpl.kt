@@ -1,13 +1,11 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.config.SecurityConfig
 import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.UserDto
 import com.r3.ncr.api.repository.CustomerRepository
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.KeycloakSecurityContext
-import org.keycloak.adapters.springsecurity.authentication.KeycloakLogoutHandler
 import org.keycloak.admin.client.Keycloak
 import org.keycloak.representations.idm.CredentialRepresentation
 import org.keycloak.representations.idm.GroupRepresentation
@@ -125,7 +123,7 @@ open class KeycloakManagementServiceImpl(
         userResource.get(userId).update(user)
     }
 
-    override fun getLoggedInCustomerId(): String? {
+    override fun getAuthenticCustomerId(): String? {
         val authentication = SecurityContextHolder.getContext().authentication
         val kPrincipal = authentication.principal
 

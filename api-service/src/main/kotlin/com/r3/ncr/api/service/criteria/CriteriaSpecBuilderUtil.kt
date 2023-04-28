@@ -244,4 +244,49 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
+    fun buildSiteSpecification(paramMap: Map<String, String>?): Specification<Site?> {
+        return Specification<Site?> { root, cq, criteriaBuilder ->
+            val predicates: MutableList<Predicate> = ArrayList()
+
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
+
+            paramMap?.let{
+                if (!paramMap["status"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("siteStatus"), paramMap["status"])))
+                }
+
+                if (!paramMap["ncrSiteId"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("ncrSiteId"), paramMap["ncrSiteId"])))
+                }
+
+                if (!paramMap["branchNo"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("branchNo"), paramMap["branchNo"])))
+                }
+
+                if (!paramMap["customerId"].isNullOrEmpty()) {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.`in`(
+                                root.join<Site, Customer>("customer").get<Any>("id")
+                            ).value(paramMap["customerId"])
+                        )
+                    )
+                }
+
+                if (!paramMap["customerNbr"].isNullOrEmpty()) {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.`in`(
+                                root.join<Site, Customer>("customer").get<Any>("customerNbr")
+                            ).value(paramMap["customerNbr"])
+                        )
+                    )
+                }
+            }
+
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
 }
