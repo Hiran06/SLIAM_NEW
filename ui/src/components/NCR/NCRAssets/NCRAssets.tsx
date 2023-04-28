@@ -175,6 +175,7 @@ const NCRAssets = () => {
         <NCRAssetTable
           tableAction={getSingleAssetView}
           tableTitle="Assets"
+          isCustomer={false}
           searchFields={[
             { id: 'actionRequired=true', value: 'Action Required' },
             { id: 'status', value: 'Status' },

@@ -8,12 +8,12 @@ import Dragger from 'antd/lib/upload/Dragger';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 
 const CSVUploader = () => {
-  const [uploadFileType, setUploadFileType] = React.useState('customers');
+  const [uploadFileType, setUploadFileType] = React.useState('Geo');
   const axiosPrivate = useAxiosPrivate();
   const props: UploadProps = {
     name: 'file',
     multiple: false,
-    accept: '.csv',
+    accept: '.csv, .xlsx',
     // action: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
     customRequest: (options: any) => {
       const formData = new FormData();
@@ -54,6 +54,7 @@ const CSVUploader = () => {
         onChange={(e) => setUploadFileType(e)}
         style={{ width: 120 }}
       >
+        <Select.Option value="geo">Geo</Select.Option>
         <Select.Option value="customers">Customers</Select.Option>
         <Select.Option value="sites">Sites</Select.Option>
         <Select.Option value="assets">Assets</Select.Option>
@@ -61,7 +62,7 @@ const CSVUploader = () => {
       </Select>
       <br />
       <br />
-      <Collapse>
+      {/* <Collapse>
         <Collapse.Panel
           header="For manual upload please follow this order:"
           key="1"
@@ -73,7 +74,7 @@ const CSVUploader = () => {
             <li>Upload contracts</li>
           </ol>
         </Collapse.Panel>
-      </Collapse>
+      </Collapse> */}
 
       <h3
         style={{

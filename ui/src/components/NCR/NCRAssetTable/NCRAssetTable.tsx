@@ -308,9 +308,11 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
+    console.log(searchField, 'selectSearchTerms');
+    console.log(value, 'searchField');
     let apiPath: string;
     if (isCustomer) {
-      apiPath = `&customerId=${client}&${selectSearchTerms}`;
+      apiPath = `&customerId=${client}&${selectSearchTerms}&${searchField}=${value}`;
     } else {
       // eslint-disable-next-line no-lonely-if
       if (value !== '') {
@@ -324,7 +326,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         method: 'GET',
         url: `/assets?${apiPath}`,
         params: {
-          page: pageParams!.current - 1,
+          page: 0,
           size: pageParams?.pageSize,
         },
       }).then((response) => {
@@ -363,6 +365,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const setMainSearchTerms = (value: string) => {
     setSearchField(value);
     setSelectSearchTerms(value);
+    console.log(value, 'main');
     setIsSubField(false);
     setSearchFieldSub('');
   };
@@ -438,6 +441,13 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
     let apiPath: string;
+    setTableParams({
+      pagination: {
+        current: 1,
+        pageSize: 10,
+      },
+    });
+    console.log(isCustomer, 'customer');
     if (isCustomer) {
       apiPath = `?customerId=${client}`;
     } else {
@@ -449,7 +459,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         url: `/assets${apiPath}`,
         params: {
           filters,
-          page: pageParams.current,
+          page: pageParams.current - 1,
           size: pageParams?.pageSize,
         },
       }).then((response) => {
@@ -457,8 +467,8 @@ const AssetTable: React.FC<tableDataProps> = ({
         setLoadingTable(false);
         setTableParams({
           pagination: {
-            current: pageParams.current! - 1,
-            pageSize: pageParams.pageSize,
+            current: tableParams.pagination!.current! - 1,
+            pageSize: tableParams.pagination?.pageSize,
             total: Number(response.headers['x-total-count']),
           },
         });

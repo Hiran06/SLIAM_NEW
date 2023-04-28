@@ -6,20 +6,31 @@ import { Card, Tabs, TabsProps, Upload } from 'antd';
 import CSVManagement from '../CSVManagement/CSVManagement';
 import CSVUploader from '../CSVManagement/CSVUploader/CSVUploader';
 import CSVUploads from '../CSVManagement/CSVUploads/CSVUploads';
+import Downloader from '../CSVManagement/Downloader/Downloader';
 
 const { Dragger } = Upload;
 
 const DataManagement = () => {
   const items: TabsProps['items'] = [
     {
-      label: 'Uploader',
+      label: 'SliAM Uploader',
+      key: 'sliamUploader',
+      children: <CSVUploader />,
+    },
+    {
+      label: 'Downloader',
+      key: 'downloader',
+      children: <Downloader />,
+    },
+    {
+      label: 'Dataset Uploader',
       key: 'uploader',
       children: <CSVUploader />,
     },
     {
-      label: 'Data',
+      label: 'Uploads History',
       key: 'upload-history',
-      children: <CSVManagement />,
+      children: <CSVUploads />,
     },
   ];
 
