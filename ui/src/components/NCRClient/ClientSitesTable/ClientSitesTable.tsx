@@ -91,6 +91,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       title: 'Branch No.',
       dataIndex: 'branchNo',
       key: 'branchNo',
+      responsive: ['lg'],
     },
     {
       title: 'Site Status',
@@ -136,6 +137,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       title: 'Address Line 1',
       dataIndex: 'addressLine1',
       key: 'addressLine1',
+      responsive: ['lg'],
     },
     {
       title: 'City',
@@ -146,11 +148,13 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       title: 'State',
       dataIndex: 'state',
       key: 'state',
+      responsive: ['lg'],
     },
     {
       title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
+      responsive: ['lg'],
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();

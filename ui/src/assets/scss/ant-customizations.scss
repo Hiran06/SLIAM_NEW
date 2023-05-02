@@ -129,7 +129,9 @@ tr.ant-table-row.ant-table-row-level-0 {
 }
 
 @media ant-table-row and (max-width: 900px) {
-  #main {overflow-x: scroll}
+  #main {
+    overflow-x: scroll;
+  }
 }
 
 .ant-tag-yellow {
@@ -160,6 +162,9 @@ tr.ant-table-row.ant-table-row-level-0 {
 .ant-card-head {
   .ant-card-head-title {
     font-size: 1.5rem;
+    @media (max-width: 900px) {
+      font-size: 1rem;
+    }
   }
 }
 
