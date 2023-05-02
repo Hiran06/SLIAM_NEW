@@ -149,7 +149,7 @@ steps:
     sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
     runOptions: 'inline'
     inline: |
-      for NODE in $(kubectl get deploy -A -l role='${{ parameters.corda_env }}-corda-worker' -o jsonpath="{.items[*].metadata.name}"); do
+      for NODE in $(kubectl get deploy -A -l role-env='${{ parameters.corda_env }}-corda-worker' -o jsonpath="{.items[*].metadata.name}"); do
         kubectl rollout restart deployment/$NODE -n $NODE
       done
     readyTimeout: '20000'
