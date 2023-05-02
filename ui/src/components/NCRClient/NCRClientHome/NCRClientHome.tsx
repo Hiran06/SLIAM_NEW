@@ -50,7 +50,7 @@ const NCRClientHome = () => {
 
   useEffect(() => {
     fetchAssetByStatus('status=PendingApproval');
-    fetchAssetByStatus('actionRequired=true');
+    fetchAssetByStatus('ActionRequired=true');
   }, []);
 
   const getSingleAssetView = (assetID: string) => {
