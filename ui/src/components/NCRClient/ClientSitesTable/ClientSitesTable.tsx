@@ -55,9 +55,9 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const client = sessionStorage.getItem('customer');
   const axiosPrivate = useAxiosPrivate();
   const [dropdownItems, setDropdownItems] = useState([
-    'ncrSiteId',
-    'Name',
-    'Status',
+    { id: 'ncrSiteId', value: 'NCR Site ID' },
+    { id: 'name', value: 'Name' },
+    { id: 'siteStatus', value: 'Site Status' },
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -92,9 +92,9 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       key: 'siteStatus',
       dataIndex: 'siteStatus',
       filters: [
-        ...dropdownItems.map((item) => ({
-          text: item,
-          value: item,
+        ...dropdownItems.map((item: any) => ({
+          text: item.id,
+          value: item.value,
         })),
       ],
       filterMode: 'menu',
@@ -214,10 +214,10 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       onChange={(e) => setSearchField(e)}
       style={{ width: 200 }}
     >
-      {dropdownItems?.map((item) => {
+      {dropdownItems?.map((item: any) => {
         return (
-          <Option key={item} value={item}>
-            {item}
+          <Option key={item.id} value={item.id}>
+            {item.value}
           </Option>
         );
       })}

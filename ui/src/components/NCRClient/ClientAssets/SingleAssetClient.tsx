@@ -110,6 +110,7 @@ const SingleAssetClient = () => {
       children: (
         <AssetPendingTasks
           assetID={singleAsset?.id!}
+          singleAsset={singleAsset}
           tab={current}
           getSingleAsset={fetchSingleAsset}
         />
