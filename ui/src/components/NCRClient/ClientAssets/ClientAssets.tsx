@@ -132,7 +132,7 @@ const ClientAssets = () => {
                 type="primary"
                 onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
               >
-                Create New Asset 1
+                Create New Asset
               </Button>
             </div>
           </Col>
