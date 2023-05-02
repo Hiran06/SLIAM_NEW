@@ -36,7 +36,7 @@ const NCRClientHome = () => {
         method: 'GET',
         url: `assets?customerId=${id}&${status}`,
       }).then((response: any) => {
-        if (status === 'PendingApproval') {
+        if (status === 'status=PendingApproval') {
           setAssetPending(response.headers['x-total-count']);
         }
         if (status === 'ActionRequired=true') {
