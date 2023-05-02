@@ -1,0 +1,18 @@
+{
+  "users": [
+    {
+      "username": "ncr-admin",
+      "firstName": "Admin",
+      "enabled": true,
+      "emailVerified": true,
+      "clientRoles": {},
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password"
+        }
+      ],
+      "groups": ["ncr", "ncr/ncr-admins"]
+    }
+  ]
+}
