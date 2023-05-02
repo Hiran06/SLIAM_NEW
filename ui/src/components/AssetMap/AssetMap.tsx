@@ -91,25 +91,27 @@ const AssetMap: React.FC<Props> = ({
         id: assetsList[i].id!,
         coords: convertGeotagData(assetsList[i].site?.geotag),
       });
-      newAssetsList.push({
-        address: ''.concat(
-          assetsList[i].site?.addressLine1!,
-          ', ',
-          assetsList[i].site?.city!,
-          ', ',
-          assetsList[i].site?.state!,
-          ' ',
-          assetsList[i].site?.postalCode!,
-          ', ',
-          assetsList[i].site?.country!
-        ),
-        serial: assetsList[i].serialNbr!,
-        id: assetsList[i].id!,
-        coords: [
-          Number(assetsList[i].scanLatitude!),
-          Number(assetsList[i].scanLongitude!),
-        ],
-      });
+      if (assetsList[i].site?.siteStatus === 'LocationMismatch') {
+        newAssetsList.push({
+          address: ''.concat(
+            assetsList[i].site?.addressLine1!,
+            ', ',
+            assetsList[i].site?.city!,
+            ', ',
+            assetsList[i].site?.state!,
+            ' ',
+            assetsList[i].site?.postalCode!,
+            ', ',
+            assetsList[i].site?.country!
+          ),
+          serial: assetsList[i].serialNbr!,
+          id: assetsList[i].id!,
+          coords: [
+            Number(assetsList[i].scanLatitude!),
+            Number(assetsList[i].scanLongitude!),
+          ],
+        });
+      }
     }
     return newAssetsList;
   };
