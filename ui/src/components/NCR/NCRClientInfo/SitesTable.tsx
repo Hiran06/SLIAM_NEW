@@ -47,6 +47,7 @@ const SitesTable = () => {
       title: 'Branch Number',
       dataIndex: 'branchNo',
       key: 'branchNo',
+      responsive: ['lg'],
     },
     {
       title: 'Address',

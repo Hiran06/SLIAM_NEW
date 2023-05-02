@@ -124,6 +124,7 @@ const ClientAssets = () => {
 
   return (
     <Row gutter={16}>
+      {/* eslint-disable-next-line no-restricted-globals */}
       <Col span={24}>
         <>
           <Col span={24}>

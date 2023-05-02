@@ -191,6 +191,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
+      responsive: ['lg'],
       render: (text, { contracts, id }) => {
         // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
         if (contracts?.length! >= 2) {
@@ -270,6 +271,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
       title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
+      responsive: ['lg'],
       sortDirections: ['descend', 'ascend'],
       render: (time) => {
         const datetime = new Date(time);

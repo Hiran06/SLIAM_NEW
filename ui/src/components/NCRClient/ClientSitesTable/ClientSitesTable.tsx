@@ -71,6 +71,11 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     navigate(`${siteID}`);
   };
 
+  const convertDate = (d: string) => {
+    const p = d.split('/');
+    return +(p[2] + p[1] + p[0]);
+  };
+
   const columns: ColumnsType<SiteType> = [
     {
       title: 'NCR Site ID',
@@ -86,6 +91,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       title: 'Branch No.',
       dataIndex: 'branchNo',
       key: 'branchNo',
+      responsive: ['lg'],
     },
     {
       title: 'Site Status',
@@ -108,7 +114,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
           text = 'LOCATION MISMATCH';
         }
         if (siteStatus === 'UnVerified') {
-          color = 'yellow';
+          color = 'volcano';
           text = 'UNVERIFIED';
         }
         if (siteStatus === 'Verified') {
@@ -131,6 +137,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       title: 'Address Line 1',
       dataIndex: 'addressLine1',
       key: 'addressLine1',
+      responsive: ['lg'],
     },
     {
       title: 'City',
@@ -141,10 +148,23 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       title: 'State',
       dataIndex: 'state',
       key: 'state',
+      responsive: ['lg'],
     },
     {
-      title: 'Action',
-      key: 'action',
+      title: 'Updated At',
+      dataIndex: 'updatedAt',
+      key: 'updatedAt',
+      responsive: ['lg'],
+      render: (time) => {
+        const datetime = new Date(time);
+        return datetime.toLocaleDateString();
+      },
+      sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
+    },
+    {
+      title: 'View',
+      key: 'view',
+      fixed: 'right',
       render: (_, record) => {
         if (siteSelector) {
           return (
@@ -285,6 +305,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
           </div>
           <br />
           <Table
+            // scroll={{ x: 1300 }}
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={data}

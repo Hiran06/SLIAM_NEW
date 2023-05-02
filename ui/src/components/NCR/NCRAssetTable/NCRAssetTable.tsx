@@ -110,7 +110,6 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const openViewContracts = (contractData: [ContractType], id: string) => {
     setAssetContracts(contractData);
-    console.log(id, 'contractData');
     setAssetId(id);
     setOpenContractsModal(true);
   };
@@ -188,6 +187,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
+      responsive: ['lg'],
       render: (text, { contracts, id }) => {
         // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
         if (contracts?.length! >= 2) {
@@ -267,6 +267,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
+      responsive: ['lg'],
       sortDirections: ['descend', 'ascend'],
       render: (time) => {
         const datetime = new Date(time);
@@ -277,6 +278,8 @@ const AssetTable: React.FC<tableDataProps> = ({
     {
       title: 'Action',
       key: 'action',
+      fixed: 'right',
+      width: 100,
       render: (_, record: any) => {
         if (singleClient?.id === undefined) {
           return (
