@@ -108,7 +108,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
           text = 'LOCATION MISMATCH';
         }
         if (siteStatus === 'UnVerified') {
-          color = 'yellow';
+          color = 'volcano';
           text = 'UNVERIFIED';
         }
         if (siteStatus === 'Verified') {
