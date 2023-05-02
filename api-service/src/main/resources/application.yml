@@ -76,7 +76,7 @@ management:
               down: 200
 
 uploads-dir: ./csv-files/
-validate-address-apikey: AIzaSyDwFJLfv2EmdCkTpM4AGVLKVS2HcQjr_WM
+validate-address-apikey: AIzaSyATVMEslhKJf78jjuKF5ZbFVX3fRMAN5Sg
 ---
 spring:
   profiles: local
@@ -91,7 +91,7 @@ keycloak:
   auth-server-url: http://keycloak:8180
 
 uploads-dir: ./csv-files/
-validate-address-apikey:
+validate-address-apikey: AIzaSyATVMEslhKJf78jjuKF5ZbFVX3fRMAN5Sg
 
 ---
 spring:
@@ -114,7 +114,7 @@ server:
     basedir: ./logs/access/
 
 keycloak:
-  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL:https://keycloak-dev.ncr-nonprod.r3-ps.co.uk/}
+  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL}
 
 corda-rpc:
   ncr:
@@ -133,4 +133,4 @@ corda-rpc:
     username: ${NODE_NOTARY_USERNAME}
     password: ${NODE_NOTARY_PASSWORD}
 uploads-dir: /home/spring/csv-files
-validate-address-apikey:
+validate-address-apikey: ${GOOGLE_MAPS_API_KEY}

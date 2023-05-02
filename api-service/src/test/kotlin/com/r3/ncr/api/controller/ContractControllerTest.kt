@@ -18,7 +18,7 @@ import java.util.UUID
 class ContractControllerTest : BaseController() {
 
     @Test
-    fun no_authentication_fails() {
+    fun should_no_authentication_fails() {
         RestAssured.given().`when`().get("/contracts").then().statusCode(200)
     }
 

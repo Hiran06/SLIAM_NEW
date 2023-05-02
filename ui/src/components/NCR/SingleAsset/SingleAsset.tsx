@@ -148,6 +148,7 @@ const SingleAsset = () => {
       children: (
         <AssetPendingTasks
           assetID={singleAsset?.id!}
+          singleAsset={singleAsset!}
           tab={current}
           getSingleAsset={fetchSingleAsset}
           updated={updated}
@@ -609,6 +610,7 @@ const SingleAsset = () => {
               tab={current}
               getSingleAsset={fetchSingleAsset}
               updated={updated}
+              singleAsset={singleAsset}
             />
           )}
           <br />

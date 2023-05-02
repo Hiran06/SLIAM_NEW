@@ -1,13 +1,14 @@
 package com.r3.ncr.api.config
 
+import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.KeycloakManagementServiceImpl
-import org.keycloak.OAuth2Constants
 import org.keycloak.adapters.springboot.KeycloakSpringBootConfigResolver
 import org.keycloak.admin.client.Keycloak
 import org.keycloak.admin.client.KeycloakBuilder
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -33,8 +34,10 @@ open class KeycloakConfig(
     }
 
     @Bean
-    open fun keycloakManagementService() : KeycloakManagementService {
-        return KeycloakManagementServiceImpl(keycloak())
+    open fun keycloakManagementService(@Autowired customerRepository: CustomerRepository) : KeycloakManagementService {
+        return KeycloakManagementServiceImpl(
+            keycloak(),
+            customerRepository)
     }
 
     /**

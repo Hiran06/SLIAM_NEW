@@ -2,6 +2,8 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.getName
+import com.r3.ncr.api.extensions.isCustomerUser
+import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.SiteService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -20,7 +22,9 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/sites")
-class SiteController(private var siteService: SiteService) {
+class SiteController(private var siteService: SiteService,
+                     private var userService: KeycloakManagementService
+) {
 
     private val logger: Logger = LoggerFactory.getLogger(SiteController::class.java)
 
@@ -28,7 +32,13 @@ class SiteController(private var siteService: SiteService) {
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun createSite(principal: Principal?, @RequestBody siteDto: SiteDto): ResponseEntity<Any?> {
         return try {
-            val siteId = siteService.createSite(siteDto.toModel(principal.getName()))
+            val customerId = if(isCustomerUser()){
+                userService.getAuthenticCustomerId()!!
+            }else{
+                siteDto.customerId
+            }
+
+            val siteId = siteService.createSite(siteDto.toModel(principal.getName(), customerId!!))
             ResponseEntity(siteService.getSiteById(siteId).toSiteDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
@@ -42,13 +52,17 @@ class SiteController(private var siteService: SiteService) {
 
     @GetMapping
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun listActiveSite(@RequestParam customerId: UUID?,
-                       @RequestParam paramMap: Map<String, String>,
+    fun listActiveSite(@RequestParam paramMap: MutableMap<String, String>,
                        @RequestParam(defaultValue = "0") page: Int,
                        @RequestParam(defaultValue = "50") size: Int): ResponseEntity<Any?> {
         logger.info("Getting active site list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
+
+            if(isCustomerUser()){
+                paramMap["customerId"] = userService.getAuthenticCustomerId()!!
+            }
+
             val sitePage = siteService.listActiveSite(paramMap, pageable)
 
             val headers = HttpHeaders()
@@ -108,7 +122,12 @@ class SiteController(private var siteService: SiteService) {
     ): ResponseEntity<Any?> {
         logger.info("Updating site by id $siteId")
         return try {
-            val site = siteService.updateSite(siteId, siteDto.toModel(principal.getName()))
+            val customerId = if(isCustomerUser()){
+                userService.getAuthenticCustomerId()!!
+            }else{
+                siteDto.customerId
+            }
+            val site = siteService.updateSite(siteId, siteDto.toModel(principal.getName(), customerId!!))
             ResponseEntity(site.toSiteDto(), HttpStatus.OK)
         } catch (ex: Exception) {
             when (ex) {

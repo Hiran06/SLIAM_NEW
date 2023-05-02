@@ -88,10 +88,6 @@ const SitesTable = () => {
     },
   });
 
-  const getSingleContractView = () => {
-    console.log('View Contract');
-  };
-
   const columns: ColumnsType<SiteType> = [
     {
       title: 'Site ID',
