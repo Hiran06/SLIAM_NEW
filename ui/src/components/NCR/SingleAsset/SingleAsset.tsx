@@ -222,9 +222,7 @@ const SingleAsset = () => {
       axiosPrivate({
         method: 'PUT',
         url: `/assets/${assetID}`,
-        params: {
-          asset: singleAsset,
-        },
+        data: singleAsset,
       }).then((response) => {
         openNotificationWithIcon(
           'success',
@@ -238,7 +236,7 @@ const SingleAsset = () => {
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
       setLoading(false);
-      console.log(error);
+      console.log(error, 'error called');
     }
   };
 
@@ -281,6 +279,7 @@ const SingleAsset = () => {
 
   return (
     <Row gutter={20} className="h-full">
+      {contextHolder}
       {/* <Col span={24}>
         <Breadcrumb style={{ margin: '16px 0' }}>
           <Breadcrumb.Item>
@@ -451,7 +450,6 @@ const SingleAsset = () => {
           </Button>,
         ]}
       >
-        {contextHolder}
         <Form>
           <Form.Item label="Manufacturer">
             <Input

@@ -65,9 +65,7 @@ const NCRCustomers = () => {
       axiosPrivate({
         method: 'PUT',
         url: '/customers',
-        params: {
-          customer: newCustomer,
-        },
+        data: newCustomer,
       }).then((response) => {
         setLoading(false);
         setCreateLoading(false);
