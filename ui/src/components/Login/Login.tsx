@@ -77,7 +77,6 @@ const Login = () => {
       const decodedUser = jwt(accessToken);
       const roles = (decodedUser as any)?.realm_access.roles;
       const customerId = (decodedUser as any)?.customerId;
-      console.log('decodedUser', decodedUser);
 
       setAuth({
         username,

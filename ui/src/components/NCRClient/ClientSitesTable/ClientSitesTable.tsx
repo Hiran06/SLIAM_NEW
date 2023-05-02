@@ -55,9 +55,9 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const client = sessionStorage.getItem('customer');
   const axiosPrivate = useAxiosPrivate();
   const [dropdownItems, setDropdownItems] = useState([
-    'ncrSiteId',
-    'Name',
-    'Status',
+    { id: 'ncrSiteId', value: 'NCR Site ID' },
+    { id: 'name', value: 'Name' },
+    { id: 'siteStatus', value: 'Site Status' },
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -72,12 +72,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   };
 
   const columns: ColumnsType<SiteType> = [
-    // {
-    //   title: 'Item Instance',
-    //   dataIndex: 'itemInstance',
-    //   key: 'itemInstance',
-    //   render: (text) => <p>{text}</p>,
-    // },
     {
       title: 'NCR Site ID',
       dataIndex: 'ncrSiteId',
@@ -88,12 +82,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       dataIndex: 'name',
       key: 'name',
     },
-
-    // {
-    //   title: 'Original Corp',
-    //   dataIndex: 'originalCorp',
-    //   key: 'originalCorp',
-    // },
     {
       title: 'Branch No.',
       dataIndex: 'branchNo',
@@ -104,9 +92,9 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       key: 'siteStatus',
       dataIndex: 'siteStatus',
       filters: [
-        ...dropdownItems.map((item) => ({
-          text: item,
-          value: item,
+        ...dropdownItems.map((item: any) => ({
+          text: item.id,
+          value: item.value,
         })),
       ],
       filterMode: 'menu',
@@ -144,11 +132,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       dataIndex: 'addressLine1',
       key: 'addressLine1',
     },
-    // {
-    //   title: 'Address Line 2',
-    //   dataIndex: 'addressLine2',
-    //   key: 'addressLine2',
-    // },
     {
       title: 'City',
       dataIndex: 'city',
@@ -159,17 +142,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       dataIndex: 'state',
       key: 'state',
     },
-
-    // {
-    //   title: 'Updated At',
-    //   dataIndex: 'updatedAt',
-    //   key: 'updatedAt',
-    //   render: (time) => {
-    //     const datetime = new Date(time);
-    //     return datetime.toLocaleDateString();
-    //   },
-    //   sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
-    // },
     {
       title: 'Action',
       key: 'action',
@@ -205,7 +177,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     setLoadingTable(true);
     let apiPath: string;
     if (!siteSelector) {
-      apiPath = `customerId=${singleClient?.id}&${searchField}=${value}`;
+      apiPath = `customerId=${client}&${searchField}=${value}`;
     } else {
       apiPath = `${searchField}=${value}`;
     }
@@ -242,10 +214,10 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       onChange={(e) => setSearchField(e)}
       style={{ width: 200 }}
     >
-      {dropdownItems?.map((item) => {
+      {dropdownItems?.map((item: any) => {
         return (
-          <Option key={item} value={item}>
-            {item}
+          <Option key={item.id} value={item.id}>
+            {item.value}
           </Option>
         );
       })}
@@ -253,16 +225,24 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   );
 
   const fetchSiteTableData = async (pageParams: any, filters?: any) => {
+    setLoadingTable(true);
+    let apiPath: string;
+    if (siteSelector) {
+      apiPath = ``;
+    } else {
+      apiPath = `?customerId=${client}`;
+    }
     try {
       axiosPrivate({
         method: 'GET',
-        url: `sites`,
+        url: `sites${apiPath}`,
         params: {
           page: pageParams.current - 1,
           size: pageParams.pageSize,
         },
       }).then((response) => {
         setData(response.data);
+        setLoadingTable(false);
         setTableParams({
           pagination: {
             current: pageParams.current,
@@ -272,6 +252,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
         });
       });
     } catch (error: any) {
+      setLoadingTable(false);
       console.log(error);
     }
   };
