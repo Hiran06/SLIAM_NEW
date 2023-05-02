@@ -271,39 +271,31 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
       {contextHolder}
       <Col span={24}>
         <Card title="Pending Tasks">
-          {loadingItems ? (
-            <Loader />
-          ) : (
-            <>
-              {pendingItems?.length === 0 ? (
-                <Result
-                  icon={<SmileOutlined />}
-                  title="Great, no actions pending!"
-                  extra={<Button type="primary">Next</Button>}
+          <>
+            {pendingItems?.length === 0 ? (
+              <Result icon={false} title="No actions pending" />
+            ) : (
+              <>
+                {singleAsset?.actionRequired && (
+                  <>
+                    <Alert
+                      message="Asset has required actions, please resolve before proceeding"
+                      type="warning"
+                      showIcon
+                    />
+                    <br />
+                  </>
+                )}
+                <Table
+                  columns={columns}
+                  rowKey={(record) => record.proposalId}
+                  dataSource={pendingItems}
+                  pagination={tableParams.pagination}
+                  loading={loading}
                 />
-              ) : (
-                <>
-                  {singleAsset?.actionRequired && (
-                    <>
-                      <Alert
-                        message="Asset has required actions, please resolve before proceeding"
-                        type="warning"
-                        showIcon
-                      />
-                      <br />
-                    </>
-                  )}
-                  <Table
-                    columns={columns}
-                    rowKey={(record) => record.proposalId}
-                    dataSource={pendingItems}
-                    pagination={tableParams.pagination}
-                    loading={loading}
-                  />
-                </>
-              )}
-            </>
-          )}
+              </>
+            )}
+          </>
         </Card>
       </Col>
     </Row>

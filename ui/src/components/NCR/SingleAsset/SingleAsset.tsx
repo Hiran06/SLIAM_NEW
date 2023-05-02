@@ -227,11 +227,11 @@ const SingleAsset = () => {
         openNotificationWithIcon(
           'success',
           'Success',
-          'Asset update submitted for review'
+          'Asset update submitted for review 1'
         );
         setLoading(false);
         setUpdated(true);
-        fetchSingleAsset();
+        // fetchSingleAsset();
       });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
