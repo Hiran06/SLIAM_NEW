@@ -31,21 +31,21 @@ const NCRClientHome = () => {
   const id = sessionStorage.getItem('customer');
 
   const fetchAssetByStatus = async (status: string) => {
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `assets?customerId=${id}&${status}`,
-      }).then((response: any) => {
+    axiosPrivate({
+      method: 'GET',
+      url: `assets?customerId=${id}&${status}`,
+    })
+      .then((response: any) => {
         if (status === 'status=PendingApproval') {
           setAssetPending(response.headers['x-total-count']);
         }
         if (status === 'ActionRequired=true') {
           setAssetActions(response.headers['x-total-count']);
         }
+      })
+      .catch((error: any) => {
+        console.log(error);
       });
-    } catch (error: any) {
-      console.log(error);
-    }
   };
 
   useEffect(() => {

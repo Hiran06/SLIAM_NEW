@@ -61,12 +61,12 @@ const NCRCustomers = () => {
 
   const onCreateCustomer = async () => {
     setCreateLoading(true);
-    try {
-      axiosPrivate({
-        method: 'PUT',
-        url: '/customers',
-        data: newCustomer,
-      }).then((response) => {
+    axiosPrivate({
+      method: 'POST',
+      url: '/customers',
+      data: newCustomer,
+    })
+      .then((response) => {
         setLoading(false);
         setCreateLoading(false);
         setAddNewCustomerOpen(false);
@@ -75,18 +75,17 @@ const NCRCustomers = () => {
           'Success',
           'Customer created successfully'
         );
+      })
+      .catch((error) => {
+        console.log(error?.response.data);
+        setErrorCustomerCreation(true);
+        openNotificationWithIcon(
+          'error',
+          `${error?.response.data.message}`,
+          'Customer creation failed'
+        );
+        setCreateLoading(false);
       });
-    } catch (error: any) {
-      console.log(error?.response.data);
-      setErrorCustomerCreation(true);
-      openNotificationWithIcon(
-        'error',
-        `${error?.response.data.message}`,
-        'Customer creation failed'
-      );
-      setCreateLoading(false);
-      return error;
-    }
   };
 
   return (
@@ -143,6 +142,7 @@ const NCRCustomers = () => {
           <Form.Item label="Customer Number">
             <Input
               placeholder="Enter Customer Number"
+              required
               value={newCustomer?.customerNbr}
               onChange={(e) => {
                 setNewCustomer({

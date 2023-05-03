@@ -77,12 +77,14 @@ const Login = () => {
       const decodedUser = jwt(accessToken);
       const roles = (decodedUser as any)?.realm_access.roles;
       const customerId = (decodedUser as any)?.customerId;
+      sessionStorage.setItem('user', JSON.stringify(decodedUser));
 
       setAuth({
         username,
         password,
         roles,
         accessToken,
+        refreshToken,
       });
       // WARN: this is a no-no from security point of view
       // Ideally the refreshToken should come as an httpOnly cookie
@@ -103,7 +105,7 @@ const Login = () => {
       } else if (err.response?.status === 400) {
         setErrMsg('Invalid Username or Password');
       } else if (err.response?.status === 401) {
-        setErrMsg('Unauthorized');
+        setErrMsg('Wrong Username or Password');
       } else {
         setErrMsg('Login Failed');
       }

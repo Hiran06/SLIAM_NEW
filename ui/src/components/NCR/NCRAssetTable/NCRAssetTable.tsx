@@ -23,6 +23,7 @@ import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import NCRAssetsContractsTable from './NCRAssetContractsTable';
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import useRefreshToken from '../../../hooks/useRefreshToken';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import AssetActions from '../../AssetActions/AssetActions';
@@ -81,7 +82,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       pageSize: 10,
     },
   });
-
+  const refresh = useRefreshToken();
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Initialized' },
     { id: 'PendingApproval', value: 'Pending Approval' },
@@ -121,16 +122,16 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const getAssetActions = async (ID: string, serial: string) => {
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/assets/${ID}`,
-      }).then((response) => {
+    axiosPrivate({
+      method: 'GET',
+      url: `/assets/${ID}`,
+    })
+      .then((response) => {
         setSingleAsset(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
       });
-    } catch (error) {
-      console.log(error);
-    }
     setOpenActionModal(true);
   };
 
@@ -319,15 +320,16 @@ const AssetTable: React.FC<tableDataProps> = ({
         apiPath = `${selectSearchTerms}`;
       }
     }
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/assets?${apiPath}`,
-        params: {
-          page: pageParams!.current - 1,
-          size: pageParams?.pageSize,
-        },
-      }).then((response) => {
+
+    axiosPrivate({
+      method: 'GET',
+      url: `/assets?${apiPath}`,
+      params: {
+        page: pageParams!.current,
+        size: pageParams?.pageSize,
+      },
+    })
+      .then((response) => {
         setData(response.data);
         setLoadingTable(false);
         setTableParams({
@@ -337,12 +339,13 @@ const AssetTable: React.FC<tableDataProps> = ({
             total: Number(response.headers['x-total-count']),
           },
         });
+      })
+      .catch((error) => {
+        setLoadingTable(false);
+        if (error.response.status === 404) {
+          setData([]);
+        }
       });
-    } catch (error: any) {
-      console.log(error);
-      setData([]);
-      setLoadingTable(false);
-    }
   };
 
   useEffect(() => {
@@ -446,16 +449,17 @@ const AssetTable: React.FC<tableDataProps> = ({
     } else {
       apiPath = '';
     }
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/assets${apiPath}`,
-        params: {
-          filters,
-          page: pageIndex,
-          size: pageSize,
-        },
-      }).then((response) => {
+
+    axiosPrivate({
+      method: 'GET',
+      url: `/assets${apiPath}`,
+      params: {
+        filters,
+        page: pageIndex,
+        size: pageSize,
+      },
+    })
+      .then((response) => {
         setData(response.data);
         setLoadingTable(false);
         setTableParams({
@@ -465,11 +469,11 @@ const AssetTable: React.FC<tableDataProps> = ({
             total: Number(response.headers['x-total-count']),
           },
         });
+      })
+      .catch((error) => {
+        console.log(error, 'refreshed');
+        setLoadingTable(false);
       });
-    } catch (error: any) {
-      console.log(error);
-      setLoadingTable(false);
-    }
   };
 
   useEffect(() => {
