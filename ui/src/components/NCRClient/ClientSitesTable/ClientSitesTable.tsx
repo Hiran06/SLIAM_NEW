@@ -152,7 +152,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
               <Button
                 size="small"
                 type="primary"
-                onClick={() => tableAction?.(record.id!)}
+                onClick={() => tableAction!(record.id!)}
               >
                 Select
               </Button>

@@ -1,7 +1,10 @@
 .top-banner {
-  border-bottom: 1px solid #54b948;
-  background-color: #55b84875;
+  border-bottom: 1px solid #48d97b;
+  background-color: #333;
   padding: 1rem;
+  .tracking-tight {
+    display: none;
+  }
 
   .flex {
     align-items: center;
@@ -21,9 +24,42 @@
     }
   }
 }
-
-.main-nav {
-  .secondary-menu {
+.ant-layout-header {
+  margin-bottom: 2rem;
+  .top-banner {
+    display: flex;
+    justify-content: flex-start;
+    .menu-container {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      .ant-menu {
+        a {
+          color: #fff;
+        }
+        &.main-nav {
+          background: transparent;
+          box-shadow: none;
+          border: none;
+          width: auto;
+          justify-content: center;
+          margin: 0;
+          padding: 0;
+          line-height: 2rem;
+          width: 400px;
+        }
+      }
+    }
+    .sub-menu-container {
+      .ant-menu {
+        padding: 0;
+        margin: 0;
+        line-height: 2rem;
+        background-color: transparent;
+        box-shadow: none;
+        border: none;
+      }
+    }
   }
 }
 

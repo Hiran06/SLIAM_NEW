@@ -24,15 +24,9 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const NCRCustomers = () => {
   const [addNewCustomerOpen, setAddNewCustomerOpen] = useState(false);
-  const [successfulCustomerCreation, setSuccessfulCustomerCreation] =
-    useState(false);
-  const [errorCustomerCreation, setErrorCustomerCreation] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [createLoading, setCreateLoading] = useState(false);
-  const [newCustomer, setNewCustomer] = useState<CustomerType>();
   const [data, setData] = useState<CustomerType[]>();
   const [api, contextHolder] = notification.useNotification();
-  const [customers, setCustomers] = useState<any>();
   const axiosPrivate = useAxiosPrivate();
   const {
     handleSubmit,
@@ -52,16 +46,6 @@ const NCRCustomers = () => {
     });
   };
 
-  const setUserDetails = () => {
-    setNewCustomer({ ...newCustomer!, createdBy: '0' });
-    setNewCustomer({ ...newCustomer!, updatedBy: '0' });
-  };
-
-  useEffect(() => {
-    setUserDetails();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   useEffect(() => {
     if (isSubmitSuccessful) {
       reset({ data: '' });
@@ -73,7 +57,7 @@ const NCRCustomers = () => {
     axiosPrivate({
       method: 'POST',
       url: '/customers',
-      data: JSON.stringify(formData),
+      data: formData,
     })
       .then((response) => {
         setCreateLoading(false);

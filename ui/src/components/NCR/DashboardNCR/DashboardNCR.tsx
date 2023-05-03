@@ -138,12 +138,6 @@ const DashboardNCR: React.FC = () => {
             <Row>
               <Col span={24}>
                 <MainHeader />
-                <Menu
-                  mode="horizontal"
-                  theme="light"
-                  className="main-nav"
-                  items={mainMenuItems}
-                />
               </Col>
             </Row>
           </Header>

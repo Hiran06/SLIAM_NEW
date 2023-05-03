@@ -2,19 +2,25 @@
   .client-header {
     padding: 1rem;
     border-radius: 5px;
-    background-color: white;
+    background-color: #54b948;
     box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
     margin-bottom: 1rem;
 
     h1 {
       margin-bottom: 0;
       padding-left: 1rem;
+      color: #fff;
     }
   }
   .main-nav {
     border-radius: 5px;
-    background-color: white;
+    background-color: #54b948;
     box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+    .ant-menu-item {
+      a {
+        color: #fff;
+      }
+    }
   }
   .breadcrumb {
     margin-bottom: 1rem;
