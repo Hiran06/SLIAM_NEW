@@ -35,10 +35,10 @@ const NCRCustomers = () => {
   const [customers, setCustomers] = useState<any>();
   const axiosPrivate = useAxiosPrivate();
   const {
-    register,
     handleSubmit,
     control,
-    formState: { errors },
+    reset,
+    formState: { errors, isSubmitSuccessful },
   } = useForm();
 
   const openNotificationWithIcon = (
@@ -62,12 +62,18 @@ const NCRCustomers = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (isSubmitSuccessful) {
+      reset({ data: '' });
+    }
+  }, [reset, isSubmitSuccessful]);
+
   const onCreateCustomer = async (formData: any) => {
     setCreateLoading(true);
     axiosPrivate({
       method: 'POST',
       url: '/customers',
-      data: formData,
+      data: JSON.stringify(formData),
     })
       .then((response) => {
         setCreateLoading(false);
@@ -232,7 +238,7 @@ const NCRCustomers = () => {
 
           <Form.Item label="Address Line 1">
             <Controller
-              name="hqAddressLine1"
+              name="hqAddressline1"
               control={control}
               rules={{ required: true }}
               render={({ field }) => (
@@ -243,14 +249,14 @@ const NCRCustomers = () => {
                 />
               )}
             />
-            {errors.hqAddressLine1?.type === 'required' && (
+            {errors.hqAddressline1?.type === 'required' && (
               <p role="alert">Address Line 1 is required</p>
             )}
           </Form.Item>
 
           <Form.Item label="Address Line 2">
             <Controller
-              name="hqAddressLine2"
+              name="hqAddressline2"
               control={control}
               rules={{ required: false }}
               render={({ field }) => (
@@ -261,7 +267,7 @@ const NCRCustomers = () => {
                 />
               )}
             />
-            {errors.hqAddressLine2?.type === 'required' && (
+            {errors.hqAddressline2?.type === 'required' && (
               <p role="alert">Address Line 2 is required</p>
             )}
           </Form.Item>
@@ -305,7 +311,7 @@ const NCRCustomers = () => {
 
           <Form.Item label="Zip Code">
             <Controller
-              name="hqPostalCode"
+              name="hqPostalcode"
               control={control}
               rules={{ required: true }}
               render={({ field }) => (
@@ -316,7 +322,7 @@ const NCRCustomers = () => {
                 />
               )}
             />
-            {errors.hqZipCode?.type === 'required' && (
+            {errors.hqPostalcode?.type === 'required' && (
               <p role="alert">Zip Code is required</p>
             )}
           </Form.Item>

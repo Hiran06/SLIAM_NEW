@@ -17,6 +17,7 @@ import {
   RadioChangeEvent,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
+import { useForm, Controller } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
@@ -51,6 +52,13 @@ const NCRAssets = () => {
   const [selectedSite, setSelectedSite] = useState<any>();
   const [radioActiveValue, setRadioActiveValue] = useState<boolean>();
   const [radioRetiredValue, setRadioRetiredValue] = useState<boolean>();
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm();
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -69,14 +77,14 @@ const NCRAssets = () => {
     },
   });
 
-  const onCreateAsset = async () => {
+  const onCreateAsset = async (assetData: any) => {
     setCreateLoading(true);
     try {
       axiosPrivate({
         method: 'POST',
         url: '/assets',
         params: {
-          asset: newAsset,
+          asset: assetData,
           contract: null,
         },
       }).then((response) => {
@@ -201,8 +209,9 @@ const NCRAssets = () => {
               Cancel
             </Button>
             <Button
-              onClick={() => onCreateAsset()}
+              htmlType="submit"
               loading={createLoading}
+              form="createAsset"
               type="primary"
               style={{ marginLeft: '10px' }}
             >
@@ -213,7 +222,7 @@ const NCRAssets = () => {
       >
         {contextHolder}
 
-        <Form>
+        <form id="createAsset" onSubmit={handleSubmit(onCreateAsset)}>
           <Form.Item label="Customer ID">
             <Select
               showSearch
@@ -381,7 +390,7 @@ const NCRAssets = () => {
               </Radio>
             </Radio.Group>
           </Form.Item>
-        </Form>
+        </form>
       </Drawer>
       <Modal
         title="Select Site"
