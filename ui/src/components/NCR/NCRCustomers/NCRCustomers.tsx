@@ -8,19 +8,14 @@ import {
   Col,
   Button,
   Drawer,
-  Select,
   Form,
   Input,
-  Radio,
-  Alert,
-  Divider,
-  Upload,
-  message,
   notification,
-  Space,
+  Select,
 } from 'antd';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { useForm, Controller } from 'react-hook-form';
 
-import states from '../../../assets/dataStates';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../../models/CustomerType';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
@@ -37,7 +32,15 @@ const NCRCustomers = () => {
   const [newCustomer, setNewCustomer] = useState<CustomerType>();
   const [data, setData] = useState<CustomerType[]>();
   const [api, contextHolder] = notification.useNotification();
+  const [customers, setCustomers] = useState<any>();
   const axiosPrivate = useAxiosPrivate();
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = useForm();
+
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -59,17 +62,15 @@ const NCRCustomers = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onCreateCustomer = async () => {
+  const onCreateCustomer = async (formData: any) => {
     setCreateLoading(true);
     axiosPrivate({
       method: 'POST',
       url: '/customers',
-      data: newCustomer,
+      data: formData,
     })
       .then((response) => {
-        setLoading(false);
         setCreateLoading(false);
-        setAddNewCustomerOpen(false);
         openNotificationWithIcon(
           'success',
           'Success',
@@ -78,7 +79,6 @@ const NCRCustomers = () => {
       })
       .catch((error) => {
         console.log(error?.response.data);
-        setErrorCustomerCreation(true);
         openNotificationWithIcon(
           'error',
           `${error?.response.data.message}`,
@@ -126,9 +126,10 @@ const NCRCustomers = () => {
               Cancel
             </Button>
             <Button
-              onClick={() => onCreateCustomer()}
-              loading={createLoading}
               type="primary"
+              htmlType="submit"
+              form="createCustomer"
+              loading={createLoading}
               style={{ marginLeft: '10px' }}
             >
               Create Customer
@@ -138,173 +139,242 @@ const NCRCustomers = () => {
       >
         {contextHolder}
 
-        <Form>
+        <form id="createCustomer" onSubmit={handleSubmit(onCreateCustomer)}>
           <Form.Item label="Customer Number">
-            <Input
-              placeholder="Enter Customer Number"
-              required
-              value={newCustomer?.customerNbr}
-              onChange={(e) => {
-                setNewCustomer({
-                  ...newCustomer!,
-                  customerNbr: e.target.value,
-                });
-              }}
+            <Controller
+              name="customerNbr"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Customer Number"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.customerNbr?.type === 'required' && (
+              <p role="alert">Customer Number is required</p>
+            )}
           </Form.Item>
+
           <Form.Item label="Customer Name">
-            <Input
-              placeholder="Enter Customer Name"
-              value={newCustomer?.customerName}
-              onChange={(e) => {
-                setNewCustomer({
-                  ...newCustomer!,
-                  customerName: e.target.value,
-                });
-              }}
+            <Controller
+              name="customerName"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Customer Name"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.customerName?.type === 'required' && (
+              <p role="alert">Customer Name is required</p>
+            )}
           </Form.Item>
 
           <Form.Item label="Contact Person">
-            <Input
-              placeholder="Enter Contact Person"
-              value={newCustomer?.contactPerson}
-              onChange={(e) => {
-                setNewCustomer({
-                  ...newCustomer!,
-                  contactPerson: e.target.value,
-                });
-              }}
+            <Controller
+              name="contactPerson"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Contact Person"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.contactPerson?.type === 'required' && (
+              <p role="alert">Contact Person is required</p>
+            )}
           </Form.Item>
+
           <Form.Item label="Primary Email">
-            <Input
-              placeholder="Enter Primary Email"
-              value={newCustomer?.primaryEmail}
-              onChange={(e) => {
-                setNewCustomer({
-                  ...newCustomer!,
-                  primaryEmail: e.target.value,
-                });
-              }}
+            <Controller
+              name="primaryEmail"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Primary Email"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.primaryEmail?.type === 'required' && (
+              <p role="alert">Primary Email is required</p>
+            )}
           </Form.Item>
+
           <Form.Item label="Primary Phone">
-            <Input
-              placeholder="Enter Primary Phone"
-              value={newCustomer?.primaryPhone}
-              onChange={(e) => {
-                setNewCustomer({
-                  ...newCustomer!,
-                  primaryPhone: e.target.value,
-                });
-              }}
+            <Controller
+              name="primaryPhone"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Primary Phone"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.primaryPhone?.type === 'required' && (
+              <p role="alert">Primary Phone is required</p>
+            )}
           </Form.Item>
 
-          <Form.Item label="Headquarters Address">
-            <Input
-              placeholder="Address 1"
-              value={newCustomer?.hqAddressline1}
-              onChange={(e) =>
-                setNewCustomer({
-                  ...newCustomer!,
-                  hqAddressline1: e.target.value,
-                })
-              }
+          <Form.Item label="Address Line 1">
+            <Controller
+              name="hqAddressLine1"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Address Line 1"
+                  aria-required="true"
+                />
+              )}
             />
-            <Input
-              placeholder="Address 2"
-              value={newCustomer?.hqAddressline2}
-              onChange={(e) =>
-                setNewCustomer({
-                  ...newCustomer!,
-                  hqAddressline2: e.target.value,
-                })
-              }
+            {errors.hqAddressLine1?.type === 'required' && (
+              <p role="alert">Address Line 1 is required</p>
+            )}
+          </Form.Item>
+
+          <Form.Item label="Address Line 2">
+            <Controller
+              name="hqAddressLine2"
+              control={control}
+              rules={{ required: false }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Address Line 2"
+                  aria-required="true"
+                />
+              )}
             />
-            <Input
-              placeholder="State"
-              value={newCustomer?.hqState}
-              onChange={(e) =>
-                setNewCustomer({
-                  ...newCustomer!,
-                  hqState: e.target.value,
-                })
-              }
+            {errors.hqAddressLine2?.type === 'required' && (
+              <p role="alert">Address Line 2 is required</p>
+            )}
+          </Form.Item>
+
+          <Form.Item label="City">
+            <Controller
+              name="hqCity"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter City"
+                  aria-required="true"
+                />
+              )}
             />
-            {/* <Select
-              placeholder="State"
-              value={newCustomer?.hqState}
-              onChange={(e) =>
-                setNewCustomer({
-                  ...newCustomer!,
-                  hqState: e,
-                })
-              }
-            >
-              {states.map((state: any) => (
-                <Select.Option
-                  key={state.abbreviation}
-                  value={state.abbreviation}
-                >
-                  {state.name}
-                </Select.Option>
-              ))}
-            </Select> */}
-            <Input
-              placeholder="City"
-              value={newCustomer?.hqCity}
-              onChange={(e) =>
-                setNewCustomer({
-                  ...newCustomer!,
-                  hqCity: e.target.value,
-                })
-              }
+            {errors.hqCity?.type === 'required' && (
+              <p role="alert">City is required</p>
+            )}
+          </Form.Item>
+
+          <Form.Item label="State">
+            <Controller
+              name="hqState"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter State"
+                  aria-required="true"
+                />
+              )}
             />
 
-            <Input
-              placeholder="Zip Code"
-              value={newCustomer?.hqPostalcode}
-              onChange={(e) =>
-                setNewCustomer({
-                  ...newCustomer!,
-                  hqPostalcode: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="Country"
-              value={newCustomer?.hqCountry}
-              onChange={(e) =>
-                setNewCustomer({
-                  ...newCustomer!,
-                  hqCountry: e.target.value,
-                })
-              }
-            />
-            {/* <Input
-              placeholder="Country"
-              value={newCustomer?.createdBy}
-              onLoad={(e) =>
-                setNewCustomer({
-                  ...newCustomer!,
-                  createdBy: e.target.value,',
-                })
-              }
-            />
-            <Input
-              placeholder="Country"
-              value={newCustomer?.hqCountry}
-              onLoad={(e) =>
-                setNewCustomer({
-                  ...newCustomer!,
-                  hqCountry: 'US',
-                })
-              }
-            /> */}
+            {errors.hqState?.type === 'required' && (
+              <p role="alert">State is required</p>
+            )}
           </Form.Item>
-        </Form>
+
+          <Form.Item label="Zip Code">
+            <Controller
+              name="hqPostalCode"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Zip Code"
+                  aria-required="true"
+                />
+              )}
+            />
+            {errors.hqZipCode?.type === 'required' && (
+              <p role="alert">Zip Code is required</p>
+            )}
+          </Form.Item>
+
+          <Form.Item label="Country">
+            <Controller
+              name="hqCountry"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Country"
+                  aria-required="true"
+                />
+              )}
+            />
+            {errors.hqCountry?.type === 'required' && (
+              <p role="alert">Country is required</p>
+            )}
+          </Form.Item>
+
+          <Form.Item label="Province">
+            <Controller
+              name="hqProvince"
+              control={control}
+              rules={{ required: false }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Province"
+                  aria-required="true"
+                />
+              )}
+            />
+            {errors.hqProvince?.type === 'required' && (
+              <p role="alert">Province is required</p>
+            )}
+          </Form.Item>
+
+          <Form.Item label="County">
+            <Controller
+              name="hqCounty"
+              control={control}
+              rules={{ required: false }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter County"
+                  aria-required="true"
+                />
+              )}
+            />
+            {errors.hqCounty?.type === 'required' && (
+              <p role="alert">County is required</p>
+            )}
+          </Form.Item>
+        </form>
       </Drawer>
     </Row>
   );
