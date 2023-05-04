@@ -43,7 +43,8 @@ const NCRClientDashboard: React.FC = () => {
       label: (
         <Link
           className={
-            location.pathname === `${ROUTES.CLIENT_PROFILE_ASSETS}`
+            location.pathname ===
+            `${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_PROFILE_ASSETS}`
               ? 'active'
               : ''
           }
@@ -58,7 +59,8 @@ const NCRClientDashboard: React.FC = () => {
       label: (
         <Link
           className={
-            location.pathname === `${ROUTES.CLIENT_PROFILE_CONTRACTS}`
+            location.pathname ===
+            `${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_PROFILE_CONTRACTS}`
               ? 'active'
               : ''
           }
@@ -73,7 +75,10 @@ const NCRClientDashboard: React.FC = () => {
       label: (
         <Link
           className={
-            location.pathname === `${ROUTES.CLIENT_SITES}` ? 'active' : ''
+            location.pathname ===
+            `${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_SITES}`
+              ? 'active'
+              : ''
           }
           to={ROUTES.CLIENT_SITES}
         >
