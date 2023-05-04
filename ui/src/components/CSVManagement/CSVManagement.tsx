@@ -11,6 +11,11 @@ const { Dragger } = Upload;
 const CSVManagement = () => {
   const items: TabsProps['items'] = [
     {
+      label: 'SLiAM',
+      key: 'sliam',
+      children: <CSVUploader />,
+    },
+    {
       label: 'Uploader',
       key: 'uploader',
       children: <CSVUploader />,
@@ -23,9 +28,9 @@ const CSVManagement = () => {
   ];
 
   return (
-    <Card title="CSV Management">
+    <Card title="Data Management">
       <Tabs
-        defaultActiveKey="1"
+        defaultActiveKey="sliam"
         size="small"
         style={{ marginBottom: 32 }}
         items={items}

@@ -33,8 +33,20 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         id: '2',
         title: 'Location Mismatch',
         description:
-          'The following asset location is incorrect, please update before proceeding',
+          'The following assets address is missing, please update before proceeding',
       });
+      // data.push({
+      //   id: '4',
+      //   title: 'Geo Mismatch',
+      //   description:
+      //     'The following asset has geo location with no address, please update before proceeding',
+      // });
+      // data.push({
+      //   id: '5',
+      //   title: 'Location Address Mismatch',
+      //   description:
+      //     'The following asset address has a typo, please update before proceeding',
+      // });
     }
     if (singleAsset?.serviceMismatched) {
       data.push({

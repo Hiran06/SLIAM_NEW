@@ -20,6 +20,7 @@ export const ASSETS = 'assets';
 export const USER_PROFILE = 'profile';
 export const USER_PROFILE_DATA_MANAGEMENT = 'data-management';
 export const ASSETS_SINGLE = 'assets/:id';
+export const DATA_MANAGEMENT = 'data-management';
 
 export const DASHBOARD_NCR_CLIENT = '/dashboard';
 export const CLIENT_ASSETS = 'assets';
