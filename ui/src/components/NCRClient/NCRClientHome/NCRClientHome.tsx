@@ -91,7 +91,7 @@ const NCRClientHome = () => {
           { id: 'status', value: 'Status' },
           { id: 'contractNbr', value: 'Contract Number' },
           { id: 'serialNbr', value: 'Serial Number' },
-          { id: 'productNbr', value: 'Product Number' },
+          { id: 'productId', value: 'Product ID' },
         ]}
       />
     </>

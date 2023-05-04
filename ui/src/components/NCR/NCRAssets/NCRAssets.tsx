@@ -212,16 +212,17 @@ const NCRAssets = () => {
           searchFields={[
             { id: 'actionRequired=true', value: 'Action Required' },
             { id: 'status', value: 'Status' },
-            { id: 'customerId', value: 'Customer ID' },
+            { id: 'customerNbr', value: 'Customer Number' },
             { id: 'contractNbr', value: 'Contract Number' },
             { id: 'serialNbr', value: 'Serial Number' },
-            { id: 'productNbr', value: 'Product Number' },
+            { id: 'productId', value: 'Product ID' },
           ]}
         />
       </Col>
       <Drawer
         title="Create New Asset"
         placement="right"
+        destroyOnClose
         closable
         onClose={() => setAddNewAssetOpen(!addNewAssetOpen)}
         size="large"

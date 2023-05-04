@@ -189,7 +189,7 @@ const ClientAssets = () => {
               { id: 'status', value: 'Status' },
               { id: 'contractNbr', value: 'Contract Number' },
               { id: 'serialNbr', value: 'Serial Number' },
-              { id: 'productNbr', value: 'Product Number' },
+              { id: 'productId', value: 'Product ID' },
             ]}
           />
         </>
@@ -197,6 +197,7 @@ const ClientAssets = () => {
       <Drawer
         title="Create New Asset"
         placement="right"
+        destroyOnClose
         closable
         onClose={() => setAddNewAssetOpen(!addNewAssetOpen)}
         size="large"
@@ -212,7 +213,7 @@ const ClientAssets = () => {
             <Button
               type="primary"
               htmlType="submit"
-              form="createAsset"
+              form="createAssetClient"
               loading={createLoading}
               style={{ marginLeft: '10px' }}
             >
@@ -223,7 +224,7 @@ const ClientAssets = () => {
       >
         {contextHolder}
 
-        <form id="createAsset" onSubmit={handleSubmit(onCreateAsset)}>
+        <form id="createAssetClient" onSubmit={handleSubmit(onCreateAsset)}>
           <Form.Item label="Customer ID">
             <Controller
               name="customer.id"
@@ -232,7 +233,7 @@ const ClientAssets = () => {
               render={({ field }) => (
                 <Input
                   {...field}
-                  placeholder="Enter Serial Number"
+                  placeholder="Enter Customer ID"
                   aria-required="true"
                 />
               )}
