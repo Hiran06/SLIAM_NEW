@@ -212,16 +212,17 @@ const NCRAssets = () => {
           searchFields={[
             { id: 'actionRequired=true', value: 'Action Required' },
             { id: 'status', value: 'Status' },
-            { id: 'customerId', value: 'Customer ID' },
+            { id: 'customerNbr', value: 'Customer Number' },
             { id: 'contractNbr', value: 'Contract Number' },
             { id: 'serialNbr', value: 'Serial Number' },
-            { id: 'productNbr', value: 'Product Number' },
+            { id: 'productId', value: 'Product ID' },
           ]}
         />
       </Col>
       <Drawer
         title="Create New Asset"
         placement="right"
+        destroyOnClose
         closable
         onClose={() => setAddNewAssetOpen(!addNewAssetOpen)}
         size="large"
@@ -251,14 +252,14 @@ const NCRAssets = () => {
         <form id="createAsset" onSubmit={handleSubmit(onCreateAsset)}>
           <Form.Item label="Customer ID">
             <Controller
-              name="customer.id"
+              name="customer"
               control={control}
               rules={{ required: true }}
               render={({ field }) => (
                 <Select
                   {...field}
                   showSearch
-                  placeholder="Select Customer"
+                  placeholder="Select hj"
                   optionFilterProp="children"
                   allowClear
                   filterOption={(input, option: any) =>
