@@ -154,6 +154,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       dataIndex: 'startDate',
       key: 'startDate',
       sortDirections: ['descend', 'ascend'],
+      responsive: ['lg'],
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
@@ -165,6 +166,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       dataIndex: 'endDate',
       key: 'endDate',
       sortDirections: ['descend', 'ascend'],
+      responsive: ['lg'],
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
