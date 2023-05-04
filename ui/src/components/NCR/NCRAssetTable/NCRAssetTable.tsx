@@ -309,6 +309,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
+
     let apiPath: string;
     if (isCustomer) {
       apiPath = `&customerId=${client}&${selectSearchTerms}`;
@@ -442,6 +443,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const fetchAssetTableData = async (pageParams: any, filters?: any) => {
     const { current, pageSize } = pageParams;
     setLoadingTable(true);
+    console.log(filters, 'filters');
     let apiPath: string;
     const pageIndex = current - 1;
     if (isCustomer) {
