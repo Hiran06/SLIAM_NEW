@@ -19,8 +19,10 @@ import {
   message,
   notification,
   Space,
+  Modal,
 } from 'antd';
-import { ColumnsType } from 'antd/lib/table';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { useForm, Controller } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 import SingleAssetClient from './SingleAssetClient';
@@ -29,6 +31,7 @@ import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
+import ClientSitesTable from '../ClientSitesTable/ClientSitesTable';
 
 const { Dragger } = Upload;
 
@@ -66,7 +69,38 @@ const ClientAssets = () => {
   const [errorAssetCreation, setErrorAssetCreation] = useState(false);
   const [createLoading, setCreateLoading] = useState(false);
   const [api, contextHolder] = notification.useNotification();
+  const [openSearchModal, setOpenSearchModal] = useState(false);
+  const [selectedSite, setSelectedSite] = useState<any>();
   const navigate = useNavigate();
+  const {
+    setValue,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitSuccessful },
+  } = useForm({
+    defaultValues: {
+      assetType: 'ATM',
+      serialNbr: '',
+      itemInstance: '',
+      productId: '',
+      manufacturer: '',
+      softwareKeyId: '',
+      owner: '',
+      scanLatitude: '',
+      scanLongitude: '',
+      retired: false,
+      active: true,
+      customer: {
+        id: '',
+      },
+      site: {
+        id: '',
+      },
+      serviceProvider: {
+        id: null,
+      },
+    },
+  });
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -82,45 +116,53 @@ const ClientAssets = () => {
     navigate(`${assetID}`);
   };
 
-  const onCreateAsset = async () => {
+  const onCreateAsset = async (assetData: any) => {
+    console.log(assetData, 'asset');
     setCreateLoading(true);
-    try {
-      axiosPrivate({
-        method: 'POST',
-        url: '/assets',
-        params: {
-          asset: newAsset,
-          contract: null,
-        },
-      }).then((response) => {
+    axiosPrivate({
+      method: 'POST',
+      url: '/assets',
+      data: assetData,
+    })
+      .then((response) => {
         openNotificationWithIcon(
           'success',
           'Success',
           'Asset created successfully'
         );
         setCreateLoading(false);
+        setAddNewAssetOpen(!addNewAssetOpen);
+      })
+      .catch((error) => {
+        console.log(error?.response.data);
+        if (error.response.data.status === 400) {
+          openNotificationWithIcon(
+            'error',
+            `Error please check your form fields`,
+            'Asset creation failed'
+          );
+        } else {
+          openNotificationWithIcon(
+            'error',
+            `${error?.response.data.message}`,
+            'Asset creation failed'
+          );
+        }
+        setCreateLoading(false);
       });
-    } catch (error: any) {
-      console.log(error?.response.data);
-      setErrorAssetCreation(true);
-      if (error.response.data.status === 400) {
-        openNotificationWithIcon(
-          'error',
-          `Error please check your form fields`,
-          'Asset creation failed'
-        );
-      } else {
-        openNotificationWithIcon(
-          'error',
-          `${error?.response.data.message}`,
-          'Asset creation failed'
-        );
-      }
-
-      setCreateLoading(false);
-      return error;
-    }
   };
+  const selectSiteForForm = (id: string) => {
+    console.log(id, 'id');
+    setSelectedSite(id);
+    setOpenSearchModal(false);
+    setValue('site.id', id, { shouldValidate: true });
+  };
+
+  useEffect(() => {
+    setValue('customer.id', clientId!, { shouldValidate: true });
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <Row gutter={16}>
@@ -168,235 +210,258 @@ const ClientAssets = () => {
               Cancel
             </Button>
             <Button
-              onClick={() => onCreateAsset()}
-              loading={loadingButton}
               type="primary"
+              htmlType="submit"
+              form="createAsset"
+              loading={createLoading}
               style={{ marginLeft: '10px' }}
             >
-              Initialize ATM
+              Create Asset
             </Button>
           </>
         }
       >
         {contextHolder}
 
-        <Form>
+        <form id="createAsset" onSubmit={handleSubmit(onCreateAsset)}>
           <Form.Item label="Customer ID">
-            <Input
-              placeholder="Enter Customer Number"
-              value={newAsset?.customer?.id}
-              onChange={(e) => {
-                setNewAsset({
-                  ...newAsset!,
-                  customer: {
-                    ...newAsset?.customer,
-                    id: e.target.value,
-                  },
-                });
-              }}
+            <Controller
+              name="customer.id"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Serial Number"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.customer?.id?.type === 'required' && (
+              <p role="alert">Customer is required</p>
+            )}
           </Form.Item>
-          <Form.Item label="Manufacturer">
-            <Input
-              placeholder="Enter Manufacturer Name"
-              value={newAsset?.manufacturer}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, manufacturer: e.target.value });
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="Item Instance">
-            <Input
-              placeholder="Enter Item Instance"
-              value={newAsset?.itemInstance}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, itemInstance: e.target.value });
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="Asset Type">
-            <Select
-              placeholder="Select Asset Type"
-              value={newAsset?.assetType}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, assetType: 'ATM' });
-              }}
-            >
-              <Select.Option value="ATM">ATM</Select.Option>
-            </Select>
-          </Form.Item>
-          <Form.Item label="Software Key ID">
-            <Input
-              placeholder="Enter Software Key ID"
-              value={newAsset?.softwareKeyId}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, softwareKeyId: e.target.value });
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="Retired" hidden>
-            <Input
-              value={newAsset?.retired === false ? 'false' : 'true'}
-              hidden
-            />
-          </Form.Item>
-          <Form.Item label="Product ID">
-            <Input
-              placeholder="Product ID"
-              value={newAsset?.productId}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, productId: e.target.value });
-              }}
+          <Form.Item label="Site ID">
+            <Controller
+              name="site.id"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <div className="search-field">
+                  <Input
+                    {...field}
+                    placeholder="Enter Site Number"
+                    aria-required="true"
+                    onClick={() => setOpenSearchModal(true)}
+                  />
+                  <Button
+                    size="large"
+                    type="primary"
+                    onClick={() => setOpenSearchModal(true)}
+                  >
+                    Search
+                  </Button>
+                </div>
+              )}
             />
           </Form.Item>
           <Form.Item label="Serial Number">
-            <Input
-              placeholder="Enter Serial Number"
-              value={newAsset?.serialNbr}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, serialNbr: e.target.value });
-              }}
+            <Controller
+              name="serialNbr"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Serial Number"
+                  aria-required="true"
+                />
+              )}
+            />
+            {errors.serialNbr?.type === 'required' && (
+              <p role="alert">Serial Number is required</p>
+            )}
+          </Form.Item>
+          <Form.Item label="Product ID">
+            <Controller
+              name="productId"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Product ID"
+                  aria-required="true"
+                />
+              )}
+            />
+            {errors.productId?.type === 'required' && (
+              <p role="alert">Product ID is required</p>
+            )}
+          </Form.Item>
+          <Form.Item label="Item Instance">
+            <Controller
+              name="itemInstance"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Item Instance"
+                  aria-required="true"
+                />
+              )}
+            />
+            {errors.itemInstance?.type === 'required' && (
+              <p role="alert">Item Instance is required</p>
+            )}
+          </Form.Item>
+          <Form.Item label="Manufacturer">
+            <Controller
+              name="manufacturer"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Manufacturer Name"
+                  aria-required="true"
+                />
+              )}
+            />
+            {errors.manufacturer?.type === 'required' && (
+              <p role="alert">Manufacturer Name is required</p>
+            )}
+          </Form.Item>
+          <Form.Item label="Software Key ID">
+            <Controller
+              name="softwareKeyId"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Software Key ID"
+                  aria-required="true"
+                />
+              )}
+            />
+            {errors.softwareKeyId?.type === 'required' && (
+              <p role="alert">Software Key ID is required</p>
+            )}
+          </Form.Item>
+          <Form.Item label="Asset Type">
+            <Controller
+              name="assetType"
+              control={control}
+              rules={{ required: false }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Asset Type"
+                  aria-required="true"
+                  value="ATM"
+                />
+              )}
             />
           </Form.Item>
           <Form.Item label="Owner">
-            <Input
-              placeholder="Enter Owner"
-              value={newAsset?.owner}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, owner: e.target.value });
-              }}
+            <Controller
+              name="owner"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Owner"
+                  aria-required="true"
+                />
+              )}
+            />
+            {errors.owner?.type === 'required' && (
+              <p role="alert">Owner is required</p>
+            )}
+          </Form.Item>
+          <Form.Item label="Scan Latitude">
+            <Controller
+              name="scanLatitude"
+              control={control}
+              rules={{ required: false }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Scan Latitude"
+                  aria-required="true"
+                />
+              )}
             />
           </Form.Item>
-          {/* <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract ID"
-              value={newAsset?.contract}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, contract: e.target.value });
-              }}
-            />
-          </Form.Item> */}
-          <Form.Item label="Status">
-            <Input
-              placeholder="Enter Status"
-              value={newAsset?.status}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, status: e.target.value });
-              }}
+          <Form.Item label="Scan Longitude">
+            <Controller
+              name="scanLongitude"
+              control={control}
+              rules={{ required: false }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Scan Longitude"
+                  aria-required="true"
+                />
+              )}
             />
           </Form.Item>
-          <Form.Item label="Geo Tag">
-            <Input
-              placeholder="Enter Geo Tag"
-              value={newAsset?.geotag}
-              onChange={(e) => {
-                setNewAsset({ ...newAsset!, geotag: e.target.value });
-              }}
+          <Form.Item label="Retired">
+            <Controller
+              name="retired"
+              control={control}
+              rules={{ required: false }}
+              render={({ field }) => (
+                <Radio.Group {...field} defaultValue={false}>
+                  <Radio value="true">True</Radio>
+                  <Radio value="false">False</Radio>
+                </Radio.Group>
+              )}
             />
           </Form.Item>
-          <Form.Item label="Expected Address">
-            <Input
-              placeholder="Address 1"
-              value={newAsset?.addressLine1}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  addressLine1: e.target.value,
-                })
-              }
+          <Form.Item label="Active">
+            <Controller
+              name="active"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Radio.Group {...field} defaultValue>
+                  <Radio value="true">True</Radio>
+                  <Radio value="false">False</Radio>
+                </Radio.Group>
+              )}
             />
-            <Input
-              placeholder="City"
-              value={newAsset?.city}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  city: e.target.value,
-                })
-              }
-            />
-            <Select
-              placeholder="State"
-              value={newAsset?.state}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  state: e,
-                })
-              }
-            >
-              {states.map((state: any) => (
-                <Select.Option
-                  key={state.abbreviation}
-                  value={state.abbreviation}
-                >
-                  {state.name}
-                </Select.Option>
-              ))}
-            </Select>
-            <Input
-              placeholder="Zip Code"
-              value={newAsset?.postalCode}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  postalCode: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="Province"
-              value={newAsset?.province}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  province: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="Country"
-              value={newAsset?.country}
-              onChange={(e) =>
-                setNewAsset({
-                  ...newAsset!,
-                  country: e.target.value,
-                })
-              }
-            />
+            {errors.active?.type === 'required' && (
+              <p role="alert">Active is required</p>
+            )}
           </Form.Item>
-
-          <Form.Item label="Is it active">
-            <Radio.Group
-              onChange={(e) =>
-                setNewAsset({ ...newAsset!, active: e.target.value })
-              }
-            >
-              <Radio value="true">Yes</Radio>
-              <Radio value="false">No</Radio>
-            </Radio.Group>
-          </Form.Item>
-        </Form>
-        {/* <Divider>or </Divider>
-         <h3>Upload ATM</h3>
-        <p>
-          Upload a CSV file with the following headers: Manufacturer, Product
-          ID, Serial Number, Service Provider, Expected Address, Currently at
-          destination?
-        </p>
-        <Dragger {...props} height={200}>
-          <p className="ant-upload-drag-icon">
-            <InboxOutlined />
-          </p>
-          <p className="ant-upload-text">
-            Click or drag file to this area to upload
-          </p>
-          <p className="ant-upload-hint">
-            Support for a single or bulk upload. Strictly prohibit from
-            uploading company data or other band files
-          </p>
-        </Dragger> */}
+        </form>
       </Drawer>
+      <Modal
+        title="Select Site"
+        open={openSearchModal}
+        onCancel={() => setOpenSearchModal(false)}
+        width="80%"
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenSearchModal(false)}
+          >
+            Close
+          </Button>,
+        ]}
+      >
+        <ClientSitesTable
+          tableAction={selectSiteForForm}
+          siteSelector
+          isCustomer
+        />
+      </Modal>
     </Row>
   );
 };

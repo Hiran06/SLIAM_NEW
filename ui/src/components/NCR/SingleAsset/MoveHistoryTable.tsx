@@ -118,8 +118,8 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
     },
     {
       title: 'Move Date',
-      dataIndex: 'moveDate',
-      key: 'moveDate',
+      dataIndex: 'updatedAt',
+      key: 'updatedAt',
     },
   ];
 

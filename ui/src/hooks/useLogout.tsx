@@ -9,7 +9,7 @@ const useLogout = () => {
 
   const logout = async () => {
     setAuth({});
-    sessionStorage.removeItem('refreshToken');
+    sessionStorage.removeItem('accessToken');
     sessionStorage.removeItem('customer');
     navigate('/');
   };

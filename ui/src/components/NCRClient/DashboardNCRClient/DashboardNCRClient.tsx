@@ -4,6 +4,9 @@ import { BellOutlined, UserOutlined } from '@ant-design/icons';
 import { Avatar, Col, Dropdown, Layout, Menu, MenuProps, Row } from 'antd';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
+import { UserRole } from '../../../auth/AuthProvider';
+import PersistLogin from '../../../auth/PersistLogin';
+import RequireAuth from '../../../auth/RequireAuth';
 import { useClient } from '../../../Context/ClientContextProvider';
 import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
@@ -126,25 +129,29 @@ const DashboardNCRClient: React.FC = () => {
   ];
 
   return (
-    <div className="site-layout">
-      <Header>
-        <Row>
-          <Col span={24}>
-            <MainHeader />
-            <Menu
-              mode="horizontal"
-              theme="light"
-              className="main-nav client-nav"
-              items={mainMenuItems}
-            />
-          </Col>
-        </Row>
-      </Header>
-      <section className="content">
-        <Outlet />
-      </section>
-      <Footer />
-    </div>
+    <PersistLogin>
+      <RequireAuth allowedRoles={[UserRole.client]}>
+        <div className="site-layout">
+          <Header>
+            <Row>
+              <Col span={24}>
+                <MainHeader />
+                <Menu
+                  mode="horizontal"
+                  theme="light"
+                  className="main-nav client-nav"
+                  items={mainMenuItems}
+                />
+              </Col>
+            </Row>
+          </Header>
+          <section className="content">
+            <Outlet />
+          </section>
+          <Footer />
+        </div>
+      </RequireAuth>
+    </PersistLogin>
   );
 };
 

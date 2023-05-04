@@ -324,7 +324,6 @@ const ClientSingleSite = () => {
           </Form.Item>
           <Form.Item label="Branch Number">
             <Input
-              disabled
               placeholder="Enter Branch Number"
               value={singleSite?.branchNo}
               onChange={(e) => {
@@ -340,6 +339,7 @@ const ClientSingleSite = () => {
             <Input
               placeholder="Enter Site Status"
               value={singleSite?.siteStatus}
+              disabled
               onChange={(e) => {
                 setSingleSite({
                   ...singleSite!,
@@ -349,7 +349,7 @@ const ClientSingleSite = () => {
             />
           </Form.Item>
 
-          <Form.Item label="Site Pulse">
+          {/* <Form.Item label="Site Pulse">
             <Radio.Group
               value={singleSite?.sitePulse}
               onChange={(e) =>
@@ -359,11 +359,10 @@ const ClientSingleSite = () => {
               <Radio value="true">Yes</Radio>
               <Radio value="false">No</Radio>
             </Radio.Group>
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item label="Geo Tag">
             <Input
               placeholder="Enter Geo Tag Latitude"
-              disabled
               value={singleSite?.geotag}
               onChange={(e) => {
                 setSingleSite({ ...singleSite!, geotag: e.target.value });

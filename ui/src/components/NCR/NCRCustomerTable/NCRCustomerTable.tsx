@@ -95,16 +95,16 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
 
   const fetchCustomerTableData = async (pageParams: any, filters?: any) => {
     setLoadingTable(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: '/customers',
-        params: {
-          filters,
-          page: pageParams.current - 1,
-          size: pageParams.pageSize,
-        },
-      }).then((response) => {
+    axiosPrivate({
+      method: 'GET',
+      url: '/customers',
+      params: {
+        filters,
+        page: pageParams.current - 1,
+        size: pageParams.pageSize,
+      },
+    })
+      .then((response) => {
         setData(response.data);
         setLoadingTable(false);
         setTableParams({
@@ -114,11 +114,11 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
             total: Number(response.headers['x-total-count']),
           },
         });
+      })
+      .catch((error) => {
+        console.log(error);
+        setLoadingTable(false);
       });
-    } catch (error: any) {
-      console.log(error);
-      setLoadingTable(false);
-    }
   };
 
   useEffect(() => {
@@ -135,15 +135,16 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
 
   const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/customers?${searchField}=${value}`,
-        params: {
-          page: pageParams.current - 1,
-          size: pageParams.pageSize,
-        },
-      }).then((response) => {
+
+    axiosPrivate({
+      method: 'GET',
+      url: `/customers?${searchField}=${value}`,
+      params: {
+        page: pageParams.current - 1,
+        size: pageParams.pageSize,
+      },
+    })
+      .then((response) => {
         setData(response.data);
         setLoadingTable(false);
         setTableParams({
@@ -153,12 +154,12 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
             total: Number(response.headers['x-total-count']),
           },
         });
+      })
+      .catch((error) => {
+        console.log(error);
+        setData([]);
+        setLoadingTable(false);
       });
-    } catch (error: any) {
-      console.log(error);
-      setData([]);
-      setLoadingTable(false);
-    }
   };
 
   const selectBefore = (
