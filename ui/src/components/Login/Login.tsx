@@ -166,11 +166,11 @@ const Login = () => {
               />
             </Form.Item>
 
-            <Form.Item>
+            {/* <Form.Item>
               <Button type="link" className="block ml-auto mb-4">
                 Forgot password?
               </Button>
-            </Form.Item>
+            </Form.Item> */}
 
             <Form.Item className="mb-0">
               <Button

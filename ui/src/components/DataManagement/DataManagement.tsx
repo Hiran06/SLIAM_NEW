@@ -23,11 +23,6 @@ const DataManagement = () => {
       children: <Downloader />,
     },
     {
-      label: 'Dataset Uploader',
-      key: 'uploader',
-      children: <CSVUploader />,
-    },
-    {
       label: 'Uploads History',
       key: 'upload-history',
       children: <CSVUploads />,

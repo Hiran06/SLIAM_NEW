@@ -23,6 +23,8 @@ import * as ROUTES from '../../../Routes/Routes';
 
 const NCRUserProfile = () => {
   const [itemDisabled, setItemDisabled] = useState<boolean>(true);
+  const userData = sessionStorage.getItem('user');
+  const [user, setUser] = useState<any>(userData ? JSON.parse(userData) : null);
   return (
     <Row gutter={16}>
       <Col span={8}>
@@ -44,9 +46,9 @@ const NCRUserProfile = () => {
           <Avatar size={100} icon={<UserOutlined />} />
           <ul className="user-props-list">
             <li>
-              <b>Name: </b> James Smith
+              <b>Name: </b> {user?.name}
             </li>
-            <li>
+            {/* <li>
               <b>Email: </b> james@ncr.com
             </li>
             <li>
@@ -54,7 +56,7 @@ const NCRUserProfile = () => {
             </li>
             <li>
               <b>Phone: </b> (123) 456-7890
-            </li>
+            </li> */}
           </ul>
         </Card>
       </Col>
@@ -81,9 +83,9 @@ const NCRUserProfile = () => {
           >
             <li>Name</li>
             <li>
-              <Input value="James Smith" disabled={itemDisabled} />
+              <Input value={user?.name} disabled={itemDisabled} />
             </li>
-            <li>Email</li>
+            {/* <li>Email</li>
             <li>
               <Input value="james@ncr.com" disabled={itemDisabled} />
             </li>
@@ -94,7 +96,7 @@ const NCRUserProfile = () => {
             <li>Phone</li>
             <li>
               <Input value="(123) 456-7890" disabled={itemDisabled} />
-            </li>
+            </li> */}
           </ul>
           <Button
             type="primary"

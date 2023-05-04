@@ -212,7 +212,7 @@ const ClientAssets = () => {
             <Button
               type="primary"
               htmlType="submit"
-              form="createAsset"
+              form="createAssetClient"
               loading={createLoading}
               style={{ marginLeft: '10px' }}
             >
@@ -223,7 +223,7 @@ const ClientAssets = () => {
       >
         {contextHolder}
 
-        <form id="createAsset" onSubmit={handleSubmit(onCreateAsset)}>
+        <form id="createAssetClient" onSubmit={handleSubmit(onCreateAsset)}>
           <Form.Item label="Customer ID">
             <Controller
               name="customer.id"
@@ -232,7 +232,7 @@ const ClientAssets = () => {
               render={({ field }) => (
                 <Input
                   {...field}
-                  placeholder="Enter Serial Number"
+                  placeholder="Enter Customer ID"
                   aria-required="true"
                 />
               )}
