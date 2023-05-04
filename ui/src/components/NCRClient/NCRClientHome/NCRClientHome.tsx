@@ -39,7 +39,7 @@ const NCRClientHome = () => {
         if (status === 'status=PendingApproval') {
           setAssetPending(response.headers['x-total-count']);
         }
-        if (status === 'ActionRequired=true') {
+        if (status === 'actionRequired=true') {
           setAssetActions(response.headers['x-total-count']);
         }
       })
@@ -50,7 +50,7 @@ const NCRClientHome = () => {
 
   useEffect(() => {
     fetchAssetByStatus('status=PendingApproval');
-    fetchAssetByStatus('ActionRequired=true');
+    fetchAssetByStatus('actionRequired=true');
   }, []);
 
   const getSingleAssetView = (assetID: string) => {
@@ -85,7 +85,7 @@ const NCRClientHome = () => {
         tableTitle="Assets"
         tableAction={getSingleAssetView}
         isCustomer
-        // tableFilter="&actionRequired=true"
+        tableFilter="&actionRequired=true"
         searchFields={[
           { id: 'actionRequired=true', value: 'Action Required' },
           { id: 'status', value: 'Status' },

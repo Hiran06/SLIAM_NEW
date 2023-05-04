@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import './Header.scss';
 import { LoginOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
@@ -6,21 +6,26 @@ import { Avatar, Button, Dropdown, Layout, Menu, MenuProps } from 'antd';
 import { useLocation, Link } from 'react-router-dom';
 
 import NCR from '../../assets/images/NCR_logo_without_background.png';
+import useAuth from '../../hooks/useAuth';
 import useLogout from '../../hooks/useLogout';
 import * as ROUTES from '../../Routes/Routes';
 
-const { SubMenu } = Menu;
-const MenuItemGroup = Menu.ItemGroup;
-const { Header, Content } = Layout;
-
 const MainHeader = () => {
   const location = useLocation();
-
+  const { auth } = useAuth();
   const logout = useLogout();
+  const [admin, setAdmin] = React.useState(false);
 
   const handleLogout = async () => {
     await logout();
   };
+
+  useEffect(() => {
+    if (auth.roles?.includes('ncr-admin')) {
+      setAdmin(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth]);
 
   const items: MenuProps['items'] = [
     {
@@ -66,7 +71,11 @@ const MainHeader = () => {
       title: 'Assets',
       label: (
         <Link
-          className={location.pathname === `${ROUTES.ASSETS}` ? 'active' : ''}
+          className={
+            location.pathname === `${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`
+              ? 'active'
+              : ''
+          }
           to={ROUTES.ASSETS}
         >
           Assets
@@ -79,7 +88,9 @@ const MainHeader = () => {
       label: (
         <Link
           className={
-            location.pathname === `${ROUTES.CONTRACTS}` ? 'active' : ''
+            location.pathname === `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTRACTS}`
+              ? 'active'
+              : ''
           }
           to={ROUTES.CONTRACTS}
         >
@@ -93,7 +104,9 @@ const MainHeader = () => {
       label: (
         <Link
           className={
-            location.pathname.includes(`${ROUTES.CUSTOMERS}`) === true
+            location.pathname.includes(
+              `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMERS}`
+            ) === true
               ? 'active'
               : ''
           }
@@ -123,34 +136,30 @@ const MainHeader = () => {
           src={NCR}
           alt="NCR-Logo-Transparent"
         />
-
         <p className="text-xl font-bold tracking-tight text-gray-900 logo-text">
           SLiAM
         </p>
       </div>
-      <div className="menu-container">
-        <Menu
-          mode="horizontal"
-          theme="light"
-          className="main-nav"
-          items={mainMenuItems}
-        />
-        <Menu
-          mode="horizontal"
-          theme="light"
-          className="main-nav sub-menu"
-          items={items}
-        />
-      </div>
-      {/* <div className="sub-menu-container">
-        <Menu
-          mode="horizontal"
-          theme="light"
-          className="main-nav"
-          items={items}
-        />
-      </div> */}
+      {admin && (
+        <div className="menu-container">
+          <Menu
+            mode="horizontal"
+            theme="light"
+            className="main-nav"
+            items={mainMenuItems}
+          />
+          <Menu
+            mode="horizontal"
+            theme="light"
+            className="main-nav sub-menu"
+            items={items}
+          />
+        </div>
+      )}
     </div>
   );
 };
 export default MainHeader;
+function jwt(token: any): any {
+  throw new Error('Function not implemented.');
+}

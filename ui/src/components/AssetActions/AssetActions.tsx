@@ -90,7 +90,7 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         />
       ) : (
         <Result
-          icon={<SmileOutlined />}
+          icon={false}
           title="Great, no pending actions for this asset!"
         />
       )}

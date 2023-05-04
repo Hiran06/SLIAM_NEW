@@ -19,7 +19,7 @@ import {
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, useFieldArray } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
@@ -54,10 +54,34 @@ const NCRAssets = () => {
   const [selectedSite, setSelectedSite] = useState<any>();
 
   const {
+    setValue,
     handleSubmit,
     control,
     formState: { errors, isSubmitSuccessful },
-  } = useForm();
+  } = useForm({
+    defaultValues: {
+      assetType: 'ATM',
+      serialNbr: '',
+      itemInstance: '',
+      productId: '',
+      manufacturer: '',
+      softwareKeyId: '',
+      owner: '',
+      scanLatitude: '',
+      scanLongitude: '',
+      retired: false,
+      active: true,
+      customer: {
+        id: '',
+      },
+      site: {
+        id: '',
+      },
+      serviceProvider: {
+        id: '',
+      },
+    },
+  });
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -83,13 +107,9 @@ const NCRAssets = () => {
     axiosPrivate({
       method: 'POST',
       url: '/assets',
-      params: {
-        asset: assetData,
-        contract: null,
-      },
+      data: assetData,
     })
       .then((response) => {
-        setSuccessfulAssetCreation(true);
         openNotificationWithIcon(
           'success',
           'Success',
@@ -100,7 +120,6 @@ const NCRAssets = () => {
       })
       .catch((error) => {
         console.log(error?.response.data);
-        setErrorAssetCreation(true);
         if (error.response.data.status === 400) {
           openNotificationWithIcon(
             'error',
@@ -114,9 +133,7 @@ const NCRAssets = () => {
             'Asset creation failed'
           );
         }
-
         setCreateLoading(false);
-        return error;
       });
   };
 
@@ -168,8 +185,10 @@ const NCRAssets = () => {
   }, []);
 
   const selectSiteForForm = (id: string) => {
+    console.log(id, 'id');
     setSelectedSite(id);
     setOpenSearchModal(false);
+    setValue('site.id', id, { shouldValidate: true });
   };
 
   return (
@@ -231,7 +250,7 @@ const NCRAssets = () => {
         <form id="createAsset" onSubmit={handleSubmit(onCreateAsset)}>
           <Form.Item label="Customer ID">
             <Controller
-              name="customerId"
+              name="customer.id"
               control={control}
               rules={{ required: true }}
               render={({ field }) => (
@@ -240,6 +259,7 @@ const NCRAssets = () => {
                   showSearch
                   placeholder="Select Customer"
                   optionFilterProp="children"
+                  allowClear
                   filterOption={(input, option: any) =>
                     option?.children
                       .toLowerCase()
@@ -254,13 +274,13 @@ const NCRAssets = () => {
                 </Select>
               )}
             />
-            {errors.customerId?.type === 'required' && (
+            {errors.customer?.id?.type === 'required' && (
               <p role="alert">Customer is required</p>
             )}
           </Form.Item>
           <Form.Item label="Site ID">
             <Controller
-              name="siteId"
+              name="site.id"
               control={control}
               rules={{ required: true }}
               render={({ field }) => (
@@ -268,16 +288,16 @@ const NCRAssets = () => {
                   <Input
                     {...field}
                     placeholder="Enter Site Number"
-                    // value={selectedSite}
-                    // onClick={() => setOpenSearchModal(true)}
+                    aria-required="true"
+                    onClick={() => setOpenSearchModal(true)}
                   />
-                  {/* <Button
+                  <Button
                     size="large"
                     type="primary"
                     onClick={() => setOpenSearchModal(true)}
                   >
                     Search
-                  </Button> */}
+                  </Button>
                 </div>
               )}
             />
@@ -301,7 +321,7 @@ const NCRAssets = () => {
           </Form.Item>
           <Form.Item label="Product ID">
             <Controller
-              name="productNbr"
+              name="productId"
               control={control}
               rules={{ required: true }}
               render={({ field }) => (
@@ -312,7 +332,7 @@ const NCRAssets = () => {
                 />
               )}
             />
-            {errors.productNbr?.type === 'required' && (
+            {errors.productId?.type === 'required' && (
               <p role="alert">Product ID is required</p>
             )}
           </Form.Item>

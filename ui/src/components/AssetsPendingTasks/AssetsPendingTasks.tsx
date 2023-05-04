@@ -125,7 +125,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
     setApprovalLoading(true);
     try {
       axiosPrivate({
-        method: 'PUT',
+        method: 'PATCH',
         url: `assets/${assetNum}/proposal/${proposalID}/accept`,
       }).then((response) => {
         setApprovalLoading(false);
@@ -147,7 +147,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
     setRejectLoading(true);
     try {
       axiosPrivate({
-        method: 'PUT',
+        method: 'PATCH',
         url: `assets/${assetNum}/proposal/${proposalID}/reject`,
       }).then((response) => {
         setApprovalLoading(false);

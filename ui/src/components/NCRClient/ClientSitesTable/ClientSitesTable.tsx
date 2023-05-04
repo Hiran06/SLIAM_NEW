@@ -227,7 +227,9 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const fetchSiteTableData = async (pageParams: any, filters?: any) => {
     setLoadingTable(true);
     let apiPath: string;
-    if (siteSelector) {
+    if (siteSelector && isCustomer) {
+      apiPath = `?customerId=${client}`;
+    } else if (siteSelector) {
       apiPath = ``;
     } else {
       apiPath = `?customerId=${client}`;

@@ -47,6 +47,20 @@
           padding: 0;
           line-height: 2rem;
           width: 400px;
+          a {
+            &.active {
+              &::after {
+                content: '';
+                border-bottom: 5px solid #2c9912;
+                bottom: 0px;
+                position: absolute;
+                right: 20px;
+                left: 20px;
+                transition: border-color 0.3s
+                  cubic-bezier(0.645, 0.045, 0.355, 1);
+              }
+            }
+          }
           &.sub-menu {
             width: auto;
           }
