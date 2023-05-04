@@ -98,6 +98,7 @@ const MainHeader = () => {
         </Link>
       ),
     },
+
     {
       key: '4',
       title: 'Customers',
@@ -113,6 +114,22 @@ const MainHeader = () => {
           to={ROUTES.CUSTOMERS}
         >
           Customers
+        </Link>
+      ),
+    },
+    {
+      key: '5',
+      title: 'Data Management',
+      label: (
+        <Link
+          className={
+            location.pathname.includes(`${ROUTES.DATA_MANAGEMENT}`) === true
+              ? 'active'
+              : ''
+          }
+          to={ROUTES.DATA_MANAGEMENT}
+        >
+          Data Management
         </Link>
       ),
     },
