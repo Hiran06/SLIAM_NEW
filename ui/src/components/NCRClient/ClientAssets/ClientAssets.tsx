@@ -189,7 +189,7 @@ const ClientAssets = () => {
               { id: 'status', value: 'Status' },
               { id: 'contractNbr', value: 'Contract Number' },
               { id: 'serialNbr', value: 'Serial Number' },
-              { id: 'productNbr', value: 'Product Number' },
+              { id: 'productId', value: 'Product ID' },
             ]}
           />
         </>
@@ -197,6 +197,7 @@ const ClientAssets = () => {
       <Drawer
         title="Create New Asset"
         placement="right"
+        destroyOnClose
         closable
         onClose={() => setAddNewAssetOpen(!addNewAssetOpen)}
         size="large"

@@ -26,7 +26,7 @@ const NCRHome = () => {
           <NCRClientTable
             searchFields={[
               { id: 'customerName', value: 'Customer Name' },
-              { id: 'customerId', value: 'Customer ID' },
+              { id: 'customerNbr', value: 'Customer Number' },
             ]}
           />
         </Col>
@@ -42,10 +42,10 @@ const NCRHome = () => {
             searchFields={[
               { id: 'actionRequired=true', value: 'Action Required' },
               { id: 'status', value: 'Status' },
-              { id: 'customerId', value: 'Customer ID' },
+              { id: 'customerNbr', value: 'Customer Number' },
               { id: 'contractNbr', value: 'Contract Number' },
               { id: 'serialNbr', value: 'Serial Number' },
-              { id: 'productNbr', value: 'Product Number' },
+              { id: 'productId', value: 'Product ID' },
             ]}
           />
         </Col>
