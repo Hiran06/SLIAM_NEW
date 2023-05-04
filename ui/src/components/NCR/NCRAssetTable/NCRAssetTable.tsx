@@ -488,10 +488,13 @@ const AssetTable: React.FC<tableDataProps> = ({
   }, []);
 
   const handleTableChange = (pagination: any) => {
-    fetchAssetTableData({
-      current: pagination.current,
-      pageSize: pagination.pageSize,
-    });
+    fetchAssetTableData(
+      {
+        current: pagination.current,
+        pageSize: pagination.pageSize,
+      },
+      tableFilter || selectSearchTerms
+    );
   };
 
   return (
