@@ -252,14 +252,14 @@ const NCRAssets = () => {
         <form id="createAsset" onSubmit={handleSubmit(onCreateAsset)}>
           <Form.Item label="Customer ID">
             <Controller
-              name="customer"
+              name="customer.id"
               control={control}
               rules={{ required: true }}
               render={({ field }) => (
                 <Select
                   {...field}
                   showSearch
-                  placeholder="Select hj"
+                  placeholder="Select Customer"
                   optionFilterProp="children"
                   allowClear
                   filterOption={(input, option: any) =>
