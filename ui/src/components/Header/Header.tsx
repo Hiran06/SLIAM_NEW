@@ -138,7 +138,7 @@ const MainHeader = () => {
         <Menu
           mode="horizontal"
           theme="light"
-          className="main-nav"
+          className="main-nav sub-menu"
           items={items}
         />
       </div>

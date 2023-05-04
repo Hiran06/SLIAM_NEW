@@ -47,6 +47,9 @@
           padding: 0;
           line-height: 2rem;
           width: 400px;
+          &.sub-menu {
+            width: auto;
+          }
         }
       }
     }
