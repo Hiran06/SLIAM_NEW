@@ -1,19 +1,26 @@
 /* eslint-disable no-return-assign */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
-import { useKeycloak } from '@react-keycloak/web';
 import { Button, Result, Row, Col, Layout } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
+import useAuth from '../../hooks/useAuth';
 import * as ROUTES from '../../Routes/Routes';
 import MainHeader from '../Header/Header';
 
 import './NotFoundPage.style.scss';
 
 const NotFoundPage: React.FC = () => {
-  const { keycloak } = useKeycloak();
-  const isLoggedIn = keycloak.authenticated;
+  const { auth } = useAuth();
+  const [isLoggedIn, setIsloggedIn] = useState(false);
   const { Header, Content } = Layout;
+  const user = sessionStorage.getItem('user');
+  useEffect(() => {
+    if (user !== undefined) {
+      setIsloggedIn(true);
+    }
+  }, [user]);
+
   const navigate = useNavigate();
   return (
     <div className="site-layout">
@@ -39,11 +46,11 @@ const NotFoundPage: React.FC = () => {
                 ) : (
                   <Button
                     onClick={() =>
-                      keycloak.login({
-                        redirectUri:
-                          process.env.REACT_APP_REDIRECT_URI +
-                          ROUTES.DASHBOARD_NCR,
-                      })
+                      navigate(
+                        auth?.roles.includes('ncr-admin')
+                          ? ROUTES.DASHBOARD_NCR
+                          : ROUTES.DASHBOARD_NCR_CLIENT
+                      )
                     }
                     type="primary"
                     size="small"
