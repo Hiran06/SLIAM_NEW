@@ -1,30 +1,34 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import { UserOutlined } from '@ant-design/icons';
-import {
-  Row,
-  Col,
-  Breadcrumb,
-  Card,
-  Avatar,
-  Button,
-  Input,
-  RadioChangeEvent,
-  Radio,
-  Menu,
-  MenuProps,
-} from 'antd';
+import { Row, Col, Card, Avatar, Button, Input } from 'antd';
 import './NCRUserProfile.scss';
 import Title from 'antd/lib/typography/Title';
-import { Link } from 'react-router-dom';
+import axios from 'axios';
 
-import uploadIcon from '../../../assets/images/upload-icon.png';
-import * as ROUTES from '../../../Routes/Routes';
+import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 
 const NCRUserProfile = () => {
   const [itemDisabled, setItemDisabled] = useState<boolean>(true);
   const userData = sessionStorage.getItem('user');
   const [user, setUser] = useState<any>(userData ? JSON.parse(userData) : null);
+  const axiosPrivate = useAxiosPrivate();
+
+  const getUserProfile = () => {
+    axiosPrivate({
+      method: 'GET',
+      url: `/users/profile`,
+    }).then((res) => {
+      setUser(res.data);
+      console.log(res.data);
+    });
+  };
+
+  useEffect(() => {
+    getUserProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <Row gutter={16}>
       <Col span={8}>
@@ -46,12 +50,12 @@ const NCRUserProfile = () => {
           <Avatar size={100} icon={<UserOutlined />} />
           <ul className="user-props-list">
             <li>
-              <b>Name: </b> {user?.name}
-            </li>
-            {/* <li>
-              <b>Email: </b> james@ncr.com
+              <b>Name: </b> {user?.firstName} {user?.lastName}
             </li>
             <li>
+              <b>Email: </b> {user?.email}
+            </li>
+            {/* <li>
               <b>Password: </b> ******
             </li>
             <li>
@@ -83,7 +87,10 @@ const NCRUserProfile = () => {
           >
             <li>Name</li>
             <li>
-              <Input value={user?.name} disabled={itemDisabled} />
+              <Input
+                value={(user?.firstName, user?.lastName)}
+                disabled={itemDisabled}
+              />
             </li>
             {/* <li>Email</li>
             <li>
