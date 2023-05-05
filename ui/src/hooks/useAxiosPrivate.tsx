@@ -15,7 +15,7 @@ const useAxiosPrivate = () => {
     const requestIntercept = axiosPrivate.interceptors.request.use(
       (config: any) => {
         if (!config.headers.Authorization) {
-          config.headers.Authorization = `Bearer ${auth?.accessToken}`;
+          config.headers.Authorization = `Bearer ${auth.accessToken}`;
         }
         return config;
       },

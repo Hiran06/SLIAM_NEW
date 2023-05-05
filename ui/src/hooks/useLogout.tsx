@@ -11,6 +11,7 @@ const useLogout = () => {
     setAuth({});
     sessionStorage.removeItem('refreshToken');
     sessionStorage.removeItem('customer');
+    sessionStorage.removeItem('user');
     navigate('/');
   };
 

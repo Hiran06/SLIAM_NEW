@@ -25,16 +25,16 @@ export const ClientProvider = ({ children }: any) => {
   const axiosPrivate = useAxiosPrivate();
 
   const getClientById = async (value: any) => {
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/customers/${id}`,
-      }).then((response) => {
+    axiosPrivate({
+      method: 'GET',
+      url: `/customers/${id}`,
+    })
+      .then((response) => {
         setSingleClient(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
       });
-    } catch (error: any) {
-      console.log(error, 'id');
-    }
   };
 
   const redirect = () => {

@@ -222,23 +222,21 @@ const SingleAsset = () => {
       axiosPrivate({
         method: 'PUT',
         url: `/assets/${assetID}`,
-        params: {
-          asset: singleAsset,
-        },
+        data: singleAsset,
       }).then((response) => {
         openNotificationWithIcon(
           'success',
           'Success',
-          'Asset update submitted for review'
+          'Asset update submitted for review 1'
         );
         setLoading(false);
         setUpdated(true);
-        fetchSingleAsset();
+        // fetchSingleAsset();
       });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
       setLoading(false);
-      console.log(error);
+      console.log(error, 'error called');
     }
   };
 
@@ -296,6 +294,7 @@ const SingleAsset = () => {
           <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
         </Breadcrumb>
       </Col> */}
+      {contextHolder}
       <Col xs={24} xl={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
@@ -455,7 +454,6 @@ const SingleAsset = () => {
           </Button>,
         ]}
       >
-        {contextHolder}
         <Form>
           <Form.Item label="Manufacturer">
             <Input

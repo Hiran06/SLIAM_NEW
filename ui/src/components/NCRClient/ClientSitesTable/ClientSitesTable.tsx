@@ -176,7 +176,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
               <Button
                 size="small"
                 type="primary"
-                onClick={() => tableAction?.(record.id!)}
+                onClick={() => tableAction!(record.id!)}
               >
                 Select
               </Button>
@@ -251,7 +251,9 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const fetchSiteTableData = async (pageParams: any, filters?: any) => {
     setLoadingTable(true);
     let apiPath: string;
-    if (siteSelector) {
+    if (siteSelector && isCustomer) {
+      apiPath = `?customerId=${client}`;
+    } else if (siteSelector) {
       apiPath = ``;
     } else {
       apiPath = `?customerId=${client}`;
