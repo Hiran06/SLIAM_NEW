@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+/* eslint-disable react/jsx-props-no-spreading */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -25,6 +26,7 @@ import {
   TablePaginationConfig,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
+import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 import './SingleAsset.scss';
@@ -37,6 +39,7 @@ import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
+import ClientSitesTable from '../../NCRClient/ClientSitesTable/ClientSitesTable';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
@@ -67,11 +70,43 @@ const SingleAsset = () => {
   const [updated, setUpdated] = useState(false);
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
+  const [openSearchModal, setOpenSearchModal] = useState(false);
+  const [selectedSite, setSelectedSite] = useState<any>();
 
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
       pageSize: 10,
+    },
+  });
+
+  const {
+    setValue,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitSuccessful },
+  } = useForm({
+    defaultValues: {
+      assetType: 'ATM',
+      serialNbr: '',
+      itemInstance: '',
+      productId: '',
+      manufacturer: '',
+      softwareKeyId: '',
+      owner: '',
+      scanLatitude: '',
+      scanLongitude: '',
+      retired: false,
+      active: true,
+      customer: {
+        id: '',
+      },
+      site: {
+        id: '',
+      },
+      serviceProvider: {
+        id: '',
+      },
     },
   });
 
@@ -134,6 +169,13 @@ const SingleAsset = () => {
     } catch (error) {
       console.log(error);
     }
+  };
+
+  const selectSiteForForm = (id: string) => {
+    console.log(id, 'id');
+    setSelectedSite(id);
+    setOpenSearchModal(false);
+    setValue('site.id', id, { shouldValidate: true });
   };
 
   const items: TabsProps['items'] = [
@@ -561,8 +603,49 @@ const SingleAsset = () => {
               <Radio value="false">No</Radio>
             </Radio.Group>
           </Form.Item>
+          <Form.Item label="Site ID">
+            <Controller
+              name="site.id"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <div className="search-field">
+                  <Input
+                    {...field}
+                    placeholder="Enter Site Number"
+                    aria-required="true"
+                    onClick={() => setOpenSearchModal(true)}
+                  />
+                  <Button
+                    size="large"
+                    type="primary"
+                    onClick={() => setOpenSearchModal(true)}
+                  >
+                    Search
+                  </Button>
+                </div>
+              )}
+            />
+          </Form.Item>
         </Form>
       </Drawer>
+      <Modal
+        title="Select Site"
+        open={openSearchModal}
+        onCancel={() => setOpenSearchModal(false)}
+        width="80%"
+        footer={[
+          <Button
+            key="back"
+            size="large"
+            onClick={() => setOpenSearchModal(false)}
+          >
+            Close
+          </Button>,
+        ]}
+      >
+        <ClientSitesTable tableAction={selectSiteForForm} siteSelector />
+      </Modal>
       <Modal
         title="Retire Asset"
         open={openRetireAssetModal}
