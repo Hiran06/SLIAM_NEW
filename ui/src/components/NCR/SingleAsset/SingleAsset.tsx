@@ -227,7 +227,7 @@ const SingleAsset = () => {
         openNotificationWithIcon(
           'success',
           'Success',
-          'Asset update submitted for review 1'
+          'Asset update submitted for review'
         );
         setLoading(false);
         setUpdated(true);
