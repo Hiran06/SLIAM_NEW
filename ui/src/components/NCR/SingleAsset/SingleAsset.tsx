@@ -277,6 +277,11 @@ const SingleAsset = () => {
     );
   };
 
+  const viewSingleCustomer = (customer: string, asset: string) => {
+    sessionStorage.setItem('customer', customer);
+    navigate(`/ncr/customers/${customer}/assets/${asset}`);
+  };
+
   return (
     <Row
       gutter={20}
@@ -337,6 +342,23 @@ const SingleAsset = () => {
                 {' '}
                 <span>Status: </span>
                 {statusUtil(singleAsset?.status!)}
+              </p>
+            </li>
+            <li className="view-customer">
+              <p>
+                <span>Customer: </span>
+                <Button
+                  type="primary"
+                  size="small"
+                  onClick={() =>
+                    viewSingleCustomer(
+                      singleAsset?.customer?.id!,
+                      singleAsset?.id!
+                    )
+                  }
+                >
+                  View Customer
+                </Button>
               </p>
             </li>
             <li>

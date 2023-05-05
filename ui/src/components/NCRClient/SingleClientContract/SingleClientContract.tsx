@@ -62,6 +62,7 @@ const SingleClientContract = () => {
   const [current, setCurrent] = useState('');
   const axiosPrivate = useAxiosPrivate();
   const [api, contextHolder] = notification.useNotification();
+  const navigate = useNavigate();
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -175,6 +176,10 @@ const SingleClientContract = () => {
       console.log(error);
     }
   };
+  const viewSingleCustomer = (customer: string, contract: string) => {
+    sessionStorage.setItem('customer', customer);
+    navigate(`/ncr/customers/${customer}/contracts/${contract}`);
+  };
 
   return (
     <Row
@@ -198,9 +203,21 @@ const SingleClientContract = () => {
                 <span>Contract Number:</span> {singleContract?.contractNbr}
               </p>
             </li>
-            <li>
+            <li className="view-customer">
               <p>
-                <span>Customer ID:</span> {singleContract?.customer?.id}
+                <span>Customer: </span>
+                <Button
+                  type="primary"
+                  size="small"
+                  onClick={() =>
+                    viewSingleCustomer(
+                      singleContract?.customer?.id!,
+                      singleContract?.id!
+                    )
+                  }
+                >
+                  View Customer
+                </Button>
               </p>
             </li>
             <li>
