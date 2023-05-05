@@ -43,7 +43,6 @@ const NCRAssets = () => {
   const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
   const [customers, setCustomers] = useState<any>();
-  const [sites, setSites] = useState<any>();
   const [openSearchModal, setOpenSearchModal] = useState(false);
   const navigate = useNavigate();
   const { singleClient } = useClient();
@@ -146,7 +145,7 @@ const NCRAssets = () => {
     setNewAsset({
       ...newAsset!,
       site: {
-        ...sites.id,
+        ...site.id,
         id: site,
       },
     });
