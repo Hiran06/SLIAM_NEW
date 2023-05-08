@@ -416,7 +416,6 @@ const SingleAssetClient = () => {
           </Form.Item>
           <Form.Item label="Item Instance">
             <Input
-              disabled
               placeholder="Enter Item Instance"
               value={singleAsset?.itemInstance}
               onChange={(e) => {

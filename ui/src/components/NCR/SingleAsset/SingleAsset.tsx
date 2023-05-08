@@ -195,26 +195,26 @@ const SingleAsset = () => {
 
   const deleteAsset = async () => {
     setLoadingDelete(true);
-    try {
-      axiosPrivate({
-        method: 'DELETE',
-        url: `/assets/${assetID}`,
-      }).then((response) => {
+
+    axiosPrivate({
+      method: 'PATCH',
+      url: `/assets/${assetID}/retire`,
+    })
+      .then((response) => {
         setTimeout(() => {
-          navigate(`/ncr/assets/`);
+          setOpenRetireAssetModal(false);
           setLoadingDelete(false);
         }, 3000);
         openNotificationWithIcon(
           'success',
           'Success',
-          'Asset deletion successful'
+          'Asset retire successful'
         );
+      })
+      .catch((error) => {
+        setLoadingDelete(false);
+        openNotificationWithIcon('error', 'Failed', 'Asset retire failed');
       });
-    } catch (error) {
-      setLoadingDelete(false);
-      openNotificationWithIcon('error', 'Failed', 'Asset deletion failed');
-      console.log(error);
-    }
   };
 
   const updateAsset = async () => {
@@ -491,7 +491,6 @@ const SingleAsset = () => {
           </Form.Item>
           <Form.Item label="Item Instance">
             <Input
-              disabled
               placeholder="Enter Item Instance"
               value={singleAsset?.itemInstance}
               onChange={(e) => {
