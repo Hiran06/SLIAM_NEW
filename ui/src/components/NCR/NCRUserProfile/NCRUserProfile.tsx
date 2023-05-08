@@ -1,34 +1,28 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 import { UserOutlined } from '@ant-design/icons';
-import { Row, Col, Card, Avatar, Button, Input } from 'antd';
+import {
+  Row,
+  Col,
+  Breadcrumb,
+  Card,
+  Avatar,
+  Button,
+  Input,
+  RadioChangeEvent,
+  Radio,
+  Menu,
+  MenuProps,
+} from 'antd';
 import './NCRUserProfile.scss';
 import Title from 'antd/lib/typography/Title';
-import axios from 'axios';
+import { Link } from 'react-router-dom';
 
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import uploadIcon from '../../../assets/images/upload-icon.png';
+import * as ROUTES from '../../../Routes/Routes';
 
 const NCRUserProfile = () => {
   const [itemDisabled, setItemDisabled] = useState<boolean>(true);
-  const userData = sessionStorage.getItem('user');
-  const [user, setUser] = useState<any>(userData ? JSON.parse(userData) : null);
-  const axiosPrivate = useAxiosPrivate();
-
-  const getUserProfile = () => {
-    axiosPrivate({
-      method: 'GET',
-      url: `/users/profile`,
-    }).then((res) => {
-      setUser(res.data);
-      console.log(res.data);
-    });
-  };
-
-  useEffect(() => {
-    getUserProfile();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <Row gutter={16}>
       <Col span={8}>
@@ -50,17 +44,17 @@ const NCRUserProfile = () => {
           <Avatar size={100} icon={<UserOutlined />} />
           <ul className="user-props-list">
             <li>
-              <b>Name: </b> {user?.firstName} {user?.lastName}
+              <b>Name: </b> James Smith
             </li>
             <li>
-              <b>Email: </b> {user?.email}
+              <b>Email: </b> james@ncr.com
             </li>
-            {/* <li>
+            <li>
               <b>Password: </b> ******
             </li>
             <li>
               <b>Phone: </b> (123) 456-7890
-            </li> */}
+            </li>
           </ul>
         </Card>
       </Col>
@@ -87,12 +81,9 @@ const NCRUserProfile = () => {
           >
             <li>Name</li>
             <li>
-              <Input
-                value={(user?.firstName, user?.lastName)}
-                disabled={itemDisabled}
-              />
+              <Input value="James Smith" disabled={itemDisabled} />
             </li>
-            {/* <li>Email</li>
+            <li>Email</li>
             <li>
               <Input value="james@ncr.com" disabled={itemDisabled} />
             </li>
@@ -103,7 +94,7 @@ const NCRUserProfile = () => {
             <li>Phone</li>
             <li>
               <Input value="(123) 456-7890" disabled={itemDisabled} />
-            </li> */}
+            </li>
           </ul>
           <Button
             type="primary"
