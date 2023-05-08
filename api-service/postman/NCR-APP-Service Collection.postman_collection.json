@@ -686,202 +686,6 @@
 			]
 		},
 		{
-			"name": "Service Provider",
-			"item": [
-				{
-					"name": "Create Service Provider",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"",
-									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
-									"});",
-									"",
-									"pm.collectionVariables.set(\"serviceProviderId\", pm.response.json().id);",
-									"pm.collectionVariables.set(\"providerNbr\", pm.response.json().customerNbr);"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"customerNbr\", pm.variables.replaceIn('SP-{{$randomInt}}'));",
-									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Test Provider '+'{{$randomCountry}}'));",
-									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
-									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
-									"pm.environment.set(\"primaryPhone\", pm.variables.replaceIn('{{$randomPhoneNumberExt}}'));",
-									"pm.environment.set(\"hqAddressline1\", pm.variables.replaceIn('{{$randomStreetAddress}}'));",
-									"pm.environment.set(\"hqAddressline2\", pm.variables.replaceIn('{{$randomStreetName}}'));",
-									"pm.environment.set(\"hqState\", pm.variables.replaceIn('{{$randomCity}}'));",
-									"pm.environment.set(\"hqCity\", pm.variables.replaceIn('{{$randomCity}}'));",
-									"pm.environment.set(\"hqPostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"hqCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"providerNbr\": \"{{customerNbr}}\",\n    \"providerName\": \"{{customerName}}\",\n    \"primaryEmail\": \"{{primaryEmail}}\",\n    \"primaryPhone\": \"{{primaryPhone}}\",\n    \"addressLine1\": \"{{hqAddressline1}}\",\n    \"addressLine2\": \"{{hqAddressline2}}\",\n    \"state\": \"{{hqState}}\",\n    \"city\": \"{{hqCity}}\",\n    \"province\": \"{{hqCity}}\",\n    \"postalCode\": \"{{hqPostalcode}}\",\n    \"county\": \"{{hqCity}}\",\n    \"country\": \"US\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/service-providers",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"service-providers"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get Service Provider by Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"service-providers",
-								"{{serviceProviderId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "List All Active Service Provider",
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [],
-						"body": {
-							"mode": "urlencoded",
-							"urlencoded": []
-						},
-						"url": {
-							"raw": "{{url}}/service-providers",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"service-providers"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update Service Provider",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Provider '+'{{$randomCountry}}'));",
-									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
-									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
-									"pm.environment.set(\"primaryPhone\", pm.variables.replaceIn('{{$randomPhoneNumberExt}}'));",
-									"pm.environment.set(\"hqAddressline1\", pm.variables.replaceIn('{{$randomStreetAddress}}'));",
-									"pm.environment.set(\"hqAddressline2\", pm.variables.replaceIn('{{$randomStreetName}}'));",
-									"pm.environment.set(\"hqState\", pm.variables.replaceIn('{{$randomCity}}'));",
-									"pm.environment.set(\"hqCity\", pm.variables.replaceIn('{{$randomCity}}'));",
-									"pm.environment.set(\"hqPostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"hqCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"",
-									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
-									"});",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"providerNbr\": \"{{customerNbr}}\",\n    \"providerName\": \"{{customerName}}\",\n    \"primaryEmail\": \"{{primaryEmail}}\",\n    \"primaryPhone\": \"{{primaryPhone}}\",\n    \"addressLine1\": \"{{hqAddressline1}}\",\n    \"addressLine2\": \"{{hqAddressline2}}\",\n    \"state\": \"{{hqState}}\",\n    \"city\": \"{{hqCity}}\",\n    \"province\": \"{{hqCity}}\",\n    \"postalCode\": \"{{hqPostalcode}}\",\n    \"county\": \"{{hqCity}}\",\n    \"country\": \"US\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"service-providers",
-								"{{serviceProviderId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Service Provider by Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"service-providers",
-								"{{serviceProviderId}}"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
 			"name": "Sites",
 			"item": [
 				{
@@ -1169,7 +973,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets?page=0&size=10&customerId=&status=&contractId=&productId=&customerNbr=&siteStatus=&actionRequired=&serviceMismatched=&retired=&contractNbr=&siteId=&ncrSiteId=&atDestination=&isMissingData=&locationMismatched",
+							"raw": "{{url}}/assets?page=0&size=10&itemInstance=&customerId=&status=&contractId=&productId=&customerNbr=&siteStatus=&actionRequired=&serviceMismatched=&retired=&contractNbr=&siteId=&ncrSiteId=&atDestination=&isMissingData=&locationMismatched",
 							"host": [
 								"{{url}}"
 							],
@@ -1184,6 +988,10 @@
 								{
 									"key": "size",
 									"value": "10"
+								},
+								{
+									"key": "itemInstance",
+									"value": ""
 								},
 								{
 									"key": "customerId",
@@ -1654,7 +1462,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\",\n    \"assetId\": \"c636-326326-ba325346\",\n    \"contractId\": null\n}",
+							"raw": "{\n    \"serviceNbr\": \"61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\",\n    \"assetId\": \"c636-326326-ba325346\",\n    \"contractId\": null\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1830,7 +1638,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\"\n}",
+							"raw": "{\n    \"serviceNbr\": \"631412480\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2279,6 +2087,202 @@
 									"key": "key",
 									"value": ""
 								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Service Provider",
+			"item": [
+				{
+					"name": "Create Service Provider",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response payload contains id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
+									"});",
+									"",
+									"pm.collectionVariables.set(\"serviceProviderId\", pm.response.json().id);",
+									"pm.collectionVariables.set(\"providerNbr\", pm.response.json().customerNbr);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"customerNbr\", pm.variables.replaceIn('SP-{{$randomInt}}'));",
+									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Test Provider '+'{{$randomCountry}}'));",
+									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
+									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
+									"pm.environment.set(\"primaryPhone\", pm.variables.replaceIn('{{$randomPhoneNumberExt}}'));",
+									"pm.environment.set(\"hqAddressline1\", pm.variables.replaceIn('{{$randomStreetAddress}}'));",
+									"pm.environment.set(\"hqAddressline2\", pm.variables.replaceIn('{{$randomStreetName}}'));",
+									"pm.environment.set(\"hqState\", pm.variables.replaceIn('{{$randomCity}}'));",
+									"pm.environment.set(\"hqCity\", pm.variables.replaceIn('{{$randomCity}}'));",
+									"pm.environment.set(\"hqPostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"hqCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"providerNbr\": \"{{customerNbr}}\",\n    \"providerName\": \"{{customerName}}\",\n    \"primaryEmail\": \"{{primaryEmail}}\",\n    \"primaryPhone\": \"{{primaryPhone}}\",\n    \"addressLine1\": \"{{hqAddressline1}}\",\n    \"addressLine2\": \"{{hqAddressline2}}\",\n    \"state\": \"{{hqState}}\",\n    \"city\": \"{{hqCity}}\",\n    \"province\": \"{{hqCity}}\",\n    \"postalCode\": \"{{hqPostalcode}}\",\n    \"county\": \"{{hqCity}}\",\n    \"country\": \"US\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/service-providers",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"service-providers"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Service Provider by Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"service-providers",
+								"{{serviceProviderId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List All Active Service Provider",
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": []
+						},
+						"url": {
+							"raw": "{{url}}/service-providers",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"service-providers"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Service Provider",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Provider '+'{{$randomCountry}}'));",
+									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
+									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
+									"pm.environment.set(\"primaryPhone\", pm.variables.replaceIn('{{$randomPhoneNumberExt}}'));",
+									"pm.environment.set(\"hqAddressline1\", pm.variables.replaceIn('{{$randomStreetAddress}}'));",
+									"pm.environment.set(\"hqAddressline2\", pm.variables.replaceIn('{{$randomStreetName}}'));",
+									"pm.environment.set(\"hqState\", pm.variables.replaceIn('{{$randomCity}}'));",
+									"pm.environment.set(\"hqCity\", pm.variables.replaceIn('{{$randomCity}}'));",
+									"pm.environment.set(\"hqPostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"hqCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response payload contains id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
+									"});",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"providerNbr\": \"{{customerNbr}}\",\n    \"providerName\": \"{{customerName}}\",\n    \"primaryEmail\": \"{{primaryEmail}}\",\n    \"primaryPhone\": \"{{primaryPhone}}\",\n    \"addressLine1\": \"{{hqAddressline1}}\",\n    \"addressLine2\": \"{{hqAddressline2}}\",\n    \"state\": \"{{hqState}}\",\n    \"city\": \"{{hqCity}}\",\n    \"province\": \"{{hqCity}}\",\n    \"postalCode\": \"{{hqPostalcode}}\",\n    \"county\": \"{{hqCity}}\",\n    \"country\": \"US\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"service-providers",
+								"{{serviceProviderId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Service Provider by Id",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"service-providers",
+								"{{serviceProviderId}}"
 							]
 						}
 					},

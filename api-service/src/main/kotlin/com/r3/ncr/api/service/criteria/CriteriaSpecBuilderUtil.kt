@@ -11,7 +11,7 @@ import javax.persistence.criteria.Predicate
 object CriteriaSpecBuilderUtil {
 
     fun buildAssetSpecification(paramMap: Map<String, String>?): Specification<Asset?> {
-        return Specification<Asset?> { root, cq, criteriaBuilder ->
+        return Specification { root, _, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
 
             predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
@@ -21,6 +21,11 @@ object CriteriaSpecBuilderUtil {
                 if (!paramMap["status"].isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"),
                         AssetStatus.valueOf(paramMap["status"]!!))))
+                }
+
+                if (!paramMap["itemInstance"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("itemInstance"),
+                        paramMap["itemInstance"])))
                 }
 
                 if (!paramMap["productId"].isNullOrEmpty()) {
