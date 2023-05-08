@@ -45,10 +45,10 @@ object UpdateAssetFlow {
             val outputAssetState = inputAssetState.copy(
                 status = if(assetData.retired == true) AssetStatus.Retired else AssetStatus.Updated,
                 serviceProviderId = assetData.serviceProviderId,
-                previousCustomerNbr = assetData.previousCustomerNbr,
-                previousSiteNbr = assetData.previousSiteNbr,
                 customerId = if(ownerUpdated) assetData.customerId else inputAssetState.customerId,
                 siteId = if(locationUpdated) assetData.siteId else assetData.siteId,
+                previousCustomerNbr = assetData.previousCustomerNbr,
+                previousSiteNbr = assetData.previousSiteNbr,
                 atDestination = if(locationUpdated && assetData.atDestination != null) assetData.atDestination!! else false,
                 retired = assetData.retired == true,
                 updatedAt = serviceHub.localDateTime(),

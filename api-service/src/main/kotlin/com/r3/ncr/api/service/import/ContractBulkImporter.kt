@@ -51,14 +51,13 @@ class ContractBulkImporter(private val contractService: ContractService, private
                 val contractNbr = csvRecord.get(0)
                 val category = ContractCategory.valueOf(csvRecord.get(1))
                 val customerNo = csvRecord.get(2)
-                val ncrId = csvRecord.get(3)
-                val status = ContractStatus.valueOf(csvRecord.get(4))
-                val startDate = csvRecord.get(5).toLocalDateTime()
-                val endDate = csvRecord.get(6).toLocalDateTime()
-                val assets = ImpexUtil.splitToList(csvRecord.get(7))
-                val serviceList = ImpexUtil.splitToList(csvRecord.get(8))
+                val status = ContractStatus.valueOf(csvRecord.get(3))
+                val startDate = csvRecord.get(4).toLocalDateTime()
+                val endDate = csvRecord.get(5).toLocalDateTime()
+                val assets = ImpexUtil.splitToList(csvRecord.get(6))
+                val serviceList = ImpexUtil.splitToList(csvRecord.get(7))
 
-                val contractRecord = ContractRecord(contractNbr, category, customerNo, ncrId, status, startDate.toLocalDate(), endDate.toLocalDate(), assets, serviceList)
+                val contractRecord = ContractRecord(contractNbr, category, customerNo, null, status, startDate.toLocalDate(), endDate.toLocalDate(), assets, serviceList)
 
                 if(validateRecord(contractRecord)){
                     val customer = if(!customerNo.isNullOrBlank()){

@@ -1,21 +1,21 @@
-﻿Contract No,Category,Customer No,NCR-ID,Status,Start Date,End Date,ASSETS,SERVICES,,,,,
-String,String,String,String,String,Date,Date,String,String,,,,,
-20,10,36,20,10, , ,,,,,,,
-Mandatory,Mandatory,Mandatory,Non-Mandatory,Mandatory,Mandatory,Mandatory,Non-Mandatory,Non-Mandatory,,,,,
-Signifies unique Contract Number.,Contract Category.,FK refers to Customers Entity,NCR ID,indicates the Current Status of Contract as Hold or Active,Start Date of Contract,End Date of Contract,All the Associated Asset Serial No's in comma separated,All the Associated Service No's in comma separated,,,,,
-1448061R04,service,574,,Initialized,23/01/22,22/01/25,94-49242566,"atm_installation,cash_replenishment",,,,,94-49242566
-1448061R05,service,574,,Initialized,23/01/22,22/01/25,94-49242566,"atm_installation,cash_replenishment",,,,,94-45479466
-1448061R06,service,574,,Initialized,23/01/22,22/01/25,94-49242566,"atm_installation,cash_replenishment",,,,,94-46870481
-1448061R07,service,574,,Initialized,23/01/22,22/01/25,94-46870481,atm_installation,,,,,83-48146096
-1448061R08,service,578,,Initialized,23/01/22,22/01/25,83-48146096,"atm_installation,cash_replenishment",,,,,83-48146139
-1448061R09,service,578,,Initialized,23/01/22,22/01/25,83-48146096,"atm_installation,cash_replenishment",,,,,83-48146124
-1448061R10,service,578,,Initialized,23/01/22,22/01/25,83-48146128,atm_installation,,,,,83-48146120
-1448061R11,service,578,,Initialized,23/01/22,22/01/25,83-48146128,"atm_installation,cash_replenishment",,,,,83-48146126
-1448061R12,service,578,,Initialized,23/01/22,22/01/25,83-48146126,"atm_installation,cash_replenishment",,,,,83-48146136
-1448061R13,service,579,,Initialized,23/01/22,22/01/25,83-48146136,atm_installation,,,,,83-48146131
-1448061R14,service,579,,Initialized,23/01/22,22/01/25,83-48146131,atm_installation,,,,,83-48146127
-1448061R15,service,579,,Initialized,23/01/22,22/01/25,94-49242566,"atm_installation,cash_replenishment",,,,,83-48146128
-1448061R16,service,579,,Initialized,23/01/22,22/01/25,94-49242566,atm_installation,,,,,83-48146138
-1448061R17,service,580,,Initialized,23/01/22,22/01/25,94-49242566,atm_installation,,,,,83-48146113
-1448061R18,service,580,,Initialized,23/01/22,22/01/25,83-48146138,"atm_installation,cash_replenishment",,,,,
-1448061R19,service,581,,Initialized,23/01/22,22/01/25,83-48146113,"atm_installation,cash_replenishment",,,,,
+﻿Contract No,Category,Customer No,Status,Start Date,End Date,ASSETS,SERVICES
+String,String,String,String,Date,Date,String,String
+20,10,36,10, , ,,
+Mandatory,Mandatory,Mandatory,Non-Mandatory,Mandatory,Mandatory,Non-Mandatory,Non-Mandatory
+Signifies unique Contract Number.,Contract Category.,FK refers to Customers Entity,,Start Date of Contract,End Date of Contract,All the Associated Asset Serial No's in comma separated,All the Associated Service No's in comma separated
+1448061R04,service,574,ACTIVE,23/01/22,22/01/25,94-49242566,"3263262,34733476"
+1448061R05,service,574,ACTIVE,23/01/22,22/01/25,94-49242566,"3263262,34733476"
+1448061R06,service,574,ACTIVE,23/01/22,22/01/25,94-49242566,"3263262,34733476"
+1448061R07,service,574,ACTIVE,23/01/22,22/01/25,94-46870481,"3263262,34733476"
+1448061R08,service,578,HOLD,23/01/22,22/01/25,83-48146096,"3263262,34733476"
+1448061R09,service,578,ACTIVE,23/01/22,22/01/25,83-48146096,"3263262,34733476"
+1448061R10,service,578,ACTIVE,23/01/22,22/01/25,83-48146128,"3263262,34733476"
+1448061R11,service,578,ACTIVE,23/01/22,22/01/25,83-48146128,"3263262,34733476"
+1448061R12,service,578,ACTIVE,23/01/22,22/01/25,83-48146126,"3263262,34733476"
+1448061R13,service,579,ACTIVE,23/01/22,22/01/25,83-48146136,"3263262,34733476"
+1448061R14,service,579,ACTIVE,23/01/22,22/01/25,83-48146131,"3263262,34733476"
+1448061R15,service,579,ACTIVE,23/01/22,22/01/25,94-49242566,"3263262,34733476"
+1448061R16,service,579,ACTIVE,23/01/22,22/01/25,94-49242566,"3263262,34733476"
+1448061R17,service,580,ACTIVE,23/01/22,22/01/25,94-49242566,"3263262,34733476"
+1448061R18,service,580,ACTIVE,23/01/22,22/01/25,83-48146138,"3263262,34733476"
+1448061R19,service,581,ACTIVE,23/01/22,22/01/25,83-48146113,"3263262,34733476"
