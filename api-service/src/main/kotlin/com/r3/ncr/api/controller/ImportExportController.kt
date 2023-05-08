@@ -121,6 +121,46 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         }
     }
 
+    @PostMapping("/import/service-contracts")
+    open fun uploadServiceContractBatchFile(
+        principal: Principal?,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("User has requested to upload file: $file.name")
+        return try {
+            executeImport(principal, FileType.service_contract, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.message + " "+e.cause?.cause
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @PostMapping("/import/geotag")
+    open fun uploadGeotagBatchFile(
+        principal: Principal?,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("User has requested to upload file: $file.name")
+        return try {
+            executeImport(principal, FileType.geotag, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.message + " "+e.cause?.cause
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
     @GetMapping("/import/logs")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listUploadLog(
@@ -160,6 +200,29 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.srcFile}")
                 .contentType(MediaType.parseMediaType("application/csv"))
                 .body(resource)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
+                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    @GetMapping("/complete-extract")
+    fun downloadCompleteExtract() : ResponseEntity<Any?> {
+        logger.info("Downloading Complete Extract ")
+        return try {
+            /*val fileUploadLog = fileUploadLogService.getById(logId)
+            val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
+            val targetLocation = fileStorageLocation.resolve(fileUploadLog.summaryFile)
+            val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))*/
+
+            ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=test.zip")
+                .contentType(MediaType.parseMediaType("application/octet-stream"))
+                .body(null)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(

@@ -1,6 +1,5 @@
 package com.r3.ncr.cordapp.schema
 
-import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetProposalAction
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
@@ -47,6 +46,9 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "status")
         val status: AssetStatus,
 
+        @Column(name = "item_instance_nbr")
+        val itemInstanceNbr: String,
+
         @Column(name = "product_id")
         val productId: String,
 
@@ -64,6 +66,12 @@ object NcrSchemaV1 : MappedSchema(
 
         @Column(name = "site_id")
         val siteId: UUID?,
+
+        @Column(name = "previous_customer_nbr")
+        val previousCustomerNbr: String?,
+
+        @Column(name = "previous_site_nbr")
+        val previousSiteNbr: String?,
 
         @Column(name = "at_destination")
         val atDestination: Boolean?,
@@ -90,8 +98,8 @@ object NcrSchemaV1 : MappedSchema(
         val updatedAt: LocalDateTime?,
 
         @Column(name = "services")
-        @Convert(converter = ServiceCategoryConverter::class)
-        val services: List<ServiceCategory>?,
+        @Convert(converter = ListStringConverter::class)
+        val services: List<String>?,
 
         @Column(name = "contracts")
         @Convert(converter = ListStringConverter::class)
@@ -122,8 +130,8 @@ object NcrSchemaV1 : MappedSchema(
         val serviceUpdated: Boolean?,
 
         @Column(name = "services")
-        @Convert(converter = ServiceCategoryConverter::class)
-        val services: List<ServiceCategory>?,
+        @Convert(converter = ListStringConverter::class)
+        val services: List<String>?,
 
         @Column(name = "assets")
         @Convert(converter = ListStringConverter::class)
@@ -184,8 +192,8 @@ object NcrSchemaV1 : MappedSchema(
         val updatedAt: LocalDateTime?,
 
         @Column(name = "services")
-        @Convert(converter = ServiceCategoryConverter::class)
-        val services: List<ServiceCategory>?,
+        @Convert(converter = ListStringConverter::class)
+        val services: List<String>?,
 
         @Column(name = "contracts")
         @Convert(converter = ListStringConverter::class)
@@ -210,8 +218,8 @@ object NcrSchemaV1 : MappedSchema(
         val customerId: UUID?,
 
         @Column(name = "services")
-        @Convert(converter = ServiceCategoryConverter::class)
-        val services: List<ServiceCategory>?,
+        @Convert(converter = ListStringConverter::class)
+        val services: List<String>?,
 
         @Column(name = "assets")
         @Convert(converter = ListStringConverter::class)
@@ -253,22 +261,3 @@ class ListStringConverter : AttributeConverter<List<String>, String> {
     }
 }
 
-@Converter
-class ServiceCategoryConverter : AttributeConverter<List<ServiceCategory>, String> {
-    override fun convertToDatabaseColumn(attribute: List<ServiceCategory>?): String? {
-        return if(attribute != null && attribute.isNotEmpty()){
-            attribute.stream().map(ServiceCategory::toString)
-                ?.collect(Collectors.joining(","))
-        }else{
-            null
-        }
-    }
-
-    override fun convertToEntityAttribute(dbData: String?): List<ServiceCategory>? {
-        return if (dbData != null) {
-            ArrayList(dbData.split(",")).map{ ServiceCategory.valueOf(it)}
-        }else{
-            null
-        }
-    }
-}

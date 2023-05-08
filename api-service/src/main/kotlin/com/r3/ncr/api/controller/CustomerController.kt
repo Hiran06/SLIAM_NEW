@@ -6,7 +6,6 @@ import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.CustomerService
 import com.r3.ncr.api.service.KeycloakManagementService
-import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -16,7 +15,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
-import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.lang.IllegalStateException
 import java.security.Principal
@@ -30,6 +28,7 @@ class CustomerController(private var customerService: CustomerService, private v
     @PostMapping
     //@PreAuthorize("hasAuthority('ncr-admin')")
     fun createCustomer(principal: Principal?, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
+        logger.info("inside create customer()")
         return try {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
             customerId.let{

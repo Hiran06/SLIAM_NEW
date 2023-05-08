@@ -1,37 +1,39 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.repository.*
+import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 
 interface EntitlementService {
 
-    fun createService(entitlement: com.r3.ncr.api.model.Entitlement): String
-    fun getServiceById(serviceId: String): com.r3.ncr.api.model.Entitlement
-    fun findServiceByContract(contractId: String): List<com.r3.ncr.api.model.Entitlement>
-    fun findServiceByAsset(assetId: String): List<com.r3.ncr.api.model.Entitlement>
-    fun listService(): List<com.r3.ncr.api.model.Entitlement>
-    fun deleteService(serviceId: String)
-    fun updateService(
-        serviceId: String,
-        modifiedEntitlement: com.r3.ncr.api.model.Entitlement
-    ): com.r3.ncr.api.model.Entitlement
+    fun createEntitlement(entitlement: Entitlement): String
+    fun getEntitlementById(serviceId: String): Entitlement
+    fun listEntitlement(paramMap: Map<String, String>, pageable: Pageable): Page<Entitlement>
+    fun deleteEntitlement(serviceId: String)
+    fun updateEntitlement(
+        entitlementId: String,
+        modifiedEntitlement: Entitlement
+    ): Entitlement
 
 }
 
 @Service
 class EntitlementServiceImpl (private val entitlementRepository: EntitlementRepository) : EntitlementService {
 
-    override fun createService(entitlement: com.r3.ncr.api.model.Entitlement): String {
-        var savedEntitlement : com.r3.ncr.api.model.Entitlement? = null
+    override fun createEntitlement(entitlement: Entitlement): String {
+        var savedEntitlement : Entitlement? = null
         var isPresent = false
-        if(entitlement.serviceCategory != null){
+        if(entitlement.serviceNbr != null){
             if(entitlement.assetId != null){
-                isPresent = entitlementRepository.findOneByAssetAndServiceCategory(entitlement.assetId, entitlement.serviceCategory).isPresent
+                isPresent = entitlementRepository.findOneByAssetAndServiceNbr(entitlement.assetId, entitlement.serviceNbr).isPresent
             }
 
             if(entitlement.contractId != null){
-                isPresent = entitlementRepository.findOneByContractAndServiceCategory(entitlement.contractId, entitlement.serviceCategory).isPresent
+                isPresent = entitlementRepository.findOneByContractAndServiceNbr(entitlement.contractId, entitlement.serviceNbr).isPresent
             }
 
             if(!isPresent){
@@ -42,17 +44,17 @@ class EntitlementServiceImpl (private val entitlementRepository: EntitlementRepo
         return savedEntitlement?.id.toString()
     }
 
-    override fun getServiceById(serviceId: String): com.r3.ncr.api.model.Entitlement = entitlementRepository.findById(serviceId).get()
+    override fun getEntitlementById(serviceId: String): Entitlement = entitlementRepository.findById(serviceId).get()
 
-    override fun listService(): List<com.r3.ncr.api.model.Entitlement> {
-        return entitlementRepository.listActiveAssetContractEntitlement().toList()
+    override fun listEntitlement(paramMap: Map<String, String>, pageable: Pageable): Page<Entitlement> {
+        return entitlementRepository.findAll(CriteriaSpecBuilderUtil.buildEntitlementSpecification(paramMap), pageable)
     }
 
-    override fun updateService(
-        serviceId: String,
-        modifiedEntitlement: com.r3.ncr.api.model.Entitlement
-    ): com.r3.ncr.api.model.Entitlement {
-        val service = entitlementRepository.getOne(serviceId)
+    override fun updateEntitlement(
+        entitlementId: String,
+        modifiedEntitlement: Entitlement
+    ): Entitlement {
+        val service = entitlementRepository.getOne(entitlementId)
 
         return entitlementRepository.save(
             service.copy(
@@ -67,15 +69,7 @@ class EntitlementServiceImpl (private val entitlementRepository: EntitlementRepo
         )
     }
 
-    override fun findServiceByContract(contractId: String): List<com.r3.ncr.api.model.Entitlement> {
-        return entitlementRepository.findByContract(contractId).toList()
-    }
-
-    override fun findServiceByAsset(assetId: String): List<com.r3.ncr.api.model.Entitlement> {
-        return entitlementRepository.findByAsset(assetId).toList()
-    }
-
-    override fun deleteService(serviceId: String) {
+    override fun deleteEntitlement(serviceId: String) {
         entitlementRepository.findById(serviceId).orElseThrow {
             error("Service Id:$serviceId  does not exist")
         }

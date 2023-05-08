@@ -12,10 +12,7 @@
                 <constraints nullable="true"/>
             </column>
 
-            <column name="SERVICE_CATEGORY" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
-            </column>
-
+            <column name="SERVICE_CATEGORY" type="VARCHAR2(20)" />
             <column name="SERVICE_DESC" type="VARCHAR2(80)"/>
 
             <column name="CONTRACT_ID" type="VARCHAR2(36)">
@@ -49,6 +46,9 @@
             <column name="IS_DELETED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="true"/>
             </column>
+
+            <column name="TERMINATION_DATE" type="TIMESTAMP" />
+            <column name="SERVICE_STATUS" type="VARCHAR2(15)" />
         </createTable>
     </changeSet>
 

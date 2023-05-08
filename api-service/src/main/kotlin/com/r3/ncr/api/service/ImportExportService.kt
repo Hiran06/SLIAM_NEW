@@ -43,6 +43,14 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
                 contractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
+            FileType.service_contract -> {
+                contractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
+            }
+
+            FileType.geotag -> {
+                contractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
+            }
+
             else -> {
                 throw InvalidUploadTypeException("Upload type : $uploadType doesn't valid.")
             }

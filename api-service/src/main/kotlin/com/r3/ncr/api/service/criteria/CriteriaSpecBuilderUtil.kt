@@ -1,11 +1,7 @@
 package com.r3.ncr.api.service.criteria
 
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.utils.ImpexUtil
+import com.r3.ncr.api.model.*
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.springframework.data.jpa.domain.Specification
@@ -285,6 +281,35 @@ object CriteriaSpecBuilderUtil {
                 }
             }
 
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    fun buildEntitlementSpecification(paramMap: Map<String, String>?): Specification<Entitlement?> {
+        return Specification<Entitlement?> { root, cq, criteriaBuilder ->
+            val predicates: MutableList<Predicate> = ArrayList()
+
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
+
+            paramMap?.let{
+                if (!paramMap["serviceStatus"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("serviceStatus"), paramMap["serviceStatus"])))
+                }
+
+                if (!paramMap["serviceNbr"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("serviceNbr"), paramMap["serviceNbr"])))
+                }
+
+                if (!paramMap["assetId"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("assetId"), paramMap["assetId"])))
+                }
+
+                if (!paramMap["contractId"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("contractId"), paramMap["contractId"])))
+                }
+
+            }
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }

@@ -59,13 +59,13 @@ class AssetAuditServiceImpl(
     private fun performEntitlementsMismatchAudit(assetId: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
         if(asset.contracts.isNotEmpty()){
-            val assetServices = asset.entitlements.map{it.serviceCategory}.toList()
+            val assetServices = asset.entitlements.map{it.serviceNbr}.toList()
             val contractIds = asset.contracts.map{it.id!!}.toList()
             val contractList: List<Contract>? = contractRepository.findByIdIn(contractIds)
             val mismatchedContract: MutableList<String> = mutableListOf()
             contractList?.forEach{ contract ->
                 val contractNbr = contract.contractNbr
-                val contractServices = contract.entitlements.map{it.serviceCategory}.toList()
+                val contractServices = contract.entitlements.map{it.serviceNbr}.toList()
                 if(!(assetServices equalsIgnoreOrder contractServices)){
                     mismatchedContract.add(contractNbr)
                     logger.info("contractNbr: $contractNbr contractServices: $contractServices, assetServices: $assetServices mismatched")

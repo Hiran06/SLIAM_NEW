@@ -8,7 +8,7 @@
                 <constraints nullable="false" primaryKey="true"/>
             </column>
 
-            <column name="CUSTOMER_NBR" type="VARCHAR2(100)">
+            <column name="CUSTOMER_NBR" type="VARCHAR2(50)">
                 <constraints nullable="false"/>
             </column>
             <column name="CUSTOMER_NAME" type="VARCHAR2(60)">

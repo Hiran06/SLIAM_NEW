@@ -18,6 +18,10 @@
                 <constraints nullable="false"/>
             </column>
 
+            <column name="ITEM_INSTANCE_NBR" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
             <column name="PRODUCT_ID" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
@@ -32,6 +36,9 @@
             <column name="CUSTOMER_ID" type="UUID" />
             <column name="SOFTWARE_KEY_ID" type="VARCHAR2(20)" />
             <column name="SITE_ID" type="UUID" />
+            <column name="PREV_CUSTOMER_NBR" type="VARCHAR2(50)" />
+            <column name="PREV_SITE_NBR" type="VARCHAR2(20)" />
+            <column name="TERMINATION_DATE" type="TIMESTAMP" />
             <column name="AT_DESTINATION" type="BOOLEAN" />
             <column name="RETIRED" type="BOOLEAN" />
             <column name="LOCATION_UPDATED" type="BOOLEAN" />
