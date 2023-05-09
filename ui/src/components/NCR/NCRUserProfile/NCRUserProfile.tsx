@@ -18,6 +18,7 @@ import './NCRUserProfile.scss';
 import Title from 'antd/lib/typography/Title';
 import { Link } from 'react-router-dom';
 
+import { axiosPrivate } from '../../../api/axios';
 import uploadIcon from '../../../assets/images/upload-icon.png';
 import * as ROUTES from '../../../Routes/Routes';
 
@@ -25,6 +26,49 @@ const NCRUserProfile = () => {
   const [itemDisabled, setItemDisabled] = useState<boolean>(true);
   const userData = sessionStorage.getItem('user');
   const [user, setUser] = useState<any>(userData ? JSON.parse(userData) : null);
+
+  const checkPassword = (str: string) => {
+    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+    const special = '!@#$%^&*()+-_[]{}?/.,<>`~';
+
+    if (str.length < 8) {
+      return false;
+    }
+    for (let i = 0; i < str.length; i += 1) {
+      if (
+        !(
+          uppercase.includes(str[i]) ||
+          lowercase.includes(str[i]) ||
+          special.includes(str[i])
+        )
+      ) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  const updateUserPassword = async (passwordData: any) => {
+    console.log('update password');
+    try {
+      if (checkPassword(passwordData)) {
+        axiosPrivate({
+          method: 'PATCH',
+          url: `/users/${user}/reset-credential`,
+          data: passwordData,
+        }).then((response) => {
+          console.log(response);
+        });
+      } else {
+        throw new Error(
+          'Password must include at least one uppercase, one lowercase, one special character, and be at least 8 characters long'
+        );
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
   return (
     <Row gutter={16}>
       <Col span={8}>
@@ -46,17 +90,11 @@ const NCRUserProfile = () => {
           <Avatar size={100} icon={<UserOutlined />} />
           <ul className="user-props-list">
             <li>
-              <b>Name: </b> {user?.name}
-            </li>
-            {/* <li>
-              <b>Email: </b> james@ncr.com
+              <b>Name: </b> {user?.given_name.concat(' ', user?.family_name)}
             </li>
             <li>
-              <b>Password: </b> ******
+              <b>Username: </b> {user?.preferred_username}
             </li>
-            <li>
-              <b>Phone: </b> (123) 456-7890
-            </li> */}
           </ul>
         </Card>
       </Col>
@@ -83,20 +121,19 @@ const NCRUserProfile = () => {
           >
             <li>Name</li>
             <li>
-              <Input value={user?.name} disabled={itemDisabled} />
+              <Input
+                value={user?.given_name.concat(' ', user?.family_name)}
+                disabled={itemDisabled}
+              />
             </li>
-            {/* <li>Email</li>
+            <li>Email</li>
             <li>
-              <Input value="james@ncr.com" disabled={itemDisabled} />
+              <Input value={user?.preferred_username} disabled={itemDisabled} />
             </li>
             <li>Password</li>
             <li>
-              <Input value="******" disabled={itemDisabled} />
+              <Input placeholder="Enter New Password" disabled={itemDisabled} />
             </li>
-            <li>Phone</li>
-            <li>
-              <Input value="(123) 456-7890" disabled={itemDisabled} />
-            </li> */}
           </ul>
           <Button
             type="primary"
