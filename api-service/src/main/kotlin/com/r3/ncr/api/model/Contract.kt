@@ -2,6 +2,7 @@ package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
+import java.lang.reflect.Modifier
 import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
@@ -17,6 +18,9 @@ data class Contract(
     @Column(name = "contract_nbr")
     val contractNbr: String,
 
+    @Column(name = "contract_modifier")
+    val contractModifier: String?,
+
     @Column(name = "category")
     @Enumerated(EnumType.STRING)
     val category: ContractCategory = ContractCategory.service,
@@ -26,7 +30,7 @@ data class Contract(
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: ContractStatus = ContractStatus.PendingApproval,
+    val status: ContractStatus? = ContractStatus.PendingApproval,
 
     @Column(name = "start_date")
     val startDate: LocalDate,
@@ -71,12 +75,16 @@ data class Contract(
     val fileId: String? = null,
 
     @Column(name = "ledger_id")
-    val ledgerId: String? = null
+    val ledgerId: String? = null,
+
+    @Column(name = "termination_date")
+    val terminationDate: LocalDate? = null
 
 ) {
     constructor(id: String?, contractNbr: String, customer: Customer?) : this(
         id,
         contractNbr,
+        "",
         ContractCategory.service,
         "",
         ContractStatus.PendingApproval,

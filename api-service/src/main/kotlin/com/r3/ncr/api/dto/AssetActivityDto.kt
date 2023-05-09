@@ -1,7 +1,6 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
 import java.util.*
@@ -20,7 +19,7 @@ data class AssetActivityDto (
     val updatedAt: LocalDateTime?,
 
     val retired: Boolean = false,
-    val services: List<ServiceCategory>? = emptyList(),
+    val services: List<String>? = emptyList(),
     val contracts: List<String>? = emptyList(),
     val atDestination: Boolean? = null,
 

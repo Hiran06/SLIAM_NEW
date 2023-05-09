@@ -76,7 +76,8 @@ management:
               down: 200
 
 uploads-dir: ./csv-files/
-validate-address-apikey: AIzaSyATVMEslhKJf78jjuKF5ZbFVX3fRMAN5Sg
+validate-address-apikey: AIzaSyBSzVn91cuiBRLLwKFsattgSlJ3mmPd0Pw
+valid-address-radius: 0.01
 ---
 spring:
   profiles: local

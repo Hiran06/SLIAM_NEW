@@ -21,7 +21,7 @@ data class ContractState(
     val contractNbr: String,
     val customerId: UUID,
     val assets: List<String> = emptyList(),
-    val services: List<ServiceCategory> = emptyList(),
+    val services: List<String> = emptyList(),
 
     val actionOwner: String,
     val updatedAt: LocalDateTime?,
@@ -65,15 +65,16 @@ data class ContractData(
     val contractNbr: String,
     val customerId: UUID,
     val assets: List<String> = emptyList(),
-    val services: List<ServiceCategory> = emptyList()
+    val services: List<String> = emptyList()
 )
 
 @CordaSerializable
 enum class ContractStatus {
-    OffLedgerCreated,
+    ACTIVE,
+    HOLD,
+    TERMINATED,
     PendingApproval,
     Initialized,
-    OffLedgerUpdated,
     Updated,
     Expired
 }

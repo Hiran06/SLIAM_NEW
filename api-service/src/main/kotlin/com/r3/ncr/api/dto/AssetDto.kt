@@ -93,7 +93,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     customer = customer?.id?.let{Customer(id = customer.id)},
     serviceProvider = serviceProvider?.id?.let{ServiceProvider(id = serviceProvider.id)},
     site = if(site?.id != null && customer?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy, customer?.id!!) },
-    entitlements = services.map{Entitlement(it.id, it.serviceCategory, null, id)}.toMutableSet() ?: mutableSetOf()
+    entitlements = services.map{Entitlement(it.id, it.serviceNbr, null, id)}.toMutableSet() ?: mutableSetOf()
 )
 
 fun Asset.toAssetDto(): AssetDto {
@@ -119,13 +119,13 @@ fun Asset.toAssetDto(): AssetDto {
         site = site?.toSiteDto(),
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
-        services = entitlements.map { it.toServiceDto() },
+        services = entitlements.map { it.toEntitlementDto() },
         contracts = contracts.map{ ContractDto(it.id!!, it.contractNbr, null) },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
         locationMismatched = locationMismatched,
         missingAttributes = missingAttributes?.split(","),
         serviceMismatched = serviceMismatched,
-        mismatchedContractNos = mismatchedServiceContracts?.split(",")
+        mismatchedContractNos = mismatchedContractNbrs?.split(",")
     )
 }

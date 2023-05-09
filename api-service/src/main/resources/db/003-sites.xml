@@ -30,7 +30,8 @@
             <column name="POSTAL_CODE" type="VARCHAR2(20)" />
             <column name="COUNTY" type="VARCHAR2(20)" />
             <column name="COUNTRY" type="VARCHAR2(20)" />
-            <column name="GEOTAG" type="VARCHAR2(30)" />
+            <column name="LATITUDE" type="VARCHAR2(15)" />
+            <column name="LONGITUDE" type="VARCHAR2(15)" />
             <column name="SERVICE_LOCATIONCODE" type="VARCHAR2(10)" />
             <column name="SITE_USAGE" type="VARCHAR2(30)" />
             <column name="CHANNEL_ORGCODE" type="VARCHAR2(10)" />

@@ -1,9 +1,11 @@
 package com.r3.ncr.api.service.import
 
+import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.import.data.CustomerRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
@@ -22,7 +24,7 @@ import java.time.LocalDateTime
 
 
 @Component
-class CustomerBulkImporter(private val customerRepository: CustomerRepository) : BaseBulkImporter() {
+class CustomerBulkImporter(private val customerRepository: CustomerRepository, private val userService: KeycloakManagementService) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(CustomerBulkImporter::class.java)
     override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
@@ -56,14 +58,18 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository) :
                 val hqCountry = csvRecord.get(12)
                 val isActive = csvRecord.get(13).toBooleanVal()
 
-                val customerRecord = CustomerRecord(customerNbr, customerName, contactPerson, primaryEmail, primaryPhone, hqAddressLine1, hqAddressLine2, hqState, hqCity, hqProvince, hqPostalCode, hqCounty, hqCountry, isActive)
+                val customerRecord = CustomerRecord(customerNbr, customerName, null, null, null, contactPerson, primaryEmail,
+                    primaryPhone, hqAddressLine1, hqAddressLine2, hqState, hqCity, hqProvince, hqPostalCode, hqCounty, hqCountry, isActive)
                 if( validateRecord(customerRecord) ){
                     val optionalCustomer = customerRepository.findByCustomerNbr(customerNbr)
 
                     if (optionalCustomer.isPresent) {
                         customerRepository.save(optionalCustomer.get().toUpdatedModel(modifiedBy, customerRecord))
                     } else {
-                        customerRepository.save(customerRecord.toModel(modifiedBy))
+                        val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
+                        savedCustomer.id.let{
+                            userService.createSubGroup(savedCustomer.id!!, savedCustomer.customerNbr!!, savedCustomer.customerName, UserGroup.NCR_CLIENT_GROUP.groupName)
+                        }
                     }
                     executionStatus = true
                     successCount++

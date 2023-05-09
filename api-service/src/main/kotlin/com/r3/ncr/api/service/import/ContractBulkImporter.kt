@@ -51,15 +51,13 @@ class ContractBulkImporter(private val contractService: ContractService, private
                 val contractNbr = csvRecord.get(0)
                 val category = ContractCategory.valueOf(csvRecord.get(1))
                 val customerNo = csvRecord.get(2)
-                val ncrId = csvRecord.get(3)
-                val status = ContractStatus.valueOf(csvRecord.get(4))
-                val startDate = csvRecord.get(5).toLocalDateTime()
-                val endDate = csvRecord.get(6).toLocalDateTime()
-                val assets = ImpexUtil.splitToList(csvRecord.get(7))
-                val services = ImpexUtil.splitToList(csvRecord.get(8))
+                val status = ContractStatus.valueOf(csvRecord.get(3))
+                val startDate = csvRecord.get(4).toLocalDateTime()
+                val endDate = csvRecord.get(5).toLocalDateTime()
+                val assets = ImpexUtil.splitToList(csvRecord.get(6))
+                val serviceList = ImpexUtil.splitToList(csvRecord.get(7))
 
-                val serviceList: List<ServiceCategory> = services.map { ServiceCategory.valueOf(it) }
-                val contractRecord = ContractRecord(contractNbr, category, customerNo, ncrId, status, startDate.toLocalDate(), endDate.toLocalDate(), assets, serviceList)
+                val contractRecord = ContractRecord(contractNbr, category, customerNo, null, status, startDate.toLocalDate(), endDate.toLocalDate(), assets, serviceList)
 
                 if(validateRecord(contractRecord)){
                     val customer = if(!customerNo.isNullOrBlank()){
@@ -69,7 +67,7 @@ class ContractBulkImporter(private val contractService: ContractService, private
                     }
 
                     val optionalContract = contractRepository.findByContractNbr(contractNbr)
-                    val assetSet = assets.map { assetRepository.findBySerialNbr(it).get() }.toMutableSet()
+                    val assetSet = assets.map { assetRepository.findByItemInstance(it).get() }.toMutableSet()
 
                     if (optionalContract.isPresent) {
                         val entitlementSet = contractRecord.services.map{ Entitlement(null, it, optionalContract.get().id,null) }.toMutableSet()
@@ -78,7 +76,7 @@ class ContractBulkImporter(private val contractService: ContractService, private
                     } else {
                         val contractID = UUID.randomUUID().toString()
                         val entitlementSet = contractRecord.services.map{ Entitlement(null, it, contractID, null) }.toMutableSet()
-                        val contract = contractRepository.save(contractRecord.toModel(contractID, modifiedBy, ContractStatus.OffLedgerCreated, customer!!, assetSet, entitlementSet, fileId))
+                        val contract = contractRepository.save(contractRecord.toModel(contractID, modifiedBy, ContractStatus.Initialized, customer!!, assetSet, entitlementSet, fileId))
                         contractService.onLedgerContractCreateUpdate(contract, contract.id!!)
                     }
 

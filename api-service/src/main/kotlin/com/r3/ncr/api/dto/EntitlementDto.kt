@@ -2,6 +2,7 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.Entitlement
+import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.ServiceCategory
 import java.time.LocalDateTime
 
@@ -11,6 +12,7 @@ data class EntitlementDto(
     val id: String? = null,
     val serviceNbr: String?,
     val serviceCategory: ServiceCategory?,
+    val serviceStatus: ServiceStatus?,
     val serviceDesc: String?,
     val createdBy: String = "0",
     val updatedBy: String = "0",
@@ -21,11 +23,12 @@ data class EntitlementDto(
     val contractId: String?
 
 ) {
-    constructor(serviceCategory: ServiceCategory, contractId: String?, assetId: String?) : this(
+    constructor(serviceNbr: String, contractId: String?, assetId: String?) : this(
         "",
         "",
-        serviceCategory,
-        serviceCategory.description,
+        ServiceCategory.SERVICE,
+        null,
+        serviceNbr,
         "0",
         "0",
         LocalDateTime.now(),
@@ -35,19 +38,20 @@ data class EntitlementDto(
         contractId
     )
 
-    constructor(serviceCategory: ServiceCategory) : this(serviceCategory, null, null)
+    constructor(serviceNbr: String) : this(serviceNbr, null, null)
 }
 
 fun EntitlementDto.toModel(createdBy: String) = toModel(createdBy, null, null)
 
-fun EntitlementDto.toModelAssetService(createdBy: String, assetId: String) = toModel(createdBy, assetId, null)
+fun EntitlementDto.toModelAssetEntitlement(createdBy: String, assetId: String) = toModel(createdBy, assetId, null)
 
-fun EntitlementDto.toModelContractService(createdBy: String, contractId: String) = toModel(createdBy, null, contractId)
+fun EntitlementDto.toModelContractEntitlement(createdBy: String, contractId: String) = toModel(createdBy, null, contractId)
 
 fun EntitlementDto.toModel(createdBy: String, assetId: String?, contractId: String?) = Entitlement(
     id = id,
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory,
+    serviceStatus = serviceStatus,
     serviceDesc = serviceCategory?.description,
     createdBy = createdBy,
     updatedBy = createdBy,
@@ -59,11 +63,12 @@ fun EntitlementDto.toModel(createdBy: String, assetId: String?, contractId: Stri
     contractId = contractId
 )
 
-fun Entitlement.toServiceDto(): EntitlementDto = EntitlementDto (
+fun Entitlement.toEntitlementDto(): EntitlementDto = EntitlementDto (
     id = id,
-    serviceNbr = serviceNbr,
+    serviceNbr = serviceNbr!!,
     serviceCategory = serviceCategory,
-    serviceDesc = serviceCategory?.description,
+    serviceStatus = serviceStatus,
+    serviceDesc = serviceDesc,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt,

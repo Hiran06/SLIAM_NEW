@@ -1,11 +1,7 @@
 package com.r3.ncr.api.service.criteria
 
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.utils.ImpexUtil
+import com.r3.ncr.api.model.*
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.springframework.data.jpa.domain.Specification
@@ -15,7 +11,7 @@ import javax.persistence.criteria.Predicate
 object CriteriaSpecBuilderUtil {
 
     fun buildAssetSpecification(paramMap: Map<String, String>?): Specification<Asset?> {
-        return Specification<Asset?> { root, cq, criteriaBuilder ->
+        return Specification { root, _, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
 
             predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
@@ -25,6 +21,11 @@ object CriteriaSpecBuilderUtil {
                 if (!paramMap["status"].isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"),
                         AssetStatus.valueOf(paramMap["status"]!!))))
+                }
+
+                if (!paramMap["itemInstance"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("itemInstance"),
+                        paramMap["itemInstance"])))
                 }
 
                 if (!paramMap["productId"].isNullOrEmpty()) {
@@ -285,6 +286,35 @@ object CriteriaSpecBuilderUtil {
                 }
             }
 
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    fun buildEntitlementSpecification(paramMap: Map<String, String>?): Specification<Entitlement?> {
+        return Specification<Entitlement?> { root, cq, criteriaBuilder ->
+            val predicates: MutableList<Predicate> = ArrayList()
+
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
+            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
+
+            paramMap?.let{
+                if (!paramMap["serviceStatus"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("serviceStatus"), paramMap["serviceStatus"])))
+                }
+
+                if (!paramMap["serviceNbr"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("serviceNbr"), paramMap["serviceNbr"])))
+                }
+
+                if (!paramMap["assetId"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("assetId"), paramMap["assetId"])))
+                }
+
+                if (!paramMap["contractId"].isNullOrEmpty()) {
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("contractId"), paramMap["contractId"])))
+                }
+
+            }
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }

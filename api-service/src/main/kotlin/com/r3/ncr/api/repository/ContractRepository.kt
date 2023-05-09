@@ -1,9 +1,7 @@
 package com.r3.ncr.api.repository
 
-import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
-import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
