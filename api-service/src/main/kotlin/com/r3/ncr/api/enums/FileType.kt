@@ -5,6 +5,7 @@ enum class FileType {
     asset,
     contract,
     site,
+    customer_site,
     service_contract,
-    geotag
+    asset_geotag_scan
 }

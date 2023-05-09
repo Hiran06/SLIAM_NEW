@@ -72,6 +72,15 @@ data class Customer(
     @Column(name = "is_deleted")
     val isdeleted: Boolean = false,
 
+    @Column(name = "operating_unit")
+    val operatingUnit: String? = null,
+
+    @Column(name = "account_name")
+    val accountName: String? = null,
+
+    @Column(name = "ncr_industry")
+    val ncrIndustry: String? = null,
+
     @OneToMany(
         targetEntity = Asset::class,
         mappedBy = "customer",

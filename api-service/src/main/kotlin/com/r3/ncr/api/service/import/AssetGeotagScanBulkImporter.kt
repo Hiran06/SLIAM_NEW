@@ -3,24 +3,11 @@ package com.r3.ncr.api.service.import
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.Entitlement
-import com.r3.ncr.api.model.ServiceProvider
-import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
-import com.r3.ncr.api.repository.ServiceProviderRepository
 import com.r3.ncr.api.repository.SiteRepository
-import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.data.AssetRecord
-import com.r3.ncr.api.service.import.data.toModel
-import com.r3.ncr.api.service.import.data.toUpdatedModel
-import com.r3.ncr.api.utils.ImpexUtil
-import com.r3.ncr.cordapp.flows.toBooleanVal
-import com.r3.ncr.cordapp.states.ServiceCategory
-import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.slf4j.Logger
@@ -31,15 +18,14 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.time.Duration
 import java.time.LocalDateTime
-import java.util.*
 
 
 @Component
-class GeotagBulkImporter(private val assetService: AssetService,
-                         private val assetRepository: AssetRepository,
-                         private val customerRepository: CustomerRepository,
-                         private val siteRepository: SiteRepository) : BaseBulkImporter() {
-    private val logger: Logger = LoggerFactory.getLogger(GeotagBulkImporter::class.java)
+class AssetGeotagScanBulkImporter(private val assetService: AssetService,
+                                  private val assetRepository: AssetRepository,
+                                  private val customerRepository: CustomerRepository,
+                                  private val siteRepository: SiteRepository) : BaseBulkImporter() {
+    private val logger: Logger = LoggerFactory.getLogger(AssetGeotagScanBulkImporter::class.java)
 
     override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)

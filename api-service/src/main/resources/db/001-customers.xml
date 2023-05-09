@@ -15,13 +15,9 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="CONTACT_PERSON" type="VARCHAR2(100)">
-                <constraints nullable="false"/>
-            </column>
-
+            <column name="CONTACT_PERSON" type="VARCHAR2(100)" />
             <column name="PRIMARY_EMAIL" type="VARCHAR2(80)" />
             <column name="PRIMARY_PHONE" type="VARCHAR2(15)" />
-
             <column name="hq_addressline1" type="VARCHAR2(80)" />
             <column name="hq_addressline2" type="VARCHAR2(80)" />
             <column name="hq_state" type="VARCHAR2(40)" />
@@ -54,7 +50,9 @@
             <column name="IS_DELETED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="true"/>
             </column>
-
+            <column name="OPERATING_UNIT" type="VARCHAR2(20)" />
+            <column name="ACCOUNT_NAME" type="VARCHAR2(80)" />
+            <column name="NCR_INDUSTRY" type="VARCHAR2(20)" />
         </createTable>
         <addUniqueConstraint tableName="CUSTOMERS" columnNames="CUSTOMER_NBR"/>
     </changeSet>

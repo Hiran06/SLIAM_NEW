@@ -126,6 +126,6 @@ fun Asset.toAssetDto(): AssetDto {
         locationMismatched = locationMismatched,
         missingAttributes = missingAttributes?.split(","),
         serviceMismatched = serviceMismatched,
-        mismatchedContractNos = mismatchedServiceContracts?.split(",")
+        mismatchedContractNos = mismatchedContractNbrs?.split(",")
     )
 }

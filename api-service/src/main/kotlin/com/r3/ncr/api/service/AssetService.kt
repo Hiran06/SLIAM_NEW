@@ -198,7 +198,7 @@ class AssetServiceImpl(
                 }
                 else -> {}
             }
-            eventPublisher.publishAssetAuditEvent(assetId.toString())
+            eventPublisher.publishAssetAuditEvent(assetId)
             flowResult.code.toString()
         } else {
             throw DataIntegrityViolationException("Reason: Code- "+flowResult.code+" Message- "+flowResult.msg, flowResult.e)

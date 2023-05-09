@@ -21,12 +21,11 @@ import java.security.Principal
 
 @RestController
 @RequestMapping("/customers")
-class CustomerController(private var customerService: CustomerService, private var userService: KeycloakManagementService) {
+class CustomerController(private val customerService: CustomerService, private val userService: KeycloakManagementService) {
 
     private val logger: Logger = LoggerFactory.getLogger(CustomerController::class.java)
 
     @PostMapping
-    //@PreAuthorize("hasAuthority('ncr-admin')")
     fun createCustomer(principal: Principal?, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         logger.info("inside create customer()")
         return try {
@@ -46,7 +45,6 @@ class CustomerController(private var customerService: CustomerService, private v
     }
 
     @GetMapping
-    //@PreAuthorize("hasAuthority('ncr-admin')")
     fun listActiveCustomer(
         @RequestParam searchKeyword: String?,
         @RequestParam customerNbr: String?,
@@ -80,7 +78,6 @@ class CustomerController(private var customerService: CustomerService, private v
     }
 
     @GetMapping("/{customerId}")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getCustomerById(@PathVariable customerId: String): ResponseEntity<Any?> {
         logger.info("getting customer by id $customerId")
         return try {
@@ -97,7 +94,6 @@ class CustomerController(private var customerService: CustomerService, private v
     }
 
     @PutMapping("/{customerId}")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
     fun updateCustomer(@PathVariable customerId: String, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         logger.info("Updating customer by id $customerId")
         return try {
@@ -124,7 +120,6 @@ class CustomerController(private var customerService: CustomerService, private v
     }
 
     @DeleteMapping("/{customerId}")
-    //@PreAuthorize("hasAuthority('ncr-admin')")
     fun deleteCustomerById(@PathVariable customerId: String): ResponseEntity<Any> {
         logger.info("Deleting customer by id $customerId")
         return try {

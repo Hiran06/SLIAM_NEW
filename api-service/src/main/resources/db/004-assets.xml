@@ -101,7 +101,7 @@
             <column name="SERVICE_TAG" type="VARCHAR2(50)" />
             <column name="ASSET_DESCRIPTION" type="VARCHAR2(200)" />
             <column name="EXTERNAL_REF_NBR" type="VARCHAR2(50)" />
-
+            <column name="AUTO_MOVED" type="BOOLEAN" defaultValueBoolean="false" />
         </createTable>
     </changeSet>
 

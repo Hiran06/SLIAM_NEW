@@ -5,11 +5,13 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.Entitlement
+import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.ContractService
+import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
@@ -72,8 +74,6 @@ class ServiceContractBulkImporter(private val contractService: ContractService,
                 val serviceStartDate = csvRecord.get(85)
                 val serviceEndDate = csvRecord.get(86)
 
-                val mdmProductId = csvRecord.get(92)
-                val mdmProductDesc = csvRecord.get(93)
                 val subLineProductId = csvRecord.get(114)
                 val subLineStatus = csvRecord.get(115)
                 val subLinePreviousSerialNbr = csvRecord.get(116)
@@ -88,7 +88,17 @@ class ServiceContractBulkImporter(private val contractService: ContractService,
                 val subLineTerminationDate = csvRecord.get(131)
                 val subLinePreviousCustomerNbr = csvRecord.get(137)
                 val subLinePreviousSiteNbr = csvRecord.get(138)
-                val softwareKey = csvRecord.get(193)
+                val softwareKeyId = csvRecord.get(193)
+
+                val contractRecord = ContractRecord(contractNbr, ContractCategory.service, customerNbr, null, ContractStatus.Initialized, contractStartDate.toLocalDateTime().toLocalDate(), contractEndDate.toLocalDateTime().toLocalDate())
+                val assetRecord = AssetRecord(AssetType.ATM, subLineItemInstanceNbr, null, subLineProductId, subLineSerialNbr,
+                    softwareKeyId, null, false, customerNbr, "", serviceSiteNbr, false,
+                    emptyList(), null, null)
+
+                //TODO:: Based on field confirmation in MCN Import File, further upload task development taken care accordingly
+
+
+
 
                 executionStatus = true
                 successCount++

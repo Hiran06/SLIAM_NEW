@@ -107,7 +107,7 @@ data class Asset(
     val serviceMismatched: Boolean? = null,
 
     @Column(name = "mismatch_contract")
-    val mismatchedServiceContracts: String? = null,
+    val mismatchedContractNbrs: String? = null,
 
     @Column(name = "prev_customer_nbr")
     val previousCustomerNbr: String? = null,
@@ -125,7 +125,10 @@ data class Asset(
     val assetDescription: String? = null,
 
     @Column(name = "external_ref_nbr")
-    val externalRefNbr: String? = null
+    val externalRefNbr: String? = null,
+
+    @Column(name = "auto_moved")
+    val autoMoved: Boolean? = false
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(

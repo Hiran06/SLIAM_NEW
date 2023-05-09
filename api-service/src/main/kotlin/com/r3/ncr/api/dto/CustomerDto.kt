@@ -28,7 +28,8 @@ data class CustomerDto(
     val active: Boolean? = true,
     val assetCount: Int? = 0,
     val contractCount: Int? = 0,
-    val siteCount: Int? = 0
+    val siteCount: Int? = 0,
+    val autoMovedAssetCount: Int? = 0
 
 ) {
 

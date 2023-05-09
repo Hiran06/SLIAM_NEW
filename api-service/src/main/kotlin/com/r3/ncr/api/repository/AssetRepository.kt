@@ -47,8 +47,8 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set serviceMismatched = :serviceMismatched, mismatchedContracts= :mismatchedContracts, actionRequired = :actionRequired where id = :assetId")
-    fun setServiceMismatchAndContractAndActionRequired(assetId: String, mismatchedContracts: String, serviceMismatched: Boolean, actionRequired: Boolean)
+    @Query("update Asset set serviceMismatched = :serviceMismatched, mismatchedContractNbrs= :mismatchedContractNbrs, actionRequired = :actionRequired where id = :assetId")
+    fun setServiceMismatchAndContractAndActionRequired(assetId: String, mismatchedContractNbrs: String, serviceMismatched: Boolean, actionRequired: Boolean)
 
     @Query("select u.id from Asset u where u.isactive = true and u.isdeleted = false and (u.isretired is null or u.isretired = false) ")
     fun listAllActiveAssetId(): List<String>
