@@ -43,7 +43,7 @@ interface AssetService {
     fun listProposal(assetId: String, customerId: String?, proposalStatus: AssetProposalStatus? = AssetProposalStatus.Proposed, action: AssetProposalAction?, isCustomerActioned: Boolean): List<AssetProposalDto>?
     fun acceptAssetProposal(assetId: String, proposalId: String, updatedBy: String, isCustomerInitiated: Boolean): String
     fun rejectAssetProposal(assetId: String, proposalId: String, updatedBy: String, rejectionReason: String?, isCustomerInitiated: Boolean): String
-    fun onLedgerAssetCreateUpdate(asset: Asset, assetId: String): AssetIdentifier?
+    fun onLedgerAssetCreateUpdate(modifiedAsset: Asset, assetId: String): AssetIdentifier?
     fun listActivityHistoryByAsset(assetId: String, filterMap: Map<String, String>): List<AssetActivityDto>
 }
 
@@ -246,8 +246,8 @@ class AssetServiceImpl(
         }
     }
 
-    override fun onLedgerAssetCreateUpdate(asset: Asset, assetId: String): AssetIdentifier? {
-        val assetData: AssetData = asset.toAssetData(UUID.fromString(assetId))
+    override fun onLedgerAssetCreateUpdate(modifiedAsset: Asset, assetId: String): AssetIdentifier {
+        val assetData: AssetData = modifiedAsset.toAssetData(UUID.fromString(assetId))
         val flow: FlowHandle<FlowResult<AssetIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(AssetIssueUpdateFlow.Initiator::class.java, assetData)
         val flowResult = flow.returnValue.get()
         var assetIdentifier: AssetIdentifier? = null
@@ -255,9 +255,10 @@ class AssetServiceImpl(
             StatusCode.SUCCESS.code -> {
                 assetIdentifier = flowResult.result!!
                 logger.info("Flow succeeded for asset id ${assetIdentifier.assetId}")
+                assetRepository.save(modifiedAsset)
                 assetRepository.setLedgerId( assetId, assetIdentifier.ledgerId.toString())
                 assetRepository.updateStatus(assetId, assetIdentifier.status)
-                eventPublisher.publishAssetAuditEvent(assetId.toString())
+                eventPublisher.publishAssetAuditEvent(assetId)
             }
             StatusCode.DUPLICATE_ASSET.code -> {
                 logger.info("Flow aborted: ${flowResult.msg}")
@@ -392,7 +393,8 @@ class StubAssetService(
             status = AssetProposalStatus.Proposed,
             atDestination = if(asset.atDestination != modifiedAssetDto.atDestination) modifiedAssetDto.atDestination else null,
             site = if(asset.site?.id != modifiedAssetDto.site?.id) modifiedAssetDto.site else null,
-            customer = if(!isCustomerInitiated && modifiedAssetDto.customer?.id != asset.customer?.id) modifiedAssetDto.customer else asset.customer.toCustomerDto(),            softwareKeyId = if(modifiedAssetDto.softwareKeyId != asset.softwareKeyId) modifiedAssetDto.softwareKeyId else null,
+            customer = if(!isCustomerInitiated && modifiedAssetDto.customer?.id != asset.customer.id) modifiedAssetDto.customer else asset.customer.toCustomerDto(),
+            softwareKeyId = if(modifiedAssetDto.softwareKeyId != asset.softwareKeyId) modifiedAssetDto.softwareKeyId else null,
             retired = if(asset.isretired != modifiedAssetDto.retired) modifiedAssetDto.retired else null,
             contracts = if(contractUpdated) modifiedAssetDto.contracts.mapNotNull{it.contractNbr}.toList() else emptyList(),
             action = AssetProposalAction.UPDATE,
@@ -596,30 +598,45 @@ class StubAssetService(
         return StatusCode.SUCCESS.code.toString()
     }
 
-    override fun onLedgerAssetCreateUpdate(asset: Asset, assetId: String): AssetIdentifier? {
-        val status = if(asset.status == AssetStatus.Initialized
-            && asset.ledgerId?.isNotBlank() == true){
+    override fun onLedgerAssetCreateUpdate(modifiedAsset: Asset, assetId: String): AssetIdentifier {
+        val status = if(modifiedAsset.status == AssetStatus.Initialized
+            && modifiedAsset.ledgerId?.isNotBlank() == true){
                 AssetStatus.Updated
             }else{
                 AssetStatus.Initialized
             }
 
-        assetRepository.updateStatus(assetId, status)
+        val oldAsset: Asset = assetRepository.getOne(assetId)
+        val locationUpdated = oldAsset.site?.id != modifiedAsset.site?.id || modifiedAsset.atDestination != oldAsset.atDestination
+        val contractUpdated = !(modifiedAsset.contracts.map{it.contractNbr}.toList() equalsIgnoreOrder oldAsset.contracts.map{it.contractNbr}.toList())
+        val serviceUpdated = !(modifiedAsset.entitlements.map{it.serviceNbr}.toList() equalsIgnoreOrder oldAsset.entitlements.map{it.serviceNbr}.toList())
+        val ownerUpdated = modifiedAsset.customer?.id != oldAsset.customer?.id
+
         val assetActivityDto = AssetActivityDto(
             historyStateId = UUID.randomUUID().toString(),
-            services = asset.entitlements.map{it.serviceNbr!!},
+            services = if(serviceUpdated) modifiedAsset.entitlements.map{it.serviceNbr!!} else null,
             actionOwner = Parties.NCR.partyName,
             status = status,
             updatedAt = LocalDateTime.now(),
-            contracts = null,
-            atDestination = asset.atDestination,
-            site = asset.site?.toSiteDto(),
-            customer = CustomerDto(asset.customer?.id, asset.customer?.customerNbr, asset.customer?.customerName),
-            softwareKeyId = asset.softwareKeyId
+            contracts = if(contractUpdated) modifiedAsset.contracts.map{it.contractNbr} else null,
+            atDestination = if(modifiedAsset.atDestination != oldAsset.atDestination) modifiedAsset.atDestination else null,
+            site = if(locationUpdated) modifiedAsset.site?.toSiteDto() else oldAsset.site?.toSiteDto(),
+            customer = if(ownerUpdated) CustomerDto(modifiedAsset.customer?.id, modifiedAsset.customer?.customerNbr, modifiedAsset.customer?.customerName) else CustomerDto(oldAsset.customer?.id, oldAsset.customer?.customerNbr, oldAsset.customer?.customerName),
+            softwareKeyId = if(modifiedAsset.softwareKeyId != oldAsset.softwareKeyId) modifiedAsset.softwareKeyId else null,
+            locationUpdated = locationUpdated,
+            contractUpdated = contractUpdated,
+            serviceUpdated = serviceUpdated,
+            ownerUpdated = ownerUpdated
         )
+
         addToHistory(UUID.fromString(assetId), assetActivityDto)
+        assetRepository.save(modifiedAsset)
+        if(modifiedAsset.ledgerId.isNullOrBlank()){
+            assetRepository.setLedgerId(assetId, UUID.randomUUID().toString())
+        }
+        assetRepository.updateStatus(assetId, status)
         eventPublisher.publishAssetAuditEvent(assetId)
-        return AssetIdentifier(UUID.fromString(asset.id), UUID.randomUUID(), status)
+        return AssetIdentifier(UUID.fromString(modifiedAsset.id), UUID.randomUUID(), status)
     }
 
     override fun listActivityHistoryByAsset(assetId: String, filterMap: Map<String, String>): List<AssetActivityDto> {
