@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import { UserOutlined } from '@ant-design/icons';
 import {
@@ -26,27 +26,41 @@ const NCRUserProfile = () => {
   const [itemDisabled, setItemDisabled] = useState<boolean>(true);
   const userData = sessionStorage.getItem('user');
   const [user, setUser] = useState<any>(userData ? JSON.parse(userData) : null);
+  const [newPass, setNewPass] = useState<any>();
+  const errRef = useRef<HTMLParagraphElement>(null);
+  const [errMsg, setErrMsg] = useState<string>('');
 
   const checkPassword = (str: string) => {
     const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const lowercase = 'abcdefghijklmnopqrstuvwxyz';
+    const number = '1234567890';
     const special = '!@#$%^&*()+-_[]{}?/.,<>`~';
+    let containsUpper = false;
+    let containsLower = false;
+    let containsNumber = false;
+    let containsSpecial = false;
 
     if (str.length < 8) {
       return false;
     }
     for (let i = 0; i < str.length; i += 1) {
-      if (
-        !(
-          uppercase.includes(str[i]) ||
-          lowercase.includes(str[i]) ||
-          special.includes(str[i])
-        )
-      ) {
-        return false;
+      if (uppercase.includes(str[i])) {
+        containsUpper = true;
+      }
+      if (lowercase.includes(str[i])) {
+        containsLower = true;
+      }
+      if (number.includes(str[i])) {
+        containsNumber = true;
+      }
+      if (special.includes(str[i])) {
+        containsSpecial = true;
       }
     }
-    return true;
+    if (containsUpper && containsLower && containsNumber && containsSpecial) {
+      return true;
+    }
+    return false;
   };
 
   const updateUserPassword = async (passwordData: any) => {
@@ -60,9 +74,15 @@ const NCRUserProfile = () => {
         }).then((response) => {
           console.log(response);
         });
+        setItemDisabled(!itemDisabled);
+        setErrMsg('');
       } else {
+        setErrMsg(
+          'Password must include at least one uppercase, one lowercase, one number, one special character, and be at least 8 characters long'
+        );
+        errRef.current?.focus();
         throw new Error(
-          'Password must include at least one uppercase, one lowercase, one special character, and be at least 8 characters long'
+          'Password must include at least one uppercase, one lowercase, one number, one special character, and be at least 8 characters long'
         );
       }
     } catch (error) {
@@ -132,13 +152,28 @@ const NCRUserProfile = () => {
             </li>
             <li>Password</li>
             <li>
-              <Input placeholder="Enter New Password" disabled={itemDisabled} />
+              <p
+                ref={errRef}
+                className={errMsg ? 'text-red-400' : 'hidden'}
+                aria-live="assertive"
+              >
+                {errMsg}
+              </p>
+              <Input
+                placeholder="Enter New Password"
+                disabled={itemDisabled}
+                onChange={(e) => setNewPass(e.target.value)}
+              />
             </li>
           </ul>
           <Button
             type="primary"
             size="middle"
-            onClick={() => setItemDisabled(!itemDisabled)}
+            onClick={
+              itemDisabled
+                ? () => setItemDisabled(!itemDisabled)
+                : () => updateUserPassword(newPass)
+            }
           >
             {itemDisabled ? 'Update Info' : 'Save'}
           </Button>
