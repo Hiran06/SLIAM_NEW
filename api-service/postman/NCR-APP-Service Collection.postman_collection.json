@@ -556,7 +556,7 @@
 					"response": []
 				},
 				{
-					"name": "List All Active Customer",
+					"name": "List Customer",
 					"protocolProfileBehavior": {
 						"disableBodyPruning": true
 					},
@@ -763,7 +763,7 @@
 					"response": []
 				},
 				{
-					"name": "List All Active Site",
+					"name": "List Site",
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -820,7 +820,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corporation\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Accepted\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": \"{{geotag}}\",\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
+							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corporation\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": [{{$randomLatitude}}, {{$randomLongitude}}],\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1083,7 +1083,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/history?customerId&status&locationUpdated&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
+							"raw": "{{url}}/assets/{{assetId}}/history?customerId&status&locationUpdated=&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
 							"host": [
 								"{{url}}"
 							],
@@ -1103,7 +1103,7 @@
 								},
 								{
 									"key": "locationUpdated",
-									"value": null
+									"value": ""
 								},
 								{
 									"key": "softwareKeyId",
@@ -1772,7 +1772,57 @@
 					"response": []
 				},
 				{
-					"name": "ServiceContract-Extract Bulk Import",
+					"name": "v2.Customer-Site-Date Bulk Import",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"contentType": "",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/v3.0/Import/CDM Sample Data.csv"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/customer-site-import",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"customer-site-import"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "v2.ServiceContract-Extract Bulk Import",
 					"event": [
 						{
 							"listen": "prerequest",
@@ -1822,7 +1872,7 @@
 					"response": []
 				},
 				{
-					"name": "GeoTag-Extract Bulk Import",
+					"name": "v2.GeoTag-Extract Bulk Import",
 					"event": [
 						{
 							"listen": "prerequest",
@@ -1853,26 +1903,26 @@
 									"key": "file",
 									"contentType": "",
 									"type": "file",
-									"src": []
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/v3.0/Import/US Bank 2022 Geotag Sample.xlsx"
 								}
 							]
 						},
 						"url": {
-							"raw": "{{url}}/impex/import/geotag",
+							"raw": "{{url}}/impex/import/asset-geotag-scan",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"impex",
 								"import",
-								"geotag"
+								"asset-geotag-scan"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Customer Bulk Import",
+					"name": "v1.Customer Bulk Import",
 					"event": [
 						{
 							"listen": "prerequest",
@@ -1922,7 +1972,7 @@
 					"response": []
 				},
 				{
-					"name": "Site Bulk Import",
+					"name": "v1.Site Bulk Import",
 					"event": [
 						{
 							"listen": "test",
@@ -1943,7 +1993,7 @@
 								{
 									"key": "file",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/site-sample.csv"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/site-sample.csv"
 								}
 							]
 						},
@@ -1962,7 +2012,7 @@
 					"response": []
 				},
 				{
-					"name": "Asset Bulk Import",
+					"name": "v1.Asset Bulk Import",
 					"event": [
 						{
 							"listen": "test",
@@ -1983,7 +2033,7 @@
 								{
 									"key": "file",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/asset-sample.csv"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/asset-sample.csv"
 								}
 							]
 						},
@@ -2002,7 +2052,7 @@
 					"response": []
 				},
 				{
-					"name": "Contract Bulk Import",
+					"name": "v1.Contract Bulk Import",
 					"event": [
 						{
 							"listen": "test",
@@ -2023,7 +2073,7 @@
 								{
 									"key": "file",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/contract-sample.csv"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/contract-sample.csv"
 								}
 							]
 						},
