@@ -72,7 +72,7 @@ const SingleAsset = () => {
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
   const [openSearchModal, setOpenSearchModal] = useState(false);
-  const [selectedSite, setSelectedSite] = useState<SiteType>();
+  const [selectedSite, setSelectedSite] = useState<any>();
 
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -174,32 +174,7 @@ const SingleAsset = () => {
 
   const selectSiteForForm = (id: string) => {
     console.log(id, 'id');
-    setSelectedSite({
-      addressLine1: '',
-      addressLine2: null,
-      branchNo: '',
-      channelOrgCode: '',
-      city: '',
-      country: '',
-      createdAt: '',
-      customerId: '',
-      geotag: '',
-      name: '',
-      ncrSiteId: '',
-      originalCorp: '',
-      postalCode: '',
-      province: '',
-      serviceLocationCode: '',
-      siteDuns: '',
-      sitePrefLang: '',
-      sitePulse: false,
-      siteStatus: '',
-      siteUsage: '',
-      state: '',
-      updatedAt: '',
-      id,
-    });
-    console.log('the site', selectedSite);
+    setSelectedSite(id);
     setOpenSearchModal(false);
     setValue('site.id', id, { shouldValidate: true });
   };
@@ -630,51 +605,58 @@ const SingleAsset = () => {
             </Radio.Group>
           </Form.Item>
           <Form.Item label="Site ID">
-            <div className="search-field">
-              <Input
-                placeholder="Enter Site Number"
-                aria-required="true"
-                value={singleAsset?.site?.id}
-                onClick={() => setOpenSearchModal(true)}
-                onChange={(e) =>
-                  setSingleAsset({
-                    ...singleAsset!,
-                    site: {
-                      id: e.target.value,
-                      addressLine1: '',
-                      addressLine2: null,
-                      branchNo: '',
-                      channelOrgCode: '',
-                      city: '',
-                      country: '',
-                      createdAt: '',
-                      customerId: '',
-                      geotag: '',
-                      name: '',
-                      ncrSiteId: '',
-                      originalCorp: '',
-                      postalCode: '',
-                      province: '',
-                      serviceLocationCode: '',
-                      siteDuns: '',
-                      sitePrefLang: '',
-                      sitePulse: false,
-                      siteStatus: '',
-                      siteUsage: '',
-                      state: '',
-                      updatedAt: '',
-                    },
-                  })
-                }
-              />
-              <Button
-                size="large"
-                type="primary"
-                onClick={() => setOpenSearchModal(true)}
-              >
-                Search
-              </Button>
-            </div>
+            <Controller
+              name="site.id"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <div className="search-field">
+                  <Input
+                    {...field}
+                    placeholder="Enter Site Number"
+                    aria-required="true"
+                    onClick={() => setOpenSearchModal(true)}
+                    onChange={(e) =>
+                      setSingleAsset({
+                        ...singleAsset!,
+                        site: {
+                          id: e.target.value,
+                          addressLine1: '',
+                          addressLine2: null,
+                          branchNo: '',
+                          channelOrgCode: '',
+                          city: '',
+                          country: '',
+                          createdAt: '',
+                          customerId: '',
+                          geotag: '',
+                          name: '',
+                          ncrSiteId: '',
+                          originalCorp: '',
+                          postalCode: '',
+                          province: '',
+                          serviceLocationCode: '',
+                          siteDuns: '',
+                          sitePrefLang: '',
+                          sitePulse: false,
+                          siteStatus: '',
+                          siteUsage: '',
+                          state: '',
+                          updatedAt: '',
+                        },
+                      })
+                    }
+                  />
+                  <Button
+                    size="large"
+                    type="primary"
+                    onClick={() => setOpenSearchModal(true)}
+                  >
+                    Search
+                  </Button>
+                </div>
+              )}
+            />
           </Form.Item>
         </Form>
       </Drawer>
