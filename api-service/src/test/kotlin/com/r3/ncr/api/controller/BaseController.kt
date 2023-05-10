@@ -5,7 +5,6 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.service.KeycloakManagementService
-import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
@@ -55,6 +54,7 @@ abstract class BaseController {
     fun sampleContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {
         return ContractDto(
             contractNbr = "CTR-"+ Random().nextInt(),
+            contractModifier = "R"+ Random().nextInt(),
             customer = CustomerDto(customerId),
             ncrId = "Test-"+ Random().nextInt(),
             startDate = LocalDate.now(),

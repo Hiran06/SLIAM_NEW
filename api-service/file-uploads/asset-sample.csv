@@ -1,19 +1,19 @@
-Asset Type,Item Instance,Manufacturer,Product Id,Serial Nbr,Software Key Id,Owner,Is Retired,Customer No,Current Test Site id,At Destination,Services,Scan Latitude,Scan Longitude
+Asset Type,Item Instance,Manufacturer,Product Id,Serial Nbr,Software Key Id,Owner,Is Retired,Customer No,NCR Site id,At Destination,Services,Scan Latitude,Scan Longitude
 String,String,String,String,String,String,String,Boolean,String,String,Boolean,String,String,String
 10,20,50,20,20,20,20,1,36,10,1,,15,15
 Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Non-Mandatory,Non-Mandatory,Mandatory,Non-Mandatory,Non-Mandatory,Non-Mandatory
 Type of Asset: atm ,Unique Asset instance Id,The manufacturer of the asset,Product line ID (forms primary key together with the serial Number at Test),"Serial number, unique per product line ID",Software identifier,The owner of the asset. ,Flag whether the asset is retired (i.e. no longer in service),"Here, NULL value signifies the availability of Asset for the New Contract",Current Test Site Id,Is present at Destination?,All the Associated Service No's in comma separated,24.574403,-80.415523
-ATM,,TestM,2016-0900-6000,94-49242566,v1.01,TestOwner,FALSE,574,10006887,Yes,"atm_installation,atm_reloc,cash_replenishment",24.574403,-80.415523
-ATM,,TestM,2016-2000-6000,94-45479466,,TestOwner,FALSE,574,10006887,Yes,atm_reloc,24.574403,-80.415523
-ATM,35154049,TestM,2016-2000-6000,94-46870481,,TestOwner,FALSE,574,10006887,Yes,"atm_installation,atm_reloc,cash_replenishment,repairs",24.574403,-80.415523
-ATM,37882159,TestM,2016-2000-6000,83-48146096,v1.04,TestOwner,FALSE,574,10006887,Yes,"atm_reloc,cash_replenishment,repairs",24.574403,-80.415523
-ATM,,TestM,2016-2000-6000,83-48146139,v3.05,TestOwner,FALSE,574,10006887,Yes,"atm_installation,atm_reloc,cash_replenishment,repairs",24.574403,-80.415523
-ATM,,TestM,2016-2000-6000,83-48146124,,TestOwner,FALSE,574,10006887,Yes,atm_reloc,24.574403,-80.415523
-ATM,,TestM,2016-2000-6000,83-48146120,v1.07,TestOwner,FALSE,574,10006887,Yes,"atm_reloc,cash_replenishment,repairs",24.574403,-80.415523
-ATM,37903445,TestM,2016-2000-6000,83-48146126,v2.08,TestOwner,FALSE,574,10006887,Yes,"atm_installation,atm_reloc,cash_replenishment,repairs",24.574403,-80.415523
-ATM,37903448,TestM,2016-2000-6000,83-48146136,,TestOwner,FALSE,574,10006887,Yes,"atm_installation,atm_reloc,cash_replenishment,repairs",24.574403,-80.415523
-ATM,,TestM,2016-2000-6000,83-48146131,v1.10,TestOwner,FALSE,574,10006887,Yes,"atm_reloc,cash_replenishment,repairs",24.574403,-80.415523
-ATM,,TestM,2016-2000-6000,83-48146127,v1.11,TestOwner,FALSE,574,10006887,Yes,"atm_installation,atm_reloc,cash_replenishment,repairs",24.574403,-80.415523
-ATM,37903451,TestM,2016-2000-6000,83-48146128,v2.12,TestOwner,FALSE,574,10006887,Yes,atm_reloc,24.574403,-80.415523
-ATM,37903452,TestM,2016-2000-6000,83-48146138,,TestOwner,FALSE,574,10006887,Yes,"atm_reloc,cash_replenishment,repairs",24.574403,-80.415523
-ATM,37903453,TestM,2016-2000-6000,83-48146113,v5.2,TestOwner,FALSE,574,10006887,Yes,"atm_installation,atm_reloc,cash_replenishment,repairs",24.574403,-80.415523
+ATM,3253155,TestM,2016-0900-6000,94-49242566,v1.01,TestOwner,FALSE,574,10013948,Yes,"2,14,21,52,17,57,322",24.574403,-80.415523
+ATM,3253155,TestM,2016-2000-6000,94-45479466,,TestOwner,FALSE,574,10013948,Yes,"2,14,21,52,17,57,322",24.574403,-80.415523
+ATM,35154049,TestM,2016-2000-6000,94-46870481,,TestOwner,FALSE,574,10013948,Yes,"3,25,13,57,57,322",24.574403,-80.415523
+ATM,37882159,TestM,2016-2000-6000,83-48146096,v1.04,TestOwner,FALSE,574,10013948,Yes,"2,14,21,52,17,57,322",24.574403,-80.415523
+ATM,37882159,TestM,2016-2000-6000,83-48146139,v3.05,TestOwner,FALSE,574,10013948,Yes,"2,14,21,52,17,57,322",24.574403,-80.415523
+ATM,37882159,TestM,2016-2000-6000,83-48146124,,TestOwner,FALSE,574,10013948,Yes,"2,14,21,52,17,57,322",24.574403,-80.415523
+ATM,37882159,TestM,2016-2000-6000,83-48146120,v1.07,TestOwner,FALSE,574,10013948,Yes,"3,25,13,57,57,322",24.574403,-80.415523
+ATM,37903445,TestM,2016-2000-6000,83-48146126,v2.08,TestOwner,FALSE,574,10013948,Yes,"3,25,13,57,57,322",24.574403,-80.415523
+ATM,37903448,TestM,2016-2000-6000,83-48146136,,TestOwner,FALSE,574,10013948,Yes,"3,25,13,57,57,322",24.574403,-80.415523
+ATM,37903448,TestM,2016-2000-6000,83-48146131,v1.10,TestOwner,FALSE,574,10013948,Yes,"3,25,13,57,57,322",24.574403,-80.415523
+ATM,37903448,TestM,2016-2000-6000,83-48146127,v1.11,TestOwner,FALSE,574,10013948,Yes,"2,14,21,52,17,57,322",24.574403,-80.415523
+ATM,37903451,TestM,2016-2000-6000,83-48146128,v2.12,TestOwner,FALSE,574,10013948,Yes,"2,14,21,52,17,57,322",24.574403,-80.415523
+ATM,37903452,TestM,2016-2000-6000,83-48146138,,TestOwner,FALSE,574,10013948,Yes,"2,14,21,52,17,57,322",24.574403,-80.415523
+ATM,37903453,TestM,2016-2000-6000,83-48146113,v5.2,TestOwner,FALSE,574,10013948,Yes,"2,14,21,52,17,57,322",24.574403,-80.415523

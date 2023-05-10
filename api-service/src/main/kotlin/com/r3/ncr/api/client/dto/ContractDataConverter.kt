@@ -6,7 +6,6 @@ import com.r3.ncr.api.dto.CustomerDto
 import net.corda.core.contracts.StateAndRef
 import com.r3.ncr.api.dto.EntitlementDto
 import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.cordapp.states.contract.*
 import java.util.UUID
 
@@ -16,7 +15,7 @@ fun ContractDto.toContractData(contractId: UUID): ContractData =
         contractNbr = contractNbr!!,
         customerId = UUID.fromString(customer?.id),
         assets = assets.map{ it.serialNbr!! },
-        services = services.map{ it.serviceCategory!! }
+        services = services.map{ it.serviceNbr!! }
     )
 
 fun Contract.toContractData(contractId: UUID): ContractData =
@@ -25,7 +24,7 @@ fun Contract.toContractData(contractId: UUID): ContractData =
         contractNbr = contractNbr,
         customerId = UUID.fromString(customer?.id),
         assets = assets.map{ it.serialNbr!! },
-        services = entitlements.map{ it.serviceCategory!! }
+        services = entitlements.map{ it.serviceNbr!! }
     )
 
 fun ContractState.toContractDto(): ContractDto =
@@ -44,7 +43,7 @@ fun ContractDto.toContractUpdateData(): ContractUpdateData =
         contractId = UUID.fromString(id),
         customerId = UUID.fromString(customer?.id),
         assets = assets.map{ it.serialNbr!! },
-        services = services.map{ it.serviceCategory!! }
+        services = services.map{ it.serviceNbr!! }
     )
 
 fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =
@@ -52,6 +51,7 @@ fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =
         id = contractId.toString(),
         proposalId = linearId.id.toString(),
         contractNbr = null,
+        contractModifier = null,
         customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
         ncrId = null,
         status = contractStatus,

@@ -28,7 +28,8 @@ data class CustomerDto(
     val active: Boolean? = true,
     val assetCount: Int? = 0,
     val contractCount: Int? = 0,
-    val siteCount: Int? = 0
+    val siteCount: Int? = 0,
+    val autoMovedAssetCount: Int? = 0
 
 ) {
 
@@ -64,17 +65,17 @@ fun CustomerDto.toModel(createdBy: String) = Customer(
     id = id,
     customerNbr = customerNbr!!,
     customerName = customerName!!,
-    contactPerson = contactPerson!!,
-    primaryEmail = primaryEmail!!,
-    primaryPhone = primaryPhone!!,
-    hqAddressline1 = hqAddressline1!!,
-    hqAddressline2 = hqAddressline2!!,
+    contactPerson = contactPerson,
+    primaryEmail = primaryEmail,
+    primaryPhone = primaryPhone,
+    hqAddressline1 = hqAddressline1,
+    hqAddressline2 = hqAddressline2,
     hqState = hqState,
     hqCity = hqCity,
     hqProvince = hqProvince,
-    hqPostalcode = hqPostalcode!!,
+    hqPostalcode = hqPostalcode,
     hqCounty = hqCounty,
-    hqCountry = hqCountry!!,
+    hqCountry = hqCountry,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),

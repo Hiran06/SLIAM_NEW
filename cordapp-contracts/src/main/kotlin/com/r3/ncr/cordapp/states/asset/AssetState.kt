@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.states.asset
 
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.states.ServiceCategory
 import net.corda.core.contracts.BelongsToContract
 import net.corda.core.contracts.LinearState
 import net.corda.core.contracts.UniqueIdentifier
@@ -19,15 +18,18 @@ data class AssetState(
 
     val status: AssetStatus,
     val assetId: UUID,
+    val itemInstanceNbr: String,
     val productId: String,
     val serialNbr: String,
+    val previousCustomerNbr: String? = null,
+    val previousSiteNbr: String? = null,
     val customerId: UUID?,
     val serviceProviderId: UUID?,
     val siteId: UUID?,
     val softwareKeyId: String?,
     val retired: Boolean = false,
     val atDestination: Boolean = false,
-    val services: List<ServiceCategory> = emptyList(),
+    val services: List<String> = emptyList(),
     val contracts: List<String> = emptyList(),
 
     val locationUpdated: Boolean = false,
@@ -49,12 +51,15 @@ data class AssetState(
             return NcrSchemaV1.PersistentAsset(
                 assetId,
                 status,
+                itemInstanceNbr,
                 productId,
                 serialNbr,
                 serviceProviderId,
                 customerId,
                 softwareKeyId,
                 siteId,
+                previousCustomerNbr,
+                previousSiteNbr,
                 atDestination,
                 retired,
                 locationUpdated,
@@ -78,24 +83,25 @@ data class AssetState(
 @CordaSerializable
 data class AssetData(
     val assetId: UUID,
+    val itemInstanceNbr: String,
     val productId: String,
     val serialNbr: String,
     val serviceProviderId: UUID?,
     val siteId: UUID?,
     val customerId: UUID?,
+    val previousCustomerNbr: String? = null,
+    val previousSiteNbr: String? = null,
     val softwareKeyId: String?,
     val atDestination: Boolean? = false,
     val retired: Boolean? = false,
-    val services: List<ServiceCategory> = emptyList(),
+    val services: List<String> = emptyList(),
     val contracts: List<String> = emptyList()
   )
 
 @CordaSerializable
 enum class AssetStatus {
-    OffLedgerCreated,
     PendingApproval,
     Initialized,
-    OffLedgerUpdated,
     Updated,
     Retired,
     Rejected

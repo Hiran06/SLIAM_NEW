@@ -84,7 +84,7 @@ class ContractServiceImpl(
                 endDate = modifiedContractDto.endDate?:contract.endDate,
                 updatedBy = modifiedContractDto.updatedBy,
                 updatedAt = LocalDateTime.now(),
-                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceCategory, contractId, null) }.toMutableSet()?: mutableSetOf()
+                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceNbr, contractId, null) }.toMutableSet()
             )
         )
 
@@ -185,7 +185,7 @@ class StubContractService(
                 endDate = modifiedContractDto.endDate?:contract.endDate,
                 updatedBy = proposedBy,
                 updatedAt = LocalDateTime.now(),
-                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceCategory, contractId, null) }.toMutableSet()
+                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceNbr, contractId, null) }.toMutableSet()
             )
         )
         return contractUpdated.id!!
@@ -205,16 +205,11 @@ class StubContractService(
     }
 
     override fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier {
-        val status = when (contract.status) {
-            ContractStatus.OffLedgerCreated -> {
-                ContractStatus.Initialized
-            }
-            ContractStatus.OffLedgerUpdated -> {
-                ContractStatus.Updated
-            }
-            else -> {
-                throw DataIntegrityViolationException("contract not in valid Status ${contract.status}")
-            }
+        val status = if(contract.status == ContractStatus.Initialized
+            && contract.ledgerId?.isNotBlank() == true){
+            ContractStatus.Updated
+        }else{
+            ContractStatus.Initialized
         }
 
         contractRepository.updateStatus(contractId, status)

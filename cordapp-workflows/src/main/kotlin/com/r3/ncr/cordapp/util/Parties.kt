@@ -7,7 +7,7 @@ enum class Parties(val partyName: String) {
     CLIENT("Client");
 
     fun getX500Name() : CordaX500Name{
-        return CordaX500Name(partyName, "NCR", "US")
+        return CordaX500Name(partyName, "London", "GB")
     }
 
     fun getAccountName(acctName: String) : String {

@@ -1,6 +1,5 @@
 package com.r3.ncr.api.service.import.data
 
-import com.r3.ncr.api.dto.CustomerDto
 import com.r3.ncr.api.model.Customer
 import java.time.LocalDateTime
 
@@ -8,18 +7,21 @@ data class CustomerRecord(
 
     val customerNbr: String?,
     val customerName: String?,
-    val contactPerson: String?,
-    val primaryEmail: String?,
-    val primaryPhone: String?,
-    val hqAddressLine1: String?,
-    val hqAddressLine2: String?,
-    val hqState: String?,
-    val hqCity: String?,
-    val hqProvince: String?,
-    val hqPostalCode: String?,
-    val hqCounty: String?,
-    val hqCountry: String?,
-    val active: Boolean
+    val operatingUnit: String? = null,
+    val accountName: String? = null,
+    val ncrIndustry: String? = null,
+    val contactPerson: String? = null,
+    val primaryEmail: String? = null,
+    val primaryPhone: String? = null,
+    val hqAddressLine1: String? = null,
+    val hqAddressLine2: String? = null,
+    val hqState: String? = null,
+    val hqCity: String? = null,
+    val hqProvince: String? = null,
+    val hqPostalCode: String? = null,
+    val hqCounty: String? = null,
+    val hqCountry: String? = null,
+    val active: Boolean? = true
 
 )
 
@@ -42,29 +44,35 @@ fun CustomerRecord.toModel(createdBy: String) = Customer(
     updatedBy = createdBy,
     createdAt = LocalDateTime.now(),
     updatedAt = LocalDateTime.now(),
-    isactive = active,
-    isdeleted = false
+    isactive = active ?: false,
+    isdeleted = false,
+    operatingUnit = operatingUnit,
+    accountName = accountName,
+    ncrIndustry = ncrIndustry
 )
 
 fun Customer.toUpdatedModel(modifiedBy: String, customerRecord: CustomerRecord) = Customer(
     id = id,
     customerNbr = customerNbr,
     customerName = customerRecord.customerName!!,
-    contactPerson = customerRecord.contactPerson!!,
-    primaryEmail = customerRecord.primaryEmail!!,
-    primaryPhone = customerRecord.primaryPhone!!,
-    hqAddressline1 = customerRecord.hqAddressLine1!!,
-    hqAddressline2 = customerRecord.hqAddressLine2!!,
+    contactPerson = customerRecord.contactPerson,
+    primaryEmail = customerRecord.primaryEmail,
+    primaryPhone = customerRecord.primaryPhone,
+    hqAddressline1 = customerRecord.hqAddressLine1,
+    hqAddressline2 = customerRecord.hqAddressLine2,
     hqState = customerRecord.hqState,
     hqCity = customerRecord.hqCity,
     hqProvince = customerRecord.hqProvince,
-    hqPostalcode = customerRecord.hqPostalCode!!,
-    hqCounty = customerRecord.hqCounty!!,
-    hqCountry = customerRecord.hqCountry!!,
+    hqPostalcode = customerRecord.hqPostalCode,
+    hqCounty = customerRecord.hqCounty,
+    hqCountry = customerRecord.hqCountry,
     createdBy = createdBy,
     updatedBy = modifiedBy,
     createdAt = createdAt,
     updatedAt = LocalDateTime.now(),
-    isactive = customerRecord.active,
-    isdeleted = false
+    isactive = customerRecord.active?: false,
+    isdeleted = false,
+    operatingUnit = operatingUnit,
+    accountName = accountName,
+    ncrIndustry = ncrIndustry
 )

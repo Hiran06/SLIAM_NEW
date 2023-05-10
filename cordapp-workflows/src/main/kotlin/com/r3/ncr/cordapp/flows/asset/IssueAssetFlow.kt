@@ -42,9 +42,12 @@ object IssueAssetFlow {
             val outputAsset = AssetState(
                 status = AssetStatus.Initialized,
                 assetId = assetId,
+                itemInstanceNbr = assetData.itemInstanceNbr,
                 productId = assetData.productId,
                 serialNbr = assetData.serialNbr,
                 customerId = assetData.customerId,
+                previousCustomerNbr = assetData.previousCustomerNbr,
+                previousSiteNbr = assetData.previousSiteNbr,
                 serviceProviderId = assetData.serviceProviderId,
                 softwareKeyId = assetData.softwareKeyId,
                 siteId = assetData.siteId,
