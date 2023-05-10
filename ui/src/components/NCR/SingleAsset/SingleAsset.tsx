@@ -670,7 +670,7 @@ const SingleAsset = () => {
         </form>
       </Drawer>
       <Modal
-        title="Select Site1 "
+        title="Select Site "
         open={openSearchModal}
         onCancel={() => setOpenSearchModal(false)}
         width="80%"
@@ -684,7 +684,12 @@ const SingleAsset = () => {
           </Button>,
         ]}
       >
-        <ClientSitesTable tableAction={selectSiteForForm} siteSelector />
+        <ClientSitesTable
+          tableAction={selectSiteForForm}
+          siteSelector
+          customerId={singleAsset?.customer?.id!}
+          isCustomer
+        />
       </Modal>
       <Modal
         title="Retire Asset"
