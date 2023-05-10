@@ -57,9 +57,10 @@
             <column name="IS_DELETED" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="true"/>
             </column>
-
             <column name="FILE_ID" type="VARCHAR2(36)" />
             <column name="LEDGER_ID" type="VARCHAR2(36)" />
+            <column name="TERMINATION_DATE" type="TIMESTAMP" />
+            <column name="CONTRACT_MODIFIER" type="VARCHAR2(5)" />
         </createTable>
         <addUniqueConstraint tableName="CONTRACTS" columnNames="CONTRACT_NBR"/>
     </changeSet>

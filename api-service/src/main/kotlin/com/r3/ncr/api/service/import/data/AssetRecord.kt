@@ -2,7 +2,6 @@ package com.r3.ncr.api.service.import.data
 
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AssetType
-import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
 
@@ -20,7 +19,7 @@ data class AssetRecord(
     val serviceProviderNbr: String?,
     val ncrSiteId: String?,
     val atDestination: Boolean = false,
-    val services: List<ServiceCategory> = emptyList(),
+    val services: List<String> = emptyList(),
     val scanLatitude: String?,
     val scanLongitude: String?
 
@@ -53,7 +52,7 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, cus
     scanLongitude = scanLongitude
 )
 
-fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, customer: Customer?, serviceProvider: ServiceProvider?, site: Site?, entitlements: MutableSet<Entitlement>?, fileId: String, scanLatitude: String?, scanLongitude: String?) = Asset(
+fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, updatedCustomer: Customer?, serviceProvider: ServiceProvider?, updatedSite: Site?, entitlements: MutableSet<Entitlement>?, fileId: String, scanLatitude: String?, scanLongitude: String?) = Asset(
     id = id,
     assetType = assetRecord.assetType,
     itemInstance = assetRecord.itemInstance!!,
@@ -71,9 +70,9 @@ fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: A
     updatedAt = LocalDateTime.now(),
     isactive = true,
     isdeleted = false,
-    customer = customer,
+    customer = updatedCustomer,
     serviceProvider = serviceProvider,
-    site = site,
+    site = updatedSite,
     entitlements = entitlements?:mutableSetOf(),
     fileId = fileId,
     scanLatitude = scanLatitude,

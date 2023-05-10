@@ -17,12 +17,13 @@ data class AssetBuilder(
     var assetId: UUID = UUID.randomUUID(),
     val productId: String = "231-4158851",
     val serialNbr: String = "353-7431-63472-57",
+    val itemInstanceNbr: String = "67575502",
     var customerId: UUID? = UUID.randomUUID(),
     var serviceProviderId: UUID? = UUID.randomUUID(),
     var siteId: UUID? = UUID.randomUUID(),
     val softwareKeyId: String? = "v1.01",
     val retired: Boolean = false,
-    var services: List<ServiceCategory> = listOf(ServiceCategory.atm_installation, ServiceCategory.repairs),
+    var services: List<String> = listOf("323513","136153"),
     var contracts: List<String> = emptyList(),
     val atDestination: Boolean = false,
 
@@ -66,7 +67,7 @@ data class AssetBuilder(
         return this
     }
 
-    fun withServices(services: List<ServiceCategory>): AssetBuilder {
+    fun withServices(services: List<String>): AssetBuilder {
         this.services = services
         return this
     }
@@ -80,6 +81,7 @@ data class AssetBuilder(
         return AssetState (
             status = status,
             assetId = assetId,
+            itemInstanceNbr = itemInstanceNbr,
             productId = productId,
             serialNbr = serialNbr,
             customerId = customerId,
@@ -104,6 +106,7 @@ data class AssetBuilder(
 
 data class AssetDataBuilder(
     var assetId: UUID = UUID.randomUUID(),
+    val itemInstanceNbr: String = "65158851",
     val productId: String = "231-4158851",
     val serialNbr: String = "353-7431-63472-57",
     var customerId: UUID? = UUID.randomUUID(),
@@ -111,7 +114,7 @@ data class AssetDataBuilder(
     var siteId: UUID? = UUID.randomUUID(),
     val softwareKeyId: String? = "v1.01",
     val retired: Boolean = false,
-    var services: List<ServiceCategory> = listOf(ServiceCategory.atm_installation, ServiceCategory.repairs),
+    var services: List<String> = listOf("43734523","2235156"),
     var contracts: List<String> = emptyList(),
     val atDestination: Boolean = false
 ) {
@@ -141,7 +144,7 @@ data class AssetDataBuilder(
         return this
     }
 
-    fun withServices(services: List<ServiceCategory>): AssetDataBuilder {
+    fun withServices(services: List<String>): AssetDataBuilder {
         this.services = services
         return this
     }
@@ -149,6 +152,7 @@ data class AssetDataBuilder(
     fun build(): AssetData {
         return AssetData (
             assetId = assetId,
+            itemInstanceNbr = itemInstanceNbr,
             productId = productId,
             serialNbr = serialNbr,
             customerId = customerId,
@@ -180,7 +184,7 @@ data class AssetProposalStateBuilder(
     val retired: Boolean = false,
     val createdAt: LocalDateTime = LocalDateTime.now(),
     var updatedAt: LocalDateTime = LocalDateTime.now(),
-    var services: List<ServiceCategory> = listOf(ServiceCategory.atm_installation, ServiceCategory.repairs),
+    var services: List<String> = listOf("6521345", "342623"),
     var contracts: List<String> = emptyList(),
 
     var rejectionReason: String? = null,
@@ -224,7 +228,7 @@ data class AssetProposalStateBuilder(
         return this
     }
 
-    fun withServices(services: List<ServiceCategory>): AssetProposalStateBuilder {
+    fun withServices(services: List<String>): AssetProposalStateBuilder {
         this.services = services
         return this
     }
@@ -274,7 +278,7 @@ data class ContractStateBuilder (
     val contractNbr: String,
     var customerId: UUID = UUID.randomUUID(),
     var assets: List<String> = emptyList(),
-    var services: List<ServiceCategory> = listOf(ServiceCategory.atm_installation, ServiceCategory.repairs),
+    var services: List<String> = listOf("4265132", "6325137"),
 
     var actionOwner: String,
     val updatedAt: LocalDateTime?,
@@ -305,7 +309,7 @@ data class ContractStateBuilder (
         return this
     }
 
-    fun withServices(services: List<ServiceCategory>): ContractStateBuilder {
+    fun withServices(services: List<String>): ContractStateBuilder {
         this.services = services
         return this
     }

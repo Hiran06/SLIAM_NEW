@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.states.asset
 
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.states.ServiceCategory
 import net.corda.core.contracts.*
 import net.corda.core.identity.Party
 import net.corda.core.schemas.MappedSchema
@@ -25,7 +24,7 @@ data class AssetProposalState(
     val retired: Boolean? = false,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
-    val services: List<ServiceCategory> = emptyList(),
+    val services: List<String> = emptyList(),
     val contracts: List<String> = emptyList(),
 
     val rejectionReason: String? = null,
@@ -76,7 +75,7 @@ data class AssetUpdateData(
     val softwareKeyId: String?,
     val atDestination: Boolean? = false,
     val retired: Boolean? = false,
-    val services: List<ServiceCategory> = emptyList(),
+    val services: List<String> = emptyList(),
     val contracts: List<String> = emptyList(),
 
     val rejectionReason: String? = null,

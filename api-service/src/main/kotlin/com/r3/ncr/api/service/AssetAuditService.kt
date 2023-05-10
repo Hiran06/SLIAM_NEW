@@ -11,6 +11,7 @@ import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 
@@ -27,7 +28,8 @@ class AssetAuditServiceImpl(
     private val assetRepository: AssetRepository,
     private val siteRepository: SiteRepository,
     private val contractRepository: ContractRepository,
-    private val outboundApiService: OutboundApiService) : AssetAuditService{
+    private val outboundApiService: OutboundApiService,
+    @Value("\${valid-address-radius}") val validAddressRadius: String?) : AssetAuditService{
 
     companion object {
         val logger: Logger = LoggerFactory.getLogger(AssetAuditServiceImpl::class.java)
@@ -52,20 +54,20 @@ class AssetAuditServiceImpl(
     override fun auditSingleAsset(assetId: String): String {
         performMissingDataAudit(assetId)
         performEntitlementsMismatchAudit(assetId)
-        performLocationAudit(assetId)
+        performScannedLocationAudit(assetId)
         return assetId
     }
 
     private fun performEntitlementsMismatchAudit(assetId: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
         if(asset.contracts.isNotEmpty()){
-            val assetServices = asset.entitlements.map{it.serviceCategory}.toList()
+            val assetServices = asset.entitlements.map{it.serviceNbr}.toList()
             val contractIds = asset.contracts.map{it.id!!}.toList()
             val contractList: List<Contract>? = contractRepository.findByIdIn(contractIds)
             val mismatchedContract: MutableList<String> = mutableListOf()
             contractList?.forEach{ contract ->
                 val contractNbr = contract.contractNbr
-                val contractServices = contract.entitlements.map{it.serviceCategory}.toList()
+                val contractServices = contract.entitlements.map{it.serviceNbr}.toList()
                 if(!(assetServices equalsIgnoreOrder contractServices)){
                     mismatchedContract.add(contractNbr)
                     logger.info("contractNbr: $contractNbr contractServices: $contractServices, assetServices: $assetServices mismatched")
@@ -81,12 +83,14 @@ class AssetAuditServiceImpl(
         }
     }
 
-    private fun performLocationAudit(assetId: String) {
+    private fun performScannedLocationAudit(assetId: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
-        if(asset.site != null && !asset.scanLatitude.isNullOrBlank() && !asset.scanLongitude.isNullOrBlank() && asset.site.geotag != null && !asset.site.geotag.isNullOrBlank()){
-            val siteLatLong = asset.site.geotag.split(",")
-            val diffDistance = haversineDistance(asset.scanLatitude?.toDouble()!!, asset.scanLongitude?.toDouble()!!, siteLatLong[0].toDouble(), siteLatLong[1].toDouble())
-            if(diffDistance > 0.01){ //If range > 100meter
+        if(asset.site != null && !asset.scanLatitude.isNullOrBlank() && !asset.scanLongitude.isNullOrBlank()
+            && asset.site.latitude != null && !asset.site.latitude.isNullOrBlank() && asset.site.longitude != null && !asset.site.longitude.isNullOrBlank()){
+            val siteLatitude = asset.site.latitude
+            val siteLongitude = asset.site.latitude
+            val diffDistance = haversineDistance(asset.scanLatitude?.toDouble()!!, asset.scanLongitude?.toDouble()!!, siteLatitude.toDouble(), siteLongitude.toDouble())
+            if(diffDistance > validAddressRadius?.toDouble()!!){ //If range > permissable limit in meter
                 assetRepository.setLocationMismatchAndActionRequired(assetId, locationMismatched = true, actionRequired = true)
                 logger.info("diffDistance: $diffDistance")
             }

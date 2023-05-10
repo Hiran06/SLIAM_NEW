@@ -94,6 +94,14 @@
             <column name="MISSING_ATTRIBUTES" type="VARCHAR2(200)" />
             <column name="SERVICE_MISMATCHED" type="BOOLEAN" />
             <column name="MISMATCH_CONTRACT" type="VARCHAR2(200)" />
+
+            <column name="PREV_CUSTOMER_NBR" type="VARCHAR2(50)" />
+            <column name="PREV_SITE_NBR" type="VARCHAR2(20)" />
+            <column name="TERMINATION_DATE" type="TIMESTAMP" />
+            <column name="SERVICE_TAG" type="VARCHAR2(50)" />
+            <column name="ASSET_DESCRIPTION" type="VARCHAR2(200)" />
+            <column name="EXTERNAL_REF_NBR" type="VARCHAR2(50)" />
+            <column name="AUTO_MOVED" type="BOOLEAN" defaultValueBoolean="false" />
         </createTable>
     </changeSet>
 

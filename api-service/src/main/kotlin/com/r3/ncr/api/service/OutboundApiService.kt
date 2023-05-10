@@ -23,7 +23,7 @@ interface OutboundApiService {
 }
 
 @Service
-class OutboundApiServiceImpl(@Value("\${validate-address-apikey}") val validateAddressAPIkey: String?, private val isDevEnv: Boolean?) : OutboundApiService {
+class OutboundApiServiceImpl(@Value("\${validate-address-apikey}") val validateAddressAPIkey: String?) : OutboundApiService {
 
     companion object {
         val logger: Logger = LoggerFactory.getLogger(OutboundApiServiceImpl::class.java)
@@ -35,9 +35,6 @@ class OutboundApiServiceImpl(@Value("\${validate-address-apikey}") val validateA
             val validateAddressAPIUrl = "https://addressvalidation.googleapis.com/v1:validateAddress?key=$validateAddressAPIkey"
             val restTemplate = RestTemplate(getClientHttpRequestFactory())
             val headers = HttpHeaders()
-            if(isDevEnv == true){
-                headers["x-referer"] = listOf("https://developers-dot-devsite-v2-prod.appspot.com") //Temporary hack for testing purpose to use google map web platform api keys, bcz of no PS-Dev account available at the moment
-            }
             headers["Content-Type"] = listOf("application/json")
 
             val addressRequest = prepareAddressRequestPayload(site)
@@ -49,7 +46,6 @@ class OutboundApiServiceImpl(@Value("\${validate-address-apikey}") val validateA
         }
 
     }
-
 
     private fun prepareAddressRequestPayload(site: Site): Address{
         val addressRequest = Address(

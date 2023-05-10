@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.states.contract
 
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.states.ServiceCategory
 import net.corda.core.contracts.BelongsToContract
 import net.corda.core.contracts.LinearState
 import net.corda.core.contracts.StateRef
@@ -22,7 +21,7 @@ data class ContractProposalState(
     val contractId: UUID,
     val customerId: UUID?,
     val assets: List<String> = emptyList(),
-    val services: List<ServiceCategory> = emptyList(),
+    val services: List<String> = emptyList(),
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
 
@@ -70,7 +69,7 @@ data class ContractUpdateData(
     val contractId: UUID,
     val customerId: UUID?,
     val assets: List<String> = emptyList(),
-    val services: List<ServiceCategory> = emptyList()
+    val services: List<String> = emptyList()
 )
 
 @CordaSerializable

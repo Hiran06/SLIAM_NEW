@@ -1,4 +1,7 @@
+/* eslint-disable react-hooks/exhaustive-deps */
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+/* eslint-disable react/jsx-props-no-spreading */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -17,6 +20,8 @@ import {
   notification,
   Tag,
 } from 'antd';
+// eslint-disable-next-line import/no-extraneous-dependencies
+import { Controller, useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 
 import './SingleAssetClient.scss';
@@ -25,12 +30,14 @@ import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
+import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRContractsTable from '../../NCR/NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
+import ClientSitesTable from '../ClientSitesTable/ClientSitesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -53,10 +60,19 @@ const SingleAssetClient = () => {
   const [loadingServices, setLoadingServices] = useState(false);
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
+  const [siteModal, setSiteModal] = useState(false);
+  const [selectedSite, setSelectedSite] = useState<any>();
 
   const [updated, setUpdated] = useState(false);
   const navigate = useNavigate();
   const axiosPrivate = useAxiosPrivate();
+
+  const {
+    setValue,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitSuccessful },
+  } = useForm();
 
   const fetchServiceData = async () => {
     setLoadingServices(true);
@@ -174,13 +190,12 @@ const SingleAssetClient = () => {
     }
   };
 
-  const updateAsset = async () => {
-    setLoading(true);
+  const updateAsset = async (assetData: any) => {
     try {
       axiosPrivate({
         method: 'PUT',
         url: `/assets/${assetID}`,
-        data: singleAsset,
+        data: assetData,
       }).then((response) => {
         openNotificationWithIcon(
           'success',
@@ -194,7 +209,7 @@ const SingleAssetClient = () => {
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
       setLoading(false);
-      console.log(error);
+      console.log(error, 'error called');
     }
   };
   useEffect(() => {
@@ -207,7 +222,7 @@ const SingleAssetClient = () => {
   };
 
   const contractsAction = (data: any) => {
-    if (data?.length >= 2) {
+    if (data?.length >= 1) {
       return (
         <Button
           type="primary"
@@ -218,15 +233,6 @@ const SingleAssetClient = () => {
         </Button>
       );
     }
-    if (data?.length === 1) {
-      return data?.map((contract: any) => {
-        return (
-          <Tag color="blue" key={contract.id}>
-            {contract.contractNbr}
-          </Tag>
-        );
-      });
-    }
     return (
       <Tag color="volcano" key={1}>
         No Contract
@@ -234,22 +240,16 @@ const SingleAssetClient = () => {
     );
   };
 
+  const selectSiteForForm = (id: string) => {
+    console.log(id, 'id');
+    setSelectedSite(id);
+    setSiteModal(false);
+    setValue('site.id', id, { shouldValidate: true });
+  };
+
   return (
     <Row gutter={20} className="h-full">
       {contextHolder}
-      {/* <Col span={24}>
-        <Breadcrumb style={{ margin: '16px 0' }}>
-          <Breadcrumb.Item>
-            <Link to={ROUTES.DASHBOARD_NCR_CLIENT}>Home</Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <Link to={`${ROUTES.DASHBOARD_NCR_CLIENT}/${ROUTES.ASSETS}`}>
-              Assets
-            </Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>Asset: {singleAsset?.id}</Breadcrumb.Item>
-        </Breadcrumb>
-      </Col> */}
       <Col span={24}>
         <div className="asset-cta-toolbar">
           <div className="asset-action-buttons">
@@ -277,10 +277,34 @@ const SingleAssetClient = () => {
           <ul className="AssetPropsList">
             <li>
               <p>
+                <span>Active: </span>
+                {singleAsset?.active ? (
+                  <Tag color="green">Active</Tag>
+                ) : (
+                  <Tag color="red">Inactive</Tag>
+                )}
+              </p>
+            </li>
+            <li>
+              <p>
+                {' '}
+                <span>Status: </span>
+                {statusUtil(singleAsset?.status!)}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Contracts: </span>
+                {contractsAction(singleAsset?.contracts)}
+              </p>
+            </li>
+            <li>
+              <p>
                 <span>ID: </span>
                 {singleAsset?.id}
               </p>
             </li>
+
             <li>
               <p>
                 <span>Item Instance: </span>
@@ -331,19 +355,7 @@ const SingleAssetClient = () => {
                 {singleAsset?.retired ? 'True' : 'False'}
               </p>
             </li>
-            <li>
-              <p>
-                <span>Contracts: </span>
-                {contractsAction(singleAsset?.contracts)}
-              </p>
-            </li>
-            <li>
-              <p>
-                {' '}
-                <span>Status: </span>
-                {singleAsset?.status}
-              </p>
-            </li>
+
             <li>
               <p>
                 <span>Created: </span>
@@ -354,12 +366,6 @@ const SingleAssetClient = () => {
               <p>
                 <span>Last Updated: </span>
                 {convertDate(singleAsset?.updatedAt)}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Active: </span>
-                {singleAsset?.active ? 'Active' : 'Inactive'}
               </p>
             </li>
           </ul>
@@ -395,61 +401,84 @@ const SingleAssetClient = () => {
             key="submit"
             type="primary"
             size="large"
-            onClick={() => updateAsset()}
+            htmlType="submit"
+            form="updateAsset"
           >
             Update Asset
           </Button>,
         ]}
       >
-        <Form>
+        <form id="updateAsset" onSubmit={handleSubmit(updateAsset)}>
           <Form.Item label="Manufacturer">
-            <Input
-              placeholder="Enter Manufacturer Name"
-              value={singleAsset?.manufacturer}
-              onChange={(e) => {
-                setSingleAsset({
-                  ...singleAsset!,
-                  manufacturer: e.target.value,
-                });
-              }}
+            <Controller
+              name="manufacturer"
+              control={control}
+              rules={{ required: true }}
+              defaultValue={singleAsset?.manufacturer}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter manufacturer"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.manufacturer?.type === 'required' && (
+              <p role="alert">Manufacturer is required</p>
+            )}
           </Form.Item>
           <Form.Item label="Item Instance">
-            <Input
-              disabled
-              placeholder="Enter Item Instance"
-              value={singleAsset?.itemInstance}
-              onChange={(e) => {
-                setSingleAsset({
-                  ...singleAsset!,
-                  itemInstance: e.target.value,
-                });
-              }}
+            <Controller
+              name="itemInstance"
+              control={control}
+              defaultValue={singleAsset?.itemInstance}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter item instance"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.itemInstance?.type === 'required' && (
+              <p role="alert">Item Instance is required</p>
+            )}
+          </Form.Item>
+          <Form.Item label="Asset Type">
+            <Controller
+              name="assetType"
+              control={control}
+              defaultValue={singleAsset?.assetType}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Select {...field} placeholder="Select Asset Type">
+                  <Select.Option value="ATM">ATM</Select.Option>
+                </Select>
+              )}
+            />
+            {errors.assetType?.type === 'required' && (
+              <p role="alert">Asset Type is required</p>
+            )}
           </Form.Item>
 
-          <Form.Item label="Asset Type">
-            <Select
-              placeholder="Select Asset Type"
-              value={singleAsset?.assetType}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, assetType: 'ATM' });
-              }}
-            >
-              <Select.Option value="ATM">ATM</Select.Option>
-            </Select>
-          </Form.Item>
           <Form.Item label="Software Key ID">
-            <Input
-              placeholder="Enter Software Key ID"
-              value={singleAsset?.softwareKeyId}
-              onChange={(e) => {
-                setSingleAsset({
-                  ...singleAsset!,
-                  softwareKeyId: e.target.value,
-                });
-              }}
+            <Controller
+              name="softwareKeyId"
+              control={control}
+              defaultValue={singleAsset?.softwareKeyId}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Software Key ID"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.softwareKeyId?.type === 'required' && (
+              <p role="alert">Software Key ID is required</p>
+            )}
           </Form.Item>
           <Form.Item label="Retired" hidden>
             <Input
@@ -457,154 +486,118 @@ const SingleAssetClient = () => {
               hidden
             />
           </Form.Item>
-
           <Form.Item label="Product ID">
-            <Input
-              placeholder="Product ID"
-              disabled
-              value={singleAsset?.productId}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, productId: e.target.value });
-              }}
+            <Controller
+              name="productId"
+              control={control}
+              defaultValue={singleAsset?.productId}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  disabled
+                  placeholder="Enter Product ID"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.productId?.type === 'required' && (
+              <p role="alert">Product ID is required</p>
+            )}
           </Form.Item>
           <Form.Item label="Serial Number">
-            <Input
-              placeholder="Enter Serial Number"
-              disabled
-              value={singleAsset?.serialNbr}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, serialNbr: e.target.value });
-              }}
+            <Controller
+              name="serialNbr"
+              control={control}
+              defaultValue={singleAsset?.serialNbr}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  disabled
+                  placeholder="Enter Serial Number"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.serialNbr?.type === 'required' && (
+              <p role="alert">Serial Number is required</p>
+            )}
           </Form.Item>
           <Form.Item label="Owner">
-            <Input
-              placeholder="Enter Owner"
-              value={singleAsset?.owner}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, owner: e.target.value });
-              }}
+            <Controller
+              name="owner"
+              defaultValue={singleAsset?.owner}
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Owner"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.owner?.type === 'required' && (
+              <p role="alert">Owner is required</p>
+            )}
           </Form.Item>
           <Form.Item label="Status">
-            <Input
-              placeholder="Enter Status"
-              value={singleAsset?.status}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, status: e.target.value });
-              }}
+            <Controller
+              name="status"
+              defaultValue={singleAsset?.status}
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input {...field} disabled placeholder="Enter Status" />
+              )}
+            />
+            {errors.status?.type === 'required' && (
+              <p role="alert">Status is required</p>
+            )}
+          </Form.Item>
+          <Form.Item label="Asset Active">
+            <Controller
+              name="active"
+              defaultValue={singleAsset?.active!.toString()}
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Select {...field} placeholder="Select Active">
+                  <Select.Option value="true">True</Select.Option>
+                  <Select.Option value="false">False</Select.Option>
+                </Select>
+              )}
+            />
+            {errors.active?.type === 'required' && (
+              <p role="alert">Active is required</p>
+            )}
+          </Form.Item>
+          <Form.Item label="Site ID">
+            <Controller
+              name="site.id"
+              control={control}
+              defaultValue={singleAsset?.site?.id}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <div className="search-field">
+                  <Input
+                    {...field}
+                    placeholder="Enter Site Number"
+                    onClick={() => setSiteModal(true)}
+                  />
+                  <Button
+                    size="large"
+                    type="primary"
+                    onClick={() => setSiteModal(true)}
+                  >
+                    Search
+                  </Button>
+                </div>
+              )}
             />
           </Form.Item>
-          {/* <Form.Item label="Geo Tag">
-            <Input
-              placeholder="Enter Geo Tag"
-              value={singleAsset?.geotag}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, geotag: e.target.value });
-              }}
-            />
-          </Form.Item>
-          <Form.Item label="Expected Address">
-            <Input
-              placeholder="Address 1"
-              value={singleAsset?.addressLine1}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  addressLine1: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="City"
-              value={singleAsset?.city}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  city: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="State"
-              value={singleAsset?.state}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  state: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="Zip Code"
-              value={singleAsset?.postalCode}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  postalCode: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="Province"
-              value={singleAsset?.province}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  province: e.target.value,
-                })
-              }
-            />
-            <Input
-              placeholder="Country"
-              value={singleAsset?.country}
-              onChange={(e) =>
-                setSingleAsset({
-                  ...singleAsset!,
-                  country: e.target.value,
-                })
-              }
-            />
-          </Form.Item> */}
-          {/* <Form.Item label="Contract">
-            <Input
-              placeholder="Enter Contract Number"
-              value={singleAsset?.contract}
-              onChange={(e) => {
-                setSingleAsset({ ...singleAsset!, contract: e.target.value });
-              }}
-            />
-          </Form.Item> */}
-
-          {/* <Form.Item label="Expected Address">
-            <Input placeholder="Address 1" />
-            <Input placeholder="Address 2" />
-            <Input placeholder="City" />
-            <Select placeholder="State">
-              <Select.Option value="1">State</Select.Option>
-              <Select.Option value="2">Option 2</Select.Option>
-              <Select.Option value="3">Option 3</Select.Option>
-            </Select>
-            <Input placeholder="Zip" />
-          </Form.Item> */}
-          {/* <Form.Item label="Currently at destination?">
-            <Radio.Group>
-              <Radio value="1">Yes</Radio>
-              <Radio value="2">No</Radio>
-            </Radio.Group>
-          </Form.Item> */}
-          <Form.Item label="Is it active">
-            <Radio.Group
-              onChange={(e) =>
-                setSingleAsset({ ...singleAsset!, active: e.target.value })
-              }
-            >
-              <Radio value="true">Yes</Radio>
-              <Radio value="false">No</Radio>
-            </Radio.Group>
-          </Form.Item>
-        </Form>
+        </form>
       </Drawer>
       <Modal
         title="Retire Asset"
@@ -657,6 +650,23 @@ const SingleAssetClient = () => {
             { id: 'status', value: 'Status' },
             { id: 'contractNbr', value: 'Contract Number' },
           ]}
+        />
+      </Modal>
+      <Modal
+        title="Select Site 2"
+        open={siteModal}
+        onCancel={() => setSiteModal(false)}
+        width="80%"
+        footer={[
+          <Button key="back" size="large" onClick={() => setSiteModal(false)}>
+            Close
+          </Button>,
+        ]}
+      >
+        <ClientSitesTable
+          tableAction={selectSiteForForm}
+          siteSelector
+          isCustomer
         />
       </Modal>
     </Row>

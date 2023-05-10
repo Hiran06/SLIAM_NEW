@@ -9,15 +9,18 @@ import java.util.UUID
 fun Asset.toAssetData(assetId: UUID): AssetData =
     AssetData(
         assetId = assetId,
+        itemInstanceNbr = itemInstance!!,
         productId = productId!!,
         serialNbr = serialNbr!!,
         serviceProviderId = null,
         softwareKeyId = softwareKeyId,
         siteId = if(site?.id != null) UUID.fromString(site.id) else null,
         customerId = if(customer?.id != null) UUID.fromString(customer.id) else null,
+        previousCustomerNbr = previousCustomerNbr,
+        previousSiteNbr = previousSiteNbr,
         atDestination = atDestination,
         retired = isretired,
-        services = entitlements.map{it.serviceCategory!!},
+        services = entitlements.map{it.serviceNbr!!},
         contracts = contracts.map{it.contractNbr}
     )
 
@@ -72,7 +75,7 @@ fun AssetDto.toAssetUpdateData(assetId: String): AssetUpdateData =
         softwareKeyId = softwareKeyId,
         atDestination = atDestination,
         retired = retired,
-        services = services.map{it.serviceCategory!!},
+        services = services.map{it.serviceNbr!!},
         contracts = contracts.map{it.contractNbr!!},
         rejectionReason = proposalRejectionReason
     )
