@@ -39,6 +39,7 @@ interface tableDataProps {
   isCustomer?: boolean;
   tableAction?: (site: string) => void;
   siteSelector?: boolean;
+  customerId?: string;
 }
 
 const ClientSitesTable: React.FC<tableDataProps> = ({
@@ -48,6 +49,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   isCustomer,
   siteSelector,
   tableAction,
+  customerId,
 }) => {
   const [data, setData] = useState<SiteType[]>(tableData!);
   const [loading, setLoading] = useState(false);
@@ -252,17 +254,18 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     setLoadingTable(true);
     let apiPath: string;
     if (siteSelector && isCustomer) {
-      apiPath = `?customerId=${client}`;
+      apiPath = `?customerId=${customerId}`;
     } else if (siteSelector) {
       apiPath = ``;
     } else {
-      apiPath = `?customerId=${client}`;
+      apiPath = `?customerId=${customerId}`;
     }
     try {
       axiosPrivate({
         method: 'GET',
         url: `sites${apiPath}`,
         params: {
+          filters,
           page: pageParams.current - 1,
           size: pageParams.pageSize,
         },

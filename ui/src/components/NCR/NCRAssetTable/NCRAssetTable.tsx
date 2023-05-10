@@ -19,6 +19,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useNavigate } from 'react-router-dom';
 
 import NCRAssetsContractsTable from './NCRAssetContractsTable';
 import { useClient } from '../../../Context/ClientContextProvider';
@@ -45,12 +46,14 @@ interface tableDataProps {
   searchFields?: { id: string; value: string }[];
   tableFilter?: string;
   tableData?: AssetType[];
+  viewCustomer?: boolean;
 }
 
 const AssetTable: React.FC<tableDataProps> = ({
   columnParams,
   tableTitle,
   tableAction,
+  viewCustomer,
   isCustomer,
   searchFields,
   tableFilter,
@@ -74,8 +77,13 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const [actionAssetID, setActionAssetID] = useState({
+    AssetId: '',
+    customerId: '',
+  });
   const client = sessionStorage.getItem('customer');
   const axiosPrivate = useAxiosPrivate();
+  const navigate = useNavigate();
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -115,12 +123,21 @@ const AssetTable: React.FC<tableDataProps> = ({
     setOpenContractsModal(true);
   };
 
-  const getAssetApproval = async (ID: string, serial: string) => {
+  const getAssetApproval = async (
+    ID: string,
+    serial: string,
+    customerID: string
+  ) => {
     setAsset({ ID, serial });
     setOpenApprovalModal(true);
+    setActionAssetID({ AssetId: ID, customerId: customerID });
   };
 
-  const getAssetActions = async (ID: string, serial: string) => {
+  const getAssetActions = async (
+    ID: string,
+    serial: string,
+    customerID: string
+  ) => {
     axiosPrivate({
       method: 'GET',
       url: `/assets/${ID}`,
@@ -131,6 +148,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       .catch((error) => {
         console.log(error);
       });
+    setActionAssetID({ AssetId: ID, customerId: customerID });
     setOpenActionModal(true);
   };
 
@@ -157,7 +175,13 @@ const AssetTable: React.FC<tableDataProps> = ({
               color="volcano"
               key={record.actionRequired}
               className="asset-approval-link"
-              onClick={() => getAssetActions(record.id!, record.serialNbr!)}
+              onClick={() =>
+                getAssetActions(
+                  record.id!,
+                  record.serialNbr!,
+                  record.customer.id!
+                )
+              }
             >
               Action Required
             </Tag>
@@ -191,7 +215,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       responsive: ['lg'],
       render: (text, { contracts, id }) => {
         // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
-        if (contracts?.length! >= 2) {
+        if (contracts?.length! >= 1) {
           return (
             <Button
               type="primary"
@@ -201,15 +225,6 @@ const AssetTable: React.FC<tableDataProps> = ({
               View Contracts
             </Button>
           );
-        }
-        if (contracts?.length === 1) {
-          return contracts?.map((contract) => {
-            return (
-              <Tag color="blue" key={id}>
-                {contract.contractNbr}
-              </Tag>
-            );
-          });
         }
         return (
           <Tag color="volcano" key={id}>
@@ -232,33 +247,39 @@ const AssetTable: React.FC<tableDataProps> = ({
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       onFilter: (value: string, record) => record.status?.includes(value),
-      render: (text, { status, id, serialNbr }) => {
+      render: (text, record: any) => {
         let color = 'green';
         text = 'Other';
-        if (status === 'Initialized') {
+        if (record.status === 'Initialized') {
           color = 'green';
           text = 'Active';
         }
-        if (status === 'Updated') {
+        if (record.status === 'Updated') {
           color = 'green';
           text = 'Active';
         }
-        if (status === 'PendingApproval') {
+        if (record.status === 'PendingApproval') {
           color = 'yellow';
           text = 'Pending Approval';
           return (
             <Tag
               color={color}
               className="asset-approval-link"
-              key={status}
-              onClick={() => getAssetApproval(id!, serialNbr!)}
+              key={record.status}
+              onClick={() =>
+                getAssetApproval(
+                  record.id!,
+                  record.serialNbr!,
+                  record.customer.id!
+                )
+              }
             >
               {text}
             </Tag>
           );
         }
         return (
-          <Tag color={color} key={status}>
+          <Tag color={color} key={record.status}>
             {text}
           </Tag>
         );
@@ -282,7 +303,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       fixed: 'right',
       width: 100,
       render: (_, record: any) => {
-        if (singleClient?.id === undefined) {
+        if (isCustomer || viewCustomer) {
           return (
             <Space size="middle">
               <Button
@@ -300,7 +321,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             <Button
               size="small"
               type="primary"
-              onClick={() => tableAction(record.id!, record.customer.id!)}
+              onClick={() => navigate(`/ncr/assets/${record.id}`)}
             >
               View
             </Button>
@@ -312,8 +333,6 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const onSearch = async (value: string, pageParams: any) => {
     setLoadingTable(true);
-    console.log(searchField, 'selectSearchTerms');
-    console.log(value, 'searchField');
     let apiPath: string;
     if (isCustomer) {
       apiPath = `&customerId=${client}&${selectSearchTerms}&${searchField}=${value}`;
@@ -452,7 +471,6 @@ const AssetTable: React.FC<tableDataProps> = ({
         pageSize: 10,
       },
     });
-    console.log(isCustomer, 'customer');
     if (isCustomer) {
       apiPath = `?customerId=${client}`;
     } else {
@@ -498,6 +516,17 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
       tableFilter || selectSearchTerms
     );
+  };
+
+  const getAssetView = () => {
+    if (viewCustomer) {
+      sessionStorage.setItem('customer', actionAssetID.customerId);
+      navigate(
+        `/ncr/customers/${actionAssetID.customerId}/assets/${actionAssetID.AssetId}`
+      );
+    } else {
+      navigate(`${actionAssetID.AssetId}`);
+    }
   };
 
   return (
@@ -547,6 +576,9 @@ const AssetTable: React.FC<tableDataProps> = ({
             >
               Close
             </Button>
+            <Button onClick={() => getAssetView()} size="large" type="primary">
+              View
+            </Button>
           </>,
         ]}
       >
@@ -558,13 +590,19 @@ const AssetTable: React.FC<tableDataProps> = ({
         onCancel={() => setOpenApprovalModal(false)}
         width="80%"
         footer={[
-          <Button
-            key="back"
-            size="large"
-            onClick={() => setOpenApprovalModal(false)}
-          >
-            Close
-          </Button>,
+          <>
+            <Button
+              key="back"
+              size="large"
+              onClick={() => setOpenApprovalModal(false)}
+            >
+              Close
+            </Button>
+
+            <Button onClick={() => getAssetView()} size="large" type="primary">
+              View
+            </Button>
+          </>,
         ]}
       >
         <AssetPendingTasks assetID={asset.ID!} getSingleAsset={null} />

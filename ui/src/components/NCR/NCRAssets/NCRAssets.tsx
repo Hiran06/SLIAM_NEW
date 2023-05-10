@@ -101,7 +101,6 @@ const NCRAssets = () => {
   });
 
   const onCreateAsset = async (assetData: any) => {
-    console.log(assetData, 'asset');
     setCreateLoading(true);
     axiosPrivate({
       method: 'POST',
