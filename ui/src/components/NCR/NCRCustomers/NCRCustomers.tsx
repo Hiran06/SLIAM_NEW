@@ -190,9 +190,6 @@ const NCRCustomers = () => {
                 />
               )}
             />
-            {/* {errors.contactPerson?.type === 'required' && (
-              <p role="alert">Contact Person is required</p>
-            )} */}
           </Form.Item>
 
           <Form.Item label="Primary Email">
@@ -228,9 +225,6 @@ const NCRCustomers = () => {
                 />
               )}
             />
-            {/* {errors.primaryPhone?.type === 'required' && (
-              <p role="alert">Primary Phone is required</p>
-            )} */}
           </Form.Item>
 
           <Form.Item label="Address Line 1">
@@ -264,9 +258,6 @@ const NCRCustomers = () => {
                 />
               )}
             />
-            {errors.hqAddressline2?.type === 'required' && (
-              <p role="alert">Address Line 2 is required</p>
-            )}
           </Form.Item>
 
           <Form.Item label="City">
