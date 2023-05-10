@@ -274,16 +274,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
               <Result icon={false} title="No actions pending" />
             ) : (
               <>
-                {singleAsset?.actionRequired && (
-                  <>
-                    <Alert
-                      message="Asset has required actions, please resolve before proceeding"
-                      type="warning"
-                      showIcon
-                    />
-                    <br />
-                  </>
-                )}
                 <Table
                   columns={columns}
                   rowKey={(record) => record.proposalId}
