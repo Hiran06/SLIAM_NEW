@@ -207,7 +207,7 @@ const SingleAssetClient = () => {
   };
 
   const contractsAction = (data: any) => {
-    if (data?.length >= 2) {
+    if (data?.length >= 1) {
       return (
         <Button
           type="primary"
@@ -217,15 +217,6 @@ const SingleAssetClient = () => {
           View Contracts
         </Button>
       );
-    }
-    if (data?.length === 1) {
-      return data?.map((contract: any) => {
-        return (
-          <Tag color="blue" key={contract.id}>
-            {contract.contractNbr}
-          </Tag>
-        );
-      });
     }
     return (
       <Tag color="volcano" key={1}>

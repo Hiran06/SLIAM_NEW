@@ -250,7 +250,7 @@ const SingleAsset = () => {
   };
 
   const contractsAction = (data: any) => {
-    if (data?.length >= 2) {
+    if (data?.length >= 1) {
       return (
         <Button
           type="primary"
@@ -260,15 +260,6 @@ const SingleAsset = () => {
           View Contracts
         </Button>
       );
-    }
-    if (data?.length === 1) {
-      return data?.map((contract: any) => {
-        return (
-          <Tag color="blue" key={contract.id}>
-            {contract.contractNbr}
-          </Tag>
-        );
-      });
     }
     return (
       <Tag color="volcano" key={1}>
@@ -363,6 +354,12 @@ const SingleAsset = () => {
             </li>
             <li>
               <p>
+                <span>Contracts: </span>
+                {contractsAction(singleAsset?.contracts)}
+              </p>
+            </li>
+            <li>
+              <p>
                 <span>ID: </span>
                 {singleAsset?.id}
               </p>
@@ -416,12 +413,6 @@ const SingleAsset = () => {
               <p>
                 <span>Retired: </span>
                 {singleAsset?.retired ? 'True' : 'False'}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Contracts: </span>
-                {contractsAction(singleAsset?.contracts)}
               </p>
             </li>
 
