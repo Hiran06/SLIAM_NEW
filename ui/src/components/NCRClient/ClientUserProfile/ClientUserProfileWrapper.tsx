@@ -1,39 +1,14 @@
 import React, { useState } from 'react';
 
 import { UserOutlined } from '@ant-design/icons';
-import {
-  Row,
-  Col,
-  Breadcrumb,
-  Card,
-  Avatar,
-  Button,
-  Input,
-  RadioChangeEvent,
-  Radio,
-  Menu,
-  MenuProps,
-  TabsProps,
-  Tabs,
-} from 'antd';
+import { Row, Col, Breadcrumb, TabsProps, Tabs } from 'antd';
 import './ClientUserProfile.scss';
-import Title from 'antd/lib/typography/Title';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 import ClientUserProfile from './ClientUserProfile';
-import ClientUserProfileAccountInfo from './ClientUserProfileAccountInfo';
-import uploadIcon from '../../../assets/images/upload-icon.png';
 import * as ROUTES from '../../../Routes/Routes';
-import CSVManagement from '../../CSVManagement/CSVManagement';
 
 const ClientUserProfileWrapper = () => {
-  const [userView, setUserView] = useState<boolean>(true);
-  const location = useLocation();
-  const logoutUser = () => {
-    sessionStorage.removeItem('user');
-    console.log('user logged out');
-  };
-
   const items: TabsProps['items'] = [
     {
       label: 'User Profile',
@@ -44,7 +19,7 @@ const ClientUserProfileWrapper = () => {
 
   return (
     <>
-      <Row gutter={16}>
+      <Row gutter={16} style={{ display: 'flex', flexWrap: 'wrap' }}>
         <Col span={4}>
           <Breadcrumb>
             <Breadcrumb.Item>

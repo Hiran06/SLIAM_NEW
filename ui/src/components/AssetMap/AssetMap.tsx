@@ -91,25 +91,27 @@ const AssetMap: React.FC<Props> = ({
         id: assetsList[i].id!,
         coords: convertGeotagData(assetsList[i].site?.geotag),
       });
-      newAssetsList.push({
-        address: ''.concat(
-          assetsList[i].site?.addressLine1!,
-          ', ',
-          assetsList[i].site?.city!,
-          ', ',
-          assetsList[i].site?.state!,
-          ' ',
-          assetsList[i].site?.postalCode!,
-          ', ',
-          assetsList[i].site?.country!
-        ),
-        serial: assetsList[i].serialNbr!,
-        id: assetsList[i].id!,
-        coords: [
-          Number(assetsList[i].scanLatitude!),
-          Number(assetsList[i].scanLongitude!),
-        ],
-      });
+      if (assetsList[i].site?.siteStatus === 'LocationMismatch') {
+        newAssetsList.push({
+          address: ''.concat(
+            assetsList[i].site?.addressLine1!,
+            ', ',
+            assetsList[i].site?.city!,
+            ', ',
+            assetsList[i].site?.state!,
+            ' ',
+            assetsList[i].site?.postalCode!,
+            ', ',
+            assetsList[i].site?.country!
+          ),
+          serial: assetsList[i].serialNbr!,
+          id: assetsList[i].id!,
+          coords: [
+            Number(assetsList[i].scanLatitude!),
+            Number(assetsList[i].scanLongitude!),
+          ],
+        });
+      }
     }
     return newAssetsList;
   };
@@ -253,12 +255,20 @@ const AssetMap: React.FC<Props> = ({
                     ' Address: ',
                     redDataPinObj[index].address!
                   )
-                : 'LOCATION MISMATCH '.concat(
+                : index % 2 === 0
+                ? 'LOCATION MISMATCH '.concat(
                     'Serial: ',
                     redDataPinObj[index].serial!,
                     '\n',
                     ' Logged Address: ',
                     redDataPinObj[index].address!,
+                    ' Logged Location: ',
+                    redDataPinObj[index].coords!.toString()
+                  )
+                : 'LOCATION MISMATCH '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
                     '; Current Location: ',
                     redDataPinObj[index].coords!.toString()
                   )
@@ -286,12 +296,20 @@ const AssetMap: React.FC<Props> = ({
                     ' Address: ',
                     redDataPinObj[index].address!
                   )
-                : 'LOCATION MISMATCH '.concat(
+                : index % 2 === 0
+                ? 'LOCATION MISMATCH '.concat(
                     'Serial: ',
                     redDataPinObj[index].serial!,
                     '\n',
                     ' Logged Address: ',
                     redDataPinObj[index].address!,
+                    ' Logged Location: ',
+                    redDataPinObj[index].coords!.toString()
+                  )
+                : 'LOCATION MISMATCH '.concat(
+                    'Serial: ',
+                    redDataPinObj[index].serial!,
+                    '\n',
                     '; Current Location: ',
                     redDataPinObj[index].coords!.toString()
                   )}

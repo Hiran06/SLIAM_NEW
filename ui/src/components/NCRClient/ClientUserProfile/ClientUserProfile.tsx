@@ -24,8 +24,12 @@ import * as ROUTES from '../../../Routes/Routes';
 const ClientUserProfile = () => {
   const [itemDisabled, setItemDisabled] = useState<boolean>(true);
   return (
-    <Row gutter={16} className="h-full">
-      <Col span={8}>
+    <Row
+      gutter={16}
+      className="h-full"
+      style={{ display: 'flex', flexWrap: 'wrap' }}
+    >
+      <Col xs={24} xl={8}>
         <Card
           title={
             <Title
@@ -59,7 +63,7 @@ const ClientUserProfile = () => {
           </ul>
         </Card>
       </Col>
-      <Col span={16}>
+      <Col xs={24} xl={16}>
         <Card
           title={
             <Title

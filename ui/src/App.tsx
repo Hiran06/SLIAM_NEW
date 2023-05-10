@@ -33,10 +33,7 @@ const App = () => {
                 <Route path="*" element={<NotFoundPage />} />
                 <Route path="/ncr" element={<DashboardNCR />}>
                   {NCRRoutes.map((route) => {
-                    if (
-                      route.routeType === routeType.ncr ||
-                      route.routeType === routeType.ncrClient
-                    )
+                    if (route.routeType === routeType.ncr)
                       return (
                         <Route
                           key={routeType.ncr}
@@ -50,21 +47,6 @@ const App = () => {
                   <Route
                     path={ROUTES.CLIENT_PROFILE}
                     element={<NCRClientDashboard />}
-                  >
-                    {NCRRoutes.map((route, index: any) => {
-                      if (route.routeType === routeType.client)
-                        return (
-                          <Route
-                            key={routeType.client}
-                            path={route.path}
-                            element={route.element}
-                          />
-                        );
-                    })}
-                  </Route>
-                  <Route
-                    path={ROUTES.USER_PROFILE}
-                    element={<NCRUserProfileWrapper />}
                   >
                     {NCRRoutes.map((route, index: any) => {
                       if (route.routeType === routeType.client)

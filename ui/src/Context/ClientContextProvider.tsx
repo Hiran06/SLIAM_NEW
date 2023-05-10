@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import { CustomerType } from '../models/CustomerType';
@@ -20,20 +20,21 @@ export const ClientProvider = ({ children }: any) => {
   const navigate = useNavigate();
   const id = sessionStorage.getItem('customer');
   const [singleClient, setSingleClient] = useState<CustomerType>();
+  const location = useLocation();
 
   const axiosPrivate = useAxiosPrivate();
 
   const getClientById = async (value: any) => {
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/customers/${id!}`,
-      }).then((response) => {
+    axiosPrivate({
+      method: 'GET',
+      url: `/customers/${id}`,
+    })
+      .then((response) => {
         setSingleClient(response.data);
+      })
+      .catch((error) => {
+        console.log(error);
       });
-    } catch (error: any) {
-      console.log(error, 'id');
-    }
   };
 
   const redirect = () => {
@@ -41,7 +42,7 @@ export const ClientProvider = ({ children }: any) => {
   };
 
   useEffect(() => {
-    if (id !== '' || id !== undefined) {
+    if (location.pathname !== '/' && id !== undefined) {
       getClientById(id!);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

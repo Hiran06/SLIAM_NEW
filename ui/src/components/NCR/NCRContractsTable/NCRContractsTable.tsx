@@ -71,7 +71,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const { singleClient } = useClient();
 
   const getSingleContractView = (contractID: string, customerID: string) => {
-    console.log('getSingleContractView');
     if (isCustomer && auth.roles.includes('ncr-admin')) {
       navigate(`/ncr/customers/${clientID}/contracts/${contractID}`);
     } else if (auth.roles.includes('ncr-admin')) {
@@ -155,6 +154,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       dataIndex: 'startDate',
       key: 'startDate',
       sortDirections: ['descend', 'ascend'],
+      responsive: ['lg'],
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
@@ -166,6 +166,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       dataIndex: 'endDate',
       key: 'endDate',
       sortDirections: ['descend', 'ascend'],
+      responsive: ['lg'],
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();

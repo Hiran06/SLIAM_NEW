@@ -157,7 +157,11 @@ const ClientSingleSite = () => {
   };
 
   return (
-    <Row gutter={20} className="h-full">
+    <Row
+      gutter={20}
+      className="h-full"
+      style={{ display: 'flex', flexWrap: 'wrap' }}
+    >
       {contextHolder}
       <Col span={24}>
         <div className="asset-cta-toolbar">
@@ -181,7 +185,7 @@ const ClientSingleSite = () => {
           </div>
         </div>
       </Col>
-      <Col span={8}>
+      <Col xs={24} xl={8}>
         <Card title="Site Information">
           <ul className="SitePropsList">
             <li>
@@ -274,7 +278,7 @@ const ClientSingleSite = () => {
           </ul>
         </Card>
       </Col>
-      <Col span={16}>
+      <Col xs={24} xl={16}>
         <Card title="Current Site Location">
           <AssetMap siteData={[singleSite!]} height={576} />
         </Card>
@@ -320,7 +324,6 @@ const ClientSingleSite = () => {
           </Form.Item>
           <Form.Item label="Branch Number">
             <Input
-              disabled
               placeholder="Enter Branch Number"
               value={singleSite?.branchNo}
               onChange={(e) => {
@@ -336,6 +339,7 @@ const ClientSingleSite = () => {
             <Input
               placeholder="Enter Site Status"
               value={singleSite?.siteStatus}
+              disabled
               onChange={(e) => {
                 setSingleSite({
                   ...singleSite!,
@@ -345,7 +349,7 @@ const ClientSingleSite = () => {
             />
           </Form.Item>
 
-          <Form.Item label="Site Pulse">
+          {/* <Form.Item label="Site Pulse">
             <Radio.Group
               value={singleSite?.sitePulse}
               onChange={(e) =>
@@ -355,11 +359,10 @@ const ClientSingleSite = () => {
               <Radio value="true">Yes</Radio>
               <Radio value="false">No</Radio>
             </Radio.Group>
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item label="Geo Tag">
             <Input
               placeholder="Enter Geo Tag Latitude"
-              disabled
               value={singleSite?.geotag}
               onChange={(e) => {
                 setSingleSite({ ...singleSite!, geotag: e.target.value });

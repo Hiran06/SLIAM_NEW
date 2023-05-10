@@ -177,8 +177,12 @@ const SingleClientContract = () => {
   };
 
   return (
-    <Row gutter={20} className="h-full">
-      <Col span={4}>
+    <Row
+      gutter={20}
+      className="h-full"
+      style={{ display: 'flex', flexWrap: 'wrap' }}
+    >
+      <Col xs={24} xl={4}>
         <Card id="ContractProps">
           <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
             <b>Contract Information</b>
@@ -240,7 +244,7 @@ const SingleClientContract = () => {
           </ul>
         </Card>
       </Col>
-      <Col span={20}>
+      <Col xs={24} xl={20}>
         <Tabs
           defaultActiveKey="1"
           id="singleClientContractTabs"
