@@ -62,6 +62,7 @@ class AssetServiceImpl(
     }
 
     override fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String, isCustomerInitiated: Boolean): AssetIdentifier? {
+        logger.info("inside proposeAssetIssuance()")
         if (assetRepository.findByItemInstance(assetDto.itemInstance!!).isPresent)
             throw DataIntegrityViolationException("Asset either exists or marked deleted for ItemInstance Nbr ${assetDto.itemInstance}")
 
@@ -115,6 +116,7 @@ class AssetServiceImpl(
     }
 
     override fun proposeAssetUpdate(assetId: String, modifiedAssetDto: AssetDto, proposedBy: String, isCustomerInitiated: Boolean): String {
+        logger.info("inside proposeAssetUpdate()")
         val optAsset = assetRepository.findById(assetId).orElseThrow {
             error("Asset Id:$assetId  does not exist")
         }
@@ -150,6 +152,7 @@ class AssetServiceImpl(
     }
 
     override fun acceptAssetProposal(assetId: String, proposalId: String, updatedBy: String, isCustomerInitiated: Boolean): String {
+        logger.info("inside acceptAssetProposal()")
         val nodeRpcConnection = if(isCustomerInitiated){customerRpcConnection}else{ncrRpcConnection}
         val flow: FlowHandle<FlowResult<AssetProposalResponse>> =
             nodeRpcConnection.proxy.startFlowDynamic(
@@ -206,6 +209,7 @@ class AssetServiceImpl(
     }
 
     override fun rejectAssetProposal(assetId: String, proposalId: String, updatedBy: String, rejectionReason: String?, isCustomerInitiated: Boolean): String {
+        logger.info("inside rejectAssetProposal()")
         val nodeRpcConnection = if(isCustomerInitiated){customerRpcConnection}else{ncrRpcConnection}
         val flow: FlowHandle<FlowResult<AssetProposalResponse>> = nodeRpcConnection.proxy
             .startFlowDynamic(RejectAssetProposalFlow.Initiator::class.java, proposalId, rejectionReason)
@@ -230,6 +234,7 @@ class AssetServiceImpl(
     }
 
     override fun proposeAssetRetirement(assetId: String, updatedBy: String, isCustomerInitiated: Boolean): String {
+        logger.info("inside proposeAssetRetirement()")
         val optAsset = assetRepository.findById(assetId).orElseThrow {
             error("Asset Id:$assetId  does not exist")
         }
@@ -247,6 +252,7 @@ class AssetServiceImpl(
     }
 
     override fun onLedgerAssetCreateUpdate(modifiedAsset: Asset, assetId: String): AssetIdentifier {
+        logger.info("inside onLedgerAssetCreateUpdate()")
         val assetData: AssetData = modifiedAsset.toAssetData(UUID.fromString(assetId))
         val flow: FlowHandle<FlowResult<AssetIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(AssetIssueUpdateFlow.Initiator::class.java, assetData)
         val flowResult = flow.returnValue.get()
