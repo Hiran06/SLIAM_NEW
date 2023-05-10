@@ -223,7 +223,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
               size="small"
               type="primary"
               loading={approvalLoading}
-              // disabled={singleAsset?.actionRequired === true}
               onClick={() =>
                 setAcceptProposal(record.assetId, record.proposalId)
               }
@@ -234,7 +233,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
             <Button
               size="small"
               type="primary"
-              // disabled={singleAsset?.actionRequired === true}
               danger
               loading={rejectLoading}
               onClick={() =>

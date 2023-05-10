@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+/* eslint-disable react/jsx-props-no-spreading */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -35,6 +36,7 @@ import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
+import { SiteType } from '../../../models/SiteType';
 import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
@@ -149,6 +151,13 @@ const SingleAsset = () => {
     }
   };
 
+  const selectSiteForForm = (id: string) => {
+    console.log(id, 'id');
+    setSelectedSite(id);
+    setOpenSearchModal(false);
+    setValue('site.id', id, { shouldValidate: true });
+  };
+
   const items: TabsProps['items'] = [
     {
       label: 'Action Required',
@@ -260,13 +269,6 @@ const SingleAsset = () => {
   const openViewContracts = (contractData: [ContractType]) => {
     setAssetContracts(contractData);
     setOpenContractsModal(true);
-  };
-
-  const selectSiteForForm = (id: string) => {
-    console.log(id, 'id');
-    setSelectedSite(id);
-    setOpenSearchModal(false);
-    setValue('site.id', id, { shouldValidate: true });
   };
 
   const contractsAction = (data: any) => {

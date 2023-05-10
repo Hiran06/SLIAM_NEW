@@ -33,7 +33,23 @@ const NCRCustomers = () => {
     control,
     reset,
     formState: { errors, isSubmitSuccessful },
-  } = useForm();
+  } = useForm({
+    defaultValues: {
+      customerNbr: '',
+      customerName: '',
+      contactPerson: '',
+      primaryEmail: '',
+      primaryPhone: '',
+      hqAddressline1: '',
+      hqAddressline2: '',
+      hqState: '',
+      hqCity: '',
+      hqProvince: '',
+      hqPostalcode: '',
+      hqCounty: '',
+      hqCountry: '',
+    },
+  });
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -45,12 +61,6 @@ const NCRCustomers = () => {
       description,
     });
   };
-
-  useEffect(() => {
-    if (isSubmitSuccessful) {
-      reset({ data: '' });
-    }
-  }, [reset, isSubmitSuccessful]);
 
   const onCreateCustomer = async (formData: any) => {
     setCreateLoading(true);
@@ -66,6 +76,7 @@ const NCRCustomers = () => {
           'Success',
           'Customer created successfully'
         );
+        reset();
       })
       .catch((error) => {
         console.log(error?.response.data);
@@ -179,9 +190,6 @@ const NCRCustomers = () => {
                 />
               )}
             />
-            {/* {errors.contactPerson?.type === 'required' && (
-              <p role="alert">Contact Person is required</p>
-            )} */}
           </Form.Item>
 
           <Form.Item label="Primary Email">
@@ -217,9 +225,6 @@ const NCRCustomers = () => {
                 />
               )}
             />
-            {/* {errors.primaryPhone?.type === 'required' && (
-              <p role="alert">Primary Phone is required</p>
-            )} */}
           </Form.Item>
 
           <Form.Item label="Address Line 1">
@@ -253,9 +258,6 @@ const NCRCustomers = () => {
                 />
               )}
             />
-            {errors.hqAddressline2?.type === 'required' && (
-              <p role="alert">Address Line 2 is required</p>
-            )}
           </Form.Item>
 
           <Form.Item label="City">
