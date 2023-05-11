@@ -38,11 +38,10 @@ const AssetMap: React.FC<Props> = ({
   const origLocation = useLocation().pathname;
   const customerID = singleClient?.id;
 
-  const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || ['0', '0'];
+  const convertGeotagData = (geotagPoint: string[] | undefined) => {
     const latLon: LatLngTuple = [
-      Number(geotagPoint2[0]),
-      Number(geotagPoint2[1]),
+      Number(geotagPoint ? geotagPoint[0] : '0'),
+      Number(geotagPoint ? geotagPoint[1] : '0'),
     ];
     return latLon;
   };

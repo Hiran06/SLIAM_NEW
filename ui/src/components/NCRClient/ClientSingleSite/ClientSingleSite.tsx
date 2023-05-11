@@ -45,6 +45,8 @@ const ClientSingleSite = () => {
   const [serviceData, setServiceData] = useState<ServiceType[]>();
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [loadingServices, setLoadingServices] = useState(false);
+  const [latChange, setLatChange] = useState(singleSite?.geotag![0]);
+  const [longChange, setLongChange] = useState(singleSite?.geotag![1]);
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
@@ -363,9 +365,24 @@ const ClientSingleSite = () => {
           <Form.Item label="Geo Tag">
             <Input
               placeholder="Enter Geo Tag Latitude"
-              value={singleSite?.geotag}
+              value={singleSite?.geotag![0]}
               onChange={(e) => {
-                setSingleSite({ ...singleSite!, geotag: e.target.value });
+                setSingleSite({
+                  ...singleSite!,
+                  geotag: [e.target.value, longChange!],
+                });
+                setLatChange(e.target.value);
+              }}
+            />
+            <Input
+              placeholder="Enter Geo Tag Longitude"
+              value={singleSite?.geotag![1]}
+              onChange={(e) => {
+                setSingleSite({
+                  ...singleSite!,
+                  geotag: [latChange!, e.target.value],
+                });
+                setLongChange(e.target.value);
               }}
             />
           </Form.Item>
