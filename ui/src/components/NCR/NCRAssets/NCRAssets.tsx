@@ -208,7 +208,7 @@ const NCRAssets = () => {
           tableTitle="Assets"
           isCustomer={false}
           searchFields={[
-            { id: 'actionRequired=true', value: 'Action Required' },
+            { id: 'actionRequired=true', value: 'Revenue Leakage' },
             { id: 'status', value: 'Status' },
             { id: 'customerNbr', value: 'Customer Number' },
             { id: 'contractNbr', value: 'Contract Number' },
@@ -282,7 +282,7 @@ const NCRAssets = () => {
             <Controller
               name="site.id"
               control={control}
-              rules={{ required: true }}
+              rules={{ required: false }}
               render={({ field }) => (
                 <div className="search-field">
                   <Input
