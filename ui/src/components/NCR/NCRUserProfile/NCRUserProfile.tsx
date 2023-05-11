@@ -27,6 +27,9 @@ const NCRUserProfile = () => {
   const userData = sessionStorage.getItem('user');
   const [user, setUser] = useState<any>(userData ? JSON.parse(userData) : null);
   const [newPass, setNewPass] = useState<any>();
+  const [newFirstName, setNewFirstName] = useState<any>();
+  const [newLastName, setNewLastName] = useState<any>();
+  const [newUsername, setNewUsername] = useState<any>();
   const errRef = useRef<HTMLParagraphElement>(null);
   const [errMsg, setErrMsg] = useState<string>('');
 
@@ -69,12 +72,11 @@ const NCRUserProfile = () => {
       if (checkPassword(passwordData)) {
         axiosPrivate({
           method: 'PATCH',
-          url: `/users/${user}/reset-credential`,
+          url: `/users/reset-credential`,
           data: passwordData,
         }).then((response) => {
           console.log(response);
         });
-        setItemDisabled(!itemDisabled);
         setErrMsg('');
       } else {
         setErrMsg(
@@ -85,6 +87,34 @@ const NCRUserProfile = () => {
           'Password must include at least one uppercase, one lowercase, one number, one special character, and be at least 8 characters long'
         );
       }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const updateUserCredentials = async (
+    firstNameData: any,
+    lastNameData: any,
+    usernameData: any,
+    passwordData: any
+  ) => {
+    try {
+      axiosPrivate({
+        method: 'PUT',
+        url: `users/${user}`,
+        data: {
+          firstName: firstNameData || user?.given_name,
+          lastName: lastNameData || user?.family_name,
+          email: usernameData || user?.preferred_username,
+        },
+      }).then((response) => {
+        console.log(response);
+      });
+      setErrMsg('');
+      if (passwordData) {
+        updateUserPassword(passwordData);
+      }
+      setItemDisabled(!itemDisabled);
     } catch (error) {
       console.log(error);
     }
@@ -139,16 +169,29 @@ const NCRUserProfile = () => {
               marginBottom: '20px',
             }}
           >
-            <li>Name</li>
+            <li>First Name</li>
             <li>
               <Input
-                value={user?.given_name.concat(' ', user?.family_name)}
+                value={user?.given_name}
                 disabled={itemDisabled}
+                onChange={(e) => setNewFirstName(e.target.value)}
+              />
+            </li>
+            <li>Last Name</li>
+            <li>
+              <Input
+                value={user?.family_name}
+                disabled={itemDisabled}
+                onChange={(e) => setNewLastName(e.target.value)}
               />
             </li>
             <li>Email</li>
             <li>
-              <Input value={user?.preferred_username} disabled={itemDisabled} />
+              <Input
+                value={user?.preferred_username}
+                disabled={itemDisabled}
+                onChange={(e) => setNewUsername(e.target.value)}
+              />
             </li>
             <li>Password</li>
             <li>
@@ -172,7 +215,13 @@ const NCRUserProfile = () => {
             onClick={
               itemDisabled
                 ? () => setItemDisabled(!itemDisabled)
-                : () => updateUserPassword(newPass)
+                : () =>
+                    updateUserCredentials(
+                      newFirstName,
+                      newLastName,
+                      newUsername,
+                      newPass
+                    )
             }
           >
             {itemDisabled ? 'Update Info' : 'Save'}
