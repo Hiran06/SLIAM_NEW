@@ -41,7 +41,7 @@ const NCRHome = () => {
             viewCustomer
             isCustomer={false}
             searchFields={[
-              { id: 'actionRequired=true', value: 'Rev Leak' },
+              { id: 'actionRequired=true', value: 'Revenue Leak' },
               { id: 'status', value: 'Status' },
               { id: 'customerNbr', value: 'Customer Number' },
               { id: 'contractNbr', value: 'Contract Number' },

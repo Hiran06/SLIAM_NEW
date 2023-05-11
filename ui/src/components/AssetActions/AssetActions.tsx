@@ -75,7 +75,7 @@ const AssetActions: React.FC<AssetActionsProps> = ({
             <List.Item className="action-item" key={item.title}>
               <p className="action-required">
                 <Tag color="red">
-                  [Rev Leak] <FallOutlined />
+                  [Revenue Leak] <FallOutlined />
                 </Tag>
               </p>
               <p className="action-title">{item.title}</p>

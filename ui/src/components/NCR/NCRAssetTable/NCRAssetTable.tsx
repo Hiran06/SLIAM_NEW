@@ -184,7 +184,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 )
               }
             >
-              Rev Leak <FallOutlined />
+              Revenue Leak <FallOutlined />
             </Tag>
           );
         }
@@ -194,7 +194,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             key={record.actionRequired}
             className="asset-approval-link"
           >
-            No Rev Leak
+            No Revenue Leak
           </Tag>
         );
       },
