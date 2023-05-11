@@ -306,10 +306,11 @@ const NCRAssets = () => {
             <Controller
               name="serialNbr"
               control={control}
-              rules={{ required: true }}
+              rules={{ required: true, minLength: 3 }}
               render={({ field }) => (
                 <Input
                   {...field}
+                  type="number"
                   placeholder="Enter Serial Number"
                   aria-required="true"
                 />
@@ -323,10 +324,11 @@ const NCRAssets = () => {
             <Controller
               name="productId"
               control={control}
-              rules={{ required: true }}
+              rules={{ required: true, pattern: /^[0-9]*$/, minLength: 3 }}
               render={({ field }) => (
                 <Input
                   {...field}
+                  type="number"
                   placeholder="Enter Product ID"
                   aria-required="true"
                 />
@@ -340,10 +342,11 @@ const NCRAssets = () => {
             <Controller
               name="itemInstance"
               control={control}
-              rules={{ required: true }}
+              rules={{ required: true, minLength: 3 }}
               render={({ field }) => (
                 <Input
                   {...field}
+                  type="number"
                   placeholder="Enter Item Instance"
                   aria-required="true"
                 />
@@ -451,12 +454,13 @@ const NCRAssets = () => {
             <Controller
               name="retired"
               control={control}
-              rules={{ required: false }}
+              defaultValue
+              rules={{ required: true }}
               render={({ field }) => (
-                <Radio.Group {...field} defaultValue={false}>
-                  <Radio value="true">True</Radio>
-                  <Radio value="false">False</Radio>
-                </Radio.Group>
+                <Select {...field} placeholder="Select Retired">
+                  <Select.Option value="true">True</Select.Option>
+                  <Select.Option value="false">False</Select.Option>
+                </Select>
               )}
             />
           </Form.Item>
@@ -464,12 +468,13 @@ const NCRAssets = () => {
             <Controller
               name="active"
               control={control}
+              defaultValue
               rules={{ required: true }}
               render={({ field }) => (
-                <Radio.Group {...field} defaultValue={true}>
-                  <Radio value="true">True</Radio>
-                  <Radio value="false">False</Radio>
-                </Radio.Group>
+                <Select {...field} placeholder="Select Active">
+                  <Select.Option value="true">True</Select.Option>
+                  <Select.Option value="false">False</Select.Option>
+                </Select>
               )}
             />
             {errors.active?.type === 'required' && (
