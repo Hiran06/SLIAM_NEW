@@ -29,7 +29,7 @@ class AssetAuditServiceImpl(
     private val siteRepository: SiteRepository,
     private val contractRepository: ContractRepository,
     private val outboundApiService: OutboundApiService,
-    @Value("\${valid-address-radius}") val validAddressRadius: String?) : AssetAuditService{
+    @Value("\${valid-address-radius}") val permissibleAddressRadius: String?) : AssetAuditService{
 
     companion object {
         val logger: Logger = LoggerFactory.getLogger(AssetAuditServiceImpl::class.java)
@@ -86,11 +86,12 @@ class AssetAuditServiceImpl(
     private fun performScannedLocationAudit(assetId: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
         if(asset.site != null && !asset.scanLatitude.isNullOrBlank() && !asset.scanLongitude.isNullOrBlank()
-            && asset.site.latitude != null && !asset.site.latitude.isNullOrBlank() && asset.site.longitude != null && !asset.site.longitude.isNullOrBlank()){
+            && asset.site.latitude != null && !asset.site.latitude.isNullOrBlank()
+            && asset.site.longitude != null && !asset.site.longitude.isNullOrBlank()){
             val siteLatitude = asset.site.latitude
             val siteLongitude = asset.site.latitude
             val diffDistance = haversineDistance(asset.scanLatitude?.toDouble()!!, asset.scanLongitude?.toDouble()!!, siteLatitude.toDouble(), siteLongitude.toDouble())
-            if(diffDistance > validAddressRadius?.toDouble()!!){ //If range > permissable limit in meter
+            if(diffDistance > permissibleAddressRadius?.toDouble()!!){ //If range > permissable limit in meter
                 assetRepository.setLocationMismatchAndActionRequired(assetId, locationMismatched = true, actionRequired = true)
                 logger.info("diffDistance: $diffDistance")
             }

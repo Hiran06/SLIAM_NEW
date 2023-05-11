@@ -12,7 +12,7 @@ data class SiteDto(
 
     val id: String? = null,
     val ncrSiteId: String?,
-    val customerId: String?,
+    val customer: CustomerDto?,
     val name: String?,
     val originalCorp: String?,
     val branchNo: String?,
@@ -47,7 +47,7 @@ data class SiteDto(
     constructor(id: String? = null, ncrSiteId: String, customerId: String, name: String) : this(
         id,
         ncrSiteId,
-        customerId,
+        CustomerDto(customerId),
         name,
         "",
         "",
@@ -84,7 +84,7 @@ data class SiteDto(
 
         if (id != other.id) return false
         if (ncrSiteId != other.ncrSiteId) return false
-        if (customerId != other.customerId) return false
+        if (customer != other.customer) return false
         if (name != other.name) return false
         if (originalCorp != other.originalCorp) return false
         if (branchNo != other.branchNo) return false
@@ -115,7 +115,7 @@ data class SiteDto(
     override fun hashCode(): Int {
         var result = id?.hashCode() ?: 0
         result = 31 * result + (ncrSiteId?.hashCode() ?: 0)
-        result = 31 * result + (customerId?.hashCode() ?: 0)
+        result = 31 * result + (customer?.hashCode() ?: 0)
         result = 31 * result + (name?.hashCode() ?: 0)
         result = 31 * result + (originalCorp?.hashCode() ?: 0)
         result = 31 * result + (branchNo?.hashCode() ?: 0)
@@ -181,7 +181,7 @@ fun SiteDto.toModel(createdBy: String, customerId: String) = Site(
 fun Site.toSiteDto(): SiteDto = SiteDto(
     id = id,
     ncrSiteId = ncrSiteId,
-    customerId = customer?.id,
+    customer = CustomerDto(customer?.id, customer?.customerNbr, customer?.customerName, null, null, null),
     name = name,
     originalCorp = originalCorp,
     branchNo = branchNo,

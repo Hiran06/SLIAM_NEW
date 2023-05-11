@@ -37,27 +37,28 @@ data class CustomerDto(
         id = id,
         customerNbr = customerNbr,
         customerName = customerName,
-        contactPerson = "",
-        primaryEmail= "",
-        primaryPhone = "",
-        hqAddressline1 = "",
-        hqAddressline2 = "",
-        hqState = "",
-        hqCity = "",
-        hqProvince = "",
-        hqPostalcode = "",
-        hqCounty = "",
-        hqCountry = "",
-        createdBy = "",
+        contactPerson = null,
+        primaryEmail= null,
+        primaryPhone = null,
+        hqAddressline1 = null,
+        hqAddressline2 = null,
+        hqState = null,
+        hqCity = null,
+        hqProvince = null,
+        hqPostalcode = null,
+        hqCounty = null,
+        hqCountry = null,
+        createdBy = null,
         createdAt = null,
         updatedAt = null,
         active = null,
         assetCount = assetCount,
         contractCount = contractCount,
-        siteCount = siteCount
+        siteCount = siteCount,
+        autoMovedAssetCount = null
     )
 
-    constructor(customerNbr: String, customerName: String) : this("", customerNbr, customerName)
+    constructor(customerNbr: String?, customerName: String?) : this("", customerNbr, customerName)
     constructor(id: String) : this(id, "","")
 }
 

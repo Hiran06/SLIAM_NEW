@@ -46,17 +46,21 @@ class AssetController(
             ResponseEntity(assetService.getAssetById(assetResult?.assetId.toString()).toAssetDto()
                 .copy(proposalId = assetResult?.proposalId.toString()), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
+            val stackTrace = e.stackTrace[0]
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause)
+                            + " Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         } catch (e: Exception) {
+            val stackTrace = e.stackTrace[0]
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause)
+                            +" Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -82,10 +86,12 @@ class AssetController(
             headers.add("X-PAGE-Count", assetPage.totalPages.toString())
             ResponseEntity(assetPage.content.map { it.toAssetDto() }.toMutableList(), headers, HttpStatus.OK)
         } catch (e: Exception) {
+            val stackTrace = e.stackTrace[0]
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause)
+                            +" Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -98,10 +104,12 @@ class AssetController(
             val asset = assetService.getAssetById(assetId)
             ResponseEntity(asset.toAssetDto(), HttpStatus.OK)
         } catch (e: Exception) {
+            val stackTrace = e.stackTrace[0]
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause)
+                            +" Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -117,10 +125,12 @@ class AssetController(
             val assetHistoryList = assetService.listActivityHistoryByAsset(assetId, filterMap)
             ResponseEntity(assetHistoryList, HttpStatus.OK)
         } catch (e: Exception) {
+            val stackTrace = e.stackTrace[0]
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause)
+                            +" Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -135,10 +145,12 @@ class AssetController(
             val proposalDto = assetService.getAssetProposalByProposalId(assetId, proposalId, isCustomerUser())
             ResponseEntity(proposalDto, HttpStatus.OK)
         } catch (e: Exception) {
+            val stackTrace = e.stackTrace[0]
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: $e " + e.cause) ?: e.message
+                    (" Cause: $e " + e.cause)
+                            + " Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -153,7 +165,6 @@ class AssetController(
                                @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
         logger.info("getting asset pending action Items")
         return try {
-
             val filterCustomerId: String? = if(isCustomerUser()){
                 userService.getAuthenticCustomerId()
             }else{
@@ -163,10 +174,12 @@ class AssetController(
             val assetPendingActionItems = assetService.listProposal(assetId, filterCustomerId, AssetProposalStatus.Proposed, action, isCustomerUser())
             ResponseEntity(assetPendingActionItems, HttpStatus.OK)
         } catch (e: Exception) {
+            val stackTrace = e.stackTrace[0]
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause)
+                            + " Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -182,10 +195,12 @@ class AssetController(
             assetService.acceptAssetProposal(assetId, proposalId, principal.getName(), isCustomerUser())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
+            val stackTrace = e.stackTrace[0]
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
+                    (" Cause: $e " + e.cause + " "+e.cause?.cause)
+                            + " Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -202,10 +217,12 @@ class AssetController(
             assetService.rejectAssetProposal(assetId, proposalId, principal.getName(), rejectionReason, isCustomerUser())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
+            val stackTrace = e.stackTrace[0]
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: $e " + e.cause) ?: e.message
+                    (" Cause: $e " + e.cause)
+                            + " Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -239,10 +256,14 @@ class AssetController(
             val proposalId = assetService.proposeAssetUpdate(assetId, assetDto, principal.getName(), isCustomerUser())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (ex: Exception) {
+            val stackTrace = ex.stackTrace[0]
+
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex+" "+ ex.cause + " "+ex.cause?.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex+" "+ ex.cause + " "+ex.cause?.cause
+                                +" Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
+                        ),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -252,6 +273,7 @@ class AssetController(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
                         " Cause: $ex" + ex.cause + " "+ex.cause?.cause
+                        + " Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
                     ), HttpStatus.BAD_REQUEST
                 )
             }

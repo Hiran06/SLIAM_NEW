@@ -35,7 +35,7 @@ class SiteController(private var siteService: SiteService,
             val customerId = if(isCustomerUser()){
                 userService.getAuthenticCustomerId()!!
             }else{
-                siteDto.customerId
+                siteDto.customer?.id
             }
 
             val siteId = siteService.createSite(siteDto.toModel(principal.getName(), customerId!!))
@@ -125,7 +125,7 @@ class SiteController(private var siteService: SiteService,
             val customerId = if(isCustomerUser()){
                 userService.getAuthenticCustomerId()!!
             }else{
-                siteDto.customerId
+                siteDto.customer?.id
             }
             val site = siteService.updateSite(siteId, siteDto.toModel(principal.getName(), customerId!!))
             ResponseEntity(site.toSiteDto(), HttpStatus.OK)

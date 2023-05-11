@@ -141,7 +141,7 @@ abstract class BaseController {
     fun sampleSiteDto(customerId: String, ncrSiteId: String = "SIT-"+Random().nextInt()): SiteDto {
         return SiteDto(
             ncrSiteId = ncrSiteId,
-            customerId = customerId,
+            customer = CustomerDto(customerId),
             name = "Site "+Random().nextInt(),
             originalCorp = "TestCorp",
             branchNo = "BR-745128",
