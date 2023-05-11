@@ -179,7 +179,7 @@ class AssetServiceImpl(
                 }
 
                 AssetProposalAction.UPDATE -> {
-                    val updatedAsset = assetRepository.save(
+                    assetRepository.save(
                             asset.copy(
                                 site = if(updatedAsset.siteId != null) Site(updatedAsset.siteId.toString()) else null,
                                 softwareKeyId = updatedAsset.softwareKeyId?: asset.manufacturer,
@@ -192,13 +192,6 @@ class AssetServiceImpl(
                                 scanLongitude = if(updatedAsset.siteId != null) null else asset.scanLongitude
                             )
                     )
-
-                    if(updatedAsset.site?.latitude?.isNotEmpty() == true && updatedAsset.site.longitude?.isNotEmpty() == true){
-                        assetRepository.save(updatedAsset.copy(
-                            scanLatitude = null,
-                            scanLongitude = null
-                        ))
-                    }
                 }
 
                 AssetProposalAction.RETIRE -> {
@@ -324,7 +317,7 @@ class StubAssetService(
         if (assetRepository.findByItemInstance(assetDto.itemInstance!!).isPresent)
             throw DataIntegrityViolationException("Asset either exists or marked deleted for ItemInstance Nbr ${assetDto.itemInstance}")
 
-        if(assetDto.site != null ){
+        if(assetDto.site != null){
             isValidCustomerSite(assetDto.site.id!!, assetDto.customer?.id!!)
         }
 
@@ -501,10 +494,12 @@ class StubAssetService(
     override fun acceptAssetProposal(assetId: String, proposalId: String, updatedBy: String, isCustomerInitiated: Boolean): String {
 
         val proposalList: MutableList<AssetProposalDto>? = assetUpdateProposals[UUID.fromString(assetId)]
-        val pendingProposalCount: Int =
-            proposalList?.filter { it.status == AssetProposalStatus.Proposed && it.proposalId != proposalId}?.toList()?.size
-                ?: 0
-        logger.info("Pending Proposal Count: $pendingProposalCount")
+
+        val pendingProposals = (proposalList ?: emptyList<AssetProposalDto>()).filter {
+            it.status == AssetProposalStatus.Proposed && it.proposalId != proposalId
+        }
+
+        logger.info("Pending Proposal Count: ${pendingProposals.size}")
         val proposal = proposalList?.first { it.proposalId == proposalId }
 
         if(isCustomerInitiated && proposal?.actionOwner == Parties.CLIENT.partyName){
@@ -533,7 +528,7 @@ class StubAssetService(
                 when (proposal.action) {
                     AssetProposalAction.ISSUE -> assetRepository.save(
                         asset.copy(
-                            status = if(pendingProposalCount > 0) AssetStatus.PendingApproval else AssetStatus.Initialized ,
+                            status = if(pendingProposals.isNotEmpty()) AssetStatus.PendingApproval else AssetStatus.Initialized ,
                             updatedBy = updatedBy,
                             updatedAt = LocalDateTime.now()
                         )
@@ -543,7 +538,7 @@ class StubAssetService(
                         asset.copy(
                             site = if(proposal.site != null) Site(proposal.site.id) else asset.site,
                             softwareKeyId = proposal.softwareKeyId?: asset.softwareKeyId,
-                            status = if(pendingProposalCount > 0) AssetStatus.PendingApproval else AssetStatus.Updated,
+                            status = if(pendingProposals.isNotEmpty()) AssetStatus.PendingApproval else AssetStatus.Updated,
                             atDestination = proposal.atDestination,
                             entitlements = if(serviceUpdated) proposal.services.map{Entitlement(null, it, null, asset.id)}.toMutableSet() else asset.entitlements,
                             updatedBy = updatedBy,
@@ -571,9 +566,7 @@ class StubAssetService(
                 val assetProposal = proposal.copy(status = AssetProposalStatus.Accepted)
                 assetProposal.activityHistory.add(assetProposal.toAssetProposalActivity())
 
-                val updatedProposalList = proposalList.filter { it.proposalId != proposalId}.toMutableList()
-                updatedProposalList.add(assetProposal)
-                assetUpdateProposals[UUID.fromString(assetId)] = updatedProposalList
+                assetUpdateProposals[UUID.fromString(assetId)] = proposalList.filter{ it.proposalId != proposalId}.plus(assetProposal).toMutableList()
 
                 val assetUpdated = assetRepository.getOne(assetId)
                 val assetActivityDto = AssetActivityDto(
@@ -611,23 +604,21 @@ class StubAssetService(
             throw DataIntegrityViolationException("Only the CounterParty: "+Parties.CLIENT.partyName+" can take an action")
         }
 
-        val pendingProposalCount: Int =
-            proposalList?.filter { it.status == AssetProposalStatus.Proposed && it.proposalId != proposalId}?.toList()?.size
-                ?: 0
-        logger.info("Pending Proposal Count: $pendingProposalCount")
+        val pendingProposals = (proposalList ?: emptyList<AssetProposalDto>()).filter {
+            it.status == AssetProposalStatus.Proposed && it.proposalId != proposalId
+        }
+        logger.info("Pending Proposal Count: ${pendingProposals.size}")
 
         if(proposal?.status == AssetProposalStatus.Proposed){
             val assetProposal = proposal.copy(status = AssetProposalStatus.Rejected, rejectionReason = rejectionReason)
             assetProposal.activityHistory.add(assetProposal.toAssetProposalActivity())
 
-            val updatedProposalList = proposalList.filter { it.proposalId != proposalId}.toMutableList()
-            updatedProposalList.add(assetProposal)
-            assetUpdateProposals[UUID.fromString(assetId)] = updatedProposalList
+            assetUpdateProposals[UUID.fromString(assetId)] = proposalList.filter { it.proposalId != proposalId}.toMutableList().plus(assetProposal).toMutableList()
         } else {
             throw DataIntegrityViolationException("proposal not in valid status. Current Status: "+proposal?.status)
         }
 
-        if(pendingProposalCount == 0){
+        if(pendingProposals.isEmpty()){
             assetRepository.updateStatus(assetId, AssetStatus.Updated)
         }
         return StatusCode.SUCCESS.code.toString()
