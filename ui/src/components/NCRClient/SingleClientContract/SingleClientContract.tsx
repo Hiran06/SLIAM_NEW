@@ -8,37 +8,20 @@ import {
   Button,
   Card,
   Col,
-  DatePicker,
-  Drawer,
-  Empty,
-  Form,
-  Input,
-  Modal,
-  Radio,
   Row,
-  Select,
-  Space,
-  Table,
   Tabs,
-  Tag,
   notification,
   TablePaginationConfig,
   TabsProps,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
-import { LatLngTuple } from 'leaflet';
 import './SingleClientContract.scss';
-import { useNavigate, Link, redirect, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
-import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
-import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
-import * as ROUTES from '../../../Routes/Routes';
-import AssetMap from '../../AssetMap/AssetMap';
-import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 import ContractAssets from '../ContractAssets/ContractAssets';
 
