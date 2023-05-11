@@ -2,6 +2,7 @@ import { table } from 'console';
 
 import React, { useEffect, useState } from 'react';
 
+import FallOutlined from '@ant-design/icons/lib/icons/FallOutlined';
 import {
   Button,
   Row,
@@ -154,7 +155,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<AssetType> = [
     {
-      title: 'Action Required',
+      title: `Revenue Leakage`,
       key: 'action-required',
       dataIndex: 'action-required',
       filters: [
@@ -183,7 +184,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 )
               }
             >
-              Action Required
+              Rev Leak <FallOutlined />
             </Tag>
           );
         }
@@ -193,7 +194,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             key={record.actionRequired}
             className="asset-approval-link"
           >
-            No Action Required
+            No Rev Leak
           </Tag>
         );
       },
@@ -563,7 +564,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         </Card>
       </Col>
       <Modal
-        title={`Action Required: Serial Number ${asset?.serial}`}
+        title={`Revenue Leakage: Serial Number ${asset?.serial}`}
         open={openActionModal}
         onCancel={() => setOpenActionModal(false)}
         width="80%"
