@@ -6,6 +6,7 @@ import './ClientUserProfile.scss';
 import { Link } from 'react-router-dom';
 
 import ClientUserProfile from './ClientUserProfile';
+import ClientUserProfilePassword from './ClientUserProfilePassword';
 import * as ROUTES from '../../../Routes/Routes';
 
 const ClientUserProfileWrapper = () => {
@@ -14,6 +15,11 @@ const ClientUserProfileWrapper = () => {
       label: 'User Profile',
       key: 'user-profile',
       children: <ClientUserProfile />,
+    },
+    {
+      label: 'Password',
+      key: 'user-password',
+      children: <ClientUserProfilePassword />,
     },
   ];
 

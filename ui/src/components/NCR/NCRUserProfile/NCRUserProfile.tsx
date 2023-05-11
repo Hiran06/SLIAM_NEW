@@ -13,6 +13,7 @@ import {
   Radio,
   Menu,
   MenuProps,
+  Form,
 } from 'antd';
 import './NCRUserProfile.scss';
 import Title from 'antd/lib/typography/Title';
@@ -26,82 +27,19 @@ const NCRUserProfile = () => {
   const [itemDisabled, setItemDisabled] = useState<boolean>(true);
   const userData = sessionStorage.getItem('user');
   const [user, setUser] = useState<any>(userData ? JSON.parse(userData) : null);
-  const [newPass, setNewPass] = useState<any>();
   const [newFirstName, setNewFirstName] = useState<any>();
   const [newLastName, setNewLastName] = useState<any>();
   const [newUsername, setNewUsername] = useState<any>();
-  const errRef = useRef<HTMLParagraphElement>(null);
-  const [errMsg, setErrMsg] = useState<string>('');
-
-  const checkPassword = (str: string) => {
-    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const lowercase = 'abcdefghijklmnopqrstuvwxyz';
-    const number = '1234567890';
-    const special = '!@#$%^&*()+-_[]{}?/.,<>`~';
-    let containsUpper = false;
-    let containsLower = false;
-    let containsNumber = false;
-    let containsSpecial = false;
-
-    if (str.length < 8) {
-      return false;
-    }
-    for (let i = 0; i < str.length; i += 1) {
-      if (uppercase.includes(str[i])) {
-        containsUpper = true;
-      }
-      if (lowercase.includes(str[i])) {
-        containsLower = true;
-      }
-      if (number.includes(str[i])) {
-        containsNumber = true;
-      }
-      if (special.includes(str[i])) {
-        containsSpecial = true;
-      }
-    }
-    if (containsUpper && containsLower && containsNumber && containsSpecial) {
-      return true;
-    }
-    return false;
-  };
-
-  const updateUserPassword = async (passwordData: any) => {
-    console.log('update password');
-    try {
-      if (checkPassword(passwordData)) {
-        axiosPrivate({
-          method: 'PATCH',
-          url: `/users/reset-credential`,
-          data: passwordData,
-        }).then((response) => {
-          console.log(response);
-        });
-        setErrMsg('');
-      } else {
-        setErrMsg(
-          'Password must include at least one uppercase, one lowercase, one number, one special character, and be at least 8 characters long'
-        );
-        errRef.current?.focus();
-        throw new Error(
-          'Password must include at least one uppercase, one lowercase, one number, one special character, and be at least 8 characters long'
-        );
-      }
-    } catch (error) {
-      console.log(error);
-    }
-  };
 
   const updateUserCredentials = async (
     firstNameData: any,
     lastNameData: any,
-    usernameData: any,
-    passwordData: any
+    usernameData: any
   ) => {
     try {
       axiosPrivate({
         method: 'PUT',
-        url: `users/${user}`,
+        url: `users/${user.sub}`,
         data: {
           firstName: firstNameData || user?.given_name,
           lastName: lastNameData || user?.family_name,
@@ -110,10 +48,6 @@ const NCRUserProfile = () => {
       }).then((response) => {
         console.log(response);
       });
-      setErrMsg('');
-      if (passwordData) {
-        updateUserPassword(passwordData);
-      }
       setItemDisabled(!itemDisabled);
     } catch (error) {
       console.log(error);
@@ -130,6 +64,7 @@ const NCRUserProfile = () => {
                 color: '#5a5a5a',
                 marginTop: '25px',
                 marginLeft: '15px',
+                marginBottom: '30px',
               }}
             >
               User Info
@@ -164,51 +99,29 @@ const NCRUserProfile = () => {
           }
           id="UpdateProps"
         >
-          <ul
-            style={{
-              marginBottom: '20px',
-            }}
-          >
-            <li>First Name</li>
-            <li>
+          <Form layout="vertical">
+            <Form.Item label="First Name">
               <Input
-                value={user?.given_name}
+                placeholder={user?.given_name}
                 disabled={itemDisabled}
                 onChange={(e) => setNewFirstName(e.target.value)}
               />
-            </li>
-            <li>Last Name</li>
-            <li>
+            </Form.Item>
+            <Form.Item label="Last Name">
               <Input
-                value={user?.family_name}
+                placeholder={user?.family_name}
                 disabled={itemDisabled}
                 onChange={(e) => setNewLastName(e.target.value)}
               />
-            </li>
-            <li>Email</li>
-            <li>
+            </Form.Item>
+            <Form.Item label="Username or Email">
               <Input
-                value={user?.preferred_username}
+                placeholder={user?.preferred_username}
                 disabled={itemDisabled}
                 onChange={(e) => setNewUsername(e.target.value)}
               />
-            </li>
-            <li>Password</li>
-            <li>
-              <p
-                ref={errRef}
-                className={errMsg ? 'text-red-400' : 'hidden'}
-                aria-live="assertive"
-              >
-                {errMsg}
-              </p>
-              <Input
-                placeholder="Enter New Password"
-                disabled={itemDisabled}
-                onChange={(e) => setNewPass(e.target.value)}
-              />
-            </li>
-          </ul>
+            </Form.Item>
+          </Form>
           <Button
             type="primary"
             size="middle"
@@ -219,8 +132,7 @@ const NCRUserProfile = () => {
                     updateUserCredentials(
                       newFirstName,
                       newLastName,
-                      newUsername,
-                      newPass
+                      newUsername
                     )
             }
           >
