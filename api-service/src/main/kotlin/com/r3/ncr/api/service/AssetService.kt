@@ -362,7 +362,7 @@ class StubAssetService(
             createdAt = LocalDateTime.now(),
             retired = assetDto.retired,
             site = if(assetDto.site?.id != null) SiteDto(assetDto.site.id) else null,
-            customer = if(assetDto.customer?.id != null) CustomerDto(assetDto.customer.id) else null,
+            customer = if(assetDto.customer?.id != null) CustomerDto(id = assetDto.customer.id) else null,
             softwareKeyId = assetDto.softwareKeyId,
             serviceProviderId = assetDto.serviceProvider?.id
         )
@@ -656,7 +656,7 @@ class StubAssetService(
             contracts = if(contractUpdated) modifiedAsset.contracts.map{it.contractNbr} else null,
             atDestination = if(modifiedAsset.atDestination != oldAsset.atDestination) modifiedAsset.atDestination else null,
             site = if(locationUpdated) modifiedAsset.site?.toSiteDto() else oldAsset.site?.toSiteDto(),
-            customer = if(ownerUpdated) CustomerDto(modifiedAsset.customer?.id, modifiedAsset.customer?.customerNbr, modifiedAsset.customer?.customerName) else CustomerDto(oldAsset.customer?.id, oldAsset.customer?.customerNbr, oldAsset.customer?.customerName),
+            customer = if(ownerUpdated) CustomerDto(id = modifiedAsset.customer?.id, customerNbr = modifiedAsset.customer?.customerNbr, customerName = modifiedAsset.customer?.customerName) else CustomerDto(oldAsset.customer?.id, oldAsset.customer?.customerNbr, oldAsset.customer?.customerName),
             softwareKeyId = if(modifiedAsset.softwareKeyId != oldAsset.softwareKeyId) modifiedAsset.softwareKeyId else null,
             locationUpdated = locationUpdated,
             contractUpdated = contractUpdated,

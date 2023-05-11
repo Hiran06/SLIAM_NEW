@@ -51,7 +51,7 @@ class SiteStepDefinitions {
             .body(
                 SiteDto(
                     ncrSiteId = ncrSiteId,
-                    customer = CustomerDto(testContext.customerId),
+                    customer = CustomerDto(id = testContext.customerId),
                     name = "Site "+Random().nextInt(),
                     originalCorp = "TestCorp",
                     branchNo = "BR-745128",

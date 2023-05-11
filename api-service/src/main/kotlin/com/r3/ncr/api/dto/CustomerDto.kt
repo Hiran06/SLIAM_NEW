@@ -9,58 +9,29 @@ import java.util.*
 data class CustomerDto(
 
     val id: String? = null,
-    val customerNbr: String?,
-    val customerName: String?,
-    val contactPerson: String?,
-    val primaryEmail: String?,
-    val primaryPhone: String?,
-    val hqAddressline1: String?,
-    val hqAddressline2: String?,
-    val hqState: String?,
-    val hqCity: String?,
-    val hqProvince: String?,
-    val hqPostalcode: String?,
-    val hqCounty: String?,
-    val hqCountry: String?,
+    val customerNbr: String? = null,
+    val customerName: String? = null,
+    val contactPerson: String? = null,
+    val primaryEmail: String? = null,
+    val primaryPhone: String? = null,
+    val hqAddressline1: String? = null,
+    val hqAddressline2: String? = null,
+    val hqState: String? = null,
+    val hqCity: String? = null,
+    val hqProvince: String? = null,
+    val hqPostalcode: String? = null,
+    val hqCounty: String? = null,
+    val hqCountry: String? = null,
     val createdBy: String? = "0",
-    val createdAt: LocalDateTime?,
-    val updatedAt: LocalDateTime?,
+    val createdAt: LocalDateTime? = null,
+    val updatedAt: LocalDateTime? = null,
     val active: Boolean? = true,
     val assetCount: Int? = 0,
     val contractCount: Int? = 0,
     val siteCount: Int? = 0,
     val autoMovedAssetCount: Int? = 0
 
-) {
-
-    constructor(id: String?, customerNbr: String?, customerName: String?, assetCount: Int? = 0, contractCount: Int? = 0, siteCount: Int? = 0) : this(
-        id = id,
-        customerNbr = customerNbr,
-        customerName = customerName,
-        contactPerson = null,
-        primaryEmail= null,
-        primaryPhone = null,
-        hqAddressline1 = null,
-        hqAddressline2 = null,
-        hqState = null,
-        hqCity = null,
-        hqProvince = null,
-        hqPostalcode = null,
-        hqCounty = null,
-        hqCountry = null,
-        createdBy = null,
-        createdAt = null,
-        updatedAt = null,
-        active = null,
-        assetCount = assetCount,
-        contractCount = contractCount,
-        siteCount = siteCount,
-        autoMovedAssetCount = null
-    )
-
-    constructor(customerNbr: String?, customerName: String?) : this("", customerNbr, customerName)
-    constructor(id: String) : this(id, "","")
-}
+)
 
 fun CustomerDto.toModel(createdBy: String) = Customer(
     id = id,
