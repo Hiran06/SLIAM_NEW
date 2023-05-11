@@ -185,7 +185,7 @@ const ClientAssets = () => {
             tableTitle="Assets"
             isCustomer
             searchFields={[
-              { id: 'actionRequired=true', value: 'Action Required' },
+              { id: 'actionRequired=true', value: 'Rev Leak' },
               { id: 'status', value: 'Status' },
               { id: 'contractNbr', value: 'Contract Number' },
               { id: 'serialNbr', value: 'Serial Number' },
@@ -276,6 +276,7 @@ const ClientAssets = () => {
                   {...field}
                   placeholder="Enter Serial Number"
                   aria-required="true"
+                  type="number"
                 />
               )}
             />
@@ -293,6 +294,7 @@ const ClientAssets = () => {
                   {...field}
                   placeholder="Enter Product ID"
                   aria-required="true"
+                  type="number"
                 />
               )}
             />
@@ -310,6 +312,7 @@ const ClientAssets = () => {
                   {...field}
                   placeholder="Enter Item Instance"
                   aria-required="true"
+                  type="number"
                 />
               )}
             />
@@ -415,12 +418,13 @@ const ClientAssets = () => {
             <Controller
               name="retired"
               control={control}
-              rules={{ required: false }}
+              defaultValue
+              rules={{ required: true }}
               render={({ field }) => (
-                <Radio.Group {...field} defaultValue={false}>
-                  <Radio value="true">True</Radio>
-                  <Radio value="false">False</Radio>
-                </Radio.Group>
+                <Select {...field} placeholder="Select Retired">
+                  <Select.Option value="true">True</Select.Option>
+                  <Select.Option value="false">False</Select.Option>
+                </Select>
               )}
             />
           </Form.Item>
@@ -428,12 +432,13 @@ const ClientAssets = () => {
             <Controller
               name="active"
               control={control}
+              defaultValue
               rules={{ required: true }}
               render={({ field }) => (
-                <Radio.Group {...field} defaultValue>
-                  <Radio value="true">True</Radio>
-                  <Radio value="false">False</Radio>
-                </Radio.Group>
+                <Select {...field} placeholder="Select Active">
+                  <Select.Option value="true">True</Select.Option>
+                  <Select.Option value="false">False</Select.Option>
+                </Select>
               )}
             />
             {errors.active?.type === 'required' && (

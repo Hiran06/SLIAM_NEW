@@ -160,7 +160,7 @@ const SingleAsset = () => {
 
   const items: TabsProps['items'] = [
     {
-      label: 'Action Required',
+      label: 'Rev Leaks',
       key: 'action-required',
       children: <AssetActions singleAsset={singleAsset} />,
     },
@@ -240,12 +240,12 @@ const SingleAsset = () => {
   };
 
   const updateAsset = async (assetData: any) => {
-    try {
-      axiosPrivate({
-        method: 'PUT',
-        url: `/assets/${assetID}`,
-        data: assetData,
-      }).then((response) => {
+    axiosPrivate({
+      method: 'PUT',
+      url: `/assets/${assetID}`,
+      data: { ...singleAsset, ...assetData },
+    })
+      .then((response) => {
         openNotificationWithIcon(
           'success',
           'Success',
@@ -254,12 +254,16 @@ const SingleAsset = () => {
         setLoading(false);
         setUpdated(true);
         // fetchSingleAsset();
+      })
+      .catch((error) => {
+        openNotificationWithIcon(
+          'error',
+          `Failed: ${error.response.message}`,
+          'Asset update failed'
+        );
+        setLoading(false);
+        console.log(error, 'error called');
       });
-    } catch (error) {
-      openNotificationWithIcon('error', 'Failed', 'Asset update failed');
-      setLoading(false);
-      console.log(error, 'error called');
-    }
   };
 
   const convertDate = (date: any) => {
@@ -275,7 +279,7 @@ const SingleAsset = () => {
     if (data?.length >= 1) {
       return (
         <Button
-          type="primary"
+          type="link"
           size="small"
           onClick={() => openViewContracts(data!)}
         >
@@ -350,7 +354,7 @@ const SingleAsset = () => {
               <p>
                 <span>Customer: </span>
                 <Button
-                  type="primary"
+                  type="link"
                   size="small"
                   onClick={() =>
                     viewSingleCustomer(
@@ -367,12 +371,6 @@ const SingleAsset = () => {
               <p>
                 <span>Contracts: </span>
                 {contractsAction(singleAsset?.contracts)}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>ID: </span>
-                {singleAsset?.id}
               </p>
             </li>
 
