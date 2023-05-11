@@ -29,7 +29,7 @@ class AssetAuditServiceImpl(
     private val siteRepository: SiteRepository,
     private val contractRepository: ContractRepository,
     private val outboundApiService: OutboundApiService,
-    @Value("\${valid-address-radius}") val permissibleAddressRadius: String?) : AssetAuditService{
+    @Value("\${valid-address-radius}") val permissibleAddressRadius: String) : AssetAuditService{
 
     companion object {
         val logger: Logger = LoggerFactory.getLogger(AssetAuditServiceImpl::class.java)
@@ -143,7 +143,7 @@ class AssetAuditServiceImpl(
 
     /**
      * Haversine formula used to get distances between two points on a sphere from their longitudes and latitudes.
-     * @return Distance in kilometers
+     * @return Distance in kilometer s
      */
     private fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double {
         val earthRadiusKm: Double = 6372.8
