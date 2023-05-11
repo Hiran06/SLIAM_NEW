@@ -38,10 +38,10 @@ const AssetMap: React.FC<Props> = ({
   const origLocation = useLocation().pathname;
   const customerID = singleClient?.id;
 
-  const convertGeotagData = (geotagPoint: string[] | undefined) => {
+  const convertGeotagData = (geotagPoint: string[] = ['0', '0']) => {
     const latLon: LatLngTuple = [
-      Number(geotagPoint ? geotagPoint[0] : '0'),
-      Number(geotagPoint ? geotagPoint[1] : '0'),
+      Number(geotagPoint[0] ? geotagPoint[0] : '0'),
+      Number(geotagPoint[1] ? geotagPoint[1] : '0'),
     ];
     return latLon;
   };
@@ -64,7 +64,7 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag),
+        coords: convertGeotagData(assetsList[i].site?.geotag!),
       });
     }
     return newAssetsList;
@@ -88,7 +88,7 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag),
+        coords: convertGeotagData(assetsList[i].site?.geotag!),
       });
       if (assetsList[i].site?.siteStatus === 'LocationMismatch') {
         newAssetsList.push({
@@ -133,7 +133,7 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: sitesList[i]?.ncrSiteId!,
         id: sitesList[i]?.id!,
-        coords: convertGeotagData(sitesList[i]?.geotag),
+        coords: convertGeotagData(sitesList[i]?.geotag!),
       });
     }
     return newSitesList;
