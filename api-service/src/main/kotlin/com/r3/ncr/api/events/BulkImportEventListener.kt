@@ -29,7 +29,7 @@ class BulkImportEventListener(
         val persistImportFile = File(fileUploadLog.fileLocation+"/"+fileUploadLog.srcFile)
         val summaryFile = File(fileUploadLog.fileLocation+"/"+fileUploadLog.summaryFile)
 
-        val executionResponse: ImportExecutionResponse = importExportService.performImport(SecurityRole.NCR_ADMIN.name, event.importFileType, persistImportFile, summaryFile, event.fileLogId)
+        val executionResponse: ImportExecutionResponse = importExportService.performImport(fileUploadLog.uploadedBy, event.importFileType, persistImportFile, summaryFile, event.fileLogId)
         logger.info("File Import Execution Response: $executionResponse")
         fileUploadLogService.updateProgressStatus(
             event.fileLogId,

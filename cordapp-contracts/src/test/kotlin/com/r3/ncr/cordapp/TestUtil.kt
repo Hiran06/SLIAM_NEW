@@ -1,6 +1,5 @@
 package com.r3.ncr.cordapp
 
-import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.states.contract.ContractStatus
@@ -8,6 +7,7 @@ import net.corda.core.contracts.StateRef
 import java.util.UUID
 import net.corda.core.identity.Party
 import java.time.LocalDateTime
+import java.util.Random
 
 data class AssetBuilder(
 
@@ -15,14 +15,17 @@ data class AssetBuilder(
     val client: Party,
     var status: AssetStatus = AssetStatus.PendingApproval,
     var assetId: UUID = UUID.randomUUID(),
+    var itemInstanceNbr: String = "R"+Random().nextInt(),
     val productId: String = "231-4158851",
     val serialNbr: String = "353-7431-63472-57",
     var customerId: UUID? = UUID.randomUUID(),
+    var previousCustomerNbr: String? = null,
+    var previousSiteNbr: String? = null,
     var serviceProviderId: UUID? = UUID.randomUUID(),
     var siteId: UUID? = UUID.randomUUID(),
     val softwareKeyId: String? = "v1.01",
     val retired: Boolean = false,
-    var services: List<ServiceCategory> = listOf(ServiceCategory.atm_installation, ServiceCategory.repairs),
+    var services: List<String> = listOf("235155","632521"),
     var contracts: List<String> = emptyList(),
     val atDestination: Boolean = false,
 
@@ -38,6 +41,11 @@ data class AssetBuilder(
 
     fun withStatus(status: AssetStatus): AssetBuilder {
         this.status = status
+        return this
+    }
+
+    fun withItemInstanceNbr(itemInstanceNbr: String): AssetBuilder {
+        this.itemInstanceNbr = itemInstanceNbr
         return this
     }
 
@@ -66,7 +74,7 @@ data class AssetBuilder(
         return this
     }
 
-    fun withServices(services: List<ServiceCategory>): AssetBuilder {
+    fun withServices(services: List<String>): AssetBuilder {
         this.services = services
         return this
     }
@@ -80,9 +88,12 @@ data class AssetBuilder(
         return AssetState (
             status = status,
             assetId = assetId,
+            itemInstanceNbr = itemInstanceNbr,
             productId = productId,
             serialNbr = serialNbr,
             customerId = customerId,
+            previousCustomerNbr = previousCustomerNbr,
+            previousSiteNbr = previousSiteNbr,
             serviceProviderId = serviceProviderId,
             siteId = siteId,
             softwareKeyId = softwareKeyId,
@@ -104,14 +115,15 @@ data class AssetBuilder(
 
 data class AssetDataBuilder(
     var assetId: UUID = UUID.randomUUID(),
-    val productId: String = "231-4158851",
+    val itemInstanceNbr: String = "67575503",
+    val productId: String = "G750-0140-0000",
     val serialNbr: String = "353-7431-63472-57",
     var customerId: UUID? = UUID.randomUUID(),
     var serviceProviderId: UUID? = UUID.randomUUID(),
     var siteId: UUID? = UUID.randomUUID(),
     val softwareKeyId: String? = "v1.01",
     val retired: Boolean = false,
-    var services: List<ServiceCategory> = listOf(ServiceCategory.atm_installation, ServiceCategory.repairs),
+    var services: List<String> = listOf("3462351","7544527"),
     var contracts: List<String> = emptyList(),
     val atDestination: Boolean = false
 ) {
@@ -141,7 +153,7 @@ data class AssetDataBuilder(
         return this
     }
 
-    fun withServices(services: List<ServiceCategory>): AssetDataBuilder {
+    fun withServices(services: List<String>): AssetDataBuilder {
         this.services = services
         return this
     }
@@ -149,6 +161,7 @@ data class AssetDataBuilder(
     fun build(): AssetData {
         return AssetData (
             assetId = assetId,
+            itemInstanceNbr = itemInstanceNbr,
             productId = productId,
             serialNbr = serialNbr,
             customerId = customerId,
@@ -159,6 +172,7 @@ data class AssetDataBuilder(
             services= services,
             contracts = contracts,
             atDestination = atDestination
+
         )
     }
 }
@@ -180,7 +194,7 @@ data class AssetProposalStateBuilder(
     val retired: Boolean = false,
     val createdAt: LocalDateTime = LocalDateTime.now(),
     var updatedAt: LocalDateTime = LocalDateTime.now(),
-    var services: List<ServiceCategory> = listOf(ServiceCategory.atm_installation, ServiceCategory.repairs),
+    var services: List<String> = listOf("2351355", "5743644"),
     var contracts: List<String> = emptyList(),
 
     var rejectionReason: String? = null,
@@ -224,7 +238,7 @@ data class AssetProposalStateBuilder(
         return this
     }
 
-    fun withServices(services: List<ServiceCategory>): AssetProposalStateBuilder {
+    fun withServices(services: List<String>): AssetProposalStateBuilder {
         this.services = services
         return this
     }
@@ -274,7 +288,7 @@ data class ContractStateBuilder (
     val contractNbr: String,
     var customerId: UUID = UUID.randomUUID(),
     var assets: List<String> = emptyList(),
-    var services: List<ServiceCategory> = listOf(ServiceCategory.atm_installation, ServiceCategory.repairs),
+    var services: List<String> = listOf("3426513", "531261"),
 
     var actionOwner: String,
     val updatedAt: LocalDateTime?,
@@ -305,7 +319,7 @@ data class ContractStateBuilder (
         return this
     }
 
-    fun withServices(services: List<ServiceCategory>): ContractStateBuilder {
+    fun withServices(services: List<String>): ContractStateBuilder {
         this.services = services
         return this
     }

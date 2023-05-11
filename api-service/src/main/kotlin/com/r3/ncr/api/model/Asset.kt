@@ -2,6 +2,7 @@ package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -106,7 +107,28 @@ data class Asset(
     val serviceMismatched: Boolean? = null,
 
     @Column(name = "mismatch_contract")
-    val mismatchedServiceContracts: String? = null
+    val mismatchedContractNbrs: String? = null,
+
+    @Column(name = "prev_customer_nbr")
+    val previousCustomerNbr: String? = null,
+
+    @Column(name = "prev_site_nbr")
+    val previousSiteNbr: String? = null,
+
+    @Column(name = "termination_date")
+    val terminationDate: LocalDate? = null,
+
+    @Column(name = "service_tag")
+    val serviceTag: String? = null,
+
+    @Column(name = "asset_description")
+    val assetDescription: String? = null,
+
+    @Column(name = "external_ref_nbr")
+    val externalRefNbr: String? = null,
+
+    @Column(name = "auto_moved")
+    val autoMoved: Boolean? = false
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(
@@ -160,6 +182,5 @@ data class Asset(
     override fun toString(): String {
         return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, customer=$customer)"
     }
-
 
 }

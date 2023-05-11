@@ -13,10 +13,11 @@ data class ContractDto(
 
     val id: String? = null,
     val contractNbr: String?,
+    val contractModifier: String?,
     val category: ContractCategory? = ContractCategory.service,
     val customer: CustomerDto?,
     val ncrId: String?,
-    val status: ContractStatus = ContractStatus.PendingApproval,
+    val status: ContractStatus? = ContractStatus.PendingApproval,
     val startDate: LocalDate?,
     val endDate: LocalDate?,
     val createdBy: String?,
@@ -35,10 +36,11 @@ data class ContractDto(
     constructor(id: String, contractNbr: String?, customerId: String?, ncrId: String? = "", assets: List<AssetDto> = emptyList(), services: List<EntitlementDto> = emptyList()) : this(
         id = id,
         contractNbr = contractNbr,
+        contractModifier = null,
         category = ContractCategory.service,
         customer = if(customerId != null) CustomerDto(customerId)  else null ,
         ncrId = ncrId,
-        status = ContractStatus.PendingApproval,
+        status = null,
         startDate = null,
         endDate = null,
         createdBy = null,
@@ -56,6 +58,7 @@ data class ContractDto(
 fun ContractDto.toModel(createdBy: String, assets: MutableSet<Asset>?) = Contract(
     id = id,
     contractNbr = contractNbr!!,
+    contractModifier = contractModifier,
     category = category!!,
     ncrId = ncrId,
     status = status,
@@ -69,13 +72,14 @@ fun ContractDto.toModel(createdBy: String, assets: MutableSet<Asset>?) = Contrac
     isdeleted = false,
     customer = if (customer?.id != null) Customer(id = customer.id) else null,
     assets = assets?: mutableSetOf(),
-    entitlements = services?.map{Entitlement(it.id, it.serviceCategory, id, null)}?.toMutableSet() ?: mutableSetOf()
+    entitlements = services.map{Entitlement(it.id, it.serviceNbr, id, null)}.toMutableSet()
 )
 
 fun Contract.toContractDto(): ContractDto {
     return ContractDto(
         id = id,
         contractNbr = contractNbr,
+        contractModifier = contractModifier,
         category = category,
         customer = if (customer != null) CustomerDto(customer.id!!, customer.customerNbr, customer.customerName) else null,
         ncrId = ncrId,
@@ -88,6 +92,6 @@ fun Contract.toContractDto(): ContractDto {
         updatedAt = updatedAt,
         active = isactive,
         assets = assets.map {it.toAssetDto()},
-        services = entitlements.map { it.toServiceDto() }
+        services = entitlements.map { it.toEntitlementDto() }
     )
 }

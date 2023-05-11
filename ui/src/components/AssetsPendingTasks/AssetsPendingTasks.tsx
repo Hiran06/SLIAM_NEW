@@ -223,7 +223,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
               size="small"
               type="primary"
               loading={approvalLoading}
-              disabled={singleAsset?.actionRequired === true}
               onClick={() =>
                 setAcceptProposal(record.assetId, record.proposalId)
               }
@@ -234,7 +233,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
             <Button
               size="small"
               type="primary"
-              disabled={singleAsset?.actionRequired === true}
               danger
               loading={rejectLoading}
               onClick={() =>
@@ -276,16 +274,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
               <Result icon={false} title="No actions pending" />
             ) : (
               <>
-                {singleAsset?.actionRequired && (
-                  <>
-                    <Alert
-                      message="Asset has required actions, please resolve before proceeding"
-                      type="warning"
-                      showIcon
-                    />
-                    <br />
-                  </>
-                )}
                 <Table
                   columns={columns}
                   rowKey={(record) => record.proposalId}

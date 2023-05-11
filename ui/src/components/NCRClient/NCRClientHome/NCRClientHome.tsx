@@ -65,7 +65,7 @@ const NCRClientHome = () => {
     <>
       <Row gutter={20}>
         <Col span={8}>
-          <Card title="Assets Action Required">
+          <Card title="Assets Rev Leaks">
             <p className="status-title">{assetActions}</p>
           </Card>
         </Col>
@@ -87,7 +87,7 @@ const NCRClientHome = () => {
         isCustomer
         tableFilter="&actionRequired=true"
         searchFields={[
-          { id: 'actionRequired=true', value: 'Action Required' },
+          { id: 'actionRequired=true', value: 'Rev Leak' },
           { id: 'status', value: 'Status' },
           { id: 'contractNbr', value: 'Contract Number' },
           { id: 'serialNbr', value: 'Serial Number' },

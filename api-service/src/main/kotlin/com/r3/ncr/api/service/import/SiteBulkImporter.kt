@@ -58,13 +58,14 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
                 val postalCode = csvRecord.get(13)
                 val county = csvRecord.get(14)
                 val country = csvRecord.get(15)
-                val geoTag = csvRecord.get(16)
+                val (latitude, longitude) = ImpexUtil.splitToArray(csvRecord.get(16), ",")
                 val serviceLocationCode = csvRecord.get(17)
                 val siteUsage = csvRecord.get(18)
                 val channelOrgCode = csvRecord.get(19)
                 val sitePrefLang = csvRecord.get(20)
 
-                val siteRecord = SiteRecord(ncrSiteId, customerNbr, siteName, originalCorp, branchNo, siteStatus, sitePulse, siteDuns,addressLine1, addressLine2, city, state, province, postalCode,county, country, geoTag, serviceLocationCode, siteUsage, channelOrgCode, sitePrefLang)
+                val siteRecord = SiteRecord(ncrSiteId, customerNbr, siteName, branchNo, siteStatus, addressLine1, addressLine2, city, state, province, postalCode,
+                    county, country, latitude, longitude, originalCorp, sitePulse, siteDuns, serviceLocationCode, siteUsage, channelOrgCode, sitePrefLang)
 
                 if(validateRecord(siteRecord)){
                     val optionalSite = siteRepository.findByNcrSiteId(ncrSiteId)

@@ -42,7 +42,7 @@ export const ClientProvider = ({ children }: any) => {
   };
 
   useEffect(() => {
-    if (location.pathname !== '/' && id !== undefined) {
+    if (location.pathname !== '/ncr' && id !== undefined) {
       getClientById(id!);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

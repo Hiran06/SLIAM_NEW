@@ -12,14 +12,12 @@ import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.ServiceProviderRepository
 import com.r3.ncr.api.repository.SiteRepository
-import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
 import com.r3.ncr.cordapp.flows.toBooleanVal
-import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -70,37 +68,33 @@ class AssetBulkImporter(private val assetService: AssetService,
                 val customerNo = csvRecord.get(8)
                 val ncrSiteID = csvRecord.get(9)
                 val atDestination = csvRecord.get(10).toBooleanVal()
-                val services = ImpexUtil.splitToArray(csvRecord.get(11))
-                val serviceList: List<ServiceCategory> = services.map { ServiceCategory.valueOf(it) }
+                val serviceList = ImpexUtil.splitToList(csvRecord.get(11))
                 val scanLatitude = csvRecord.get(12)
                 val scanLongitude = csvRecord.get(13)
                 val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId, serialNbr, softwareKeyId, owner, isRetired, customerNo, "", ncrSiteID, atDestination, serviceList, scanLatitude, scanLongitude)
 
                 if(validateRecord(assetRecord)){
-                    var customer : Customer? = null
-                    if(!assetRecord.customerNbr.isNullOrBlank()){
-                        customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
-                    }
+                    val customer  = if(!assetRecord.customerNbr.isNullOrBlank()){
+                        customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
+                    }else null
 
-                    var serviceProvider : ServiceProvider? = null
-                    if(!assetRecord.serviceProviderNbr.isNullOrBlank()){
-                        serviceProvider = serviceProviderRepository.findByProviderNbr(assetRecord.serviceProviderNbr!!).get()
-                    }
+                    val serviceProvider = if(!assetRecord.serviceProviderNbr.isNullOrBlank()){
+                        serviceProviderRepository.findByProviderNbr(assetRecord.serviceProviderNbr!!).get()
+                    } else null
 
-                    var site: Site? = null
-                    if(!assetRecord.ncrSiteId.isNullOrBlank()){
-                        site = siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).get()
-                    }
+                    val site = if(!assetRecord.ncrSiteId.isNullOrBlank()){
+                        siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).get()
+                    }else null
 
-                    val optionalAsset = assetRepository.findBySerialNbr(serialNbr)
+                    val optionalAsset = assetRepository.findByItemInstance(itemInstance)
                     if (optionalAsset.isPresent) {
                         val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, optionalAsset.get().id) }.toMutableSet()
-                        assetRepository.save(optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Updated, assetRecord, customer, serviceProvider, site, entitlementSet, fileId, scanLatitude, scanLongitude))
-                        assetService.onLedgerAssetCreateUpdate(optionalAsset.get(), optionalAsset.get().id!!)
+                        val updatedAsset = optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Updated, assetRecord, customer, serviceProvider, site, entitlementSet, fileId, scanLatitude, scanLongitude)
+                        assetService.onLedgerAssetCreateUpdate(updatedAsset, optionalAsset.get().id!!)
                     } else {
                         val assetId = UUID.randomUUID().toString()
                         val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, assetId) }.toMutableSet()
-                        val asset = assetRepository.save(assetRecord.toModel(assetId, modifiedBy, AssetStatus.OffLedgerCreated, customer, serviceProvider, site, entitlementSet, fileId))
+                        val asset = assetRepository.save(assetRecord.toModel(assetId, modifiedBy, AssetStatus.Initialized, customer, serviceProvider, site, entitlementSet, fileId))
                         assetService.onLedgerAssetCreateUpdate(asset, asset.id!!)
                     }
 

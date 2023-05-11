@@ -88,7 +88,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"username\": \"john.wes@testmail.com\",\n    \"password\": \"password\"\n}",
+							"raw": "{\n    \"username\": \"geoffrey85@yahoo.com\",\n    \"password\": \"password\"\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -204,323 +204,6 @@
 						}
 					},
 					"response": []
-				},
-				{
-					"name": "X-Keycloak revoke session",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "urlencoded",
-							"urlencoded": [
-								{
-									"key": "client_id",
-									"value": "ncr-client",
-									"type": "default"
-								},
-								{
-									"key": "token",
-									"value": "{{refresh_token}}",
-									"description": "access_token or refresh_token",
-									"type": "default"
-								},
-								{
-									"key": "token_type_hint",
-									"value": "refresh_token",
-									"type": "default"
-								},
-								{
-									"key": "client_secret",
-									"value": "",
-									"type": "default",
-									"disabled": true
-								}
-							],
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:8280/realms/ncr/protocol/openid-connect/revoke",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8280",
-							"path": [
-								"realms",
-								"ncr",
-								"protocol",
-								"openid-connect",
-								"revoke"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "X-KeycloakLogout session",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "urlencoded",
-							"urlencoded": [
-								{
-									"key": "client_id",
-									"value": "ncr-client",
-									"type": "default"
-								},
-								{
-									"key": "refresh_token",
-									"value": "{{refresh_token}}",
-									"type": "default"
-								},
-								{
-									"key": "client_secret",
-									"value": "",
-									"type": "default"
-								},
-								{
-									"key": "access_token",
-									"value": "{{access_token}}",
-									"type": "default"
-								}
-							],
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:8280/realms/ncr/protocol/openid-connect/logout",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8280",
-							"path": [
-								"realms",
-								"ncr",
-								"protocol",
-								"openid-connect",
-								"logout"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "X-Keycloak User Session Logout",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [],
-						"body": {
-							"mode": "urlencoded",
-							"urlencoded": [
-								{
-									"key": "client_id",
-									"value": "admin-cli",
-									"type": "default"
-								},
-								{
-									"key": "username",
-									"value": "admin",
-									"description": "a",
-									"type": "default"
-								},
-								{
-									"key": "password",
-									"value": "admin",
-									"type": "default"
-								},
-								{
-									"key": "grant_type",
-									"value": "password",
-									"type": "default"
-								}
-							],
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:8280/auth/realms/ncr/protocol/openid-connect/token",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8280",
-							"path": [
-								"auth",
-								"realms",
-								"ncr",
-								"protocol",
-								"openid-connect",
-								"token"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "X-Keycloak endpoint info",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "http://localhost:8280/realms/ncr/.well-known/openid-configuration",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8280",
-							"path": [
-								"realms",
-								"ncr",
-								".well-known",
-								"openid-configuration"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "X-Keycloak Refresh Token",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"",
-									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"access_token\");",
-									"});",
-									"",
-									"pm.collectionVariables.set(\"access_token\", pm.response.json().access_token);",
-									"pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh_token);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "noauth"
-						},
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "urlencoded",
-							"urlencoded": [
-								{
-									"key": "client_id",
-									"value": "ncr-client",
-									"type": "default"
-								},
-								{
-									"key": "client_secret",
-									"value": "",
-									"type": "default"
-								},
-								{
-									"key": "grant_type",
-									"value": "refresh_token",
-									"type": "default"
-								},
-								{
-									"key": "refresh_token",
-									"value": "{{refresh_token}}",
-									"type": "default"
-								}
-							],
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "http://localhost:8280/realms/ncr/protocol/openid-connect/token",
-							"protocol": "http",
-							"host": [
-								"localhost"
-							],
-							"port": "8280",
-							"path": [
-								"realms",
-								"ncr",
-								"protocol",
-								"openid-connect",
-								"token"
-							]
-						}
-					},
-					"response": []
 				}
 			]
 		},
@@ -588,9 +271,6 @@
 				{
 					"name": "Get User By UserId",
 					"request": {
-						"auth": {
-							"type": "noauth"
-						},
 						"method": "GET",
 						"header": [
 							{
@@ -605,13 +285,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{url}}/users/89d69332-1562-483c-a0f5-ec8774d2a8dc",
+							"raw": "{{url}}/users/{{userId}}",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"users",
-								"89d69332-1562-483c-a0f5-ec8774d2a8dc"
+								"{{userId}}"
 							]
 						}
 					},
@@ -876,7 +556,7 @@
 					"response": []
 				},
 				{
-					"name": "List All Active Customer",
+					"name": "List Customer",
 					"protocolProfileBehavior": {
 						"disableBodyPruning": true
 					},
@@ -998,6 +678,1465 @@
 							"path": [
 								"customers",
 								"{{customerId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Sites",
+			"item": [
+				{
+					"name": "Create Site",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.environment.set(\"siteName\", pm.variables.replaceIn('Site '+'{{$randomCountry}}'));",
+									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
+									"pm.environment.set(\"branchNo\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"siteAddressline1\", pm.variables.replaceIn('{{$randomStreetAddress}}'));",
+									"pm.environment.set(\"siteAddressline2\", pm.variables.replaceIn('{{$randomStreetName}}'));",
+									"pm.environment.set(\"siteState\", pm.variables.replaceIn('{{$randomCity}}'));",
+									"pm.environment.set(\"siteCity\", pm.variables.replaceIn('{{$randomCity}}'));",
+									"pm.environment.set(\"sitePostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"siteCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
+									"pm.environment.set(\"geotag\", pm.variables.replaceIn('{{$randomLatitude}}'+','+'{{$randomLongitude}}'));",
+									"pm.environment.set(\"serviceLocationCode\", pm.variables.replaceIn('SERV-{{$randomInt}}'));"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"siteId\", pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ncrSiteId\": \"{{$randomInt}}{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corp\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Verified\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": [{{$randomLatitude}}, {{$randomLongitude}}],\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/sites",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"sites"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get Site by Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/sites/{{siteId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"sites",
+								"{{siteId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Site",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/sites?page=0&size=10&customerId=&status&ncrSiteId&customerId&customerNbr&branchNo",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"sites"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								},
+								{
+									"key": "customerId",
+									"value": ""
+								},
+								{
+									"key": "status",
+									"value": null
+								},
+								{
+									"key": "ncrSiteId",
+									"value": null
+								},
+								{
+									"key": "customerId",
+									"value": null
+								},
+								{
+									"key": "customerNbr",
+									"value": null
+								},
+								{
+									"key": "branchNo",
+									"value": null
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Site",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corporation\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": [{{$randomLatitude}}, {{$randomLongitude}}],\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/sites/{{siteId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"sites",
+								"{{siteId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Site by Id",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/sites/{{siteId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"sites",
+								"{{siteId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deprecated-Find All Site by Customer",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/sites/findByCustomer?customer={{customerId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"sites",
+								"findByCustomer"
+							],
+							"query": [
+								{
+									"key": "customer",
+									"value": "{{customerId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Asset",
+			"item": [
+				{
+					"name": "Propose Create Asset",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.environment.set(\"serialNbr\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"itemInstance\", pm.variables.replaceIn('{{$randomInt}}{{$randomInt}}'));",
+									"pm.environment.set(\"productId\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"geotag\", pm.variables.replaceIn('{{$randomLatitude}}'));",
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response payload contains id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
+									"});",
+									"",
+									"pm.collectionVariables.set(\"assetId\", pm.response.json().id);",
+									"pm.collectionVariables.set(\"serialNbr\", pm.response.json().customerNbr);",
+									"pm.collectionVariables.set(\"productId\", pm.response.json().productId);",
+									"pm.collectionVariables.set(\"itemInstance\", pm.response.json().itemInstance);",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"Test manufacturer\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"Test Corp\",\n    \"scanLatitude\":\"16.903257\",\n    \"scanLongitude\":\"-80.578154\",\n    \"retired\": false,\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"serviceProvider\":null,\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    }, \n    \"services\": [\n        {\"serviceNbr\": \"45985804\"},\n        {\"serviceNbr\": \"6824350\"}\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/assets",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get Asset by Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List All Asset",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets?page=0&size=10&itemInstance=&customerId=&status=&contractId=&productId=&customerNbr=&siteStatus=&actionRequired=&serviceMismatched=&retired=&contractNbr=&siteId=&ncrSiteId=&atDestination=&isMissingData=&locationMismatched",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								},
+								{
+									"key": "itemInstance",
+									"value": ""
+								},
+								{
+									"key": "customerId",
+									"value": ""
+								},
+								{
+									"key": "status",
+									"value": ""
+								},
+								{
+									"key": "contractId",
+									"value": ""
+								},
+								{
+									"key": "productId",
+									"value": ""
+								},
+								{
+									"key": "customerNbr",
+									"value": ""
+								},
+								{
+									"key": "siteStatus",
+									"value": ""
+								},
+								{
+									"key": "actionRequired",
+									"value": ""
+								},
+								{
+									"key": "serviceMismatched",
+									"value": ""
+								},
+								{
+									"key": "retired",
+									"value": ""
+								},
+								{
+									"key": "contractNbr",
+									"value": ""
+								},
+								{
+									"key": "siteId",
+									"value": ""
+								},
+								{
+									"key": "ncrSiteId",
+									"value": ""
+								},
+								{
+									"key": "atDestination",
+									"value": ""
+								},
+								{
+									"key": "isMissingData",
+									"value": ""
+								},
+								{
+									"key": "locationMismatched",
+									"value": null
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List User's Pending ActionTask by Asset Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/pending-action",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"pending-action"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Asset history",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/history?customerId&status&locationUpdated=&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"history"
+							],
+							"query": [
+								{
+									"key": "customerId",
+									"value": null
+								},
+								{
+									"key": "status",
+									"value": null
+								},
+								{
+									"key": "locationUpdated",
+									"value": ""
+								},
+								{
+									"key": "softwareKeyId",
+									"value": null
+								},
+								{
+									"key": "siteId",
+									"value": null
+								},
+								{
+									"key": "atDestination",
+									"value": null
+								},
+								{
+									"key": "retired",
+									"value": null
+								},
+								{
+									"key": "ownerUpdated",
+									"value": null
+								},
+								{
+									"key": "serviceUpdated",
+									"value": null
+								},
+								{
+									"key": "contractUpdated",
+									"value": null
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Propose Update Asset",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.environment.set(\"serialNbr\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"itemInstance\", pm.variables.replaceIn('{{$randomInt}}{{$randomInt}}'));",
+									"pm.environment.set(\"productId\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}-{{$randomInt}}'));",
+									"pm.environment.set(\"geotag\", pm.variables.replaceIn('{{$randomLatitude}}'));",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23.1\",\n    \"owner\": \"NCR Corporation\",\n    \"retired\": false,\n    \"status\": \"Updated\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"site\": {\n        \"id\": \"7ee7fcb8-bd86-415a-84b1-a9da5866475d\"\n    },\n    \"contract\": [\n        { \"id\": \"{{contractId}}\" }\n    ],\n    \"services\": [\n        {\"serviceNbr\": \"325323632\"},\n        {\"serviceNbr\": \"6903225636\"},\n        {\"serviceNbr\": \"8464232359\"}\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Accept Proposal",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/proposal/5fb848d9-8c8e-498f-a866-31cf67b68b29/accept",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"proposal",
+								"5fb848d9-8c8e-498f-a866-31cf67b68b29",
+								"accept"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reject Proposal",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/proposal/97790968-5ef3-4bd7-9328-2eca160714be/reject?rejectionReason=Incorrect Value",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"proposal",
+								"97790968-5ef3-4bd7-9328-2eca160714be",
+								"reject"
+							],
+							"query": [
+								{
+									"key": "rejectionReason",
+									"value": "Incorrect Value"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Propose Asset Retirement",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/{{assetId}}/retire",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"{{assetId}}",
+								"retire"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Perform Asset Audit",
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/perform-audit/{{assetId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"perform-audit",
+								"{{assetId}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Contract",
+			"item": [
+				{
+					"name": "get Contract by Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/contracts/{{contractId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"{{contractId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List All Contract",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/contracts?page=0&size=10&status=&customerId=",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								},
+								{
+									"key": "status",
+									"value": ""
+								},
+								{
+									"key": "customerId",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Contract by Id",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/contracts/{{contractId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"{{contractId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deprecated - Add Service to Contract",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/contracts/{{contractId}}/services",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"{{contractId}}",
+								"services"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deprecated - List All Active Contract Service",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/contracts/{{contractId}}/services",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"{{contractId}}",
+								"services"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deprecated - Delete Contract Service by Id",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/contracts/{{siteId}}/services/cccab620-63c8-406a-aacb-2b400ba7e091",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"{{siteId}}",
+								"services",
+								"cccab620-63c8-406a-aacb-2b400ba7e091"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Entitlements(Asset/Contract)",
+			"item": [
+				{
+					"name": "Create Asset Entitlement",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response payload contains id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
+									"});",
+									"",
+									"console.log(\"customerId\"+ pm.response.json().id);",
+									"pm.environment.set(\"customerId\", pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"customerNbr\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"customerName\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"contactPerson\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"primaryEmail\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"primaryPhone\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqAddressline1\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqAddressline2\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqState\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqCity\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqPostalcode\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqCountry\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"serviceNbr\": \"61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\",\n    \"assetId\": \"c636-326326-ba325346\",\n    \"contractId\": null\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/services",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"services"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Create Contract Entitlement",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response payload contains id\", function () {",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
+									"});",
+									"",
+									"console.log(\"customerId\"+ pm.response.json().id);",
+									"pm.environment.set(\"customerId\", pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"customerNbr\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"customerName\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"contactPerson\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"primaryEmail\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"primaryPhone\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqAddressline1\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqAddressline2\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqState\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqCity\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqPostalcode\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									"pm.environment.set(\"hqCountry\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\",\n    \"assetId\": null,\n    \"contractId\": \"c636-326326-ba325346\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/services",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"services"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Entitlement by Id",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/services/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"services",
+								"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Find by Asset Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/services/findByAsset?assetId=2b0428e7-ad66-1938-2fad-bfd30c4cb624",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"services",
+								"findByAsset"
+							],
+							"query": [
+								{
+									"key": "assetId",
+									"value": "2b0428e7-ad66-1938-2fad-bfd30c4cb624"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Find All",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/services",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"services"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Find by Contract Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/services/findByContract?contractId=2b0428e7-ad66-1938-2fad-bfd30c4cb624",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"services",
+								"findByContract"
+							],
+							"query": [
+								{
+									"key": "contractId",
+									"value": "2b0428e7-ad66-1938-2fad-bfd30c4cb624"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Entitlement",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"serviceNbr\": \"631412480\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{url}}/services/79780732-3211-4b2e-9a08-e48511ab06ba",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"services",
+								"79780732-3211-4b2e-9a08-e48511ab06ba"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Entitlement by Id",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/services/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"services",
+								"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Bulk Import Export",
+			"item": [
+				{
+					"name": "List Upload Request",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/impex/import/logs?page=0&size=50",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"logs"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "50"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Download Ingested Source File of Import Job",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/impex/import/logs/{{logId}}/srcfile",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"logs",
+								"{{logId}}",
+								"srcfile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Download execution summary file of Import Job",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/impex/import/logs/{{logId}}/summaryfile",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"logs",
+								"{{logId}}",
+								"summaryfile"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Download Slam complete extract",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/impex/export/complete-extract",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"export",
+								"complete-extract"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "v2.Customer-Site-Date Bulk Import",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"contentType": "",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/v3.0/Import/CDM Sample Data.csv"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/customer-site-import",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"customer-site-import"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "v2.ServiceContract-Extract Bulk Import",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"contentType": "",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/service-contracts",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"service-contracts"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "v2.GeoTag-Extract Bulk Import",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"contentType": "",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/v3.0/Import/US Bank 2022 Geotag Sample.xlsx"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/asset-geotag-scan",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"asset-geotag-scan"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "v1.Customer Bulk Import",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"contentType": "",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/customer-sample.csv"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/customers",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"customers"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "v1.Site Bulk Import",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/site-sample.csv"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/sites",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"sites"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "v1.Asset Bulk Import",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/asset-sample.csv"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/assets",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"assets"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "v1.Contract Bulk Import",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/contract-sample.csv"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/contracts",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"contracts"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "External Service",
+			"item": [
+				{
+					"name": "Google Address validation",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"user-agent": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-referer",
+								"value": "",
+								"type": "default"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"address\": {\n        \"regionCode\": \"US\",\n        \"addressLines\": [\n            \"10 SV Road, AB Avenue, CA, 1451256, US\"\n        ]\n    }\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://addressvalidation.googleapis.com/v1:validateAddress?key=",
+							"protocol": "https",
+							"host": [
+								"addressvalidation",
+								"googleapis",
+								"com"
+							],
+							"path": [
+								"v1:validateAddress"
+							],
+							"query": [
+								{
+									"key": "key",
+									"value": ""
+								}
 							]
 						}
 					},
@@ -1202,215 +2341,15 @@
 			]
 		},
 		{
-			"name": "Sites",
+			"name": "KeyCloak",
 			"item": [
 				{
-					"name": "Create Site",
+					"name": "X-Keycloak endpoint info",
 					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.environment.set(\"siteName\", pm.variables.replaceIn('Site '+'{{$randomCountry}}'));",
-									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
-									"pm.environment.set(\"branchNo\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"siteAddressline1\", pm.variables.replaceIn('{{$randomStreetAddress}}'));",
-									"pm.environment.set(\"siteAddressline2\", pm.variables.replaceIn('{{$randomStreetName}}'));",
-									"pm.environment.set(\"siteState\", pm.variables.replaceIn('{{$randomCity}}'));",
-									"pm.environment.set(\"siteCity\", pm.variables.replaceIn('{{$randomCity}}'));",
-									"pm.environment.set(\"sitePostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"siteCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
-									"pm.environment.set(\"geotag\", pm.variables.replaceIn('{{$randomLatitude}}'+','+'{{$randomLongitude}}'));",
-									"pm.environment.set(\"serviceLocationCode\", pm.variables.replaceIn('SERV-{{$randomInt}}'));"
-								],
-								"type": "text/javascript"
-							}
-						},
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.collectionVariables.set(\"siteId\", pm.response.json().id);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corp\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Verified\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": [{{$randomLatitude}}, {{$randomLongitude}}],\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/sites",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"sites"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "get Site by Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/sites/{{siteId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"sites",
-								"{{siteId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "List All Active Site",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/sites?page=0&size=10",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"sites"
-							],
-							"query": [
-								{
-									"key": "page",
-									"value": "0"
-								},
-								{
-									"key": "size",
-									"value": "10"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Find All Site by Customer",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/sites/findByCustomer?customer={{customerId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"sites",
-								"findByCustomer"
-							],
-							"query": [
-								{
-									"key": "customer",
-									"value": "{{customerId}}"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update Site",
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"ncrSiteId\": \"SITE-{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corporation\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Accepted\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": \"{{geotag}}\",\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/sites/{{siteId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"sites",
-								"{{siteId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Site by Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/sites/{{siteId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"sites",
-								"{{siteId}}"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Asset",
-			"item": [
-				{
-					"name": "Propose Create Asset",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.environment.set(\"serialNbr\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"itemInstance\", pm.variables.replaceIn('{{$randomInt}}{{$randomInt}}'));",
-									"pm.environment.set(\"productId\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"geotag\", pm.variables.replaceIn('{{$randomLatitude}}'));",
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"",
-									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
-									"});",
-									"",
-									"pm.collectionVariables.set(\"assetId\", pm.response.json().id);",
-									"pm.collectionVariables.set(\"serialNbr\", pm.response.json().customerNbr);",
-									"pm.collectionVariables.set(\"productId\", pm.response.json().productId);",
-									"pm.collectionVariables.set(\"itemInstance\", pm.response.json().itemInstance);",
 									""
 								],
 								"type": "text/javascript"
@@ -1418,492 +2357,30 @@
 						}
 					],
 					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"Test manufacturer\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"Test Corp\",\n    \"scanLatitude\":\"16.903257\",\n    \"scanLongitude\":\"-80.578154\",\n    \"retired\": false,\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"serviceProvider\":{\n        \"id\": \"{{serviceProviderId}}\"\n    },\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    }, \n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"}\n    ]\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
+						"auth": {
+							"type": "noauth"
 						},
-						"url": {
-							"raw": "{{url}}/assets",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "get Asset by Id",
-					"request": {
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/{{assetId}}",
+							"raw": "http://localhost:8280/realms/ncr/.well-known/openid-configuration",
+							"protocol": "http",
 							"host": [
-								"{{url}}"
+								"localhost"
 							],
+							"port": "8280",
 							"path": [
-								"assets",
-								"{{assetId}}"
+								"realms",
+								"ncr",
+								".well-known",
+								"openid-configuration"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "List All Active Asset",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets?page=0&size=10&customerId=&status=&contractId=&productId=&customerNbr=&siteStatus=&actionRequired=&serviceMismatched=&retired=&contractNbr=&siteId=&ncrSiteId=&atDestination=&isMissingData=&locationMismatched",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets"
-							],
-							"query": [
-								{
-									"key": "page",
-									"value": "0"
-								},
-								{
-									"key": "size",
-									"value": "10"
-								},
-								{
-									"key": "customerId",
-									"value": ""
-								},
-								{
-									"key": "status",
-									"value": ""
-								},
-								{
-									"key": "contractId",
-									"value": ""
-								},
-								{
-									"key": "productId",
-									"value": ""
-								},
-								{
-									"key": "customerNbr",
-									"value": ""
-								},
-								{
-									"key": "siteStatus",
-									"value": ""
-								},
-								{
-									"key": "actionRequired",
-									"value": ""
-								},
-								{
-									"key": "serviceMismatched",
-									"value": ""
-								},
-								{
-									"key": "retired",
-									"value": ""
-								},
-								{
-									"key": "contractNbr",
-									"value": ""
-								},
-								{
-									"key": "siteId",
-									"value": ""
-								},
-								{
-									"key": "ncrSiteId",
-									"value": ""
-								},
-								{
-									"key": "atDestination",
-									"value": ""
-								},
-								{
-									"key": "isMissingData",
-									"value": ""
-								},
-								{
-									"key": "locationMismatched",
-									"value": null
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "List Pending ActionItem by Asset Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/pending-action",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"pending-action"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "List Asset history",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/history?customerId&status&locationUpdated&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"history"
-							],
-							"query": [
-								{
-									"key": "customerId",
-									"value": null
-								},
-								{
-									"key": "status",
-									"value": null
-								},
-								{
-									"key": "locationUpdated",
-									"value": null
-								},
-								{
-									"key": "softwareKeyId",
-									"value": null
-								},
-								{
-									"key": "siteId",
-									"value": null
-								},
-								{
-									"key": "atDestination",
-									"value": null
-								},
-								{
-									"key": "retired",
-									"value": null
-								},
-								{
-									"key": "ownerUpdated",
-									"value": null
-								},
-								{
-									"key": "serviceUpdated",
-									"value": null
-								},
-								{
-									"key": "contractUpdated",
-									"value": null
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Propose Update Asset",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.environment.set(\"serialNbr\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"itemInstance\", pm.variables.replaceIn('{{$randomInt}}{{$randomInt}}'));",
-									"pm.environment.set(\"productId\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"geotag\", pm.variables.replaceIn('{{$randomLatitude}}'));",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"NCR Corporation\",\n    \"retired\": false,\n    \"status\": \"Updated\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    },\n    \"contract\": [\n        { \"id\": \"{{contractId}}\" }\n    ],\n    \"services\": [\n        {\"serviceCategory\": \"atm_installation\"},\n        {\"serviceCategory\": \"cash_replenishment\"},\n        {\"serviceCategory\": \"atm_reloc\"}\n    ]\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Accept Asset",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/proposal/4b3d4244-45a7-4543-b278-e5cfa656cd04/accept",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"proposal",
-								"4b3d4244-45a7-4543-b278-e5cfa656cd04",
-								"accept"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Reject Asset",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/proposal/97790968-5ef3-4bd7-9328-2eca160714be/reject?rejectionReason=Incorrect Value",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"proposal",
-								"97790968-5ef3-4bd7-9328-2eca160714be",
-								"reject"
-							],
-							"query": [
-								{
-									"key": "rejectionReason",
-									"value": "Incorrect Value"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Propose Asset Retirement",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/retire",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"{{assetId}}",
-								"retire"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Perform Asset Audit",
-					"request": {
-						"method": "PATCH",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/assets/perform-audit/{{assetId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"assets",
-								"perform-audit",
-								"{{assetId}}"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Contract",
-			"item": [
-				{
-					"name": "get Contract by Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "List All Active Contract",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts?page=0&size=10&status=&customerId=",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts"
-							],
-							"query": [
-								{
-									"key": "page",
-									"value": "0"
-								},
-								{
-									"key": "size",
-									"value": "10"
-								},
-								{
-									"key": "status",
-									"value": ""
-								},
-								{
-									"key": "customerId",
-									"value": ""
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Contract by Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deprecated - Add Service to Contract",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"services"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deprecated - List All Active Contract Service",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"services"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deprecated - Delete Contract Service by Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{siteId}}/services/cccab620-63c8-406a-aacb-2b400ba7e091",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{siteId}}",
-								"services",
-								"cccab620-63c8-406a-aacb-2b400ba7e091"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Entitlements(Asset/Contract)",
-			"item": [
-				{
-					"name": "Create Asset Entitlement",
+					"name": "X-Keycloak Refresh Token",
 					"event": [
 						{
 							"listen": "test",
@@ -1914,645 +2391,250 @@
 									"});",
 									"",
 									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
+									"    pm.expect(pm.response.json()).to.have.ownProperty(\"access_token\");",
 									"});",
 									"",
-									"console.log(\"customerId\"+ pm.response.json().id);",
-									"pm.environment.set(\"customerId\", pm.response.json().id);"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"customerNbr\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"customerName\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"contactPerson\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"primaryEmail\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"primaryPhone\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqAddressline1\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqAddressline2\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqState\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqCity\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqPostalcode\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqCountry\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									""
+									"pm.collectionVariables.set(\"access_token\", pm.response.json().access_token);",
+									"pm.collectionVariables.set(\"refresh_token\", pm.response.json().refresh_token);"
 								],
 								"type": "text/javascript"
 							}
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "POST",
 						"header": [],
 						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\",\n    \"assetId\": \"c636-326326-ba325346\",\n    \"contractId\": null\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"services"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Create Contract Entitlement",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"",
-									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
-									"});",
-									"",
-									"console.log(\"customerId\"+ pm.response.json().id);",
-									"pm.environment.set(\"customerId\", pm.response.json().id);"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"customerNbr\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"customerName\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"contactPerson\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"primaryEmail\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"primaryPhone\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqAddressline1\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqAddressline2\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqState\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqCity\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqPostalcode\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"hqCountry\", \"CR-\"+pm.variables.replaceIn('{{$randomFirstName}}'));",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\",\n    \"assetId\": null,\n    \"contractId\": \"c636-326326-ba325346\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"services"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Entitlement by Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/services/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"services",
-								"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Find by Asset Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/services/findByAsset?assetId=2b0428e7-ad66-1938-2fad-bfd30c4cb624",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"services",
-								"findByAsset"
-							],
-							"query": [
+							"mode": "urlencoded",
+							"urlencoded": [
 								{
-									"key": "assetId",
-									"value": "2b0428e7-ad66-1938-2fad-bfd30c4cb624"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Find All",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"services"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Find by Contract Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/services/findByContract?contractId=2b0428e7-ad66-1938-2fad-bfd30c4cb624",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"services",
-								"findByContract"
-							],
-							"query": [
-								{
-									"key": "contractId",
-									"value": "2b0428e7-ad66-1938-2fad-bfd30c4cb624"
-								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update Entitlement",
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/services/79780732-3211-4b2e-9a08-e48511ab06ba",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"services",
-								"79780732-3211-4b2e-9a08-e48511ab06ba"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Entitlement by Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/services/13419261-c32b-4fc1-8fd7-2c4d8cffb85b",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"services",
-								"13419261-c32b-4fc1-8fd7-2c4d8cffb85b"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Bulk Import Export",
-			"item": [
-				{
-					"name": "List Upload Request",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/impex/import/logs?page=0&size=50",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"import",
-								"logs"
-							],
-							"query": [
-								{
-									"key": "page",
-									"value": "0"
+									"key": "client_id",
+									"value": "ncr-client",
+									"type": "default"
 								},
 								{
-									"key": "size",
-									"value": "50"
+									"key": "client_secret",
+									"value": "",
+									"type": "default"
+								},
+								{
+									"key": "grant_type",
+									"value": "refresh_token",
+									"type": "default"
+								},
+								{
+									"key": "refresh_token",
+									"value": "{{refresh_token}}",
+									"type": "default"
 								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Download Ingested Source File of Import Job",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/impex/import/logs/{{logId}}/srcfile",
-							"host": [
-								"{{url}}"
 							],
-							"path": [
-								"impex",
-								"import",
-								"logs",
-								"{{logId}}",
-								"srcfile"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Download execution summary file of Import Job",
-					"request": {
-						"method": "GET",
-						"header": [],
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
 						"url": {
-							"raw": "{{url}}/impex/import/logs/{{logId}}/summaryfile",
+							"raw": "http://localhost:8280/realms/ncr/protocol/openid-connect/token",
+							"protocol": "http",
 							"host": [
-								"{{url}}"
+								"localhost"
 							],
+							"port": "8280",
 							"path": [
-								"impex",
-								"import",
-								"logs",
-								"{{logId}}",
-								"summaryfile"
+								"realms",
+								"ncr",
+								"protocol",
+								"openid-connect",
+								"token"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Download Slam complete extract",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/impex/export/complete-extract",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"export",
-								"complete-extract"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "ServiceContract-Extract Bulk Import",
+					"name": "X-Keycloak revoke session",
 					"event": [
 						{
-							"listen": "prerequest",
+							"listen": "test",
 							"script": {
 								"exec": [
 									""
 								],
 								"type": "text/javascript"
 							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
-								],
-								"type": "text/javascript"
-							}
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "POST",
 						"header": [],
 						"body": {
-							"mode": "formdata",
-							"formdata": [
+							"mode": "urlencoded",
+							"urlencoded": [
 								{
-									"key": "file",
-									"contentType": "",
-									"type": "file",
-									"src": []
+									"key": "client_id",
+									"value": "ncr-client",
+									"type": "default"
+								},
+								{
+									"key": "token",
+									"value": "{{refresh_token}}",
+									"description": "access_token or refresh_token",
+									"type": "default"
+								},
+								{
+									"key": "token_type_hint",
+									"value": "refresh_token",
+									"type": "default"
+								},
+								{
+									"key": "client_secret",
+									"value": "",
+									"type": "default",
+									"disabled": true
 								}
-							]
+							],
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						},
 						"url": {
-							"raw": "{{url}}/impex/import/service-contracts",
+							"raw": "http://localhost:8280/realms/ncr/protocol/openid-connect/revoke",
+							"protocol": "http",
 							"host": [
-								"{{url}}"
+								"localhost"
 							],
+							"port": "8280",
 							"path": [
-								"impex",
-								"import",
-								"service-contracts"
+								"realms",
+								"ncr",
+								"protocol",
+								"openid-connect",
+								"revoke"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "GeoTag-Extract Bulk Import",
+					"name": "X-KeycloakLogout session",
 					"event": [
 						{
-							"listen": "prerequest",
+							"listen": "test",
 							"script": {
 								"exec": [
 									""
 								],
 								"type": "text/javascript"
 							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
-								],
-								"type": "text/javascript"
-							}
 						}
 					],
 					"request": {
+						"auth": {
+							"type": "noauth"
+						},
 						"method": "POST",
 						"header": [],
 						"body": {
-							"mode": "formdata",
-							"formdata": [
+							"mode": "urlencoded",
+							"urlencoded": [
 								{
-									"key": "file",
-									"contentType": "",
-									"type": "file",
-									"src": []
+									"key": "client_id",
+									"value": "ncr-client",
+									"type": "default"
+								},
+								{
+									"key": "refresh_token",
+									"value": "{{refresh_token}}",
+									"type": "default"
+								},
+								{
+									"key": "client_secret",
+									"value": "",
+									"type": "default"
+								},
+								{
+									"key": "access_token",
+									"value": "{{access_token}}",
+									"type": "default"
 								}
-							]
+							],
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						},
 						"url": {
-							"raw": "{{url}}/impex/import/geotag-import",
+							"raw": "http://localhost:8280/realms/ncr/protocol/openid-connect/logout",
+							"protocol": "http",
 							"host": [
-								"{{url}}"
+								"localhost"
 							],
+							"port": "8280",
 							"path": [
-								"impex",
-								"import",
-								"geotag-import"
+								"realms",
+								"ncr",
+								"protocol",
+								"openid-connect",
+								"logout"
 							]
 						}
 					},
 					"response": []
 				},
 				{
-					"name": "Customer Bulk Import",
+					"name": "X-Keycloak User Session Logout",
 					"event": [
 						{
-							"listen": "prerequest",
+							"listen": "test",
 							"script": {
 								"exec": [
 									""
 								],
 								"type": "text/javascript"
 							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
-								],
-								"type": "text/javascript"
-							}
 						}
 					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "file",
-									"contentType": "",
-									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/customer-sample.csv"
-								}
-							]
-						},
-						"url": {
-							"raw": "{{url}}/impex/import/customers",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"import",
-								"customers"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Site Bulk Import",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "file",
-									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/site-sample.csv"
-								}
-							]
-						},
-						"url": {
-							"raw": "{{url}}/impex/import/sites",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"import",
-								"sites"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Asset Bulk Import",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "file",
-									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/asset-sample.csv"
-								}
-							]
-						},
-						"url": {
-							"raw": "{{url}}/impex/import/assets",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"import",
-								"assets"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Contract Bulk Import",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "file",
-									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/upload-sample-datasheet/My-Sample/contract-sample.csv"
-								}
-							]
-						},
-						"url": {
-							"raw": "{{url}}/impex/import/contracts",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"import",
-								"contracts"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "External Service",
-			"item": [
-				{
-					"name": "Google Address validation",
 					"protocolProfileBehavior": {
-						"disabledSystemHeaders": {
-							"user-agent": true
-						}
+						"disableBodyPruning": true
 					},
 					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "x-referer",
-								"value": "",
-								"type": "default"
-							}
-						],
+						"method": "GET",
+						"header": [],
 						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"address\": {\n        \"regionCode\": \"US\",\n        \"addressLines\": [\n            \"10 SV Road, AB Avenue, CA, 1451256, US\"\n        ]\n    }\n}",
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "client_id",
+									"value": "admin-cli",
+									"type": "default"
+								},
+								{
+									"key": "username",
+									"value": "admin",
+									"description": "a",
+									"type": "default"
+								},
+								{
+									"key": "password",
+									"value": "admin",
+									"type": "default"
+								},
+								{
+									"key": "grant_type",
+									"value": "password",
+									"type": "default"
+								}
+							],
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2560,21 +2642,19 @@
 							}
 						},
 						"url": {
-							"raw": "https://addressvalidation.googleapis.com/v1:validateAddress?key=",
-							"protocol": "https",
+							"raw": "http://localhost:8280/auth/realms/ncr/protocol/openid-connect/token",
+							"protocol": "http",
 							"host": [
-								"addressvalidation",
-								"googleapis",
-								"com"
+								"localhost"
 							],
+							"port": "8280",
 							"path": [
-								"v1:validateAddress"
-							],
-							"query": [
-								{
-									"key": "key",
-									"value": ""
-								}
+								"auth",
+								"realms",
+								"ncr",
+								"protocol",
+								"openid-connect",
+								"token"
 							]
 						}
 					},

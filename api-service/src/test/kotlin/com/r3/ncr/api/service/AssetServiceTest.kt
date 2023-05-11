@@ -4,7 +4,6 @@ import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.ServiceProviderRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.cordapp.flows.FlowResult

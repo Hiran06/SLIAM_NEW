@@ -66,8 +66,11 @@ data class Site(
     @Column(name = "country")
     val country: String?,
 
-    @Column(name = "geotag")
-    val geotag: String?,
+    @Column(name = "latitude")
+    val latitude: String?,
+
+    @Column(name = "longitude")
+    val longitude: String?,
 
     @Column(name = "service_locationcode")
     val serviceLocationCode: String?,
@@ -131,7 +134,8 @@ data class Site(
         postalCode,
         county,
         country,
-        geotag,
+        "",
+        "",
         "",
         "",
         "",
