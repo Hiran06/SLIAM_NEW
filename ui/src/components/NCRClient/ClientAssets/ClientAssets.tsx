@@ -185,7 +185,7 @@ const ClientAssets = () => {
             tableTitle="Assets"
             isCustomer
             searchFields={[
-              { id: 'actionRequired=true', value: 'Action Required' },
+              { id: 'actionRequired=true', value: 'Rev Leak' },
               { id: 'status', value: 'Status' },
               { id: 'contractNbr', value: 'Contract Number' },
               { id: 'serialNbr', value: 'Serial Number' },

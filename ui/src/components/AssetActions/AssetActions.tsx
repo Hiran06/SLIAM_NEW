@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 
 import { SmileOutlined } from '@ant-design/icons';
+import FallOutlined from '@ant-design/icons/lib/icons/FallOutlined';
 import { Card, Collapse, List, Alert, Tag, Button, Result } from 'antd';
 
 import './AssetActions.scss';
@@ -73,7 +74,9 @@ const AssetActions: React.FC<AssetActionsProps> = ({
           renderItem={(item: any) => (
             <List.Item className="action-item" key={item.title}>
               <p className="action-required">
-                <Tag color="red">[Action Required]</Tag>
+                <Tag color="red">
+                  [Rev Leak] <FallOutlined />
+                </Tag>
               </p>
               <p className="action-title">{item.title}</p>
               <p className="action-description">{item.description}</p>

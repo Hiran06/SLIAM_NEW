@@ -116,7 +116,7 @@ const SingleAssetClient = () => {
 
   const items: TabsProps['items'] = [
     {
-      label: 'Action Required',
+      label: 'Rev Leaks',
       key: 'action-required',
       children: <AssetActions singleAsset={singleAsset} />,
     },
@@ -204,7 +204,7 @@ const SingleAssetClient = () => {
         );
         setLoading(false);
         setUpdated(true);
-        // fetchSingleAsset();
+        fetchSingleAsset();
       });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
@@ -225,7 +225,7 @@ const SingleAssetClient = () => {
     if (data?.length >= 1) {
       return (
         <Button
-          type="primary"
+          type="link"
           size="small"
           onClick={() => openViewContracts(data!)}
         >
@@ -241,7 +241,6 @@ const SingleAssetClient = () => {
   };
 
   const selectSiteForForm = (id: string) => {
-    console.log(id, 'id');
     setSelectedSite(id);
     setSiteModal(false);
     setValue('site.id', id, { shouldValidate: true });

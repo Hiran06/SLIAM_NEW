@@ -160,7 +160,7 @@ const SingleAsset = () => {
 
   const items: TabsProps['items'] = [
     {
-      label: 'Action Required',
+      label: 'Rev Leaks',
       key: 'action-required',
       children: <AssetActions singleAsset={singleAsset} />,
     },
@@ -279,7 +279,7 @@ const SingleAsset = () => {
     if (data?.length >= 1) {
       return (
         <Button
-          type="primary"
+          type="link"
           size="small"
           onClick={() => openViewContracts(data!)}
         >
@@ -354,7 +354,7 @@ const SingleAsset = () => {
               <p>
                 <span>Customer: </span>
                 <Button
-                  type="primary"
+                  type="link"
                   size="small"
                   onClick={() =>
                     viewSingleCustomer(
