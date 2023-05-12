@@ -21,6 +21,7 @@ export const ClientProvider = ({ children }: any) => {
   const id = sessionStorage.getItem('customer');
   const [singleClient, setSingleClient] = useState<CustomerType>();
   const location = useLocation();
+  const token = sessionStorage.getItem('refreshToken');
 
   const axiosPrivate = useAxiosPrivate();
 
@@ -42,9 +43,10 @@ export const ClientProvider = ({ children }: any) => {
   };
 
   useEffect(() => {
-    if (location.pathname !== '/ncr' && id !== undefined) {
+    if (location.pathname !== '/ncr' && token !== null) {
       getClientById(id!);
     }
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
