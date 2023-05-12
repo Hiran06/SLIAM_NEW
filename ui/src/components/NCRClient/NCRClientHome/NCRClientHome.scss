@@ -42,11 +42,7 @@
         border-color: #389e0d;
       }
     }
-    &.sites-card {
-      &:hover {
-        border-color: #096dd9;
-      }
-    }
+
     &.pending-card {
       &:hover {
         border-color: #d4b106;
@@ -54,7 +50,7 @@
     }
     &.total-card {
       &:hover {
-        border-color: #531dab;
+        border-color: #096dd9;
       }
     }
     @media only screen and (max-width: 768px) {
