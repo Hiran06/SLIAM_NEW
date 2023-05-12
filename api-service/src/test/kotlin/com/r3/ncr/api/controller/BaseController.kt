@@ -55,7 +55,7 @@ abstract class BaseController {
         return ContractDto(
             contractNbr = "CTR-"+ Random().nextInt(),
             contractModifier = "R"+ Random().nextInt(),
-            customer = CustomerDto(customerId),
+            customer = CustomerDto(id = customerId),
             ncrId = "Test-"+ Random().nextInt(),
             startDate = LocalDate.now(),
             endDate = LocalDate.now().plusMonths(15),
@@ -128,9 +128,9 @@ abstract class BaseController {
             createdAt = LocalDateTime.now(),
             updatedAt = LocalDateTime.now(),
             active = true,
-            customer = CustomerDto(customerId),
+            customer = CustomerDto(id = customerId),
             serviceProvider = null,
-            site = SiteDto(siteId),
+            site = SiteDto(id = siteId),
             scanLatitude = "13.24215",
             scanLongitude = "-80.523517",
             contracts = emptyList(),
@@ -141,7 +141,7 @@ abstract class BaseController {
     fun sampleSiteDto(customerId: String, ncrSiteId: String = "SIT-"+Random().nextInt()): SiteDto {
         return SiteDto(
             ncrSiteId = ncrSiteId,
-            customerId = customerId,
+            customer = CustomerDto(id = customerId),
             name = "Site "+Random().nextInt(),
             originalCorp = "TestCorp",
             branchNo = "BR-745128",

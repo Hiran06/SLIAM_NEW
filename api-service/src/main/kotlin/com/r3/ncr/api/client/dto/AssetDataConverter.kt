@@ -37,10 +37,10 @@ fun AssetState.toAssetDto(): AssetDto =
         active = retired,
         status = AssetStatus.PendingApproval,
         atDestination = atDestination,
-        site = if(siteId != null) SiteDto(siteId.toString()) else null,
-        customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
-        services = services.map{EntitlementDto(it)},
-        contracts = contracts.map{ContractDto(it, null, null)}
+        site = if(siteId != null) SiteDto(id = siteId.toString()) else null,
+        customer = if(customerId != null) CustomerDto(id = customerId.toString()) else null,
+        services = services.map{EntitlementDto(serviceNbr = it)},
+        contracts = contracts.map{ContractDto(contractNbr = it)}
     )
 
 fun AssetState.toAssetActivityDto(): AssetActivityDto =
@@ -50,8 +50,8 @@ fun AssetState.toAssetActivityDto(): AssetActivityDto =
         retired = retired,
         status = AssetStatus.PendingApproval,
         atDestination = atDestination,
-        site = if(siteId != null) SiteDto(siteId.toString()) else null,
-        customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
+        site = if(siteId != null) SiteDto(id = siteId.toString()) else null,
+        customer = if(customerId != null) CustomerDto(id = customerId.toString()) else null,
         services = services,
         contracts = contracts,
         actionOwner = actionOwner,
@@ -93,8 +93,8 @@ fun AssetProposalState.toDto(): AssetProposalDto =
         assetId = assetId.toString(),
         createdAt = createdAt,
         retired = retired,
-        site = if(siteId != null) SiteDto(siteId.toString()) else null,
-        customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
+        site = if(siteId != null) SiteDto(id = siteId.toString()) else null,
+        customer = if(customerId != null) CustomerDto(id = customerId.toString()) else null,
         softwareKeyId = softwareKeyId,
         serviceProviderId = serviceProviderId.toString(),
         rejectionReason = rejectionReason

@@ -3,6 +3,7 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.service.LoginService
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.KeycloakSecurityContext
@@ -38,10 +39,10 @@ class AuthController(private val loginService: LoginService,
             ResponseEntity(response, HttpStatus.OK)
         } catch (e: HttpResponseException) {
             logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.AUTHENTICATION_ERROR, e.message), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(ErrorResponse(ErrorCodes.AUTHENTICATION_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
         } catch (e: Exception) {
             logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
         }
 
     @PostMapping("/refreshAccessToken")
@@ -51,10 +52,10 @@ class AuthController(private val loginService: LoginService,
             ResponseEntity(loginService.refreshAccessToken(refreshToken.refreshToken), HttpStatus.OK)
         } catch (e: HttpResponseException) {
             logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.message), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
         } catch (e: Exception) {
             logger.warn("Cannot authenticate user", e)
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
         }
 
     @PostMapping("/logout")
@@ -67,8 +68,7 @@ class AuthController(private val loginService: LoginService,
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
         }

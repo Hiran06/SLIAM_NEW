@@ -1,5 +1,6 @@
 package com.r3.ncr.cucumber.glue
 
+import com.r3.ncr.api.dto.CustomerDto
 import com.r3.ncr.api.dto.SiteDto
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.cucumber.TestContext
@@ -50,7 +51,7 @@ class SiteStepDefinitions {
             .body(
                 SiteDto(
                     ncrSiteId = ncrSiteId,
-                    customerId = testContext.customerId,
+                    customer = CustomerDto(id = testContext.customerId),
                     name = "Site "+Random().nextInt(),
                     originalCorp = "TestCorp",
                     branchNo = "BR-745128",
