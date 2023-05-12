@@ -3,21 +3,21 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
-import { Button, Card, Col, Divider, Empty, Row, Space, Tag } from 'antd';
-import { ColumnsType } from 'antd/lib/table';
-import { LatLngTuple } from 'leaflet';
+import {
+  DollarCircleOutlined,
+  RightSquareOutlined,
+  BankOutlined,
+  FileDoneOutlined,
+  AreaChartOutlined,
+} from '@ant-design/icons/lib/icons';
+import { Card, Tag } from 'antd';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 import './NCRClientHome.scss';
 
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
-import { AssetType } from '../../../models/AssetType';
-import { CustomerType } from '../../../models/CustomerType';
-import { samplePinDataObj } from '../../../models/PinDataType';
-import AssetMap from '../../AssetMap/AssetMap';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
-import ClientAssets from '../ClientAssets/ClientAssets';
 
 const NCRClientHome = () => {
   const { singleClient } = useClient();
@@ -66,22 +66,67 @@ const NCRClientHome = () => {
   return (
     <>
       <div className="dashboard-tiles">
-        <Card title="Asset Revenue Leaks">
-          <p className="status-title">{assetActions}</p>
+        <Card
+          title="Revenue Leaks"
+          className="leaks-card"
+          onClick={() => fetchAssetByStatus('actionRequired=true')}
+          extra={
+            <Tag color="volcano" className="revenue-leakage-tag">
+              <DollarCircleOutlined />
+            </Tag>
+          }
+        >
+          <p className="status-title">{assetActions} </p>
         </Card>
 
-        <Card title="Assets Auto Moved">
+        <Card
+          title="Auto Moved Assets"
+          className="moved-card"
+          onClick={() => fetchAssetByStatus('status=autoMoved')}
+          extra={
+            <Tag color="green" className="revenue-leakage-tag">
+              <RightSquareOutlined />
+            </Tag>
+          }
+        >
           <p className="status-title">{assetsAutoMoved}</p>
         </Card>
 
-        <Card title="Sites Generated">
+        <Card
+          title="Auto Created Sites"
+          onClick={() => fetchAssetByStatus('status=siteGenerated')}
+          className="sites-card"
+          extra={
+            <Tag color="blue" className="revenue-leakage-tag">
+              <BankOutlined />
+            </Tag>
+          }
+        >
           <p className="status-title">{sitesGenerated}</p>
         </Card>
-        <Card title="Assets Pending Approval">
+        <Card
+          title="Assets Pending Approval"
+          onClick={() => fetchAssetByStatus('status=PendingApproval')}
+          className="pending-card"
+          extra={
+            <Tag color="yellow" className="revenue-leakage-tag">
+              <FileDoneOutlined />
+            </Tag>
+          }
+        >
           <p className="status-title">{assetPending}</p>
         </Card>
 
-        <Card title="Total Assets">
+        <Card
+          title="Total Assets"
+          onClick={() => fetchAssetByStatus('status=active')}
+          className="total-card"
+          extra={
+            <Tag color="purple" className="revenue-leakage-tag">
+              <AreaChartOutlined />
+            </Tag>
+          }
+        >
           <p className="status-title">{singleClient?.assetCount}</p>
         </Card>
       </div>
@@ -90,7 +135,7 @@ const NCRClientHome = () => {
         tableTitle="Assets"
         tableAction={getSingleAssetView}
         isCustomer
-        tableFilter="&actionRequired=true"
+        // tableFilter={tableFilter}
         searchFields={[
           { id: 'actionRequired=true', value: 'Revenue Leakage' },
           { id: 'status', value: 'Status' },

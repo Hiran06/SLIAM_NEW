@@ -2,7 +2,13 @@ import { table } from 'console';
 
 import React, { useEffect, useState } from 'react';
 
-import FallOutlined from '@ant-design/icons/lib/icons/FallOutlined';
+import {
+  DollarCircleOutlined,
+  RightSquareOutlined,
+  BankOutlined,
+  FileDoneOutlined,
+  AreaChartOutlined,
+} from '@ant-design/icons/lib/icons';
 import {
   Button,
   Row,
@@ -181,7 +187,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 )
               }
             >
-              Revenue Leak <FallOutlined />
+              Revenue Leak <DollarCircleOutlined />
             </Tag>
           );
         }
@@ -272,7 +278,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 )
               }
             >
-              {text}
+              {text} <FileDoneOutlined />
             </Tag>
           );
         }
