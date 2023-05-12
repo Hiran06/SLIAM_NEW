@@ -25,12 +25,10 @@ import { useNavigate } from 'react-router-dom';
 import NCRAssetsContractsTable from './NCRAssetContractsTable';
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
-import useRefreshToken from '../../../hooks/useRefreshToken';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
-import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -91,7 +89,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       pageSize: 10,
     },
   });
-  const refresh = useRefreshToken();
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Initialized' },
     { id: 'PendingApproval', value: 'Pending Approval' },
