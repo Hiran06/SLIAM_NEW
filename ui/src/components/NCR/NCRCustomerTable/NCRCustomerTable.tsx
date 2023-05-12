@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+import FallOutlined from '@ant-design/icons/FallOutlined';
 import {
   Button,
   Row,
@@ -61,6 +62,33 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
       title: 'Customer Name',
       dataIndex: 'customerName',
       key: 'customerName',
+    },
+    {
+      title: 'Revenue Leakage',
+      dataIndex: 'actionRequired',
+      key: 'actionRequired',
+      render: (_, record: any) => {
+        if (record.actionRequiredCount <= 1) {
+          return (
+            <Tag
+              color="volcano"
+              key={record.actionRequired}
+              className="asset-approval-link"
+            >
+              {record.actionRequiredCount} <FallOutlined />
+            </Tag>
+          );
+        }
+        return (
+          <Tag
+            color="green"
+            key={record.actionRequired}
+            className="asset-approval-link"
+          >
+            0
+          </Tag>
+        );
+      },
     },
     {
       title: 'Contract Count',

@@ -207,6 +207,9 @@ const NCRClientInfo = () => {
       ),
       serial: '00000000',
       coords: [40.70883762967066, -74.01100832100823],
+      siteId: 'todo',
+      id: 'todo',
+      moveDate: 'todo',
     },
   ];
 

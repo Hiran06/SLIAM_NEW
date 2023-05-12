@@ -117,7 +117,6 @@ const ClientAssets = () => {
   };
 
   const onCreateAsset = async (assetData: any) => {
-    console.log(assetData, 'asset');
     setCreateLoading(true);
     axiosPrivate({
       method: 'POST',
@@ -152,7 +151,6 @@ const ClientAssets = () => {
       });
   };
   const selectSiteForForm = (id: string) => {
-    console.log(id, 'id');
     setSelectedSite(id);
     setOpenSearchModal(false);
     setValue('site.id', id, { shouldValidate: true });
@@ -185,9 +183,11 @@ const ClientAssets = () => {
             tableTitle="Assets"
             isCustomer
             searchFields={[
-              { id: 'actionRequired=true', value: 'Rev Leak' },
+              { id: 'actionRequired=true', value: 'Revenue Leakage' },
               { id: 'status', value: 'Status' },
+              { id: 'customerNbr', value: 'Customer Number' },
               { id: 'contractNbr', value: 'Contract Number' },
+              { id: 'itemInstance', value: 'Item Instance' },
               { id: 'serialNbr', value: 'Serial Number' },
               { id: 'productId', value: 'Product ID' },
             ]}
