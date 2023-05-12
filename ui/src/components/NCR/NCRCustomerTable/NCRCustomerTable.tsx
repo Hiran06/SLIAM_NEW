@@ -117,9 +117,8 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
     setLoadingTable(true);
     axiosPrivate({
       method: 'GET',
-      url: '/customers',
+      url: `/customers${filters ? `?${filters}` : ''}`,
       params: {
-        filters,
         page: pageParams.current - 1,
         size: pageParams.pageSize,
       },

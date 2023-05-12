@@ -108,7 +108,7 @@ const NCRClientHome = () => {
 
         <Card
           title="Total Assets"
-          onClick={() => setTableFilter('status=active')}
+          onClick={() => setTableFilter('')}
           className="total-card"
           extra={
             <Tag color="blue" className="revenue-leakage-tag">

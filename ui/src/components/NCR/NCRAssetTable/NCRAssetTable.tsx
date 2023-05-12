@@ -87,7 +87,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   });
   const [dropdownItems, setDropdownItems] = useState([
-    { id: 'Initialized', value: 'Initialized' },
+    { id: 'Active', value: 'Active' },
     { id: 'PendingApproval', value: 'Pending Approval' },
     { id: 'Updated', value: 'Updated' },
   ]);
@@ -230,8 +230,8 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'status',
       filters: [
         ...dropdownItems.map((item) => ({
-          text: item.id,
-          value: item.value,
+          text: item.value,
+          value: item.id,
         })),
       ],
       filterMode: 'menu',
@@ -472,9 +472,8 @@ const AssetTable: React.FC<tableDataProps> = ({
 
     axiosPrivate({
       method: 'GET',
-      url: `/assets${apiPath}`,
+      url: `/assets${apiPath}${filters ? `&${filters}` : ''}`,
       params: {
-        filters,
         page: pageParams.current! - 1,
         size: pageParams?.pageSize,
       },
@@ -484,7 +483,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         setLoadingTable(false);
         setTableParams({
           pagination: {
-            current: pageParams.current! + 1,
+            current: pageParams.current!,
             pageSize: pageParams?.pageSize,
             total: Number(response.headers['x-total-count']),
           },

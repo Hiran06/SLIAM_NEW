@@ -23,9 +23,9 @@
   display: flex;
   flex-wrap: wrap;
   .ant-card {
-    flex: 1 0 calc(15% - 10px); /* Adjust the width to 20% of the container with a margin of 10px */
-    margin: 5px; /* Add some margin between the tiles */
-    box-sizing: border-box; /* Include padding and border in the element's total width and height */
+    flex: 1 0 calc(15% - 10px);
+    margin: 5px;
+    box-sizing: border-box;
     text-align: center;
     transition: all 0.5s ease-in-out;
     &:hover {
@@ -54,10 +54,10 @@
       }
     }
     @media only screen and (max-width: 768px) {
-      flex: 1 0 calc(50% - 10px); /* Adjust the width to 50% of the container with a margin of 10px */
+      flex: 1 0 calc(50% - 10px);
     }
     @media only screen and (max-width: 480px) {
-      flex: 1 0 calc(100%); /* Adjust the width to 100% of the container with a margin of 10px */
+      flex: 1 0 calc(100%);
     }
 
     &:first-child {
