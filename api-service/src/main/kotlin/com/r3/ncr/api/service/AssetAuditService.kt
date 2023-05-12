@@ -90,7 +90,8 @@ class AssetAuditServiceImpl(
             && !asset.site.longitude.isNullOrBlank()){
             val siteLatitude = asset.site.latitude
             val siteLongitude = asset.site.latitude
-            val diffDistance = haversineDistance(asset.scanLatitude?.toDouble()!!, asset.scanLongitude?.toDouble()!!, siteLatitude?.toDouble()!!, siteLongitude?.toDouble()!!)
+            val diffDistance = haversineDistance(asset.scanLatitude!!.toDouble(), asset.scanLongitude!!.toDouble(),
+                siteLatitude!!.toDouble(), siteLongitude!!.toDouble())
             if(diffDistance > permissibleAddressRadius.toDouble()){ //If range > permissable limit in meter
                 assetRepository.setLocationMismatchAndActionRequired(assetId, locationMismatched = true, actionRequired = true)
                 logger.info("diffDistance: $diffDistance")
