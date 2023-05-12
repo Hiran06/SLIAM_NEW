@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 
-import { Row, Col, Card, List, Tooltip } from 'antd';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Row, Col } from 'antd';
+import { useNavigate } from 'react-router-dom';
 
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';

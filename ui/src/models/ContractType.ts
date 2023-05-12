@@ -4,18 +4,18 @@ import { ServiceType } from './ServiceType';
 
 export type ContractType = {
   id: string;
-  contractNbr?: string;
+  contractNbr: string;
   category: string;
-  customer?: CustomerType;
-  assets?: AssetType[];
-  service?: ServiceType[];
+  customer: CustomerType;
+  assets: AssetType[];
+  service: ServiceType[];
   ncrId: string;
   status: string;
   startDate: string;
   endDate: string;
-  createdBy?: string;
-  updatedBy?: string;
-  createdAt?: string;
-  updatedAt?: string;
-  active?: true;
+  createdBy: string;
+  updatedBy: string;
+  createdAt: string;
+  updatedAt: string;
+  active: true;
 };
