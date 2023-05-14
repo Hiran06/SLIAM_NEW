@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { UserOutlined } from '@ant-design/icons';
 import {
@@ -21,31 +21,61 @@ import { Link } from 'react-router-dom';
 
 import { axiosPrivate } from '../../../api/axios';
 import uploadIcon from '../../../assets/images/upload-icon.png';
+import { UserType } from '../../../models/UserType';
 import * as ROUTES from '../../../Routes/Routes';
 
 const NCRUserProfile = () => {
   const [itemDisabled, setItemDisabled] = useState<boolean>(true);
   const userData = sessionStorage.getItem('user');
-  const [user, setUser] = useState<any>(userData ? JSON.parse(userData) : null);
-  const [newFirstName, setNewFirstName] = useState<any>();
-  const [newLastName, setNewLastName] = useState<any>();
-  const [newUsername, setNewUsername] = useState<any>();
+  const [userID, setUserID] = useState<any>(
+    userData ? JSON.parse(userData) : null
+  );
+  const [user, setUser] = useState<UserType>();
+  const [newFirstName, setNewFirstName] = useState<string>();
+  const [newLastName, setNewLastName] = useState<string>();
+  const [newUsername, setNewUsername] = useState<string>();
+
+  const getUserProfile = async () => {
+    try {
+      axiosPrivate({
+        method: 'GET',
+        url: `users/profile`,
+      }).then((response) => {
+        console.log(response);
+        setUser(response.data);
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const checkDiffInValues = () => {
+    if (
+      (newFirstName !== user?.firstName && newFirstName) ||
+      (newLastName !== user?.lastName && newLastName) ||
+      (newUsername !== user?.email && newUsername)
+    ) {
+      return true;
+    }
+    return false;
+  };
 
   const updateUserCredentials = async (
-    firstNameData: any,
-    lastNameData: any,
-    usernameData: any
+    firstNameData: string | undefined,
+    lastNameData: string | undefined,
+    usernameData: string | undefined
   ) => {
     try {
       axiosPrivate({
         method: 'PUT',
-        url: `users/${user.sub}`,
+        url: `users/${userID.sub}`,
         data: {
-          firstName: firstNameData || user?.given_name,
-          lastName: lastNameData || user?.family_name,
-          email: usernameData || user?.preferred_username,
+          firstName: firstNameData,
+          lastName: lastNameData,
+          email: usernameData,
         },
       }).then((response) => {
+        setUser(response.data);
         console.log(response);
       });
       setItemDisabled(!itemDisabled);
@@ -53,6 +83,10 @@ const NCRUserProfile = () => {
       console.log(error);
     }
   };
+
+  useEffect(() => {
+    getUserProfile();
+  }, []);
   return (
     <Row gutter={16}>
       <Col span={8}>
@@ -75,10 +109,10 @@ const NCRUserProfile = () => {
           <Avatar size={100} icon={<UserOutlined />} />
           <ul className="user-props-list">
             <li>
-              <b>Name: </b> {user?.given_name.concat(' ', user?.family_name)}
+              <b>Name: </b> {user?.firstName.concat(' ', user?.lastName)}
             </li>
             <li>
-              <b>Username: </b> {user?.preferred_username}
+              <b>Username: </b> {user?.email}
             </li>
           </ul>
         </Card>
@@ -102,21 +136,21 @@ const NCRUserProfile = () => {
           <Form layout="vertical">
             <Form.Item label="First Name">
               <Input
-                placeholder={user?.given_name}
+                placeholder={user?.firstName}
                 disabled={itemDisabled}
                 onChange={(e) => setNewFirstName(e.target.value)}
               />
             </Form.Item>
             <Form.Item label="Last Name">
               <Input
-                placeholder={user?.family_name}
+                placeholder={user?.lastName}
                 disabled={itemDisabled}
                 onChange={(e) => setNewLastName(e.target.value)}
               />
             </Form.Item>
             <Form.Item label="Username or Email">
               <Input
-                placeholder={user?.preferred_username}
+                placeholder={user?.email}
                 disabled={itemDisabled}
                 onChange={(e) => setNewUsername(e.target.value)}
               />
@@ -125,18 +159,30 @@ const NCRUserProfile = () => {
           <Button
             type="primary"
             size="middle"
+            disabled={itemDisabled ? false : !checkDiffInValues()}
             onClick={
               itemDisabled
                 ? () => setItemDisabled(!itemDisabled)
                 : () =>
                     updateUserCredentials(
-                      newFirstName,
-                      newLastName,
-                      newUsername
+                      newFirstName || user?.firstName,
+                      newLastName || user?.lastName,
+                      newUsername || user?.email
                     )
             }
           >
             {itemDisabled ? 'Update Info' : 'Save'}
+          </Button>
+          <Button
+            type="default"
+            size="middle"
+            onClick={() => setItemDisabled(!itemDisabled)}
+            style={{
+              marginLeft: '10px',
+              visibility: itemDisabled ? 'hidden' : 'visible',
+            }}
+          >
+            Cancel
           </Button>
         </Card>
       </Col>

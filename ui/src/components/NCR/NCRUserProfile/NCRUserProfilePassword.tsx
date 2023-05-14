@@ -81,7 +81,7 @@ const NCRUserProfilePassword = () => {
     }
   };
 
-  const checkConfirmPassword = (confirm: any) => {
+  const checkConfirmPassword = (confirm: string) => {
     if (confirm === newPass) {
       setMatchPassword(true);
       setConfirmErrMsg('');
@@ -91,7 +91,7 @@ const NCRUserProfilePassword = () => {
     }
   };
 
-  const updateUserPassword = async (passwordData: any) => {
+  const updateUserPassword = async (passwordData: string) => {
     console.log('update password');
     try {
       axiosPrivate({
