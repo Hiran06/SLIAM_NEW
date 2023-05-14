@@ -10,47 +10,21 @@ import java.util.TimeZone
 @JsonInclude(Include.NON_NULL)
 data class UserDto(
 
-    val id: String?,
-    val email: String?,
+    val id: String? = null,
+    val email: String? = null,
     val password: String? = null,
-    val firstName: String?,
-    val lastName: String?,
+    val firstName: String? = null,
+    val lastName: String? = null,
     val userType: String? = null,
     val phone: String? = null,
-    val customerId: String?,
-    val createdAt: LocalDateTime?,
-    val updatedAt: LocalDateTime?,
+    val customerId: String? = null,
+    val createdAt: LocalDateTime? = null,
+    val updatedAt: LocalDateTime? = null,
     val createdBy: String? = "0",
     val updatedBy: String? = "0",
-    val active: Boolean?
+    val active: Boolean? = null
 
-) {
-    constructor(
-        id: String?,
-        email: String?,
-        firstName: String?,
-        lastName: String?,
-        customerId: String?,
-        createdAt: LocalDateTime?,
-        isactive: Boolean
-    ) : this(id, email, null, firstName, lastName, null, null, customerId, createdAt, null, "", "", isactive)
-
-    constructor(email: String, firstName: String?, lastName: String?) : this(
-        "",
-        email,
-        null,
-        firstName,
-        lastName,
-        null,
-        null,
-        "",
-        null,
-        null,
-        "",
-        "",
-        true
-    )
-}
+)
 
 fun UserRepresentation.toUserDto(): UserDto = UserDto(
     id = id,
@@ -59,6 +33,6 @@ fun UserRepresentation.toUserDto(): UserDto = UserDto(
     lastName = lastName,
     customerId = attributes?.let{ attributes["customerId"]?.get(0) },
     createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdTimestamp), TimeZone.getDefault().toZoneId()),
-    isactive = isEnabled
+    active = isEnabled
 )
 

@@ -139,7 +139,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<AssetType> = [
     {
-      title: 'Rev Leak',
+      title: 'Revenue Leak',
       key: 'action-required',
       dataIndex: 'action-required',
       filters: [
@@ -162,7 +162,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
               className="asset-approval-link"
               onClick={() => getAssetActions(record.id!, record.serialNbr!)}
             >
-              Rev Leak
+              Revenue Leak
             </Tag>
           );
         }
@@ -172,7 +172,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
             key={record.actionRequired}
             className="asset-approval-link"
           >
-            No Rev Leaks
+            No Revenue Leaks
           </Tag>
         );
       },
@@ -523,7 +523,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
         </Card>
       </Col>
       <Modal
-        title={`Rev Leak: Serial Number ${asset?.serial}`}
+        title={`Revenue Leak: Serial Number ${asset?.serial}`}
         open={openActionModal}
         onCancel={() => setOpenActionModal(false)}
         width="80%"

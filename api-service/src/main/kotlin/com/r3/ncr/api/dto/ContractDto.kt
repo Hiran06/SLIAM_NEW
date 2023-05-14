@@ -12,18 +12,18 @@ import java.time.LocalDateTime
 data class ContractDto(
 
     val id: String? = null,
-    val contractNbr: String?,
-    val contractModifier: String?,
+    val contractNbr: String? = null,
+    val contractModifier: String? = null,
     val category: ContractCategory? = ContractCategory.service,
-    val customer: CustomerDto?,
-    val ncrId: String?,
+    val customer: CustomerDto? = null,
+    val ncrId: String? = null,
     val status: ContractStatus? = ContractStatus.PendingApproval,
-    val startDate: LocalDate?,
-    val endDate: LocalDate?,
-    val createdBy: String?,
-    val updatedBy: String?,
-    val createdAt: LocalDateTime?,
-    val updatedAt: LocalDateTime?,
+    val startDate: LocalDate? = null,
+    val endDate: LocalDate? = null,
+    val createdBy: String? = null,
+    val updatedBy: String? = null,
+    val createdAt: LocalDateTime? = null,
+    val updatedAt: LocalDateTime? = null,
     val active: Boolean? = true,
     val assets: List<AssetDto> = emptyList(),
     val services: List<EntitlementDto> = emptyList(),
@@ -32,28 +32,7 @@ data class ContractDto(
     val proposalRejectionReason: String? = null,
     val proposalStatus: ContractProposalStatus? = null
 
-) {
-    constructor(id: String, contractNbr: String?, customerId: String?, ncrId: String? = "", assets: List<AssetDto> = emptyList(), services: List<EntitlementDto> = emptyList()) : this(
-        id = id,
-        contractNbr = contractNbr,
-        contractModifier = null,
-        category = ContractCategory.service,
-        customer = if(customerId != null) CustomerDto(customerId)  else null ,
-        ncrId = ncrId,
-        status = null,
-        startDate = null,
-        endDate = null,
-        createdBy = null,
-        updatedBy = null,
-        createdAt = null,
-        updatedAt = null,
-        active = null,
-        assets = assets,
-        services = services
-    )
-
-    constructor(id: String) : this(id, "", "", "")
-}
+)
 
 fun ContractDto.toModel(createdBy: String, assets: MutableSet<Asset>?) = Contract(
     id = id,
@@ -81,7 +60,7 @@ fun Contract.toContractDto(): ContractDto {
         contractNbr = contractNbr,
         contractModifier = contractModifier,
         category = category,
-        customer = if (customer != null) CustomerDto(customer.id!!, customer.customerNbr, customer.customerName) else null,
+        customer = if (customer != null) CustomerDto(id = customer.id!!, customerNbr = customer.customerNbr, customerName = customer.customerName) else null,
         ncrId = ncrId,
         status = status,
         startDate = startDate,

@@ -29,7 +29,7 @@ class SiteServiceImpl(private val siteRepository: SiteRepository) : SiteService 
         if (siteRepository.findByNcrSiteId(site.ncrSiteId!!).isPresent)
             throw DataIntegrityViolationException("Site either deleted or exists with ncrSiteId ${site.ncrSiteId}")
 
-        val savedEntity = siteRepository.save(site)
+        val savedEntity = siteRepository.saveAndFlush(site)
         return savedEntity.id!!
     }
 

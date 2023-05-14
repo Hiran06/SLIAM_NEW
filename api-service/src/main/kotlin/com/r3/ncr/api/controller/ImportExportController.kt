@@ -4,6 +4,7 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.events.EventPublisher
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.utils.ImpexUtil
@@ -52,7 +53,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         } catch (e: Exception) {
             e.printStackTrace()
             return ResponseEntity(
-                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message + " "+e.cause?.cause),
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.formatMessage()),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -72,7 +73,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message + " "+e.cause?.cause
+                    e.formatMessage()
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -93,7 +94,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message + " "+e.cause?.cause
+                    e.formatMessage()
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -114,7 +115,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message + " "+e.cause?.cause
+                    e.formatMessage()
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -134,7 +135,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message + " "+e.cause?.cause
+                    e.formatMessage()
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -154,7 +155,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message + " "+e.cause?.cause
+                    e.formatMessage()
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -174,7 +175,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message + " "+e.cause?.cause
+                    e.formatMessage()
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -200,7 +201,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -224,7 +225,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -247,7 +248,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -272,7 +273,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.BAD_REQUEST
             )
         }

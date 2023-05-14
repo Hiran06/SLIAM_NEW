@@ -1,6 +1,7 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import org.slf4j.Logger
@@ -41,8 +42,7 @@ class ContractController(private val contractService: ContractService,
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,e.formatMessage()
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -58,8 +58,7 @@ class ContractController(private val contractService: ContractService,
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: $e " + e.cause + " "+e.cause?.cause) ?: e.message
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -76,7 +75,7 @@ class ContractController(private val contractService: ContractService,
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: $ex " + ex.cause + " "+ex.cause?.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -85,7 +84,7 @@ class ContractController(private val contractService: ContractService,
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: $ex " + ex.cause + " "+ex.cause?.cause
+                        ex.formatMessage()
                     ), HttpStatus.BAD_REQUEST
                 )
             }

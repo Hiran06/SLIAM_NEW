@@ -64,7 +64,9 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag!),
+        coords: convertGeotagData(assetsList[i].site?.geotag),
+        siteId: '',
+        moveDate: '',
       });
     }
     return newAssetsList;
@@ -88,7 +90,9 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag!),
+        coords: convertGeotagData(assetsList[i].site?.geotag),
+        siteId: '',
+        moveDate: '',
       });
       if (assetsList[i].site?.siteStatus === 'LocationMismatch') {
         newAssetsList.push({
@@ -109,6 +113,8 @@ const AssetMap: React.FC<Props> = ({
             Number(assetsList[i].scanLatitude!),
             Number(assetsList[i].scanLongitude!),
           ],
+          siteId: '',
+          moveDate: '',
         });
       }
     }
@@ -133,7 +139,9 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: sitesList[i]?.ncrSiteId!,
         id: sitesList[i]?.id!,
-        coords: convertGeotagData(sitesList[i]?.geotag!),
+        coords: convertGeotagData(sitesList[i]?.geotag),
+        siteId: '',
+        moveDate: '',
       });
     }
     return newSitesList;

@@ -7,6 +7,7 @@ import com.r3.ncr.api.dto.UserDto
 import com.r3.ncr.api.dto.toUserDto
 import com.r3.ncr.api.exception.KeycloakUserCreationFailedException
 import com.r3.ncr.api.exception.UserAlreadyExistException
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.KeycloakManagementService
 import org.keycloak.KeycloakPrincipal
@@ -61,7 +62,7 @@ class UserController(private var userService: KeycloakManagementService,
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -79,7 +80,7 @@ class UserController(private var userService: KeycloakManagementService,
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -96,7 +97,7 @@ class UserController(private var userService: KeycloakManagementService,
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -127,7 +128,7 @@ class UserController(private var userService: KeycloakManagementService,
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.REFRESH_TOKEN_ERROR, e.message,
-                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.UNAUTHORIZED
             )
         } catch (e: Exception) {
@@ -135,7 +136,7 @@ class UserController(private var userService: KeycloakManagementService,
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    (" Cause: " +  e.cause + " " + e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.UNAUTHORIZED
             )
         }
@@ -155,7 +156,7 @@ class UserController(private var userService: KeycloakManagementService,
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " +  ex.cause + " " + ex.cause?.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -164,7 +165,7 @@ class UserController(private var userService: KeycloakManagementService,
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " +  ex.cause + " " + ex.cause?.cause
+                        ex.formatMessage()
                     ), HttpStatus.BAD_REQUEST
                 )
             }
@@ -182,7 +183,7 @@ class UserController(private var userService: KeycloakManagementService,
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " +  ex.cause + " " + ex.cause?.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -191,7 +192,7 @@ class UserController(private var userService: KeycloakManagementService,
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " +  ex.cause + " " + ex.cause?.cause
+                        ex.formatMessage()
                     ), HttpStatus.BAD_REQUEST
                 )
             }
@@ -212,7 +213,7 @@ class UserController(private var userService: KeycloakManagementService,
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " +  ex.cause + " " + ex.cause?.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -221,7 +222,7 @@ class UserController(private var userService: KeycloakManagementService,
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " +  ex.cause + " " + ex.cause?.cause
+                        ex.formatMessage()
                     ), HttpStatus.BAD_REQUEST
                 )
             }
@@ -242,7 +243,7 @@ class UserController(private var userService: KeycloakManagementService,
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " +  ex.cause + " " + ex.cause?.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -251,7 +252,7 @@ class UserController(private var userService: KeycloakManagementService,
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " +  ex.cause + " " + ex.cause?.cause
+                        ex.formatMessage()
                     ), HttpStatus.BAD_REQUEST
                 )
             }
