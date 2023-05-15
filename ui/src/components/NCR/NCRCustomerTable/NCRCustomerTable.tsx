@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import FallOutlined from '@ant-design/icons/FallOutlined';
+import DollarCircleOutlined from '@ant-design/icons/DollarCircleOutlined';
 import {
   Button,
   Row,
@@ -70,21 +70,13 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
       render: (_, record: any) => {
         if (record.actionRequiredCount <= 1) {
           return (
-            <Tag
-              color="volcano"
-              key={record.actionRequired}
-              className="asset-approval-link"
-            >
-              {record.actionRequiredCount} <FallOutlined />
+            <Tag color="volcano" key={record.actionRequired}>
+              {record.actionRequiredCount} 1 <DollarCircleOutlined />
             </Tag>
           );
         }
         return (
-          <Tag
-            color="green"
-            key={record.actionRequired}
-            className="asset-approval-link"
-          >
+          <Tag color="green" key={record.actionRequired}>
             0
           </Tag>
         );
@@ -125,9 +117,8 @@ const NCRCustomerTable: React.FC<tableData> = ({ tableData, searchFields }) => {
     setLoadingTable(true);
     axiosPrivate({
       method: 'GET',
-      url: '/customers',
+      url: `/customers${filters ? `?${filters}` : ''}`,
       params: {
-        filters,
         page: pageParams.current - 1,
         size: pageParams.pageSize,
       },
