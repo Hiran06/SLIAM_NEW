@@ -3,7 +3,8 @@ import React from 'react';
 import ClientSitesTable from '../ClientSitesTable/ClientSitesTable';
 
 const ClientSites = () => {
-  return <ClientSitesTable siteSelector={false} />;
+  const client = sessionStorage.getItem('customer');
+  return <ClientSitesTable siteSelector={false} customerId={client!} />;
 };
 
 export default ClientSites;

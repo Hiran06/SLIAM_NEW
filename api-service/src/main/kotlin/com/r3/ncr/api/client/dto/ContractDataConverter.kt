@@ -14,7 +14,7 @@ fun ContractDto.toContractData(contractId: UUID): ContractData =
         contractId = contractId,
         contractNbr = contractNbr!!,
         customerId = UUID.fromString(customer?.id),
-        assets = assets.map{ it.serialNbr!! },
+        assets = assets.map{ it.itemInstance!! },
         services = services.map{ it.serviceNbr!! }
     )
 
@@ -23,7 +23,7 @@ fun Contract.toContractData(contractId: UUID): ContractData =
         contractId = contractId,
         contractNbr = contractNbr,
         customerId = UUID.fromString(customer?.id),
-        assets = assets.map{ it.serialNbr!! },
+        assets = assets.map{ it.itemInstance!! },
         services = entitlements.map{ it.serviceNbr!! }
     )
 
@@ -31,9 +31,9 @@ fun ContractState.toContractDto(): ContractDto =
     ContractDto(
         id = contractId.toString(),
         contractNbr = contractNbr,
-        customerId = customerId.toString(),
-        services = services.map{ EntitlementDto(it) },
-        assets = assets.map{AssetDto(null, it)}
+        customer = CustomerDto(id = customerId.toString()),
+        services = services.map{ EntitlementDto(serviceNbr = it) },
+        assets = assets.map{AssetDto(itemInstance = it)}
     )
 
 fun StateAndRef<ContractState>.toContractDto(): ContractDto = with(state.data) { this.toContractDto() }
@@ -42,7 +42,7 @@ fun ContractDto.toContractUpdateData(): ContractUpdateData =
     ContractUpdateData(
         contractId = UUID.fromString(id),
         customerId = UUID.fromString(customer?.id),
-        assets = assets.map{ it.serialNbr!! },
+        assets = assets.map{ it.itemInstance!! },
         services = services.map{ it.serviceNbr!! }
     )
 
@@ -52,7 +52,7 @@ fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =
         proposalId = linearId.id.toString(),
         contractNbr = null,
         contractModifier = null,
-        customer = if(customerId != null) CustomerDto(customerId.toString()) else null,
+        customer = if(customerId != null) CustomerDto(id = customerId.toString()) else null,
         ncrId = null,
         status = contractStatus,
         startDate = null,
@@ -62,7 +62,7 @@ fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =
         createdAt = null,
         updatedAt = null,
         services = services.map{ EntitlementDto(it) },
-        assets = assets.map{AssetDto(null, it)},
+        assets = assets.map{AssetDto(itemInstance = it)},
         proposalRejectionReason = rejectionReason
     )
 

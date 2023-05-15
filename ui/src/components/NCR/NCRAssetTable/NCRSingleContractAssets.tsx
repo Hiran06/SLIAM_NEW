@@ -139,7 +139,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<AssetType> = [
     {
-      title: 'Rev Leak',
+      title: 'Revenue Leak',
       key: 'action-required',
       dataIndex: 'action-required',
       filters: [
@@ -149,30 +149,26 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
         })),
       ],
       filterMode: 'menu',
-      hidden: (record: any) => record.actionRequired === false,
+      hidden: (record: AssetType) => record.actionRequired === false,
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       onFilter: (value: string, record) => record.status?.includes(value),
-      render: (_, record: any) => {
+      render: (_, record: AssetType) => {
         if (record.actionRequired === true) {
           return (
             <Tag
               color="volcano"
-              key={record.actionRequired}
+              key={record.id}
               className="asset-approval-link"
               onClick={() => getAssetActions(record.id!, record.serialNbr!)}
             >
-              Rev Leak
+              Revenue Leak
             </Tag>
           );
         }
         return (
-          <Tag
-            color="green"
-            key={record.actionRequired}
-            className="asset-approval-link"
-          >
-            No Rev Leaks
+          <Tag color="green" key={record.id} className="asset-approval-link">
+            No Revenue Leaks
           </Tag>
         );
       },
@@ -282,7 +278,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
     {
       title: 'Action',
       key: 'action',
-      render: (_, record: any) => {
+      render: (_, record: AssetType) => {
         if (singleClient?.id === undefined) {
           return (
             <Space size="middle">
@@ -311,7 +307,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
     },
   ];
 
-  const onSearch = async (value: string, pageParams: any) => {
+  const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
     setLoadingTable(true);
     let apiPath: string;
     if (isCustomer) {
@@ -319,7 +315,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
     } else {
       // eslint-disable-next-line no-lonely-if
       if (value !== '') {
-        apiPath = `&contractId=${contractId}&${selectSearchTerms}${searchField}=${value}`;
+        apiPath = `&contractId=${contractId}&${selectSearchTerms}${searchField}=${value.trim()}`;
       } else {
         apiPath = `&contractId=${contractId}&${selectSearchTerms}`;
       }
@@ -329,7 +325,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
         method: 'GET',
         url: `/assets?${apiPath}`,
         params: {
-          page: pageParams!.current - 1,
+          page: pageParams!.current! - 1,
           size: pageParams?.pageSize,
         },
       }).then((response) => {
@@ -441,11 +437,14 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
     </>
   );
 
-  const fetchAssetTableData = async (pageParams: any, filters?: any) => {
+  const fetchAssetTableData = async (
+    pageParams: TablePaginationConfig,
+    filters?: string
+  ) => {
     const { current, pageSize } = pageParams;
     setLoadingTable(true);
     let apiPath: string;
-    const pageIndex = current - 1;
+    const pageIndex = current! - 1;
     if (isCustomer) {
       apiPath = `?contractId=${contractId}&customerId=${client}`;
     } else {
@@ -478,11 +477,11 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
   };
 
   useEffect(() => {
-    fetchAssetTableData(tableParams.pagination, tableFilter);
+    fetchAssetTableData(tableParams.pagination!, tableFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleTableChange = (pagination: any) => {
+  const handleTableChange = (pagination: TablePaginationConfig) => {
     fetchAssetTableData({
       current: pagination.current,
       pageSize: pagination.pageSize,
@@ -501,7 +500,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
               className={`${disableSearch ? 'disabled' : ''}`}
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e, tableParams.pagination)}
+              onSearch={(e) => onSearch(e, tableParams.pagination!)}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
@@ -523,7 +522,7 @@ const NCRSingleContractAssets: React.FC<tableDataProps> = ({
         </Card>
       </Col>
       <Modal
-        title={`Rev Leak: Serial Number ${asset?.serial}`}
+        title={`Revenue Leak: Serial Number ${asset?.serial}`}
         open={openActionModal}
         onCancel={() => setOpenActionModal(false)}
         width="80%"

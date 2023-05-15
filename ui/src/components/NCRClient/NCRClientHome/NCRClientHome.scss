@@ -18,3 +18,61 @@
     }
   }
 }
+
+.dashboard-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  .ant-card {
+    flex: 1 0 calc(15% - 10px);
+    margin: 5px;
+    box-sizing: border-box;
+    text-align: center;
+    transition: all 0.5s ease-in-out;
+    &:hover {
+      cursor: pointer;
+      box-shadow: rgba(149, 157, 165, 0.6) 0px 8px 24px;
+    }
+    &.leaks-card {
+      &:hover {
+        border-color: #d4380d;
+      }
+    }
+    &.moved-card {
+      &:hover {
+        border-color: #389e0d;
+      }
+    }
+
+    &.pending-card {
+      &:hover {
+        border-color: #d4b106;
+      }
+    }
+    &.total-card {
+      &:hover {
+        border-color: #096dd9;
+      }
+    }
+    @media only screen and (max-width: 768px) {
+      flex: 1 0 calc(50% - 10px);
+    }
+    @media only screen and (max-width: 480px) {
+      flex: 1 0 calc(100%);
+    }
+
+    &:first-child {
+      margin-left: 0;
+    }
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+}
+
+.revenue-leakage-tag {
+  &.ant-tag {
+    font-size: 1.5rem;
+    margin-left: 1rem;
+    padding: 0.5rem;
+  }
+}

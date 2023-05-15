@@ -2,6 +2,7 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.ServiceProviderService
 import com.r3.ncr.api.service.KeycloakManagementService
@@ -34,7 +35,7 @@ class ServiceProviderController(private var serviceProviderService: ServiceProvi
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -59,7 +60,7 @@ class ServiceProviderController(private var serviceProviderService: ServiceProvi
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -76,7 +77,7 @@ class ServiceProviderController(private var serviceProviderService: ServiceProvi
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -101,7 +102,7 @@ class ServiceProviderController(private var serviceProviderService: ServiceProvi
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause + " "+ex.cause?.cause
+                        ex.formatMessage()
                     ), HttpStatus.BAD_REQUEST
                 )
             }
@@ -127,7 +128,7 @@ class ServiceProviderController(private var serviceProviderService: ServiceProvi
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause + " "+ex.cause?.cause
+                        ex.formatMessage()
                     ), HttpStatus.BAD_REQUEST
                 )
             }

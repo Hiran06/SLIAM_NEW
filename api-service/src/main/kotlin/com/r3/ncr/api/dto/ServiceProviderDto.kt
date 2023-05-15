@@ -9,50 +9,25 @@ import java.util.*
 data class ServiceProviderDto (
 
     val id: String? = null,
-    val providerNbr: String?,
-    val providerName: String?,
-    val primaryEmail: String?,
-    val primaryPhone: String?,
-    val addressLine1: String?,
-    val addressLine2: String?,
-    val state: String?,
-    val city: String?,
-    val province: String?,
-    val postalCode: String?,
-    val county: String?,
-    val country: String?,
+    val providerNbr: String? = null,
+    val providerName: String? = null,
+    val primaryEmail: String? = null,
+    val primaryPhone: String? = null,
+    val addressLine1: String? = null,
+    val addressLine2: String? = null,
+    val state: String? = null,
+    val city: String? = null,
+    val province: String? = null,
+    val postalCode: String? = null,
+    val county: String? = null,
+    val country: String? = null,
     val createdBy: String? = "0",
-    val createdAt: LocalDateTime?,
-    val updatedAt: LocalDateTime?,
+    val createdAt: LocalDateTime? = null,
+    val updatedAt: LocalDateTime? = null,
     val active: Boolean? = true,
     val assetCount: Int? = 0
 
-) {
-
-    constructor(id: String?, providerNbr: String, providerName: String, assetCount: Int? = 0) : this(
-        id = id,
-        providerNbr = providerNbr,
-        providerName = providerName,
-        primaryEmail= "",
-        primaryPhone = "",
-        addressLine1 = "",
-        addressLine2 = "",
-        state = "",
-        city = "",
-        province = "",
-        postalCode = "",
-        county = "",
-        country = "",
-        createdBy = "",
-        createdAt = null,
-        updatedAt = null,
-        active = null,
-        assetCount = assetCount
-    )
-
-    constructor(providerNbr: String, providerName: String) : this("", providerNbr, providerName)
-    constructor(id: String) : this(id, "","")
-}
+)
 
 fun ServiceProviderDto.toModel(createdBy: String) = ServiceProvider(
     id = id,

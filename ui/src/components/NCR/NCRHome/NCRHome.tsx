@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 
-import { Row, Col, Card, List, Tooltip } from 'antd';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Row, Col } from 'antd';
+import { useNavigate } from 'react-router-dom';
 
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
@@ -41,10 +41,11 @@ const NCRHome = () => {
             viewCustomer
             isCustomer={false}
             searchFields={[
-              { id: 'actionRequired=true', value: 'Rev Leak' },
+              { id: 'actionRequired=true', value: 'Revenue Leakage' },
               { id: 'status', value: 'Status' },
               { id: 'customerNbr', value: 'Customer Number' },
               { id: 'contractNbr', value: 'Contract Number' },
+              { id: 'itemInstance', value: 'Item Instance' },
               { id: 'serialNbr', value: 'Serial Number' },
               { id: 'productId', value: 'Product ID' },
             ]}

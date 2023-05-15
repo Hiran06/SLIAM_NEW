@@ -3,27 +3,30 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
-import { Button, Card, Col, Divider, Empty, Row, Space, Tag } from 'antd';
-import { ColumnsType } from 'antd/lib/table';
-import { LatLngTuple } from 'leaflet';
+import {
+  DollarCircleOutlined,
+  RightSquareOutlined,
+  BankOutlined,
+  FileDoneOutlined,
+  AreaChartOutlined,
+} from '@ant-design/icons/lib/icons';
+import { Card, Tag } from 'antd';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 import './NCRClientHome.scss';
 
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
-import { AssetType } from '../../../models/AssetType';
-import { CustomerType } from '../../../models/CustomerType';
-import { samplePinDataObj } from '../../../models/PinDataType';
-import AssetMap from '../../AssetMap/AssetMap';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
-import ClientAssets from '../ClientAssets/ClientAssets';
 
 const NCRClientHome = () => {
   const { singleClient } = useClient();
   const [assetLength, setAssetLength] = useState('0');
   const [assetPending, setAssetPending] = useState('0');
   const [assetActions, setAssetActions] = useState('0');
+  const [assetsAutoMoved, setAssetsAutoMoved] = useState('0');
+  const [sitesGenerated, setSitesGenerated] = useState('0');
+  const [tableFilter, setTableFilter] = useState('actionRequired=true');
   const navigate = useNavigate();
   const location = useLocation();
   const lastSegment = location.pathname.split('/').pop();
@@ -63,33 +66,71 @@ const NCRClientHome = () => {
 
   return (
     <>
-      <Row gutter={20}>
-        <Col span={8}>
-          <Card title="Assets Rev Leaks">
-            <p className="status-title">{assetActions}</p>
-          </Card>
-        </Col>
-        <Col span={8}>
-          <Card title="Assets Pending Approval">
-            <p className="status-title">{assetPending}</p>
-          </Card>
-        </Col>
-        <Col span={8}>
-          <Card title="Assets Active">
-            <p className="status-title">{singleClient?.assetCount}</p>
-          </Card>
-        </Col>
-      </Row>
+      <div className="dashboard-tiles">
+        <Card
+          title="Revenue Leaks"
+          className="leaks-card"
+          onClick={() => setTableFilter('actionRequired=true')}
+          extra={
+            <Tag color="volcano" className="revenue-leakage-tag">
+              <DollarCircleOutlined />
+            </Tag>
+          }
+        >
+          <p className="status-title">{assetActions} </p>
+        </Card>
+
+        <Card
+          title="Auto Moved Assets"
+          className="moved-card"
+          onClick={() => setTableFilter('status=autoMoved')}
+          extra={
+            <Tag color="green" className="revenue-leakage-tag">
+              <RightSquareOutlined />
+            </Tag>
+          }
+        >
+          <p className="status-title">{assetsAutoMoved}</p>
+        </Card>
+
+        <Card
+          title="Assets Pending Approval"
+          onClick={() => setTableFilter('status=PendingApproval')}
+          className="pending-card"
+          extra={
+            <Tag color="yellow" className="revenue-leakage-tag">
+              <FileDoneOutlined />
+            </Tag>
+          }
+        >
+          <p className="status-title">{assetPending}</p>
+        </Card>
+
+        <Card
+          title="Total Assets"
+          onClick={() => setTableFilter('')}
+          className="total-card"
+          extra={
+            <Tag color="blue" className="revenue-leakage-tag">
+              <AreaChartOutlined />
+            </Tag>
+          }
+        >
+          <p className="status-title">{singleClient?.assetCount}</p>
+        </Card>
+      </div>
       <br />
       <NCRAssetTable
         tableTitle="Assets"
         tableAction={getSingleAssetView}
         isCustomer
-        tableFilter="&actionRequired=true"
+        tableFilter={tableFilter}
         searchFields={[
-          { id: 'actionRequired=true', value: 'Rev Leak' },
+          { id: 'actionRequired=true', value: 'Revenue Leakage' },
           { id: 'status', value: 'Status' },
+          { id: 'customerNbr', value: 'Customer Number' },
           { id: 'contractNbr', value: 'Contract Number' },
+          { id: 'itemInstance', value: 'Item Instance' },
           { id: 'serialNbr', value: 'Serial Number' },
           { id: 'productId', value: 'Product ID' },
         ]}
