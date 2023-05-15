@@ -28,7 +28,7 @@ class LoginService(
     val logger: Logger = LoggerFactory.getLogger(LoginService::class.java)
 
     fun login(loginDto: LoginDto): AccessTokenResponse {
-        logger.info("Logging in user: ${loginDto.username}")
+        logger.info("Logging in user: ${loginDto.username} KeycloakServer Url: $authServerUrl realm: $realm")
         val authClient: AuthzClient = AuthzClient.create(buildConfiguration())
         return authClient.obtainAccessToken(
             loginDto.username,

@@ -12,20 +12,20 @@ data class AssetDto(
 
     val id: String? = null,
     val assetType: AssetType? = AssetType.ATM,
-    val itemInstance: String?,
-    val manufacturer: String?,
-    val productId: String?,
-    val serialNbr: String?,
-    val softwareKeyId: String?,
-    val owner: String?,
-    val retired: Boolean?,
+    val itemInstance: String? = null,
+    val manufacturer: String? = null,
+    val productId: String? = null,
+    val serialNbr: String? = null,
+    val softwareKeyId: String? = null,
+    val owner: String? = null,
+    val retired: Boolean? = null,
     val status: AssetStatus? = AssetStatus.PendingApproval,
-    val atDestination: Boolean?,
+    val atDestination: Boolean? = null,
     val createdBy: String? = null,
     val updatedBy: String? = null,
     val createdAt: LocalDateTime? = null,
     val updatedAt: LocalDateTime? = null,
-    val active: Boolean?,
+    val active: Boolean? = null,
     val customer: CustomerDto? = null,
     val serviceProvider: ServiceProviderDto? = null,
     val site: SiteDto? = null,
@@ -45,30 +45,7 @@ data class AssetDto(
     val proposalStatus: AssetProposalStatus? = null,
     val proposalRejectionReason: String? = null
 
-    ) {
-    constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?, softwareKeyId: String?) : this(
-        id = id,
-        itemInstance = itemInstance,
-        manufacturer = "",
-        productId = productId,
-        serialNbr = serialNbr,
-        softwareKeyId = softwareKeyId,
-        owner = "",
-        retired = null,
-        status = AssetStatus.PendingApproval,
-        atDestination = null,
-        active = null,
-        customer = null,
-        serviceProvider = null,
-        site = null,
-        contracts = emptyList(),
-        services = emptyList()
     )
-
-    constructor(id: String?, itemInstance: String?, productId: String?, serialNbr: String?) : this(id, itemInstance, productId, serialNbr, "")
-    constructor(productId: String?, serialNbr: String?) : this("", "", productId, serialNbr, "")
-    constructor(id: String?) : this(id, null, null, null, null)
-}
 
 fun AssetDto.toModel(createdBy: String) = Asset(
     id = id,
@@ -114,13 +91,13 @@ fun Asset.toAssetDto(): AssetDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        customer = customer?.let{ CustomerDto(customer.id!!, customer.customerNbr, customer.customerName) },
-        serviceProvider = serviceProvider?.let{ ServiceProviderDto(serviceProvider.id!!, serviceProvider.providerNbr, serviceProvider.providerName) },
+        customer = customer?.let{ CustomerDto(id = customer.id!!, customerNbr = customer.customerNbr, customerName = customer.customerName) },
+        serviceProvider = serviceProvider?.let{ ServiceProviderDto(id = serviceProvider.id!!, providerNbr = serviceProvider.providerNbr, providerName = serviceProvider.providerName) },
         site = site?.toSiteDto(),
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
         services = entitlements.map { it.toEntitlementDto() },
-        contracts = contracts.map{ ContractDto(it.id!!, it.contractNbr, null) },
+        contracts = contracts.map{ ContractDto(id = it.id!!, contractNbr = it.contractNbr) },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
         locationMismatched = locationMismatched,

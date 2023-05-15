@@ -3,6 +3,7 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.CustomerService
 import com.r3.ncr.api.service.KeycloakManagementService
@@ -37,8 +38,7 @@ class CustomerController(private val customerService: CustomerService, private v
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,e.formatMessage()
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -70,8 +70,7 @@ class CustomerController(private val customerService: CustomerService, private v
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -86,8 +85,7 @@ class CustomerController(private val customerService: CustomerService, private v
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    (" Cause: " + e.cause + " "+e.cause?.cause) ?: e.message
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -103,7 +101,7 @@ class CustomerController(private val customerService: CustomerService, private v
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause + " "+ex.cause?.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -112,7 +110,7 @@ class CustomerController(private val customerService: CustomerService, private v
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause + " "+ex.cause?.cause
+                        ex.formatMessage()
                     ), HttpStatus.BAD_REQUEST
                 )
             }
@@ -129,7 +127,7 @@ class CustomerController(private val customerService: CustomerService, private v
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, " Cause: " + ex.cause + " "+ex.cause?.cause),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
                         HttpStatus.NOT_FOUND
                     )
                 }
@@ -138,7 +136,7 @@ class CustomerController(private val customerService: CustomerService, private v
                     ErrorResponse(
                         ErrorCodes.INVALID_REQUEST_ERROR,
                         ex.message,
-                        " Cause: " + ex.cause + " "+ex.cause?.cause
+                        ex.formatMessage()
                     ), HttpStatus.BAD_REQUEST
                 )
             }

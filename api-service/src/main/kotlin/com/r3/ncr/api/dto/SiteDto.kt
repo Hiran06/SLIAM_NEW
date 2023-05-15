@@ -11,31 +11,31 @@ import javax.persistence.Column
 data class SiteDto(
 
     val id: String? = null,
-    val ncrSiteId: String?,
-    val customerId: String?,
-    val name: String?,
-    val originalCorp: String?,
-    val branchNo: String?,
+    val ncrSiteId: String? = null,
+    val customer: CustomerDto? = null,
+    val name: String? = null,
+    val originalCorp: String? = null,
+    val branchNo: String? = null,
     val siteStatus: SiteStatus? = null,
-    val sitePulse: Boolean?,
-    val siteDuns: String?,
-    val addressLine1: String?,
-    val addressLine2: String?,
-    val city: String?,
-    val state: String?,
-    val province: String?,
-    val postalCode: String?,
-    val county: String?,
-    val country: String?,
-    val geotag: List<String>?,
-    val serviceLocationCode: String?,
-    val siteUsage: String?,
-    val channelOrgCode: String?,
-    val sitePrefLang: String?,
-    val createdBy: String?,
-    val updatedBy: String?,
-    val createdAt: LocalDateTime?,
-    val updatedAt: LocalDateTime?,
+    val sitePulse: Boolean? = null,
+    val siteDuns: String? = null,
+    val addressLine1: String? = null,
+    val addressLine2: String? = null,
+    val city: String? = null,
+    val state: String? = null,
+    val province: String? = null,
+    val postalCode: String? = null,
+    val county: String? = null,
+    val country: String? = null,
+    val geotag: List<String>? = null,
+    val serviceLocationCode: String? = null,
+    val siteUsage: String? = null,
+    val channelOrgCode: String? = null,
+    val sitePrefLang: String? = null,
+    val createdBy: String? = null,
+    val updatedBy: String? = null,
+    val createdAt: LocalDateTime? = null,
+    val updatedAt: LocalDateTime? = null,
     val active: Boolean? = true,
 
     val previousResponseId: String? = null,
@@ -44,38 +44,6 @@ data class SiteDto(
     val suggestedAddress: String? = null
 
 ) {
-    constructor(id: String? = null, ncrSiteId: String, customerId: String, name: String) : this(
-        id,
-        ncrSiteId,
-        customerId,
-        name,
-        "",
-        "",
-        SiteStatus.UnVerified,
-        false,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        null,
-        "",
-        "",
-        "",
-        "0",
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true
-    )
-
-    constructor(id: String?) : this(id, "", "", "")
-
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false
@@ -84,61 +52,24 @@ data class SiteDto(
 
         if (id != other.id) return false
         if (ncrSiteId != other.ncrSiteId) return false
-        if (customerId != other.customerId) return false
+        if (customer != other.customer) return false
         if (name != other.name) return false
-        if (originalCorp != other.originalCorp) return false
-        if (branchNo != other.branchNo) return false
-        if (siteStatus != other.siteStatus) return false
-        if (sitePulse != other.sitePulse) return false
-        if (siteDuns != other.siteDuns) return false
-        if (addressLine1 != other.addressLine1) return false
-        if (addressLine2 != other.addressLine2) return false
-        if (city != other.city) return false
-        if (state != other.state) return false
-        if (province != other.province) return false
-        if (postalCode != other.postalCode) return false
-        if (county != other.county) return false
-        if (country != other.country) return false
-        if (serviceLocationCode != other.serviceLocationCode) return false
-        if (siteUsage != other.siteUsage) return false
-        if (channelOrgCode != other.channelOrgCode) return false
-        if (sitePrefLang != other.sitePrefLang) return false
         if (createdBy != other.createdBy) return false
         if (updatedBy != other.updatedBy) return false
         if (createdAt != other.createdAt) return false
         if (updatedAt != other.updatedAt) return false
-        if (active != other.active) return false
-
         return true
     }
 
     override fun hashCode(): Int {
         var result = id?.hashCode() ?: 0
         result = 31 * result + (ncrSiteId?.hashCode() ?: 0)
-        result = 31 * result + (customerId?.hashCode() ?: 0)
+        result = 31 * result + (customer?.hashCode() ?: 0)
         result = 31 * result + (name?.hashCode() ?: 0)
-        result = 31 * result + (originalCorp?.hashCode() ?: 0)
-        result = 31 * result + (branchNo?.hashCode() ?: 0)
-        result = 31 * result + (siteStatus?.hashCode() ?: 0)
-        result = 31 * result + (sitePulse?.hashCode() ?: 0)
-        result = 31 * result + (siteDuns?.hashCode() ?: 0)
-        result = 31 * result + (addressLine1?.hashCode() ?: 0)
-        result = 31 * result + (addressLine2?.hashCode() ?: 0)
-        result = 31 * result + (city?.hashCode() ?: 0)
-        result = 31 * result + (state?.hashCode() ?: 0)
-        result = 31 * result + (province?.hashCode() ?: 0)
-        result = 31 * result + (postalCode?.hashCode() ?: 0)
-        result = 31 * result + (county?.hashCode() ?: 0)
-        result = 31 * result + (country?.hashCode() ?: 0)
-        result = 31 * result + (serviceLocationCode?.hashCode() ?: 0)
-        result = 31 * result + (siteUsage?.hashCode() ?: 0)
-        result = 31 * result + (channelOrgCode?.hashCode() ?: 0)
-        result = 31 * result + (sitePrefLang?.hashCode() ?: 0)
         result = 31 * result + (createdBy?.hashCode() ?: 0)
         result = 31 * result + (updatedBy?.hashCode() ?: 0)
         result = 31 * result + (createdAt?.hashCode() ?: 0)
         result = 31 * result + (updatedAt?.hashCode() ?: 0)
-        result = 31 * result + (active?.hashCode() ?: 0)
         return result
     }
 }
@@ -181,7 +112,7 @@ fun SiteDto.toModel(createdBy: String, customerId: String) = Site(
 fun Site.toSiteDto(): SiteDto = SiteDto(
     id = id,
     ncrSiteId = ncrSiteId,
-    customerId = customer?.id,
+    customer = if(customer != null) CustomerDto(id = customer.id, customerNbr = customer.customerNbr, customerName = customer.customerName) else null,
     name = name,
     originalCorp = originalCorp,
     branchNo = branchNo,

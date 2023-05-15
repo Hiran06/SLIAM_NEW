@@ -199,20 +199,20 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       },
     },
   ];
-  const onSearch = async (value: string, pageParams: any) => {
+  const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
     setLoadingTable(true);
     let apiPath: string;
     if (!siteSelector) {
-      apiPath = `customerId=${client}&${searchField}=${value}`;
+      apiPath = `customerId=${client}&${searchField}=${value.trim()}`;
     } else {
-      apiPath = `${searchField}=${value}`;
+      apiPath = `${searchField}=${value.trim()}`;
     }
     try {
       axiosPrivate({
         method: 'GET',
         url: `sites?${apiPath}`,
         params: {
-          page: pageParams.current - 1,
+          page: pageParams.current! - 1,
           size: pageParams.pageSize,
         },
       }).then((response) => {
@@ -309,7 +309,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
               enterButton="Search"
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e, tableParams.pagination)}
+              onSearch={(e) => onSearch(e, tableParams.pagination!)}
             />
           </div>
           <br />

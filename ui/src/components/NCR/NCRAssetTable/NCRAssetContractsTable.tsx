@@ -140,7 +140,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
     {
       title: 'Action',
       key: 'action',
-      render: (_, record: any) => (
+      render: (_, record: ContractType) => (
         <Button
           type="primary"
           onClick={() => getSingleContractView(record.id!, clientID!)}
@@ -156,9 +156,9 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
     setLoadingTable(true);
     let apiPath: string;
     if (isCustomer) {
-      apiPath = `?customerId=${clientID}&${searchField}=${value}`;
+      apiPath = `?customerId=${clientID}&${searchField}=${value.trim()}`;
     } else {
-      apiPath = `?${searchField}=${value}`;
+      apiPath = `?${searchField}=${value.trim()}`;
     }
     try {
       axiosPrivate({

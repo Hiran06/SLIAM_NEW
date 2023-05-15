@@ -10,44 +10,21 @@ import java.time.LocalDateTime
 data class EntitlementDto(
 
     val id: String? = null,
-    val serviceNbr: String?,
-    val serviceCategory: ServiceCategory?,
-    val serviceStatus: ServiceStatus?,
-    val serviceDesc: String?,
-    val createdBy: String = "0",
-    val updatedBy: String = "0",
-    val createdAt: LocalDateTime?,
-    val updatedAt: LocalDateTime?,
+    val serviceNbr: String? = null,
+    val serviceCategory: ServiceCategory? = null,
+    val serviceStatus: ServiceStatus? = null,
+    val serviceDesc: String? = null,
+    val createdBy: String?  = null,
+    val updatedBy: String?  = null,
+    val createdAt: LocalDateTime? = null,
+    val updatedAt: LocalDateTime? = null,
     val active: Boolean = true,
-    val assetId: String?,
-    val contractId: String?
+    val assetId: String? = null,
+    val contractId: String? = null
 
-) {
-    constructor(serviceNbr: String, contractId: String?, assetId: String?) : this(
-        "",
-        "",
-        ServiceCategory.SERVICE,
-        null,
-        serviceNbr,
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        assetId,
-        contractId
-    )
+)
 
-    constructor(serviceNbr: String) : this(serviceNbr, null, null)
-}
-
-fun EntitlementDto.toModel(createdBy: String) = toModel(createdBy, null, null)
-
-fun EntitlementDto.toModelAssetEntitlement(createdBy: String, assetId: String) = toModel(createdBy, assetId, null)
-
-fun EntitlementDto.toModelContractEntitlement(createdBy: String, contractId: String) = toModel(createdBy, null, contractId)
-
-fun EntitlementDto.toModel(createdBy: String, assetId: String?, contractId: String?) = Entitlement(
+fun EntitlementDto.toModel(createdBy: String, assetId: String? = null, contractId: String? = null) = Entitlement(
     id = id,
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory,

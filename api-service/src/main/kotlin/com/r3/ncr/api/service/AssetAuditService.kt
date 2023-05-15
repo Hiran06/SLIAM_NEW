@@ -29,7 +29,7 @@ class AssetAuditServiceImpl(
     private val siteRepository: SiteRepository,
     private val contractRepository: ContractRepository,
     private val outboundApiService: OutboundApiService,
-    @Value("\${valid-address-radius}") val validAddressRadius: String?) : AssetAuditService{
+    @Value("\${valid-address-radius}") val permissibleAddressRadius: String) : AssetAuditService{
 
     companion object {
         val logger: Logger = LoggerFactory.getLogger(AssetAuditServiceImpl::class.java)
@@ -39,7 +39,7 @@ class AssetAuditServiceImpl(
      * Scheduled Job to Audit the Asset for cases such as missing data, geocode mismatch, entitlements mismatch
      * frequency could be once in midnight
     */
-    @Scheduled(cron = "0 */10 * * * *")
+    //@Scheduled(cron = "0 */10 * * * *")
     override fun auditAllAsset() : List<String>? {
         logger.info("Audit Asset Scheduler started")
         val t = System.currentTimeMillis()
@@ -86,11 +86,13 @@ class AssetAuditServiceImpl(
     private fun performScannedLocationAudit(assetId: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
         if(asset.site != null && !asset.scanLatitude.isNullOrBlank() && !asset.scanLongitude.isNullOrBlank()
-            && asset.site.latitude != null && !asset.site.latitude.isNullOrBlank() && asset.site.longitude != null && !asset.site.longitude.isNullOrBlank()){
+            && !asset.site.latitude.isNullOrBlank()
+            && !asset.site.longitude.isNullOrBlank()){
             val siteLatitude = asset.site.latitude
             val siteLongitude = asset.site.latitude
-            val diffDistance = haversineDistance(asset.scanLatitude?.toDouble()!!, asset.scanLongitude?.toDouble()!!, siteLatitude.toDouble(), siteLongitude.toDouble())
-            if(diffDistance > validAddressRadius?.toDouble()!!){ //If range > permissable limit in meter
+            val diffDistance = haversineDistance(asset.scanLatitude!!.toDouble(), asset.scanLongitude!!.toDouble(),
+                siteLatitude!!.toDouble(), siteLongitude!!.toDouble())
+            if(diffDistance > permissibleAddressRadius.toDouble()){ //If range > permissable limit in meter
                 assetRepository.setLocationMismatchAndActionRequired(assetId, locationMismatched = true, actionRequired = true)
                 logger.info("diffDistance: $diffDistance")
             }
@@ -142,7 +144,7 @@ class AssetAuditServiceImpl(
 
     /**
      * Haversine formula used to get distances between two points on a sphere from their longitudes and latitudes.
-     * @return Distance in kilometers
+     * @return Distance in kilometer s
      */
     private fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double {
         val earthRadiusKm: Double = 6372.8

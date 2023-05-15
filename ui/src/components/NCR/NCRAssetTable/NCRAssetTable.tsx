@@ -1,8 +1,9 @@
-import { table } from 'console';
-
 import React, { useEffect, useState } from 'react';
 
-import FallOutlined from '@ant-design/icons/lib/icons/FallOutlined';
+import {
+  DollarCircleOutlined,
+  FileDoneOutlined,
+} from '@ant-design/icons/lib/icons';
 import {
   Button,
   Row,
@@ -15,15 +16,12 @@ import {
   Modal,
   Input,
   Select,
-  Badge,
-  Pagination,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import NCRAssetsContractsTable from './NCRAssetContractsTable';
-import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -58,7 +56,6 @@ const AssetTable: React.FC<tableDataProps> = ({
   tableFilter,
   tableData,
 }) => {
-  const { singleClient } = useClient();
   const [loadingTable, setLoadingTable] = useState(false);
   const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
@@ -90,7 +87,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   });
   const [dropdownItems, setDropdownItems] = useState([
-    { id: 'Initialized', value: 'Initialized' },
+    { id: 'Active', value: 'Active' },
     { id: 'PendingApproval', value: 'Pending Approval' },
     { id: 'Updated', value: 'Updated' },
   ]);
@@ -162,16 +159,16 @@ const AssetTable: React.FC<tableDataProps> = ({
         })),
       ],
       filterMode: 'menu',
-      hidden: (record: any) => record.actionRequired === false,
+      hidden: (record: AssetType) => record.actionRequired === false,
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       onFilter: (value: string, record) => record.status?.includes(value),
-      render: (_, record: any) => {
+      render: (_, record: AssetType) => {
         if (record.actionRequired === true) {
           return (
             <Tag
               color="volcano"
-              key={record.actionRequired}
+              key={record.id}
               className="asset-approval-link"
               onClick={() =>
                 getAssetActions(
@@ -181,16 +178,12 @@ const AssetTable: React.FC<tableDataProps> = ({
                 )
               }
             >
-              Revenue Leak <FallOutlined />
+              Revenue Leak <DollarCircleOutlined />
             </Tag>
           );
         }
         return (
-          <Tag
-            color="green"
-            key={record.actionRequired}
-            className="asset-approval-link"
-          >
+          <Tag color="green" key={record.id} className="asset-approval-link">
             No Revenue Leak
           </Tag>
         );
@@ -237,15 +230,15 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'status',
       filters: [
         ...dropdownItems.map((item) => ({
-          text: item.id,
-          value: item.value,
+          text: item.value,
+          value: item.id,
         })),
       ],
       filterMode: 'menu',
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       onFilter: (value: string, record) => record.status?.includes(value),
-      render: (text, record: any) => {
+      render: (text, record: AssetType) => {
         let color = 'green';
         text = 'Other';
         if (record.status === 'Initialized') {
@@ -272,7 +265,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 )
               }
             >
-              {text}
+              {text} <FileDoneOutlined />
             </Tag>
           );
         }
@@ -300,7 +293,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       key: 'action',
       fixed: 'right',
       width: 100,
-      render: (_, record: any) => {
+      render: (_, record: AssetType) => {
         if (isCustomer || viewCustomer) {
           return (
             <Space size="middle">
@@ -329,15 +322,15 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const onSearch = async (value: string, pageParams: any) => {
+  const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
     setLoadingTable(true);
     let apiPath: string;
     if (isCustomer) {
-      apiPath = `&customerId=${client}&${selectSearchTerms}&${searchField}=${value}`;
+      apiPath = `&customerId=${client}&${selectSearchTerms}&${searchField}=${value.trim()}`;
     } else {
       // eslint-disable-next-line no-lonely-if
       if (value !== '') {
-        apiPath = `${selectSearchTerms}${searchField}=${value}`;
+        apiPath = `${selectSearchTerms}${searchField}=${value.trim()}`;
       } else {
         apiPath = `${selectSearchTerms}`;
       }
@@ -347,7 +340,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       url: `/assets?${apiPath}`,
       params: {
         page: 0,
-        size: pageParams?.pageSize,
+        size: pageParams.pageSize!,
       },
     })
       .then((response) => {
@@ -387,7 +380,6 @@ const AssetTable: React.FC<tableDataProps> = ({
   const setMainSearchTerms = (value: string) => {
     setSearchField(value);
     setSelectSearchTerms(value);
-    console.log(value, 'main');
     setIsSubField(false);
     setSearchFieldSub('');
   };
@@ -461,7 +453,10 @@ const AssetTable: React.FC<tableDataProps> = ({
     </>
   );
 
-  const fetchAssetTableData = async (pageParams: any, filters?: any) => {
+  const fetchAssetTableData = async (
+    pageParams: TablePaginationConfig,
+    filters?: string
+  ) => {
     let apiPath: string;
     setTableParams({
       pagination: {
@@ -477,10 +472,9 @@ const AssetTable: React.FC<tableDataProps> = ({
 
     axiosPrivate({
       method: 'GET',
-      url: `/assets${apiPath}`,
+      url: `/assets${apiPath}${filters ? `&${filters}` : ''}`,
       params: {
-        filters,
-        page: pageParams.current - 1,
+        page: pageParams.current! - 1,
         size: pageParams?.pageSize,
       },
     })
@@ -489,8 +483,8 @@ const AssetTable: React.FC<tableDataProps> = ({
         setLoadingTable(false);
         setTableParams({
           pagination: {
-            current: tableParams.pagination!.current! - 1,
-            pageSize: tableParams.pagination?.pageSize,
+            current: pageParams.current!,
+            pageSize: pageParams?.pageSize,
             total: Number(response.headers['x-total-count']),
           },
         });
@@ -502,11 +496,11 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   useEffect(() => {
-    fetchAssetTableData(tableParams.pagination, tableFilter);
+    fetchAssetTableData(tableParams.pagination!, tableFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tableFilter]);
 
-  const handleTableChange = (pagination: any) => {
+  const handleTableChange = (pagination: TablePaginationConfig) => {
     fetchAssetTableData(
       {
         current: pagination.current,
@@ -539,7 +533,7 @@ const AssetTable: React.FC<tableDataProps> = ({
               className={`${disableSearch ? 'disabled' : ''}`}
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e, tableParams.pagination)}
+              onSearch={(e) => onSearch(e, tableParams.pagination!)}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
@@ -556,6 +550,7 @@ const AssetTable: React.FC<tableDataProps> = ({
               total: tableParams.pagination?.total,
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
+              current: tableParams.pagination?.current,
             }}
           />
         </Card>
