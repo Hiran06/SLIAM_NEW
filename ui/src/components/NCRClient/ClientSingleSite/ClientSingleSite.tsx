@@ -45,8 +45,8 @@ const ClientSingleSite = () => {
   const [serviceData, setServiceData] = useState<ServiceType[]>();
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [loadingServices, setLoadingServices] = useState(false);
-  const [latChange, setLatChange] = useState(singleSite?.geotag![0]);
-  const [longChange, setLongChange] = useState(singleSite?.geotag![1]);
+  const [latChange, setLatChange] = useState<string>(singleSite?.geotag[0]!);
+  const [longChange, setLongChange] = useState<string>(singleSite?.geotag[1]!);
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 

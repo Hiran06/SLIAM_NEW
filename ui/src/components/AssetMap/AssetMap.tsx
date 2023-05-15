@@ -64,7 +64,9 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag),
+        coords: convertGeotagData(
+          assetsList[i].site?.geotag ? assetsList[i].site?.geotag : ['0', '0']
+        ),
         siteId: '',
         moveDate: '',
       });
@@ -90,7 +92,9 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag),
+        coords: convertGeotagData(
+          assetsList[i].site?.geotag ? assetsList[i].site?.geotag : ['0', '0']
+        ),
         siteId: '',
         moveDate: '',
       });
@@ -121,7 +125,9 @@ const AssetMap: React.FC<Props> = ({
     return newAssetsList;
   };
 
-  const convertSiteToPinObject = (sites: any) => {
+  const convertSiteToPinObject = (sites: SiteType[]) => {
+    console.log('SITES LIST');
+    console.log(sites);
     const newSitesList: samplePinDataObj[] = [];
     const sitesList: SiteType[] = sites!;
     for (let i = 0; i < sitesList?.length; i += 1) {
@@ -139,7 +145,9 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: sitesList[i]?.ncrSiteId!,
         id: sitesList[i]?.id!,
-        coords: convertGeotagData(sitesList[i]?.geotag),
+        coords: convertGeotagData(
+          sitesList[i].geotag ? sitesList[i].geotag : ['0', '0']
+        ),
         siteId: '',
         moveDate: '',
       });
