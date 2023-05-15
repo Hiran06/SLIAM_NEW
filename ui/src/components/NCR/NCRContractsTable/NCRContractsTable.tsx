@@ -218,20 +218,22 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const onSearch = async (value: string, pageParams: any) => {
+  const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
     setLoadingTable(true);
     let apiPath: string;
     if (isCustomer) {
-      apiPath = `?customerId=${singleClient?.id}&${searchField}=${value}`;
+      apiPath = `?customerId=${
+        singleClient?.id
+      }&${searchField}=${value.trim()}`;
     } else {
-      apiPath = `?${searchField}=${value}`;
+      apiPath = `?${searchField}=${value.trim()}`;
     }
     try {
       axiosPrivate({
         method: 'GET',
         url: `contracts${apiPath}`,
         params: {
-          page: pageParams!.current - 1,
+          page: pageParams!.current! - 1,
           size: pageParams?.pageSize,
         },
       }).then((response) => {
@@ -279,7 +281,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
               enterButton="Search"
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e, tableParams.pagination)}
+              onSearch={(e) => onSearch(e, tableParams.pagination!)}
             />
           </div>
           <br />

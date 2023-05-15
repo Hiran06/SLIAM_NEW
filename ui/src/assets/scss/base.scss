@@ -49,15 +49,22 @@ ul {
   flex: auto;
   flex-direction: column;
   min-height: 0;
-  background: #fff;
+  background: #f4f4f4;
 }
 
 section {
-  padding: 0rem 2rem 1rem 2rem;
+  padding: 0rem 1rem 1rem 1rem;
 }
 
 .client-dashboard {
   .view-customer {
     display: none;
   }
+}
+
+.cta-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+  margin-top: -1rem;
 }

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 
 import { SmileOutlined } from '@ant-design/icons';
-import FallOutlined from '@ant-design/icons/lib/icons/FallOutlined';
+import DollarCircleOutlined from '@ant-design/icons/lib/icons/DollarCircleOutlined';
 import { Card, Collapse, List, Alert, Tag, Button, Result } from 'antd';
 
 import './AssetActions.scss';
@@ -75,7 +75,7 @@ const AssetActions: React.FC<AssetActionsProps> = ({
             <List.Item className="action-item" key={item.title}>
               <p className="action-required">
                 <Tag color="red">
-                  [Revenue Leak] <FallOutlined />
+                  [Revenue Leak] <DollarCircleOutlined />
                 </Tag>
               </p>
               <p className="action-title">{item.title}</p>
