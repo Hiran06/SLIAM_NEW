@@ -104,7 +104,6 @@ const NCRCustomers = () => {
 
       <Col span={24}>
         <NCRClientTable
-          tableData={data!}
           searchFields={[
             { id: 'customerName', value: 'Customer Name' },
             { id: 'customerNbr', value: 'Customer Number' },
