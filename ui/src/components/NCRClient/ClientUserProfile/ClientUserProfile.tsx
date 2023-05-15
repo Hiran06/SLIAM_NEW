@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import { UserOutlined } from '@ant-design/icons';
 import {
@@ -13,23 +13,49 @@ import {
   Radio,
   Menu,
   MenuProps,
+  Form,
 } from 'antd';
 import './ClientUserProfile.scss';
 import Title from 'antd/lib/typography/Title';
 import { Link } from 'react-router-dom';
 
+import { axiosPrivate } from '../../../api/axios';
 import uploadIcon from '../../../assets/images/upload-icon.png';
 import * as ROUTES from '../../../Routes/Routes';
 
 const ClientUserProfile = () => {
   const [itemDisabled, setItemDisabled] = useState<boolean>(true);
+  const userData = sessionStorage.getItem('user');
+  const [user, setUser] = useState<any>(userData ? JSON.parse(userData) : null);
+  const [newFirstName, setNewFirstName] = useState<any>();
+  const [newLastName, setNewLastName] = useState<any>();
+  const [newUsername, setNewUsername] = useState<any>();
+
+  const updateUserCredentials = async (
+    firstNameData: any,
+    lastNameData: any,
+    usernameData: any
+  ) => {
+    try {
+      axiosPrivate({
+        method: 'PUT',
+        url: `users/${user.sub}`,
+        data: {
+          firstName: firstNameData || user?.given_name,
+          lastName: lastNameData || user?.family_name,
+          email: usernameData || user?.preferred_username,
+        },
+      }).then((response) => {
+        console.log(response);
+      });
+      setItemDisabled(!itemDisabled);
+    } catch (error) {
+      console.log(error);
+    }
+  };
   return (
-    <Row
-      gutter={16}
-      className="h-full"
-      style={{ display: 'flex', flexWrap: 'wrap' }}
-    >
-      <Col xs={24} xl={8}>
+    <Row gutter={16}>
+      <Col span={8}>
         <Card
           title={
             <Title
@@ -38,6 +64,7 @@ const ClientUserProfile = () => {
                 color: '#5a5a5a',
                 marginTop: '25px',
                 marginLeft: '15px',
+                marginBottom: '30px',
               }}
             >
               User Info
@@ -46,24 +73,17 @@ const ClientUserProfile = () => {
           id="ContractProps"
         >
           <Avatar size={100} icon={<UserOutlined />} />
-
           <ul className="user-props-list">
             <li>
-              <b>Name: </b> James Smith
+              <b>Name: </b> {user?.given_name.concat(' ', user?.family_name)}
             </li>
             <li>
-              <b>Email: </b> james@thebank.com
-            </li>
-            <li>
-              <b>Password: </b> ******
-            </li>
-            <li>
-              <b>Phone: </b> (123) 456-7890
+              <b>Username: </b> {user?.preferred_username}
             </li>
           </ul>
         </Card>
       </Col>
-      <Col xs={24} xl={16}>
+      <Col span={16}>
         <Card
           title={
             <Title
@@ -79,32 +99,42 @@ const ClientUserProfile = () => {
           }
           id="UpdateProps"
         >
-          <ul
-            style={{
-              marginBottom: '30px',
-            }}
-          >
-            <li>Name</li>
-            <li>
-              <Input value="James Smith" disabled={itemDisabled} />
-            </li>
-            <li>Email</li>
-            <li>
-              <Input value="james@thebank.com" disabled={itemDisabled} />
-            </li>
-            <li>Password</li>
-            <li>
-              <Input value="******" disabled={itemDisabled} />
-            </li>
-            <li>Phone</li>
-            <li>
-              <Input value="(123) 456-7890" disabled={itemDisabled} />
-            </li>
-          </ul>
+          <Form layout="vertical">
+            <Form.Item label="First Name">
+              <Input
+                placeholder={user?.given_name}
+                disabled={itemDisabled}
+                onChange={(e) => setNewFirstName(e.target.value)}
+              />
+            </Form.Item>
+            <Form.Item label="Last Name">
+              <Input
+                placeholder={user?.family_name}
+                disabled={itemDisabled}
+                onChange={(e) => setNewLastName(e.target.value)}
+              />
+            </Form.Item>
+            <Form.Item label="Username or Email">
+              <Input
+                placeholder={user?.preferred_username}
+                disabled={itemDisabled}
+                onChange={(e) => setNewUsername(e.target.value)}
+              />
+            </Form.Item>
+          </Form>
           <Button
             type="primary"
             size="middle"
-            onClick={() => setItemDisabled(!itemDisabled)}
+            onClick={
+              itemDisabled
+                ? () => setItemDisabled(!itemDisabled)
+                : () =>
+                    updateUserCredentials(
+                      newFirstName,
+                      newLastName,
+                      newUsername
+                    )
+            }
           >
             {itemDisabled ? 'Update Info' : 'Save'}
           </Button>

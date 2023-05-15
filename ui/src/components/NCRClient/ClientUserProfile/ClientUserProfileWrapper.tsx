@@ -5,15 +5,21 @@ import { Row, Col, Breadcrumb, TabsProps, Tabs } from 'antd';
 import './ClientUserProfile.scss';
 import { Link } from 'react-router-dom';
 
-import ClientUserProfile from './ClientUserProfile';
 import * as ROUTES from '../../../Routes/Routes';
+import NCRUserProfile from '../../NCR/NCRUserProfile/NCRUserProfile';
+import NCRUserProfilePassword from '../../NCR/NCRUserProfile/NCRUserProfilePassword';
 
 const ClientUserProfileWrapper = () => {
   const items: TabsProps['items'] = [
     {
       label: 'User Profile',
       key: 'user-profile',
-      children: <ClientUserProfile />,
+      children: <NCRUserProfile />,
+    },
+    {
+      label: 'Password',
+      key: 'user-password',
+      children: <NCRUserProfilePassword />,
     },
   ];
 

@@ -21,7 +21,7 @@ import Title from 'antd/lib/typography/Title';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import NCRUserProfile from './NCRUserProfile';
-import NCRUserProfileAccountInfo from './NCRUserProfileAccountInfo';
+import NCRUserProfilePassword from './NCRUserProfilePassword';
 import uploadIcon from '../../../assets/images/upload-icon.png';
 import useLogout from '../../../hooks/useLogout';
 import * as ROUTES from '../../../Routes/Routes';
@@ -43,6 +43,11 @@ const NCRUserProfileWrapper = () => {
       label: 'User Profile',
       key: 'user-profile',
       children: <NCRUserProfile />,
+    },
+    {
+      label: 'Password',
+      key: 'user-password',
+      children: <NCRUserProfilePassword />,
     },
     {
       label: 'Data Management',
