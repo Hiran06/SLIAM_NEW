@@ -38,6 +38,7 @@
     "build": "env-cmd -e production craco build",
     "build-nonprod-test": "env-cmd -e nonprod-test craco build",
     "build-nonprod-dev": "env-cmd -e nonprod-dev craco build",
+    "build-preprod": "env-cmd -e preprod craco build",
     "test": "craco test  --env=jsdom --coverage=true --watchAll=false",
     "eject": "craco eject",
     "lint:check": "eslint --ext .js,.ts,.tsx src --color",

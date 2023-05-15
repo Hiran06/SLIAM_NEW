@@ -118,7 +118,10 @@
           "name": "ncr-admins",
           "path": "/ncr/ncr-admins",
           "attributes": {},
-          "realmRoles": [],
+          "realmRoles": [
+            "ncr-admin",
+            "default-roles-ncr"
+          ],
           "clientRoles": {
             "realm-management": [
               "query-groups",
