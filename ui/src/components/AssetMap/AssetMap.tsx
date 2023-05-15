@@ -133,20 +133,20 @@ const AssetMap: React.FC<Props> = ({
     for (let i = 0; i < sitesList?.length; i += 1) {
       newSitesList.push({
         address: ''.concat(
-          sitesList[i]?.addressLine1!,
+          sitesList[i]?.addressLine1,
           ', ',
-          sitesList[i]?.city!,
+          sitesList[i]?.city,
           ', ',
-          sitesList[i]?.state!,
+          sitesList[i]?.state,
           ' ',
-          sitesList[i]?.postalCode!,
+          sitesList[i]?.postalCode,
           ', ',
-          sitesList[i]?.country!
+          sitesList[i]?.country
         ),
-        serial: sitesList[i]?.ncrSiteId!,
-        id: sitesList[i]?.id!,
+        serial: sitesList[i]?.ncrSiteId,
+        id: sitesList[i]?.id,
         coords: convertGeotagData(
-          sitesList[i].geotag ? sitesList[i].geotag : ['0', '0']
+          sitesList[i]?.geotag ? sitesList[i]?.geotag : ['0', '0']
         ),
         siteId: '',
         moveDate: '',

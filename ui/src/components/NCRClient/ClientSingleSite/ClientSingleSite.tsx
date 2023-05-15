@@ -45,8 +45,12 @@ const ClientSingleSite = () => {
   const [serviceData, setServiceData] = useState<ServiceType[]>();
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [loadingServices, setLoadingServices] = useState(false);
-  const [latChange, setLatChange] = useState<string>(singleSite?.geotag[0]!);
-  const [longChange, setLongChange] = useState<string>(singleSite?.geotag[1]!);
+  const [latChange, setLatChange] = useState<string>(
+    (singleSite && singleSite.geotag[0]!) || ''
+  );
+  const [longChange, setLongChange] = useState<string>(
+    (singleSite && singleSite.geotag[1]!) || ''
+  );
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
@@ -92,6 +96,7 @@ const ClientSingleSite = () => {
         method: 'GET',
         url: `sites/${siteID}`,
       }).then((response) => {
+        console.log('RESPONSE!!', response.data);
         setSingleSite(response.data);
         fetchSiteData();
       });
