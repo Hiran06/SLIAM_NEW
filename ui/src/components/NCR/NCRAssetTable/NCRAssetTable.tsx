@@ -1,3 +1,5 @@
+import { table } from 'console';
+
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -16,6 +18,8 @@ import {
   Modal,
   Input,
   Select,
+  Badge,
+  Pagination,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
@@ -152,17 +156,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: `Revenue Leakage`,
       key: 'action-required',
       dataIndex: 'action-required',
-      filters: [
-        ...searchFieldsSubs.map((item) => ({
-          text: item.id,
-          value: item.value,
-        })),
-      ],
-      filterMode: 'menu',
-      hidden: (record: AssetType) => record.actionRequired === false,
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) => record.status?.includes(value),
       render: (_, record: AssetType) => {
         if (record.actionRequired === true) {
           return (
@@ -228,16 +221,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-      filters: [
-        ...dropdownItems.map((item) => ({
-          text: item.value,
-          value: item.id,
-        })),
-      ],
-      filterMode: 'menu',
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) => record.status?.includes(value),
+
       render: (text, record: AssetType) => {
         let color = 'green';
         text = 'Other';
@@ -472,8 +456,9 @@ const AssetTable: React.FC<tableDataProps> = ({
 
     axiosPrivate({
       method: 'GET',
-      url: `/assets${apiPath}${filters ? `&${filters}` : ''}`,
+      url: `/assets${apiPath}`,
       params: {
+        filters,
         page: pageParams.current! - 1,
         size: pageParams?.pageSize,
       },
@@ -483,8 +468,8 @@ const AssetTable: React.FC<tableDataProps> = ({
         setLoadingTable(false);
         setTableParams({
           pagination: {
-            current: pageParams.current!,
-            pageSize: pageParams?.pageSize,
+            current: tableParams.pagination!.current! - 1,
+            pageSize: tableParams.pagination?.pageSize,
             total: Number(response.headers['x-total-count']),
           },
         });
@@ -498,9 +483,9 @@ const AssetTable: React.FC<tableDataProps> = ({
   useEffect(() => {
     fetchAssetTableData(tableParams.pagination!, tableFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tableFilter]);
+  }, []);
 
-  const handleTableChange = (pagination: TablePaginationConfig) => {
+  const handleTableChange = (pagination: any) => {
     fetchAssetTableData(
       {
         current: pagination.current,
@@ -550,7 +535,6 @@ const AssetTable: React.FC<tableDataProps> = ({
               total: tableParams.pagination?.total,
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
-              current: tableParams.pagination?.current,
             }}
           />
         </Card>
