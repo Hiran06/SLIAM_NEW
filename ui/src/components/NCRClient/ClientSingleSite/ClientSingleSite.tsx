@@ -367,16 +367,25 @@ const ClientSingleSite = () => {
               <Radio value="false">No</Radio>
             </Radio.Group>
           </Form.Item> */}
-          {/* <Form.Item label="Geo Tag">
+          <Form.Item label="Geo Tag">
             <Input
               placeholder="Enter Geo Tag Latitude"
               value={singleSite?.geotag![0]}
               onChange={(e) => {
                 setSingleSite({
                   ...singleSite!,
-                  geotag: [e.target.value, longChange!],
+                  geotag: [
+                    !Number.isNaN(parseFloat(e.target.value))
+                      ? e.target.value
+                      : '',
+                    longChange!,
+                  ],
                 });
-                setLatChange(e.target.value);
+                setLatChange(
+                  !Number.isNaN(parseFloat(e.target.value))
+                    ? e.target.value
+                    : '0'
+                );
               }}
             />
             <Input
@@ -385,12 +394,21 @@ const ClientSingleSite = () => {
               onChange={(e) => {
                 setSingleSite({
                   ...singleSite!,
-                  geotag: [latChange!, e.target.value],
+                  geotag: [
+                    latChange!,
+                    !Number.isNaN(parseFloat(e.target.value))
+                      ? e.target.value
+                      : '',
+                  ],
                 });
-                setLongChange(e.target.value);
+                setLongChange(
+                  !Number.isNaN(parseFloat(e.target.value))
+                    ? e.target.value
+                    : '0'
+                );
               }}
             />
-          </Form.Item> */}
+          </Form.Item>
           <Form.Item label="Expected Address">
             <Input
               placeholder="Address 1"
