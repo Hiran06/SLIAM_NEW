@@ -384,7 +384,7 @@ const ClientSingleSite = () => {
                 setLatChange(
                   !Number.isNaN(parseFloat(e.target.value))
                     ? e.target.value
-                    : '0'
+                    : ''
                 );
               }}
             />
@@ -404,7 +404,7 @@ const ClientSingleSite = () => {
                 setLongChange(
                   !Number.isNaN(parseFloat(e.target.value))
                     ? e.target.value
-                    : '0'
+                    : ''
                 );
               }}
             />
