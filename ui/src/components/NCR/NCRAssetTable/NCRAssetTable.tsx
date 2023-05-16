@@ -4,6 +4,7 @@ import {
   DollarCircleOutlined,
   FileDoneOutlined,
 } from '@ant-design/icons/lib/icons';
+import { tab } from '@testing-library/user-event/dist/tab';
 import {
   Button,
   Row,
@@ -344,11 +345,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       });
   };
 
-  useEffect(() => {
-    setData(tableData);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tableData]);
-
   const setSearchTerms = (value: string) => {
     setSearchFieldSub(value);
     if (searchField === 'status') {
@@ -440,24 +436,18 @@ const AssetTable: React.FC<tableDataProps> = ({
     filters?: string
   ) => {
     let apiPath: string;
-    setTableParams({
-      pagination: {
-        current: 1,
-        pageSize: 10,
-      },
-    });
     if (isCustomer) {
       apiPath = `?customerId=${client}`;
     } else {
       apiPath = '';
     }
+    console.log(pageParams, 'pageParams');
 
     axiosPrivate({
       method: 'GET',
-      url: `/assets${apiPath}`,
+      url: `/assets${apiPath}${filters ? `${filters}` : ''}`,
       params: {
-        filters,
-        page: pageParams.current! - 1,
+        page: pageParams.current!,
         size: pageParams?.pageSize,
       },
     })
@@ -479,9 +469,9 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   useEffect(() => {
-    fetchAssetTableData(tableParams.pagination!, tableFilter);
+    fetchAssetTableData({ current: 0, pageSize: 10, total: 0 }, tableFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [tableFilter]);
 
   const handleTableChange = (pagination: any) => {
     fetchAssetTableData(
