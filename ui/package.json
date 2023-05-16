@@ -35,7 +35,6 @@
   },
   "scripts": {
     "start": "env-cmd -e development craco start",
-    "build": "env-cmd -e production craco build",
     "build-nonprod-test": "env-cmd -e nonprod-test craco build",
     "build-nonprod-dev": "env-cmd -e nonprod-dev craco build",
     "build-preprod": "env-cmd -e preprod craco build",
