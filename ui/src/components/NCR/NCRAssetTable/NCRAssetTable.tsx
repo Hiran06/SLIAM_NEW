@@ -4,6 +4,7 @@ import {
   DollarCircleOutlined,
   FileDoneOutlined,
 } from '@ant-design/icons/lib/icons';
+import { tab } from '@testing-library/user-event/dist/tab';
 import {
   Button,
   Row,
@@ -16,6 +17,8 @@ import {
   Modal,
   Input,
   Select,
+  Badge,
+  Pagination,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
@@ -152,17 +155,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: `Revenue Leakage`,
       key: 'action-required',
       dataIndex: 'action-required',
-      filters: [
-        ...searchFieldsSubs.map((item) => ({
-          text: item.id,
-          value: item.value,
-        })),
-      ],
-      filterMode: 'menu',
-      hidden: (record: AssetType) => record.actionRequired === false,
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) => record.status?.includes(value),
       render: (_, record: AssetType) => {
         if (record.actionRequired === true) {
           return (
@@ -228,16 +220,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-      filters: [
-        ...dropdownItems.map((item) => ({
-          text: item.value,
-          value: item.id,
-        })),
-      ],
-      filterMode: 'menu',
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) => record.status?.includes(value),
+
       render: (text, record: AssetType) => {
         let color = 'green';
         text = 'Other';
@@ -362,11 +345,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       });
   };
 
-  useEffect(() => {
-    setData(tableData);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tableData]);
-
   const setSearchTerms = (value: string) => {
     setSearchFieldSub(value);
     if (searchField === 'status') {
@@ -458,23 +436,16 @@ const AssetTable: React.FC<tableDataProps> = ({
     filters?: string
   ) => {
     let apiPath: string;
-    setTableParams({
-      pagination: {
-        current: 1,
-        pageSize: 10,
-      },
-    });
     if (isCustomer) {
-      apiPath = `?customerId=${client}`;
+      apiPath = `?customerId=${client}&`;
     } else {
-      apiPath = '';
+      apiPath = '?';
     }
-
     axiosPrivate({
       method: 'GET',
-      url: `/assets${apiPath}${filters ? `&${filters}` : ''}`,
+      url: `/assets${apiPath}${filters ? `${filters}` : ''}`,
       params: {
-        page: pageParams.current! - 1,
+        page: pageParams.current!,
         size: pageParams?.pageSize,
       },
     })
@@ -483,24 +454,24 @@ const AssetTable: React.FC<tableDataProps> = ({
         setLoadingTable(false);
         setTableParams({
           pagination: {
-            current: pageParams.current!,
-            pageSize: pageParams?.pageSize,
+            current: tableParams.pagination!.current! - 1,
+            pageSize: tableParams.pagination?.pageSize,
             total: Number(response.headers['x-total-count']),
           },
         });
       })
       .catch((error) => {
-        console.log(error, 'refreshed');
+        console.log(error);
         setLoadingTable(false);
       });
   };
 
   useEffect(() => {
-    fetchAssetTableData(tableParams.pagination!, tableFilter);
+    fetchAssetTableData({ current: 0, pageSize: 10, total: 0 }, tableFilter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tableFilter]);
 
-  const handleTableChange = (pagination: TablePaginationConfig) => {
+  const handleTableChange = (pagination: any) => {
     fetchAssetTableData(
       {
         current: pagination.current,
@@ -550,7 +521,6 @@ const AssetTable: React.FC<tableDataProps> = ({
               total: tableParams.pagination?.total,
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
-              current: tableParams.pagination?.current,
             }}
           />
         </Card>

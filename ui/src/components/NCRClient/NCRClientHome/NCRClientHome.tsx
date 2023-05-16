@@ -29,6 +29,7 @@ const NCRClientHome = () => {
   const [tableFilter, setTableFilter] = useState('actionRequired=true');
   const navigate = useNavigate();
   const location = useLocation();
+  const [tableTitle, setTableTitle] = useState('Revenue Leakage');
   const lastSegment = location.pathname.split('/').pop();
   const axiosPrivate = useAxiosPrivate();
   const id = sessionStorage.getItem('customer');
@@ -64,13 +65,23 @@ const NCRClientHome = () => {
     }
   };
 
+  const setTableFilterByStatus = (status: { value: string; name: string }) => {
+    setTableFilter(status.name);
+    setTableTitle(status.value);
+  };
+
   return (
     <>
       <div className="dashboard-tiles">
         <Card
           title="Revenue Leaks"
           className="leaks-card"
-          onClick={() => setTableFilter('actionRequired=true')}
+          onClick={() =>
+            setTableFilterByStatus({
+              value: 'Revenue Leakage',
+              name: 'actionRequired=true',
+            })
+          }
           extra={
             <Tag color="volcano" className="revenue-leakage-tag">
               <DollarCircleOutlined />
@@ -83,7 +94,12 @@ const NCRClientHome = () => {
         <Card
           title="Auto Moved Assets"
           className="moved-card"
-          onClick={() => setTableFilter('status=autoMoved')}
+          onClick={() =>
+            setTableFilterByStatus({
+              value: 'Auto Moved Assets',
+              name: 'status=AutoMoved',
+            })
+          }
           extra={
             <Tag color="green" className="revenue-leakage-tag">
               <RightSquareOutlined />
@@ -95,7 +111,12 @@ const NCRClientHome = () => {
 
         <Card
           title="Assets Pending Approval"
-          onClick={() => setTableFilter('status=PendingApproval')}
+          onClick={() =>
+            setTableFilterByStatus({
+              value: 'Assets Pending Approval',
+              name: 'status=PendingApproval',
+            })
+          }
           className="pending-card"
           extra={
             <Tag color="yellow" className="revenue-leakage-tag">
@@ -108,7 +129,12 @@ const NCRClientHome = () => {
 
         <Card
           title="Total Assets"
-          onClick={() => setTableFilter('')}
+          onClick={() =>
+            setTableFilterByStatus({
+              value: 'Assets',
+              name: '',
+            })
+          }
           className="total-card"
           extra={
             <Tag color="blue" className="revenue-leakage-tag">
@@ -121,7 +147,7 @@ const NCRClientHome = () => {
       </div>
       <br />
       <NCRAssetTable
-        tableTitle="Assets"
+        tableTitle={tableTitle}
         tableAction={getSingleAssetView}
         isCustomer
         tableFilter={tableFilter}

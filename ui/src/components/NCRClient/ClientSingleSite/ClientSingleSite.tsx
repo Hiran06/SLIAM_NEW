@@ -360,7 +360,7 @@ const ClientSingleSite = () => {
               <Radio value="false">No</Radio>
             </Radio.Group>
           </Form.Item> */}
-          <Form.Item label="Geo Tag">
+          {/* <Form.Item label="Geo Tag">
             <Input
               placeholder="Enter Geo Tag Latitude"
               value={singleSite?.geotag}
@@ -368,7 +368,7 @@ const ClientSingleSite = () => {
                 setSingleSite({ ...singleSite!, geotag: e.target.value });
               }}
             />
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item label="Expected Address">
             <Input
               placeholder="Address 1"
