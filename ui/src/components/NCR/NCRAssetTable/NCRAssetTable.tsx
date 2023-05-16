@@ -437,12 +437,10 @@ const AssetTable: React.FC<tableDataProps> = ({
   ) => {
     let apiPath: string;
     if (isCustomer) {
-      apiPath = `?customerId=${client}`;
+      apiPath = `?customerId=${client}&`;
     } else {
-      apiPath = '';
+      apiPath = '?';
     }
-    console.log(pageParams, 'pageParams');
-
     axiosPrivate({
       method: 'GET',
       url: `/assets${apiPath}${filters ? `${filters}` : ''}`,
@@ -463,7 +461,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         });
       })
       .catch((error) => {
-        console.log(error, 'refreshed');
+        console.log(error);
         setLoadingTable(false);
       });
   };

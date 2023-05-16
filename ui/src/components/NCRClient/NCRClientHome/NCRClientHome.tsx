@@ -132,7 +132,7 @@ const NCRClientHome = () => {
           onClick={() =>
             setTableFilterByStatus({
               value: 'Assets',
-              name: 'status=PendingApproval',
+              name: '',
             })
           }
           className="total-card"
