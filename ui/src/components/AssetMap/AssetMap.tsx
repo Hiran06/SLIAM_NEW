@@ -126,8 +126,6 @@ const AssetMap: React.FC<Props> = ({
   };
 
   const convertSiteToPinObject = (sites: SiteType[]) => {
-    console.log('SITES LIST');
-    console.log(sites);
     const newSitesList: samplePinDataObj[] = [];
     const sitesList: SiteType[] = sites!;
     for (let i = 0; i < sitesList?.length; i += 1) {
