@@ -973,7 +973,7 @@ paths:
       summary: update existing Customer
       operationId: updateCustomer
       parameters:
-        - name: id
+        - name: customer-id
           in: path
           description: The PK of the customer to update
           required: true
@@ -1320,7 +1320,7 @@ paths:
       summary: update existing ServiceProvider
       operationId: updateServiceProvider
       parameters:
-        - name: id
+        - name: provider-id
           in: path
           description: The PK of the ServiceProvider to update
           required: true
@@ -1384,7 +1384,7 @@ paths:
           in: query
           description: Pagination parameter indicates Page No
           required: false
-          examples: {0,1,2,3,4}
+          example: 0
           schema:
             type: integer
         - name: size
@@ -1398,35 +1398,35 @@ paths:
           in: query
           description: customerId parameter to filter out the result based on customerId
           required: false
-          example: 2345-7462562-3cba-326adc
+          example: "2345-7462562-3cba-326adc"
           schema:
             type: string
         - name: status
           in: query
           description: filter based on status
           required: false
-          example: PendingApproval
+          example: "PendingApproval"
           schema:
             type: string
         - name: contractId
           in: query
           description: filter based on contractId
           required: false
-          example: 32556-c35b-6cab-bca565
+          example: "32556-c35b-6cab-bca565"
           schema:
             type: string
         - name: productId
           in: query
           description: filter based on productId
           required: false
-          example: 32556-c35b-6cab-bca565
+          example: "32556-c35b-6cab-bca565"
           schema:
             type: string
         - name: customerNbr
           in: query
           description: filter based on customerNbr
           required: false
-          example: CR-105285192-124
+          example: "CR-105285192-124"
           schema:
             type: string
         - name: siteStatus
@@ -1465,7 +1465,7 @@ paths:
           in: query
           description: filter based on contractNbr
           required: false
-          example: TH-12512216-25
+          example: "TH-12512216-25"
           schema:
             type: string
         - name: siteId

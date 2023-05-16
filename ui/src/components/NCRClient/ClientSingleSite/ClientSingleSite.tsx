@@ -367,7 +367,7 @@ const ClientSingleSite = () => {
               <Radio value="false">No</Radio>
             </Radio.Group>
           </Form.Item> */}
-          <Form.Item label="Geo Tag">
+          {/* <Form.Item label="Geo Tag">
             <Input
               placeholder="Enter Geo Tag Latitude"
               value={singleSite?.geotag![0]}
@@ -390,7 +390,7 @@ const ClientSingleSite = () => {
                 setLongChange(e.target.value);
               }}
             />
-          </Form.Item>
+          </Form.Item> */}
           <Form.Item label="Expected Address">
             <Input
               placeholder="Address 1"
