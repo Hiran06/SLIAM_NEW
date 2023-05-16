@@ -96,7 +96,6 @@ const ClientSingleSite = () => {
         method: 'GET',
         url: `sites/${siteID}`,
       }).then((response) => {
-        console.log('RESPONSE!!', response.data);
         setSingleSite(response.data);
         fetchSiteData();
       });
@@ -370,7 +369,7 @@ const ClientSingleSite = () => {
           <Form.Item label="Geo Tag">
             <Input
               placeholder="Enter Geo Tag Latitude"
-              value={singleSite?.geotag![0]}
+              value={singleSite?.geotag[0]}
               onChange={(e) => {
                 setSingleSite({
                   ...singleSite!,
@@ -390,7 +389,7 @@ const ClientSingleSite = () => {
             />
             <Input
               placeholder="Enter Geo Tag Longitude"
-              value={singleSite?.geotag![1]}
+              value={singleSite?.geotag[1]}
               onChange={(e) => {
                 setSingleSite({
                   ...singleSite!,
