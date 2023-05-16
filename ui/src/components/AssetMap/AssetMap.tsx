@@ -38,11 +38,10 @@ const AssetMap: React.FC<Props> = ({
   const origLocation = useLocation().pathname;
   const customerID = singleClient?.id;
 
-  const convertGeotagData = (geotagPoint: string | undefined) => {
-    const geotagPoint2 = geotagPoint || ['0', '0'];
+  const convertGeotagData = (geotagPoint: string[] = ['0', '0']) => {
     const latLon: LatLngTuple = [
-      Number(geotagPoint2[0]),
-      Number(geotagPoint2[1]),
+      Number(geotagPoint[0] ? geotagPoint[0] : '0'),
+      Number(geotagPoint[1] ? geotagPoint[1] : '0'),
     ];
     return latLon;
   };
@@ -65,7 +64,9 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag),
+        coords: convertGeotagData(
+          assetsList[i].site?.geotag ? assetsList[i].site?.geotag : ['0', '0']
+        ),
         siteId: '',
         moveDate: '',
       });
@@ -91,7 +92,9 @@ const AssetMap: React.FC<Props> = ({
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
-        coords: convertGeotagData(assetsList[i].site?.geotag),
+        coords: convertGeotagData(
+          assetsList[i].site?.geotag ? assetsList[i].site?.geotag : ['0', '0']
+        ),
         siteId: '',
         moveDate: '',
       });
@@ -122,25 +125,27 @@ const AssetMap: React.FC<Props> = ({
     return newAssetsList;
   };
 
-  const convertSiteToPinObject = (sites: any) => {
+  const convertSiteToPinObject = (sites: SiteType[]) => {
     const newSitesList: samplePinDataObj[] = [];
     const sitesList: SiteType[] = sites!;
     for (let i = 0; i < sitesList?.length; i += 1) {
       newSitesList.push({
         address: ''.concat(
-          sitesList[i]?.addressLine1!,
+          sitesList[i]?.addressLine1,
           ', ',
-          sitesList[i]?.city!,
+          sitesList[i]?.city,
           ', ',
-          sitesList[i]?.state!,
+          sitesList[i]?.state,
           ' ',
-          sitesList[i]?.postalCode!,
+          sitesList[i]?.postalCode,
           ', ',
-          sitesList[i]?.country!
+          sitesList[i]?.country
         ),
-        serial: sitesList[i]?.ncrSiteId!,
-        id: sitesList[i]?.id!,
-        coords: convertGeotagData(sitesList[i]?.geotag),
+        serial: sitesList[i]?.ncrSiteId,
+        id: sitesList[i]?.id,
+        coords: convertGeotagData(
+          sitesList[i]?.geotag ? sitesList[i]?.geotag : ['0', '0']
+        ),
         siteId: '',
         moveDate: '',
       });

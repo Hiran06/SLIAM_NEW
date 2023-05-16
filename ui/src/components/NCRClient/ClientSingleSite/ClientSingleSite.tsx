@@ -45,6 +45,12 @@ const ClientSingleSite = () => {
   const [serviceData, setServiceData] = useState<ServiceType[]>();
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [loadingServices, setLoadingServices] = useState(false);
+  const [latChange, setLatChange] = useState<string>(
+    (singleSite && singleSite.geotag[0]!) || ''
+  );
+  const [longChange, setLongChange] = useState<string>(
+    (singleSite && singleSite.geotag[1]!) || ''
+  );
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
@@ -360,15 +366,48 @@ const ClientSingleSite = () => {
               <Radio value="false">No</Radio>
             </Radio.Group>
           </Form.Item> */}
-          {/* <Form.Item label="Geo Tag">
+          <Form.Item label="Geo Tag">
             <Input
               placeholder="Enter Geo Tag Latitude"
-              value={singleSite?.geotag}
+              value={singleSite?.geotag[0]}
               onChange={(e) => {
-                setSingleSite({ ...singleSite!, geotag: e.target.value });
+                setSingleSite({
+                  ...singleSite!,
+                  geotag: [
+                    !Number.isNaN(parseFloat(e.target.value))
+                      ? e.target.value
+                      : '',
+                    longChange!,
+                  ],
+                });
+                setLatChange(
+                  !Number.isNaN(parseFloat(e.target.value))
+                    ? e.target.value
+                    : ''
+                );
               }}
             />
-          </Form.Item> */}
+            <Input
+              placeholder="Enter Geo Tag Longitude"
+              value={singleSite?.geotag[1]}
+              onChange={(e) => {
+                setSingleSite({
+                  ...singleSite!,
+                  geotag: [
+                    latChange!,
+                    !Number.isNaN(parseFloat(e.target.value))
+                      ? e.target.value
+                      : '',
+                  ],
+                });
+                setLongChange(
+                  !Number.isNaN(parseFloat(e.target.value))
+                    ? e.target.value
+                    : ''
+                );
+              }}
+            />
+          </Form.Item>
           <Form.Item label="Expected Address">
             <Input
               placeholder="Address 1"
