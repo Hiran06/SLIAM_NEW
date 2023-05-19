@@ -3,8 +3,8 @@ import React, { useEffect, useState } from 'react';
 import {
   DollarCircleOutlined,
   FileDoneOutlined,
+  CloseCircleOutlined,
 } from '@ant-design/icons/lib/icons';
-import { tab } from '@testing-library/user-event/dist/tab';
 import {
   Button,
   Row,
@@ -17,8 +17,6 @@ import {
   Modal,
   Input,
   Select,
-  Badge,
-  Pagination,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
@@ -90,25 +88,10 @@ const AssetTable: React.FC<tableDataProps> = ({
     },
   });
   const [dropdownItems, setDropdownItems] = useState([
-    { id: 'Active', value: 'Active' },
+    { id: 'Initialized', value: 'Active' },
     { id: 'PendingApproval', value: 'Pending Approval' },
     { id: 'Updated', value: 'Updated' },
   ]);
-
-  const searchFieldsSubs = [
-    {
-      id: 'serviceMismatched=true',
-      value: 'Service Mismatched',
-    },
-    {
-      id: 'isMissingData=true',
-      value: 'Missing Data',
-    },
-    {
-      id: 'locationMismatched=true',
-      value: 'Location Mismatch',
-    },
-  ];
 
   const convertDate = (d: string) => {
     const p = d.split('/');
@@ -153,10 +136,10 @@ const AssetTable: React.FC<tableDataProps> = ({
   const columns: ColumnsType<AssetType> = [
     {
       title: `Revenue Leakage`,
-      key: 'action-required',
-      dataIndex: 'action-required',
+      key: 'serviceMismatched',
+      dataIndex: 'serviceMismatched',
       render: (_, record: AssetType) => {
-        if (record.actionRequired === true) {
+        if (record.serviceMismatched === true) {
           return (
             <Tag
               color="volcano"
@@ -313,9 +296,13 @@ const AssetTable: React.FC<tableDataProps> = ({
     } else {
       // eslint-disable-next-line no-lonely-if
       if (value !== '') {
-        apiPath = `${selectSearchTerms}${searchField}=${value.trim()}`;
+        apiPath = `${
+          tableFilter !== undefined && tableFilter
+        }&${selectSearchTerms}${searchField}=${value.trim()}`;
       } else {
-        apiPath = `${selectSearchTerms}`;
+        apiPath = `${
+          tableFilter !== undefined && tableFilter
+        }&${selectSearchTerms}`;
       }
     }
     axiosPrivate({
@@ -363,7 +350,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   useEffect(() => {
-    if (searchField === 'actionRequired=true' || searchField === 'status') {
+    if (searchField === 'serviceMismatched=true' || searchField === 'status') {
       setIsSubField(true);
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
@@ -394,23 +381,6 @@ const AssetTable: React.FC<tableDataProps> = ({
           );
         })}
       </Select>
-      {searchField === 'actionRequired=true' && (
-        <Select
-          defaultValue="Select Field"
-          placeholder="Select Field"
-          value={searchFieldSub}
-          onChange={(e) => setSearchTerms(e)}
-          style={{ width: 200 }}
-        >
-          {searchFieldsSubs?.map((item) => {
-            return (
-              <Option key={item.id} value={item.id}>
-                {item.value}
-              </Option>
-            );
-          })}
-        </Select>
-      )}
       {searchField === 'status' && (
         <Select
           defaultValue="Select Field"
@@ -491,7 +461,27 @@ const AssetTable: React.FC<tableDataProps> = ({
       navigate(`${actionAssetID.AssetId}`);
     }
   };
-
+  const clearButton = (
+    <Button
+      type="link"
+      size="small"
+      className="clear-button"
+      onClick={() => {
+        setSearchValue('');
+        setSelectSearchTerms('');
+        setSearchField('Select Field');
+        setSearchFieldSub('Select Field');
+        setIsSubField(false);
+        setDisableSearch(false);
+        fetchAssetTableData(
+          { current: 0, pageSize: 10, total: 0 },
+          tableFilter
+        );
+      }}
+    >
+      <CloseCircleOutlined />
+    </Button>
+  );
   return (
     <Row>
       <Col span={24}>
@@ -507,6 +497,11 @@ const AssetTable: React.FC<tableDataProps> = ({
               onSearch={(e) => onSearch(e, tableParams.pagination!)}
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
+              addonAfter={
+                searchValue !== '' ||
+                (selectSearchTerms !== '' && clearButton) ||
+                null
+              }
             />
           </div>
           <br />

@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
 import AssetMap from '../../AssetMap/AssetMap';
-import NCRSingleContractAssets from '../../NCR/NCRAssetTable/NCRSingleContractAssets';
+import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
 interface ContractAssetsProps {
   assetData?: any;
@@ -19,7 +19,7 @@ const ContractAssets: React.FC<ContractAssetsProps> = ({
   verifiedData,
 }) => {
   const location = useLocation();
-  const lastSegment = location.pathname.split('/')[1];
+  const lastSegment = location.pathname.split('/')[3];
   const navigate = useNavigate();
   const { singleClient } = useClient();
   const getSingleAssetView = (assetID: string) => {
@@ -48,11 +48,12 @@ const ContractAssets: React.FC<ContractAssetsProps> = ({
       key: 'asset-services',
       children: (
         <>
-          <NCRSingleContractAssets
+          <NCRAssetTable
             tableData={assetData!}
             tableAction={getSingleAssetView}
+            tableFilter={`contractId=${lastSegment}`}
             searchFields={[
-              { id: 'actionRequired=true', value: 'Revenue Leak' },
+              { id: 'serviceMismatched=true', value: 'Revenue Leak' },
               { id: 'status', value: 'Status' },
               { id: 'contractNbr', value: 'Contract Number' },
               { id: 'serialNbr', value: 'Serial Number' },

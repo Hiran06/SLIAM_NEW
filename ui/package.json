@@ -45,7 +45,7 @@
     "prettier:check": "prettier --check src/**/*.{js,ts,tsx,scss,css,json,mdx}",
     "prettier:fix": "prettier --write src/**/*.{js,ts,tsx,scss,css,json,mdx}",
     "pre-commit": "lint-staged",
-    "pre-push": "npm run build",
+    "pre-push": "npm run build-nonprod-dev",
     "prepare": "cd .. && husky install ui/.husky"
   },
   "eslintConfig": {

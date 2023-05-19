@@ -26,7 +26,7 @@ const NCRClientHome = () => {
   const [assetActions, setAssetActions] = useState('0');
   const [assetsAutoMoved, setAssetsAutoMoved] = useState('0');
   const [sitesGenerated, setSitesGenerated] = useState('0');
-  const [tableFilter, setTableFilter] = useState('actionRequired=true');
+  const [tableFilter, setTableFilter] = useState('serviceMismatched=true');
   const navigate = useNavigate();
   const location = useLocation();
   const [tableTitle, setTableTitle] = useState('Revenue Leakage');
@@ -43,7 +43,7 @@ const NCRClientHome = () => {
         if (status === 'status=PendingApproval') {
           setAssetPending(response.headers['x-total-count']);
         }
-        if (status === 'actionRequired=true') {
+        if (status === 'serviceMismatched=true') {
           setAssetActions(response.headers['x-total-count']);
         }
       })
@@ -54,7 +54,7 @@ const NCRClientHome = () => {
 
   useEffect(() => {
     fetchAssetByStatus('status=PendingApproval');
-    fetchAssetByStatus('actionRequired=true');
+    fetchAssetByStatus('serviceMismatched=true');
   }, []);
 
   const getSingleAssetView = (assetID: string) => {
@@ -79,7 +79,7 @@ const NCRClientHome = () => {
           onClick={() =>
             setTableFilterByStatus({
               value: 'Revenue Leakage',
-              name: 'actionRequired=true',
+              name: 'serviceMismatched=true',
             })
           }
           extra={
@@ -152,7 +152,7 @@ const NCRClientHome = () => {
         isCustomer
         tableFilter={tableFilter}
         searchFields={[
-          { id: 'actionRequired=true', value: 'Revenue Leakage' },
+          { id: 'serviceMismatched=true', value: 'Revenue Leakage' },
           { id: 'status', value: 'Status' },
           { id: 'customerNbr', value: 'Customer Number' },
           { id: 'contractNbr', value: 'Contract Number' },

@@ -208,7 +208,7 @@ const NCRAssets = () => {
           tableTitle="Assets"
           isCustomer={false}
           searchFields={[
-            { id: 'actionRequired=true', value: 'Revenue Leakage' },
+            { id: 'serviceMismatched=true', value: 'Revenue Leakage' },
             { id: 'status', value: 'Status' },
             { id: 'customerNbr', value: 'Customer Number' },
             { id: 'contractNbr', value: 'Contract Number' },

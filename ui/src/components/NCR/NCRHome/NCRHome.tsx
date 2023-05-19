@@ -36,12 +36,12 @@ const NCRHome = () => {
         <Col span={24}>
           <NCRAssetTable
             tableTitle="Revenue Leakage"
-            tableFilter="actionRequired=true"
+            tableFilter="serviceMismatched=true"
             tableAction={getSingleAssetView}
             viewCustomer
             isCustomer={false}
             searchFields={[
-              { id: 'actionRequired=true', value: 'Revenue Leakage' },
+              { id: 'serviceMismatched=true', value: 'Revenue Leakage' },
               { id: 'status', value: 'Status' },
               { id: 'customerNbr', value: 'Customer Number' },
               { id: 'contractNbr', value: 'Contract Number' },
