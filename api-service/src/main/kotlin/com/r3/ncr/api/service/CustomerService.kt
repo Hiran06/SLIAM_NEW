@@ -3,6 +3,7 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.projections.CustomerResourcesStatsPj
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
@@ -18,6 +19,7 @@ interface CustomerService {
     fun listActiveCustomer(customerRequestFilter: CustomerRequestFilter, pageable: Pageable): Page<Customer>
     fun deleteCustomer(customerId: String)
     fun updateCustomer(customerId: String, modifiedCustomer: Customer): Customer
+    fun listCustomerResourcesStats(customerIds: List<String>): Map<String, CustomerResourcesStatsPj>
 }
 
 @Service
@@ -61,6 +63,10 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
             error("Customer Id:$customerId  does not exist")
         }
         customerRepository.deleteCustomer(customerId)
+    }
+
+    override fun listCustomerResourcesStats(customerIds: List<String>): Map<String, CustomerResourcesStatsPj> {
+        return customerRepository.findCustomerResourcesStats(customerIds).associateBy { it.customerId }
     }
 
 }

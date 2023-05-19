@@ -102,6 +102,8 @@
             <column name="ASSET_DESCRIPTION" type="VARCHAR2(200)" />
             <column name="EXTERNAL_REF_NBR" type="VARCHAR2(50)" />
             <column name="AUTO_MOVED" type="BOOLEAN" defaultValueBoolean="false" />
+            <column name="NEW_LOCATION_SCAN" type="BOOLEAN" defaultValueBoolean="false" />
+
         </createTable>
     </changeSet>
 

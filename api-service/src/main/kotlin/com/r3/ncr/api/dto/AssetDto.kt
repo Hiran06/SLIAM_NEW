@@ -6,6 +6,7 @@ import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
+import javax.persistence.Column
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class AssetDto(
@@ -35,9 +36,11 @@ data class AssetDto(
     val services: List<EntitlementDto> = emptyList(),
     val ledgerId: String? = null,
 
-    val actionRequired: Boolean? = false,
-    val locationMismatched: Boolean? = false,
-    val serviceMismatched: Boolean? = false,
+    val actionRequired: Boolean = false,
+    val locationMismatched: Boolean = false,
+    val serviceMismatched: Boolean = false,
+    val autoMoved: Boolean = false,
+    val newLocationScan: Boolean = false,
     val mismatchedContractNos: List<String>? = null,
     val missingAttributes: List<String>? = null,
 
@@ -70,7 +73,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     customer = customer?.id?.let{Customer(id = customer.id)},
     serviceProvider = serviceProvider?.id?.let{ServiceProvider(id = serviceProvider.id)},
     site = if(site?.id != null && customer?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy, customer?.id!!) },
-    entitlements = services.map{Entitlement(it.id, it.serviceNbr, null, id)}.toMutableSet() ?: mutableSetOf()
+    entitlements = services.map{Entitlement(it.id, it.serviceNbr, null, id)}.toMutableSet()
 )
 
 fun Asset.toAssetDto(): AssetDto {
@@ -103,6 +106,8 @@ fun Asset.toAssetDto(): AssetDto {
         locationMismatched = locationMismatched,
         missingAttributes = missingAttributes?.split(","),
         serviceMismatched = serviceMismatched,
-        mismatchedContractNos = mismatchedContractNbrs?.split(",")
+        mismatchedContractNos = mismatchedContractNbrs?.split(","),
+        autoMoved = autoMoved,
+        newLocationScan = newLocationScan
     )
 }

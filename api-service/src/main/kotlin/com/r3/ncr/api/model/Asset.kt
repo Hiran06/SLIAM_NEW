@@ -75,10 +75,10 @@ data class Asset(
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
     val site: Site?,
 
-    @ManyToMany(mappedBy = "assets", fetch = FetchType.EAGER)
+    @ManyToMany(mappedBy = "assets", fetch = FetchType.LAZY)
     val contracts: MutableSet<Contract> = mutableSetOf(),
 
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "ASSET_ID")
     val entitlements: MutableSet<Entitlement> = mutableSetOf(),
 
@@ -95,16 +95,16 @@ data class Asset(
     val ledgerId: String? = null,
 
     @Column(name = "action_required")
-    val actionRequired: Boolean? = false,
+    val actionRequired: Boolean = false,
 
     @Column(name = "location_mismatched")
-    val locationMismatched: Boolean? = false,
+    val locationMismatched: Boolean = false,
 
     @Column(name = "missing_attributes")
     val missingAttributes: String? = null,
 
     @Column(name = "service_mismatched")
-    val serviceMismatched: Boolean? = null,
+    val serviceMismatched: Boolean = false,
 
     @Column(name = "mismatch_contract")
     val mismatchedContractNbrs: String? = null,
@@ -128,7 +128,10 @@ data class Asset(
     val externalRefNbr: String? = null,
 
     @Column(name = "auto_moved")
-    val autoMoved: Boolean? = false
+    val autoMoved: Boolean = false,
+
+    @Column(name = "new_location_scan")
+    val newLocationScan: Boolean = false
 
 ) {
     constructor(id: String?, serialNbr: String, productId: String) : this(

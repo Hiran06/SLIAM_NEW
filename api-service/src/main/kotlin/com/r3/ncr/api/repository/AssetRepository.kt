@@ -20,9 +20,6 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("from Asset u where u.isactive = true and u.isdeleted = false")
     fun listActiveAssetWithPagination(pageable: Pageable): Page<Asset>
 
-    @Query("from Asset u where u.customer.id=:customerId and u.isactive = true and u.isdeleted = false")
-    fun listActiveAssetByCustomerWithPagination(customerId: String, pageable: Pageable): Page<Asset>
-
     @Modifying
     @Transactional
     @Query("update Asset set isactive = false, isdeleted = true where id = :assetId")
@@ -57,5 +54,10 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Transactional
     @Query("update Asset set locationMismatched = :locationMismatched, actionRequired = :actionRequired where id = :assetId")
     fun setLocationMismatchAndActionRequired(assetId: String, locationMismatched: Boolean, actionRequired: Boolean)
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set locationMismatched = false, scanLatitude = null, scanLongitude = null where id = :assetId")
+    fun markScannedLocationValidness(assetId: String)
 
 }

@@ -71,7 +71,7 @@ class AssetController(
             val headers = HttpHeaders()
             headers.add("X-Total-Count", assetPage.totalElements.toString())
             headers.add("X-PAGE-Count", assetPage.totalPages.toString())
-            ResponseEntity(assetPage.content.map { it.toAssetDto() }.toMutableList(), headers, HttpStatus.OK)
+            ResponseEntity(assetPage.content.map { it.toAssetDto() }, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()), HttpStatus.INTERNAL_SERVER_ERROR)
         }

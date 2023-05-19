@@ -26,10 +26,12 @@ data class CustomerDto(
     val createdAt: LocalDateTime? = null,
     val updatedAt: LocalDateTime? = null,
     val active: Boolean? = true,
-    val assetCount: Int? = 0,
-    val contractCount: Int? = 0,
-    val siteCount: Int? = 0,
-    val autoMovedAssetCount: Int? = 0
+    val assetCount: Int = 0,
+    val contractCount: Int = 0,
+    val siteCount: Int = 0,
+    val autoMovedAssetCount: Int = 0,
+    val actionRequiredAssetCount: Int = 0,
+    val serviceMismatchAssetCount: Int = 0
 
 )
 
@@ -56,7 +58,13 @@ fun CustomerDto.toModel(createdBy: String) = Customer(
     isdeleted = false
 )
 
-fun Customer.toCustomerDto(): CustomerDto = CustomerDto(
+fun Customer.toCustomerDto(assetCount: Int = 0,
+                           siteCount: Int = 0,
+                           contractCount: Int = 0,
+                           autoMovedAssetCount: Int = 0,
+                           actionRequiredAssetCount: Int = 0,
+                           serviceMismatchAssetCount: Int = 0
+): CustomerDto = CustomerDto(
     id = id,
     customerNbr = customerNbr,
     customerName = customerName,
@@ -75,8 +83,11 @@ fun Customer.toCustomerDto(): CustomerDto = CustomerDto(
     createdBy = createdBy,
     updatedAt = updatedAt,
     active = isactive,
-    assetCount = assets.size,
-    contractCount = contracts.size,
-    siteCount = sites.size
+    assetCount = assetCount,
+    contractCount = contractCount,
+    siteCount = siteCount,
+    autoMovedAssetCount = autoMovedAssetCount,
+    actionRequiredAssetCount = actionRequiredAssetCount,
+    serviceMismatchAssetCount = serviceMismatchAssetCount
 )
 

@@ -80,23 +80,6 @@ class SiteController(private var siteService: SiteService,
         }
     }
 
-    @GetMapping("/findByCustomer")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun findSiteByCustomerId(@RequestParam customer: String): ResponseEntity<Any?> {
-        logger.info("getting active site list belonging to customer")
-        return try {
-            val siteList = siteService.findSitesByCustomerId(customer)
-            ResponseEntity(siteList.map { it.toSiteDto() }.toMutableList(), HttpStatus.OK)
-        } catch (e: Exception) {
-            ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    e.formatMessage()
-                ), HttpStatus.BAD_REQUEST
-            )
-        }
-    }
-
     @GetMapping("/{siteId}")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun getSiteById(@PathVariable siteId: String): ResponseEntity<Any?> {

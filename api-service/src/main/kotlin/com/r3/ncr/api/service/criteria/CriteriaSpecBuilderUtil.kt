@@ -253,7 +253,7 @@ object CriteriaSpecBuilderUtil {
             predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
 
             paramMap?.let{
-                if (!paramMap["status"].isNullOrEmpty()) {
+                if (!paramMap["siteStatus"].isNullOrEmpty()) {
                     predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("siteStatus"), paramMap["status"])))
                 }
 

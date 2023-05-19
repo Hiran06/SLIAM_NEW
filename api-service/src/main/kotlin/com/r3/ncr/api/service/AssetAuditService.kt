@@ -12,7 +12,6 @@ import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 
 interface AssetAuditService {
@@ -85,16 +84,26 @@ class AssetAuditServiceImpl(
 
     private fun performScannedLocationAudit(assetId: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
-        if(asset.site != null && !asset.scanLatitude.isNullOrBlank() && !asset.scanLongitude.isNullOrBlank()
+
+        if(asset.site != null && (asset.site.latitude.isNullOrBlank()
+                    || asset.site.longitude.isNullOrBlank())) {
+            logger.info("Asset Site [${asset.site.ncrSiteId}] Latitude or Longitude is empty")
+            siteRepository.setSiteStatus(asset.site.id!!, SiteStatus.LocationMismatch)
+            assetRepository.setLocationMismatchAndActionRequired(assetId, locationMismatched = true, actionRequired = true)
+        } else if(asset.site != null && !asset.scanLatitude.isNullOrBlank()
+            && !asset.scanLongitude.isNullOrBlank()
             && !asset.site.latitude.isNullOrBlank()
-            && !asset.site.longitude.isNullOrBlank()){
+            && !asset.site.longitude.isNullOrBlank()) {
             val siteLatitude = asset.site.latitude
             val siteLongitude = asset.site.latitude
             val diffDistance = haversineDistance(asset.scanLatitude!!.toDouble(), asset.scanLongitude!!.toDouble(),
                 siteLatitude!!.toDouble(), siteLongitude!!.toDouble())
-            if(diffDistance > permissibleAddressRadius.toDouble()){ //If range > permissable limit in meter
+            if(diffDistance > permissibleAddressRadius.toDouble()){ //If range > permissible limit in meter
                 assetRepository.setLocationMismatchAndActionRequired(assetId, locationMismatched = true, actionRequired = true)
                 logger.info("diffDistance: $diffDistance")
+            }else{
+                logger.info("Valid Location/SiteNbr ${asset.site.ncrSiteId} - diffDistance: $diffDistance")
+                assetRepository.markScannedLocationValidness(assetId)
             }
 
             // Perform checking the validity of Site Address[status=UnVerified] using GoogleAddress Validation API. If

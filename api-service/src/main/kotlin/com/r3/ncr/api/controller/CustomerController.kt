@@ -5,6 +5,7 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.getName
+import com.r3.ncr.api.repository.projections.CustomerResourcesStatsPj
 import com.r3.ncr.api.service.CustomerService
 import com.r3.ncr.api.service.KeycloakManagementService
 import org.slf4j.Logger
@@ -63,10 +64,26 @@ class CustomerController(private val customerService: CustomerService, private v
                 active = active
             ), pageable)
 
+            val customerProjStatsMap = customerService.listCustomerResourcesStats(customerPage.content.mapNotNull{ it.id })
+
             val headers = HttpHeaders()
             headers.add("X-Total-Count", customerPage.totalElements.toString())
             headers.add("X-PAGE-Count", customerPage.totalPages.toString())
-            ResponseEntity(customerPage.content.map { it.toCustomerDto() }.toMutableList(), headers, HttpStatus.OK)
+            ResponseEntity(customerPage.content.map { customer ->
+                val customerProjStats = customerProjStatsMap[customer.id]
+                if (customerProjStats == null) {
+                    customer.toCustomerDto()
+                } else {
+                    customer.toCustomerDto(
+                        assetCount = customerProjStats.assetCount,
+                        siteCount = customerProjStats.siteCount,
+                        contractCount = customerProjStats.contractCount,
+                        autoMovedAssetCount = customerProjStats.autoMovedAssetCount,
+                        actionRequiredAssetCount = customerProjStats.actionRequiredAssetCount,
+                        serviceMismatchAssetCount = customerProjStats.serviceMismatchAssetCount
+                    )
+                }
+            }, headers, HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
