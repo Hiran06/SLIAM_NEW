@@ -155,10 +155,11 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   const onSearch = async (value: string) => {
     setLoadingTable(true);
     let apiPath: string;
+    const encodedValue = encodeURIComponent(value.trim());
     if (isCustomer) {
-      apiPath = `?customerId=${clientID}&${searchField}=${value.trim()}`;
+      apiPath = `?customerId=${clientID}&${searchField}=${encodedValue}`;
     } else {
-      apiPath = `?${searchField}=${value.trim()}`;
+      apiPath = `?${searchField}=${encodedValue}`;
     }
     try {
       axiosPrivate({

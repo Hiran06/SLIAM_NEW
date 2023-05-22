@@ -159,10 +159,11 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
 
   const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
     setLoadingTable(true);
-    setSearchValue(`${searchField}=${value.trim()}`);
+    const encodedValue = encodeURIComponent(value.trim());
+    setSearchValue(`${searchField}=${encodedValue}`);
     axiosPrivate({
       method: 'GET',
-      url: `/customers?${searchField}=${value.trim()}`,
+      url: `/customers?${searchField}=${encodedValue}`,
       params: {
         page: pageParams.current! - 1,
         size: pageParams.pageSize,

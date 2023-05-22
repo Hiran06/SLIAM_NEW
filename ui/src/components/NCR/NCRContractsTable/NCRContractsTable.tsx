@@ -233,15 +233,13 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
     setLoadingTable(true);
     let apiPath: string;
+    const encodedValue = encodeURIComponent(value.trim());
     if (isCustomer) {
-      apiPath = `&customerId=${client}&${selectSearchTerms}&${searchField}=${value.trim()}`;
+      apiPath = `&customerId=${client}&${selectSearchTerms}&${searchField}=${encodedValue}`;
+    } else if (value !== '') {
+      apiPath = `${selectSearchTerms}${searchField}=${encodedValue}`;
     } else {
-      // eslint-disable-next-line no-lonely-if
-      if (value !== '') {
-        apiPath = `${selectSearchTerms}${searchField}=${value.trim()}`;
-      } else {
-        apiPath = `${selectSearchTerms}`;
-      }
+      apiPath = `${selectSearchTerms}`;
     }
     try {
       axiosPrivate({

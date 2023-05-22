@@ -291,19 +291,17 @@ const AssetTable: React.FC<tableDataProps> = ({
   const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
     setLoadingTable(true);
     let apiPath: string;
+    const encodedValue = encodeURIComponent(value.trim());
     if (isCustomer) {
-      apiPath = `&customerId=${client}&${selectSearchTerms}&${searchField}=${value.trim()}`;
+      apiPath = `&customerId=${client}&${selectSearchTerms}&${searchField}=${encodedValue}`;
+    } else if (value !== '') {
+      apiPath = `${
+        tableFilter !== undefined && tableFilter
+      }&${selectSearchTerms}${searchField}=${encodedValue}`;
     } else {
-      // eslint-disable-next-line no-lonely-if
-      if (value !== '') {
-        apiPath = `${
-          tableFilter !== undefined && tableFilter
-        }&${selectSearchTerms}${searchField}=${value.trim()}`;
-      } else {
-        apiPath = `${
-          tableFilter !== undefined && tableFilter
-        }&${selectSearchTerms}`;
-      }
+      apiPath = `${
+        tableFilter !== undefined && tableFilter
+      }&${selectSearchTerms}`;
     }
     axiosPrivate({
       method: 'GET',

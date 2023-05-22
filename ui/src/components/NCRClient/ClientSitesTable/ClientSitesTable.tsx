@@ -202,10 +202,11 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
     setLoadingTable(true);
     let apiPath: string;
+    const encodedValue = encodeURIComponent(value.trim());
     if (!siteSelector) {
-      apiPath = `customerId=${client}&${searchField}=${value.trim()}`;
+      apiPath = `customerId=${client}&${searchField}=${encodedValue}`;
     } else {
-      apiPath = `${searchField}=${value.trim()}`;
+      apiPath = `${searchField}=${encodedValue}`;
     }
     try {
       axiosPrivate({
