@@ -86,10 +86,9 @@ const Login = () => {
         accessToken,
         refreshToken,
       });
-      // WARN: this is a no-no from security point of view
-      // Ideally the refreshToken should come as an httpOnly cookie
-      sessionStorage.setItem('refreshToken', refreshToken);
-      sessionStorage.setItem('customer', customerId); // expires in 30min
+
+      sessionStorage.setItem('accessToken', accessToken);
+      sessionStorage.setItem('customer', customerId);
       setUsername('');
       setPassword('');
       if (roles.includes('ncr-admin')) {

@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export const BASE_URL = `${process.env.REACT_APP_API_URL}`;
 
-const TOKEN = sessionStorage.getItem('refreshToken');
+const TOKEN = sessionStorage.getItem('accessToken');
 
 export const axiosDefault = axios.create({
   baseURL: BASE_URL,
