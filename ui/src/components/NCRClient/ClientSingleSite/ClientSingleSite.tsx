@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+/* eslint-disable react/jsx-props-no-spreading */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -17,6 +18,7 @@ import {
   Drawer,
   notification,
 } from 'antd';
+import { Controller, useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
@@ -45,18 +47,19 @@ const ClientSingleSite = () => {
   const [serviceData, setServiceData] = useState<ServiceType[]>();
   const contractID: string = window.location.pathname.split('/').pop()!;
   const [loadingServices, setLoadingServices] = useState(false);
-  const [latChange, setLatChange] = useState<string>(
-    (singleSite && singleSite.geotag[0]!) || ''
-  );
-  const [longChange, setLongChange] = useState<string>(
-    (singleSite && singleSite.geotag[1]!) || ''
-  );
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
   const [deleteMessage, setDeleteMessage] = useState(
-    ' Are you sure you want to Delete this contract? This action will remove the selected contract and all associated information from the ledger. If you wish to cancel any Contracts this action cannot be undone!'
+    ' Are you sure you want to Delete this site? This action will remove the selected site and all associated information from the ledger. If you wish to cancel any Sites this action cannot be undone!'
   );
+
+  const {
+    setValue,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitSuccessful },
+  } = useForm();
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -133,12 +136,12 @@ const ClientSingleSite = () => {
     }
   };
 
-  const updateSite = async () => {
+  const updateSite = async (siteData: any) => {
     try {
       axiosPrivate({
         method: 'PUT',
         url: `sites/${siteID}`,
-        data: singleSite,
+        data: { ...singleSite, ...siteData },
       }).then((response) => {
         setSingleSite(response.data);
         setSuccessfulAlert(true);
@@ -309,189 +312,193 @@ const ClientSingleSite = () => {
             key="submit"
             type="primary"
             size="large"
-            onClick={() => updateSite()}
+            htmlType="submit"
+            form="updateSite"
           >
             Update Site
           </Button>,
         ]}
       >
-        <Form>
+        <form id="updateSite" onSubmit={handleSubmit(updateSite)}>
           <Form.Item label="Name">
-            <Input
-              placeholder="Enter Name"
-              value={singleSite?.name}
-              onChange={(e) => {
-                setSingleSite({
-                  ...singleSite!,
-                  name: e.target.value,
-                });
-              }}
+            <Controller
+              name="name"
+              control={control}
+              rules={{ required: true }}
+              defaultValue={singleSite?.name}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Site Name"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.name?.type === 'required' && (
+              <p role="alert">Site Name is required</p>
+            )}
           </Form.Item>
           <Form.Item label="Branch Number">
-            <Input
-              placeholder="Enter Branch Number"
-              value={singleSite?.branchNo}
-              onChange={(e) => {
-                setSingleSite({
-                  ...singleSite!,
-                  branchNo: e.target.value,
-                });
-              }}
+            <Controller
+              name="branchNo"
+              control={control}
+              defaultValue={singleSite?.branchNo}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Branch Number"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.branchNo?.type === 'required' && (
+              <p role="alert">Branch Number is required</p>
+            )}
           </Form.Item>
-
           <Form.Item label="Site Status">
-            <Input
-              placeholder="Enter Site Status"
-              value={singleSite?.siteStatus}
-              disabled
-              onChange={(e) => {
-                setSingleSite({
-                  ...singleSite!,
-                  siteStatus: e.target.value,
-                });
-              }}
+            <Controller
+              name="siteStatus"
+              control={control}
+              defaultValue={singleSite?.siteStatus}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Site Status"
+                  disabled
+                  aria-required="true"
+                />
+              )}
             />
           </Form.Item>
-
-          {/* <Form.Item label="Site Pulse">
-            <Radio.Group
-              value={singleSite?.sitePulse}
-              onChange={(e) =>
-                setSingleSite({ ...singleSite!, sitePulse: e.target.value })
-              }
-            >
-              <Radio value="true">Yes</Radio>
-              <Radio value="false">No</Radio>
-            </Radio.Group>
-          </Form.Item> */}
           <Form.Item label="Geo Tag">
-            <Input
-              placeholder="Enter Geo Tag Latitude"
-              value={singleSite?.geotag[0]}
-              onChange={(e) => {
-                setSingleSite({
-                  ...singleSite!,
-                  geotag: [
-                    !Number.isNaN(parseFloat(e.target.value))
-                      ? e.target.value
-                      : '',
-                    longChange!,
-                  ],
-                });
-                setLatChange(
-                  !Number.isNaN(parseFloat(e.target.value))
-                    ? e.target.value
-                    : ''
-                );
-              }}
+            <Controller
+              name="geotag[0]"
+              control={control}
+              defaultValue={singleSite?.geotag[0]}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Geotag Latitude"
+                  aria-required="true"
+                />
+              )}
             />
-            <Input
-              placeholder="Enter Geo Tag Longitude"
-              value={singleSite?.geotag[1]}
-              onChange={(e) => {
-                setSingleSite({
-                  ...singleSite!,
-                  geotag: [
-                    latChange!,
-                    !Number.isNaN(parseFloat(e.target.value))
-                      ? e.target.value
-                      : '',
-                  ],
-                });
-                setLongChange(
-                  !Number.isNaN(parseFloat(e.target.value))
-                    ? e.target.value
-                    : ''
-                );
-              }}
+            <Controller
+              name="geotag[1]"
+              control={control}
+              defaultValue={singleSite?.geotag[1]}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Geotag Longitude"
+                  aria-required="true"
+                />
+              )}
             />
           </Form.Item>
           <Form.Item label="Expected Address">
-            <Input
-              placeholder="Address 1"
-              value={singleSite?.addressLine1}
-              onChange={(e) =>
-                setSingleSite({
-                  ...singleSite!,
-                  addressLine1: e.target.value,
-                })
-              }
+            <Controller
+              name="addressLine1"
+              control={control}
+              defaultValue={singleSite?.addressLine1}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Site Address"
+                  aria-required="true"
+                />
+              )}
             />
-            <Input
-              placeholder="City"
-              value={singleSite?.city}
-              onChange={(e) =>
-                setSingleSite({
-                  ...singleSite!,
-                  city: e.target.value,
-                })
-              }
+            <Controller
+              name="city"
+              control={control}
+              defaultValue={singleSite?.city}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter City"
+                  aria-required="true"
+                />
+              )}
             />
-            <Select
-              placeholder="State"
-              value={singleSite?.state}
-              onChange={(e) =>
-                setSingleSite({
-                  ...singleSite!,
-                  state: e,
-                })
-              }
-            >
-              {states.map((state: any) => (
-                <Select.Option
-                  key={state.abbreviation}
-                  value={state.abbreviation}
+            <Controller
+              name="state"
+              control={control}
+              defaultValue={singleSite?.state}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  placeholder="Enter State"
+                  aria-required="true"
                 >
-                  {state.name}
-                </Select.Option>
-              ))}
-            </Select>
-            <Input
-              placeholder="Zip Code"
-              value={singleSite?.postalCode}
-              onChange={(e) =>
-                setSingleSite({
-                  ...singleSite!,
-                  postalCode: e.target.value,
-                })
-              }
+                  {states.map((state: any) => (
+                    <Select.Option
+                      key={state.abbreviation}
+                      value={state.abbreviation}
+                    >
+                      {state.name}
+                    </Select.Option>
+                  ))}
+                </Select>
+              )}
             />
-            <Input
-              placeholder="Province"
-              value={singleSite?.province}
-              onChange={(e) =>
-                setSingleSite({
-                  ...singleSite!,
-                  province: e.target.value,
-                })
-              }
+            <Controller
+              name="postalCode"
+              control={control}
+              defaultValue={singleSite?.postalCode}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Zip Code"
+                  aria-required="true"
+                />
+              )}
             />
-            <Input
-              placeholder="Country"
-              value={singleSite?.country}
-              onChange={(e) =>
-                setSingleSite({
-                  ...singleSite!,
-                  country: e.target.value,
-                })
-              }
+            <Controller
+              name="province"
+              control={control}
+              defaultValue={singleSite?.province}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Province"
+                  aria-required="false"
+                />
+              )}
+            />
+            <Controller
+              name="country"
+              control={control}
+              defaultValue={singleSite?.country}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Country"
+                  aria-required="true"
+                />
+              )}
             />
           </Form.Item>
           <Form.Item label="Service Location Code">
-            <Input
-              placeholder="Enter Contract Number"
-              value={singleSite?.serviceLocationCode}
-              onChange={(e) => {
-                setSingleSite({
-                  ...singleSite!,
-                  serviceLocationCode: e.target.value,
-                });
-              }}
+            <Controller
+              name="serviceLocationCode"
+              control={control}
+              defaultValue={singleSite?.serviceLocationCode}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Input
+                  {...field}
+                  placeholder="Enter Service Location Code"
+                  aria-required="true"
+                />
+              )}
             />
+            {errors.serviceLocationCode?.type === 'required' && (
+              <p role="alert">Service Location Code is required</p>
+            )}
           </Form.Item>
-        </Form>
+        </form>
       </Drawer>
       <Modal
         title="Retire Site"
