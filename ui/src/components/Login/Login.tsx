@@ -88,6 +88,7 @@ const Login = () => {
       });
 
       sessionStorage.setItem('accessToken', accessToken);
+      sessionStorage.setItem('refreshToken', refreshToken);
       sessionStorage.setItem('customer', customerId);
       setUsername('');
       setPassword('');
