@@ -1,11 +1,10 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.getName
-import com.r3.ncr.api.service.ServiceProviderService
 import com.r3.ncr.api.service.KeycloakManagementService
+import com.r3.ncr.api.service.ServiceProviderService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -16,7 +15,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
 import org.springframework.web.bind.annotation.*
-import java.lang.IllegalStateException
 import java.security.Principal
 
 @RestController

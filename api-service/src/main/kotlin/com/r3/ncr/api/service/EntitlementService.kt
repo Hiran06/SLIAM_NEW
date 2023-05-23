@@ -1,7 +1,7 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.model.Entitlement
-import com.r3.ncr.api.repository.*
+import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

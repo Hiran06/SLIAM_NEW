@@ -142,20 +142,20 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         }
     }
 
-    @PostMapping("/import/service-contracts")
-    open fun uploadServiceContractBatchFile(
+    @PostMapping("/import/asset-install-base")
+    open fun uploadAssetInstallBaseExtractFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
         logger.info("User has requested to upload file: $file.name")
         return try {
-            executeImport(principal, FileType.service_contract, file)
+            executeImport(principal, FileType.asset_ib_extract, file)
         } catch (e: Exception) {
             e.printStackTrace()
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
+                    e.message + " "+e.cause?.cause
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -170,6 +170,26 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         logger.info("User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.asset_geotag_scan, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.formatMessage()
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @PostMapping("/import/service-contracts")
+    open fun uploadServiceContractBatchFile(
+        principal: Principal?,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("User has requested to upload file: $file.name")
+        return try {
+            executeImport(principal, FileType.service_contract, file)
         } catch (e: Exception) {
             e.printStackTrace()
             return ResponseEntity(

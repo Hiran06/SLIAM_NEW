@@ -2,16 +2,17 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.exception.RecordValidationFailedException
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.CustomerRepository
-import com.r3.ncr.api.repository.SiteRepository
-import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.data.AssetRecord
+import com.r3.ncr.api.service.import.data.toUpdatedLocationModel
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.io.FileInputStream
@@ -21,11 +22,9 @@ import java.time.LocalDateTime
 
 
 @Component
-class AssetGeotagScanBulkImporter(private val assetService: AssetService,
-                                  private val assetRepository: AssetRepository,
-                                  private val customerRepository: CustomerRepository,
-                                  private val siteRepository: SiteRepository) : BaseBulkImporter() {
-    private val logger: Logger = LoggerFactory.getLogger(AssetGeotagScanBulkImporter::class.java)
+class AssetGeotagScanBulkImporter(private val assetRepository: AssetRepository,
+                                  private val eventPublisher: EventPublisher) : BaseBulkImporter() {
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
@@ -37,27 +36,48 @@ class AssetGeotagScanBulkImporter(private val assetService: AssetService,
         prepareSummaryHeader(inBufferedReader, outBufferedWriter, 5) //To Skip Source Headers & write
 
         val csvParser = CSVParser(inBufferedReader, CSVFormat.DEFAULT)
-        var successCount: Int = 0
-        var failedCount: Int = 0
+        var successCount = 0
+        var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
             var executionStatus = false
             var executionSummary = "N/A"
             try {
-                val subLineName = csvRecord.get(6)
-                val latitude = csvRecord.get(7)
-                val longitude = csvRecord.get(8)
-                val accuracy = csvRecord.get(9)
-                //TODO:: update the respective columns in the table
+                val siteNbr = csvRecord.get(4)
+                val serialNbr = csvRecord.get(5)
+                val productId = csvRecord.get(6)
+                val scanLatitude = csvRecord.get(7)
+                val scanLongitude = csvRecord.get(8)
+                val customerNbr = csvRecord.get(11)
 
+                val assetRecord = AssetRecord(
+                    serialNbr = serialNbr,
+                    productId = productId,
+                    scanLatitude = scanLatitude,
+                    scanLongitude = scanLongitude,
+                    siteNbr = siteNbr,
+                    customerNbr = customerNbr
+                )
 
-
-                executionStatus = true
-                successCount++
+                if(validateRecord(assetRecord)){
+                    val asset = assetRepository.findByProductIdAndSerialNbr(productId, serialNbr)
+                        ?: throw DataIntegrityViolationException("Asset[ProductId: $productId, SerialNbr: $serialNbr] does not exist")
+                    val updatedAsset = asset.toUpdatedLocationModel(
+                        modifiedBy = modifiedBy,
+                        scanLatitude = assetRecord.scanLatitude!!,
+                        scanLongitude = assetRecord.scanLongitude!!
+                    )
+                    assetRepository.saveAndFlush(updatedAsset)
+                    eventPublisher.publishAssetAuditEvent(updatedAsset.id!!)
+                    executionStatus = true
+                    successCount++
+                }else{
+                    failedCount++
+                }
             } catch (e: Exception) {
                 failedCount++
                 executionSummary="Cause: " + e.message+" # "+ e.cause + e.cause?.cause
-                logger.info("Record failed: Cause: " + e.cause + " "+e.cause?.cause)
+                logger.warn("Record failed: Cause: " + e.formatMessage())
             }
             outBufferedWriter.write(csvRecord.toList().joinToString(separator = ",")+","+(if(executionStatus) "Success" else "Fail")+","+executionSummary+System.lineSeparator())
         }
@@ -68,8 +88,9 @@ class AssetGeotagScanBulkImporter(private val assetService: AssetService,
             outputStream.close()
             inBufferedReader.close()
             inputStream.close()
+            csvParser.close()
         } catch (e: Exception) {
-            logger.info("Failed during file resource release" + e.cause + " "+e.cause?.cause)
+            logger.warn("Failed during file resource release" + e.formatMessage())
         }
 
         return ImportExecutionResponse(
@@ -85,17 +106,22 @@ class AssetGeotagScanBulkImporter(private val assetService: AssetService,
     private fun validateRecord(assetRecord: AssetRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
-            if(assetRecord.serialNbr.isBlank()){
+            if(assetRecord.serialNbr.isNullOrEmpty()){
                 errorMessage.append(" # Serial Nbr field can't be left blank")
             }
 
-            if(!assetRecord.customerNbr.isNullOrBlank() && !customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).isPresent){
-                errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
+            if(assetRecord.productId.isNullOrEmpty()){
+                errorMessage.append(" # ProductId field can't be left blank")
             }
 
-            /*if(!assetRecord.ncrSiteId.isNullOrBlank() && !siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).isPresent){
-                errorMessage.append(" # NCR Site Id ${assetRecord.ncrSiteId} is not available. Try uploading Site datasheet first")
-            }*/
+            if(assetRecord.scanLatitude.isNullOrBlank()){
+                errorMessage.append(" # ScanLatitude field can not be left blank")
+            }
+
+            if(assetRecord.scanLongitude.isNullOrBlank()){
+                errorMessage.append(" # ScanLongitude field can not be left blank")
+            }
+
         } catch(e: Exception){
             throw RecordValidationFailedException(" # Record validation failed")
         }

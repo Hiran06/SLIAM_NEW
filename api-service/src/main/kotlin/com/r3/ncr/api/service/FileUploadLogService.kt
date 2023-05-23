@@ -1,17 +1,16 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
-import java.net.MalformedURLException
-import java.nio.file.Path
-import java.nio.file.Paths.get
 import org.springframework.core.io.Resource
 import org.springframework.core.io.UrlResource
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import java.net.MalformedURLException
+import java.nio.file.Path
+import java.nio.file.Paths.get
 
 interface FileUploadLogService {
     fun saveFile(file: FileUploadLog): FileUploadLog

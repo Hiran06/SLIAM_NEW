@@ -1,6 +1,5 @@
 package com.r3.ncr.api.repository
 
-import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.repository.projections.CustomerResourcesStatsPj
 import org.springframework.data.domain.Page

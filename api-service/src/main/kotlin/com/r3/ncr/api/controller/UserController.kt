@@ -8,7 +8,6 @@ import com.r3.ncr.api.dto.toUserDto
 import com.r3.ncr.api.exception.KeycloakUserCreationFailedException
 import com.r3.ncr.api.exception.UserAlreadyExistException
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.service.KeycloakManagementService
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.KeycloakSecurityContext
@@ -23,10 +22,8 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
-import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.web.bind.annotation.*
-import java.lang.IllegalStateException
 import java.security.Principal
 
 @RestController

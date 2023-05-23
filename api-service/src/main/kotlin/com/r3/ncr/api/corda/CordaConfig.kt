@@ -15,13 +15,17 @@ open class CordaConfig {
     @Bean
     open fun assetService(@Autowired nodeRPCConnection: NodeRPCConnection,
                           @Autowired assetRepository: AssetRepository,
-                          @Autowired assetAuditService: AssetAuditService,
                           @Autowired customerRepository: CustomerRepository,
-                          @Autowired serviceProviderRepository: ServiceProviderRepository,
                           @Autowired siteRepository: SiteRepository,
                           @Autowired eventPublisher: EventPublisher
     ): AssetService {
-        return AssetServiceImpl(assetRepository, assetAuditService, serviceProviderRepository, siteRepository, nodeRPCConnection.ncrRpcConnection, nodeRPCConnection.customerRpcConnection, eventPublisher)
+        return AssetServiceImpl(
+            assetRepository,
+            siteRepository,
+            nodeRPCConnection.ncrRpcConnection,
+            nodeRPCConnection.customerRpcConnection,
+            eventPublisher
+        )
     }
 
     @Bean

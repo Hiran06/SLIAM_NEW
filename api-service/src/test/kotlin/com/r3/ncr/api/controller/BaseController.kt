@@ -53,6 +53,7 @@ abstract class BaseController {
 
     fun sampleContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {
         return ContractDto(
+            id = UUID.randomUUID().toString(),
             contractNbr = "CTR-"+ Random().nextInt(),
             contractModifier = "R"+ Random().nextInt(),
             customer = CustomerDto(id = customerId),
@@ -111,15 +112,21 @@ abstract class BaseController {
         )
     }
 
-    fun sampleAssetDto(customerId: String, siteId: String, services: List<EntitlementDto>?): AssetDto {
+    fun sampleAssetDto(customerId: String,
+                       siteId: String,
+                       services: List<EntitlementDto>? = emptyList(),
+                       itemInstance: String = "IT-ATM" + Random().nextInt(),
+                       productId: String = "PR-ATM-" + Random().nextInt(),
+                       serialNbr: String = "#SR-ATM-" + Random().nextInt()
+    ): AssetDto {
         return AssetDto(
+            id = UUID.randomUUID().toString(),
             assetType = AssetType.ATM,
-            itemInstance = "IT-ATM" + Random().nextInt(),
-            manufacturer = "Test",
-            productId = "PR-ATM-" + Random().nextInt(),
-            serialNbr = "#SR-ATM-" + Random().nextInt(),
+            itemInstance = itemInstance,
+            manufacturer = "Test Manufacturer",
+            productId = productId,
+            serialNbr = serialNbr,
             softwareKeyId = "v2.1",
-            owner = "Test",
             retired = false,
             status = AssetStatus.Initialized,
             atDestination = false,

@@ -20,6 +20,7 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
                               private val assetBulkImporter: AssetBulkImporter,
                               private val siteBulkImporter: SiteBulkImporter,
                               private val customerSiteDataBulkImporter: CustomerSiteDataBulkImporter,
+                              private val assetIbExtractBulkImporter: AssetIbExtractBulkImporter,
                               private val serviceContractBulkImporter: ServiceContractBulkImporter,
                               private val assetGeotagScanBulkImporter: AssetGeotagScanBulkImporter) : ImportExportService {
 
@@ -46,6 +47,10 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
 
             FileType.customer_site -> {
                 customerSiteDataBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
+            }
+
+            FileType.asset_ib_extract -> {
+                assetIbExtractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             FileType.service_contract -> {

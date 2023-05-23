@@ -2,7 +2,6 @@ package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
-import java.lang.reflect.Modifier
 import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
@@ -33,10 +32,10 @@ data class Contract(
     val status: ContractStatus? = ContractStatus.PendingApproval,
 
     @Column(name = "start_date")
-    val startDate: LocalDate,
+    val startDate: LocalDate?,
 
     @Column(name = "end_date")
-    val endDate: LocalDate,
+    val endDate: LocalDate?,
 
     @Column(name = "created_by")
     val createdBy: String?,

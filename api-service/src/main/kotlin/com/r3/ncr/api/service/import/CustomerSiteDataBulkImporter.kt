@@ -27,7 +27,7 @@ import java.time.LocalDateTime
 class CustomerSiteDataBulkImporter(private val siteRepository: SiteRepository,
                                    private val customerRepository: CustomerRepository,
                                    private val userService: KeycloakManagementService) : BaseBulkImporter() {
-    private val logger: Logger = LoggerFactory.getLogger(CustomerSiteDataBulkImporter::class.java)
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
@@ -38,8 +38,8 @@ class CustomerSiteDataBulkImporter(private val siteRepository: SiteRepository,
         prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
 
         val csvParser = CSVParser(inBufferedReader, CSVFormat.DEFAULT)
-        var successCount: Int = 0
-        var failedCount: Int = 0
+        var successCount = 0
+        var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
             var executionStatus = false
@@ -52,7 +52,7 @@ class CustomerSiteDataBulkImporter(private val siteRepository: SiteRepository,
                 val accountName = csvRecord.get(4)
                 val ncrIndustry = csvRecord.get(5)
 
-                val ncrSiteId = csvRecord.get(6)
+                val siteNbr = csvRecord.get(6)
                 val siteName = csvRecord.get(7)
                 val branchNo = csvRecord.get(8)
                 val addressLine1 = csvRecord.get(9)
@@ -65,8 +65,29 @@ class CustomerSiteDataBulkImporter(private val siteRepository: SiteRepository,
                 val longitude = csvRecord.get(16)
                 val siteStatus = SiteStatus.UnVerified
 
-                val customerRecord = CustomerRecord(customerNbr, customerName, operatingUnit, accountName, ncrIndustry)
-                val siteRecord = SiteRecord(ncrSiteId, customerNbr, siteName, branchNo, siteStatus, addressLine1, addressLine2, city, state, null, postalCode, null, country, latitude, longitude)
+                val customerRecord = CustomerRecord(
+                    customerNbr = customerNbr,
+                    customerName = customerName,
+                    operatingUnit = operatingUnit,
+                    accountName = accountName,
+                    ncrIndustry = ncrIndustry
+                )
+
+                val siteRecord = SiteRecord(
+                    siteNbr = siteNbr,
+                    customerNbr = customerNbr,
+                    siteName = siteName,
+                    branchNo = branchNo,
+                    siteStatus = siteStatus,
+                    addressLine1 = addressLine1,
+                    addressLine2 = addressLine2,
+                    city = city,
+                    state = state,
+                    postalCode = postalCode,
+                    country = country,
+                    latitude = latitude,
+                    longitude = longitude
+                )
 
                 if(validateRecord(customerRecord) ){
                     val optionalCustomer = customerRepository.findByCustomerNbr(customerNbr)
@@ -82,7 +103,7 @@ class CustomerSiteDataBulkImporter(private val siteRepository: SiteRepository,
                 }
 
                 if(validateRecord(siteRecord)){
-                    val optionalSite = siteRepository.findByNcrSiteId(ncrSiteId)
+                    val optionalSite = siteRepository.findByNcrSiteId(siteNbr)
 
                     val customer = customerRepository.findByCustomerNbr(customerNbr).orElseThrow {
                         error("No Such Customer Exist: $customerNbr")
@@ -110,6 +131,7 @@ class CustomerSiteDataBulkImporter(private val siteRepository: SiteRepository,
             outputStream.close()
             inBufferedReader.close()
             inputStream.close()
+            csvParser.close()
         } catch (e: Exception) {
             logger.info("Failed during file resource release" + e.cause + " "+e.cause?.cause)
         }
@@ -147,7 +169,7 @@ class CustomerSiteDataBulkImporter(private val siteRepository: SiteRepository,
     private fun validateRecord(siteRecord: SiteRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
-            if(siteRecord.ncrSiteId.isNullOrBlank()){
+            if(siteRecord.siteNbr.isNullOrBlank()){
                 errorMessage.append(" # NCR SiteId field can't be left blank")
             }
         } catch(e: Exception){

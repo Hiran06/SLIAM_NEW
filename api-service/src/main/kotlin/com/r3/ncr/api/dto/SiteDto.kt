@@ -5,7 +5,6 @@ import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
 import java.time.LocalDateTime
-import javax.persistence.Column
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class SiteDto(

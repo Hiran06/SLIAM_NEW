@@ -2,9 +2,9 @@ package com.r3.ncr.api.client.dto
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Asset
-import net.corda.core.contracts.StateAndRef
 import com.r3.ncr.cordapp.states.asset.*
-import java.util.UUID
+import net.corda.core.contracts.StateAndRef
+import java.util.*
 
 fun Asset.toAssetData(assetId: UUID): AssetData =
     AssetData(
@@ -32,7 +32,6 @@ fun AssetState.toAssetDto(): AssetDto =
         productId = productId,
         serialNbr = serialNbr,
         softwareKeyId = softwareKeyId,
-        owner = null,
         retired = retired,
         active = retired,
         status = AssetStatus.PendingApproval,

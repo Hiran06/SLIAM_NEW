@@ -58,8 +58,6 @@ class AssetServiceTest {
     @Test
     fun test_propose_asset_issuance_and_starts_flow() {
         val assetRepoMock: AssetRepository = mock()
-        val assetAuditServiceMock: AssetAuditService = mock()
-        val serviceProviderRepoMock: ServiceProviderRepository = mock()
         val siteRepoMock: SiteRepository = mock()
         val eventPublisherMock: EventPublisher = mock()
 
@@ -82,7 +80,7 @@ class AssetServiceTest {
             on { proxy } doReturn rpcMock
         }
 
-        val service = AssetServiceImpl(assetRepoMock, assetAuditServiceMock, serviceProviderRepoMock, siteRepoMock, ncrConnMock, customerConnMock, eventPublisherMock)
+        val service = AssetServiceImpl(assetRepoMock, siteRepoMock, ncrConnMock, customerConnMock, eventPublisherMock)
         service.proposeAssetIssuance(asset, "unknown", false)
 
         verify(rpcMock).startFlowDynamic(MockitoHelper.anyObject<Class<ProposeAssetIssuanceFlow.Initiator>>(),
@@ -98,7 +96,6 @@ class AssetServiceTest {
             productId = "PR-ATM-" + Random().nextInt(),
             serialNbr = "#SR-ATM-" + Random().nextInt(),
             softwareKeyId = "v2.1",
-            owner = "Test",
             retired = false,
             status = AssetStatus.Initialized,
             atDestination = false,

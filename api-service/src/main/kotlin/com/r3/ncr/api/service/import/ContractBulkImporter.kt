@@ -14,7 +14,6 @@ import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
-import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -30,7 +29,7 @@ import java.util.*
 
 @Component
 class ContractBulkImporter(private val contractService: ContractService, private val contractRepository: ContractRepository, private val customerRepository: CustomerRepository, private val assetRepository: AssetRepository) : BaseBulkImporter() {
-    private val logger: Logger = LoggerFactory.getLogger(ContractBulkImporter::class.java)
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val inBufferedReader = inputStream.bufferedReader()
@@ -41,8 +40,8 @@ class ContractBulkImporter(private val contractService: ContractService, private
         prepareSummaryHeader(inBufferedReader, outBufferedWriter, 5) //To Skip Source Headers & write
 
         val csvParser = CSVParser(inBufferedReader, CSVFormat.DEFAULT)
-        var successCount: Int = 0
-        var failedCount: Int = 0
+        var successCount = 0
+        var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
             var executionStatus = false
@@ -57,7 +56,16 @@ class ContractBulkImporter(private val contractService: ContractService, private
                 val assets = ImpexUtil.splitToList(csvRecord.get(6))
                 val serviceList = ImpexUtil.splitToList(csvRecord.get(7))
 
-                val contractRecord = ContractRecord(contractNbr, category, customerNo, null, status, startDate.toLocalDate(), endDate.toLocalDate(), assets, serviceList)
+                val contractRecord = ContractRecord(
+                    contractNbr = contractNbr,
+                    category = category,
+                    customerNbr = customerNo,
+                    status = status,
+                    startDate = startDate.toLocalDate(),
+                    endDate = endDate.toLocalDate(),
+                    assets = assets,
+                    services = serviceList
+                )
 
                 if(validateRecord(contractRecord)){
                     val customer = if(!customerNo.isNullOrBlank()){
@@ -67,7 +75,7 @@ class ContractBulkImporter(private val contractService: ContractService, private
                     }
 
                     val optionalContract = contractRepository.findByContractNbr(contractNbr)
-                    val assetSet = assets.map { assetRepository.findByItemInstance(it).get() }.toMutableSet()
+                    val assetSet = assets.mapNotNull { assetRepository.findByItemInstance(it) }.toMutableSet()
 
                     if (optionalContract.isPresent) {
                         val entitlementSet = contractRecord.services.map{ Entitlement(null, it, optionalContract.get().id,null) }.toMutableSet()
@@ -99,6 +107,7 @@ class ContractBulkImporter(private val contractService: ContractService, private
             outputStream.close()
             inBufferedReader.close()
             inputStream.close()
+            csvParser.close()
         } catch (e: Exception) {
             logger.info("Failed during file resource release" + e.cause + " "+e.cause?.cause)
         }

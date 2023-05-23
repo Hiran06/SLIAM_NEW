@@ -14,6 +14,7 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.junit.jupiter.SpringExtension
+import java.time.LocalDateTime
 import java.util.*
 
 @ExtendWith(SpringExtension::class)
@@ -66,7 +67,20 @@ open class AssetRepositoryTest: BaseRepository() {
     fun should_get_create_asset() {
         val customer = customerRepository.save(createSampleCustomerModel())
         val assetId = UUID.randomUUID().toString()
-        val saved = Asset(assetId, "CR-"+Random().nextInt(), "PR-"+Random().nextInt()).copy(customer = customer)
+        val saved = Asset(
+            id = UUID.randomUUID().toString(),
+            itemInstance = "CR-"+Random().nextInt(),
+            productId = "235-"+Random().nextInt()+"-"+Random().nextInt(),
+            serialNbr = "SRV-"+ Random().nextInt()+"-"+Random().nextInt(),
+            createdAt = LocalDateTime.now(),
+            updatedAt = LocalDateTime.now(),
+            atDestination = false,
+            createdBy = "0",
+            customer = null,
+            isretired = false,
+            updatedBy = "0"
+        )
+            .copy(customer = customer)
         val returned: Asset = assetRepository.save(saved)
         Assertions.assertThat(returned).isNotNull
         Assertions.assertThat(returned.id).isEqualTo(assetId)

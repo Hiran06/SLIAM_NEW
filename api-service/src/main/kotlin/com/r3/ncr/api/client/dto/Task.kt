@@ -1,8 +1,5 @@
 package com.r3.ncr.api.client.dto
 
-import com.fasterxml.jackson.core.type.TypeReference
-import com.fasterxml.jackson.databind.ObjectMapper
-
 /**
  * @property cronExpression an expression that schedules tasks to run periodically at a specified date/time.
  * @property flowClassname the name of the flow that will be executed.

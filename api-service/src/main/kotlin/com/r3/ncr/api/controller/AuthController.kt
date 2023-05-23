@@ -1,27 +1,19 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.config.SecurityRole
-import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.service.LoginService
-import org.keycloak.KeycloakPrincipal
-import org.keycloak.KeycloakSecurityContext
 import org.keycloak.admin.client.Keycloak
 import org.keycloak.authorization.client.util.HttpResponseException
 import org.keycloak.representations.AccessTokenResponse
-import org.keycloak.representations.idm.GroupRepresentation
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
-import java.security.Principal
 
 @RestController
 class AuthController(private val loginService: LoginService,

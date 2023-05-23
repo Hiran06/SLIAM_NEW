@@ -15,7 +15,9 @@ import java.util.*
 @Repository
 interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecutor<Asset> {
 
-    fun findByItemInstance(itemInstance: String): Optional<Asset>
+    fun findByItemInstance(itemInstance: String): Asset?
+
+    fun findByProductIdAndSerialNbr(productId: String, serialNbr: String): Asset?
 
     @Query("from Asset u where u.isactive = true and u.isdeleted = false")
     fun listActiveAssetWithPagination(pageable: Pageable): Page<Asset>

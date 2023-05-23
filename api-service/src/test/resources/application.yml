@@ -20,3 +20,4 @@ spring:
 
 uploads-dir: ./build/uploads
 validate-address-apikey:
+valid-address-radius: 0.01

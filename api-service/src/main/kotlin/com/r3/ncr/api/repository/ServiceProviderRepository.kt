@@ -1,6 +1,5 @@
 package com.r3.ncr.api.repository
 
-import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.ServiceProvider
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable

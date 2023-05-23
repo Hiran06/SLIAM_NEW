@@ -11,13 +11,13 @@ import java.time.LocalDateTime
 
 data class ContractRecord(
 
-    val contractNbr: String?,
-    val category: ContractCategory?,
-    val customerNbr: String?,
-    val ncrId: String?,
-    val status: ContractStatus?,
-    val startDate: LocalDate,
-    val endDate: LocalDate,
+    val contractNbr: String? = null,
+    val category: ContractCategory? = null,
+    val customerNbr: String? = null,
+    val ncrId: String? = null,
+    val status: ContractStatus? = null,
+    val startDate: LocalDate? = null,
+    val endDate: LocalDate? = null,
     val assets: List<String> = emptyList(),
     val services: List<String> = emptyList()
 

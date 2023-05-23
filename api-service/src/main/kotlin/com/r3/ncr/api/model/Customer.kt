@@ -1,6 +1,5 @@
 package com.r3.ncr.api.model
 
-import com.fasterxml.jackson.annotation.JsonManagedReference
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
 import javax.persistence.*

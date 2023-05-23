@@ -3,14 +3,10 @@ package com.r3.ncr.api.service.import
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Entitlement
-import com.r3.ncr.api.model.ServiceProvider
-import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
-import com.r3.ncr.api.repository.ServiceProviderRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.data.AssetRecord
@@ -35,7 +31,6 @@ import java.util.*
 @Component
 class AssetBulkImporter(private val assetService: AssetService,
                         private val assetRepository: AssetRepository,
-                        private val serviceProviderRepository: ServiceProviderRepository,
                         private val customerRepository: CustomerRepository,
                         private val siteRepository: SiteRepository) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(AssetBulkImporter::class.java)
@@ -50,8 +45,8 @@ class AssetBulkImporter(private val assetService: AssetService,
         prepareSummaryHeader(inBufferedReader, outBufferedWriter, 5) //To Skip Source Headers & write
 
         val csvParser = CSVParser(inBufferedReader, CSVFormat.DEFAULT)
-        var successCount: Int = 0
-        var failedCount: Int = 0
+        var successCount = 0
+        var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
             var executionStatus = false
@@ -71,30 +66,41 @@ class AssetBulkImporter(private val assetService: AssetService,
                 val serviceList = ImpexUtil.splitToList(csvRecord.get(11))
                 val scanLatitude = csvRecord.get(12)
                 val scanLongitude = csvRecord.get(13)
-                val assetRecord = AssetRecord(assetType, itemInstance, manufacturer, productId, serialNbr, softwareKeyId, owner, isRetired, customerNo, "", ncrSiteID, atDestination, serviceList, scanLatitude, scanLongitude)
+                val assetRecord = AssetRecord(
+                    assetType = assetType,
+                    itemInstanceNbr = itemInstance,
+                    manufacturer = manufacturer,
+                    productId = productId,
+                    serialNbr = serialNbr,
+                    softwareKeyId = softwareKeyId,
+                    owner = owner,
+                    retired = isRetired,
+                    customerNbr = customerNo,
+                    siteNbr = ncrSiteID,
+                    atDestination = atDestination,
+                    services = serviceList,
+                    scanLatitude = scanLatitude,
+                    scanLongitude = scanLongitude
+                )
 
                 if(validateRecord(assetRecord)){
                     val customer  = if(!assetRecord.customerNbr.isNullOrBlank()){
                         customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
                     }else null
 
-                    val serviceProvider = if(!assetRecord.serviceProviderNbr.isNullOrBlank()){
-                        serviceProviderRepository.findByProviderNbr(assetRecord.serviceProviderNbr!!).get()
-                    } else null
-
-                    val site = if(!assetRecord.ncrSiteId.isNullOrBlank()){
-                        siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).get()
+                    val site = if(!assetRecord.siteNbr.isNullOrBlank()){
+                        siteRepository.findByNcrSiteId(assetRecord.siteNbr!!).get()
                     }else null
 
-                    val optionalAsset = assetRepository.findByItemInstance(itemInstance)
-                    if (optionalAsset.isPresent) {
-                        val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, optionalAsset.get().id) }.toMutableSet()
-                        val updatedAsset = optionalAsset.get().toUpdatedModel(modifiedBy, AssetStatus.Updated, assetRecord, customer, serviceProvider, site, entitlementSet, fileId, scanLatitude, scanLongitude)
-                        assetService.onLedgerAssetCreateUpdate(updatedAsset, optionalAsset.get().id!!)
+                    val asset = assetRepository.findByItemInstance(itemInstance)
+                    if (asset != null) {
+                        val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, asset.id) }.toMutableSet()
+                        val updatedAsset = asset.toUpdatedModel(modifiedBy, AssetStatus.Updated, assetRecord, customer, site, entitlementSet, fileId, scanLatitude, scanLongitude)
+                        assetService.onLedgerAssetCreateUpdate(updatedAsset, asset.id!!)
                     } else {
                         val assetId = UUID.randomUUID().toString()
                         val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, assetId) }.toMutableSet()
-                        val asset = assetRepository.save(assetRecord.toModel(assetId, modifiedBy, AssetStatus.Initialized, customer, serviceProvider, site, entitlementSet, fileId))
+                        val asset = assetRecord.toModel(assetId, modifiedBy, AssetStatus.Initialized, customer!!, site!!, entitlementSet, fileId)
                         assetService.onLedgerAssetCreateUpdate(asset, asset.id!!)
                     }
 
@@ -117,6 +123,7 @@ class AssetBulkImporter(private val assetService: AssetService,
             outputStream.close()
             inBufferedReader.close()
             inputStream.close()
+            csvParser.close()
         } catch (e: Exception) {
             logger.info("Failed during file resource release" + e.cause + " "+e.cause?.cause)
         }
@@ -134,7 +141,15 @@ class AssetBulkImporter(private val assetService: AssetService,
     private fun validateRecord(assetRecord: AssetRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
-            if(assetRecord.serialNbr.isBlank()){
+            if(assetRecord.itemInstanceNbr.isNullOrBlank()){
+                errorMessage.append(" # Serial Nbr field can't be left blank")
+            }
+
+            if(assetRecord.productId.isNullOrBlank()){
+                errorMessage.append(" # Serial Nbr field can't be left blank")
+            }
+
+            if(assetRecord.serialNbr.isNullOrBlank()){
                 errorMessage.append(" # Serial Nbr field can't be left blank")
             }
 
@@ -142,9 +157,6 @@ class AssetBulkImporter(private val assetService: AssetService,
                 errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
             }
 
-            /*if(!assetRecord.ncrSiteId.isNullOrBlank() && !siteRepository.findByNcrSiteId(assetRecord.ncrSiteId!!).isPresent){
-                errorMessage.append(" # NCR Site Id ${assetRecord.ncrSiteId} is not available. Try uploading Site datasheet first")
-            }*/
         } catch(e: Exception){
             throw RecordValidationFailedException(" # Record validation failed")
         }

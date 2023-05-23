@@ -4,19 +4,12 @@ import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.toLocalDateTime
-import com.r3.ncr.api.model.Entitlement
-import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.ContractService
-import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.import.data.ContractRecord
-import com.r3.ncr.api.service.import.data.toModel
-import com.r3.ncr.api.service.import.data.toUpdatedModel
-import com.r3.ncr.api.utils.ImpexUtil
-import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -28,14 +21,13 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.time.Duration
 import java.time.LocalDateTime
-import java.util.*
 
 @Component
 class ServiceContractBulkImporter(private val contractService: ContractService,
                                   private val contractRepository: ContractRepository,
                                   private val customerRepository: CustomerRepository,
                                   private val assetRepository: AssetRepository) : BaseBulkImporter() {
-    private val logger: Logger = LoggerFactory.getLogger(ServiceContractBulkImporter::class.java)
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val inBufferedReader = inputStream.bufferedReader()
@@ -46,8 +38,8 @@ class ServiceContractBulkImporter(private val contractService: ContractService,
         prepareSummaryHeader(inBufferedReader, outBufferedWriter, 5) //To Skip Source Headers & write
 
         val csvParser = CSVParser(inBufferedReader, CSVFormat.DEFAULT)
-        var successCount: Int = 0
-        var failedCount: Int = 0
+        var successCount = 0
+        var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
             var executionStatus = false
@@ -91,10 +83,6 @@ class ServiceContractBulkImporter(private val contractService: ContractService,
                 val softwareKeyId = csvRecord.get(193)
 
                 val contractRecord = ContractRecord(contractNbr, ContractCategory.service, customerNbr, null, ContractStatus.Initialized, contractStartDate.toLocalDateTime().toLocalDate(), contractEndDate.toLocalDateTime().toLocalDate())
-                val assetRecord = AssetRecord(AssetType.ATM, subLineItemInstanceNbr, null, subLineProductId, subLineSerialNbr,
-                    softwareKeyId, null, false, customerNbr, "", serviceSiteNbr, false,
-                    emptyList(), null, null)
-
                 //TODO:: Based on field confirmation in MCN Import File, further upload task development taken care accordingly
 
 
@@ -117,6 +105,7 @@ class ServiceContractBulkImporter(private val contractService: ContractService,
             outputStream.close()
             inBufferedReader.close()
             inputStream.close()
+            csvParser.close()
         } catch (e: Exception) {
             logger.info("Failed during file resource release" + e.cause + " "+e.cause?.cause)
         }

@@ -1,8 +1,6 @@
 package com.r3.ncr.api.events
 
-import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.ImportExecutionResponse
-import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService

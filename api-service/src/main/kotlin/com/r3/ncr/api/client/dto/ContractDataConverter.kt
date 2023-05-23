@@ -3,11 +3,11 @@ package com.r3.ncr.api.client.dto
 import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.CustomerDto
-import net.corda.core.contracts.StateAndRef
 import com.r3.ncr.api.dto.EntitlementDto
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.cordapp.states.contract.*
-import java.util.UUID
+import net.corda.core.contracts.StateAndRef
+import java.util.*
 
 fun ContractDto.toContractData(contractId: UUID): ContractData =
     ContractData(

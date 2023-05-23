@@ -1,7 +1,6 @@
 package com.r3.ncr.api.repository
 
 
-import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
 import org.springframework.data.domain.Page

@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 data class CustomerRecord(
 
     val customerNbr: String?,
-    val customerName: String?,
+    val customerName: String? = null,
     val operatingUnit: String? = null,
     val accountName: String? = null,
     val ncrIndustry: String? = null,

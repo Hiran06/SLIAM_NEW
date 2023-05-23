@@ -6,7 +6,10 @@ import com.r3.ncr.api.dto.toModel
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Entitlement
-import com.r3.ncr.api.repository.*
+import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.ContractDocRepository
+import com.r3.ncr.api.repository.ContractRepository
+import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode

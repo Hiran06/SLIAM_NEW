@@ -1,8 +1,5 @@
 package com.r3.ncr.api.service.import.data
 
-import com.fasterxml.jackson.annotation.JsonInclude
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
@@ -10,19 +7,19 @@ import java.time.LocalDateTime
 
 data class SiteRecord(
 
-    val ncrSiteId: String?,
-    val customerNbr: String?,
-    val siteName: String?,
-    val branchNo: String?,
-    val siteStatus: SiteStatus?,
-    val addressLine1: String?,
-    val addressLine2: String?,
-    val city: String?,
-    val state: String?,
-    val province: String?,
-    val postalCode: String?,
+    val siteNbr: String? = null,
+    val customerNbr: String? = null,
+    val siteName: String? = null,
+    val branchNo: String? = null,
+    val siteStatus: SiteStatus? = null,
+    val addressLine1: String? = null,
+    val addressLine2: String? = null,
+    val city: String? = null,
+    val state: String? = null,
+    val province: String? = null,
+    val postalCode: String? = null,
     val county: String? = null,
-    val country: String?,
+    val country: String? = null,
     val latitude: String? = null,
     val longitude: String? = null,
     val originalCorp: String? = null,
@@ -35,7 +32,7 @@ data class SiteRecord(
 )
 
 fun SiteRecord.toModel(modifiedBy: String, customer: Customer?) = Site(
-    ncrSiteId = ncrSiteId!!,
+    ncrSiteId = siteNbr!!,
     customer = customer,
     name = siteName,
     originalCorp = originalCorp,
@@ -67,7 +64,7 @@ fun SiteRecord.toModel(modifiedBy: String, customer: Customer?) = Site(
 
 fun Site.toUpdatedModel(modifiedBy: String, siteRecord: SiteRecord, customer: Customer?) = Site(
     id = id,
-    ncrSiteId = siteRecord.ncrSiteId!!,
+    ncrSiteId = siteRecord.siteNbr!!,
     customer = customer,
     name = siteRecord.siteName,
     originalCorp = siteRecord.originalCorp,

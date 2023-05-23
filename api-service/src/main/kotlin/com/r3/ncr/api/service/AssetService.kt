@@ -6,9 +6,10 @@ import com.r3.ncr.api.client.dto.toAssetUpdateData
 import com.r3.ncr.api.client.dto.toDto
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.events.EventPublisher
-import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.Entitlement
+import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.ServiceProviderRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.cordapp.flows.FlowResult
@@ -28,7 +29,6 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import java.time.LocalDateTime
-
 import java.util.*
 
 
@@ -49,8 +49,6 @@ interface AssetService {
 
 class AssetServiceImpl(
     private val assetRepository: AssetRepository,
-    private val assetAuditService: AssetAuditService,
-    private val serviceProviderRepository: ServiceProviderRepository,
     private val siteRepository: SiteRepository,
     private val ncrRpcConnection: CordaRPCConnection,
     private val customerRpcConnection: CordaRPCConnection,
@@ -63,8 +61,9 @@ class AssetServiceImpl(
 
     override fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String, isCustomerInitiated: Boolean): AssetIdentifier? {
         logger.info("inside proposeAssetIssuance()")
-        if (assetRepository.findByItemInstance(assetDto.itemInstance!!).isPresent)
+        if (assetRepository.findByItemInstance(assetDto.itemInstance!!) != null){
             throw DataIntegrityViolationException("Asset either exists or marked deleted for ItemInstance Nbr ${assetDto.itemInstance}")
+        }
 
         if(assetDto.site != null){
             isValidCustomerSite(assetDto.site.id!!, assetDto.customer?.id!!)
@@ -180,17 +179,17 @@ class AssetServiceImpl(
 
                 AssetProposalAction.UPDATE -> {
                     assetRepository.save(
-                            asset.copy(
-                                site = if(updatedAsset.siteId != null) Site(updatedAsset.siteId.toString()) else null,
-                                softwareKeyId = updatedAsset.softwareKeyId?: asset.manufacturer,
-                                status = updatedAsset.status,
-                                atDestination = updatedAsset.atDestination,
-                                updatedBy = updatedBy,
-                                updatedAt = LocalDateTime.now(),
-                                locationMismatched = if(updatedAsset.siteId != null) false else asset.locationMismatched,
-                                scanLatitude = if(updatedAsset.siteId != null) null else asset.scanLatitude,
-                                scanLongitude = if(updatedAsset.siteId != null) null else asset.scanLongitude
-                            )
+                        asset.copy(
+                            site = if(updatedAsset.siteId != null) Site(updatedAsset.siteId.toString()) else null,
+                            softwareKeyId = updatedAsset.softwareKeyId?: asset.manufacturer,
+                            status = updatedAsset.status,
+                            atDestination = updatedAsset.atDestination,
+                            updatedBy = updatedBy,
+                            updatedAt = LocalDateTime.now(),
+                            locationMismatched = if(updatedAsset.siteId != null) false else asset.locationMismatched,
+                            scanLatitude = if(updatedAsset.siteId != null) null else asset.scanLatitude,
+                            scanLongitude = if(updatedAsset.siteId != null) null else asset.scanLongitude
+                        )
                     )
                 }
 
@@ -300,8 +299,6 @@ class AssetServiceImpl(
 
 class StubAssetService(
     private val assetRepository: AssetRepository,
-    private val assetAuditService: AssetAuditService,
-    private val serviceProviderRepository: ServiceProviderRepository,
     private val siteRepository: SiteRepository,
     private val eventPublisher: EventPublisher
 ) : AssetService {
@@ -314,8 +311,9 @@ class StubAssetService(
     private val assetUpdateProposals: MutableMap<UUID, MutableList<AssetProposalDto>> = HashMap()
 
     override fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String, isClientInitiated: Boolean): AssetIdentifier? {
-        if (assetRepository.findByItemInstance(assetDto.itemInstance!!).isPresent)
+        if (assetRepository.findByItemInstance(assetDto.itemInstance!!) != null){
             throw DataIntegrityViolationException("Asset either exists or marked deleted for ItemInstance Nbr ${assetDto.itemInstance}")
+        }
 
         if(assetDto.site != null){
             isValidCustomerSite(assetDto.site.id!!, assetDto.customer?.id!!)
@@ -507,7 +505,7 @@ class StubAssetService(
         }else if(!isCustomerInitiated && proposal?.actionOwner == Parties.NCR.partyName){
             throw DataIntegrityViolationException("Only the CounterParty: "+Parties.CLIENT.partyName+" can take an action")
         }
-        
+
         if(proposalList != null && proposal != null){
             if(proposalList.size > 1 && proposal.action == AssetProposalAction.RETIRE){
                 throw DataIntegrityViolationException("Still, ${proposalList.size} proposals are open for action ")
@@ -627,16 +625,32 @@ class StubAssetService(
     override fun onLedgerAssetCreateUpdate(modifiedAsset: Asset, assetId: String): AssetIdentifier {
         val status = if(modifiedAsset.status == AssetStatus.Initialized
             && modifiedAsset.ledgerId?.isNotBlank() == true){
-                AssetStatus.Updated
-            }else{
-                AssetStatus.Initialized
-            }
+            AssetStatus.Updated
+        }else{
+            AssetStatus.Initialized
+        }
 
-        val oldAsset: Asset = assetRepository.getOne(assetId)
-        val locationUpdated = oldAsset.site?.id != modifiedAsset.site?.id || modifiedAsset.atDestination != oldAsset.atDestination
-        val contractUpdated = !(modifiedAsset.contracts.map{it.contractNbr}.toList() equalsIgnoreOrder oldAsset.contracts.map{it.contractNbr}.toList())
-        val serviceUpdated = !(modifiedAsset.entitlements.map{it.serviceNbr}.toList() equalsIgnoreOrder oldAsset.entitlements.map{it.serviceNbr}.toList())
-        val ownerUpdated = modifiedAsset.customer?.id != oldAsset.customer?.id
+        var locationUpdated = false
+        var contractUpdated = false
+        var serviceUpdated = false
+        var ownerUpdated = false
+        var atDestination: Boolean? = null
+        var site: SiteDto? = modifiedAsset.site?.toSiteDto()
+        var softwareKeyId: String? = null
+        var customer: CustomerDto? = modifiedAsset.customer?.toCustomerDto()
+
+        val oldAssetOptional: Optional<Asset> = assetRepository.findById(assetId)
+        if(oldAssetOptional.isPresent){
+            val oldAsset = oldAssetOptional.get()
+            locationUpdated = oldAsset.site?.id != modifiedAsset.site?.id || modifiedAsset.atDestination != oldAsset.atDestination
+            contractUpdated = !(modifiedAsset.contracts.map{it.contractNbr}.toList() equalsIgnoreOrder oldAsset.contracts.map{it.contractNbr}.toList())
+            serviceUpdated = !(modifiedAsset.entitlements.map{it.serviceNbr}.toList() equalsIgnoreOrder oldAsset.entitlements.map{it.serviceNbr}.toList())
+            ownerUpdated = modifiedAsset.customer?.id != oldAsset.customer?.id
+            atDestination = if(modifiedAsset.atDestination != oldAsset.atDestination) modifiedAsset.atDestination else null
+            site = if(locationUpdated) modifiedAsset.site?.toSiteDto() else oldAsset.site?.toSiteDto()
+            softwareKeyId = if(modifiedAsset.softwareKeyId != oldAsset.softwareKeyId) modifiedAsset.softwareKeyId else null
+            customer = if(ownerUpdated) modifiedAsset.customer?.toCustomerDto() else oldAsset.customer?.toCustomerDto()
+        }
 
         val assetActivityDto = AssetActivityDto(
             historyStateId = UUID.randomUUID().toString(),
@@ -645,10 +659,10 @@ class StubAssetService(
             status = status,
             updatedAt = LocalDateTime.now(),
             contracts = if(contractUpdated) modifiedAsset.contracts.map{it.contractNbr} else null,
-            atDestination = if(modifiedAsset.atDestination != oldAsset.atDestination) modifiedAsset.atDestination else null,
-            site = if(locationUpdated) modifiedAsset.site?.toSiteDto() else oldAsset.site?.toSiteDto(),
-            customer = if(ownerUpdated) CustomerDto(id = modifiedAsset.customer?.id, customerNbr = modifiedAsset.customer?.customerNbr, customerName = modifiedAsset.customer?.customerName) else CustomerDto(oldAsset.customer?.id, oldAsset.customer?.customerNbr, oldAsset.customer?.customerName),
-            softwareKeyId = if(modifiedAsset.softwareKeyId != oldAsset.softwareKeyId) modifiedAsset.softwareKeyId else null,
+            atDestination = atDestination,
+            site = site,
+            customer = customer,
+            softwareKeyId = softwareKeyId,
             locationUpdated = locationUpdated,
             contractUpdated = contractUpdated,
             serviceUpdated = serviceUpdated,

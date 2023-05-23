@@ -1,7 +1,6 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.LoginDto
-import java.util.HashMap
 import org.keycloak.authorization.client.AuthzClient
 import org.keycloak.authorization.client.Configuration
 import org.keycloak.authorization.client.util.Http
@@ -16,6 +15,7 @@ import org.springframework.stereotype.Service
 import org.springframework.util.LinkedMultiValueMap
 import org.springframework.util.MultiValueMap
 import org.springframework.web.client.RestTemplate
+import java.util.*
 
 @Service
 class LoginService(

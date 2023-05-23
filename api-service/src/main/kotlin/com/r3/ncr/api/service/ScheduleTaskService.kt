@@ -1,14 +1,6 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.TaskDefinition
-import com.r3.ncr.api.dto.AssetActivityDto
-import java.util.TimeZone
-import java.util.UUID
-import java.util.concurrent.ScheduledFuture
-import kotlin.reflect.KClass
-import net.corda.client.rpc.CordaRPCConnection
-import net.corda.core.flows.FlowLogic
-import net.corda.core.messaging.CordaRPCOps
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.context.event.ContextRefreshedEvent
@@ -16,8 +8,22 @@ import org.springframework.context.event.EventListener
 import org.springframework.scheduling.TaskScheduler
 import org.springframework.scheduling.support.CronTrigger
 import org.springframework.stereotype.Service
-import java.util.Collections
-import java.util.HashMap
+import java.util.*
+import java.util.concurrent.ScheduledFuture
+import kotlin.collections.ArrayList
+import kotlin.collections.List
+import kotlin.collections.Map
+import kotlin.collections.MutableMap
+import kotlin.collections.component1
+import kotlin.collections.component2
+import kotlin.collections.first
+import kotlin.collections.forEach
+import kotlin.collections.get
+import kotlin.collections.map
+import kotlin.collections.mutableMapOf
+import kotlin.collections.set
+import kotlin.collections.toMap
+import kotlin.reflect.KClass
 
 interface ScheduleTaskService {
     fun createAndScheduleATask(taskDefinition: TaskDefinition): String

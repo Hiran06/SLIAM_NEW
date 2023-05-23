@@ -101,9 +101,6 @@
             <column name="SERVICE_TAG" type="VARCHAR2(50)" />
             <column name="ASSET_DESCRIPTION" type="VARCHAR2(200)" />
             <column name="EXTERNAL_REF_NBR" type="VARCHAR2(50)" />
-            <column name="AUTO_MOVED" type="BOOLEAN" defaultValueBoolean="false" />
-            <column name="NEW_LOCATION_SCAN" type="BOOLEAN" defaultValueBoolean="false" />
-
         </createTable>
     </changeSet>
 
@@ -125,6 +122,19 @@
                                      onUpdate="NO ACTION"
                                      referencedColumnNames="ID"
                                      referencedTableName="SITES"/>
+    </changeSet>
+
+    <changeSet id="owner-rm-notnull-constraint" author="PY">
+        <dropNotNullConstraint tableName="ASSETS" columnName="OWNER" columnDataType="VARCHAR2(20)"/>
+    </changeSet>
+
+    <changeSet author="PY" id="addColumn-automve-loc-scan-install-add-ts">
+        <addColumn tableName="ASSETS">
+            <column name="AUTO_MOVED" type="BOOLEAN" defaultValueBoolean="false" />
+            <column name="NEW_LOCATION_SCAN" type="BOOLEAN" defaultValueBoolean="false" />
+            <column name="INSTALLED_ADDRESS" type="VARCHAR2(200)" />
+            <column name="INSTALLED_TS" type="TIMESTAMP" />
+        </addColumn>
     </changeSet>
 
 </databaseChangeLog>

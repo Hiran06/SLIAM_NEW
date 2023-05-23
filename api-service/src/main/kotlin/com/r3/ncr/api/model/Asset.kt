@@ -21,7 +21,7 @@ data class Asset(
     val itemInstance: String?,
 
     @Column(name = "manufacturer")
-    val manufacturer: String?,
+    val manufacturer: String? = null,
 
     @Column(name = "product_id")
     val productId: String?,
@@ -30,10 +30,10 @@ data class Asset(
     val serialNbr: String?,
 
     @Column(name = "software_key_id")
-    val softwareKeyId: String?,
+    val softwareKeyId: String? = null,
 
     @Column(name = "owner")
-    val owner: String?,
+    val owner: String? = null,
 
     @Column(name = "is_retired")
     val isretired: Boolean?,
@@ -69,11 +69,11 @@ data class Asset(
 
     @ManyToOne
     @JoinColumn(name = "service_provider_id", referencedColumnName = "id", nullable = true)
-    val serviceProvider: ServiceProvider?,
+    val serviceProvider: ServiceProvider? = null,
 
     @ManyToOne
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
-    val site: Site?,
+    val site: Site? = null,
 
     @ManyToMany(mappedBy = "assets", fetch = FetchType.LAZY)
     val contracts: MutableSet<Contract> = mutableSetOf(),
@@ -131,34 +131,15 @@ data class Asset(
     val autoMoved: Boolean = false,
 
     @Column(name = "new_location_scan")
-    val newLocationScan: Boolean = false
+    val newLocationScan: Boolean = false,
+
+    @Column(name = "installed_address")
+    val installedAddress: String? = null,
+
+    @Column(name = "installed_ts")
+    val installedTs: LocalDateTime? = null
 
 ) {
-    constructor(id: String?, serialNbr: String, productId: String) : this(
-        id,
-        AssetType.ATM,
-        "",
-        "",
-        productId,
-        serialNbr,
-        "",
-        "",
-        false,
-        AssetStatus.PendingApproval,
-        null,
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        false,
-        null,
-        null,
-        null
-    )
-
-    constructor(id: String?) : this(id, "", "")
-
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false

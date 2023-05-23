@@ -4,12 +4,25 @@ import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
+import java.time.LocalDateTime
 import java.util.*
 
 open class BaseRepository {
 
     fun createSampleAssetModel(): Asset{
-        return Asset(UUID.randomUUID().toString(),"CR-"+ Random().nextInt(),  "PR-"+ Random().nextInt())
+        return Asset(
+            id = UUID.randomUUID().toString(),
+            itemInstance = "CR-"+Random().nextInt(),
+            productId = "235-"+Random().nextInt()+"-"+Random().nextInt(),
+            serialNbr = "SR-"+ Random().nextInt()+"-"+Random().nextInt(),
+            createdAt = LocalDateTime.now(),
+            updatedAt = LocalDateTime.now(),
+            atDestination = false,
+            createdBy = "0",
+            customer = null,
+            isretired = false,
+            updatedBy = "0"
+        )
     }
 
     fun createSampleCustomerModel(): Customer{

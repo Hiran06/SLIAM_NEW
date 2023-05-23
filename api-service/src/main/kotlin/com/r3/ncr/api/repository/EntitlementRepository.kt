@@ -1,10 +1,6 @@
 package com.r3.ncr.api.repository
 
-import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Entitlement
-import com.r3.ncr.cordapp.states.ServiceCategory
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Modifying

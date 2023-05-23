@@ -9,7 +9,6 @@ import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.import.data.CustomerRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
-import com.r3.ncr.api.utils.ImpexUtil
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -25,7 +24,7 @@ import java.time.LocalDateTime
 
 @Component
 class CustomerBulkImporter(private val customerRepository: CustomerRepository, private val userService: KeycloakManagementService) : BaseBulkImporter() {
-    private val logger: Logger = LoggerFactory.getLogger(CustomerBulkImporter::class.java)
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
     override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
         val inputStream = FileInputStream(importFile)
         val inBufferedReader = inputStream.bufferedReader()
@@ -36,8 +35,8 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository, p
         prepareSummaryHeader(inBufferedReader, outBufferedWriter, 5) //To Skip Source Headers & write
 
         val csvParser = CSVParser(inBufferedReader, CSVFormat.DEFAULT)
-        var successCount: Int = 0
-        var failedCount: Int = 0
+        var successCount = 0
+        var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
         for (csvRecord in csvParser) {
             var executionStatus = false
@@ -58,8 +57,23 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository, p
                 val hqCountry = csvRecord.get(12)
                 val isActive = csvRecord.get(13).toBooleanVal()
 
-                val customerRecord = CustomerRecord(customerNbr, customerName, null, null, null, contactPerson, primaryEmail,
-                    primaryPhone, hqAddressLine1, hqAddressLine2, hqState, hqCity, hqProvince, hqPostalCode, hqCounty, hqCountry, isActive)
+                val customerRecord = CustomerRecord(
+                    customerNbr = customerNbr,
+                    customerName = customerName,
+                    contactPerson = contactPerson,
+                    primaryEmail = primaryEmail,
+                    primaryPhone = primaryPhone,
+                    hqAddressLine1 = hqAddressLine1,
+                    hqAddressLine2 = hqAddressLine2,
+                    hqState = hqState,
+                    hqCity = hqCity,
+                    hqProvince = hqProvince,
+                    hqPostalCode = hqPostalCode,
+                    hqCounty = hqCounty,
+                    hqCountry = hqCountry,
+                    active = isActive
+                )
+
                 if( validateRecord(customerRecord) ){
                     val optionalCustomer = customerRepository.findByCustomerNbr(customerNbr)
 
@@ -88,6 +102,7 @@ class CustomerBulkImporter(private val customerRepository: CustomerRepository, p
             outputStream.close()
             inBufferedReader.close()
             inputStream.close()
+            csvParser.close()
         } catch (e: Exception) {
             logger.info("Failed during file resource release" + e.cause + " "+e.cause?.cause)
         }

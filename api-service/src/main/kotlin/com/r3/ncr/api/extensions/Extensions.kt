@@ -1,19 +1,12 @@
 package com.r3.ncr.api.extensions
 
 import com.r3.ncr.api.config.SecurityRole
-import com.r3.ncr.api.dto.ErrorCodes
-import com.r3.ncr.api.dto.ErrorResponse
-import com.r3.ncr.api.exception.InvalidUserRoleException
-import com.r3.ncr.cordapp.util.Parties
-import net.corda.client.rpc.CordaRPCConnection
 import org.apache.commons.lang3.time.DateUtils
-import java.security.Principal
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.adapters.springsecurity.token.KeycloakAuthenticationToken
-import org.springframework.http.HttpStatus
-import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
+import java.security.Principal
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.*
@@ -43,8 +36,7 @@ fun <R> readInstanceProperty(instance: Any, propertyName: String): R {
     return property.get(instance) as R
 }
 
-private val dateFormats: Array<String> = arrayOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "yy/MM/dd")
-fun String.toLocalDateTime(): LocalDateTime {
+fun String.toLocalDateTime(dateFormats: Array<String> = arrayOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "yy/MM/dd")): LocalDateTime {
     val date: Date = DateUtils.parseDate(this, *dateFormats)
     return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
 }

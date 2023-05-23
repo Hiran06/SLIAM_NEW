@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include
 import org.keycloak.representations.idm.UserRepresentation
 import java.time.Instant
 import java.time.LocalDateTime
-import java.util.TimeZone
+import java.util.*
 
 @JsonInclude(Include.NON_NULL)
 data class UserDto(
