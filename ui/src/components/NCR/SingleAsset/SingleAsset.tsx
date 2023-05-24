@@ -478,7 +478,14 @@ const SingleAsset = () => {
         ]}
       >
         <form id="updateAsset" onSubmit={handleSubmit(updateAsset)}>
-          <Form.Item label="Manufacturer">
+          <Form.Item
+            label={
+              <span>
+                <span>Manufacturer</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="manufacturer"
               control={control}
@@ -496,7 +503,14 @@ const SingleAsset = () => {
               <p role="alert">Manufacturer is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Item Instance">
+          <Form.Item
+            label={
+              <span>
+                <span>Item Instance</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="itemInstance"
               control={control}
@@ -514,7 +528,14 @@ const SingleAsset = () => {
               <p role="alert">Item Instance is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Asset Type">
+          <Form.Item
+            label={
+              <span>
+                <span>Asset Type</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="assetType"
               control={control}
@@ -531,7 +552,14 @@ const SingleAsset = () => {
             )}
           </Form.Item>
 
-          <Form.Item label="Software Key ID">
+          <Form.Item
+            label={
+              <span>
+                <span>Software Key ID</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="softwareKeyId"
               control={control}
@@ -555,7 +583,14 @@ const SingleAsset = () => {
               hidden
             />
           </Form.Item>
-          <Form.Item label="Product ID">
+          <Form.Item
+            label={
+              <span>
+                <span>Product ID</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="productId"
               control={control}
@@ -574,7 +609,14 @@ const SingleAsset = () => {
               <p role="alert">Product ID is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Serial Number">
+          <Form.Item
+            label={
+              <span>
+                <span>Serial Number</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="serialNbr"
               control={control}
@@ -593,7 +635,14 @@ const SingleAsset = () => {
               <p role="alert">Serial Number is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Owner">
+          <Form.Item
+            label={
+              <span>
+                <span>Owner</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="owner"
               defaultValue={singleAsset?.owner}
@@ -611,7 +660,14 @@ const SingleAsset = () => {
               <p role="alert">Owner is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Status">
+          <Form.Item
+            label={
+              <span>
+                <span>Status</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="status"
               defaultValue={singleAsset?.status}
@@ -625,7 +681,14 @@ const SingleAsset = () => {
               <p role="alert">Status is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Asset Active">
+          <Form.Item
+            label={
+              <span>
+                <span>Asset Active</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="active"
               defaultValue={singleAsset?.active!.toString()}
@@ -642,7 +705,14 @@ const SingleAsset = () => {
               <p role="alert">Active is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Site ID">
+          <Form.Item
+            label={
+              <span>
+                <span>Site ID</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="site.id"
               control={control}
@@ -666,6 +736,9 @@ const SingleAsset = () => {
                 </div>
               )}
             />
+            {errors.site?.type === 'required' && (
+              <p role="alert">Site is required</p>
+            )}
           </Form.Item>
         </form>
       </Drawer>

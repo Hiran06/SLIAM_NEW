@@ -140,7 +140,14 @@ const NCRCustomers = () => {
         {contextHolder}
 
         <form id="createCustomer" onSubmit={handleSubmit(onCreateCustomer)}>
-          <Form.Item label="Customer Number">
+          <Form.Item
+            label={
+              <span>
+                <span>Customer Number</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="customerNbr"
               control={control}
@@ -158,7 +165,14 @@ const NCRCustomers = () => {
             )}
           </Form.Item>
 
-          <Form.Item label="Customer Name">
+          <Form.Item
+            label={
+              <span>
+                <span>Customer Name</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="customerName"
               control={control}
@@ -191,7 +205,14 @@ const NCRCustomers = () => {
             />
           </Form.Item>
 
-          <Form.Item label="Primary Email">
+          <Form.Item
+            label={
+              <span>
+                <span>Primary Email</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="primaryEmail"
               control={control}
@@ -226,7 +247,14 @@ const NCRCustomers = () => {
             />
           </Form.Item>
 
-          <Form.Item label="Address Line 1">
+          <Form.Item
+            label={
+              <span>
+                <span>Address Line 1</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="hqAddressline1"
               control={control}
@@ -259,7 +287,14 @@ const NCRCustomers = () => {
             />
           </Form.Item>
 
-          <Form.Item label="City">
+          <Form.Item
+            label={
+              <span>
+                <span>City</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="hqCity"
               control={control}
@@ -277,7 +312,14 @@ const NCRCustomers = () => {
             )}
           </Form.Item>
 
-          <Form.Item label="State">
+          <Form.Item
+            label={
+              <span>
+                <span>State</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="hqState"
               control={control}
@@ -296,7 +338,14 @@ const NCRCustomers = () => {
             )}
           </Form.Item>
 
-          <Form.Item label="Zip Code">
+          <Form.Item
+            label={
+              <span>
+                <span>Zip Code</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="hqPostalcode"
               control={control}
@@ -314,7 +363,14 @@ const NCRCustomers = () => {
             )}
           </Form.Item>
 
-          <Form.Item label="Country">
+          <Form.Item
+            label={
+              <span>
+                <span>Country</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="hqCountry"
               control={control}

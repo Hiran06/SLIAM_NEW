@@ -36,6 +36,7 @@ const ClientSingleSite = () => {
   const [openRetireSiteModal, setOpenRetireSiteModal] = useState(false);
   const [openUpdateSiteModal, setOpenUpdateSiteModal] = useState(false);
   const [singleSite, setSingleSite] = useState<SiteType>();
+  const [updatedSite, setUpdatedSite] = useState<SiteType>();
   const siteID: string = window.location.pathname.split('/').pop()!;
   const customerID: string = window.location.pathname.split('/').slice(-3)[0];
   const moveHistory = asset1MoveHistory;
@@ -100,6 +101,7 @@ const ClientSingleSite = () => {
         url: `sites/${siteID}`,
       }).then((response) => {
         setSingleSite(response.data);
+        setUpdatedSite(response.data);
         fetchSiteData();
       });
     } catch (error) {
@@ -320,7 +322,14 @@ const ClientSingleSite = () => {
         ]}
       >
         <form id="updateSite" onSubmit={handleSubmit(updateSite)}>
-          <Form.Item label="Name">
+          <Form.Item
+            label={
+              <span>
+                <span>Name</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="name"
               control={control}
@@ -338,7 +347,14 @@ const ClientSingleSite = () => {
               <p role="alert">Site Name is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Branch Number">
+          <Form.Item
+            label={
+              <span>
+                <span>Branch Number</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="branchNo"
               control={control}
@@ -356,10 +372,18 @@ const ClientSingleSite = () => {
               <p role="alert">Branch Number is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Site Status">
+          <Form.Item
+            label={
+              <span>
+                <span>Site Status</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="siteStatus"
               control={control}
+              rules={{ required: true }}
               defaultValue={singleSite?.siteStatus}
               render={({ field }) => (
                 <Input
@@ -371,10 +395,18 @@ const ClientSingleSite = () => {
               )}
             />
           </Form.Item>
-          <Form.Item label="Geo Tag">
+          <Form.Item
+            label={
+              <span>
+                <span>Geotag</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="geotag[0]"
               control={control}
+              rules={{ required: true }}
               defaultValue={singleSite?.geotag[0]}
               render={({ field }) => (
                 <Input
@@ -387,6 +419,7 @@ const ClientSingleSite = () => {
             <Controller
               name="geotag[1]"
               control={control}
+              rules={{ required: true }}
               defaultValue={singleSite?.geotag[1]}
               render={({ field }) => (
                 <Input
@@ -396,11 +429,22 @@ const ClientSingleSite = () => {
                 />
               )}
             />
+            {errors.geotag?.type === 'required' && (
+              <p role="alert">Geotag is required</p>
+            )}
           </Form.Item>
-          <Form.Item label="Expected Address">
+          <Form.Item
+            label={
+              <span>
+                <span>Expected Address</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="addressLine1"
               control={control}
+              rules={{ required: true }}
               defaultValue={singleSite?.addressLine1}
               render={({ field }) => (
                 <Input
@@ -410,9 +454,13 @@ const ClientSingleSite = () => {
                 />
               )}
             />
+            {errors.addressLine1?.type === 'required' && (
+              <p role="alert">Address is required</p>
+            )}
             <Controller
               name="city"
               control={control}
+              rules={{ required: true }}
               defaultValue={singleSite?.city}
               render={({ field }) => (
                 <Input
@@ -422,6 +470,9 @@ const ClientSingleSite = () => {
                 />
               )}
             />
+            {errors.city?.type === 'required' && (
+              <p role="alert">City is required</p>
+            )}
             <Controller
               name="state"
               control={control}
@@ -443,9 +494,13 @@ const ClientSingleSite = () => {
                 </Select>
               )}
             />
+            {errors.state?.type === 'required' && (
+              <p role="alert">State is required</p>
+            )}
             <Controller
               name="postalCode"
               control={control}
+              rules={{ required: true }}
               defaultValue={singleSite?.postalCode}
               render={({ field }) => (
                 <Input
@@ -455,6 +510,9 @@ const ClientSingleSite = () => {
                 />
               )}
             />
+            {errors.postalCode?.type === 'required' && (
+              <p role="alert">Zipcode is required</p>
+            )}
             <Controller
               name="province"
               control={control}
@@ -470,6 +528,7 @@ const ClientSingleSite = () => {
             <Controller
               name="country"
               control={control}
+              rules={{ required: true }}
               defaultValue={singleSite?.country}
               render={({ field }) => (
                 <Input
@@ -479,8 +538,18 @@ const ClientSingleSite = () => {
                 />
               )}
             />
+            {errors.country?.type === 'required' && (
+              <p role="alert">Country is required</p>
+            )}
           </Form.Item>
-          <Form.Item label="Service Location Code">
+          <Form.Item
+            label={
+              <span>
+                <span>Service Location Code</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="serviceLocationCode"
               control={control}

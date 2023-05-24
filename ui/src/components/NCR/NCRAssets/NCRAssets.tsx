@@ -249,7 +249,14 @@ const NCRAssets = () => {
         {contextHolder}
 
         <form id="createAsset" onSubmit={handleSubmit(onCreateAsset)}>
-          <Form.Item label="Customer ID">
+          <Form.Item
+            label={
+              <span>
+                <span>Customer ID</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="customer.id"
               control={control}
@@ -279,11 +286,18 @@ const NCRAssets = () => {
               <p role="alert">Customer is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Site ID">
+          <Form.Item
+            label={
+              <span>
+                <span>Site ID</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="site.id"
               control={control}
-              rules={{ required: false }}
+              rules={{ required: true }}
               render={({ field }) => (
                 <div className="search-field">
                   <Input
@@ -303,7 +317,14 @@ const NCRAssets = () => {
               )}
             />
           </Form.Item>
-          <Form.Item label="Serial Number">
+          <Form.Item
+            label={
+              <span>
+                <span>Serial Number</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="serialNbr"
               control={control}
@@ -321,7 +342,14 @@ const NCRAssets = () => {
               <p role="alert">Serial Number is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Product ID">
+          <Form.Item
+            label={
+              <span>
+                <span>Product ID</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="productId"
               control={control}
@@ -339,7 +367,14 @@ const NCRAssets = () => {
               <p role="alert">Product ID is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Item Instance">
+          <Form.Item
+            label={
+              <span>
+                <span>Item Instance</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="itemInstance"
               control={control}
@@ -357,7 +392,14 @@ const NCRAssets = () => {
               <p role="alert">Item Instance is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Manufacturer">
+          <Form.Item
+            label={
+              <span>
+                <span>Manufacturer</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="manufacturer"
               control={control}
@@ -374,7 +416,14 @@ const NCRAssets = () => {
               <p role="alert">Manufacturer Name is required</p>
             )}
           </Form.Item>
-          <Form.Item label="Software Key ID">
+          <Form.Item
+            label={
+              <span>
+                <span>Software Key ID</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="softwareKeyId"
               control={control}
@@ -406,7 +455,14 @@ const NCRAssets = () => {
               )}
             />
           </Form.Item>
-          <Form.Item label="Owner">
+          <Form.Item
+            label={
+              <span>
+                <span>Owner</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="owner"
               control={control}
@@ -451,7 +507,14 @@ const NCRAssets = () => {
               )}
             />
           </Form.Item>
-          <Form.Item label="Retired">
+          <Form.Item
+            label={
+              <span>
+                <span>Retired</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="retired"
               control={control}
@@ -465,7 +528,14 @@ const NCRAssets = () => {
               )}
             />
           </Form.Item>
-          <Form.Item label="Active">
+          <Form.Item
+            label={
+              <span>
+                <span>Active</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
             <Controller
               name="active"
               control={control}
