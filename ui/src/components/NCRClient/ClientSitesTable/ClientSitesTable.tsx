@@ -52,7 +52,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   customerId,
 }) => {
   const [data, setData] = useState<SiteType[]>(tableData!);
-  const [loading, setLoading] = useState(false);
   const [loadingTable, setLoadingTable] = useState(false);
   const { singleClient } = useClient();
   const [searchField, setSearchField] = useState('Select Field');
@@ -218,6 +217,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
         },
       }).then((response) => {
         setData(response.data);
+        setLoadingTable(false);
         setTableParams({
           pagination: {
             current: pageParams.current,
@@ -319,7 +319,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={data}
-            loading={loading}
+            loading={loadingTable}
             onChange={handleTableChange}
             pagination={{
               defaultPageSize: 10,
