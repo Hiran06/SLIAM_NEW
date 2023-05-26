@@ -5,8 +5,9 @@ import { Row, Col, Breadcrumb, TabsProps, Tabs } from 'antd';
 import './ClientUserProfile.scss';
 import { Link } from 'react-router-dom';
 
+import ClientUserProfile from './ClientUserProfile';
+import ClientUserProfilePassword from './ClientUserProfilePassword';
 import * as ROUTES from '../../../Routes/Routes';
-import NCRUserProfile from '../../NCR/NCRUserProfile/NCRUserProfile';
 import NCRUserProfilePassword from '../../NCR/NCRUserProfile/NCRUserProfilePassword';
 
 const ClientUserProfileWrapper = () => {
@@ -14,12 +15,12 @@ const ClientUserProfileWrapper = () => {
     {
       label: 'User Profile',
       key: 'user-profile',
-      children: <NCRUserProfile />,
+      children: <ClientUserProfile />,
     },
     {
       label: 'Password',
       key: 'user-password',
-      children: <NCRUserProfilePassword />,
+      children: <ClientUserProfilePassword />,
     },
   ];
 
