@@ -76,6 +76,7 @@ const ClientAssets = () => {
     setValue,
     handleSubmit,
     control,
+    reset,
     formState: { errors, isSubmitSuccessful },
   } = useForm({
     defaultValues: {
@@ -91,7 +92,7 @@ const ClientAssets = () => {
       retired: false,
       active: true,
       customer: {
-        id: '',
+        id: clientId!,
       },
       site: {
         id: '',
@@ -101,6 +102,12 @@ const ClientAssets = () => {
       },
     },
   });
+
+  const emptyFieldsOnCancel = () => {
+    reset();
+    setAddNewAssetOpen(!addNewAssetOpen);
+  };
+
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -204,10 +211,7 @@ const ClientAssets = () => {
         open={addNewAssetOpen}
         footer={
           <>
-            <Button
-              onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
-              type="default"
-            >
+            <Button onClick={() => emptyFieldsOnCancel()} type="default">
               Cancel
             </Button>
             <Button
@@ -240,6 +244,7 @@ const ClientAssets = () => {
               render={({ field }) => (
                 <Input
                   {...field}
+                  value={clientId!}
                   placeholder="Enter Customer ID"
                   aria-required="true"
                 />

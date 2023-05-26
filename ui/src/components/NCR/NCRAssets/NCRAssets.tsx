@@ -56,6 +56,7 @@ const NCRAssets = () => {
     setValue,
     handleSubmit,
     control,
+    reset,
     formState: { errors, isSubmitSuccessful },
   } = useForm({
     defaultValues: {
@@ -81,6 +82,11 @@ const NCRAssets = () => {
       },
     },
   });
+
+  const emptyFieldsOnCancel = () => {
+    reset();
+    setAddNewAssetOpen(!addNewAssetOpen);
+  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -228,10 +234,7 @@ const NCRAssets = () => {
         open={addNewAssetOpen}
         footer={
           <>
-            <Button
-              onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
-              type="default"
-            >
+            <Button onClick={() => emptyFieldsOnCancel()} type="default">
               Cancel
             </Button>
             <Button

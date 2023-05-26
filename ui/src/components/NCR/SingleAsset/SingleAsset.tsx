@@ -87,8 +87,14 @@ const SingleAsset = () => {
     setValue,
     handleSubmit,
     control,
+    reset,
     formState: { errors, isSubmitSuccessful },
   } = useForm();
+
+  const emptyFieldsOnCancel = () => {
+    reset();
+    setOpenUpdateAssetModal(false);
+  };
 
   const fetchServiceData = async (contractID: string, pageParams: any) => {
     setLoadingServices(true);
@@ -458,11 +464,7 @@ const SingleAsset = () => {
         closable
         onClose={() => setOpenUpdateAssetModal(false)}
         footer={[
-          <Button
-            key="back"
-            size="large"
-            onClick={() => setOpenUpdateAssetModal(false)}
-          >
+          <Button key="back" size="large" onClick={() => emptyFieldsOnCancel()}>
             Cancel
           </Button>,
           <Button

@@ -51,6 +51,11 @@ const NCRCustomers = () => {
     },
   });
 
+  const emptyFieldsOnCancel = () => {
+    reset();
+    setAddNewCustomerOpen(!addNewCustomerOpen);
+  };
+
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -119,10 +124,7 @@ const NCRCustomers = () => {
         open={addNewCustomerOpen}
         footer={
           <>
-            <Button
-              onClick={() => setAddNewCustomerOpen(!addNewCustomerOpen)}
-              type="default"
-            >
+            <Button onClick={() => emptyFieldsOnCancel()} type="default">
               Cancel
             </Button>
             <Button

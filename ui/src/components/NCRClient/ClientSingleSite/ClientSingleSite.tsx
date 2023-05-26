@@ -59,8 +59,14 @@ const ClientSingleSite = () => {
     setValue,
     handleSubmit,
     control,
+    reset,
     formState: { errors, isSubmitSuccessful },
   } = useForm();
+
+  const emptyFieldsOnCancel = () => {
+    reset();
+    setOpenUpdateSiteModal(false);
+  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -302,11 +308,7 @@ const ClientSingleSite = () => {
         closable
         onClose={() => setOpenUpdateSiteModal(false)}
         footer={[
-          <Button
-            key="back"
-            size="large"
-            onClick={() => setOpenUpdateSiteModal(false)}
-          >
+          <Button key="back" size="large" onClick={() => emptyFieldsOnCancel()}>
             Cancel
           </Button>,
           <Button
