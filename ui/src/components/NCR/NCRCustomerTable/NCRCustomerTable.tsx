@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 
-import DollarCircleOutlined from '@ant-design/icons/DollarCircleOutlined';
+import {
+  DollarCircleOutlined,
+  ExclamationCircleOutlined,
+  RightSquareOutlined,
+} from '@ant-design/icons';
 import {
   Button,
   Row,
@@ -64,19 +68,58 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     },
     {
       title: 'Revenue Leakage',
-      dataIndex: 'actionRequired',
-      key: 'actionRequired',
+      dataIndex: 'serviceMismatchAssetCount',
+      key: 'serviceMismatchAssetCount',
+      sortDirections: ['descend', 'ascend'],
+      sorter: (a, b) =>
+        a.serviceMismatchAssetCount! - b.serviceMismatchAssetCount!,
       render: (_, record: any) => {
-        if (record.actionRequiredCount <= 1) {
+        if (record.serviceMismatchAssetCount >= 1) {
+          return (
+            <Tag color="volcano" key={record.serviceMismatch}>
+              {record.serviceMismatchAssetCount} <DollarCircleOutlined />
+            </Tag>
+          );
+        }
+        return (
+          <Tag color="green" key={record.serviceMismatch}>
+            0
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Action Required',
+      dataIndex: 'actionRequiredAssetCount',
+      key: 'actionRequiredAssetCount',
+      sortDirections: ['descend', 'ascend'],
+      sorter: (a, b) =>
+        a.actionRequiredAssetCount! - b.actionRequiredAssetCount!,
+      render: (_, record: any) => {
+        if (record.actionRequiredAssetCount >= 1) {
           return (
             <Tag color="volcano" key={record.actionRequired}>
-              {record.actionRequiredCount} 1 <DollarCircleOutlined />
+              {record.actionRequiredAssetCount} <ExclamationCircleOutlined />
             </Tag>
           );
         }
         return (
           <Tag color="green" key={record.actionRequired}>
             0
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Auto Moved',
+      dataIndex: 'autoMovedAssetCount',
+      key: 'autoMovedAssetCount',
+      sortDirections: ['descend', 'ascend'],
+      sorter: (a, b) => a.autoMovedAssetCount! - b.autoMovedAssetCount!,
+      render: (_, record: any) => {
+        return (
+          <Tag color="blue" key={record.autoMovedAssetCount}>
+            {record.autoMovedAssetCount}
           </Tag>
         );
       },
@@ -94,6 +137,13 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       key: 'assetCount',
       sortDirections: ['descend', 'ascend'],
       sorter: (a, b) => a.assetCount! - b.assetCount!,
+    },
+    {
+      title: 'Site Count',
+      dataIndex: 'siteCount',
+      key: 'siteCount',
+      sortDirections: ['descend', 'ascend'],
+      sorter: (a, b) => a.siteCount! - b.siteCount!,
     },
     {
       title: 'Action',

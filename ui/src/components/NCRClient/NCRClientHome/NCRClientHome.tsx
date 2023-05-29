@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import {
   DollarCircleOutlined,
   RightSquareOutlined,
-  BankOutlined,
+  ExclamationCircleOutlined,
   FileDoneOutlined,
   AreaChartOutlined,
 } from '@ant-design/icons/lib/icons';
@@ -17,22 +17,37 @@ import './NCRClientHome.scss';
 
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { CustomerType } from '../../../models/CustomerType';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
 const NCRClientHome = () => {
   const { singleClient } = useClient();
-  const [assetLength, setAssetLength] = useState('0');
   const [assetPending, setAssetPending] = useState('0');
-  const [assetActions, setAssetActions] = useState('0');
-  const [assetsAutoMoved, setAssetsAutoMoved] = useState('0');
-  const [sitesGenerated, setSitesGenerated] = useState('0');
   const [tableFilter, setTableFilter] = useState('serviceMismatched=true');
   const navigate = useNavigate();
   const location = useLocation();
   const [tableTitle, setTableTitle] = useState('Revenue Leakage');
+  const [customerData, setCustomerData] = useState<CustomerType>();
   const lastSegment = location.pathname.split('/').pop();
   const axiosPrivate = useAxiosPrivate();
   const id = sessionStorage.getItem('customer');
+
+  const getCustomerById = async () => {
+    axiosPrivate({
+      method: 'GET',
+      url: `customers/${id}`,
+    })
+      .then((response: any) => {
+        setCustomerData(response.data);
+      })
+      .catch((error: any) => {
+        console.log(error);
+      });
+  };
+
+  useEffect(() => {
+    getCustomerById();
+  }, []);
 
   const fetchAssetByStatus = async (status: string) => {
     axiosPrivate({
@@ -43,9 +58,6 @@ const NCRClientHome = () => {
         if (status === 'status=PendingApproval') {
           setAssetPending(response.headers['x-total-count']);
         }
-        if (status === 'serviceMismatched=true') {
-          setAssetActions(response.headers['x-total-count']);
-        }
       })
       .catch((error: any) => {
         console.log(error);
@@ -54,7 +66,6 @@ const NCRClientHome = () => {
 
   useEffect(() => {
     fetchAssetByStatus('status=PendingApproval');
-    fetchAssetByStatus('serviceMismatched=true');
   }, []);
 
   const getSingleAssetView = (assetID: string) => {
@@ -83,12 +94,14 @@ const NCRClientHome = () => {
             })
           }
           extra={
-            <Tag color="volcano" className="revenue-leakage-tag">
+            <Tag color="volcano" className="custom-tag">
               <DollarCircleOutlined />
             </Tag>
           }
         >
-          <p className="status-title">{assetActions} </p>
+          <p className="status-title">
+            {customerData?.serviceMismatchAssetCount}{' '}
+          </p>
         </Card>
 
         <Card
@@ -101,12 +114,31 @@ const NCRClientHome = () => {
             })
           }
           extra={
-            <Tag color="green" className="revenue-leakage-tag">
+            <Tag color="green" className="custom-tag">
               <RightSquareOutlined />
             </Tag>
           }
         >
-          <p className="status-title">{assetsAutoMoved}</p>
+          <p className="status-title">{customerData?.autoMovedAssetCount}</p>
+        </Card>
+        <Card
+          title="Action Required"
+          className="action-card"
+          onClick={() =>
+            setTableFilterByStatus({
+              value: 'Action Required Assets',
+              name: 'status=ActionRequired',
+            })
+          }
+          extra={
+            <Tag color="volcano" className="custom-tag">
+              <ExclamationCircleOutlined />
+            </Tag>
+          }
+        >
+          <p className="status-title">
+            {customerData?.actionRequiredAssetCount}
+          </p>
         </Card>
 
         <Card
@@ -119,7 +151,7 @@ const NCRClientHome = () => {
           }
           className="pending-card"
           extra={
-            <Tag color="yellow" className="revenue-leakage-tag">
+            <Tag color="yellow" className="custom-tag">
               <FileDoneOutlined />
             </Tag>
           }
@@ -137,7 +169,7 @@ const NCRClientHome = () => {
           }
           className="total-card"
           extra={
-            <Tag color="blue" className="revenue-leakage-tag">
+            <Tag color="blue" className="custom-tag">
               <AreaChartOutlined />
             </Tag>
           }

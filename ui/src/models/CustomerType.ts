@@ -1,4 +1,7 @@
 export type CustomerType = {
+  serviceMismatchAssetCount: number;
+  actionRequiredAssetCount: number;
+  autoMovedAssetCount: number;
   id: string;
   customerNbr: string;
   customerName: string;
