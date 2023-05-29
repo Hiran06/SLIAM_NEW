@@ -4,6 +4,7 @@ import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.model.*
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.jpa.domain.Specification
 import java.util.*
 import javax.persistence.criteria.Predicate
@@ -154,7 +155,7 @@ object CriteriaSpecBuilderUtil {
 
             paramMap?.let{
                 if (!paramMap["status"].isNullOrEmpty()) {
-                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"), paramMap["status"])))
+                    predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("status"), ContractStatus.valueOf(paramMap["status"]!!))))
                 }
 
                 if (!paramMap["contractNbr"].isNullOrEmpty()) {
