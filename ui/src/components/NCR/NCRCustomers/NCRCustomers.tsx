@@ -32,7 +32,7 @@ const NCRCustomers = () => {
     handleSubmit,
     control,
     reset,
-    formState: { errors, isSubmitSuccessful },
+    formState: { errors, isSubmitSuccessful, isValid },
   } = useForm({
     defaultValues: {
       customerNbr: '',
@@ -132,6 +132,7 @@ const NCRCustomers = () => {
               htmlType="submit"
               form="createCustomer"
               loading={createLoading}
+              disabled={!isValid}
               style={{ marginLeft: '10px' }}
             >
               Create Customer

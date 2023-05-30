@@ -57,7 +57,7 @@ const NCRAssets = () => {
     handleSubmit,
     control,
     reset,
-    formState: { errors, isSubmitSuccessful },
+    formState: { errors, isSubmitSuccessful, isValid },
   } = useForm({
     defaultValues: {
       assetType: 'ATM',
@@ -69,10 +69,10 @@ const NCRAssets = () => {
       owner: '',
       scanLatitude: '',
       scanLongitude: '',
-      retired: false,
-      active: true,
+      retired: null,
+      active: null,
       customer: {
-        id: '',
+        id: null,
       },
       site: {
         id: '',
@@ -242,6 +242,7 @@ const NCRAssets = () => {
               htmlType="submit"
               form="createAsset"
               loading={createLoading}
+              disabled={!isValid}
               style={{ marginLeft: '10px' }}
             >
               Create Asset
@@ -335,7 +336,6 @@ const NCRAssets = () => {
               render={({ field }) => (
                 <Input
                   {...field}
-                  type="number"
                   placeholder="Enter Serial Number"
                   aria-required="true"
                 />
@@ -356,11 +356,10 @@ const NCRAssets = () => {
             <Controller
               name="productId"
               control={control}
-              rules={{ required: true, pattern: /^[0-9]*$/, minLength: 3 }}
+              rules={{ required: true, minLength: 3 }}
               render={({ field }) => (
                 <Input
                   {...field}
-                  type="number"
                   placeholder="Enter Product ID"
                   aria-required="true"
                 />
@@ -385,7 +384,6 @@ const NCRAssets = () => {
               render={({ field }) => (
                 <Input
                   {...field}
-                  type="number"
                   placeholder="Enter Item Instance"
                   aria-required="true"
                 />
@@ -521,7 +519,6 @@ const NCRAssets = () => {
             <Controller
               name="retired"
               control={control}
-              defaultValue
               rules={{ required: true }}
               render={({ field }) => (
                 <Select {...field} placeholder="Select Retired">
@@ -530,6 +527,9 @@ const NCRAssets = () => {
                 </Select>
               )}
             />
+            {errors.active?.type === 'required' && (
+              <p role="alert">Retired is required</p>
+            )}
           </Form.Item>
           <Form.Item
             label={
@@ -542,7 +542,6 @@ const NCRAssets = () => {
             <Controller
               name="active"
               control={control}
-              defaultValue
               rules={{ required: true }}
               render={({ field }) => (
                 <Select {...field} placeholder="Select Active">

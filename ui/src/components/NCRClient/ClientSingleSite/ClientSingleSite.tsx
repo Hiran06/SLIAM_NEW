@@ -60,7 +60,7 @@ const ClientSingleSite = () => {
     handleSubmit,
     control,
     reset,
-    formState: { errors, isSubmitSuccessful },
+    formState: { errors, isSubmitSuccessful, isValid },
   } = useForm();
 
   const emptyFieldsOnCancel = () => {
@@ -317,6 +317,7 @@ const ClientSingleSite = () => {
             type="primary"
             size="large"
             htmlType="submit"
+            disabled={!isValid}
             form="updateSite"
           >
             Update Site

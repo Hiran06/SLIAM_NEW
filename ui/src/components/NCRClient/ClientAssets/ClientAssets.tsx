@@ -77,7 +77,7 @@ const ClientAssets = () => {
     handleSubmit,
     control,
     reset,
-    formState: { errors, isSubmitSuccessful },
+    formState: { errors, isSubmitSuccessful, isValid },
   } = useForm({
     defaultValues: {
       assetType: 'ATM',
@@ -89,8 +89,8 @@ const ClientAssets = () => {
       owner: '',
       scanLatitude: '',
       scanLongitude: '',
-      retired: false,
-      active: true,
+      retired: null,
+      active: null,
       customer: {
         id: clientId!,
       },
@@ -219,6 +219,7 @@ const ClientAssets = () => {
               htmlType="submit"
               form="createAssetClient"
               loading={createLoading}
+              disabled={!isValid}
               style={{ marginLeft: '10px' }}
             >
               Create Asset
@@ -486,7 +487,6 @@ const ClientAssets = () => {
             <Controller
               name="retired"
               control={control}
-              defaultValue
               rules={{ required: true }}
               render={({ field }) => (
                 <Select {...field} placeholder="Select Retired">
@@ -507,7 +507,6 @@ const ClientAssets = () => {
             <Controller
               name="active"
               control={control}
-              defaultValue
               rules={{ required: true }}
               render={({ field }) => (
                 <Select {...field} placeholder="Select Active">

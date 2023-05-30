@@ -88,7 +88,7 @@ const SingleAsset = () => {
     handleSubmit,
     control,
     reset,
-    formState: { errors, isSubmitSuccessful },
+    formState: { errors, isSubmitSuccessful, isValid },
   } = useForm();
 
   const emptyFieldsOnCancel = () => {
@@ -473,6 +473,7 @@ const SingleAsset = () => {
             type="primary"
             size="large"
             htmlType="submit"
+            disabled={!isValid}
             form="updateAsset"
           >
             Update Asset
