@@ -15,7 +15,7 @@ class SiteControllerTest : BaseController() {
 
     @Test
     fun should_no_authentication_fails() {
-        RestAssured.given().`when`().get("/sites").then().statusCode(200)
+        RestAssured.given().`when`().get("/sites").then().statusCode(401)
     }
 
     @Test
@@ -79,7 +79,7 @@ class SiteControllerTest : BaseController() {
         val site = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .`when`()
-            .get("/sites/findByCustomer?customer=${customer.id}")
+            .get("/sites?customerId=${customer.id}")
             .then()
             .statusCode(200).extract().body().`as`(Array<SiteDto>::class.java)
         // Then

@@ -13,8 +13,9 @@ open class BaseRepository {
         return Asset(
             id = UUID.randomUUID().toString(),
             itemInstance = "CR-"+Random().nextInt(),
-            productId = "235-"+Random().nextInt()+"-"+Random().nextInt(),
-            serialNbr = "SR-"+ Random().nextInt()+"-"+Random().nextInt(),
+            productId = "235-"+Random().nextInt(9999999)+"-"+Random().nextInt(99999999),
+            serialNbr = "SR-"+ Random().nextInt(99999999)+"-"+Random().nextInt(99999999),
+            softwareKeyId = "v1.02",
             createdAt = LocalDateTime.now(),
             updatedAt = LocalDateTime.now(),
             atDestination = false,

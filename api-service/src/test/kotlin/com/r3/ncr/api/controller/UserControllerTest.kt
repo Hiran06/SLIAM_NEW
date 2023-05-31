@@ -22,7 +22,7 @@ class UserControllerTest : BaseController() {
 
     @Test
     fun should_no_authentication_fails() {
-        RestAssured.given().`when`().get("/users").then().statusCode(200)
+        RestAssured.given().`when`().get("/users").then().statusCode(401)
     }
 
     /*@Test

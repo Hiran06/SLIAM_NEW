@@ -270,6 +270,7 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun test_should_upload_asset_ib_extract_file() {
         //Given
+        customerRepository.deleteAll()
         val customer = customerRepository.save(sampleCustomerDto(customerNbr = "574").toModel("0"))
         val site = siteRepository.save(sampleSiteDto(customerId = customer.id!!, ncrSiteId = "7222551").toModel("0", customerId = customer.id!!))
 
@@ -293,6 +294,7 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun test_should_upload_asset_location_scan_extract_file() {
         //Given
+        customerRepository.deleteAll()
         val customer = customerRepository.save(sampleCustomerDto(customerNbr = "574").toModel("0"))
         val site = siteRepository.save(sampleSiteDto(customerId = customer.id!!, ncrSiteId = "7222551").toModel("0", customerId = customer.id!!))
 

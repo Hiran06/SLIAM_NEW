@@ -10,6 +10,7 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:db/databaseChangelog.xml
+    contexts: none
 
   datasource:
     username: sa

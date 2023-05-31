@@ -4,19 +4,33 @@ import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.CustomerDto
+import com.r3.ncr.api.dto.toModel
+import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.SiteRepository
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
 import java.util.UUID
 
 class AssetControllerTest : BaseController() {
 
+    @Autowired
+    lateinit var customerRepository: CustomerRepository
+
+    @Autowired
+    lateinit var siteRepository: SiteRepository
+
+    @Autowired
+    lateinit var assetRepository: AssetRepository
+
     @Test
     fun should_no_authentication_fails() {
-        RestAssured.given().`when`().get("/assets").then().statusCode(200)
+        RestAssured.given().`when`().get("/assets").then().statusCode(401)
     }
 
     @Test
@@ -104,8 +118,9 @@ class AssetControllerTest : BaseController() {
     @Test
     fun should_accept_open_proposal_to_asset() {
         // Given
-        val customer = createTestCustomer()
-        val site = createTestSite(customer.id!!)
+        val customer = customerRepository.save(sampleCustomerDto(customerNbr = "574").toModel("0"))
+        val site = siteRepository.save(sampleSiteDto(customerId = customer.id!!, ncrSiteId = "7222551").toModel("0", customerId = customer.id!!))
+
         val assetDto = sampleAssetDto(customer.id!!,site.id!!, null)
 
         val asset = RestAssured.given().contentType(ContentType.JSON)
@@ -117,7 +132,7 @@ class AssetControllerTest : BaseController() {
 
         // When
         val proposalAcceptResponse = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_CLIENT.roleName).build()))
             .patch("/assets/${asset.id}/proposal/${asset.proposalId}/accept")
             .then().log().all()
             .statusCode(200)
@@ -141,7 +156,7 @@ class AssetControllerTest : BaseController() {
 
         // When
         val proposalAcceptResponse = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_CLIENT.roleName).build()))
             .patch("/assets/${asset.id}/proposal/${asset.proposalId}/accept")
             .then().log().all()
             .statusCode(200)

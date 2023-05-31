@@ -46,8 +46,8 @@ open class AssetRepositoryTest: BaseRepository() {
         val assetPage: Page<Asset> = assetRepository.listActiveAssetWithPagination(pageable)
         //Then
         Assertions.assertThat(assetPage.content.size).isEqualTo(2)
-        Assertions.assertThat(assetPage.content[0].serialNbr).startsWith("CR")
-        Assertions.assertThat(assetPage.content[0].productId).startsWith("PR")
+        Assertions.assertThat(assetPage.content[0].serialNbr).startsWith("SR")
+        Assertions.assertThat(assetPage.content[0].productId).startsWith("235")
     }
 
     @Test
@@ -68,15 +68,16 @@ open class AssetRepositoryTest: BaseRepository() {
         val customer = customerRepository.save(createSampleCustomerModel())
         val assetId = UUID.randomUUID().toString()
         val saved = Asset(
-            id = UUID.randomUUID().toString(),
+            id = assetId,
             itemInstance = "CR-"+Random().nextInt(),
-            productId = "235-"+Random().nextInt()+"-"+Random().nextInt(),
-            serialNbr = "SRV-"+ Random().nextInt()+"-"+Random().nextInt(),
+            productId = "235-"+Random().nextInt(9999999)+"-"+Random().nextInt(99999999),
+            serialNbr = "SRV-"+ Random().nextInt(9999999)+"-"+Random().nextInt(99999999),
+            softwareKeyId = "v1.02",
             createdAt = LocalDateTime.now(),
             updatedAt = LocalDateTime.now(),
             atDestination = false,
             createdBy = "0",
-            customer = null,
+            customer = customer,
             isretired = false,
             updatedBy = "0"
         )

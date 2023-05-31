@@ -10,6 +10,7 @@ import java.util.*
 import javax.persistence.criteria.Predicate
 
 object CriteriaSpecBuilderUtil {
+    val queryRegex = "[^a-z|^A-Z|^0-9|^\\s]"
 
     fun buildAssetSpecification(paramMap: Map<String, String>?): Specification<Asset?> {
         return Specification { root, _, criteriaBuilder ->
@@ -230,7 +231,23 @@ object CriteriaSpecBuilderUtil {
                 }
 
                 if (!customerRequestFilter.customerName.isNullOrEmpty()) {
-                    predicates.add(criteriaBuilder.like(root.get("customerName"), "%" + customerRequestFilter.customerName + "%"))
+                    val regexReplace = criteriaBuilder.function(
+                        "regexp_replace",
+                        String::class.java,
+                        root.get<String>("customerName"),
+                        criteriaBuilder.literal(queryRegex),
+                        criteriaBuilder.literal(""),
+                        criteriaBuilder.literal("g")
+                    )
+                    predicates.add(
+                        criteriaBuilder.like(
+                            criteriaBuilder.function("lower", String::class.java, regexReplace),
+                            "%${
+                                customerRequestFilter.customerName?.toLowerCase()
+                                    ?.replace(Regex(queryRegex), "")
+                            }%"
+                        )
+                    )
                 }
 
                 if (!customerRequestFilter.searchKeyword.isNullOrEmpty()){

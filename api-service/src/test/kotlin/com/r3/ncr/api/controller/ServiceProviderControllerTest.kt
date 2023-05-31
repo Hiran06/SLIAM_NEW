@@ -15,7 +15,7 @@ class ServiceProviderControllerTest : BaseController() {
 
     @Test
     fun should_no_authentication_fails() {
-        RestAssured.given().`when`().get("/service-providers").then().statusCode(200)
+        RestAssured.given().`when`().get("/service-providers").then().statusCode(401)
     }
 
     @Test
