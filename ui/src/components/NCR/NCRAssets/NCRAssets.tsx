@@ -70,9 +70,6 @@ const NCRAssets = () => {
       site: {
         id: '',
       },
-      serviceProvider: {
-        id: '',
-      },
     },
   });
 
