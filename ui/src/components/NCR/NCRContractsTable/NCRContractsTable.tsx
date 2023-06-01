@@ -14,9 +14,11 @@ import {
   Input,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { FilterValue } from 'antd/lib/table/interface';
+import { useQuery } from 'react-query';
+import { useNavigate } from 'react-router-dom';
 
+import ContractService from '../../../APIServices/ContractService';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
@@ -40,41 +42,34 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   searchFields,
   isCustomer,
 }) => {
-  const [data, setData] = useState<ContractType[]>(tableData!);
-  const [addNewContractOpen, setAddNewContractOpen] = useState(false);
-  const location = useLocation();
   const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
-  const [isSubField, setIsSubField] = useState(false);
-  const [loadingTable, setLoadingTable] = useState(false);
   const { Search } = Input;
   const { Option } = Select;
-  const axiosPrivate = useAxiosPrivate();
-  const dashboard = location.pathname.split('/')[1];
-  const lastSegment = location.pathname.split('/').pop();
   const clientID = sessionStorage.getItem('customer');
-  const client = sessionStorage.getItem('customer');
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const { auth } = useAuth();
-
+  const navigate = useNavigate();
+  const axiosPrivate = useAxiosPrivate();
   const [dropdownItems, setDropdownItems] = useState([
+    { id: 'ACTIVE', value: 'Active' },
+    { id: 'EXPIRED', value: 'Expired' },
+    { id: 'TERMINATED', value: 'Terminated' },
+    { id: 'HOLD', value: 'Hold' },
     { id: 'Initialized', value: 'Initialized' },
-    { id: 'PendingApproval', value: 'Pending Approval' },
     { id: 'Updated', value: 'Updated' },
-    { id: 'Expired', value: 'Expired' },
   ]);
 
-  const [loading, setLoading] = useState(false);
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(10);
+  const [filters, setFilters] = useState('');
 
-  const navigate = useNavigate();
+  const convertDate = (d: string) => {
+    const p = d.split('/');
+    return +(p[2] + p[1] + p[0]);
+  };
 
   const getSingleContractView = (contractID: string, customerID: string) => {
     if (isCustomer && auth.roles.includes('ncr-admin')) {
@@ -84,63 +79,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     } else if (auth.roles.includes('ncr-client')) {
       navigate(`/dashboard/contracts/${contractID}`);
     }
-  };
-
-  const fetchContractTableData = async (
-    pageParams: TablePaginationConfig,
-    filters?: string
-  ) => {
-    setLoading(true);
-    let apiPath: string;
-    if (isCustomer) {
-      apiPath = `?customerId=${clientID}`;
-    } else {
-      apiPath = ``;
-    }
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `contracts${apiPath}`,
-        params: {
-          filters,
-          page: pageParams.current!,
-          size: pageParams.pageSize,
-        },
-      }).then((response) => {
-        setData(response.data);
-        setLoading(false);
-        setTableParams({
-          pagination: {
-            current: pageParams.current,
-            pageSize: pageParams.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      });
-    } catch (error: any) {
-      console.log(error);
-      setLoadingTable(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchContractTableData({ current: 0, pageSize: 10, total: 0 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleTableChange = (pagination: any) => {
-    fetchContractTableData(
-      {
-        current: pagination.current,
-        pageSize: pagination.pageSize,
-      },
-      selectSearchTerms
-    );
-  };
-
-  const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
   };
 
   const columns: ColumnsType<ContractType> = [
@@ -189,16 +127,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-      filters: [
-        ...dropdownItems.map((item) => ({
-          text: item.value,
-          value: item.id,
-        })),
-      ],
-      filterMode: 'menu',
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) => record.status.startsWith(value),
       render: (text, { status }) => {
         let color = 'green';
         text = 'Active';
@@ -230,60 +158,44 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
-    setLoadingTable(true);
-    let apiPath: string;
-    const encodedValue = encodeURIComponent(value.trim());
-    if (isCustomer) {
-      apiPath = `&customerId=${client}&${selectSearchTerms}&${searchField}=${encodedValue}`;
-    } else if (value !== '') {
-      apiPath = `${selectSearchTerms}${searchField}=${encodedValue}`;
-    } else {
-      apiPath = `${selectSearchTerms}`;
-    }
-    try {
+  const { data: contracts, isLoading } = useQuery(
+    ['contracts', page, size, filters],
+    () =>
       axiosPrivate({
         method: 'GET',
-        url: `contracts?${apiPath}`,
+        url: '/contracts',
         params: {
-          page: pageParams!.current! - 1,
-          size: pageParams?.pageSize,
+          page,
+          size,
         },
-      }).then((response) => {
-        setData(response.data);
-        setLoadingTable(false);
-        setTableParams({
-          pagination: {
-            current: tableParams.pagination!.current! - 1,
-            pageSize: tableParams.pagination?.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      });
-    } catch (error: any) {
-      console.log(error);
-      setLoadingTable(false);
-    }
+      })
+  );
+
+  const handleSearch = (e: any) => {
+    const encodedValue = encodeURIComponent(e.trim());
+    setFilters(`${searchField}=${encodedValue}`);
+  };
+
+  const handleChange = (pagination: any) => {
+    setPage(pagination.current - 1);
+    setSize(pagination.pageSize);
   };
 
   const setSearchTerms = (value: string) => {
     setSearchFieldSub(value);
     if (searchField === 'status') {
-      setSelectSearchTerms(`${searchField}=${value}`);
+      setFilters(`${searchField}=${value}`);
     } else {
-      setSelectSearchTerms(`${searchField}&${value}`);
+      setFilters(``);
     }
-    setIsSubField(true);
   };
 
   useEffect(() => {
     if (searchField === 'status') {
-      setIsSubField(true);
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
       setSearchValue('');
     } else {
-      setIsSubField(false);
       setSearchFieldSub('Select Field');
       setSelectSearchTerms('');
       setDisableSearch(false);
@@ -294,7 +206,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const setMainSearchTerms = (value: string) => {
     setSearchField(value);
     setSelectSearchTerms(value);
-    setIsSubField(false);
     setSearchFieldSub('');
   };
 
@@ -316,41 +227,40 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
         })}
       </Select>
       {searchField === 'status' && (
-        <Select
-          defaultValue="Select Field"
-          placeholder="Select Field"
-          value={searchFieldSub}
-          onChange={(e) => setSearchTerms(e)}
-          style={{ width: 200 }}
-        >
-          {dropdownItems?.map((item) => {
-            return (
-              <Option key={item.id} value={item.id}>
-                {item.value}
-              </Option>
-            );
-          })}
-        </Select>
+        <>
+          <Select
+            defaultValue="Select Field"
+            placeholder="Select Field"
+            value={searchFieldSub}
+            onChange={(e) => setSearchTerms(e)}
+            style={{ width: 200 }}
+          >
+            {dropdownItems?.map((item) => {
+              return (
+                <Option key={item.id} value={item.id}>
+                  {item.value}
+                </Option>
+              );
+            })}
+          </Select>
+          <Button
+            type="primary"
+            size="small"
+            className="clear-button"
+            onClick={() => {
+              setSearchValue('');
+              setFilters('');
+              setSearchField('Select Field');
+              setSearchFieldSub('Select Field');
+              setDisableSearch(false);
+            }}
+          >
+            Clear Filter
+            <CloseCircleOutlined />
+          </Button>
+        </>
       )}
     </>
-  );
-  const clearButton = (
-    <Button
-      type="link"
-      size="small"
-      className="clear-button"
-      onClick={() => {
-        setSearchValue('');
-        setSelectSearchTerms('');
-        setSearchField('Select Field');
-        setSearchFieldSub('Select Field');
-        setIsSubField(false);
-        setDisableSearch(false);
-        fetchContractTableData({ current: 0, pageSize: 10, total: 0 });
-      }}
-    >
-      <CloseCircleOutlined />
-    </Button>
   );
   return (
     <Row className="h-full">
@@ -360,27 +270,25 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
             <Search
               addonBefore={selectBefore}
               placeholder="Search"
+              value={searchValue}
               className={`${disableSearch ? 'disabled' : ''}`}
               enterButton="Search"
+              onChange={(e) => setSearchValue(e.target.value)}
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e, tableParams.pagination!)}
-              addonAfter={
-                searchValue !== '' ||
-                (selectSearchTerms !== '' && clearButton) ||
-                null
-              }
+              onSearch={(e) => handleSearch(e)}
             />
           </div>
           <br />
           <Table
             columns={columns}
             rowKey={(record) => record.id!}
-            dataSource={data}
-            loading={loading}
-            onChange={handleTableChange}
+            dataSource={contracts?.data}
+            loading={isLoading}
+            onChange={handleChange}
             pagination={{
-              total: tableParams.pagination?.total,
+              defaultPageSize: 10,
+              total: Number(contracts?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
             }}

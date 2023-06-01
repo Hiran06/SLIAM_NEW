@@ -12,8 +12,10 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
+import ContractService from '../../../APIServices/ContractService';
 import { ServiceType } from '../../../models/ServiceType';
 
 interface TableParams {
@@ -24,24 +26,10 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData: ServiceType[];
-  columnParams?: ColumnsType<ServiceType>;
+  tableData?: any;
 }
 
-const ServicesTable: React.FC<tableDataProps> = ({
-  tableData,
-  columnParams,
-}) => {
-  const [data, setData] = useState<ServiceType[]>(tableData!);
-  const [loading, setLoading] = useState(false);
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
-  const navigate = useNavigate();
-
+const ServicesTable: React.FC<tableDataProps> = ({ tableData }) => {
   const columns: ColumnsType<ServiceType> = [
     {
       title: 'Entitlements Number',
@@ -73,11 +61,10 @@ const ServicesTable: React.FC<tableDataProps> = ({
       <Col span={24}>
         <Card title="Entitlements" className="h-full">
           <Table
-            columns={columnParams || columns}
+            columns={columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}
             pagination={false}
-            loading={loading}
           />
         </Card>
       </Col>

@@ -123,14 +123,7 @@ const SingleAssetClient = () => {
     {
       label: 'Pending Tasks',
       key: 'pending-tasks',
-      children: (
-        <AssetPendingTasks
-          assetID={singleAsset?.id!}
-          singleAsset={singleAsset}
-          tab={current}
-          getSingleAsset={fetchSingleAsset}
-        />
-      ),
+      children: <AssetPendingTasks assetId={singleAsset?.id!} />,
     },
     {
       label: 'Entitlements',

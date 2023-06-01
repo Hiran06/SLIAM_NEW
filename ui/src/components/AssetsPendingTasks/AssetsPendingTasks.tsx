@@ -16,14 +16,17 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useQuery, useQueryClient } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import AssetService from '../../APIServices/AssetService';
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import { AssetType } from '../../models/AssetType';
 import { CustomerType } from '../../models/CustomerType';
 import { ServiceType } from '../../models/ServiceType';
 import { SiteType } from '../../models/SiteType';
 import Loader from '../Loader/Loader';
+import AssetTable from '../NCR/NCRAssetTable/NCRAssetTable';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -33,11 +36,7 @@ interface TableParams {
 }
 
 interface AssetPendingTasksProps {
-  assetID: string;
-  tab?: string;
-  getSingleAsset: any;
-  updated?: boolean;
-  singleAsset?: AssetType;
+  assetId: string;
 }
 
 type PendingData = {
@@ -57,28 +56,14 @@ type PendingData = {
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
-const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
-  assetID,
-  tab,
-  getSingleAsset,
-  updated,
-  singleAsset,
-}) => {
-  const [pendingItems, setPendingItems] = useState<[]>();
-  const [loading, setLoading] = useState(false);
-  const [loadingItems, setLoadingItems] = useState(false);
+const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetId }) => {
   const [api, contextHolder] = notification.useNotification();
   const [approvalLoading, setApprovalLoading] = useState(false);
   const [rejectLoading, setRejectLoading] = useState(false);
   const location = useLocation();
-  const url = location.pathname;
-
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
+  const queryClient = useQueryClient();
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(10);
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -91,35 +76,10 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
     });
   };
   const axiosPrivate = useAxiosPrivate();
-  const getPendingItems = async (pageParams: any, value: string) => {
-    setLoadingItems(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `assets/${value}/pending-action`,
-        params: {
-          page: pageParams.current - 1,
-          pageSize: pageParams.pageSize,
-        },
-      }).then((response) => {
-        setPendingItems(response.data);
-        setTableParams({
-          pagination: {
-            current: pageParams.current,
-            pageSize: pageParams.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-        setLoadingItems(false);
-        if (!url.endsWith('ncr')) {
-          getSingleAsset();
-        }
-      });
-    } catch (error) {
-      setLoadingItems(false);
-      console.log(error);
-    }
-  };
+  const { data: pendingItems, isLoading } = useQuery(
+    ['pendingItems', assetId],
+    () => AssetService.getPendingItems(assetId, page, size)
+  );
 
   const setAcceptProposal = async (assetNum: string, proposalID: string) => {
     setApprovalLoading(true);
@@ -134,7 +94,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
           'Success',
           'Asset proposal accepted successfully'
         );
-        getPendingItems(tableParams.pagination, assetID);
+        queryClient.invalidateQueries('pendingItems');
       });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
@@ -157,7 +117,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
           'Asset proposal rejected successfully'
         );
         setRejectLoading(false);
-        getPendingItems(tableParams.pagination, assetID);
+        queryClient.invalidateQueries('pendingItems');
       });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
@@ -248,38 +208,30 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({
   ];
 
   useEffect(() => {
-    if (tab === 'pending-tasks' && assetID !== undefined) {
-      getPendingItems(tableParams.pagination, assetID);
-    }
-    if (updated && assetID !== undefined) {
-      getPendingItems(tableParams.pagination, assetID);
-    }
+    queryClient.invalidateQueries('pendingItems');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [assetID, tab, updated]);
-
-  useEffect(() => {
-    if (assetID !== undefined) {
-      getPendingItems(tableParams.pagination, assetID);
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [assetID]);
+  }, [assetId]);
   return (
     <Row className="h-full">
       {contextHolder}
       <Col span={24}>
         <Card title="Pending Tasks">
           <>
-            {pendingItems?.length === 0 ? (
+            {pendingItems?.data?.length === 0 ? (
               <Result icon={false} title="No actions pending" />
             ) : (
               <>
                 <Table
                   columns={columns}
                   rowKey={(record) => record.proposalId}
-                  dataSource={pendingItems}
-                  pagination={tableParams.pagination}
-                  loading={loading}
+                  dataSource={pendingItems?.data}
+                  loading={isLoading}
+                  pagination={{
+                    defaultPageSize: 10,
+                    total: Number(pendingItems?.headers['x-total-count']),
+                    pageSizeOptions: ['10', '20', '50', '100'],
+                    showSizeChanger: true,
+                  }}
                 />
               </>
             )}

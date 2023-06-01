@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-shadow */
+/* eslint-disable import/no-extraneous-dependencies */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -19,41 +21,30 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
+import { QueryCache, QueryClient, useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
+import CustomerService from '../../../APIServices/CustomerService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../../models/CustomerType';
-
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
-}
 
 interface tableData {
   searchFields?: { id: string; value: string }[];
 }
 
 const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
-  const [data, setData] = useState<CustomerType[]>();
-  const [loadingTable, setLoadingTable] = useState<boolean>(false);
   const [searchField, setSearchField] = useState<string>('Select Field');
-  const [searchValue, setSearchValue] = useState<string>('');
   const { Search } = Input;
   const { Option } = Select;
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
   const navigate = useNavigate();
   const axiosPrivate = useAxiosPrivate();
   const getSingleCustomerView = (customerID: string) => {
     navigate(`/ncr/customers/${customerID}/overview`);
     sessionStorage.setItem('customer', customerID);
   };
+  const [page, setPage] = React.useState(0);
+  const [pageSize, setPageSize] = React.useState(10);
+  const [filters, setFilters] = React.useState('');
 
   const columns: ColumnsType<CustomerType> = [
     {
@@ -162,79 +153,19 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     },
   ];
 
-  const fetchCustomerTableData = async (
-    pageParams: TablePaginationConfig,
-    filters?: string
-  ) => {
-    setLoadingTable(true);
-    axiosPrivate({
-      method: 'GET',
-      url: `/customers${filters ? `?${filters}` : ''}`,
-      params: {
-        page: pageParams.current! - 1,
-        size: pageParams.pageSize,
-      },
-    })
-      .then((response) => {
-        setData(response.data);
-        setLoadingTable(false);
-        setTableParams({
-          pagination: {
-            current: pageParams.current,
-            pageSize: pageParams.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      })
-      .catch((error) => {
-        console.log(error);
-        setLoadingTable(false);
-      });
+  const { data: customers, isLoading } = useQuery(
+    ['customers', page, pageSize, filters],
+    () => CustomerService.getCustomers(page, pageSize, filters)
+  );
+
+  const handleSearch = (e: any) => {
+    const encodedValue = encodeURIComponent(e.trim());
+    setFilters(`${searchField}=${encodedValue}`);
   };
 
-  useEffect(() => {
-    fetchCustomerTableData(tableParams.pagination!);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleTableChange = (pagination: TablePaginationConfig) => {
-    fetchCustomerTableData(
-      {
-        current: pagination.current,
-        pageSize: pagination.pageSize,
-      },
-      searchValue
-    );
-  };
-
-  const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
-    setLoadingTable(true);
-    const encodedValue = encodeURIComponent(value.trim());
-    setSearchValue(`${searchField}=${encodedValue}`);
-    axiosPrivate({
-      method: 'GET',
-      url: `/customers?${searchField}=${encodedValue}`,
-      params: {
-        page: pageParams.current! - 1,
-        size: pageParams.pageSize,
-      },
-    })
-      .then((response) => {
-        setData(response.data);
-        setLoadingTable(false);
-        setTableParams({
-          pagination: {
-            current: pageParams.current,
-            pageSize: pageParams.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      })
-      .catch((error) => {
-        console.log(error);
-        setData([]);
-        setLoadingTable(false);
-      });
+  const handleChange = (pagination: any) => {
+    setPage(pagination.current - 1);
+    setPageSize(pagination.pageSize);
   };
 
   const selectBefore = (
@@ -266,7 +197,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
               enterButton="Search"
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e, tableParams.pagination!)}
+              onSearch={(e) => handleSearch(e)}
             />
           </div>
           <br />
@@ -274,12 +205,12 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
           <Table
             columns={columns}
             rowKey={(record) => record.customerNbr!}
-            dataSource={data}
-            loading={loadingTable}
-            onChange={handleTableChange}
+            dataSource={customers?.data}
+            loading={isLoading}
+            onChange={handleChange}
             pagination={{
               defaultPageSize: 10,
-              total: tableParams.pagination?.total,
+              total: Number(customers?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
             }}

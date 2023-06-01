@@ -35,8 +35,8 @@ const NCRHome = () => {
       <Row gutter={16} id="ncr-home-assets">
         <Col span={24}>
           <NCRAssetTable
-            tableTitle="Revenue Leakage"
-            tableFilter="serviceMismatched=true"
+            tableTitle="Latest Updates"
+            tableFilter="actionRequired=true"
             tableAction={getSingleAssetView}
             viewCustomer
             isCustomer={false}

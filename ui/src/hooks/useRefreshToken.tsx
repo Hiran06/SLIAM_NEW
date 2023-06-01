@@ -1,20 +1,36 @@
+import { notification } from 'antd';
 import Cookies from 'js-cookie';
 import jwt from 'jwt-decode';
+import { useQueryClient } from 'react-query';
 
 import useAuth from './useAuth';
 import useLogout from './useLogout';
 import { axiosDefault } from '../api/axios';
 
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
 const useRefreshToken = () => {
   const { setAuth, auth } = useAuth();
   const logout = useLogout();
+  const queryClient = useQueryClient();
+  const [api, contextHolder] = notification.useNotification();
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
 
   const refresh = async () => {
     try {
       const response = await axiosDefault({
         method: 'POST',
         url: '/refreshAccessToken',
-        // Ideally the refreshToken should come as an httpOnly cookie on /login
         data: { refreshToken: sessionStorage.getItem('refreshToken') },
       });
       const accessToken = response?.data?.access_token;

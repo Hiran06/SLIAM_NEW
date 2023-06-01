@@ -1,6 +1,6 @@
 /* eslint-disable react/jsx-props-no-spreading */
 /* eslint-disable react/jsx-boolean-value */
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 import {
   Row,
@@ -13,15 +13,15 @@ import {
   notification,
   Modal,
   TablePaginationConfig,
-  Radio,
-  RadioChangeEvent,
-  Checkbox,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { useForm, Controller, useFieldArray } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
+import AssetService from '../../../APIServices/AssetService';
+import CustomerService from '../../../APIServices/CustomerService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
@@ -39,19 +39,12 @@ interface TableParams {
 }
 const NCRAssets = () => {
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
-  const [successfulAssetCreation, setSuccessfulAssetCreation] = useState(false);
-  const [errorAssetCreation, setErrorAssetCreation] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [createLoading, setCreateLoading] = useState(false);
-  const [newAsset, setNewAsset] = useState<AssetType>();
-  const [data, setData] = useState<AssetType[]>();
   const [api, contextHolder] = notification.useNotification();
-  const [customers, setCustomers] = useState<any>();
   const [openSearchModal, setOpenSearchModal] = useState(false);
   const navigate = useNavigate();
-  const axiosPrivate = useAxiosPrivate();
   const [selectedSite, setSelectedSite] = useState<any>();
-
+  const queryClient = useQueryClient();
   const {
     setValue,
     handleSubmit,
@@ -99,97 +92,43 @@ const NCRAssets = () => {
     });
   };
 
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
+  const onCreateAsset = async (assetData: AssetType) => {
+    const { data: response } = await AssetService.createAsset(assetData);
+    return response;
+  };
+
+  const mutation = useMutation(onCreateAsset, {
+    onSuccess: () => {
+      openNotificationWithIcon(
+        'success',
+        'Asset Created Successfully',
+        'Asset has been created successfully'
+      );
+      queryClient.invalidateQueries('assets');
+    },
+    onError: (error: any) => {
+      openNotificationWithIcon(
+        'error',
+        `${error?.response.data.message}`,
+        'Asset creation failed'
+      );
     },
   });
 
-  const onCreateAsset = async (assetData: any) => {
-    setCreateLoading(true);
-    axiosPrivate({
-      method: 'POST',
-      url: '/assets',
-      data: assetData,
-    })
-      .then((response) => {
-        openNotificationWithIcon(
-          'success',
-          'Success',
-          'Asset created successfully'
-        );
-        setCreateLoading(false);
-        setAddNewAssetOpen(!addNewAssetOpen);
-      })
-      .catch((error) => {
-        console.log(error?.response.data);
-        if (error.response.data.status === 400) {
-          openNotificationWithIcon(
-            'error',
-            `Error please check your form fields`,
-            'Asset creation failed'
-          );
-        } else {
-          openNotificationWithIcon(
-            'error',
-            `${error?.response.data.message}`,
-            'Asset creation failed'
-          );
-        }
-        setCreateLoading(false);
-      });
+  const onSubmit = (data: any) => {
+    mutation.mutate(data);
+    reset();
   };
 
   const getSingleAssetView = (assetID: string) => {
     navigate(`/ncr/assets/${assetID}`);
   };
 
-  const fetchCustomers = async (search: string, pageParams: any) => {
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: '/customers',
-        params: {
-          page: pageParams.current - 1,
-          size: pageParams.pageSize,
-        },
-      }).then((response) => {
-        setCustomers(response.data);
-        setLoading(false);
-        setTableParams({
-          pagination: {
-            current: pageParams.current,
-            pageSize: pageParams.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      });
-    } catch (error: any) {
-      console.log(error);
-      setLoading(false);
-    }
-  };
-
-  const setSelectedSiteAction = (site: any) => {
-    setSelectedSite(site.id);
-    setNewAsset({
-      ...newAsset!,
-      site: {
-        ...site.id,
-        id: site,
-      },
-    });
-    setOpenSearchModal(false);
-  };
-
-  useEffect(() => {
-    fetchCustomers('', tableParams.pagination);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const { data: customers, isLoading } = useQuery(['customers'], () =>
+    CustomerService.getCustomers(0, 20)
+  );
 
   const selectSiteForForm = (id: string) => {
-    console.log(id, 'id');
     setSelectedSite(id);
     setOpenSearchModal(false);
     setValue('site.id', id, { shouldValidate: true });
@@ -216,6 +155,7 @@ const NCRAssets = () => {
           searchFields={[
             { id: 'serviceMismatched=true', value: 'Revenue Leakage' },
             { id: 'status', value: 'Status' },
+            { id: 'actionRequired=true', value: 'Action Required' },
             { id: 'customerNbr', value: 'Customer Number' },
             { id: 'contractNbr', value: 'Contract Number' },
             { id: 'itemInstance', value: 'Item Instance' },
@@ -241,8 +181,8 @@ const NCRAssets = () => {
               type="primary"
               htmlType="submit"
               form="createAsset"
-              loading={createLoading}
               disabled={!isValid}
+              loading={createLoading}
               style={{ marginLeft: '10px' }}
             >
               Create Asset
@@ -252,7 +192,7 @@ const NCRAssets = () => {
       >
         {contextHolder}
 
-        <form id="createAsset" onSubmit={handleSubmit(onCreateAsset)}>
+        <form id="createAsset" onSubmit={handleSubmit(onSubmit)}>
           <Form.Item
             label={
               <span>
@@ -278,7 +218,7 @@ const NCRAssets = () => {
                       .indexOf(input.toLowerCase()) >= 0
                   }
                 >
-                  {customers?.map((customer: any) => (
+                  {customers?.data.map((customer: any) => (
                     <Select.Option key={customer.id} value={customer.id}>
                       {customer.customerName}
                     </Select.Option>
@@ -480,6 +420,49 @@ const NCRAssets = () => {
               <p role="alert">Owner is required</p>
             )}
           </Form.Item>
+          <Form.Item label="Retired">
+            <Controller
+              name="retired"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Select
+                  {...field}
+                  placeholder="Select Retired"
+                  defaultValue={field.value}
+                >
+                  <Select.Option value="true">True</Select.Option>
+                  <Select.Option value="false">False</Select.Option>
+                </Select>
+              )}
+            />
+            {errors.retired?.type === 'required' && (
+              <p role="alert">retired is required</p>
+            )}
+          </Form.Item>
+          <Form.Item
+            label={
+              <span>
+                <span>Active</span>
+                <span style={{ color: '#FF0000' }}> * </span>
+              </span>
+            }
+          >
+            <Controller
+              name="active"
+              control={control}
+              rules={{ required: true }}
+              render={({ field }) => (
+                <Select {...field} placeholder="Select Active">
+                  <Select.Option value="true">True</Select.Option>
+                  <Select.Option value="false">False</Select.Option>
+                </Select>
+              )}
+            />
+            {errors.active?.type === 'required' && (
+              <p role="alert">Active is required</p>
+            )}
+          </Form.Item>
           <Form.Item label="Scan Latitude">
             <Controller
               name="scanLatitude"
@@ -507,52 +490,6 @@ const NCRAssets = () => {
                 />
               )}
             />
-          </Form.Item>
-          <Form.Item
-            label={
-              <span>
-                <span>Retired</span>
-                <span style={{ color: '#FF0000' }}> * </span>
-              </span>
-            }
-          >
-            <Controller
-              name="retired"
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Select {...field} placeholder="Select Retired">
-                  <Select.Option value="true">True</Select.Option>
-                  <Select.Option value="false">False</Select.Option>
-                </Select>
-              )}
-            />
-            {errors.active?.type === 'required' && (
-              <p role="alert">Retired is required</p>
-            )}
-          </Form.Item>
-          <Form.Item
-            label={
-              <span>
-                <span>Active</span>
-                <span style={{ color: '#FF0000' }}> * </span>
-              </span>
-            }
-          >
-            <Controller
-              name="active"
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Select {...field} placeholder="Select Active">
-                  <Select.Option value="true">True</Select.Option>
-                  <Select.Option value="false">False</Select.Option>
-                </Select>
-              )}
-            />
-            {errors.active?.type === 'required' && (
-              <p role="alert">Active is required</p>
-            )}
           </Form.Item>
         </form>
       </Drawer>

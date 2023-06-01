@@ -13,9 +13,10 @@ import {
   notification,
   Select,
 } from 'antd';
-// eslint-disable-next-line import/no-extraneous-dependencies
 import { useForm, Controller } from 'react-hook-form';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
 
+import CustomerService from '../../../APIServices/CustomerService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../../models/CustomerType';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
@@ -24,10 +25,8 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const NCRCustomers = () => {
   const [addNewCustomerOpen, setAddNewCustomerOpen] = useState(false);
-  const [createLoading, setCreateLoading] = useState(false);
-  const [data, setData] = useState<CustomerType[]>();
   const [api, contextHolder] = notification.useNotification();
-  const axiosPrivate = useAxiosPrivate();
+  const queryClient = useQueryClient();
   const {
     handleSubmit,
     control,
@@ -67,31 +66,32 @@ const NCRCustomers = () => {
     });
   };
 
-  const onCreateCustomer = async (formData: any) => {
-    setCreateLoading(true);
-    axiosPrivate({
-      method: 'POST',
-      url: '/customers',
-      data: formData,
-    })
-      .then((response) => {
-        setCreateLoading(false);
-        openNotificationWithIcon(
-          'success',
-          'Success',
-          'Customer created successfully'
-        );
-        reset();
-      })
-      .catch((error) => {
-        console.log(error?.response.data);
-        openNotificationWithIcon(
-          'error',
-          `${error?.response.data.message}`,
-          'Customer creation failed'
-        );
-        setCreateLoading(false);
-      });
+  const onCreateCustomer = async (formData: CustomerType) => {
+    const { data: response } = await CustomerService.createCustomer(formData);
+    return response;
+  };
+
+  const mutation = useMutation(onCreateCustomer, {
+    onSuccess: () => {
+      openNotificationWithIcon(
+        'success',
+        'Success',
+        'Customer created successfully'
+      );
+      queryClient.invalidateQueries('customers');
+    },
+    onError: (error: any) => {
+      openNotificationWithIcon(
+        'error',
+        `${error?.response.data.message}`,
+        'Customer creation failed'
+      );
+    },
+  });
+
+  const onSubmit = (data: any) => {
+    mutation.mutate(data);
+    reset();
   };
 
   return (
@@ -131,8 +131,8 @@ const NCRCustomers = () => {
               type="primary"
               htmlType="submit"
               form="createCustomer"
-              loading={createLoading}
               disabled={!isValid}
+              loading={!!mutation.isLoading}
               style={{ marginLeft: '10px' }}
             >
               Create Customer
@@ -142,7 +142,7 @@ const NCRCustomers = () => {
       >
         {contextHolder}
 
-        <form id="createCustomer" onSubmit={handleSubmit(onCreateCustomer)}>
+        <form id="createCustomer" onSubmit={handleSubmit(onSubmit)}>
           <Form.Item
             label={
               <span>

@@ -29,9 +29,12 @@ import {
 import { FilterValue } from 'antd/lib/table/interface';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { Controller, useForm } from 'react-hook-form';
+import { Mutation, useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import './SingleAsset.scss';
+import AssetService from '../../../APIServices/AssetService';
+import ContractService from '../../../APIServices/ContractService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -43,6 +46,7 @@ import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import ClientSitesTable from '../../NCRClient/ClientSitesTable/ClientSitesTable';
+import RetireAsset from '../../RetireAsset/RetireAsset';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
@@ -61,7 +65,6 @@ const SingleAsset = () => {
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
   const [pendingItems, setPendingItems] = useState<[]>([]);
   const [loadingItems, setLoadingItems] = useState(false);
-  const [singleAsset, setSingleAsset] = useState<AssetType>()!;
   const assetID: string = window.location.pathname.split('/').pop()!;
   const [loading, setLoading] = useState(false);
   const [loadingDelete, setLoadingDelete] = useState(false);
@@ -76,12 +79,7 @@ const SingleAsset = () => {
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
+  const queryClient = useQueryClient();
 
   const {
     setValue,
@@ -96,69 +94,22 @@ const SingleAsset = () => {
     setOpenUpdateAssetModal(false);
   };
 
-  const fetchServiceData = async (contractID: string, pageParams: any) => {
-    setLoadingServices(true);
-    if (contractID !== undefined) {
-      try {
-        axiosPrivate({
-          method: 'GET',
-          url: `contracts/${contractID}/services`,
-          params: {
-            page: pageParams!.current - 1,
-            size: pageParams?.pageSize,
-          },
-        }).then((response) => {
-          setServiceData(response.data);
-          setLoadingServices(false);
-          setTableParams({
-            pagination: {
-              current: tableParams.pagination!.current! - 1,
-              pageSize: tableParams.pagination?.pageSize,
-              total: Number(response.headers['x-total-count']),
-            },
-          });
-        });
-      } catch (error: any) {
-        console.log(error);
-        setServiceData([]);
-        setLoadingServices(false);
-      }
-    }
-  };
-
-  const getPendingItems = async (value: string) => {
-    setLoadingItems(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `assets/${value}/pending-action`,
-      }).then((response) => {
-        setPendingItems(response.data);
-        setLoadingItems(false);
-      });
-    } catch (error) {
-      setLoadingItems(false);
-      console.log(error);
-    }
-  };
-
-  const fetchSingleAsset = async () => {
-    try {
+  const { data: singleAsset, isLoading } = useQuery(
+    ['singleAsset', assetID],
+    () =>
       axiosPrivate({
         method: 'GET',
         url: `/assets/${assetID}`,
-      }).then((response) => {
-        setSingleAsset(response.data);
-        getPendingItems(response.data.id);
-        fetchServiceData(response.data.contract.id, tableParams.pagination);
-      });
-    } catch (error) {
-      console.log(error);
-    }
-  };
+      })
+        .then((res) => {
+          return res.data;
+        })
+        .catch((error) => {
+          console.log(error);
+        })
+  );
 
   const selectSiteForForm = (id: string) => {
-    console.log(id, 'id');
     setSelectedSite(id);
     setOpenSearchModal(false);
     setValue('site.id', id, { shouldValidate: true });
@@ -173,15 +124,7 @@ const SingleAsset = () => {
     {
       label: 'Pending Tasks',
       key: 'pending-tasks',
-      children: (
-        <AssetPendingTasks
-          assetID={singleAsset?.id!}
-          singleAsset={singleAsset!}
-          tab={current}
-          getSingleAsset={fetchSingleAsset}
-          updated={updated}
-        />
-      ),
+      children: <AssetPendingTasks assetId={singleAsset?.id} />,
     },
     {
       label: 'Entitlements',
@@ -217,59 +160,16 @@ const SingleAsset = () => {
     setCurrent(tabID);
   };
 
-  useEffect(() => {
-    fetchSingleAsset();
-  }, []);
-
-  const deleteAsset = async () => {
-    setLoadingDelete(true);
-
-    axiosPrivate({
-      method: 'PATCH',
-      url: `/assets/${assetID}/retire`,
-    })
-      .then((response) => {
-        setTimeout(() => {
-          setOpenRetireAssetModal(false);
-          setLoadingDelete(false);
-        }, 3000);
-        openNotificationWithIcon(
-          'success',
-          'Success',
-          'Asset retire successful'
-        );
-      })
-      .catch((error) => {
-        setLoadingDelete(false);
-        openNotificationWithIcon('error', 'Failed', 'Asset retire failed');
-      });
-  };
-
-  const updateAsset = async (assetData: any) => {
-    axiosPrivate({
-      method: 'PUT',
-      url: `/assets/${assetID}`,
-      data: { ...singleAsset, ...assetData },
-    })
-      .then((response) => {
-        openNotificationWithIcon(
-          'success',
-          'Success',
-          'Asset update submitted for review'
-        );
-        setLoading(false);
-        setUpdated(true);
-        // fetchSingleAsset();
-      })
-      .catch((error) => {
-        openNotificationWithIcon(
-          'error',
-          `Failed: ${error.response.message}`,
-          'Asset update failed'
-        );
-        setLoading(false);
-        console.log(error, 'error called');
-      });
+  const onUpdateAsset = async (data: any) => {
+    try {
+      const { data: response } = await AssetService.updateAsset(data);
+      openNotificationWithIcon('success', 'Success', 'Asset update successful');
+      queryClient.invalidateQueries('assets');
+      return response;
+    } catch (error) {
+      openNotificationWithIcon('error', 'Failed', 'Asset update failed');
+      throw error;
+    }
   };
 
   const convertDate = (date: any) => {
@@ -456,6 +356,12 @@ const SingleAsset = () => {
         />
         <br />
       </Col>
+
+      <RetireAsset
+        openRetireAssetModal={openRetireAssetModal}
+        singleAsset={singleAsset}
+        pendingItems={pendingItems}
+      />
       <Drawer
         title="Update Asset"
         open={openUpdateAssetModal}
@@ -480,7 +386,7 @@ const SingleAsset = () => {
           </Button>,
         ]}
       >
-        <form id="updateAsset" onSubmit={handleSubmit(updateAsset)}>
+        <form id="updateAsset" onSubmit={handleSubmit(onUpdateAsset)}>
           <Form.Item
             label={
               <span>
@@ -767,80 +673,6 @@ const SingleAsset = () => {
           isCustomer
         />
       </Modal>
-      <Modal
-        title="Retire Asset"
-        open={openRetireAssetModal}
-        onCancel={() => setOpenRetireAssetModal(false)}
-        footer={[
-          <Button
-            key="back"
-            size="large"
-            onClick={() => setOpenRetireAssetModal(false)}
-          >
-            Cancel
-          </Button>,
-          <Button
-            key="submit"
-            type="primary"
-            size="large"
-            danger
-            loading={loadingDelete}
-            onClick={() => deleteAsset()}
-            disabled={!(pendingItems.length === 0)}
-          >
-            Retire Asset
-          </Button>,
-        ]}
-      >
-        <div>
-          {pendingItems.length === 0 ? (
-            <div>
-              <CheckCircleOutlined
-                style={{
-                  fontSize: '40px',
-                  color: 'green',
-                  marginLeft: '215px',
-                }}
-              />
-              <h1 style={{ fontSize: '15px', textAlign: 'center' }}>
-                No pending tasks on this asset, able to safely retire
-              </h1>
-            </div>
-          ) : (
-            <AssetPendingTasks
-              assetID={singleAsset?.id!}
-              tab={current}
-              getSingleAsset={fetchSingleAsset}
-              updated={updated}
-              singleAsset={singleAsset}
-            />
-          )}
-          <br />
-          <br />
-          {pendingItems.length === 0 ? (
-            <div>
-              <h1 style={{ fontSize: '15px' }}>
-                <ExclamationCircleOutlined
-                  style={{ marginRight: '10px', color: 'red' }}
-                />
-                Are you sure you want to Remove these ATM(s)? This action will
-                remove the selected ATMs and all associated information from the
-                ledger. This action cannot be undone!
-              </h1>
-            </div>
-          ) : (
-            <div>
-              <h1 style={{ fontSize: '15px' }}>
-                <ExclamationCircleOutlined
-                  style={{ marginRight: '10px', color: 'red' }}
-                />
-                Cannot retire this asset, there are still remaining pending
-                tasks.
-              </h1>
-            </div>
-          )}
-        </div>
-      </Modal>{' '}
       <Modal
         title="Asset Contracts"
         open={openContractsModal}

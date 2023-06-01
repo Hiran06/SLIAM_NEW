@@ -1,0 +1,74 @@
+import { axiosPrivate } from '../api/axios';
+import { AssetType } from '../models/AssetType';
+
+export default class AssetService {
+  static async getAssets(page: number, size: number, filters?: string) {
+    return axiosPrivate({
+      url: `/assets${filters ? `?${filters}` : ''}`,
+      method: 'GET',
+      params: {
+        page,
+        size,
+      },
+    });
+  }
+
+  static async getAssetById(id: string) {
+    return axiosPrivate({
+      url: `/assets/${id}`,
+      method: 'GET',
+    });
+  }
+
+  static async createAsset(asset: AssetType) {
+    return axiosPrivate({
+      url: `/assets`,
+      method: 'POST',
+      data: asset,
+    });
+  }
+
+  static async updateAsset(asset: AssetType) {
+    return axiosPrivate({
+      url: `/assets/${asset.id}`,
+      method: 'PUT',
+      data: asset,
+    });
+  }
+
+  static async deleteAsset(id: string) {
+    return axiosPrivate({
+      url: `/assets/${id}`,
+      method: 'DELETE',
+    });
+  }
+
+  static async retireAsset(id: string) {
+    return axiosPrivate({
+      url: `/assets/${id}/retire`,
+      method: 'PATCH',
+    });
+  }
+
+  static async getPendingItems(id: string, page: number, size: number) {
+    return axiosPrivate({
+      url: `/assets/${id}/pending-action`,
+      method: 'GET',
+      params: {
+        page,
+        size,
+      },
+    });
+  }
+
+  static async getAssetHistory(id: string, page: number, size: number) {
+    return axiosPrivate({
+      url: `/assets/${id}/history`,
+      method: 'GET',
+      params: {
+        page,
+        size,
+      },
+    });
+  }
+}

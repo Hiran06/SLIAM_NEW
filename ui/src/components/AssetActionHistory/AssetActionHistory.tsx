@@ -5,7 +5,9 @@ import React, { useState, useEffect } from 'react';
 import { Card, Col, Row, Table, TablePaginationConfig, Tag } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { FilterValue } from 'antd/lib/table/interface';
+import { useQuery } from 'react-query';
 
+import AssetService from '../../APIServices/AssetService';
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import { AssetMoveHistoryType } from '../../models/AssetMoveHistoryType';
 import { AssetType } from '../../models/AssetType';
@@ -40,58 +42,46 @@ type ActionType = {
   softwareKeyId: string;
   status: string;
   updatedAt: string;
+  locationUpdated: boolean;
+  contractUpdated: boolean;
+  ownerUpdated: boolean;
+  serviceUpdated: boolean;
 };
 
 const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   singleAsset,
   tab,
 }) => {
-  const [assetHistory, setAssetHistory] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
-  const axiosPrivate = useAxiosPrivate();
-  const getAssetHistory = async (pageParams: any, filters?: any) => {
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `assets/${singleAsset.id!}/history`,
-        params: {
-          filters,
-          page: pageParams.current - 1,
-          pageSize: pageParams.pageSize,
-        },
-      }).then((response) => {
-        setAssetHistory(response.data);
-        setTableParams({
-          pagination: {
-            current: pageParams.current,
-            pageSize: pageParams.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      });
-    } catch (error) {
-      setAssetHistory([]);
-      console.log(error);
-    }
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+
+  const { data: assetHistory, isLoading } = useQuery(
+    ['assetHistory', page, pageSize, singleAsset],
+    () => AssetService.getAssetHistory(singleAsset.id, page, pageSize)
+  );
+
+  const handleChange = (pagination: any) => {
+    setPage(pagination.current - 1);
+    setPageSize(pagination.pageSize);
   };
 
-  useEffect(() => {
-    if (tab === 'asset-history') {
-      getAssetHistory(tableParams.pagination);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab]);
+  function formatDateTime(dateTimeString: any) {
+    const dateTime = new Date(dateTimeString);
 
-  const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[1] + p[2] + p[0]);
-  };
+    const month = String(dateTime.getMonth() + 1).padStart(2, '0');
+    const day = String(dateTime.getDate()).padStart(2, '0');
+    const year = dateTime.getFullYear();
+    const time = dateTime.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+
+    const formattedDate = `${month}/${day}/${year}`;
+    const sortableTime = dateTime.getTime();
+
+    return { date: formattedDate, sortableTime, time };
+  }
 
   const columns: ColumnsType<ActionType> = [
     {
@@ -99,30 +89,90 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
       dataIndex: 'actionOwner',
       key: 'actionOwner',
     },
-    // {
-    //   title: 'Services',
-    //   dataIndex: 'services',
-    //   key: 'services',
-    //   render: (services: string[]) => {
-    //     if (services.length > 0 && services !== undefined) {
-    //       return (
-    //         services.map((service, index) => {
-    //           return (
-    //             // eslint-disable-next-line react/no-array-index-key
-    //             <Tag key={index}>{service}</Tag>
-    //           );
-    //         }),
-    //         (<></>)
-    //       );
-    //     }
-    //   },
-    // },
-    // {
-    //   title: 'Site',
-    //   dataIndex: 'site',
-    //   key: 'site',
-    //   // render: (site: SiteType) => <>{site.id}</>,
-    // },
+    {
+      title: 'Contract Update',
+      dataIndex: 'contractUpdated',
+      key: 'contractUpdated',
+      render: (text, { contractUpdated }) => {
+        let color = 'green';
+        if (contractUpdated === true) {
+          color = 'purple';
+          text = 'Contract Updated';
+        } else {
+          color = 'green';
+          text = 'false';
+        }
+
+        return (
+          <Tag color={color} key={text} style={{ textTransform: 'capitalize' }}>
+            {text}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Location Update',
+      dataIndex: 'locationUpdated',
+      key: 'locationUpdated',
+      render: (text, { locationUpdated }) => {
+        let color = 'green';
+        if (locationUpdated === true) {
+          color = 'purple';
+          text = 'Auto Moved';
+        } else {
+          color = 'green';
+          text = 'false';
+        }
+
+        return (
+          <Tag color={color} key={text} style={{ textTransform: 'capitalize' }}>
+            {text}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Owner Update',
+      dataIndex: 'ownerUpdated',
+      key: 'ownerUpdated',
+      render: (text, { ownerUpdated }) => {
+        let color = 'green';
+        if (ownerUpdated === true) {
+          color = 'purple';
+          text = 'Owner Updated';
+        } else {
+          color = 'green';
+          text = 'false';
+        }
+
+        return (
+          <Tag color={color} key={text} style={{ textTransform: 'capitalize' }}>
+            {text}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Service Update',
+      dataIndex: 'serviceUpdated',
+      key: 'serviceUpdated',
+      render: (text, { serviceUpdated }) => {
+        let color = 'green';
+        if (serviceUpdated) {
+          color = 'purple';
+          text = 'Service Updated';
+        } else {
+          color = 'green';
+          text = 'false';
+        }
+
+        return (
+          <Tag color={color} key={text} style={{ textTransform: 'capitalize' }}>
+            {text}
+          </Tag>
+        );
+      },
+    },
     {
       title: 'Status',
       dataIndex: 'status',
@@ -133,11 +183,14 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
           color = 'volcano';
         }
         if (status === 'PendingApproval') {
-          color = 'blue';
+          color = 'yellow';
           text = 'Pending Approval';
         }
-        if (status === 'service change') {
-          color = 'yellow';
+        if (status === 'serviceChange') {
+          color = 'green';
+        }
+        if (status === 'Initialized') {
+          color = 'blue';
         }
         return (
           <Tag
@@ -155,11 +208,11 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
       dataIndex: 'updatedAt',
       key: 'updatedAt',
       sortDirections: ['descend', 'ascend'],
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
+      render: (time: any) => {
+        const formattedDateTime = formatDateTime(time);
+        return formattedDateTime.date;
       },
-      sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
+      sorter: (a: any, b: any) => a.updatedAt! - b.updatedAt!,
     },
   ];
 
@@ -170,9 +223,15 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
           <Table
             columns={columns}
             rowKey={(record) => record.historyStateId!}
-            dataSource={assetHistory}
-            pagination={tableParams.pagination}
-            loading={loading}
+            dataSource={assetHistory?.data}
+            onChange={handleChange}
+            loading={isLoading}
+            pagination={{
+              defaultPageSize: 10,
+              total: Number(assetHistory?.headers['x-total-count']),
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+            }}
           />
         </Card>
       </Col>
