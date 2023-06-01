@@ -5,6 +5,7 @@ import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.Column
 
@@ -18,9 +19,9 @@ data class AssetDto(
     val productId: String? = null,
     val serialNbr: String? = null,
     val softwareKeyId: String? = null,
-    val retired: Boolean? = null,
+    val retired: Boolean = false,
     val status: AssetStatus? = AssetStatus.PendingApproval,
-    val atDestination: Boolean? = null,
+    val atDestination: Boolean = false,
     val createdBy: String? = null,
     val updatedBy: String? = null,
     val createdAt: LocalDateTime? = null,
@@ -34,6 +35,9 @@ data class AssetDto(
     val contracts: List<ContractDto> = emptyList(),
     val services: List<EntitlementDto> = emptyList(),
     val ledgerId: String? = null,
+    val installedAddress: String? = null,
+    val installedTs: LocalDateTime? = null,
+    val lastScannedTimeStamp: LocalDate? = null,
 
     val actionRequired: Boolean = false,
     val locationMismatched: Boolean = false,
@@ -56,8 +60,9 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     manufacturer = manufacturer!!,
     productId = productId!!,
     serialNbr = serialNbr!!,
+    assetClass = productId.split("-")[0],
     softwareKeyId = softwareKeyId,
-    isretired = retired!!,
+    isretired = retired,
     status = status!!,
     atDestination = atDestination,
     createdBy = createdBy,
@@ -71,7 +76,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     customer = customer?.id?.let{Customer(id = customer.id)},
     serviceProvider = serviceProvider?.id?.let{ServiceProvider(id = serviceProvider.id)},
     site = if(site?.id != null && customer?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy, customer?.id!!) },
-    entitlements = services.map{Entitlement(it.id, it.serviceNbr, null, id)}.toMutableSet()
+    entitlements = services.map{Entitlement(id = it.id, serviceNbr = it.serviceNbr, assetId = id)}.toMutableSet()
 )
 
 fun Asset.toAssetDto(): AssetDto {
@@ -105,6 +110,9 @@ fun Asset.toAssetDto(): AssetDto {
         serviceMismatched = serviceMismatched,
         mismatchedContractNos = mismatchedContractNbrs?.split(","),
         autoMoved = autoMoved,
-        newLocationScan = newLocationScan
+        newLocationScan = newLocationScan,
+        installedAddress = installedAddress,
+        installedTs = installedTs,
+        lastScannedTimeStamp = lastScannedTimeStamp
     )
 }

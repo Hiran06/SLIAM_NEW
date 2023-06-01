@@ -2,6 +2,7 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
+import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -38,8 +39,12 @@ object ProposeAssetRetireFlow {
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
-            if(repository.isPendingAssetProposalExist(UUID.fromString(assetId))){
-                return FlowResult.Error(StatusCode.OPEN_PROPOSAL_EXIST, null, "Can not Retire. Open Proposal Exist for Asset ID: $assetId")
+            if (repository.isPendingAssetProposalExist(UUID.fromString(assetId))) {
+                return FlowResult.Error(
+                    StatusCode.OPEN_PROPOSAL_EXIST,
+                    null,
+                    "Can not Retire. Open Proposal Exist for Asset ID: $assetId"
+                )
             }
 
             // Creating the output.
@@ -51,12 +56,16 @@ object ProposeAssetRetireFlow {
                 softwareKeyId = null,
                 customerId = inputAssetState.customerId,
                 siteId = null,
-                atDestination = null,
-                retired = null,
+                atDestination = false,
+                retired = false,
                 services = emptyList(),
                 contracts = emptyList(),
                 proposer = ourIdentity,
-                proposee = if(ourIdentity == client){ ncr } else { client },
+                proposee = if (ourIdentity == client) {
+                    ncr
+                } else {
+                    client
+                },
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
@@ -74,7 +83,7 @@ object ProposeAssetRetireFlow {
                 .addInputState(inputAssetStateAndRef)
                 .addOutputState(outputAssetState, AssetContract.ID)
                 .addOutputState(outputProposalState)
-                .addCommand(AssetContract.Commands.ProposeRetire(), listOf(ncr.owningKey, client.owningKey))
+                .addCommand(AssetProposalContract.Commands.ProposeRetire(), listOf(ncr.owningKey, client.owningKey))
 
             // Verify that the transaction is valid.
             txBuilder.verify(serviceHub)

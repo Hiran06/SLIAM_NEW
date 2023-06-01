@@ -27,9 +27,14 @@ object IssueAssetFlow {
             logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val assetStateRef : StateAndRef<AssetState>? = ledgerRepository.findAssetStateAndRefByProductIdAndSerialNo(assetData.productId, assetData.serialNbr)
-            if(assetStateRef != null){
-                return FlowResult.Error(StatusCode.DUPLICATE_ASSET, null, assetStateRef.state.data.linearId.id.toString())
+            val assetStateRef: StateAndRef<AssetState>? =
+                ledgerRepository.findAssetStateAndRefByProductIdAndSerialNo(assetData.productId, assetData.serialNbr)
+            if (assetStateRef != null) {
+                return FlowResult.Error(
+                    StatusCode.DUPLICATE_ASSET,
+                    null,
+                    assetStateRef.state.data.linearId.id.toString()
+                )
             }
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
@@ -53,7 +58,7 @@ object IssueAssetFlow {
                 siteId = assetData.siteId,
                 locationUpdated = false,
                 atDestination = false,
-                retired = assetData.retired!!,
+                retired = assetData.retired,
                 contractUpdated = false,
                 serviceUpdated = false,
                 ownerUpdated = false,
@@ -68,7 +73,7 @@ object IssueAssetFlow {
             lateinit var txBuilder: TransactionBuilder
             try {
                 txBuilder = TransactionBuilder(notary)
-                    .addCommand(AssetContract.Commands.Initialized() , listOf(ncr.owningKey, client.owningKey))
+                    .addCommand(AssetContract.Commands.Initialized(), listOf(ncr.owningKey, client.owningKey))
                     .addOutputState(outputAsset)
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {

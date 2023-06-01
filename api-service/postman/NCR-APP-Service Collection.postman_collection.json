@@ -725,7 +725,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"ncrSiteId\": \"{{$randomInt}}{{$randomInt}}\",\n    \"customerId\": \"{{customerId}}\",\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corp\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Verified\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": [{{$randomLatitude}}, {{$randomLongitude}}],\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
+							"raw": "{\n    \"ncrSiteId\": \"{{$randomInt}}{{$randomInt}}\",\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"name\": \"{{siteName}}\",\n    \"originalCorp\": \"Test Corp\",\n    \"branchNo\": \"{{branchNo}}\",\n    \"siteStatus\": \"Verified\",\n    \"sitePulse\": \"\",\n    \"siteDuns\": \"\",\n    \"addressLine1\": \"{{siteAddressline1}}\",\n    \"addressLine2\": \"{{siteAddressline2}}\",\n    \"city\": \"{{siteCity}}\",\n    \"state\": \"{{siteState}}\",\n    \"province\": \"{{siteState}}\",\n    \"postalCode\": \"{{sitePostalcode}}\",\n    \"country\": \"US\",\n    \"geotag\": [{{$randomLatitude}}, {{$randomLongitude}}],\n    \"serviceLocationCode\": \"{{serviceLocationCode}}\",\n    \"siteUsage\": \"\",\n    \"channelOrgCode\": \"CH-32593\",\n    \"sitePrefLang\": \"EN\"\n }",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -930,7 +930,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"Test manufacturer\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"Test Corp\",\n    \"scanLatitude\":\"16.903257\",\n    \"scanLongitude\":\"-80.578154\",\n    \"retired\": false,\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"serviceProvider\":null,\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    }, \n    \"services\": [\n        {\"serviceNbr\": \"45985804\"},\n        {\"serviceNbr\": \"6824350\"}\n    ]\n}",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"Test manufacturer\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"Test Corp\",\n    \"scanLatitude\":\"16.903257\",\n    \"scanLongitude\":\"-80.578154\",\n    \"retired\": false,\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"serviceProvider\":null,\n    \"site\": null, \n    \"services\": [\n        {\"serviceNbr\": \"45985804\"},\n        {\"serviceNbr\": \"6824350\"}\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1083,13 +1083,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/history?customerId&status&locationUpdated=&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
+							"raw": "{{url}}/assets/f8bf1534-876a-4b91-a4c2-a6ae3c49bd82/history?customerId&status&locationUpdated=&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"assets",
-								"{{assetId}}",
+								"f8bf1534-876a-4b91-a4c2-a6ae3c49bd82",
 								"history"
 							],
 							"query": [
@@ -1822,7 +1822,7 @@
 					"response": []
 				},
 				{
-					"name": "v2.ServiceContract-Extract Bulk Import",
+					"name": "v2.Install-Base-Asset Import",
 					"event": [
 						{
 							"listen": "prerequest",
@@ -1853,19 +1853,19 @@
 									"key": "file",
 									"contentType": "",
 									"type": "file",
-									"src": []
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/v3.0/Import/IB Extract/IB-extract-sample.csv"
 								}
 							]
 						},
 						"url": {
-							"raw": "{{url}}/impex/import/service-contracts",
+							"raw": "{{url}}/impex/import/asset-install-base",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"impex",
 								"import",
-								"service-contracts"
+								"asset-install-base"
 							]
 						}
 					},
@@ -1916,6 +1916,56 @@
 								"impex",
 								"import",
 								"asset-geotag-scan"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "v2.MCN-Data-Extract-Upload",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"contentType": "",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/v3.0/Import/MCN/574_MCN_data_extract_limited.csv"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/mcn-data-extract",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"mcn-data-extract"
 							]
 						}
 					},
@@ -2586,6 +2636,58 @@
 								"protocol",
 								"openid-connect",
 								"logout"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "X-AccountResetPassword",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJLVEJmU2V1U2tRN1dSN0tsQWhHWi0tb2xheWRvaTJZWF9wTGFzWjY4R1owIn0.eyJleHAiOjE2ODM5MTY2MTgsImlhdCI6MTY4MzkxNjMxOCwianRpIjoiMTFjMDQ1MDktNDc4Mi00YzI3LTg2ZGQtNDY3MDJlYzY2MTVhIiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MjgwL3JlYWxtcy9uY3IiLCJhdWQiOlsicmVhbG0tbWFuYWdlbWVudCIsImFjY291bnQiXSwic3ViIjoiNmUyZGQ4OWItNTRmMi00ZmY0LTkwMjktZDYxMWQ0YTNhNmRmIiwidHlwIjoiQmVhcmVyIiwiYXpwIjoibmNyLWNsaWVudCIsInNlc3Npb25fc3RhdGUiOiI0NTVhMGE4OC0xOTFkLTRjMjItYTcwMS1hNzFkMjUwZWNiYTciLCJhY3IiOiIxIiwicmVhbG1fYWNjZXNzIjp7InJvbGVzIjpbIm9mZmxpbmVfYWNjZXNzIiwiZGVmYXVsdC1yb2xlcy1uY3IiLCJ1bWFfYXV0aG9yaXphdGlvbiIsIm5jci1hZG1pbiJdfSwicmVzb3VyY2VfYWNjZXNzIjp7InJlYWxtLW1hbmFnZW1lbnQiOnsicm9sZXMiOlsibWFuYWdlLXJlYWxtIiwibWFuYWdlLXVzZXJzIiwidmlldy11c2VycyIsInF1ZXJ5LWdyb3VwcyIsInF1ZXJ5LXVzZXJzIl19LCJhY2NvdW50Ijp7InJvbGVzIjpbIm1hbmFnZS1hY2NvdW50IiwibWFuYWdlLWFjY291bnQtbGlua3MiLCJ2aWV3LXByb2ZpbGUiXX19LCJzY29wZSI6ImVtYWlsIHByb2ZpbGUiLCJzaWQiOiI0NTVhMGE4OC0xOTFkLTRjMjItYTcwMS1hNzFkMjUwZWNiYTciLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwibmFtZSI6IkFkbWluIDQzdGV0IiwicHJlZmVycmVkX3VzZXJuYW1lIjoibmNyLWFkbWluIiwibG9jYWxlIjoiZW4iLCJnaXZlbl9uYW1lIjoiQWRtaW4iLCJmYW1pbHlfbmFtZSI6IjQzdGV0IiwiZW1haWwiOiJhZG1pbkBuY3IuY29tIn0.BzKFa4tN9e5qiQbXKHobtiHTuKZ0Dkpc8Sg90uIFFhjPHQB23tr3bpuiFcpI6A57xJCVvYlcWGdqowibd7bVrOKE_uSH-ex5eYejEvKHFADDeT250IWdK6C7KPlWeQdnpoCmRQy78vvBPLVotscNRw_Vqs0XPB0PMSoU1tvvtKvsYZZq9-Awq-CYGywn9n1qAhsvqYJNeCs_6bAAWjFvDOVH9JkdIX0uI0ybzDD5e0xwnJNKIG6--yYVgqKtstNJC1nzuD1tw4Q15ywnEe80RuKypuBt9O46P1DoT0_KyeGtcU3IkCh3EwZdHHlxoClDy8ak5FUBHbp4DSXbVdakKQ",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"currentPassword\": \"password\",\n    \"newPassword\": \"newPassword\",\n    \"confirmation\": \"newPassword\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "http://localhost:8280/realms/ncr/account/credentials",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8280",
+							"path": [
+								"realms",
+								"ncr",
+								"account",
+								"credentials"
 							]
 						}
 					},

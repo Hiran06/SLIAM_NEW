@@ -2,6 +2,7 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
+import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -32,9 +33,14 @@ object ProposeAssetIssuanceFlow {
             logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val assetStateRef : StateAndRef<AssetState>? = ledgerRepository.findAssetStateAndRefByProductIdAndSerialNo(assetData.productId, assetData.serialNbr)
-            if(assetStateRef != null){
-                return FlowResult.Error(StatusCode.DUPLICATE_ASSET, null, "ASSET ID: "+assetStateRef.state.data.assetId.toString())
+            val assetStateRef: StateAndRef<AssetState>? =
+                ledgerRepository.findAssetStateAndRefByProductIdAndSerialNo(assetData.productId, assetData.serialNbr)
+            if (assetStateRef != null) {
+                return FlowResult.Error(
+                    StatusCode.DUPLICATE_ASSET,
+                    null,
+                    "ASSET ID: " + assetStateRef.state.data.assetId.toString()
+                )
             }
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
@@ -57,7 +63,7 @@ object ProposeAssetIssuanceFlow {
                 previousSiteNbr = assetData.previousSiteNbr,
                 locationUpdated = false,
                 atDestination = false,
-                retired = assetData.retired!!,
+                retired = assetData.retired,
                 contractUpdated = false,
                 serviceUpdated = false,
                 ownerUpdated = false,
@@ -82,7 +88,11 @@ object ProposeAssetIssuanceFlow {
                 services = assetData.services,
                 contracts = assetData.contracts,
                 proposer = ourIdentity,
-                proposee = if(ourIdentity == client){ ncr } else { client },
+                proposee = if (ourIdentity == client) {
+                    ncr
+                } else {
+                    client
+                },
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
@@ -92,7 +102,7 @@ object ProposeAssetIssuanceFlow {
             lateinit var txBuilder: TransactionBuilder
             try {
                 txBuilder = TransactionBuilder(notary)
-                    .addCommand(AssetContract.Commands.ProposeIssue(), listOf(ncr.owningKey, client.owningKey))
+                    .addCommand(AssetProposalContract.Commands.ProposeIssue(), listOf(ncr.owningKey, client.owningKey))
                     .addOutputState(outputProposalState)
                     .addOutputState(outputAsset)
                 txBuilder.verify(serviceHub)

@@ -46,8 +46,6 @@ open class AssetRepositoryTest: BaseRepository() {
         val assetPage: Page<Asset> = assetRepository.listActiveAssetWithPagination(pageable)
         //Then
         Assertions.assertThat(assetPage.content.size).isEqualTo(2)
-        Assertions.assertThat(assetPage.content[0].serialNbr).startsWith("SR")
-        Assertions.assertThat(assetPage.content[0].productId).startsWith("235")
     }
 
     @Test

@@ -1,0 +1,12 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="PY" id="addColumn-automve-loc-scan-install-add-ts">
+        <addColumn tableName="ASSETS">
+            <column name="LAST_SCAN_TS" type="TIMESTAMP" />
+            <column name="ASSET_CLASS" type="VARCHAR2(6)" />
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

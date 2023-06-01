@@ -14,8 +14,8 @@ class AssetContractTest {
 
     private val ledgerServices: MockServices = MockServices(listOf("com.r3.ncr.cordapp"))
 
-    var ncr = TestIdentity(CordaX500Name("NCR", "NCR", "US"))
-    var client = TestIdentity(CordaX500Name("Client", "NCR", "US"))
+    var ncr = TestIdentity(CordaX500Name("NCR", "London", "GB"))
+    var client = TestIdentity(CordaX500Name("Client", "London", "GB"))
 
     @Test
     fun propose_issue_command_fails_with_input_state() {
@@ -29,7 +29,7 @@ class AssetContractTest {
                 output(AssetContract.ID, proposalState)
                 output(AssetContract.ID, assetState)
 
-                command(ncr.publicKey, AssetContract.Commands.ProposeIssue())
+                command(ncr.publicKey, AssetProposalContract.Commands.ProposeIssue())
                 fails()
             }
         }
@@ -45,7 +45,7 @@ class AssetContractTest {
                 //failing transaction
                 output(AssetContract.ID, assetProposalState)
                 output(AssetContract.ID, assetState)
-                command(ncr.publicKey, AssetContract.Commands.ProposeIssue())
+                command(ncr.publicKey, AssetProposalContract.Commands.ProposeIssue())
                 verifies()
             }
         }

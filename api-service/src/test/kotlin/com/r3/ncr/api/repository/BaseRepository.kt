@@ -15,14 +15,14 @@ open class BaseRepository {
             itemInstance = "CR-"+Random().nextInt(),
             productId = "235-"+Random().nextInt(9999999)+"-"+Random().nextInt(99999999),
             serialNbr = "SR-"+ Random().nextInt(99999999)+"-"+Random().nextInt(99999999),
-            softwareKeyId = "v1.02",
             createdAt = LocalDateTime.now(),
             updatedAt = LocalDateTime.now(),
             atDestination = false,
             createdBy = "0",
             customer = null,
             isretired = false,
-            updatedBy = "0"
+            updatedBy = "0",
+            softwareKeyId = "v1.02"
         )
     }
 

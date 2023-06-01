@@ -1,6 +1,6 @@
 package com.r3.ncr.cordapp.states.asset
 
-import com.r3.ncr.cordapp.contracts.AssetContract
+import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import net.corda.core.contracts.*
 import net.corda.core.identity.Party
@@ -11,7 +11,7 @@ import net.corda.core.serialization.CordaSerializable
 import java.time.LocalDateTime
 import java.util.*
 
-@BelongsToContract(AssetContract::class)
+@BelongsToContract(AssetProposalContract::class)
 data class AssetProposalState(
     val assetStateRef: StateRef?,
     val status: AssetProposalStatus,
@@ -20,8 +20,8 @@ data class AssetProposalState(
     val customerId: UUID?,
     val siteId: UUID?,
     val softwareKeyId: String?,
-    val atDestination: Boolean? = false,
-    val retired: Boolean? = false,
+    val atDestination: Boolean = false,
+    val retired: Boolean = false,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
     val services: List<String> = emptyList(),
@@ -73,8 +73,8 @@ data class AssetUpdateData(
     val siteId: UUID?,
 
     val softwareKeyId: String?,
-    val atDestination: Boolean? = false,
-    val retired: Boolean? = false,
+    val atDestination: Boolean = false,
+    val retired: Boolean = false,
     val services: List<String> = emptyList(),
     val contracts: List<String> = emptyList(),
 

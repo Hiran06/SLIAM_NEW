@@ -2,8 +2,13 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.model.enum.SiteStatus
+import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
@@ -15,11 +20,13 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mockito.mock
+import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.web.server.LocalServerPort
 import org.springframework.context.annotation.Bean
+import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import java.time.LocalDate
@@ -28,11 +35,20 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @SpringBootTest(classes = [com.r3.ncr.api.NcrAppApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-//@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
+@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @ContextConfiguration(classes = [TestKeycloakConfiguration::class])
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
 abstract class BaseController {
     lateinit var mock: KeycloakMock
+
+    @Autowired
+    lateinit var customerRepository: CustomerRepository
+
+    @Autowired
+    lateinit var siteRepository: SiteRepository
+
+    @Autowired
+    lateinit var assetRepository: AssetRepository
 
     @LocalServerPort
     val port = 0
@@ -175,22 +191,12 @@ abstract class BaseController {
         )
     }
 
-    fun createTestCustomer(): CustomerDto {
-        return RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(sampleCustomerDto())
-            .post("/customers")
-            .then().log().all()
-            .statusCode(200).extract().body().`as`(CustomerDto::class.java)
+    fun createTestCustomer(): Customer {
+        return customerRepository.save(sampleCustomerDto().toModel("0"))
     }
 
-    fun createTestSite(customerId: String): SiteDto {
-        return RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(sampleSiteDto(customerId))
-            .post("/sites")
-            .then().log().all()
-            .statusCode(200).extract().body().`as`(SiteDto::class.java)
+    fun createTestSite(customerId: String): Site {
+        return siteRepository.save(sampleSiteDto(customerId).toModel("0", customerId))
     }
 }
 

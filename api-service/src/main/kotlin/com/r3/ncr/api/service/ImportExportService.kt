@@ -20,8 +20,8 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
                               private val assetBulkImporter: AssetBulkImporter,
                               private val siteBulkImporter: SiteBulkImporter,
                               private val customerSiteDataBulkImporter: CustomerSiteDataBulkImporter,
-                              private val assetIbExtractBulkImporter: AssetIbExtractBulkImporter,
-                              private val serviceContractBulkImporter: ServiceContractBulkImporter,
+                              private val assetInstallBaseExtractBulkImporter: AssetInstallBaseExtractBulkImporter,
+                              private val mcnExtractBulkImporter: McnExtractBulkImporter,
                               private val assetGeotagScanBulkImporter: AssetGeotagScanBulkImporter) : ImportExportService {
 
     private val logger: Logger = LoggerFactory.getLogger(ImportExportService::class.java)
@@ -50,11 +50,11 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
             }
 
             FileType.asset_ib_extract -> {
-                assetIbExtractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
+                assetInstallBaseExtractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             FileType.service_contract -> {
-                serviceContractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
+                mcnExtractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             FileType.asset_geotag_scan -> {

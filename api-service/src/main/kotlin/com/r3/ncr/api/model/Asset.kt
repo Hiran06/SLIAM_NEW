@@ -36,14 +36,14 @@ data class Asset(
     val owner: String? = null,
 
     @Column(name = "is_retired")
-    val isretired: Boolean?,
+    val isretired: Boolean = false,
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
     val status: AssetStatus = AssetStatus.PendingApproval,
 
     @Column(name = "at_destination")
-    val atDestination: Boolean?,
+    val atDestination: Boolean = false,
 
     @Column(name = "created_by")
     val createdBy: String?,
@@ -75,10 +75,10 @@ data class Asset(
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
     val site: Site? = null,
 
-    @ManyToMany(mappedBy = "assets", fetch = FetchType.LAZY)
+    @ManyToMany(mappedBy = "assets", fetch = FetchType.EAGER)
     val contracts: MutableSet<Contract> = mutableSetOf(),
 
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
     val entitlements: MutableSet<Entitlement> = mutableSetOf(),
 
@@ -137,7 +137,13 @@ data class Asset(
     val installedAddress: String? = null,
 
     @Column(name = "installed_ts")
-    val installedTs: LocalDateTime? = null
+    val installedTs: LocalDateTime? = null,
+
+    @Column(name = "last_scan_ts")
+    val lastScannedTimeStamp: LocalDate? = null,
+
+    @Column(name = "asset_class")
+    val assetClass: String? = null
 
 ) {
     override fun equals(other: Any?): Boolean {

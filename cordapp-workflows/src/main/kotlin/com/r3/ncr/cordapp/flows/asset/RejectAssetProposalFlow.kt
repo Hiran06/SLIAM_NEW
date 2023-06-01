@@ -2,6 +2,7 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
+import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.services.LedgerRepository
@@ -21,30 +22,34 @@ import java.util.UUID
 object RejectAssetProposalFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: String, private val rejectionReason: String?) : FlowLogic<FlowResult<AssetProposalResponse>>() {
+    class Initiator(val proposalId: String, private val rejectionReason: String?) :
+        FlowLogic<FlowResult<AssetProposalResponse>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call() : FlowResult<AssetProposalResponse>{
+        override fun call(): FlowResult<AssetProposalResponse> {
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
             // Retrieving the input from the vault.
-            val inputProposalStateAndRef: StateAndRef<AssetProposalState> = ledgerRepository.findStateAndRefByAssetProposalId(UUID.fromString(proposalId))
-                ?: return FlowResult.Error(StatusCode.NO_SUCH_PROPOSAL, null, proposalId)
+            val inputProposalStateAndRef: StateAndRef<AssetProposalState> =
+                ledgerRepository.findStateAndRefByAssetProposalId(UUID.fromString(proposalId))
+                    ?: return FlowResult.Error(StatusCode.NO_SUCH_PROPOSAL, null, proposalId)
             val inputProposalState = inputProposalStateAndRef.state.data
 
-            if (ourIdentity != inputProposalState.proposee){
+            if (ourIdentity != inputProposalState.proposee) {
                 throw FlowException("Only the proposee/CounterParty ${inputProposalState.proposee} can accept this proposal.")
             }
 
-            val inputAssetStateAndRef: StateAndRef<AssetState> = ledgerRepository.findStateAndRefByAssetId(inputProposalState.assetId)
-                ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, inputProposalState.assetId.toString())
+            val inputAssetStateAndRef: StateAndRef<AssetState> =
+                ledgerRepository.findStateAndRefByAssetId(inputProposalState.assetId)
+                    ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, inputProposalState.assetId.toString())
 
             // Creating the output.
             val assetProposalState = inputProposalState.copy(
                 assetStateRef = inputAssetStateAndRef.ref,
                 status = AssetProposalStatus.Rejected,
-                rejectionReason = rejectionReason)
+                rejectionReason = rejectionReason
+            )
 
 
             // Building the transaction.
@@ -54,12 +59,13 @@ object RejectAssetProposalFlow {
             txBuilder.addOutputState(assetProposalState, AssetContract.ID)
 
             //If No Open Proposal exist, then update the Status of Asset to either Updated or Initialized
-            val isPendingAssetProposalExist = ledgerRepository.isPendingAssetProposalExist(inputProposalState.assetId, UUID.fromString(proposalId))
+            val isPendingAssetProposalExist =
+                ledgerRepository.isPendingAssetProposalExist(inputProposalState.assetId, UUID.fromString(proposalId))
 
             //if Issuance Proposal got rejected, then Asset should no more on ledger
-            if(inputProposalState.action == AssetProposalAction.ISSUE){
+            if (inputProposalState.action == AssetProposalAction.ISSUE) {
                 txBuilder.addInputState(inputAssetStateAndRef)
-            }else if(!isPendingAssetProposalExist){
+            } else if (!isPendingAssetProposalExist) {
                 txBuilder.addInputState(inputAssetStateAndRef)
                 val outputAssetState = inputAssetStateAndRef.state.data.copy(status = AssetStatus.Updated)
                 txBuilder.addOutputState(outputAssetState, AssetContract.ID)
@@ -67,7 +73,7 @@ object RejectAssetProposalFlow {
 
             // Creating the command.
             val requiredSigners = listOf(inputProposalState.proposer.owningKey, inputProposalState.proposee.owningKey)
-            txBuilder.addCommand(Command(AssetContract.Commands.Reject(), requiredSigners))
+            txBuilder.addCommand(Command(AssetProposalContract.Commands.Reject(), requiredSigners))
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)
@@ -80,7 +86,12 @@ object RejectAssetProposalFlow {
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
             finalisedTx.tx.outputsOfType<AssetProposalState>().single().linearId.id
-            return FlowResult.Success(AssetProposalResponse(inputProposalState.action, finalisedTx.tx.outputsOfType<AssetState>().single()))
+            return FlowResult.Success(
+                AssetProposalResponse(
+                    inputProposalState.action,
+                    finalisedTx.tx.outputsOfType<AssetState>().single()
+                )
+            )
         }
     }
 
@@ -93,7 +104,7 @@ object RejectAssetProposalFlow {
                     val ledgerTx = stx.toLedgerTransaction(serviceHub, false)
                     val proposee = ledgerTx.inputsOfType<AssetProposalState>().single().proposee
                     if (proposee != counterpartySession.counterparty) {
-                        throw FlowException("Only the proposee/CounterParty can accept a proposal."+proposee.name.organisation)
+                        throw FlowException("Only the proposee/CounterParty can accept a proposal." + proposee.name.organisation)
                     }
                 }
             }

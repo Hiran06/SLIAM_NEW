@@ -29,7 +29,7 @@ data class Contract(
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: ContractStatus? = ContractStatus.PendingApproval,
+    val status: ContractStatus? = null,
 
     @Column(name = "start_date")
     val startDate: LocalDate?,
@@ -86,7 +86,7 @@ data class Contract(
         "",
         ContractCategory.service,
         "",
-        ContractStatus.PendingApproval,
+        ContractStatus.ACTIVE,
         LocalDate.now(),
         LocalDate.now(),
         "0",

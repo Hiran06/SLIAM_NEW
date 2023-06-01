@@ -17,7 +17,7 @@ data class ContractDto(
     val category: ContractCategory? = ContractCategory.service,
     val customer: CustomerDto? = null,
     val ncrId: String? = null,
-    val status: ContractStatus? = ContractStatus.PendingApproval,
+    val status: ContractStatus? = null,
     val startDate: LocalDate? = null,
     val endDate: LocalDate? = null,
     val createdBy: String? = null,
@@ -51,7 +51,7 @@ fun ContractDto.toModel(createdBy: String, assets: MutableSet<Asset>?) = Contrac
     isdeleted = false,
     customer = if (customer?.id != null) Customer(id = customer.id) else null,
     assets = assets?: mutableSetOf(),
-    entitlements = services.map{Entitlement(it.id, it.serviceNbr, id, null)}.toMutableSet()
+    entitlements = services.map{Entitlement(id = it.id, serviceNbr = it.serviceNbr, contractId = id)}.toMutableSet()
 )
 
 fun Contract.toContractDto(): ContractDto {

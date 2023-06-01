@@ -36,7 +36,7 @@ fun <R> readInstanceProperty(instance: Any, propertyName: String): R {
     return property.get(instance) as R
 }
 
-fun String.toLocalDateTime(dateFormats: Array<String> = arrayOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "yy/MM/dd")): LocalDateTime {
+fun String.toLocalDateTime(dateFormats: Array<String> = arrayOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "yy/MM/dd", "dd-MMM-yyyy")): LocalDateTime {
     val date: Date = DateUtils.parseDate(this, *dateFormats)
     return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
 }

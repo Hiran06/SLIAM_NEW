@@ -8,5 +8,6 @@
     <include file="migration/contract-states.changelog-v1.xml"/>
     <include file="migration/asset-proposal-states.changelog-v1.xml"/>
     <include file="migration/contract-proposal-states.changelog-v1.xml"/>
+    <include file="migration/asset-states.changelog-v2.xml"/>
 
 </databaseChangeLog>

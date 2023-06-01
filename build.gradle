@@ -150,14 +150,14 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         /*extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/notary",
-                "dataSourceProperties.dataSource.user"    : 'postgres',
+                "dataSourceProperties.dataSource.user"    : 'notary_node',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]*/
     }
 
     node {
-        name "O=NCR,L=NCR,C=US"
+        name "O=NCR,L=London,C=GB"
         p2pPort 10005
         rpcSettings {
             address("localhost:10006")
@@ -170,14 +170,14 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         /*extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/ncr",
-                "dataSourceProperties.dataSource.user"    : 'postgres',
+                "dataSourceProperties.dataSource.user"    : 'ncr_node',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]*/
     }
 
     node {
-        name "O=Client,L=NCR,C=US"
+        name "O=Client,L=London,C=GB"
         p2pPort 10008
         rpcSettings {
             address("localhost:10009")
@@ -190,7 +190,7 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         /*extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/client",
-                "dataSourceProperties.dataSource.user"    : 'postgres',
+                "dataSourceProperties.dataSource.user"    : 'client_node',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]*/

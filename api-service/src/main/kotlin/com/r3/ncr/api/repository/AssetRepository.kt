@@ -2,6 +2,7 @@ package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import org.bouncycastle.its.asn1.Longitude
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
@@ -10,6 +11,7 @@ import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
 import java.util.*
 
 @Repository
@@ -59,7 +61,25 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set locationMismatched = false, scanLatitude = null, scanLongitude = null where id = :assetId")
+    @Query("update Asset set locationMismatched = false, newLocationScan = false, scanLatitude = null, scanLongitude = null where id = :assetId")
     fun markScannedLocationValidness(assetId: String)
+
+    @Query("from Asset u where u.isactive = true and u.isdeleted = false and u.site.id =:siteId and (u.isretired is null or u.isretired = false) ")
+    fun findBySiteId(siteId: String): List<Asset>
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set scanLatitude = :scanLatitude, scanLongitude = :scanLongitude where id = :assetId")
+    fun updateScannedLatitudeLongitude(assetId: String, scanLatitude: String, scanLongitude: String)
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set scanLatitude = :scanLatitude, scanLongitude = :scanLongitude, newLocationScan = :newLocationScan, locationMismatched = :newLocationScan, actionRequired = :actionRequired where id = :assetId")
+    fun setUnknownLocationScannedAndActionRequired(assetId: String, scanLatitude: String, scanLongitude: String, newLocationScan: Boolean, actionRequired: Boolean)
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set lastScannedTimeStamp = :lastScannedTimeStamp where id = :assetId")
+    fun updateLastScannedTimeStamp(assetId: String, lastScannedTimeStamp: LocalDate)
 
 }

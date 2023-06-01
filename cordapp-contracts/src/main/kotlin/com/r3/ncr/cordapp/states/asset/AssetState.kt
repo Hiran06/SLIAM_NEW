@@ -28,6 +28,7 @@ data class AssetState(
     val siteId: UUID?,
     val softwareKeyId: String?,
     val retired: Boolean = false,
+    val autoMoved: Boolean = false,
     val atDestination: Boolean = false,
     val services: List<String> = emptyList(),
     val contracts: List<String> = emptyList(),
@@ -49,27 +50,28 @@ data class AssetState(
     override fun generateMappedObject(schema: MappedSchema): PersistentState {
         if (schema is NcrSchemaV1) {
             return NcrSchemaV1.PersistentAsset(
-                assetId,
-                status,
-                itemInstanceNbr,
-                productId,
-                serialNbr,
-                serviceProviderId,
-                customerId,
-                softwareKeyId,
-                siteId,
-                previousCustomerNbr,
-                previousSiteNbr,
-                atDestination,
-                retired,
-                locationUpdated,
-                contractUpdated,
-                serviceUpdated,
-                ownerUpdated,
-                actionOwner,
-                updatedAt,
-                services,
-                contracts
+                id = assetId,
+                status = status,
+                itemInstanceNbr = itemInstanceNbr,
+                productId = productId,
+                serialNbr = serialNbr,
+                serviceProviderId = serviceProviderId,
+                customerId = customerId,
+                softwareKeyId = softwareKeyId,
+                siteId = siteId,
+                previousCustomerNbr = previousCustomerNbr,
+                previousSiteNbr = previousSiteNbr,
+                atDestination = atDestination,
+                retired = retired,
+                autoMoved = autoMoved,
+                locationUpdated = locationUpdated,
+                contractUpdated = contractUpdated,
+                serviceUpdated = serviceUpdated,
+                ownerUpdated = ownerUpdated,
+                actionOwner = actionOwner,
+                updatedAt = updatedAt,
+                services = services,
+                contracts = contracts
             )
         } else
             throw IllegalArgumentException("Unsupported Schema")
@@ -92,8 +94,9 @@ data class AssetData(
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,
     val softwareKeyId: String?,
-    val atDestination: Boolean? = false,
-    val retired: Boolean? = false,
+    val atDestination: Boolean = false,
+    val retired: Boolean = false,
+    val autoMoved: Boolean = false,
     val services: List<String> = emptyList(),
     val contracts: List<String> = emptyList()
   )
@@ -103,7 +106,6 @@ enum class AssetStatus {
     PendingApproval,
     Initialized,
     Updated,
-    Retired,
     Rejected
 }
 

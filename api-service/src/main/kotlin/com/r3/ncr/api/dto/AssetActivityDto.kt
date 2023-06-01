@@ -21,11 +21,12 @@ data class AssetActivityDto (
     val retired: Boolean = false,
     val services: List<String>? = emptyList(),
     val contracts: List<String>? = emptyList(),
-    val atDestination: Boolean? = null,
+    val atDestination: Boolean = false,
 
-    val locationUpdated: Boolean? = null,
-    val contractUpdated: Boolean? = null,
-    val serviceUpdated: Boolean? = null,
-    val ownerUpdated: Boolean? = null
+    val autoMoved: Boolean = false,
+    val locationUpdated: Boolean = false,
+    val contractUpdated: Boolean = false,
+    val serviceUpdated: Boolean = false,
+    val ownerUpdated: Boolean = false
 
 )

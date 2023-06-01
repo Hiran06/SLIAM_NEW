@@ -2196,14 +2196,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-
-  /impex/import/service-contracts:
+  /impex/import/customer-site-import:
     post:
-      summary: ingest service contracts csv file
-      operationId: importServiceContractFile
+      summary: ingest customer-site-import csv file
+      operationId: importCustomerSiteImportFile
       tags:
-        - ImportServiceContractFile
-      description: import service contract file
+        - importCustomerSiteImportFile
+      description: import customer site import extract csv file
       responses:
         '200':
           description: OK
@@ -2225,10 +2224,66 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  /impex/import/geotag-import:
+  /impex/import/asset-install-base:
     post:
-      summary: ingest Geotag file
-      operationId: importGeotagFile
+      summary: ingest asset-install-base csv file
+      operationId: importAssetInstallBaseFile
+      tags:
+        - importAssetInstallBaseFile
+      description: import Asset install base csv file
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportExecutionResponse'
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /impex/import/mcn-data-extract:
+    post:
+      summary: ingest mcn data extract csv file
+      operationId: importMCNDataExtractFile
+      tags:
+        - importMCNDataExtractFile
+      description: import mcn data extract csv file
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportExecutionResponse'
+        '401':
+          description: Unauthorised
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /impex/import/asset-geotag-scan:
+    post:
+      summary: ingest Geotag service scan file
+      operationId: importGeotagServiceScanFile
       tags:
         - ImportGeotagFile
       description: import geotag file

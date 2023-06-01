@@ -37,7 +37,7 @@ object UpdateContractFlow {
             val assetUpdated = false
             val serviceUpdated  = false
 
-            val outputContractState = inputContractState.copy(status = ContractStatus.Updated,
+            val outputContractState = inputContractState.copy(status = ContractStatus.ACTIVE,
                 assets = if(assetUpdated) contractData.assets else inputContractState.assets,
                 services = if(serviceUpdated) contractData.services else inputContractState.services,
                 actionOwner = ourIdentity.name.organisation,
@@ -62,7 +62,7 @@ object UpdateContractFlow {
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
             val ledgerId = finalisedTx.tx.outputsOfType<ContractState>().single().linearId.id
-            return FlowResult.Success(ContractIdentifier(UUID.fromString(contractId), ledgerId, ContractStatus.Updated))
+            return FlowResult.Success(ContractIdentifier(UUID.fromString(contractId), ledgerId, ContractStatus.ACTIVE))
         }
     }
 

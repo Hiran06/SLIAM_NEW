@@ -21,37 +21,37 @@ data class Customer(
     val customerName: String,
 
     @Column(name = "contact_person")
-    val contactPerson: String?,
+    val contactPerson: String? = null,
 
     @Column(name = "primary_email")
-    val primaryEmail: String?,
+    val primaryEmail: String? = null,
 
     @Column(name = "primary_phone")
-    val primaryPhone: String?,
+    val primaryPhone: String? = null,
 
     @Column(name = "hq_addressline1")
-    val hqAddressline1: String?,
+    val hqAddressline1: String? = null,
 
     @Column(name = "hq_addressline2")
-    val hqAddressline2: String?,
+    val hqAddressline2: String? = null,
 
     @Column(name = "hq_state")
-    val hqState: String?,
+    val hqState: String? = null,
 
     @Column(name = "hq_city")
-    val hqCity: String?,
+    val hqCity: String? = null,
 
     @Column(name = "hq_province")
-    val hqProvince: String?,
+    val hqProvince: String? = null,
 
     @Column(name = "hq_postalcode")
-    val hqPostalcode: String?,
+    val hqPostalcode: String? = null,
 
     @Column(name = "hq_county")
-    val hqCounty: String?,
+    val hqCounty: String? = null,
 
     @Column(name = "hq_country")
-    val hqCountry: String?,
+    val hqCountry: String? = null,
 
     @Column(name = "created_by")
     val createdBy: String,
@@ -63,7 +63,7 @@ data class Customer(
     val createdAt: LocalDateTime?,
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDateTime?,
+    val updatedAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(name = "is_active")
     val isactive: Boolean = true,
@@ -90,15 +90,6 @@ data class Customer(
     var assets: MutableSet<Asset> = mutableSetOf(),
 
     @OneToMany(
-        targetEntity = Contract::class,
-        mappedBy = "customer",
-        fetch = FetchType.LAZY,
-        cascade = [CascadeType.PERSIST, CascadeType.MERGE],
-        orphanRemoval = true
-    )
-    var contracts: MutableSet<Contract> = mutableSetOf(),
-
-    @OneToMany(
         targetEntity = Site::class,
         mappedBy = "customer",
         fetch = FetchType.LAZY,
@@ -109,26 +100,14 @@ data class Customer(
 
 ) {
     constructor(id: String?, customerNbr: String, customerName: String) : this(
-        id,
-        customerNbr,
-        customerName,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        false
+        id = id,
+        customerNbr = customerNbr,
+        customerName = customerName,
+        createdBy = "0",
+        updatedBy = "0",
+        createdAt = LocalDateTime.now(),
+        isactive = true,
+        isdeleted = false
     )
 
     constructor(customerNbr: String, customerName: String) : this("", customerNbr, customerName)

@@ -40,8 +40,9 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, cus
     assetType = assetType,
     itemInstance = itemInstanceNbr!!,
     manufacturer = manufacturer,
-    productId = productId,
+    productId = productId!!,
     serialNbr = serialNbr,
+    assetClass = productId.split("-")[0],
     externalRefNbr = externalRefNbr,
     assetDescription = assetDescription,
     softwareKeyId = softwareKeyId,
@@ -67,7 +68,7 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, cus
     scanLongitude = scanLongitude
 )
 
-fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, updatedCustomer: Customer?, updatedSite: Site?, entitlements: MutableSet<Entitlement>? = null, fileId: String, scanLatitude: String? = null, scanLongitude: String? = null) = Asset(
+fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, updatedCustomer: Customer?, updatedSite: Site?, entitlements: MutableSet<Entitlement>? = null, fileId: String) = Asset(
     id = id,
     assetType = assetRecord.assetType,
     itemInstance = assetRecord.itemInstanceNbr!!,

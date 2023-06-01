@@ -2,6 +2,7 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
+import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.localDateTime
@@ -32,8 +33,9 @@ object ProposeAssetUpdateFlow {
         override fun call(): FlowResult<UUID> {
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val inputAssetStateAndRef: StateAndRef<AssetState> = ledgerRepository.findStateAndRefByAssetId(assetUpdateData.assetId)
-                ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetUpdateData.assetId.toString())
+            val inputAssetStateAndRef: StateAndRef<AssetState> =
+                ledgerRepository.findStateAndRefByAssetId(assetUpdateData.assetId)
+                    ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetUpdateData.assetId.toString())
 
             val inputAssetState = inputAssetStateAndRef.state.data
             if (inputAssetState.customerId == null) {
@@ -63,7 +65,11 @@ object ProposeAssetUpdateFlow {
                 services = assetUpdateData.services,
                 contracts = assetUpdateData.contracts,
                 proposer = ourIdentity,
-                proposee = if(ourIdentity == client){ ncr } else { client },
+                proposee = if (ourIdentity == client) {
+                    ncr
+                } else {
+                    client
+                },
                 actionOwner = ourIdentity.name.organisation,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
@@ -78,7 +84,12 @@ object ProposeAssetUpdateFlow {
             txBuilder.addInputState(inputAssetStateAndRef)
             txBuilder.addOutputState(outputAssetState, AssetContract.ID)
             txBuilder.addOutputState(updateProposalState, AssetContract.ID)
-            txBuilder.addCommand(Command(AssetContract.Commands.ProposeUpdate(), listOf(ncr.owningKey, client.owningKey)))
+            txBuilder.addCommand(
+                Command(
+                    AssetProposalContract.Commands.ProposeUpdate(),
+                    listOf(ncr.owningKey, client.owningKey)
+                )
+            )
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)

@@ -16,7 +16,7 @@ import java.util.*
 @Repository
 interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificationExecutor<Contract> {
 
-    fun findByContractNbr(contractNbr: String): Optional<Contract>
+    fun findByContractNbr(contractNbr: String): Contract?
 
     @Query("from Contract u where u.isactive = true and isdeleted = false")
     fun listActiveContractWithPagination(pageable: Pageable): Page<Contract>

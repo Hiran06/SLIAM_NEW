@@ -39,7 +39,7 @@ object IssueContractFlow {
             val contractId = UUID.randomUUID()
             //Building the output Contract state based on ContractData
             val outputContractState = ContractState(
-                status = ContractStatus.Initialized,
+                status = ContractStatus.ACTIVE,
                 contractId = contractId,
                 contractNbr = contractData.contractNbr,
                 customerId = contractData.customerId,
@@ -73,7 +73,7 @@ object IssueContractFlow {
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))
             val ledgerId = finalisedTx.tx.outputsOfType<ContractState>().single().linearId.id
-            return FlowResult.Success(ContractIdentifier(contractId, ledgerId, ContractStatus.Initialized))
+            return FlowResult.Success(ContractIdentifier(contractId, ledgerId, ContractStatus.ACTIVE))
 
         }
     }

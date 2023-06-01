@@ -19,15 +19,6 @@ import java.util.UUID
 
 class AssetControllerTest : BaseController() {
 
-    @Autowired
-    lateinit var customerRepository: CustomerRepository
-
-    @Autowired
-    lateinit var siteRepository: SiteRepository
-
-    @Autowired
-    lateinit var assetRepository: AssetRepository
-
     @Test
     fun should_no_authentication_fails() {
         RestAssured.given().`when`().get("/assets").then().statusCode(401)

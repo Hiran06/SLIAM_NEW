@@ -74,22 +74,25 @@ object NcrSchemaV1 : MappedSchema(
         val previousSiteNbr: String?,
 
         @Column(name = "at_destination")
-        val atDestination: Boolean?,
+        val atDestination: Boolean = false,
 
         @Column(name = "retired")
-        val retired: Boolean?,
+        val retired: Boolean = false,
+
+        @Column(name = "auto_moved")
+        val autoMoved: Boolean = false,
 
         @Column(name = "location_updated")
-        val locationUpdated: Boolean?,
+        val locationUpdated: Boolean = false,
 
         @Column(name = "contract_updated")
-        val contractUpdated: Boolean?,
+        val contractUpdated: Boolean = false,
 
         @Column(name = "service_updated")
-        val serviceUpdated: Boolean?,
+        val serviceUpdated: Boolean = false,
 
         @Column(name = "owner_updated")
-        val ownerUpdated: Boolean?,
+        val ownerUpdated: Boolean = false,
 
         @Column(name = "action_owner")
         val actionOwner: String,

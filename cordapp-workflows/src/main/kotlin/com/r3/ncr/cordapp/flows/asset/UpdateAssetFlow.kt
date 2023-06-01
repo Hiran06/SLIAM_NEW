@@ -29,36 +29,41 @@ object UpdateAssetFlow {
 
             val isOpenProposal = repository.isPendingAssetProposalExist(UUID.fromString(assetId))
 
-            if(isOpenProposal && assetData.retired == true){
-                return FlowResult.Error(StatusCode.OPEN_PROPOSAL_EXIST, null, "Can not Retire. Open Proposal Exist for Asset ID: $assetId")
+            if (isOpenProposal && assetData.retired) {
+                return FlowResult.Error(
+                    StatusCode.OPEN_PROPOSAL_EXIST,
+                    null,
+                    "Can not Retire. Open Proposal Exist for Asset ID: $assetId"
+                )
             }
 
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             // Creating the output.
-            val locationUpdated = inputAssetState.siteId != assetData.siteId || inputAssetState.atDestination != assetData.atDestination
+            val locationUpdated = inputAssetState.siteId != assetData.siteId
             val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder assetData.contracts)
-            val serviceUpdated  = !(inputAssetState.services equalsIgnoreOrder assetData.services)
+            val serviceUpdated = !(inputAssetState.services equalsIgnoreOrder assetData.services)
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
 
             val outputAssetState = inputAssetState.copy(
-                status = if(assetData.retired == true) AssetStatus.Retired else AssetStatus.Updated,
+                status = AssetStatus.Updated,
                 serviceProviderId = assetData.serviceProviderId,
-                customerId = if(ownerUpdated) assetData.customerId else inputAssetState.customerId,
-                siteId = if(locationUpdated) assetData.siteId else assetData.siteId,
+                customerId = if (ownerUpdated) assetData.customerId else inputAssetState.customerId,
+                siteId = if (locationUpdated) assetData.siteId else assetData.siteId,
                 previousCustomerNbr = assetData.previousCustomerNbr,
                 previousSiteNbr = assetData.previousSiteNbr,
-                atDestination = if(locationUpdated && assetData.atDestination != null) assetData.atDestination!! else false,
-                retired = assetData.retired == true,
+                atDestination = assetData.atDestination,
+                retired = assetData.retired,
                 updatedAt = serviceHub.localDateTime(),
-                services = if(serviceUpdated) assetData.services else assetData.services,
-                contracts = if(contractUpdated) assetData.contracts else assetData.contracts,
+                services = if (serviceUpdated) assetData.services else assetData.services,
+                contracts = if (contractUpdated) assetData.contracts else assetData.contracts,
                 actionOwner = ourIdentity.name.organisation,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
-                serviceUpdated  = serviceUpdated,
-                ownerUpdated = ownerUpdated
+                serviceUpdated = serviceUpdated,
+                ownerUpdated = ownerUpdated,
+                autoMoved = if (locationUpdated) assetData.autoMoved else inputAssetState.autoMoved
             )
 
             // Obtain a reference from a notary we wish to use.

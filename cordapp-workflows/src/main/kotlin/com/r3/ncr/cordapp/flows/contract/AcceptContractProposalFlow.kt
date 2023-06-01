@@ -59,7 +59,7 @@ object AcceptContractProposalFlow {
             when (inputProposalState.action) {
                 ContractProposalAction.ISSUE -> {
                     outputContractState = inputContractState.copy(
-                        status = ContractStatus.Initialized,
+                        status = ContractStatus.ACTIVE,
                         updatedAt = serviceHub.localDateTime(),
                         actionOwner = inputProposalState.actionOwner
                     )
@@ -72,7 +72,7 @@ object AcceptContractProposalFlow {
                     val serviceUpdated  = !(inputContractState.services equalsIgnoreOrder outputProposalState.services)
 
                     outputContractState = inputContractState.copy(
-                        status = ContractStatus.Updated,
+                        status = ContractStatus.ACTIVE,
                         updatedAt = serviceHub.localDateTime(),
                         assets = if(assetUpdated) outputProposalState.assets else inputContractState.assets,
                         services = if(serviceUpdated) outputProposalState.services else inputContractState.services,
@@ -86,7 +86,7 @@ object AcceptContractProposalFlow {
 
                 ContractProposalAction.EXPIRE -> {
                     outputContractState = inputContractState.copy(
-                        status = ContractStatus.Expired,
+                        status = ContractStatus.EXPIRED,
                         updatedAt = serviceHub.localDateTime(),
                         actionOwner = inputProposalState.actionOwner
                     )

@@ -36,7 +36,7 @@ object ProposeContractUpdateFlow {
 
             // Creating the output.
             val outputContractState = inputContractStateAndRef.state.data.copy(
-                status = ContractStatus.PendingApproval,
+                status = ContractStatus.ACTIVE,
                 updatedAt = serviceHub.localDateTime(),
                 actionOwner = ourIdentity.name.organisation
             )

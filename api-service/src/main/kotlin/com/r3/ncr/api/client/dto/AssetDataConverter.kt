@@ -2,13 +2,15 @@ package com.r3.ncr.api.client.dto
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.Contract
+import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.cordapp.states.asset.*
 import net.corda.core.contracts.StateAndRef
 import java.util.*
 
-fun Asset.toAssetData(assetId: UUID): AssetData =
+fun Asset.toAssetData(entitlements: List<String> = emptyList(), contracts: List<String> = emptyList()): AssetData =
     AssetData(
-        assetId = assetId,
+        assetId = UUID.fromString(id),
         itemInstanceNbr = itemInstance!!,
         productId = productId!!,
         serialNbr = serialNbr!!,
@@ -20,8 +22,9 @@ fun Asset.toAssetData(assetId: UUID): AssetData =
         previousSiteNbr = previousSiteNbr,
         atDestination = atDestination,
         retired = isretired,
-        services = entitlements.map{it.serviceNbr!!},
-        contracts = contracts.map{it.contractNbr}
+        autoMoved = autoMoved,
+        services = entitlements,
+        contracts = contracts
     )
 
 fun AssetState.toAssetDto(): AssetDto =

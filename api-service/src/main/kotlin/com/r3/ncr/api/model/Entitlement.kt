@@ -24,28 +24,28 @@ data class Entitlement(
     val serviceCategory: ServiceCategory? = ServiceCategory.SERVICE,
 
     @Column(name = "service_status")
-    val serviceStatus: ServiceStatus?,
+    val serviceStatus: ServiceStatus? = null,
 
     @Column(name = "service_desc")
-    val serviceDesc: String?,
+    val serviceDesc: String? = null,
 
     @Column(name = "contract_id")
-    val contractId: String?,
+    val contractId: String? = null,
 
     @Column(name = "asset_id")
-    val assetId: String?,
+    val assetId: String? = null,
 
     @Column(name = "created_by")
-    val createdBy: String,
+    val createdBy: String = "0",
 
     @Column(name = "updated_by")
-    val updatedBy: String,
+    val updatedBy: String = "0",
 
     @Column(name = "created_at")
-    val createdAt: LocalDateTime,
+    val createdAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDateTime,
+    val updatedAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(name = "is_active")
     val isactive: Boolean = true,
@@ -57,21 +57,6 @@ data class Entitlement(
     val terminationDate: LocalDate? = null
 
     ) {
-    constructor(id: String?, serviceNbr: String?, contractId: String?, assetId: String?) : this(
-        id,
-        serviceNbr,
-        null,
-        null,
-        null,
-        contractId,
-        assetId,
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        false
-    )
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

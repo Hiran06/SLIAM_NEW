@@ -19,15 +19,6 @@ import java.io.File
 
 class ImportExportControllerTest : BaseController()  {
 
-    @Autowired
-    lateinit var customerRepository: CustomerRepository
-
-    @Autowired
-    lateinit var siteRepository: SiteRepository
-
-    @Autowired
-    lateinit var assetRepository: AssetRepository
-
     @Test
     fun test_should_upload_customer_batch_file() {
         //Given & When
@@ -317,6 +308,24 @@ class ImportExportControllerTest : BaseController()  {
             .statusCode(200)
             .and().extract().body().`as`(ImportExecutionResponse::class.java)
 
+        //Then
+        assertThat(executionResponse).isNotNull
+        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
+    }
+
+    @Test
+    fun test_should_upload_mcn_data_extract_file() {
+        //Given & When
+        val importFile = File ("src/test/resources/import/MCN_data_extract_sample.csv")
+        importFile.exists()
+        val executionResponse = RestAssured.given()
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .multiPart("file", importFile).`when`()
+            .post("/impex/import/mcn-data-extract")
+            .then().log().all()
+            .assertThat()
+            .statusCode(200)
+            .and().extract().body().`as`(ImportExecutionResponse::class.java)
         //Then
         assertThat(executionResponse).isNotNull
         assertThat(executionResponse.status == FileUploadStatus.FilePersisted)

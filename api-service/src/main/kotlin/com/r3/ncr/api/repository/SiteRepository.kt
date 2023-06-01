@@ -16,7 +16,7 @@ import java.util.*
 @Repository
 interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecutor<Site> {
 
-    fun findByNcrSiteId(ncrSiteId: String): Optional<Site>
+    fun findByNcrSiteId(ncrSiteId: String): Site?
 
     @Query("select count(u.id) from Site u where u.customer.id=:customerId and u.id = :siteId and u.isactive = true and isdeleted = false")
     fun findCountByCustomerIdAndSiteId(siteId:String, customerId: String): Int
@@ -41,5 +41,10 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
     @Transactional
     @Query("update Site set siteStatus = :siteStatus where id = :siteId")
     fun setSiteStatus(siteId: String, siteStatus: SiteStatus)
+
+    @Query("from Site u where u.customer.customerNbr=:customerNbr and u.isactive = true and isdeleted = false")
+    fun findByCustomerNbr(customerNbr: String): List<Site>
+
+    fun findBySiteStatus(siteStatus: SiteStatus): List<Site>?
 
 }

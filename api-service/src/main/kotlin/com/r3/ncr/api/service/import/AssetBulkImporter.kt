@@ -1,8 +1,10 @@
 package com.r3.ncr.api.service.import
 
+import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
@@ -17,6 +19,7 @@ import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
+import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -29,103 +32,136 @@ import java.util.*
 
 
 @Component
-class AssetBulkImporter(private val assetService: AssetService,
-                        private val assetRepository: AssetRepository,
-                        private val customerRepository: CustomerRepository,
-                        private val siteRepository: SiteRepository) : BaseBulkImporter() {
+class AssetBulkImporter(
+    private val assetService: AssetService,
+    private val assetRepository: AssetRepository,
+    private val customerRepository: CustomerRepository,
+    private val siteRepository: SiteRepository
+) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(AssetBulkImporter::class.java)
 
-    override fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
-        val inputStream = FileInputStream(importFile)
-        val inBufferedReader = inputStream.bufferedReader()
-
-        val outputStream = FileOutputStream(summaryFile)
-        val outBufferedWriter = outputStream.bufferedWriter()
-
-        prepareSummaryHeader(inBufferedReader, outBufferedWriter, 5) //To Skip Source Headers & write
-
-        val csvParser = CSVParser(inBufferedReader, CSVFormat.DEFAULT)
+    override fun processImportFile(
+        modifiedBy: String,
+        importFile: File,
+        summaryFile: File,
+        fileId: String
+    ): ImportExecutionResponse {
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
-        for (csvRecord in csvParser) {
-            var executionStatus = false
-            var executionSummary = "N/A"
-            try {
-                val assetType = AssetType.valueOf(csvRecord.get(0))
-                val itemInstance = csvRecord.get(1)
-                val manufacturer = csvRecord.get(2)
-                val productId = csvRecord.get(3)
-                val serialNbr = csvRecord.get(4)
-                val softwareKeyId = csvRecord.get(5)
-                val owner = csvRecord.get(6)
-                val isRetired = csvRecord.get(7).toBooleanVal()
-                val customerNo = csvRecord.get(8)
-                val ncrSiteID = csvRecord.get(9)
-                val atDestination = csvRecord.get(10).toBooleanVal()
-                val serviceList = ImpexUtil.splitToList(csvRecord.get(11))
-                val scanLatitude = csvRecord.get(12)
-                val scanLongitude = csvRecord.get(13)
-                val assetRecord = AssetRecord(
-                    assetType = assetType,
-                    itemInstanceNbr = itemInstance,
-                    manufacturer = manufacturer,
-                    productId = productId,
-                    serialNbr = serialNbr,
-                    softwareKeyId = softwareKeyId,
-                    owner = owner,
-                    retired = isRetired,
-                    customerNbr = customerNo,
-                    siteNbr = ncrSiteID,
-                    atDestination = atDestination,
-                    services = serviceList,
-                    scanLatitude = scanLatitude,
-                    scanLongitude = scanLongitude
-                )
 
-                if(validateRecord(assetRecord)){
-                    val customer  = if(!assetRecord.customerNbr.isNullOrBlank()){
-                        customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
-                    }else null
+        importFile.bufferedReader().use { inBufferedReader ->
+            summaryFile.bufferedWriter().use { outBufferedWriter ->
+                prepareSummaryHeader(inBufferedReader, outBufferedWriter, 5) //To Skip Source Headers & write
 
-                    val site = if(!assetRecord.siteNbr.isNullOrBlank()){
-                        siteRepository.findByNcrSiteId(assetRecord.siteNbr!!).get()
-                    }else null
+                CSVParser(
+                    inBufferedReader,
+                    CSVFormat.Builder.create().build()
+                ).use { csvParser ->
+                    CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
 
-                    val asset = assetRepository.findByItemInstance(itemInstance)
-                    if (asset != null) {
-                        val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, asset.id) }.toMutableSet()
-                        val updatedAsset = asset.toUpdatedModel(modifiedBy, AssetStatus.Updated, assetRecord, customer, site, entitlementSet, fileId, scanLatitude, scanLongitude)
-                        assetService.onLedgerAssetCreateUpdate(updatedAsset, asset.id!!)
-                    } else {
-                        val assetId = UUID.randomUUID().toString()
-                        val entitlementSet = assetRecord.services.map{ Entitlement(null, it, null, assetId) }.toMutableSet()
-                        val asset = assetRecord.toModel(assetId, modifiedBy, AssetStatus.Initialized, customer!!, site!!, entitlementSet, fileId)
-                        assetService.onLedgerAssetCreateUpdate(asset, asset.id!!)
+                        for (csvRecord in csvParser) {
+                            var executionStatus = false
+                            var executionSummary = "N/A"
+                            try {
+                                val assetType = AssetType.valueOf(csvRecord.get(0))
+                                val itemInstance = csvRecord.get(1)
+                                val manufacturer = csvRecord.get(2)
+                                val productId = csvRecord.get(3)
+                                val serialNbr = csvRecord.get(4)
+                                val softwareKeyId = csvRecord.get(5)
+                                val owner = csvRecord.get(6)
+                                val isRetired = csvRecord.get(7).toBooleanVal()
+                                val customerNo = csvRecord.get(8)
+                                val ncrSiteID = csvRecord.get(9)
+                                val atDestination = csvRecord.get(10).toBooleanVal()
+                                val serviceList = ImpexUtil.splitToList(csvRecord.get(11))
+                                val scanLatitude = csvRecord.get(12)
+                                val scanLongitude = csvRecord.get(13)
+                                val assetRecord = AssetRecord(
+                                    assetType = assetType,
+                                    itemInstanceNbr = itemInstance,
+                                    manufacturer = manufacturer,
+                                    productId = productId,
+                                    serialNbr = serialNbr,
+                                    softwareKeyId = softwareKeyId,
+                                    owner = owner,
+                                    retired = isRetired,
+                                    customerNbr = customerNo,
+                                    siteNbr = ncrSiteID,
+                                    atDestination = atDestination,
+                                    services = serviceList,
+                                    scanLatitude = scanLatitude,
+                                    scanLongitude = scanLongitude
+                                )
+
+                                if (validateRecord(assetRecord)) {
+                                    val customer = if (!assetRecord.customerNbr.isNullOrBlank()) {
+                                        customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
+                                    } else null
+
+                                    val site = if (!assetRecord.siteNbr.isNullOrBlank()) {
+                                        siteRepository.findByNcrSiteId(assetRecord.siteNbr!!)
+                                    } else null
+
+                                    val asset = assetRepository.findByItemInstance(itemInstance)
+                                    if (asset != null) {
+                                        val entitlementSet = assetRecord.services.map {
+                                            Entitlement(
+                                                serviceNbr = it,
+                                                assetId = asset.id
+                                            )
+                                        }.toMutableSet()
+                                        val updatedAsset = asset.toUpdatedModel(
+                                            modifiedBy,
+                                            AssetStatus.Updated,
+                                            assetRecord,
+                                            customer,
+                                            site,
+                                            entitlementSet,
+                                            fileId
+                                        )
+                                        assetService.onLedgerAssetCreateUpdate(
+                                            updatedAsset.toAssetData(),
+                                            updatedAsset,
+                                            asset.id!!
+                                        )
+                                    } else {
+                                        val assetId = UUID.randomUUID().toString()
+                                        val entitlementSet =
+                                            assetRecord.services.map { Entitlement(serviceNbr = it, assetId = assetId) }
+                                                .toMutableSet()
+                                        val asset = assetRecord.toModel(
+                                            assetId,
+                                            modifiedBy,
+                                            AssetStatus.Initialized,
+                                            customer!!,
+                                            site!!,
+                                            entitlementSet,
+                                            fileId
+                                        )
+                                        assetService.onLedgerAssetCreateUpdate(asset.toAssetData(), asset, asset.id!!)
+                                    }
+
+                                    executionStatus = true
+                                    successCount++
+                                } else {
+                                    failedCount++
+                                }
+                            } catch (e: Exception) {
+                                failedCount++
+                                executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
+                                logger.info("Record failed: Cause: " + e.cause + " " + e.cause?.cause)
+                            }
+                            csvPrinter.printRecord(
+                                *csvRecord.toList().toTypedArray(),
+                                (if (executionStatus) "Success" else "Fail"),
+                                executionSummary
+                            )
+                        }
                     }
-
-                    executionStatus = true
-                    successCount++
-                }else{
-                    failedCount++
                 }
-            } catch (e: Exception) {
-                failedCount++
-                executionSummary="Cause: " + e.message+" # "+ e.cause + e.cause?.cause
-                logger.info("Record failed: Cause: " + e.cause + " "+e.cause?.cause)
             }
-            outBufferedWriter.write(csvRecord.toList().joinToString(separator = ",")+","+(if(executionStatus) "Success" else "Fail")+","+executionSummary+System.lineSeparator())
-        }
-
-        try {
-            outBufferedWriter.flush()
-            outBufferedWriter.close()
-            outputStream.close()
-            inBufferedReader.close()
-            inputStream.close()
-            csvParser.close()
-        } catch (e: Exception) {
-            logger.info("Failed during file resource release" + e.cause + " "+e.cause?.cause)
         }
 
         return ImportExecutionResponse(
@@ -141,27 +177,27 @@ class AssetBulkImporter(private val assetService: AssetService,
     private fun validateRecord(assetRecord: AssetRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
-            if(assetRecord.itemInstanceNbr.isNullOrBlank()){
+            if (assetRecord.itemInstanceNbr.isNullOrBlank()) {
                 errorMessage.append(" # Serial Nbr field can't be left blank")
             }
 
-            if(assetRecord.productId.isNullOrBlank()){
+            if (assetRecord.productId.isNullOrBlank()) {
                 errorMessage.append(" # Serial Nbr field can't be left blank")
             }
 
-            if(assetRecord.serialNbr.isNullOrBlank()){
+            if (assetRecord.serialNbr.isNullOrBlank()) {
                 errorMessage.append(" # Serial Nbr field can't be left blank")
             }
 
-            if(!assetRecord.customerNbr.isNullOrBlank() && !customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).isPresent){
+            if (!assetRecord.customerNbr.isNullOrBlank() && !customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).isPresent) {
                 errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
             }
 
-        } catch(e: Exception){
+        } catch (e: Exception) {
             throw RecordValidationFailedException(" # Record validation failed")
         }
 
-        if(errorMessage.isNotBlank()){
+        if (errorMessage.isNotBlank()) {
             throw RecordValidationFailedException(errorMessage.toString())
         }
         return true

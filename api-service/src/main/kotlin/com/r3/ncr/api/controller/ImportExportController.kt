@@ -182,8 +182,8 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         }
     }
 
-    @PostMapping("/import/service-contracts")
-    open fun uploadServiceContractBatchFile(
+    @PostMapping("/import/mcn-data-extract")
+    open fun uploadMcnDataExtractBatchFile(
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
@@ -348,7 +348,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
                 summaryFile = summaryFileName,
                 summaryChecksum = "",
                 uploadedBy = principal?.name?:"unknown",
-                status = FileUploadStatus.InProgress
+                status = FileUploadStatus.FilePersisted
             )
         )
 

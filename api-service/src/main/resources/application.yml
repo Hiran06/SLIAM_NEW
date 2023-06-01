@@ -2,10 +2,15 @@ spring:
   application:
     name: ncr-app
 
+  servlet.multipart:
+    max-file-size: 10MB
+    max-request-size: 10MB
+
   profiles:
     active: 
 
   liquibase:
+    contexts: h2
     enabled: true
     change-log: classpath:db/databaseChangelog.xml
 

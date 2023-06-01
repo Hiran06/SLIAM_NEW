@@ -12,27 +12,43 @@ import java.time.LocalDateTime
 data class ContractRecord(
 
     val contractNbr: String? = null,
+    val contractModifier: String? = null,
     val category: ContractCategory? = null,
     val customerNbr: String? = null,
     val ncrId: String? = null,
-    val status: ContractStatus? = null,
-    val startDate: LocalDate? = null,
-    val endDate: LocalDate? = null,
+    val contractStatus: ContractStatus? = null,
+    val contractStartDate: LocalDate? = null,
+    val contractEndDate: LocalDate? = null,
+    val serviceNbr: String? = null,
+
+    val subLineProductId: String? = null,
+    val subLineStatus: String? = null,
+    val subLineSerialNbr: String? = null,
+    val subLineItemInstanceNbr: String? = null,
+    val subLineExternalRefNbr: String? = null,
+    val subLineInstalledSiteNbr: String? = null,
+    val subLineStartDate: LocalDate? = null,
+    val subLineEndDate: LocalDate? = null,
+    val subLineTerminationDate: String? = null,
+    val subLinePreviousCustomerNbr: String? = null,
+    val subLinePreviousSiteNbr: String? = null,
+    val softwareKeyId: String? = null,
+
     val assets: List<String> = emptyList(),
     val services: List<String> = emptyList()
 
 )
 
 
-fun ContractRecord.toModel(id: String, createdBy: String, status: ContractStatus, customer: Customer, contractAssets: MutableSet<Asset>?, entitlements: MutableSet<Entitlement>?, fileId: String) = Contract(
+fun ContractRecord.toModel(id: String, createdBy: String, customer: Customer, contractAssets: MutableSet<Asset>? = null, entitlements: MutableSet<Entitlement>? = null, fileId: String) = Contract(
     id = id,
     contractNbr = contractNbr!!,
     contractModifier = null,
     category = category!!,
     ncrId = ncrId,
-    status = status,
-    startDate = startDate,
-    endDate = endDate,
+    status = contractStatus,
+    startDate = contractStartDate,
+    endDate = contractEndDate,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = LocalDateTime.now(),

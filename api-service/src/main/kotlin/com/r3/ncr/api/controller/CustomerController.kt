@@ -97,7 +97,22 @@ class CustomerController(private val customerService: CustomerService, private v
         logger.info("getting customer by id $customerId")
         return try {
             val customer = customerService.getCustomerById(customerId)
-            ResponseEntity(customer.toCustomerDto(), HttpStatus.OK)
+            val customerProjStatsMap = customerService.listCustomerResourcesStats(listOf(customerId))
+
+            val customerProjStats = customerProjStatsMap[customer.id]
+            val customerDto = if (customerProjStats == null) {
+                customer.toCustomerDto()
+            } else {
+                customer.toCustomerDto(
+                    assetCount = customerProjStats.assetCount,
+                    siteCount = customerProjStats.siteCount,
+                    contractCount = customerProjStats.contractCount,
+                    autoMovedAssetCount = customerProjStats.autoMovedAssetCount,
+                    actionRequiredAssetCount = customerProjStats.actionRequiredAssetCount,
+                    serviceMismatchAssetCount = customerProjStats.serviceMismatchAssetCount
+                )
+            }
+            ResponseEntity(customerDto, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(

@@ -52,8 +52,10 @@ class ContractServiceImpl(
     }
 
     override fun createContract(contractDto: ContractDto, createdBy: String): ContractIdentifier? {
-        if (contractRepository.findByContractNbr(contractDto.contractNbr!!).isPresent)
+        val contract = contractRepository.findByContractNbr(contractDto.contractNbr!!)
+        contract?.let{
             throw DataIntegrityViolationException("Contract already exists with contractNbr ${contractDto.contractNbr}")
+        }
 
         val assets: MutableSet<Asset> = mutableSetOf()
         contractDto.assets.map {
@@ -64,14 +66,21 @@ class ContractServiceImpl(
 
         val contractUUID = UUID.randomUUID()
         val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
-            ContractIssueUpdateFlow.Initiator::class.java, contractDto.toContractData(contractUUID))
+            ContractIssueUpdateFlow.Initiator::class.java, contractDto.toContractData(contractUUID)
+        )
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
-            contractRepository.save(contractDto.toModel(createdBy, assets).copy(id = contractUUID.toString(), status = ContractStatus.Initialized))
+            contractRepository.save(
+                contractDto.toModel(createdBy, assets)
+                    .copy(id = contractUUID.toString(), status = ContractStatus.ACTIVE)
+            )
             flowResult.result
-        }else {
-            throw DataIntegrityViolationException("Reason: Code- "+flowResult.code+" Message- "+flowResult.msg, flowResult.e)
+        } else {
+            throw DataIntegrityViolationException(
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
+                flowResult.e!!
+            )
         }
     }
 
@@ -80,19 +89,21 @@ class ContractServiceImpl(
 
         val updatedContract = contractRepository.save(
             contract.copy(
-                category = modifiedContractDto.category?:contract.category,
-                ncrId = modifiedContractDto.ncrId?:contract.ncrId,
-                status = ContractStatus.PendingApproval,
-                startDate = modifiedContractDto.startDate?:contract.startDate,
-                endDate = modifiedContractDto.endDate?:contract.endDate,
+                category = modifiedContractDto.category ?: contract.category,
+                ncrId = modifiedContractDto.ncrId ?: contract.ncrId,
+                status = ContractStatus.ACTIVE,
+                startDate = modifiedContractDto.startDate ?: contract.startDate,
+                endDate = modifiedContractDto.endDate ?: contract.endDate,
                 updatedBy = modifiedContractDto.updatedBy,
                 updatedAt = LocalDateTime.now(),
-                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceNbr, contractId, null) }.toMutableSet()
+                entitlements = modifiedContractDto.services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, contractId = contractId) }
+                    .toMutableSet()
             )
         )
 
         val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
-            ContractIssueUpdateFlow.Initiator::class.java, contract.toContractData(UUID.fromString(contractId)))
+            ContractIssueUpdateFlow.Initiator::class.java, contract.toContractData(UUID.fromString(contractId))
+        )
 
         val flowResult = flow.returnValue.getOrThrow()
         var contractIdentifier: ContractIdentifier? = null
@@ -102,12 +113,14 @@ class ContractServiceImpl(
                 logger.info("Flow succeeded for contract id ${contractIdentifier.contractId}")
                 contractRepository.updateStatus(contractId, contractIdentifier.status)
             }
+
             StatusCode.DUPLICATE_ASSET.code -> {
                 logger.info("Flow aborted: ${flowResult.msg}")
-                throw DataIntegrityViolationException("Reason: "+flowResult.code)
+                throw DataIntegrityViolationException("Reason: " + flowResult.code)
             }
+
             else -> {
-                throw DataIntegrityViolationException("Reason: "+flowResult.code)
+                throw DataIntegrityViolationException("Reason: " + flowResult.code)
             }
         }
 
@@ -129,7 +142,8 @@ class ContractServiceImpl(
 
     override fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier {
         val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
-            ContractIssueUpdateFlow.Initiator::class.java, contract.toContractData(UUID.fromString(contractId)))
+            ContractIssueUpdateFlow.Initiator::class.java, contract.toContractData(UUID.fromString(contractId))
+        )
 
         val flowResult = flow.returnValue.getOrThrow()
         var contractIdentifier: ContractIdentifier? = null
@@ -137,15 +151,18 @@ class ContractServiceImpl(
             StatusCode.SUCCESS.code -> {
                 contractIdentifier = flowResult.result!!
                 logger.info("Flow succeeded for contract id ${contractIdentifier.contractId}")
+                contractRepository.saveAndFlush(contract)
                 contractRepository.setLedgerId(contractId, contractIdentifier.ledgerId.toString())
                 contractRepository.updateStatus(contractId, contractIdentifier.status)
             }
-            StatusCode.DUPLICATE_ASSET.code -> {
+
+            StatusCode.DUPLICATE_CONTRACT.code -> {
                 logger.info("Flow aborted: ${flowResult.msg}")
-                throw DataIntegrityViolationException("Reason: "+flowResult.code)
+                throw DataIntegrityViolationException("Reason: " + flowResult.code)
             }
+
             else -> {
-                throw DataIntegrityViolationException("Reason: "+flowResult.code)
+                throw DataIntegrityViolationException("Reason: " + flowResult.code)
             }
         }
 
@@ -162,7 +179,7 @@ class StubContractService(
 ) : ContractService {
 
     override fun createContract(contractDto: ContractDto, createdBy: String): ContractIdentifier {
-        if (contractRepository.findByContractNbr(contractDto.contractNbr!!).isPresent)
+        contractRepository.findByContractNbr(contractDto.contractNbr!!)?:
             throw DataIntegrityViolationException("Contract already exists with contractNbr ${contractDto.contractNbr}")
 
         val assets: MutableSet<Asset> = mutableSetOf()
@@ -172,8 +189,11 @@ class StubContractService(
             })
         }
         val contractUUID = UUID.randomUUID()
-        contractRepository.save(contractDto.toModel(createdBy, assets).copy(id = contractUUID.toString(), status = ContractStatus.Initialized))
-        return ContractIdentifier(contractUUID, UUID.randomUUID(), ContractStatus.Initialized)
+        contractRepository.save(
+            contractDto.toModel(createdBy, assets)
+                .copy(id = contractUUID.toString(), status = ContractStatus.ACTIVE)
+        )
+        return ContractIdentifier(contractUUID, UUID.randomUUID(), ContractStatus.ACTIVE)
     }
 
     override fun proposeUpdate(contractId: String, modifiedContractDto: ContractDto, proposedBy: String): String {
@@ -181,14 +201,15 @@ class StubContractService(
 
         val contractUpdated = contractRepository.save(
             contract.copy(
-                category = modifiedContractDto.category?:contract.category,
-                ncrId = modifiedContractDto.ncrId?:contract.ncrId,
-                status = modifiedContractDto.status?:contract.status,
-                startDate = modifiedContractDto.startDate?:contract.startDate,
-                endDate = modifiedContractDto.endDate?:contract.endDate,
+                category = modifiedContractDto.category ?: contract.category,
+                ncrId = modifiedContractDto.ncrId ?: contract.ncrId,
+                status = modifiedContractDto.status ?: contract.status,
+                startDate = modifiedContractDto.startDate ?: contract.startDate,
+                endDate = modifiedContractDto.endDate ?: contract.endDate,
                 updatedBy = proposedBy,
                 updatedAt = LocalDateTime.now(),
-                entitlements = modifiedContractDto.services.map { Entitlement(it.id, it.serviceNbr, contractId, null) }.toMutableSet()
+                entitlements = modifiedContractDto.services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, contractId = contractId) }
+                    .toMutableSet()
             )
         )
         return contractUpdated.id!!
@@ -208,15 +229,8 @@ class StubContractService(
     }
 
     override fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier {
-        val status = if(contract.status == ContractStatus.Initialized
-            && contract.ledgerId?.isNotBlank() == true){
-            ContractStatus.Updated
-        }else{
-            ContractStatus.Initialized
-        }
-
-        contractRepository.updateStatus(contractId, status)
-        return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), status)
+        contractRepository.updateStatus(contractId, contract.status!!)
+        return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), contract.status)
     }
 
 }

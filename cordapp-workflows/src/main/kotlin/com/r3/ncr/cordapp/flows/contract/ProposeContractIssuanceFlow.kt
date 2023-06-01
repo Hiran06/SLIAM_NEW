@@ -38,7 +38,7 @@ object ProposeContractIssuanceFlow {
             val contractId = UUID.randomUUID()
             //Building the output Contract state based on ContractData
             val outputContractState = ContractState(
-                status = ContractStatus.PendingApproval,
+                status = ContractStatus.ACTIVE,
                 contractId = contractId,
                 contractNbr = contractData.contractNbr,
                 customerId = contractData.customerId,

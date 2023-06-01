@@ -283,7 +283,7 @@ data class AssetProposalStateBuilder(
 }
 
 data class ContractStateBuilder (
-    var status: ContractStatus = ContractStatus.PendingApproval,
+    var status: ContractStatus = ContractStatus.ACTIVE,
     var contractId: UUID = UUID.randomUUID(),
     val contractNbr: String,
     var customerId: UUID = UUID.randomUUID(),

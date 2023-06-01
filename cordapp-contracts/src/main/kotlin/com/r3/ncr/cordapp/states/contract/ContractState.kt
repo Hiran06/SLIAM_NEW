@@ -2,7 +2,6 @@ package com.r3.ncr.cordapp.states.contract
 
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.states.ServiceCategory
 import net.corda.core.contracts.BelongsToContract
 import net.corda.core.contracts.LinearState
 import net.corda.core.contracts.UniqueIdentifier
@@ -38,16 +37,16 @@ data class ContractState(
     override fun generateMappedObject(schema: MappedSchema): PersistentState {
         if (schema is NcrSchemaV1) {
             return NcrSchemaV1.PersistentContract(
-                contractId,
-                contractNbr,
-                customerId,
-                status,
-                assetUpdated,
-                serviceUpdated,
-                services,
-                assets,
-                actionOwner,
-                updatedAt
+                id = contractId,
+                contractNbr = contractNbr,
+                customerId = customerId,
+                status = status,
+                assetUpdated = assetUpdated,
+                serviceUpdated = serviceUpdated,
+                services = services,
+                assets = assets,
+                actionOwner = actionOwner,
+                updatedAt = updatedAt
             )
         } else
             throw IllegalArgumentException("Unsupported Schema")
@@ -71,12 +70,9 @@ data class ContractData(
 @CordaSerializable
 enum class ContractStatus {
     ACTIVE,
-    HOLD,
+    EXPIRED,
     TERMINATED,
-    PendingApproval,
-    Initialized,
-    Updated,
-    Expired
+    HOLD
 }
 
 @CordaSerializable

@@ -2,6 +2,7 @@ package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.SiteStatus
 import org.hibernate.annotations.GenericGenerator
+import org.springframework.data.jpa.domain.AbstractAuditable_
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -26,62 +27,62 @@ data class Site(
     val name: String?,
 
     @Column(name = "original_corp")
-    val originalCorp: String?,
+    val originalCorp: String? = null,
 
     @Column(name = "branch_no")
-    val branchNo: String?,
+    val branchNo: String? = null,
 
     @Column(name = "site_status")
     @Enumerated(EnumType.STRING)
-    val siteStatus: SiteStatus?,
+    val siteStatus: SiteStatus? = null,
 
     @Column(name = "site_pulse")
-    val sitePulse: Boolean?,
+    val sitePulse: Boolean? = null,
 
     @Column(name = "site_duns")
-    val siteDuns: String?,
+    val siteDuns: String? = null,
 
     @Column(name = "address_line1")
-    val addressLine1: String?,
+    val addressLine1: String? = null,
 
     @Column(name = "address_line2")
-    val addressLine2: String?,
+    val addressLine2: String? = null,
 
     @Column(name = "city")
-    val city: String?,
+    val city: String? = null,
 
     @Column(name = "state")
-    val state: String?,
+    val state: String? = null,
 
     @Column(name = "province")
-    val province: String?,
+    val province: String? = null,
 
     @Column(name = "postal_code")
-    val postalCode: String?,
+    val postalCode: String? = null,
 
     @Column(name = "county")
-    val county: String?,
+    val county: String? = null,
 
     @Column(name = "country")
-    val country: String?,
+    val country: String? = null,
 
     @Column(name = "latitude")
-    val latitude: String?,
+    val latitude: String? = null,
 
     @Column(name = "longitude")
-    val longitude: String?,
+    val longitude: String? = null,
 
     @Column(name = "service_locationcode")
-    val serviceLocationCode: String?,
+    val serviceLocationCode: String? = null,
 
     @Column(name = "site_usage")
-    val siteUsage: String?,
+    val siteUsage: String? = null,
 
     @Column(name = "channel_orgcode")
-    val channelOrgCode: String?,
+    val channelOrgCode: String? = null,
 
     @Column(name = "site_pref_lang")
-    val sitePrefLang: String?,
+    val sitePrefLang: String? = null,
 
     @Column(name = "created_by")
     val createdBy: String,
@@ -93,7 +94,7 @@ data class Site(
     val createdAt: LocalDateTime,
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDateTime,
+    val updatedAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(name = "is_active")
     val isactive: Boolean = true,
@@ -115,37 +116,27 @@ data class Site(
 
 ) {
 
-    constructor(id: String?, ncrSiteId: String?, name: String?, addressLine1: String?, addressLine2: String?, city: String?, state: String?, province: String?, postalCode: String?, country: String?, county: String?, geotag: String?) : this(
-        id,
-        ncrSiteId,
-        null,
-        name,
-        "",
-        "",
-        SiteStatus.UnVerified,
-        false,
-        "",
-        addressLine1,
-        addressLine2,
-        city,
-        state,
-        province,
-        postalCode,
-        county,
-        country,
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now()
+    constructor(id: String?, ncrSiteId: String?, name: String?, addressLine1: String?, addressLine2: String?, city: String?, state: String?, province: String?, postalCode: String?, country: String?, county: String?) : this(
+        id = id,
+        ncrSiteId = ncrSiteId,
+        name = name,
+        customer = null,
+        siteStatus = SiteStatus.UnVerified,
+        addressLine1 = addressLine1,
+        addressLine2 = addressLine2,
+        city = city,
+        state = state,
+        province = province,
+        postalCode = postalCode,
+        county = county,
+        country = country,
+        createdBy = "0",
+        updatedBy = "0",
+        createdAt = LocalDateTime.now(),
+        updatedAt = LocalDateTime.now()
     )
 
-    constructor(id: String?, ncrSiteId: String?, name: String?) : this(id, ncrSiteId, name, "", "", null, null, null, null, null, null, null)
+    constructor(id: String?, ncrSiteId: String?, name: String?) : this(id, ncrSiteId, name, "", "", null, null, null, null, null, null)
     constructor(ncrSiteId: String?, name: String?): this(null, ncrSiteId, name)
     constructor(id: String?) : this(id, "","")
 
