@@ -72,7 +72,7 @@ object ProposeContractIssuanceFlow {
             try {
                 val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
-                val txBuilder = TransactionBuilder(notary)
+                    txBuilder = TransactionBuilder(notary)
                     .addOutputState(outputProposalState, ContractContract.ID)
                     .addOutputState(outputContractState, ContractContract.ID)
                     .addCommand(ContractContract.Commands.ProposeIssue(), listOf(ncr.owningKey, client.owningKey))

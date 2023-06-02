@@ -67,10 +67,10 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "site_id")
         val siteId: UUID?,
 
-        @Column(name = "previous_customer_nbr")
+        @Column(name = "prev_customer_nbr")
         val previousCustomerNbr: String?,
 
-        @Column(name = "previous_site_nbr")
+        @Column(name = "prev_site_nbr")
         val previousSiteNbr: String?,
 
         @Column(name = "at_destination")
