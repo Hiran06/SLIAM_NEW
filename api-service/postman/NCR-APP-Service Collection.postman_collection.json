@@ -1341,73 +1341,6 @@
 						}
 					},
 					"response": []
-				},
-				{
-					"name": "Deprecated - Add Service to Contract",
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"serviceNbr\": \"SERV-61481248\",\n    \"serviceCategory\": \"atm_installation\",\n    \"serviceDesc\": \"atm installation service\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"services"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deprecated - List All Active Contract Service",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/services",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}",
-								"services"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deprecated - Delete Contract Service by Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{siteId}}/services/cccab620-63c8-406a-aacb-2b400ba7e091",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{siteId}}",
-								"services",
-								"cccab620-63c8-406a-aacb-2b400ba7e091"
-							]
-						}
-					},
-					"response": []
 				}
 			]
 		},
@@ -1687,7 +1620,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/impex/import/logs?page=0&size=50",
+							"raw": "{{url}}/impex/import/logs?page=0&size=50&progressStatus=&fileType=&srcFile=&id=",
 							"host": [
 								"{{url}}"
 							],
@@ -1704,7 +1637,43 @@
 								{
 									"key": "size",
 									"value": "50"
+								},
+								{
+									"key": "progressStatus",
+									"value": ""
+								},
+								{
+									"key": "fileType",
+									"value": ""
+								},
+								{
+									"key": "srcFile",
+									"value": ""
+								},
+								{
+									"key": "id",
+									"value": ""
 								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Upload Log Detail by Id",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/impex/import/logs/{{logId}}",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"logs",
+								"{{logId}}"
 							]
 						}
 					},

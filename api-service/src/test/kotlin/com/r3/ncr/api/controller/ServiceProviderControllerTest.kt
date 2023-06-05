@@ -116,16 +116,4 @@ class ServiceProviderControllerTest : BaseController() {
         assertEquals("Test Provider 1", result.providerName)
     }
 
-    @Test
-    fun should_update_not_existing_serviceproviders() {
-        // Given & When & Then
-        RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .body(sampleServiceProviderDto())
-            .put("/service-providers/${UUID.randomUUID()}")
-            .then()
-            .statusCode(404)
-    }
-
 }

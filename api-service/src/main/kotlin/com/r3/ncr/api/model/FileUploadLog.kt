@@ -17,44 +17,41 @@ data class FileUploadLog(
     val id: String? = null,
 
     @Column(name = "file_location")
-    val fileLocation: String,
+    val fileLocation: String? = null,
 
     @Column(name = "src_file")
-    val srcFile: String,
+    val srcFile: String? = null,
 
     @Column(name = "summary_file")
-    val summaryFile: String,
+    val summaryFile: String? = null,
 
     @Column(name = "src_checksum")
-    val srcCheckSum: String,
+    val srcCheckSum: String? = null,
 
     @Column(name = "summary_checksum")
-    val summaryCheckSum: String,
+    val summaryCheckSum: String? = null,
 
     @Column(name = "success_count")
-    val successCount: Int,
+    val successCount: Int = 0,
 
     @Column(name = "failed_count")
-    val failedCount: Int,
+    val failedCount: Int = 0,
 
     @Column(name = "execution_time")
-    val executionTime: Long,
+    val executionTime: Long = 0,
 
     @Column(name = "file_type")
     @Enumerated(EnumType.STRING)
-    val fileType: FileType,
+    val fileType: FileType? = null,
 
     @Column(name = "uploaded_by")
-    var uploadedBy: String,
+    var uploadedBy: String = "0",
 
     @Column(name = "uploaded_at")
-    val uploadedAt: LocalDateTime,
+    val uploadedAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(name = "progress_status")
     @Enumerated(EnumType.STRING)
-    val progressStatus: FileUploadStatus?
+    val progressStatus: FileUploadStatus? = null
 
-) {
-    constructor( uuid: String?, fileLocation: String, srcFile: String, srcChecksum: String, fileType: FileType, summaryFile: String, summaryChecksum: String, uploadedBy: String, status: FileUploadStatus) : this(
-        uuid, fileLocation, srcFile,summaryFile,srcChecksum,summaryChecksum,0,0,0L, fileType, uploadedBy, LocalDateTime.now(), FileUploadStatus.NonStarted)
-}
+)

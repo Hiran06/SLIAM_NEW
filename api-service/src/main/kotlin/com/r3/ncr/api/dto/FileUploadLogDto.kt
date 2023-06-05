@@ -2,6 +2,7 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.model.FileUploadLog
 import java.time.LocalDateTime
 
@@ -17,9 +18,10 @@ data class FileUploadLogDto (
     val successCount: Int,
     val failedCount: Int,
     val executionTime: Long,
-    val fileType: FileType,
+    val fileType: FileType?,
     val uploadedBy: String,
-    val uploadedAt: LocalDateTime
+    val uploadedAt: LocalDateTime,
+    val progressStatus: FileUploadStatus?
 
 )
 
@@ -36,6 +38,7 @@ fun FileUploadLog.toFileUploadLogDto(): FileUploadLogDto {
         executionTime = executionTime,
         fileType = fileType,
         uploadedBy = uploadedBy,
-        uploadedAt = uploadedAt
+        uploadedAt = uploadedAt,
+        progressStatus = progressStatus
     )
 }

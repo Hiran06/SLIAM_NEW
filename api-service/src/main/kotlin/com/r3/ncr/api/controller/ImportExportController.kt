@@ -205,13 +205,14 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
     @GetMapping("/import/logs")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listUploadLog(
+        @RequestParam paramMap: MutableMap<String, String>,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
         logger.info("getting Upload log list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val logPage = fileUploadLogService.listFile(pageable)
+            val logPage = fileUploadLogService.listFile(paramMap, pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", logPage.totalElements.toString())
@@ -223,6 +224,22 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
                     ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
                     e.formatMessage()
                 ), HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @GetMapping("/import/logs/{logId}")
+    fun getUploadLogDetailById(@PathVariable logId: String) : ResponseEntity<Any?> {
+        logger.info("Get the upload log detail for LogId: $logId")
+        return try {
+            val fileUploadLog = fileUploadLogService.getById(logId)
+            ResponseEntity(fileUploadLog.toFileUploadLogDto(), HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
+                    e.formatMessage()
+                ), HttpStatus.BAD_REQUEST
             )
         }
     }
@@ -340,15 +357,14 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
 
         val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
-                uuid = null,
                 fileLocation = fileStorageLocation.toString(),
                 srcFile = newFileName,
-                srcChecksum = ImpexUtil.getCheckSum(persistImportFile.inputStream()),
+                srcCheckSum = ImpexUtil.getCheckSum(persistImportFile.inputStream()),
                 fileType = importType,
                 summaryFile = summaryFileName,
-                summaryChecksum = "",
+                summaryCheckSum = "",
                 uploadedBy = principal?.name?:"unknown",
-                status = FileUploadStatus.FilePersisted
+                progressStatus = FileUploadStatus.FilePersisted
             )
         )
 

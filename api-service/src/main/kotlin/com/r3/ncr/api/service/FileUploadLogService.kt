@@ -3,6 +3,7 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
+import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import org.springframework.core.io.Resource
 import org.springframework.core.io.UrlResource
 import org.springframework.data.domain.Page
@@ -15,7 +16,7 @@ import java.nio.file.Paths.get
 interface FileUploadLogService {
     fun saveFile(file: FileUploadLog): FileUploadLog
     fun getById(id: String): FileUploadLog
-    fun listFile(pageable: Pageable): Page<FileUploadLog>
+    fun listFile(paramMap: Map<String, String>, pageable: Pageable): Page<FileUploadLog>
     fun loadFileAsResource(fileId: String):Resource?
     fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long, summaryChecksum: String)
 
@@ -28,7 +29,9 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
 
     override fun getById(id: String): FileUploadLog = fileUploadLogRepository.findById(id).get()
 
-    override fun listFile(pageable: Pageable): Page<FileUploadLog> = fileUploadLogRepository.findAll(pageable)
+    override fun listFile(paramMap: Map<String, String>, pageable: Pageable): Page<FileUploadLog>{
+        return fileUploadLogRepository.findAll(CriteriaSpecBuilderUtil.buildFileUploadLogSpecification(paramMap), pageable)
+    }
 
     override fun loadFileAsResource(fileId: String): Resource? =
         try {

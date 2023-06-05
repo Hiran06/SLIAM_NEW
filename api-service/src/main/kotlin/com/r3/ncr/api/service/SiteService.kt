@@ -124,9 +124,9 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
                         suggestedGeotag = validateAddressResponse.result.geocode.location.latitude + ","+ validateAddressResponse.result.geocode.location.longitude
                         placeId = validateAddressResponse.result.geocode.placeId
                     }
-                    siteRepository.setSiteStatusSuggestedAddressAndGeotagAndPlaceIdAndResponseId(site.id!!, SiteStatus.LocationMismatch, suggestedAddress, suggestedGeotag, placeId, validateAddressResponse.responseId)
+                    siteRepository.setSiteStatusSuggestedAddressAndGeotagAndPlaceId(site.id!!, SiteStatus.LocationMismatch, suggestedAddress, suggestedGeotag, placeId)
                 }else{
-                    siteRepository.setSiteStatusSuggestedAddressAndGeotagAndPlaceIdAndResponseId(site.id!!, SiteStatus.Verified, null, null, site.placeId, validateAddressResponse?.responseId)
+                    siteRepository.setSiteStatusSuggestedAddressAndGeotagAndPlaceId(site.id!!, SiteStatus.Verified, null, null, site.placeId)
                 }
             }
         }catch (e: Exception){

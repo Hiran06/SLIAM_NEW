@@ -229,8 +229,8 @@ class StubContractService(
     }
 
     override fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier {
-        contractRepository.updateStatus(contractId, contract.status!!)
-        return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), contract.status)
+        contractRepository.saveAndFlush(contract)
+        return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), contract.status!!)
     }
 
 }

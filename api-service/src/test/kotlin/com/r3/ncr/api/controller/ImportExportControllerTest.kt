@@ -12,6 +12,7 @@ import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
 import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import java.io.File
@@ -158,6 +159,34 @@ class ImportExportControllerTest : BaseController()  {
     }
 
     @Test
+    fun listUploadLogDetailById() {
+        //Given
+        val importFile = File ("src/test/resources/import/customer-sample.csv")
+        importFile.exists()
+        val executionResponse = RestAssured.given()
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .multiPart("file", importFile).`when`()
+            .post("/impex/import/customers")
+            .then().log().all()
+            .assertThat()
+            .statusCode(200)
+            .and().extract().body().`as`(ImportExecutionResponse::class.java)
+
+        //When
+        val result = RestAssured.given()
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .`when`()
+            .get("/impex/import/logs/${executionResponse.logId}")
+            .then()
+            .statusCode(200).extract().body().`as`(FileUploadLogDto::class.java)
+        // Then
+        assertThat(executionResponse).isNotNull
+        assertThat(executionResponse.logId).isNotNull()
+        assertEquals(result.id, executionResponse.logId)
+        assertThat(result.srcFile).isNotNull()
+    }
+
+    @Test
     fun listUploadLog() {
         //Given
         val importFile = File ("src/test/resources/import/customer-sample.csv")
@@ -181,7 +210,7 @@ class ImportExportControllerTest : BaseController()  {
         // Then
         assertThat(executionResponse).isNotNull
         assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
-        Assertions.assertTrue(result.isNotEmpty())
+        assertTrue(result.isNotEmpty())
     }
 
     @Test
