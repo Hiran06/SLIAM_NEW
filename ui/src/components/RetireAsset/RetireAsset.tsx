@@ -42,7 +42,8 @@ const RetireAsset: React.FC<RetireAssetProps> = ({
     mutationFn: () => AssetService.retireAsset(singleAsset.id),
     onSuccess: () => {
       openNotificationWithIcon('success', 'Success', 'Asset retire successful');
-      queryClient.invalidateQueries('assets');
+      setOpenRetireAssetModal(false);
+      queryClient.invalidateQueries(['assets', 'singleAsset']);
     },
     onError: () => {
       openNotificationWithIcon('error', 'Failed', 'Asset retire failed');

@@ -2,15 +2,12 @@ import React, { useState } from 'react';
 
 import { ReactKeycloakProvider } from '@react-keycloak/web';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools';
 import { QueryClient, QueryClientProvider, useQueryClient } from 'react-query';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
-import AuthProvider from './auth/AuthProvider';
 import Login from './components/Login/Login';
 import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
 import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
-import NCRUserProfileWrapper from './components/NCR/NCRUserProfile/NCRUserProfileWrapper';
 import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
 import NotFoundPage from './components/NotFoundPage/NotFoundPage';
 import { ScrollToTop } from './components/ScrollToTop/ScrollToTop';
@@ -20,9 +17,6 @@ import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
 import * as ROUTES from './Routes/Routes';
 
 const App = () => {
-  const [userIsAuthenticated, setUserIsAuthenticated] = useState<
-    boolean | null
-  >(null);
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: {

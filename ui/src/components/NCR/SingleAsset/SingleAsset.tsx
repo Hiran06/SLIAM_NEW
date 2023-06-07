@@ -361,6 +361,7 @@ const SingleAsset = () => {
         openRetireAssetModal={openRetireAssetModal}
         singleAsset={singleAsset}
         pendingItems={pendingItems}
+        setOpenRetireAssetModal={setOpenRetireAssetModal}
       />
       <Drawer
         title="Update Asset"

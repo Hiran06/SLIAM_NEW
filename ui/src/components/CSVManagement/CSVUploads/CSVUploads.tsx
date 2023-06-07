@@ -105,7 +105,50 @@ const CSVUploads = () => {
     }
   };
 
+  const convertDate = (d: string) => {
+    const p = d.split('/');
+    return +(p[2] + p[1] + p[0]);
+  };
+
   const columns: ColumnsType<LogType> = [
+    {
+      title: 'Status',
+      dataIndex: 'progressStatus',
+      key: 'progressStatus',
+      render: (record) => {
+        let color = 'green';
+        let text;
+        if (record === 'FilePersisted') {
+          color = 'slateBlue';
+          text = 'Accepted';
+        }
+        if (record === 'NonStarted') {
+          color = 'darkGray';
+          text = 'Not Started';
+        }
+        if (record === 'InProgress') {
+          color = 'gold';
+          text = 'In Progress';
+        }
+        if (record === 'Completed') {
+          color = 'green';
+          text = 'Completed';
+        }
+        if (record === 'Aborted') {
+          color = 'red';
+          text = 'Aborted';
+        }
+        if (record === 'Paused') {
+          color = 'orange';
+          text = 'Paused';
+        }
+        return (
+          <Tag color={color} key={record.logId}>
+            {text}
+          </Tag>
+        );
+      },
+    },
     {
       title: 'File Name',
       dataIndex: 'srcFile',
@@ -141,10 +184,12 @@ const CSVUploads = () => {
       title: 'Uploaded',
       dataIndex: 'uploadedAt',
       key: 'uploadedAt',
+      sortDirections: ['descend', 'ascend'],
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
       },
+      sorter: (a, b) => convertDate(a.uploadedAt!) - convertDate(b.uploadedAt!),
     },
 
     {
@@ -231,6 +276,7 @@ const CSVUploads = () => {
         <Card title="CSV Uploads" className="h-full">
           <Table
             columns={columns}
+            id="upload-history"
             rowKey={(record) => record.id!}
             dataSource={data}
             loading={loading}

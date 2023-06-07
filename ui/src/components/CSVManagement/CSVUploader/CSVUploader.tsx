@@ -15,20 +15,6 @@ const CSVUploader: React.FC<Props> = ({ sliam }) => {
   const [uploadFileType, setUploadFileType] = React.useState('Select Field');
   const axiosPrivate = useAxiosPrivate();
 
-  // const [dropdownDataItems, setDropdownDataItems] = useState([
-  //   { id: 'customers', value: 'Customers' },
-  //   { id: 'sites', value: 'Sites' },
-  //   { id: 'assets', value: 'Assets' },
-  //   { id: 'contracts', value: 'Contracts' },
-  // ]);
-
-  //  const [dropdownItems, setDropdownDataItems] = useState([
-  //    { id: 'customers', value: 'Customers' },
-  //    { id: 'sites', value: 'Sites' },
-  //    { id: 'assets', value: 'Assets' },
-  //    { id: 'contracts', value: 'Contracts' },
-  //  ]);
-
   const props: UploadProps = {
     name: 'file',
     multiple: false,

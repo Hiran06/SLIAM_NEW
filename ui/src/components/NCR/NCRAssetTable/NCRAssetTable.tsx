@@ -85,7 +85,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const navigate = useNavigate();
 
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(4);
+  const [pageSize, setPageSize] = useState(10);
   const [filters, setFilters] = useState(tableFilter || '');
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Active' },
@@ -464,9 +464,9 @@ const AssetTable: React.FC<tableDataProps> = ({
             loading={isLoading}
             onChange={handleChange}
             pagination={{
-              defaultPageSize: 4,
+              defaultPageSize: 10,
               total: Number(assets?.headers['x-total-count']),
-              pageSizeOptions: ['4', '20', '50', '100'],
+              pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
             }}
           />

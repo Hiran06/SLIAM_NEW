@@ -7,6 +7,7 @@ import CSVManagement from '../CSVManagement/CSVManagement';
 import CSVUploader from '../CSVManagement/CSVUploader/CSVUploader';
 import CSVUploads from '../CSVManagement/CSVUploads/CSVUploads';
 import Downloader from '../CSVManagement/Downloader/Downloader';
+import SliamUploader from '../CSVManagement/SliamUploader/SliamUploader';
 
 const { Dragger } = Upload;
 
@@ -15,7 +16,7 @@ const DataManagement = () => {
     {
       label: 'SliAM Uploader',
       key: 'sliamUploader',
-      children: <CSVUploader sliam />,
+      children: <SliamUploader />,
     },
     {
       label: 'Downloader',
