@@ -78,7 +78,7 @@ open class NodeRPCConnection(
             )
         )
 
-        if (isDevEnv)
+        if (isDevEnv) {
             logger.info("Connecting to Notary node on $notaryHost:$notaryRpcPort as $notaryUsername")
             rpcAddress = NetworkHostAndPort(notaryHost, notaryRpcPort)
             rpcClient = CordaRPCClient(rpcAddress)
@@ -92,6 +92,7 @@ open class NodeRPCConnection(
                     onReconnect = { logger.warn("Reconnecting to Notary node...") }
                 )
             )
+        }
     }
 
     @PreDestroy
