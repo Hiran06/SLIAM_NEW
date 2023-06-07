@@ -78,11 +78,11 @@ open class NodeRPCConnection(
             )
         )
 
-        logger.info("Connecting to Notary node on $notaryHost:$notaryRpcPort as $notaryUsername")
-        rpcAddress = NetworkHostAndPort(notaryHost, notaryRpcPort)
-        rpcClient = CordaRPCClient(rpcAddress)
-
         if (isDevEnv)
+            logger.info("Connecting to Notary node on $notaryHost:$notaryRpcPort as $notaryUsername")
+            rpcAddress = NetworkHostAndPort(notaryHost, notaryRpcPort)
+            rpcClient = CordaRPCClient(rpcAddress)
+
             notaryRpcConnection = rpcClient.start(
                 notaryUsername,
                 notaryPassword,

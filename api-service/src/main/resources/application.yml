@@ -62,8 +62,6 @@ corda-rpc:
     username: corda
     password: test
 
-development: true
-
 management:
   health:
     jms:
@@ -93,6 +91,8 @@ spring:
     username: "ncr-user"
     password: "ncr-pass"
 
+development: true
+
 keycloak:
   auth-server-url: http://keycloak:8180
 
@@ -101,7 +101,7 @@ validate-address-apikey: AIzaSyATVMEslhKJf78jjuKF5ZbFVX3fRMAN5Sg
 
 ---
 spring:
-  profiles: dev
+  profiles: cloud
 
   liquibase:
     enabled: true
@@ -113,6 +113,8 @@ spring:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+
+development: false
 
 server:
   port: 8080
