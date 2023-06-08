@@ -1,3 +1,6 @@
+trigger:
+- Dev
+
 parameters:
 - name: workspace
   displayName: Workspace
