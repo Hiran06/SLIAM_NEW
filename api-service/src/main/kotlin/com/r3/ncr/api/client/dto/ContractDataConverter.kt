@@ -13,17 +13,19 @@ fun ContractDto.toContractData(contractId: UUID): ContractData =
     ContractData(
         contractId = contractId,
         contractNbr = contractNbr!!,
-        customerId = UUID.fromString(customer?.id),
-        assets = assets.map{ it.itemInstance!! },
+        contractModifier = contractModifier!!,
+        customerId = customer?.customerNbr!!,
+        assets = assets.map{ ContractAssetRecord(assetId = it.id!!, itemInstanceNbr = it.itemInstance, endDate = it.endDate, status = it.assetMcnStatus) },
         services = services.map{ it.serviceNbr!! }
     )
 
 fun Contract.toContractData(contractId: UUID): ContractData =
     ContractData(
         contractId = contractId,
-        contractNbr = contractNbr,
-        customerId = UUID.fromString(customer?.id),
-        assets = assets.map{ it.itemInstance!! },
+        contractNbr = contractNbr!!,
+        contractModifier = contractModifier!!,
+        customerId = customer?.customerNbr!!,
+        assets = assets.map{ ContractAssetRecord(assetId = it.id!!, itemInstanceNbr = it.itemInstanceNbr, endDate = it.endDate, status = it.status) },
         services = entitlements.map{ it.serviceNbr!! }
     )
 
@@ -33,37 +35,7 @@ fun ContractState.toContractDto(): ContractDto =
         contractNbr = contractNbr,
         customer = CustomerDto(id = customerId.toString()),
         services = services.map{ EntitlementDto(serviceNbr = it) },
-        assets = assets.map{AssetDto(itemInstance = it)}
+        assets = assets.map{ AssetDto(id = it.assetId, itemInstance = it.itemInstanceNbr, assetMcnStatus = it.status, endDate = it.endDate) }
     )
 
 fun StateAndRef<ContractState>.toContractDto(): ContractDto = with(state.data) { this.toContractDto() }
-
-fun ContractDto.toContractUpdateData(): ContractUpdateData =
-    ContractUpdateData(
-        contractId = UUID.fromString(id),
-        customerId = UUID.fromString(customer?.id),
-        assets = assets.map{ it.itemInstance!! },
-        services = services.map{ it.serviceNbr!! }
-    )
-
-fun ContractProposalState.toDto(contractStatus: ContractStatus): ContractDto =
-    ContractDto(
-        id = contractId.toString(),
-        proposalId = linearId.id.toString(),
-        contractNbr = null,
-        contractModifier = null,
-        customer = if(customerId != null) CustomerDto(id = customerId.toString()) else null,
-        ncrId = null,
-        status = contractStatus,
-        startDate = null,
-        endDate = null,
-        createdBy = null,
-        updatedBy = null,
-        createdAt = null,
-        updatedAt = null,
-        services = services.map{ EntitlementDto(it) },
-        assets = assets.map{AssetDto(itemInstance = it)},
-        proposalRejectionReason = rejectionReason
-    )
-
-fun StateAndRef<ContractProposalState>.toDto(): ContractDto = with(state.data) { toDto() }

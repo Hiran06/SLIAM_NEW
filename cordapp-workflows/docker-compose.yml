@@ -13,7 +13,7 @@ services:
     environment:
     - ACCEPT_LICENSE=${ACCEPT_LICENSE}
     ports:
-    - 10003
+    - "10003"
     - "2222:2222"
     image: corda/community:4.9-zulu-openjdk8
   ncr:

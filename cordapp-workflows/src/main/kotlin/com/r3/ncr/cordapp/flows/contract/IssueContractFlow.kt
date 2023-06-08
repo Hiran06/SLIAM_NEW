@@ -42,13 +42,14 @@ object IssueContractFlow {
                 status = ContractStatus.ACTIVE,
                 contractId = contractId,
                 contractNbr = contractData.contractNbr,
+                contractModifier = contractData.contractModifier,
                 customerId = contractData.customerId,
                 updatedAt = serviceHub.localDateTime(),
                 services = contractData.services,
                 assets = contractData.assets,
                 ncr = ncr,
                 client = client,
-                actionOwner = ourIdentity.name.organisation
+                actionOwner = ourIdentity
             )
 
             //Compositing the transaction

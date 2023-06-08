@@ -45,3 +45,7 @@ fun Exception.formatMessage(): String{
     val stackTrace = this.stackTrace[0]
     return " Cause: $this " + this.cause + " " + this.cause?.cause + " Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
 }
+
+fun <E> MutableList<E>?.isNullOrEmpty(): Boolean {
+    return this == null || this.isEmpty()
+}

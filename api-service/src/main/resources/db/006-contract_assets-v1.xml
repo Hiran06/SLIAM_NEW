@@ -1,0 +1,22 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="PY" id="add_column-contract-assets-1">
+        <addColumn tableName="CONTRACT_ASSETS">
+            <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="UPDATED_AT" type="TIMESTAMP" />
+            <column name="CREATED_BY" type="VARCHAR2(36)" />
+            <column name="UPDATED_BY" type="VARCHAR2(36)" />
+            <column name="IS_ACTIVE" type="BOOLEAN" defaultValueBoolean="true" />
+            <column name="IS_DELETED" type="BOOLEAN" defaultValueBoolean="false" />
+            <column name="ASSET_STATUS" type="VARCHAR2(10)" />
+            <column name="END_DATE" type="DATE" />
+            <column name="FILE_ID" type="VARCHAR2(36)" />
+            <column name="RECENT" type="BOOLEAN" defaultValueBoolean="false" />
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,45 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+    <changeSet author="Pramod Yadav" id="create_contract_state">
+        <addColumn tableName="CONTRACT_STATES">
+            <column name="CONTRACT_MODIFIER" type="VARCHAR2(10)" />
+            <column name="AUTO_UPDATED" type="BOOLEAN" defaultValueBoolean="false" />
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="PY" id="createIndex_index">
+        <createIndex indexName="contract_unique_idx" tableName="CONTRACT_STATES">
+            <column name="CONTRACT_NBR"/>
+            <column name="CONTRACT_MODIFIER" type="VARCHAR2(10)" />
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="Pramod Yadav" id="create_contract_state_asset_table">
+        <createTable tableName="CONTRACT_STATES_ASSET">
+            <column name="OUTPUT_INDEX" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="TRANSACTION_ID" type="NVARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="ID" type="UUID"/>
+            <column name="ASSET_ID" type="VARCHAR2(36)" />
+            <column name="ITEM_INSTANCE_NBR" type="VARCHAR2(20)" />
+            <column name="STATUS" type="INT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="END_DATE" type="DATE" />
+        </createTable>
+    </changeSet>
+
+    <changeSet author="PY" id="modify-column-contract-datatype">
+        <modifyDataType tableName="CONTRACT_STATES" columnName="ACTION_OWNER" newDataType="VARCHAR2(30)" />
+        <modifyDataType tableName="CONTRACT_STATES" columnName="CUSTOMER_ID" newDataType="VARCHAR2(20)" />
+    </changeSet>
+
+</databaseChangeLog>

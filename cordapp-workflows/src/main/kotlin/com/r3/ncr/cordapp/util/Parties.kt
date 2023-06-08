@@ -10,7 +10,4 @@ enum class Parties(val partyName: String) {
         return CordaX500Name(partyName, "London", "GB")
     }
 
-    fun getAccountName(acctName: String) : String {
-        return "$partyName:$acctName"
-    }
 }

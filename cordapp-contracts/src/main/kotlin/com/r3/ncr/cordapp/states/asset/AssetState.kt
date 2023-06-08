@@ -4,12 +4,14 @@ import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import net.corda.core.contracts.BelongsToContract
 import net.corda.core.contracts.LinearState
+import net.corda.core.contracts.StateRef
 import net.corda.core.contracts.UniqueIdentifier
 import net.corda.core.identity.Party
 import net.corda.core.schemas.MappedSchema
 import net.corda.core.schemas.PersistentState
 import net.corda.core.schemas.QueryableState
 import net.corda.core.serialization.CordaSerializable
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -21,25 +23,31 @@ data class AssetState(
     val itemInstanceNbr: String,
     val productId: String,
     val serialNbr: String,
+    val customerId: String? = null,
+    val serviceProviderId: UUID? = null,
+    val siteId: String? = null,
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,
-    val customerId: UUID?,
-    val serviceProviderId: UUID?,
-    val siteId: UUID?,
-    val softwareKeyId: String?,
+    val softwareKeyId: String? = null,
+    val assetClass: String? = null,
     val retired: Boolean = false,
+    val autoUpdated: Boolean = false,
     val autoMoved: Boolean = false,
     val atDestination: Boolean = false,
     val services: List<String> = emptyList(),
-    val contracts: List<String> = emptyList(),
+    val addedServices: List<String> = emptyList(),
+    val removedServices: List<String> = emptyList(),
+    val contracts: List<ContractUniqueId> = emptyList(),
 
     val locationUpdated: Boolean = false,
     val contractUpdated: Boolean = false,
     val serviceUpdated: Boolean = false,
     val ownerUpdated: Boolean = false,
 
-    val actionOwner: String,
-    val updatedAt: LocalDateTime?,
+    val actionOwner: Party,
+    val updatedAt: LocalDateTime = LocalDateTime.now(),
+    val assetMcnStatus: AssetMcnStatus? = null,
+    val endDate: LocalDate? = null,
 
     val ncr: Party,
     val client: Party,
@@ -55,23 +63,28 @@ data class AssetState(
                 itemInstanceNbr = itemInstanceNbr,
                 productId = productId,
                 serialNbr = serialNbr,
-                serviceProviderId = serviceProviderId,
                 customerId = customerId,
-                softwareKeyId = softwareKeyId,
+                serviceProviderId = serviceProviderId,
                 siteId = siteId,
                 previousCustomerNbr = previousCustomerNbr,
                 previousSiteNbr = previousSiteNbr,
-                atDestination = atDestination,
+                softwareKeyId = softwareKeyId,
                 retired = retired,
+                autoUpdated = autoUpdated,
                 autoMoved = autoMoved,
+                atDestination = atDestination,
+                services = services,
+                addedServices = addedServices,
+                removedServices = removedServices,
+                contracts = contracts,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
                 serviceUpdated = serviceUpdated,
                 ownerUpdated = ownerUpdated,
                 actionOwner = actionOwner,
                 updatedAt = updatedAt,
-                services = services,
-                contracts = contracts
+                assetMcnStatus = assetMcnStatus,
+                endDate = endDate
             )
         } else
             throw IllegalArgumentException("Unsupported Schema")
@@ -88,18 +101,23 @@ data class AssetData(
     val itemInstanceNbr: String,
     val productId: String,
     val serialNbr: String,
-    val serviceProviderId: UUID?,
-    val siteId: UUID?,
-    val customerId: UUID?,
+    val serviceProviderId: UUID? = null,
+    val siteId: String?,
+    val customerId: String?,
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,
-    val softwareKeyId: String?,
+    val softwareKeyId: String? = null,
+    val assetClass: String?,
     val atDestination: Boolean = false,
+    val autoUpdated: Boolean = false,
     val retired: Boolean = false,
     val autoMoved: Boolean = false,
     val services: List<String> = emptyList(),
-    val contracts: List<String> = emptyList()
-  )
+    val addedServices: List<String>? = null,
+    val removedServices: List<String>? = null,
+    val serviceReversalStateRef: StateRef? = null,
+    val contracts: List<ContractUniqueId> = emptyList()
+)
 
 @CordaSerializable
 enum class AssetStatus {
@@ -107,6 +125,14 @@ enum class AssetStatus {
     Initialized,
     Updated,
     Rejected
+}
+
+@CordaSerializable
+enum class AssetMcnStatus {
+    ACTIVE,
+    EXPIRED,
+    TERMINATED,
+    HOLD
 }
 
 @CordaSerializable
@@ -120,3 +146,9 @@ data class AssetIdentifier(
         return "AssetIdentifier(assetId=$assetId, ledgerId=$ledgerId, status=$status, proposalId=$proposalId)"
     }
 }
+
+@CordaSerializable
+data class ContractUniqueId(
+    val contractNbr: String,
+    val contractModifier: String
+)

@@ -16,6 +16,7 @@ import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.io.FileInputStream
@@ -87,18 +88,18 @@ class CustomerBulkImporter(
                                 )
 
                                 if (validateRecord(customerRecord)) {
-                                    val optionalCustomer = customerRepository.findByCustomerNbr(customerNbr)
+                                    val customer = customerRepository.findByCustomerNbr(customerRecord.customerNbr!!)
 
-                                    if (optionalCustomer.isPresent) {
+                                    if (customer != null) {
                                         customerRepository.save(
-                                            optionalCustomer.get().toUpdatedModel(modifiedBy, customerRecord)
+                                            customer.toUpdatedModel(modifiedBy, customerRecord)
                                         )
                                     } else {
                                         val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
                                         savedCustomer.id.let {
                                             userService.createSubGroup(
                                                 savedCustomer.id!!,
-                                                savedCustomer.customerNbr,
+                                                savedCustomer.customerNbr!!,
                                                 savedCustomer.customerName,
                                                 UserGroup.NCR_CLIENT_GROUP.groupName
                                             )
@@ -110,7 +111,7 @@ class CustomerBulkImporter(
                             } catch (e: Exception) {
                                 failedCount++
                                 executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
-                                logger.info("Record failed: Cause: " + e.cause + " " + e.cause?.cause)
+                                logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
                                 *csvRecord.toList().toTypedArray(),

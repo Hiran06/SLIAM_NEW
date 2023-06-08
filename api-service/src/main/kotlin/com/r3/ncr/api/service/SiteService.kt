@@ -30,9 +30,9 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
                       private val outboundApiService: OutboundApiService) : SiteService {
 
     override fun createSite(site: Site): String {
-        siteRepository.findByNcrSiteId(site.ncrSiteId!!)?:
+        if(siteRepository.findByNcrSiteId(site.ncrSiteId!!) != null){
             throw DataIntegrityViolationException("Site either deleted or exists with ncrSiteId ${site.ncrSiteId}")
-
+        }
         val savedEntity = siteRepository.saveAndFlush(site)
         verifySiteAddress(savedEntity)
         return savedEntity.id!!
@@ -124,9 +124,9 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
                         suggestedGeotag = validateAddressResponse.result.geocode.location.latitude + ","+ validateAddressResponse.result.geocode.location.longitude
                         placeId = validateAddressResponse.result.geocode.placeId
                     }
-                    siteRepository.setSiteStatusSuggestedAddressAndGeotagAndPlaceId(site.id!!, SiteStatus.LocationMismatch, suggestedAddress, suggestedGeotag, placeId)
+                    siteRepository.setSiteStatusSuggestedAddressAndGeotag(site.id!!, SiteStatus.LocationMismatch, suggestedAddress, suggestedGeotag)
                 }else{
-                    siteRepository.setSiteStatusSuggestedAddressAndGeotagAndPlaceId(site.id!!, SiteStatus.Verified, null, null, site.placeId)
+                    siteRepository.setSiteStatusSuggestedAddressAndGeotag(site.id!!, SiteStatus.Verified, null, null)
                 }
             }
         }catch (e: Exception){

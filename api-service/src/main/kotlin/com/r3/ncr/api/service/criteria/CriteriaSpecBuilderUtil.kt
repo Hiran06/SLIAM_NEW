@@ -210,7 +210,7 @@ object CriteriaSpecBuilderUtil {
     }
 
     fun buildContractSpecification(paramMap: Map<String, String>?): Specification<Contract?> {
-        return Specification<Contract?> { root, cq, criteriaBuilder ->
+        return Specification { root, _, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
 
             predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
@@ -295,7 +295,7 @@ object CriteriaSpecBuilderUtil {
     }
 
     fun buildCustomerSpecification(customerRequestFilter: CustomerRequestFilter?): Specification<Customer?> {
-        return Specification<Customer?> { root, cq, criteriaBuilder ->
+        return Specification { root, _, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
 
             predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
@@ -355,7 +355,7 @@ object CriteriaSpecBuilderUtil {
     }
 
     fun buildSiteSpecification(paramMap: Map<String, String>?): Specification<Site?> {
-        return Specification<Site?> { root, cq, criteriaBuilder ->
+        return Specification { root, _, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
 
             predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
@@ -421,7 +421,7 @@ object CriteriaSpecBuilderUtil {
     }
 
     fun buildEntitlementSpecification(paramMap: Map<String, String>?): Specification<Entitlement?> {
-        return Specification<Entitlement?> { root, cq, criteriaBuilder ->
+        return Specification { root, _, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
 
             predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))

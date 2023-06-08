@@ -15,10 +15,10 @@ data class Customer(
     val id: String? = null,
 
     @Column(name = "customer_nbr")
-    val customerNbr: String,
+    val customerNbr: String? = null,
 
     @Column(name = "customer_name")
-    val customerName: String,
+    val customerName: String? = null,
 
     @Column(name = "contact_person")
     val contactPerson: String? = null,
@@ -54,13 +54,13 @@ data class Customer(
     val hqCountry: String? = null,
 
     @Column(name = "created_by")
-    val createdBy: String,
+    val createdBy: String = "0",
 
     @Column(name = "updated_by")
-    val updatedBy: String,
+    val updatedBy: String = "0",
 
     @Column(name = "created_at")
-    val createdAt: LocalDateTime?,
+    val createdAt: LocalDateTime? = null,
 
     @Column(name = "updated_at")
     val updatedAt: LocalDateTime = LocalDateTime.now(),
@@ -99,20 +99,6 @@ data class Customer(
     var sites: MutableSet<Site> = mutableSetOf()
 
 ) {
-    constructor(id: String?, customerNbr: String, customerName: String) : this(
-        id = id,
-        customerNbr = customerNbr,
-        customerName = customerName,
-        createdBy = "0",
-        updatedBy = "0",
-        createdAt = LocalDateTime.now(),
-        isactive = true,
-        isdeleted = false
-    )
-
-    constructor(customerNbr: String, customerName: String) : this("", customerNbr, customerName)
-
-    constructor(id: String) : this(id, "","")
 
     override fun toString(): String {
         return "Customer(id=$id, customerNbr='$customerNbr', customerName='$customerName', contactPerson=$contactPerson, primaryEmail=$primaryEmail, primaryPhone=$primaryPhone, hqAddressline1=$hqAddressline1, hqAddressline2=$hqAddressline2, hqState=$hqState, hqCity=$hqCity, hqProvince=$hqProvince, hqPostalcode=$hqPostalcode, hqCounty=$hqCounty, hqCountry=$hqCountry, createdBy='$createdBy', updatedBy='$updatedBy', createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted)"
@@ -130,7 +116,8 @@ data class Customer(
     }
 
     override fun hashCode(): Int {
-        return customerNbr.hashCode()
+        return customerNbr?.hashCode() ?: 0
     }
+
 
 }

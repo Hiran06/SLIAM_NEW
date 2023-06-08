@@ -5,9 +5,9 @@ import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.asset.AssetMcnStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
-import javax.persistence.Column
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class AssetDto(
@@ -18,9 +18,11 @@ data class AssetDto(
     val manufacturer: String? = null,
     val productId: String? = null,
     val serialNbr: String? = null,
+    val assetClass: String? = null,
     val softwareKeyId: String? = null,
     val retired: Boolean = false,
-    val status: AssetStatus? = AssetStatus.PendingApproval,
+    val status: AssetStatus? = null,
+    val assetMcnStatus: AssetMcnStatus? = null,
     val atDestination: Boolean = false,
     val createdBy: String? = null,
     val updatedBy: String? = null,
@@ -49,8 +51,8 @@ data class AssetDto(
 
     val proposalId: String? = null,
     val proposalStatus: AssetProposalStatus? = null,
-    val proposalRejectionReason: String? = null
-
+    val proposalRejectionReason: String? = null,
+    val endDate: LocalDate? = null
     )
 
 fun AssetDto.toModel(createdBy: String) = Asset(
@@ -63,8 +65,8 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     assetClass = productId.split("-")[0],
     softwareKeyId = softwareKeyId,
     isretired = retired,
-    status = status!!,
-    atDestination = atDestination,
+    status = status,
+    atDestination = atDestination?:false,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
@@ -79,7 +81,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     entitlements = services.map{Entitlement(id = it.id, serviceNbr = it.serviceNbr, assetId = id)}.toMutableSet()
 )
 
-fun Asset.toAssetDto(): AssetDto {
+fun Asset.toAssetDto(contracts: List<Contract> = emptyList(), assetMcnStatus: AssetMcnStatus? = null): AssetDto {
     return AssetDto(
         id = id,
         assetType = assetType,
@@ -87,9 +89,11 @@ fun Asset.toAssetDto(): AssetDto {
         manufacturer = manufacturer,
         productId = productId,
         serialNbr = serialNbr,
+        assetClass = assetClass,
         softwareKeyId = softwareKeyId,
         retired = isretired,
         status = status,
+        assetMcnStatus = assetMcnStatus,
         atDestination = atDestination,
         createdBy = createdBy,
         updatedBy = createdBy,
@@ -98,11 +102,11 @@ fun Asset.toAssetDto(): AssetDto {
         active = isactive,
         customer = customer?.let{ CustomerDto(id = customer.id!!, customerNbr = customer.customerNbr, customerName = customer.customerName) },
         serviceProvider = serviceProvider?.let{ ServiceProviderDto(id = serviceProvider.id!!, providerNbr = serviceProvider.providerNbr, providerName = serviceProvider.providerName) },
-        site = site?.toSiteDto(),
+        site = site?.let { SiteDto(id = site.id, name = site.name, ncrSiteId = site.ncrSiteId, siteStatus = site.siteStatus, geotag = if(site.latitude != null && site.longitude != null) listOf(site.latitude, site.longitude) else null)},
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
-        services = entitlements.map { it.toEntitlementDto() },
-        contracts = contracts.map{ ContractDto(id = it.id!!, contractNbr = it.contractNbr) },
+        services = entitlements.map { EntitlementDto(serviceNbr = it.serviceNbr) },
+        contracts = contracts.map{ ContractDto(id = it.id, contractNbr = it.contractNbr, contractModifier = it.contractModifier) },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
         locationMismatched = locationMismatched,

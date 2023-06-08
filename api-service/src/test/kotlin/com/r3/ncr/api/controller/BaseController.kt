@@ -1,6 +1,5 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
@@ -13,9 +12,7 @@ import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
-import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
-import io.restassured.http.ContentType
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.extension.ExtendWith

@@ -67,7 +67,7 @@ object ProposeAssetIssuanceFlow {
                 contractUpdated = false,
                 serviceUpdated = false,
                 ownerUpdated = false,
-                actionOwner = ourIdentity.name.organisation,
+                actionOwner = ourIdentity,
                 updatedAt = serviceHub.localDateTime(),
                 services = assetData.services,
                 contracts = assetData.contracts,
@@ -93,7 +93,7 @@ object ProposeAssetIssuanceFlow {
                 } else {
                     client
                 },
-                actionOwner = ourIdentity.name.organisation,
+                actionOwner = ourIdentity,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
                 action = AssetProposalAction.ISSUE

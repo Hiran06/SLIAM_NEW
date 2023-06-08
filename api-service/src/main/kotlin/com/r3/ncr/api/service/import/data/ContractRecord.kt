@@ -1,9 +1,6 @@
 package com.r3.ncr.api.service.import.data
 
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.Entitlement
+import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.time.LocalDate
@@ -40,11 +37,10 @@ data class ContractRecord(
 )
 
 
-fun ContractRecord.toModel(id: String, createdBy: String, customer: Customer, contractAssets: MutableSet<Asset>? = null, entitlements: MutableSet<Entitlement>? = null, fileId: String) = Contract(
+fun ContractRecord.toModel(id: String, createdBy: String, customer: Customer, contractAssets: MutableSet<ContractAssets>? = null, entitlements: MutableSet<Entitlement>? = null, fileId: String) = Contract(
     id = id,
     contractNbr = contractNbr!!,
-    contractModifier = null,
-    category = category!!,
+    contractModifier = contractModifier!!,
     ncrId = ncrId,
     status = contractStatus,
     startDate = contractStartDate,
@@ -61,7 +57,7 @@ fun ContractRecord.toModel(id: String, createdBy: String, customer: Customer, co
     fileId = fileId
 )
 
-fun Contract.toUpdatedModel(modifiedBy: String, status: ContractStatus, contractRecord: ContractRecord, contractAssets: MutableSet<Asset>?, entitlements: MutableSet<Entitlement>?, fileId: String) = this.copy(
+fun Contract.toUpdatedModel(modifiedBy: String, status: ContractStatus, contractRecord: ContractRecord, contractAssets: MutableSet<ContractAssets>?, entitlements: MutableSet<Entitlement>?, fileId: String) = this.copy(
     category = contractRecord.category?:ContractCategory.service,
     status = status,
     updatedBy = modifiedBy,

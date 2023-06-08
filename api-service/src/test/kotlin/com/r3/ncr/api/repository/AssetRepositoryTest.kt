@@ -69,7 +69,7 @@ open class AssetRepositoryTest: BaseRepository() {
             id = assetId,
             itemInstance = "CR-"+Random().nextInt(),
             productId = "235-"+Random().nextInt(9999999)+"-"+Random().nextInt(99999999),
-            serialNbr = "SRV-"+ Random().nextInt(9999999)+"-"+Random().nextInt(99999999),
+            serialNbr = "SR-"+ Random().nextInt(99999999)+"-"+Random().nextInt(99999999),
             softwareKeyId = "v1.02",
             createdAt = LocalDateTime.now(),
             updatedAt = LocalDateTime.now(),

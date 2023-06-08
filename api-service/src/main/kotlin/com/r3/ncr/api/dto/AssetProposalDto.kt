@@ -3,6 +3,7 @@ package com.r3.ncr.api.dto
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.cordapp.states.asset.AssetProposalAction
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
+import com.r3.ncr.cordapp.states.asset.ContractUniqueId
 import java.time.LocalDateTime
 import java.util.*
 
@@ -22,7 +23,7 @@ data class AssetProposalDto (
     val retired: Boolean = false,
     val updatedAt: LocalDateTime = LocalDateTime.now(),
     val services: List<String> = emptyList(),
-    val contracts: List<String> = emptyList(),
+    val contracts: List<ContractUniqueId> = emptyList(),
     val rejectionReason: String? = null,
     val activityHistory: MutableList<AssetProposalActivityDto> = mutableListOf()
 

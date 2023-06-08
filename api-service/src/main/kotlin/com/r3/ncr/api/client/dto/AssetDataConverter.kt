@@ -2,28 +2,34 @@ package com.r3.ncr.api.client.dto
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.cordapp.states.asset.*
 import net.corda.core.contracts.StateAndRef
 import java.util.*
 
-fun Asset.toAssetData(entitlements: List<String> = emptyList(), contracts: List<String> = emptyList()): AssetData =
+fun Asset.toAssetData(
+    entitlements: List<String> = emptyList(),
+    contracts: List<ContractUniqueId> = emptyList(),
+    addedServices: List<String>? = null,
+    removedServices: List<String>? = null
+): AssetData =
     AssetData(
         assetId = UUID.fromString(id),
         itemInstanceNbr = itemInstance!!,
         productId = productId!!,
         serialNbr = serialNbr!!,
+        assetClass = assetClass,
         serviceProviderId = null,
         softwareKeyId = softwareKeyId,
-        siteId = if(site?.id != null) UUID.fromString(site.id) else null,
-        customerId = if(customer?.id != null) UUID.fromString(customer.id) else null,
+        siteId = site?.ncrSiteId,
+        customerId = customer?.customerNbr,
         previousCustomerNbr = previousCustomerNbr,
         previousSiteNbr = previousSiteNbr,
         atDestination = atDestination,
         retired = isretired,
         autoMoved = autoMoved,
         services = entitlements,
+        addedServices = addedServices,
+        removedServices = removedServices,
         contracts = contracts
     )
 
@@ -39,24 +45,24 @@ fun AssetState.toAssetDto(): AssetDto =
         active = retired,
         status = AssetStatus.PendingApproval,
         atDestination = atDestination,
-        site = if(siteId != null) SiteDto(id = siteId.toString()) else null,
-        customer = if(customerId != null) CustomerDto(id = customerId.toString()) else null,
-        services = services.map{EntitlementDto(serviceNbr = it)},
-        contracts = contracts.map{ContractDto(contractNbr = it)}
+        site = if (siteId != null) SiteDto(id = siteId.toString()) else null,
+        customer = if (customerId != null) CustomerDto(id = customerId.toString()) else null,
+        services = services.map { EntitlementDto(serviceNbr = it) },
+        contracts = contracts.map { ContractDto(contractNbr = it.contractNbr, contractModifier = it.contractModifier) }
     )
 
-fun AssetState.toAssetActivityDto(): AssetActivityDto =
-    AssetActivityDto(
+fun AssetState.toAssetActivityDto(): AssetHistoryDto =
+    AssetHistoryDto(
         assetId = assetId.toString(),
         softwareKeyId = softwareKeyId,
         retired = retired,
         status = AssetStatus.PendingApproval,
         atDestination = atDestination,
-        site = if(siteId != null) SiteDto(id = siteId.toString()) else null,
-        customer = if(customerId != null) CustomerDto(id = customerId.toString()) else null,
+        site = if (siteId != null) SiteDto(id = siteId.toString()) else null,
+        customer = if (customerId != null) CustomerDto(id = customerId.toString()) else null,
         services = services,
         contracts = contracts,
-        actionOwner = actionOwner,
+        actionOwner = actionOwner.toString(),
         updatedAt = updatedAt,
         locationUpdated = locationUpdated,
         contractUpdated = contractUpdated,
@@ -66,19 +72,19 @@ fun AssetState.toAssetActivityDto(): AssetActivityDto =
 
 fun StateAndRef<AssetState>.toAssetDto(): AssetDto = with(state.data) { this.toAssetDto() }
 
-fun StateAndRef<AssetState>.toAssetActivityDto(): AssetActivityDto = with(state.data) { this.toAssetActivityDto() }
+fun StateAndRef<AssetState>.toAssetActivityDto(): AssetHistoryDto = with(state.data) { this.toAssetActivityDto() }
 
 fun AssetDto.toAssetUpdateData(assetId: String): AssetUpdateData =
     AssetUpdateData(
         assetId = UUID.fromString(assetId),
         serviceProviderId = null,
-        customerId = if(customer?.id != null) UUID.fromString(customer.id) else null,
-        siteId = null,
+        customerId = customer?.customerNbr,
+        siteId = site?.ncrSiteId,
         softwareKeyId = softwareKeyId,
         atDestination = atDestination,
         retired = retired,
-        services = services.map{it.serviceNbr!!},
-        contracts = contracts.map{it.contractNbr!!},
+        services = services.map { it.serviceNbr!! },
+        contracts = contracts.map { ContractUniqueId(it.contractNbr!!, it.contractModifier!!) },
         rejectionReason = proposalRejectionReason
     )
 
@@ -89,14 +95,14 @@ fun AssetProposalState.toDto(): AssetProposalDto =
         action = action,
         services = services,
         contracts = contracts,
-        actionOwner = actionOwner,
+        actionOwner = actionOwner.toString(),
         atDestination = atDestination,
         updatedAt = updatedAt,
         assetId = assetId.toString(),
         createdAt = createdAt,
         retired = retired,
-        site = if(siteId != null) SiteDto(id = siteId.toString()) else null,
-        customer = if(customerId != null) CustomerDto(id = customerId.toString()) else null,
+        site = if (siteId != null) SiteDto(id = siteId.toString()) else null,
+        customer = if (customerId != null) CustomerDto(id = customerId.toString()) else null,
         softwareKeyId = softwareKeyId,
         serviceProviderId = serviceProviderId.toString(),
         rejectionReason = rejectionReason

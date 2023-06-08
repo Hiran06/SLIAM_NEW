@@ -31,7 +31,7 @@ open class BaseRepository {
     }
 
     fun createSampleContractModel(customer: Customer): Contract {
-        return Contract(UUID.randomUUID().toString(),"CR-"+Random().nextInt(),  customer)
+        return Contract(id = UUID.randomUUID().toString(), contractNbr = "CR-"+Random().nextInt(),  contractModifier = "R01", customer = customer)
     }
 
     fun createSampleSiteModel(): Site{

@@ -16,19 +16,20 @@ data class AssetProposalState(
     val assetStateRef: StateRef?,
     val status: AssetProposalStatus,
     val assetId: UUID,
-    val serviceProviderId: UUID?,
-    val customerId: UUID?,
-    val siteId: UUID?,
+    val serviceProviderId: UUID? = null,
+    val customerId: String? = null,
+    val siteId: String? = null,
     val softwareKeyId: String?,
     val atDestination: Boolean = false,
     val retired: Boolean = false,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
     val services: List<String> = emptyList(),
-    val contracts: List<String> = emptyList(),
+    val contracts: List<ContractUniqueId> = emptyList(),
+    val serviceReversalStateRef: StateRef? = null,
 
     val rejectionReason: String? = null,
-    val actionOwner: String,
+    val actionOwner: Party,
     val action: AssetProposalAction,
 
     val proposer: Party,
@@ -68,15 +69,15 @@ data class AssetProposalState(
 @CordaSerializable
 data class AssetUpdateData(
     val assetId: UUID,
-    val serviceProviderId: UUID?,
-    val customerId: UUID?,
-    val siteId: UUID?,
+    val serviceProviderId: UUID? = null,
+    val customerId: String? = null,
+    val siteId: String? = null,
 
-    val softwareKeyId: String?,
+    val softwareKeyId: String? = null,
     val atDestination: Boolean = false,
     val retired: Boolean = false,
     val services: List<String> = emptyList(),
-    val contracts: List<String> = emptyList(),
+    val contracts: List<ContractUniqueId> = emptyList(),
 
     val rejectionReason: String? = null,
 

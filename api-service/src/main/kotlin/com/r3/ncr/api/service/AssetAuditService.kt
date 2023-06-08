@@ -62,16 +62,16 @@ class AssetAuditServiceImpl(
 
     private fun performEntitlementsMismatchAudit(assetId: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
-        if (asset.contracts.isNotEmpty()) {
+        if (asset.latestActiveContract != null) {
             val assetServices = asset.entitlements.map { it.serviceNbr }.toList()
-            val contractIds = asset.contracts.map { it.id!! }.toList()
+            val contractIds = listOf<String>(asset.latestActiveContract.id!!)
             val contractList: List<Contract>? = contractRepository.findByIdIn(contractIds)
             val mismatchedContract: MutableList<String> = mutableListOf()
             contractList?.forEach { contract ->
                 val contractNbr = contract.contractNbr
                 val contractServices = contract.entitlements.map { it.serviceNbr }.toList()
                 if (!(assetServices equalsIgnoreOrder contractServices)) {
-                    mismatchedContract.add(contractNbr)
+                    mismatchedContract.add(contractNbr!!)
                     logger.info("contractNbr: $contractNbr contractServices: $contractServices, assetServices: $assetServices mismatched")
                 }
             }
@@ -157,7 +157,7 @@ class AssetAuditServiceImpl(
         scannedLatitude: String,
         scannedLongitude: String
     ): Site? {
-        val customerSiteList = cachingService.getCustomerSiteCache(customer.customerNbr)
+        val customerSiteList = cachingService.getCustomerSiteCache(customer.customerNbr!!)
         return customerSiteList?.filter { !it.latitude.isNullOrBlank() && !it.longitude.isNullOrBlank() }?.firstOrNull { siteRecord ->
             isScanGeotagMatchesSiteGeotag(
                 siteRecord.latitude!!,

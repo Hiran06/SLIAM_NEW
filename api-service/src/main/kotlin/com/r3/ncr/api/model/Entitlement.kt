@@ -47,6 +47,9 @@ data class Entitlement(
     @Column(name = "updated_at")
     val updatedAt: LocalDateTime = LocalDateTime.now(),
 
+    @Column(name = "auto_update")
+    val autoUpdate: Boolean = false,
+
     @Column(name = "is_active")
     val isactive: Boolean = true,
 
@@ -54,7 +57,10 @@ data class Entitlement(
     val isdeleted: Boolean = false,
 
     @Column(name = "termination_date")
-    val terminationDate: LocalDate? = null
+    val terminationDate: LocalDate? = null,
+
+    @Column(name = "recent")
+    val recent: Boolean = false
 
     ) {
 
@@ -64,17 +70,17 @@ data class Entitlement(
 
         other as Entitlement
 
-        if (id != other.id) return false
-        if (serviceCategory != other.serviceCategory) return false
+        if (serviceNbr != other.serviceNbr) return false
+        if (contractId != other.contractId) return false
+        if (assetId != other.assetId) return false
 
         return true
     }
 
     override fun hashCode(): Int {
-        var result = id?.hashCode() ?: 0
-        result = 31 * result + (serviceNbr?.hashCode() ?: 0)
+        var result = serviceNbr?.hashCode() ?: 0
+        result = 31 * result + (contractId?.hashCode() ?: 0)
+        result = 31 * result + (assetId?.hashCode() ?: 0)
         return result
     }
-
-
 }

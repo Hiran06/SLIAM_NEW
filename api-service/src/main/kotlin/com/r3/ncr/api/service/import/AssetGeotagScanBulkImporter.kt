@@ -106,7 +106,7 @@ class AssetGeotagScanBulkImporter(
                             } catch (e: Exception) {
                                 failedCount++
                                 executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
-                                logger.warn("Record failed: Cause: " + e.formatMessage())
+                                logger.info("Record failed: Cause: " + e.formatMessage())
                             }
 
                             csvPrinter.printRecord(

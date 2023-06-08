@@ -172,7 +172,7 @@ object AcceptAssetProposalFlow {
             retired = inputProposalState.retired,
             updatedAt = updatedAt,
             services = if (serviceUpdated) inputProposalState.services else inputAssetState.services,
-            contracts = if (contractUpdated) inputProposalState.contracts else inputAssetState.contracts,
+            //contracts = if (contractUpdated) inputProposalState.contracts else inputAssetState.contracts,
             actionOwner = inputProposalState.actionOwner,
             locationUpdated = locationUpdated,
             contractUpdated = contractUpdated,

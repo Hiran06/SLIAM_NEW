@@ -1,0 +1,37 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="PY" id="addColumn-autoupdate">
+        <addColumn tableName="ASSETS">
+            <column name="AUTO_UPDATED" type="BOOLEAN" defaultValueBoolean="false" />
+            <column name="REMARK" type="VARCHAR2(50)" defaultValueBoolean="false" />
+            <column name="UPDATE_FROZEN" type="BOOLEAN" defaultValueBoolean="false" />
+            <column name="ACTIVE_CONTRACT_ID" type="VARCHAR2(36)" />
+            <column name="REQUIRE_CONTRACT" type="BOOLEAN" defaultValueBoolean="false" />
+            <column name="CONTRACT_UPDATED" type="BOOLEAN" defaultValueBoolean="false" />
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="softkey-rm-null-constraint" author="PY">
+        <dropNotNullConstraint tableName="ASSETS" columnName="SOFTWARE_KEY_ID" columnDataType="VARCHAR2(20)"/>
+    </changeSet>
+
+    <changeSet author="PY" id="createIndex_index">
+        <createIndex indexName="asset_productid_serialno_idx" tableName="ASSETS">
+            <column name="PRODUCT_ID"/>
+            <column name="SERIAL_NBR"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="PY" id="add-active-contract-fk">
+        <addForeignKeyConstraint baseColumnNames="ACTIVE_CONTRACT_ID"
+                                 baseTableName="ASSETS"
+                                 constraintName="fk_asset_contract"
+                                 onDelete="NO ACTION"
+                                 onUpdate="NO ACTION"
+                                 referencedColumnNames="ID"
+                                 referencedTableName="CONTRACTS"/>
+    </changeSet>
+
+</databaseChangeLog>

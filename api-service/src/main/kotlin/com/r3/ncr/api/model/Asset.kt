@@ -40,7 +40,7 @@ data class Asset(
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: AssetStatus = AssetStatus.PendingApproval,
+    val status: AssetStatus? = null,
 
     @Column(name = "at_destination")
     val atDestination: Boolean = false,
@@ -75,8 +75,9 @@ data class Asset(
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
     val site: Site? = null,
 
-    @ManyToMany(mappedBy = "assets", fetch = FetchType.EAGER)
-    val contracts: MutableSet<Contract> = mutableSetOf(),
+    @ManyToOne
+    @JoinColumn(name = "active_contract_id", referencedColumnName = "id", nullable = true)
+    val latestActiveContract: Contract? = null,
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
@@ -127,6 +128,9 @@ data class Asset(
     @Column(name = "external_ref_nbr")
     val externalRefNbr: String? = null,
 
+    @Column(name = "auto_updated")
+    val autoUpdated: Boolean = false,
+
     @Column(name = "auto_moved")
     val autoMoved: Boolean = false,
 
@@ -143,7 +147,16 @@ data class Asset(
     val lastScannedTimeStamp: LocalDate? = null,
 
     @Column(name = "asset_class")
-    val assetClass: String? = null
+    val assetClass: String? = null,
+
+    @Column(name = "update_frozen")
+    val updateFrozen: Boolean = false,
+
+    @Column(name = "contract_updated")
+    val contractUpdated: Boolean = false,
+
+    @Column(name = "require_contract")
+    val requireContract: Boolean = false
 
 ) {
     override fun equals(other: Any?): Boolean {

@@ -1,0 +1,22 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="PY"  id="dropUniqueConstraint-contractNbr" dbms="postgresql">
+        <dropUniqueConstraint tableName="CONTRACTS" constraintName="contracts_contract_nbr_key" uniqueColumns="CONTRACT_NBR"/>
+    </changeSet>
+
+    <changeSet author="PY" id="addColumn-contract-modifier">
+        <addColumn tableName="CONTRACTS">
+            <column name="AUTO_UPDATED" type="BOOLEAN" defaultValueBoolean="false" />
+            <column name="RECENT" type="BOOLEAN" defaultValueBoolean="false" />
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="PY" id="createIndex_index">
+        <createIndex indexName="contract_unique_idx" tableName="CONTRACTS">
+            <column name="CONTRACT_NBR"/>
+            <column name="CONTRACT_MODIFIER" type="VARCHAR2(10)" />
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

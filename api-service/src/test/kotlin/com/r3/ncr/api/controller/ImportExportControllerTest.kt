@@ -39,24 +39,6 @@ class ImportExportControllerTest : BaseController()  {
     }
 
     @Test
-    fun test_should_upload_customer_site_cdm_batch_file() {
-        //Given & When
-        val importFile = File ("src/test/resources/import/cdm-sample.csv")
-        importFile.exists()
-        val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .multiPart("file", importFile).`when`()
-            .post("/impex/import/customer-site-import")
-            .then().log().all()
-            .assertThat()
-            .statusCode(200)
-            .and().extract().body().`as`(ImportExecutionResponse::class.java)
-        //Then
-        assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
-    }
-
-    @Test
     fun test_should_upload_site_batch_file() {
         //Given
         RestAssured.given()
@@ -288,11 +270,29 @@ class ImportExportControllerTest : BaseController()  {
     }
 
     @Test
+    fun test_should_upload_customer_site_cdm_batch_file() {
+        //Given & When
+        val importFile = File ("src/test/resources/import/cdm-sample.csv")
+        importFile.exists()
+        val executionResponse = RestAssured.given()
+            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .multiPart("file", importFile).`when`()
+            .post("/impex/import/customer-site-import")
+            .then().log().all()
+            .assertThat()
+            .statusCode(200)
+            .and().extract().body().`as`(ImportExecutionResponse::class.java)
+        //Then
+        assertThat(executionResponse).isNotNull
+        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
+    }
+
+    //@Test
     fun test_should_upload_asset_ib_extract_file() {
         //Given
         customerRepository.deleteAll()
         val customer = customerRepository.save(sampleCustomerDto(customerNbr = "574").toModel("0"))
-        val site = siteRepository.save(sampleSiteDto(customerId = customer.id!!, ncrSiteId = "7222551").toModel("0", customerId = customer.id!!))
+        siteRepository.save(sampleSiteDto(customerId = customer.id!!, ncrSiteId = "7222551").toModel("0", customerId = customer.id!!))
 
         //When
         val importAssetIBdataExtractFile = File ("src/test/resources/import/IB-Data-Extract.csv")

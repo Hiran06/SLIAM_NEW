@@ -17,14 +17,14 @@ data class Site(
     val id: String? = null,
 
     @Column(name = "ncr_site_id")
-    val ncrSiteId: String?,
+    val ncrSiteId: String? = null,
 
     @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = true)
-    val customer: Customer?,
+    val customer: Customer? = null,
 
     @Column(name = "name")
-    val name: String?,
+    val name: String? = null,
 
     @Column(name = "original_corp")
     val originalCorp: String? = null,
@@ -85,10 +85,10 @@ data class Site(
     val sitePrefLang: String? = null,
 
     @Column(name = "created_by")
-    val createdBy: String,
+    val createdBy: String = "0",
 
     @Column(name = "updated_by")
-    val updatedBy: String,
+    val updatedBy: String = "0",
 
     @Column(name = "created_at")
     val createdAt: LocalDateTime,

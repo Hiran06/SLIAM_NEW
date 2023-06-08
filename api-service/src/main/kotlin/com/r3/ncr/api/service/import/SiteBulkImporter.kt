@@ -17,6 +17,7 @@ import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.io.FileInputStream
@@ -107,9 +108,8 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
                                 if (validateRecord(siteRecord)) {
                                     val site = siteRepository.findByNcrSiteId(ncrSiteId)
 
-                                    val customer = customerRepository.findByCustomerNbr(customerNbr).orElseThrow {
-                                        error("No Such Customer Exist: $customerNbr")
-                                    }
+                                    val customer = customerRepository.findByCustomerNbr(customerNbr) ?:
+                                        throw DataIntegrityViolationException("No Such Customer Exist: $customerNbr")
 
                                     if (site != null) {
                                         siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord))
@@ -122,7 +122,7 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
                             } catch (e: Exception) {
                                 failedCount++
                                 executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
-                                logger.info("Record failed: Cause: " + e.cause + " " + e.cause?.cause)
+                                logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
                                 *csvRecord.toList().toTypedArray(),

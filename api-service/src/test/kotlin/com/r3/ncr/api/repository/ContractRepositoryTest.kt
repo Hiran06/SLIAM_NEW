@@ -72,7 +72,7 @@ open class ContractRepositoryTest: BaseRepository() {
     @DirtiesContext
     fun should_get_create_contract() {
         val customer = customerRepository.save(createSampleCustomerModel())
-        val saved = Contract( "CR-"+Random().nextInt(), customer)
+        val saved = Contract( contractNbr = "CR-"+Random().nextInt(), contractModifier = "R01", customer = customer)
         val contractId = UUID.randomUUID().toString()
         val returned: Contract = contractRepository.save(saved.copy(id = contractId))
         assertThat(returned).isNotNull
@@ -87,7 +87,7 @@ open class ContractRepositoryTest: BaseRepository() {
         val customer = customerRepository.save(Customer("CS-"+Random().nextInt(), "Jerome"))
 
         val contractId = UUID.randomUUID().toString()
-        val saved = Contract("CR-"+Random().nextInt(), customer).copy(id = contractId)
+        val saved = Contract(id = contractId, contractNbr = "CR-"+Random().nextInt(), customer = customer, contractModifier = "R02")
         contractRepository.save(saved)
         contractRepository.delete(saved)
         val exception: NoSuchElementException = assertThrows {

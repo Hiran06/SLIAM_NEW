@@ -34,8 +34,8 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
 
     @Modifying
     @Transactional
-    @Query("update Site set siteStatus = :siteStatus ,suggestedAddress = :suggestedAddress, suggestedGeotag = :suggestedGeotag, placeId= :placeId where id = :siteId")
-    fun setSiteStatusSuggestedAddressAndGeotagAndPlaceId(siteId: String, siteStatus: SiteStatus, suggestedAddress: String?, suggestedGeotag: String?, placeId: String?)
+    @Query("update Site set siteStatus = :siteStatus ,suggestedAddress = :suggestedAddress, suggestedGeotag = :suggestedGeotag where id = :siteId")
+    fun setSiteStatusSuggestedAddressAndGeotag(siteId: String, siteStatus: SiteStatus, suggestedAddress: String?, suggestedGeotag: String?)
 
     @Modifying
     @Transactional

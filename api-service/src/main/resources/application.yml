@@ -7,7 +7,7 @@ spring:
     max-request-size: 10MB
 
   profiles:
-    active: 
+    active:
 
   liquibase:
     contexts: h2
@@ -85,20 +85,17 @@ valid-address-radius: 0.01
 spring:
   profiles: local
 
+  liquibase:
+    contexts: postgres
+    enabled: false
+
   datasource:
     driverClassName: org.postgresql.Driver
-    url: jdbc:postgresql://postgres:5432/postgres
-    username: "ncr-user"
-    password: "ncr-pass"
+    url: jdbc:postgresql://localhost:54321/postgres
+    username: "root"
+    password: "toor"
 
 development: true
-
-keycloak:
-  auth-server-url: http://keycloak:8180
-
-uploads-dir: ./csv-files/
-validate-address-apikey: AIzaSyATVMEslhKJf78jjuKF5ZbFVX3fRMAN5Sg
-
 ---
 spring:
   profiles: cloud

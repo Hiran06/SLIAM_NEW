@@ -15,7 +15,7 @@ import java.util.*
 @Repository
 interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificationExecutor<Customer> {
 
-    fun findByCustomerNbr(customerNbr: String): Optional<Customer>
+    fun findByCustomerNbr(customerNbr: String): Customer?
 
     @Query("from Customer c where c.isactive = true and c.isdeleted = false")
     fun listActiveCustomerWithPagination(pageable: Pageable): Page<Customer>

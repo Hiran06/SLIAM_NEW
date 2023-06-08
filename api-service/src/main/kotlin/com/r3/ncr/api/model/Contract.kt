@@ -12,42 +12,42 @@ data class Contract(
 
     @Id
     @Column(name = "id")
-    val id: String?,
+    val id: String? = null,
 
     @Column(name = "contract_nbr")
-    val contractNbr: String,
+    val contractNbr: String? = null,
 
     @Column(name = "contract_modifier")
-    val contractModifier: String?,
+    val contractModifier: String? = null,
 
     @Column(name = "category")
     @Enumerated(EnumType.STRING)
     val category: ContractCategory = ContractCategory.service,
 
     @Column(name = "ncr_id")
-    val ncrId: String?,
+    val ncrId: String? = null,
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
     val status: ContractStatus? = null,
 
     @Column(name = "start_date")
-    val startDate: LocalDate?,
+    val startDate: LocalDate? = null,
 
     @Column(name = "end_date")
-    val endDate: LocalDate?,
+    val endDate: LocalDate? = null,
 
     @Column(name = "created_by")
-    val createdBy: String?,
+    val createdBy: String? = "0",
 
     @Column(name = "updated_by")
-    val updatedBy: String?,
+    val updatedBy: String? = "0",
 
     @Column(name = "created_at")
-    val createdAt: LocalDateTime?,
+    val createdAt: LocalDateTime? = null,
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDateTime?,
+    val updatedAt: LocalDateTime? = LocalDateTime.now(),
 
     @Column(name = "is_active")
     val isactive: Boolean = true,
@@ -57,17 +57,14 @@ data class Contract(
 
     @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = false)
-    val customer: Customer?,
+    val customer: Customer? = null,
 
-    @ManyToMany(fetch = FetchType.LAZY, cascade = [CascadeType.DETACH])
-    @JoinTable(name = "contract_assets",
-        joinColumns = [JoinColumn(name = "contract_id", referencedColumnName = "id")],
-        inverseJoinColumns = [JoinColumn(name = "asset_id", referencedColumnName = "id")]
-    )
-    val assets: MutableSet<Asset> = mutableSetOf(),
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.LAZY)
+    @JoinColumn(name = "contract_id")
+    val assets: MutableSet<ContractAssets> = mutableSetOf(),
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
-    @JoinColumn(name = "CONTRACT_ID")
+    @JoinColumn(name = "contract_id")
     val entitlements: MutableSet<Entitlement> = mutableSetOf(),
 
     @Column(name = "file_id")
@@ -77,29 +74,23 @@ data class Contract(
     val ledgerId: String? = null,
 
     @Column(name = "termination_date")
-    val terminationDate: LocalDate? = null
+    val terminationDate: LocalDate? = null,
+
+    @Column(name = "auto_updated")
+    val autoUpdated: Boolean = false,
+
+    @Column(name = "recent")
+    val recent: Boolean = false
 
 ) {
-    constructor(id: String?, contractNbr: String, customer: Customer?) : this(
-        id,
-        contractNbr,
-        "",
-        ContractCategory.service,
-        "",
-        ContractStatus.ACTIVE,
-        LocalDate.now(),
-        LocalDate.now(),
-        "0",
-        "0",
-        LocalDateTime.now(),
-        LocalDateTime.now(),
-        true,
-        false,
-        customer
-    )
 
-    constructor(contractNbr: String, customer: Customer) : this("", contractNbr, customer)
-    constructor(id: String?) : this(id, "", null)
+
+
+    override fun hashCode(): Int {
+        var result = contractNbr?.hashCode() ?: 0
+        result = 31 * result + (contractModifier?.hashCode() ?: 0)
+        return result
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -107,13 +98,17 @@ data class Contract(
 
         other as Contract
 
+        if (id != other.id) return false
         if (contractNbr != other.contractNbr) return false
+        if (contractModifier != other.contractModifier) return false
+        if (status != other.status) return false
+        if (startDate != other.startDate) return false
+        if (endDate != other.endDate) return false
+        if (customer != other.customer) return false
+        if (ledgerId != other.ledgerId) return false
 
         return true
     }
 
-    override fun hashCode(): Int {
-        return contractNbr.hashCode()
-    }
 
 }

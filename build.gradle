@@ -242,3 +242,5 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
     }
 
 }
+
+apply from: "$projectDir/gradle/preCommit.gradle"

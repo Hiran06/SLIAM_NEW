@@ -47,7 +47,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file: $file.name")
+        logger.info("Customer import endpoint called. User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.customer, file)
         } catch (e: Exception) {
@@ -65,7 +65,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file: $file.name")
+        logger.info("Contract import endpoint called. User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.contract, file)
         } catch (e: Exception) {
@@ -86,7 +86,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file: $file.name")
+        logger.info("Asset import endpoint called. User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.asset, file)
         } catch (e: Exception) {
@@ -107,7 +107,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file: $file.name")
+        logger.info("Site import endpoint called. User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.site, file)
         } catch (e: Exception) {
@@ -127,7 +127,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file: $file.name")
+        logger.info("CDM import EndPoint Called. User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.customer_site, file)
         } catch (e: Exception) {
@@ -147,7 +147,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file: $file.name")
+        logger.info("InstallBase import endpoint called. User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.asset_ib_extract, file)
         } catch (e: Exception) {
@@ -167,7 +167,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file: $file.name")
+        logger.info("Asset Geotag scan import endpoint called. User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.asset_geotag_scan, file)
         } catch (e: Exception) {
@@ -187,7 +187,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         principal: Principal?,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
-        logger.info("User has requested to upload file: $file.name")
+        logger.info("MCN-Data-Extract import endpoint called. User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.service_contract, file)
         } catch (e: Exception) {
@@ -317,13 +317,13 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
     }
 
     private fun executeImport(principal: Principal?, importType: FileType, file: MultipartFile): ResponseEntity<Any> {
-        //TODO:: Validate the file for csv format
-        /*if (!ImpexUtil.hasCSVFormat(file)) {
+
+        if ("text/csv" != file.contentType) {
             return ResponseEntity(
-                ErrorResponse(ErrorCodes.FILE_UPLOAD_BAD_CONTENT_TYPE, "Only csv files allowed"),
+                ErrorResponse(ErrorCodes.FILE_UPLOAD_BAD_CONTENT_TYPE, "Only csv[text/csv] files allowed but received ${file.contentType}"),
                 HttpStatus.BAD_REQUEST
             )
-        }*/
+        }
 
         val fileStorageLocation = Paths.get("$downloadDir/$importType/"
                 +LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM")))

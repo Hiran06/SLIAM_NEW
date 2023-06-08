@@ -3,7 +3,6 @@ package com.r3.ncr.api.dto
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ContractCategory
-import com.r3.ncr.cordapp.states.contract.ContractProposalStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -26,18 +25,14 @@ data class ContractDto(
     val updatedAt: LocalDateTime? = null,
     val active: Boolean? = true,
     val assets: List<AssetDto> = emptyList(),
-    val services: List<EntitlementDto> = emptyList(),
-
-    val proposalId: String? = null,
-    val proposalRejectionReason: String? = null,
-    val proposalStatus: ContractProposalStatus? = null
+    val services: List<EntitlementDto> = emptyList()
 
 )
 
-fun ContractDto.toModel(createdBy: String, assets: MutableSet<Asset>?) = Contract(
+fun ContractDto.toModel(createdBy: String, assets: MutableSet<ContractAssets>?) = Contract(
     id = id,
     contractNbr = contractNbr!!,
-    contractModifier = contractModifier,
+    contractModifier = contractModifier!!,
     category = category!!,
     ncrId = ncrId,
     status = status,
@@ -70,7 +65,7 @@ fun Contract.toContractDto(): ContractDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        assets = assets.map {it.toAssetDto()},
+        assets = assets.map { AssetDto(id = it.assetId, assetMcnStatus = it.status, endDate = it.endDate) },
         services = entitlements.map { it.toEntitlementDto() }
     )
 }

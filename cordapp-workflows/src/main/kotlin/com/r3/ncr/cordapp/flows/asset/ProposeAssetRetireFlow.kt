@@ -66,7 +66,7 @@ object ProposeAssetRetireFlow {
                 } else {
                     client
                 },
-                actionOwner = ourIdentity.name.organisation,
+                actionOwner = ourIdentity,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
                 action = AssetProposalAction.RETIRE
@@ -75,7 +75,7 @@ object ProposeAssetRetireFlow {
             val outputAssetState = inputAssetState.copy(
                 status = AssetStatus.PendingApproval,
                 updatedAt = serviceHub.localDateTime(),
-                actionOwner = ourIdentity.name.organisation
+                actionOwner = ourIdentity
             )
 
             //Compositing the transaction

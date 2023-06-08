@@ -39,7 +39,6 @@ dependencies {
     implementation 'org.junit.jupiter:junit-jupiter:5.7.2'
     compile "org.jetbrains.kotlin:kotlin-reflect:$kotlin_version"
 
-    //implementation("com.github.doyaaaaaken:kotlin-csv-jvm:0.7.0")
     implementation "org.springframework.boot:spring-boot-starter-web"
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation "org.keycloak:keycloak-spring-boot-starter:17.0.0"

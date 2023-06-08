@@ -25,8 +25,9 @@ interface CustomerService {
 class CustomerServiceImpl(private val customerRepository: CustomerRepository) : CustomerService {
 
     override fun createCustomer(customer: Customer): String {
-        if (customerRepository.findByCustomerNbr(customer.customerNbr).isPresent)
-            throw DataIntegrityViolationException("Customer either deleted or exists with customerNbr ${customer.customerNbr}")
+        if (customerRepository.findByCustomerNbr(customer.customerNbr!!) != null) {
+            throw DataIntegrityViolationException("Customer either deleted or already exists with customerNbr ${customer.customerNbr}")
+        }
         val savedCustomer = customerRepository.save(customer)
         return savedCustomer.id!!
     }
@@ -34,7 +35,10 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
     override fun getCustomerById(customerId: String): Customer = customerRepository.findById(customerId).get()
 
     override fun listActiveCustomer(customerRequestFilter: CustomerRequestFilter, pageable: Pageable): Page<Customer> {
-        return customerRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerSpecification(customerRequestFilter), pageable)
+        return customerRepository.findAll(
+            CriteriaSpecBuilderUtil.buildCustomerSpecification(customerRequestFilter),
+            pageable
+        )
     }
 
     override fun updateCustomer(customerId: String, modifiedCustomer: Customer): Customer {
@@ -42,15 +46,15 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
         return customerRepository.save(
             customer.copy(
                 customerName = modifiedCustomer.customerName,
-                contactPerson = modifiedCustomer.contactPerson?:customer.contactPerson,
-                primaryEmail = modifiedCustomer.primaryEmail?:customer.primaryEmail,
-                primaryPhone = modifiedCustomer.primaryPhone?:customer.primaryPhone,
-                hqAddressline1 = modifiedCustomer.hqAddressline1?:customer.hqAddressline1,
-                hqAddressline2 = modifiedCustomer.hqAddressline2?:customer.hqAddressline2,
-                hqState = modifiedCustomer.hqState?:customer.hqState,
-                hqCity = modifiedCustomer.hqCity?:customer.hqCity,
-                hqPostalcode = modifiedCustomer.hqPostalcode?:customer.hqPostalcode,
-                hqCountry = modifiedCustomer.hqCountry?:customer.hqCountry,
+                contactPerson = modifiedCustomer.contactPerson ?: customer.contactPerson,
+                primaryEmail = modifiedCustomer.primaryEmail ?: customer.primaryEmail,
+                primaryPhone = modifiedCustomer.primaryPhone ?: customer.primaryPhone,
+                hqAddressline1 = modifiedCustomer.hqAddressline1 ?: customer.hqAddressline1,
+                hqAddressline2 = modifiedCustomer.hqAddressline2 ?: customer.hqAddressline2,
+                hqState = modifiedCustomer.hqState ?: customer.hqState,
+                hqCity = modifiedCustomer.hqCity ?: customer.hqCity,
+                hqPostalcode = modifiedCustomer.hqPostalcode ?: customer.hqPostalcode,
+                hqCountry = modifiedCustomer.hqCountry ?: customer.hqCountry,
                 updatedBy = modifiedCustomer.updatedBy,
                 updatedAt = LocalDateTime.now()
             )

@@ -48,7 +48,7 @@ object ProposeAssetUpdateFlow {
             val outputAssetState = inputAssetState.copy(
                 status = AssetStatus.PendingApproval,
                 updatedAt = serviceHub.localDateTime(),
-                actionOwner = ourIdentity.name.organisation
+                actionOwner = ourIdentity
             )
 
             // Creating the output.
@@ -70,7 +70,7 @@ object ProposeAssetUpdateFlow {
                 } else {
                     client
                 },
-                actionOwner = ourIdentity.name.organisation,
+                actionOwner = ourIdentity,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
                 action = AssetProposalAction.UPDATE

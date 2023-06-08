@@ -1,16 +1,54 @@
 package com.r3.ncr.cordapp.contracts
 
+import com.r3.ncr.cordapp.AssetBuilder
+import com.r3.ncr.cordapp.AssetProposalStateBuilder
+import com.r3.ncr.cordapp.ContractStateBuilder
+import com.r3.ncr.cordapp.states.asset.AssetProposalState
+import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.contract.ContractState
 import net.corda.core.identity.CordaX500Name
 import net.corda.testing.core.TestIdentity
 import net.corda.testing.node.MockServices
+import net.corda.testing.node.ledger
+import org.junit.Test
 
 class ContractContractTest {
 
     private val ledgerServices: MockServices = MockServices(listOf("com.r3.ncr.cordapp"))
 
-    var ncr = TestIdentity(CordaX500Name("NCR", "London", "GB"))
-    var client = TestIdentity(CordaX500Name("Client", "London", "GB"))
+    private var ncr = TestIdentity(CordaX500Name("NCR", "London", "GB"))
+    private var client = TestIdentity(CordaX500Name("Client", "London", "GB"))
 
+    @Test
+    fun initialized_command_fails_with_input_state() {
+        val contractState : ContractState = ContractStateBuilder(ncr = ncr.party, client = client.party, actionOwner = ncr.party).build()
+        ledgerServices.ledger {
+            // Should fail as provides input state
+            transaction {
+                //failing transaction
+                input(ContractContract.ID, contractState)
+                output(ContractContract.ID, contractState)
+
+                command(ncr.publicKey, ContractContract.Commands.Initialized())
+                fails()
+            }
+        }
+    }
+
+    @Test
+    fun initialized_command_passes_with_no_input_state() {
+        val contractState : ContractState = ContractStateBuilder(ncr = ncr.party, client = client.party, actionOwner = ncr.party).build()
+        ledgerServices.ledger {
+            // Should fail as provides input state
+            transaction {
+                //failing transaction
+                output(ContractContract.ID, contractState)
+
+                command(ncr.publicKey, ContractContract.Commands.Initialized())
+                verifies()
+            }
+        }
+    }
 
 
 }

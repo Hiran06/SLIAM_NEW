@@ -82,7 +82,6 @@ class McnExtractBulkImporter(
                             var executionSummary = "N/A"
                             try {
                                 val headerAgreementId = csvRecord.get(HeaderAgreementID)
-                                val contractCategory = csvRecord.get(HeaderContractCategory)
                                 val contractNbr = csvRecord.get(HeaderContractNumber)
                                 val contractModifier = csvRecord.get(HeaderContractModifier)
                                 val contractStartDate = csvRecord.get(HeaderStartDate).toLocalDateTime()
@@ -90,13 +89,8 @@ class McnExtractBulkImporter(
                                 val contractStatus = ContractStatus.valueOf(csvRecord.get(HeaderStatus).toUpperCase())
 
                                 val customerNbr = csvRecord.get(HeaderCustomerNumber)
-                                val customerName = csvRecord.get(HeaderCustomerName)
 
-                                val serviceType = csvRecord.get(ServiceType)
                                 val serviceNbr = csvRecord.get(ServiceNameNbr)
-                                val serviceStatus = csvRecord.get(ServiceStatus)
-                                val serviceStartDate = csvRecord.get(ServiceStartDate)
-                                val serviceEndDate = csvRecord.get(ServiceEndDate)
 
                                 val subLineProductId = csvRecord.get(SubLineNameProductId)
                                 val subLineStatus = csvRecord.get(SubLineStatus)
@@ -135,7 +129,7 @@ class McnExtractBulkImporter(
 
                                 if (validateRecord(contractRecord)) {
                                     val customer =
-                                        customerRepository.findByCustomerNbr(contractRecord.customerNbr!!).get()
+                                        customerRepository.findByCustomerNbr(contractRecord.customerNbr!!)
                                     val asset =
                                         assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr!!)
                                             ?: throw DataIntegrityViolationException("Asset[SubLine ItemInstanceNbr: ${contractRecord.subLineItemInstanceNbr} does not exist")
@@ -147,17 +141,18 @@ class McnExtractBulkImporter(
                                             contractRecord.toModel(
                                                 id = contractId,
                                                 createdBy = modifiedBy,
-                                                customer = customer,
-                                                fileId = fileId,
-                                                contractAssets = mutableSetOf(asset),
-                                                entitlements = mutableSetOf(
-                                                    Entitlement(
-                                                        serviceNbr = contractRecord.serviceNbr,
-                                                        contractId = contractId
-                                                    )
-                                                )
+                                                customer = customer!!,
+                                                fileId = fileId
                                             ), contractId
                                         )
+
+                                        /*entitlements = mutableSetOf(
+                                            Entitlement(
+                                                serviceNbr = contractRecord.serviceNbr,
+                                                contractId = contractId
+                                            )
+                                        )*/
+
                                     }
                                     executionStatus = true
                                     successCount++
@@ -167,7 +162,7 @@ class McnExtractBulkImporter(
                             } catch (e: Exception) {
                                 failedCount++
                                 executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
-                                logger.info("Record failed: Cause: " + e.cause + " " + e.cause?.cause)
+                                logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
                                 *csvRecord.toList().toTypedArray(),

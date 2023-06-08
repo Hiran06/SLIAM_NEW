@@ -11,9 +11,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
 import org.springframework.web.bind.annotation.*
-import java.security.Principal
 import java.util.*
 
 
@@ -33,7 +31,7 @@ class ContractController(private val contractService: ContractService,
         logger.info("getting active contract list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val contractPage = contractService.listActiveContract(paramMap, pageable)
+            val contractPage = contractService.listContract(paramMap, pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", contractPage.totalElements.toString())
@@ -61,33 +59,6 @@ class ContractController(private val contractService: ContractService,
                     ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
-        }
-    }
-
-    @DeleteMapping("/{contractId}")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun deleteContractById(principal: Principal?, @PathVariable contractId: String): ResponseEntity<Any> {
-        logger.info("Deleting contract by id $contractId")
-        return try {
-            contractService.deleteContract(contractId)
-            ResponseEntity("Contract deleted by id $contractId", HttpStatus.OK)
-        } catch (ex: Exception) {
-            when (ex) {
-                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
-                    ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
-                        HttpStatus.NOT_FOUND
-                    )
-                }
-
-                else -> ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.INVALID_REQUEST_ERROR,
-                        ex.message,
-                        ex.formatMessage()
-                    ), HttpStatus.BAD_REQUEST
-                )
-            }
         }
     }
 

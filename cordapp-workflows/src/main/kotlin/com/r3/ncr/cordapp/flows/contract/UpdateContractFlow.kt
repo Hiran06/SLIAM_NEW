@@ -40,7 +40,7 @@ object UpdateContractFlow {
             val outputContractState = inputContractState.copy(status = ContractStatus.ACTIVE,
                 assets = if(assetUpdated) contractData.assets else inputContractState.assets,
                 services = if(serviceUpdated) contractData.services else inputContractState.services,
-                actionOwner = ourIdentity.name.organisation,
+                actionOwner = ourIdentity,
                 updatedAt = serviceHub.localDateTime(),
                 serviceUpdated  = serviceUpdated,
                 assetUpdated = assetUpdated

@@ -43,7 +43,7 @@ object UpdateAssetFlow {
             // Creating the output.
             val locationUpdated = inputAssetState.siteId != assetData.siteId
             val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder assetData.contracts)
-            val serviceUpdated = !(inputAssetState.services equalsIgnoreOrder assetData.services)
+            val serviceUpdated = !(inputAssetState.services equalsIgnoreOrder assetData.services) || (assetData.serviceReversalStateRef != null)
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
 
             val outputAssetState = inputAssetState.copy(
@@ -58,7 +58,7 @@ object UpdateAssetFlow {
                 updatedAt = serviceHub.localDateTime(),
                 services = if (serviceUpdated) assetData.services else assetData.services,
                 contracts = if (contractUpdated) assetData.contracts else assetData.contracts,
-                actionOwner = ourIdentity.name.organisation,
+                actionOwner = ourIdentity,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
                 serviceUpdated = serviceUpdated,

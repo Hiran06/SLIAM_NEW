@@ -1,11 +1,13 @@
 package com.r3.ncr.cordapp
 
 import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.states.contract.ContractAssetRecord
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import net.corda.core.contracts.StateRef
 import java.util.UUID
 import net.corda.core.identity.Party
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.Random
 
@@ -18,15 +20,15 @@ data class AssetBuilder(
     var itemInstanceNbr: String = "R"+Random().nextInt(),
     val productId: String = "231-4158851",
     val serialNbr: String = "353-7431-63472-57",
-    var customerId: UUID? = UUID.randomUUID(),
+    var customerId: String? = "574",
     var previousCustomerNbr: String? = null,
     var previousSiteNbr: String? = null,
     var serviceProviderId: UUID? = UUID.randomUUID(),
-    var siteId: UUID? = UUID.randomUUID(),
+    var siteId: String? = "2356236",
     val softwareKeyId: String? = "v1.01",
     val retired: Boolean = false,
     var services: List<String> = listOf("235155","632521"),
-    var contracts: List<String> = emptyList(),
+    var contracts: List<ContractUniqueId> = emptyList(),
     val atDestination: Boolean = false,
 
     val locationUpdated: Boolean = false,
@@ -34,7 +36,7 @@ data class AssetBuilder(
     val serviceUpdated: Boolean = false,
     val ownerUpdated: Boolean = false,
 
-    var actionOwner: String = "NCR",
+    var actionOwner: Party,
     val updatedAt: LocalDateTime = LocalDateTime.now()
 
 ) {
@@ -54,7 +56,7 @@ data class AssetBuilder(
         return this
     }
 
-    fun withCustomerId(customerId: UUID): AssetBuilder {
+    fun withCustomerId(customerId: String): AssetBuilder {
         this.customerId = customerId
         return this
     }
@@ -64,12 +66,12 @@ data class AssetBuilder(
         return this
     }
 
-    fun withSiteId(siteId: UUID): AssetBuilder {
+    fun withSiteId(siteId: String): AssetBuilder {
         this.siteId = siteId
         return this
     }
 
-    fun withContracts(contracts: List<String>): AssetBuilder {
+    fun withContracts(contracts: List<ContractUniqueId>): AssetBuilder {
         this.contracts = contracts
         return this
     }
@@ -79,7 +81,7 @@ data class AssetBuilder(
         return this
     }
 
-    fun withActionOwner(actionOwner: String): AssetBuilder{
+    fun withActionOwner(actionOwner: Party): AssetBuilder{
         this.actionOwner = actionOwner
         return this
     }
@@ -118,13 +120,13 @@ data class AssetDataBuilder(
     val itemInstanceNbr: String = "67575503",
     val productId: String = "G750-0140-0000",
     val serialNbr: String = "353-7431-63472-57",
-    var customerId: UUID? = UUID.randomUUID(),
+    var customerId: String? = "574",
     var serviceProviderId: UUID? = UUID.randomUUID(),
-    var siteId: UUID? = UUID.randomUUID(),
+    var siteId: String? = "23653266",
     val softwareKeyId: String? = "v1.01",
     val retired: Boolean = false,
     var services: List<String> = listOf("3462351","7544527"),
-    var contracts: List<String> = emptyList(),
+    var contracts: List<ContractUniqueId> = emptyList(),
     val atDestination: Boolean = false
 ) {
 
@@ -133,7 +135,7 @@ data class AssetDataBuilder(
         return this
     }
 
-    fun withCustomerId(customerId: UUID): AssetDataBuilder {
+    fun withCustomerId(customerId: String): AssetDataBuilder {
         this.customerId = customerId
         return this
     }
@@ -143,12 +145,12 @@ data class AssetDataBuilder(
         return this
     }
 
-    fun withSiteId(siteId: UUID): AssetDataBuilder {
+    fun withSiteId(siteId: String): AssetDataBuilder {
         this.siteId = siteId
         return this
     }
 
-    fun withContracts(contracts: List<String>): AssetDataBuilder {
+    fun withContracts(contracts: List<ContractUniqueId>): AssetDataBuilder {
         this.contracts = contracts
         return this
     }
@@ -165,14 +167,16 @@ data class AssetDataBuilder(
             productId = productId,
             serialNbr = serialNbr,
             customerId = customerId,
+            assetClass = productId.split("-")[0],
             serviceProviderId = serviceProviderId,
             siteId = siteId,
             softwareKeyId = softwareKeyId,
             retired = retired,
             services= services,
             contracts = contracts,
-            atDestination = atDestination
-
+            atDestination = atDestination,
+            addedServices = null,
+            removedServices = null
         )
     }
 }
@@ -187,18 +191,18 @@ data class AssetProposalStateBuilder(
     var status: AssetProposalStatus = AssetProposalStatus.Proposed,
     var assetId: UUID = UUID.randomUUID(),
     var serviceProviderId: UUID? = UUID.randomUUID(),
-    var customerId: UUID? = UUID.randomUUID(),
-    var siteId: UUID? = UUID.randomUUID(),
+    var customerId: String? = "574",
+    var siteId: String? = "3535236",
     val softwareKeyId: String? = "v1.01",
     val atDestination: Boolean = false,
     val retired: Boolean = false,
     val createdAt: LocalDateTime = LocalDateTime.now(),
     var updatedAt: LocalDateTime = LocalDateTime.now(),
     var services: List<String> = listOf("2351355", "5743644"),
-    var contracts: List<String> = emptyList(),
+    var contracts: List<ContractUniqueId> = emptyList(),
 
     var rejectionReason: String? = null,
-    var actionOwner: String = "NCR",
+    var actionOwner: Party,
     val action: AssetProposalAction = AssetProposalAction.ISSUE
 
 ) {
@@ -223,17 +227,17 @@ data class AssetProposalStateBuilder(
         return this
     }
 
-    fun withCustomerId(customerId: UUID): AssetProposalStateBuilder {
+    fun withCustomerId(customerId: String): AssetProposalStateBuilder {
         this.customerId = customerId
         return this
     }
 
-    fun withSiteId(siteId: UUID): AssetProposalStateBuilder {
+    fun withSiteId(siteId: String): AssetProposalStateBuilder {
         this.siteId = siteId
         return this
     }
 
-    fun withContracts(contracts: List<String>): AssetProposalStateBuilder {
+    fun withContracts(contracts: List<ContractUniqueId>): AssetProposalStateBuilder {
         this.contracts = contracts
         return this
     }
@@ -243,7 +247,7 @@ data class AssetProposalStateBuilder(
         return this
     }
 
-    fun withActionOwner(actionOwner: String): AssetProposalStateBuilder{
+    fun withActionOwner(actionOwner: Party): AssetProposalStateBuilder{
         this.actionOwner = actionOwner
         return this
     }
@@ -285,15 +289,16 @@ data class AssetProposalStateBuilder(
 data class ContractStateBuilder (
     var status: ContractStatus = ContractStatus.ACTIVE,
     var contractId: UUID = UUID.randomUUID(),
-    val contractNbr: String,
-    var customerId: UUID = UUID.randomUUID(),
-    var assets: List<String> = emptyList(),
-    var services: List<String> = listOf("3426513", "531261"),
+    val contractNbr: String = "1009375",
+    val contractModifier: String = "R01",
+    var customerId: String = "574",
+    var assets: List<ContractAssetRecord> = listOf(ContractAssetRecord(assetId = UUID.randomUUID().toString(), endDate = LocalDate.now(), itemInstanceNbr="34262468", status = AssetMcnStatus.ACTIVE)),
+    var services: List<String> = listOf("9527-SERV-0324", "9680-3003-5859"),
 
-    var actionOwner: String,
-    val updatedAt: LocalDateTime?,
-    val assetUpdated: Boolean? = false,
-    val serviceUpdated: Boolean? = false,
+    var actionOwner: Party,
+    val updatedAt: LocalDateTime = LocalDateTime.now(),
+    val assetUpdated: Boolean = false,
+    val serviceUpdated: Boolean = false,
 
     val ncr: Party,
     val client: Party
@@ -309,12 +314,12 @@ data class ContractStateBuilder (
         return this
     }
 
-    fun withCustomerId(customerId: UUID): ContractStateBuilder {
+    fun withCustomerId(customerId: String): ContractStateBuilder {
         this.customerId = customerId
         return this
     }
 
-    fun withAssets(assets: List<String>): ContractStateBuilder {
+    fun withAssets(assets: List<ContractAssetRecord>): ContractStateBuilder {
         this.assets = assets
         return this
     }
@@ -324,7 +329,7 @@ data class ContractStateBuilder (
         return this
     }
 
-    fun withActionOwner(actionOwner: String): ContractStateBuilder{
+    fun withActionOwner(actionOwner: Party): ContractStateBuilder{
         this.actionOwner = actionOwner
         return this
     }
@@ -334,13 +339,15 @@ data class ContractStateBuilder (
             status = status,
             customerId = customerId,
             services= services,
+            assets = assets,
             serviceUpdated = serviceUpdated,
             actionOwner = actionOwner,
             updatedAt = updatedAt,
             ncr = ncr,
             client = client,
             contractId = contractId,
-            contractNbr = contractNbr
+            contractNbr = contractNbr,
+            contractModifier = contractModifier
         )
     }
 }

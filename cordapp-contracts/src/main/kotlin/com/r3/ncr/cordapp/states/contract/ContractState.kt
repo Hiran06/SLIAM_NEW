@@ -2,6 +2,7 @@ package com.r3.ncr.cordapp.states.contract
 
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
+import com.r3.ncr.cordapp.states.asset.AssetMcnStatus
 import net.corda.core.contracts.BelongsToContract
 import net.corda.core.contracts.LinearState
 import net.corda.core.contracts.UniqueIdentifier
@@ -10,6 +11,7 @@ import net.corda.core.schemas.MappedSchema
 import net.corda.core.schemas.PersistentState
 import net.corda.core.schemas.QueryableState
 import net.corda.core.serialization.CordaSerializable
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -18,14 +20,17 @@ data class ContractState(
     val status: ContractStatus,
     val contractId: UUID,
     val contractNbr: String,
-    val customerId: UUID,
-    val assets: List<String> = emptyList(),
+    val contractModifier: String,
+    val customerId: String,
+    val assets: List<ContractAssetRecord> = emptyList(),
     val services: List<String> = emptyList(),
-
-    val actionOwner: String,
-    val updatedAt: LocalDateTime?,
-    val assetUpdated: Boolean? = false,
-    val serviceUpdated: Boolean? = false,
+    val addedServices: List<String> = emptyList(),
+    val removedServices: List<String> = emptyList(),
+    val actionOwner: Party,
+    val updatedAt: LocalDateTime = LocalDateTime.now(),
+    val autoUpdated: Boolean = false,
+    val assetUpdated: Boolean = false,
+    val serviceUpdated: Boolean = false,
 
     val ncr: Party,
     val client: Party,
@@ -39,12 +44,22 @@ data class ContractState(
             return NcrSchemaV1.PersistentContract(
                 id = contractId,
                 contractNbr = contractNbr,
+                contractModifier = contractModifier,
                 customerId = customerId,
                 status = status,
+                autoUpdated = autoUpdated,
                 assetUpdated = assetUpdated,
                 serviceUpdated = serviceUpdated,
                 services = services,
-                assets = assets,
+                assets = assets.map {
+                    NcrSchemaV1.PersistentContractAsset(
+                        assetId = it.assetId,
+                        itemInstanceNbr = it.itemInstanceNbr,
+                        status = it.status,
+                        endDate = it.endDate
+                    )
+                }
+                    .toMutableSet(),
                 actionOwner = actionOwner,
                 updatedAt = updatedAt
             )
@@ -62,8 +77,9 @@ data class ContractState(
 data class ContractData(
     val contractId: UUID,
     val contractNbr: String,
-    val customerId: UUID,
-    val assets: List<String> = emptyList(),
+    val contractModifier: String,
+    val customerId: String,
+    val assets: List<ContractAssetRecord> = emptyList(),
     val services: List<String> = emptyList()
 )
 
@@ -85,3 +101,11 @@ data class ContractIdentifier(
         return "ContractIdentifier(contractId=$contractId, ledgerId=$ledgerId, status=$status)"
     }
 }
+
+@CordaSerializable
+data class ContractAssetRecord(
+    val assetId: String? = null,
+    val itemInstanceNbr: String? = null,
+    val status: AssetMcnStatus? = null,
+    val endDate: LocalDate?
+)

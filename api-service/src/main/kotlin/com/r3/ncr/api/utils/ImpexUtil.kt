@@ -10,10 +10,6 @@ object ImpexUtil {
 
     private const val EMAIL_REGEX = "^[A-Za-z](.*)([@]{1})(.{1,})(\\.)(.{1,})";
 
-    fun hasCSVFormat(file: MultipartFile): Boolean {
-        return "text/csv" == file.contentType
-    }
-
     fun getCheckSum(ins: InputStream) = MessageDigest.getInstance("MD5").digest(ByteStreams.toByteArray(ins)).toString()
 
     fun isEmailValid(email: String): Boolean {

@@ -1,0 +1,24 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+
+    <changeSet author="PY" id="addColumn-automve-loc">
+        <addColumn tableName="ASSET_STATES">
+            <column name="ASSET_MCN_STATUS" type="INT" />
+            <column name="AUTO_UPDATED" type="BOOLEAN" defaultValueBoolean="false" />
+            <column name="END_DATE" type="DATE" />
+            <column name="ASSET_CLASS" type="VARCHAR2(6)" />
+            <column name="ADDED_SERVICES" type="NVARCHAR2(100)" />
+            <column name="REMOVED_SERVICES" type="NVARCHAR2(100)" />
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="PY" id="modify-column-datatype">
+        <modifyDataType tableName="ASSET_STATES" columnName="ACTION_OWNER" newDataType="VARCHAR2(30)" />
+        <modifyDataType tableName="ASSET_STATES" columnName="CUSTOMER_ID" newDataType="VARCHAR2(20)" />
+        <modifyDataType tableName="ASSET_STATES" columnName="SITE_ID" newDataType="VARCHAR2(20)" />
+    </changeSet>
+
+</databaseChangeLog>

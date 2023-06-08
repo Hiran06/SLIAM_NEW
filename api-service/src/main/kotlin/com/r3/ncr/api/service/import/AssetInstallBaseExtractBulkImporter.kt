@@ -22,6 +22,7 @@ import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
@@ -107,7 +108,8 @@ class AssetInstallBaseExtractBulkImporter(
                                 )
 
                                 if (validateRecord(assetRecord)) {
-                                    val customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
+                                    val customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!)
+                                        ?: throw DataIntegrityViolationException("Customer either deleted or doesn't exists with customerNbr ${assetRecord.customerNbr}")
                                     val site = siteRepository.findByNcrSiteId(assetRecord.siteNbr!!)
                                     val asset = assetRepository.findByItemInstance(itemInstanceNbr)
                                     if (asset != null) {
@@ -183,7 +185,7 @@ class AssetInstallBaseExtractBulkImporter(
                 errorMessage.append(" # Serial Nbr field can't be left blank")
             }
 
-            if (!assetRecord.customerNbr.isNullOrBlank() && !customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).isPresent) {
+            if (!assetRecord.customerNbr.isNullOrBlank() && customerRepository.findByCustomerNbr(assetRecord.customerNbr!!) == null) {
                 errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
             }
 

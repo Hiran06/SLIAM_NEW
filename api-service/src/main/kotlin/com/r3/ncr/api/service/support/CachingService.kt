@@ -31,8 +31,8 @@ class CachingServiceImpl(
         val customerList = customerRepository.findAll()
         customerCacheMap.clear()
         customerCacheMap.putAll(customerList.associate {
-            it.customerNbr to CustomerCacheRecord(
-                it.customerName,
+            it.customerNbr!! to CustomerCacheRecord(
+                it.customerName!!,
                 it.customerNbr
             )
         })
@@ -43,7 +43,7 @@ class CachingServiceImpl(
         val customerList = customerRepository.findAll()
         customerSiteCacheMap.clear()
         customerList.forEach { customer ->
-            customerSiteCacheMap[customer.customerNbr] = null  //Initialize Lazily to reduce memory usage
+            customerSiteCacheMap[customer.customerNbr!!] = null  //Initialize Lazily to reduce memory usage
         }
         isCustomerSiteCacheBuild = true
     }

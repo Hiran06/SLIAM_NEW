@@ -22,6 +22,7 @@ import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.io.FileInputStream
@@ -96,9 +97,8 @@ class AssetBulkImporter(
                                 )
 
                                 if (validateRecord(assetRecord)) {
-                                    val customer = if (!assetRecord.customerNbr.isNullOrBlank()) {
-                                        customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).get()
-                                    } else null
+                                    val customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!)
+                                        ?: throw DataIntegrityViolationException("Customer either deleted or doesn't exists with customerNbr ${assetRecord.customerNbr}")
 
                                     val site = if (!assetRecord.siteNbr.isNullOrBlank()) {
                                         siteRepository.findByNcrSiteId(assetRecord.siteNbr!!)
@@ -151,7 +151,7 @@ class AssetBulkImporter(
                             } catch (e: Exception) {
                                 failedCount++
                                 executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
-                                logger.info("Record failed: Cause: " + e.cause + " " + e.cause?.cause)
+                                logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
                                 *csvRecord.toList().toTypedArray(),
@@ -189,7 +189,7 @@ class AssetBulkImporter(
                 errorMessage.append(" # Serial Nbr field can't be left blank")
             }
 
-            if (!assetRecord.customerNbr.isNullOrBlank() && !customerRepository.findByCustomerNbr(assetRecord.customerNbr!!).isPresent) {
+            if (!assetRecord.customerNbr.isNullOrBlank() && customerRepository.findByCustomerNbr(assetRecord.customerNbr!!) == null) {
                 errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
             }
 
