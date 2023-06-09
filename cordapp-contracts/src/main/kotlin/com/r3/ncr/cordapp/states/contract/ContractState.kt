@@ -2,7 +2,7 @@ package com.r3.ncr.cordapp.states.contract
 
 import com.r3.ncr.cordapp.contracts.ContractContract
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.states.asset.AssetMcnStatus
+import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import net.corda.core.contracts.BelongsToContract
 import net.corda.core.contracts.LinearState
 import net.corda.core.contracts.UniqueIdentifier
@@ -41,7 +41,7 @@ data class ContractState(
     override val participants: List<Party> = listOf(ncr, client)
     override fun generateMappedObject(schema: MappedSchema): PersistentState {
         if (schema is NcrSchemaV1) {
-            return NcrSchemaV1.PersistentContract(
+            val persistentContract = NcrSchemaV1.PersistentContract(
                 id = contractId,
                 contractNbr = contractNbr,
                 contractModifier = contractModifier,
@@ -51,18 +51,22 @@ data class ContractState(
                 assetUpdated = assetUpdated,
                 serviceUpdated = serviceUpdated,
                 services = services,
-                assets = assets.map {
+                actionOwner = actionOwner,
+                updatedAt = updatedAt
+            )
+
+            assets.map {
+                persistentContract.assets.add(
                     NcrSchemaV1.PersistentContractAsset(
                         assetId = it.assetId,
                         itemInstanceNbr = it.itemInstanceNbr,
                         status = it.status,
-                        endDate = it.endDate
+                        endDate = it.endDate,
+                        persistentContract = persistentContract
                     )
-                }
-                    .toMutableSet(),
-                actionOwner = actionOwner,
-                updatedAt = updatedAt
-            )
+                )
+            }
+            return persistentContract
         } else
             throw IllegalArgumentException("Unsupported Schema")
     }
@@ -78,6 +82,7 @@ data class ContractData(
     val contractId: UUID,
     val contractNbr: String,
     val contractModifier: String,
+    val autoUpdated: Boolean = false,
     val customerId: String,
     val assets: List<ContractAssetRecord> = emptyList(),
     val services: List<String> = emptyList()
@@ -106,6 +111,6 @@ data class ContractIdentifier(
 data class ContractAssetRecord(
     val assetId: String? = null,
     val itemInstanceNbr: String? = null,
-    val status: AssetMcnStatus? = null,
+    val status: AssetServiceStatus? = null,
     val endDate: LocalDate?
 )

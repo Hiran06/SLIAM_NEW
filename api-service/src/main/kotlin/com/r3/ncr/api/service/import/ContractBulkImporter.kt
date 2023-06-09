@@ -15,7 +15,7 @@ import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.api.utils.ImpexUtil
-import com.r3.ncr.cordapp.states.asset.AssetMcnStatus
+import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -26,7 +26,6 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -91,7 +90,7 @@ class ContractBulkImporter(
                                         ContractAssets(
                                             assetId = asset.id!!,
                                             createdAt = LocalDateTime.now(),
-                                            status = AssetMcnStatus.ACTIVE,
+                                            status = AssetServiceStatus.ACTIVE,
                                             recent = true,
                                             fileId = fileId,
                                             endDate = endDate.toLocalDate(),

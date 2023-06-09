@@ -292,7 +292,7 @@ data class ContractStateBuilder (
     val contractNbr: String = "1009375",
     val contractModifier: String = "R01",
     var customerId: String = "574",
-    var assets: List<ContractAssetRecord> = listOf(ContractAssetRecord(assetId = UUID.randomUUID().toString(), endDate = LocalDate.now(), itemInstanceNbr="34262468", status = AssetMcnStatus.ACTIVE)),
+    var assets: List<ContractAssetRecord> = listOf(ContractAssetRecord(assetId = UUID.randomUUID().toString(), endDate = LocalDate.now(), itemInstanceNbr="34262468", status = AssetServiceStatus.ACTIVE)),
     var services: List<String> = listOf("9527-SERV-0324", "9680-3003-5859"),
 
     var actionOwner: Party,

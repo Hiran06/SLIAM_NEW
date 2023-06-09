@@ -1,6 +1,6 @@
 package com.r3.ncr.api.model
 
-import com.r3.ncr.cordapp.states.asset.AssetMcnStatus
+import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -23,12 +23,12 @@ data class ContractAssets(
     @Column(name = "asset_id")
     val assetId: String? = null,
 
-    @Column(name = "item_instance_nbr")
+    @Transient
     val itemInstanceNbr: String? = null,
 
     @Column(name = "asset_status", length = 10)
     @Enumerated(EnumType.STRING)
-    val status: AssetMcnStatus? = null,
+    val status: AssetServiceStatus? = null,
 
     @Column(name = "end_date")
     val endDate: LocalDate? = null,

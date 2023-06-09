@@ -21,7 +21,7 @@ object ContractIssueUpdateFlow {
             logger.info("Running AutomatedContractIssueUpdate Flow")
             val ledgerRepository: LedgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val contractStateRef : StateAndRef<ContractState>? = ledgerRepository.findContractStateAndRefByContractNbr(contractData.contractNbr)
+            val contractStateRef : StateAndRef<ContractState>? = ledgerRepository.findContractStateAndRefByContractNbrAndModifier(contractData.contractNbr, contractData.contractModifier)
             val flowResult :FlowResult<ContractIdentifier> = if(contractStateRef != null){
                 subFlow(UpdateContractFlow.Initiator(contractStateRef.state.data.contractId.toString(), contractData))
             }else{

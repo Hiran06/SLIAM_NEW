@@ -65,7 +65,7 @@ fun Contract.toContractDto(): ContractDto {
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        assets = assets.map { AssetDto(id = it.assetId, assetMcnStatus = it.status, endDate = it.endDate) },
+        assets = assets.map { AssetDto(id = it.assetId, assetServiceStatus = it.status, endDate = it.endDate) },
         services = entitlements.map { it.toEntitlementDto() }
     )
 }

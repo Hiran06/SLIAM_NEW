@@ -413,7 +413,7 @@ class AssetServiceImpl(
             }
 
             else -> {
-                throw DataIntegrityViolationException("Reason: " + flowResult.code)
+                throw DataIntegrityViolationException("Reason: " + flowResult.code+" Message: "+flowResult.msg)
             }
         }
         return assetIdentifier

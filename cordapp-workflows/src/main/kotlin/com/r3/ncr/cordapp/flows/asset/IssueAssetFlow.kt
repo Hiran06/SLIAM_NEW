@@ -4,6 +4,7 @@ import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.counterParty
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
@@ -28,7 +29,7 @@ object IssueAssetFlow {
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val assetStateRef: StateAndRef<AssetState>? =
-                ledgerRepository.findAssetStateAndRefByProductIdAndSerialNo(assetData.productId, assetData.serialNbr)
+                ledgerRepository.findAssetStateAndRefByItemInstanceNbr(assetData.itemInstanceNbr)
             if (assetStateRef != null) {
                 return FlowResult.Error(
                     StatusCode.DUPLICATE_ASSET,
@@ -38,7 +39,6 @@ object IssueAssetFlow {
             }
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
-
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
@@ -85,8 +85,7 @@ object IssueAssetFlow {
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
 
             // Send the state to the counterparty, and receive it back with their signature.
-            val counterparty = if (ourIdentity == ncr) client else ncr
-            val otherPartySession: FlowSession = initiateFlow(counterparty)
+            val otherPartySession: FlowSession = initiateFlow(ourIdentity.counterParty(ncr, client))
 
             val fullySignedTx = subFlow(CollectSignaturesFlow(partSignedTx, listOf(otherPartySession)))
 

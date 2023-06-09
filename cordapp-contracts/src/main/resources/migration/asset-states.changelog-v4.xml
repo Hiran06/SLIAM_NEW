@@ -1,0 +1,27 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+
+    <changeSet author="PY" id="createIndex_index">
+        <createIndex indexName="asset_productid_serialno_idx" tableName="ASSET_STATES">
+            <column name="PRODUCT_ID"/>
+            <column name="SERIAL_NBR"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="PY" id="create_instance_nbr_index">
+        <createIndex indexName="instance_nbr_idx" tableName="ASSET_STATES">
+            <column name="ITEM_INSTANCE_NBR"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet author="PY"  id="rename_status_col">
+        <renameColumn  columnDataType="INT"
+                       newColumnName="ASSET_SERVICE_STATUS"
+                       oldColumnName="ASSET_MCN_STATUS"
+                       tableName="ASSET_STATES"/>
+    </changeSet>
+
+</databaseChangeLog>

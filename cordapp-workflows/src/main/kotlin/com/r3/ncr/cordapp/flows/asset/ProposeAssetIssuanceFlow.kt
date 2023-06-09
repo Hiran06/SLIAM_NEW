@@ -1,10 +1,10 @@
 package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
-import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.counterParty
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
@@ -34,7 +34,7 @@ object ProposeAssetIssuanceFlow {
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val assetStateRef: StateAndRef<AssetState>? =
-                ledgerRepository.findAssetStateAndRefByProductIdAndSerialNo(assetData.productId, assetData.serialNbr)
+                ledgerRepository.findAssetStateAndRefByItemInstanceNbr(assetData.itemInstanceNbr)
             if (assetStateRef != null) {
                 return FlowResult.Error(
                     StatusCode.DUPLICATE_ASSET,
@@ -88,11 +88,7 @@ object ProposeAssetIssuanceFlow {
                 services = assetData.services,
                 contracts = assetData.contracts,
                 proposer = ourIdentity,
-                proposee = if (ourIdentity == client) {
-                    ncr
-                } else {
-                    client
-                },
+                proposee = ourIdentity.counterParty(ncr, client),
                 actionOwner = ourIdentity,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
@@ -114,7 +110,7 @@ object ProposeAssetIssuanceFlow {
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
 
             // Send the state to the counterparty, and receive it back with their signature.
-            val counterparty = if (ourIdentity == ncr) client else ncr
+            val counterparty = ourIdentity.counterParty(ncr, client)
             val otherPartySession: FlowSession = initiateFlow(counterparty)
 
             val fullySignedTx = subFlow(CollectSignaturesFlow(partSignedTx, listOf(otherPartySession)))

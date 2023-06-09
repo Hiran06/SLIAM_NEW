@@ -56,28 +56,52 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
     ): List<StateAndRef<S>> = serviceHub.vaultService.queryBy<S>(criteria = criteria).states
 
     fun isPendingAssetProposalExist(assetId: UUID, excludeProposalId: UUID? = null): Boolean {
-        var criteria: QueryCriteria = QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAssetProposal::assetId.equal(assetId))
-            .and(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAssetProposal::status.equal(AssetProposalStatus.Proposed)))
+        var criteria: QueryCriteria =
+            QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAssetProposal::assetId.equal(assetId))
+                .and(
+                    QueryCriteria.VaultCustomQueryCriteria(
+                        NcrSchemaV1.PersistentAssetProposal::status.equal(
+                            AssetProposalStatus.Proposed
+                        )
+                    )
+                )
 
-        if(excludeProposalId != null){
-            criteria = criteria.and(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAssetProposal::id.notEqual(excludeProposalId)))
+        if (excludeProposalId != null) {
+            criteria = criteria.and(
+                QueryCriteria.VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAssetProposal::id.notEqual(excludeProposalId)
+                )
+            )
         }
 
-        val states = serviceHub.vaultService.queryBy<AssetProposalState>(criteria,
-            paging = PageSpecification(1, 1)).states
+        val states = serviceHub.vaultService.queryBy<AssetProposalState>(
+            criteria,
+            paging = PageSpecification(1, 1)
+        ).states
         return states.isNotEmpty()
     }
 
-    fun findAssetStateAndRefByProductIdAndSerialNo(productId: String, serialNbr: String): StateAndRef<AssetState>? {
-        return querySingle(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::productId.equal(productId))
-            .and(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::serialNbr.equal(serialNbr)))
-            .and(QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED))
+    fun findAssetStateAndRefByItemInstanceNbr(itemInstanceNbr: String): StateAndRef<AssetState>? {
+        return querySingle(
+            QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::itemInstanceNbr.equal(itemInstanceNbr))
+                .and(QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED))
         )
     }
 
-    fun findContractStateAndRefByContractNbr(contractNbr: String): StateAndRef<com.r3.ncr.cordapp.states.contract.ContractState>? {
-        return querySingle(QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::contractNbr.equal(contractNbr))
-            .and(QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED))
+    fun findContractStateAndRefByContractNbrAndModifier(
+        contractNbr: String,
+        contractModifier: String
+    ): StateAndRef<com.r3.ncr.cordapp.states.contract.ContractState>? {
+        return querySingle(
+            QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::contractNbr.equal(contractNbr))
+                .and(
+                    QueryCriteria.VaultCustomQueryCriteria(
+                        NcrSchemaV1.PersistentContract::contractModifier.equal(
+                            contractModifier
+                        )
+                    )
+                )
+                .and(QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED))
         )
     }
 

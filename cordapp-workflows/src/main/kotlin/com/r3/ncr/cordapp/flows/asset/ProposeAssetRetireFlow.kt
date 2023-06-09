@@ -5,6 +5,7 @@ import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.counterParty
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
@@ -92,7 +93,7 @@ object ProposeAssetRetireFlow {
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
 
             // Send the state to the counterparty, and receive it back with their signature.
-            val counterparty = if (ourIdentity == ncr) client else ncr
+            val counterparty = ourIdentity.counterParty(ncr, client)
             val otherPartySession = initiateFlow(counterparty)
             val fullySignedTx = subFlow(CollectSignaturesFlow(partSignedTx, listOf(otherPartySession)))
 

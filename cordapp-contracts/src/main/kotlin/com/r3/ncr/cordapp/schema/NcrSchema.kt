@@ -7,7 +7,6 @@ import java.io.Serializable
 import java.util.UUID
 import net.corda.core.schemas.MappedSchema
 import net.corda.core.schemas.PersistentState
-import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.stream.Collectors
@@ -137,20 +136,12 @@ object NcrSchemaV1 : MappedSchema(
         @Convert(converter = ListStringConverter::class)
         val services: List<String>? = null,
 
-        @Column(name = "added_services")
-        @Convert(converter = ListStringConverter::class)
-        val addedServices: List<String>? = null,
-
-        @Column(name = "removed_services")
-        @Convert(converter = ListStringConverter::class)
-        val removedServices: List<String>? = null,
-
         @Column(name = "contracts")
         @Convert(converter = ListContractUniqueIdConverter::class)
         val contracts: List<ContractUniqueId>? = null,
 
-        @Column(name = "asset_mcn_status")
-        val assetMcnStatus: AssetMcnStatus? = null,
+        @Column(name = "asset_service_status")
+        val assetServiceStatus: AssetServiceStatus? = null,
 
         @Column(name = "end_date")
         val endDate: LocalDate? = null
@@ -213,9 +204,8 @@ object NcrSchemaV1 : MappedSchema(
     class PersistentContractAsset(
 
         @Id
+        @GeneratedValue
         @Column(name = "id", unique = true, nullable = true)
-        @GeneratedValue(generator = "system-uuid")
-        @GenericGenerator(name = "system-uuid", strategy = "uuid2")
         val id: UUID? = null,
 
         @Column(name = "asset_id")
@@ -225,7 +215,7 @@ object NcrSchemaV1 : MappedSchema(
         val itemInstanceNbr: String? = null,
 
         @Column(name = "status")
-        val status: AssetMcnStatus? = null,
+        val status: AssetServiceStatus? = null,
 
         @Column(name = "end_date")
         val endDate: LocalDate?,

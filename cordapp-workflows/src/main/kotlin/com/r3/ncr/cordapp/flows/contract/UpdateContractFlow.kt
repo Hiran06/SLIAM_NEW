@@ -1,10 +1,9 @@
 package com.r3.ncr.cordapp.flows.contract
 
 import co.paralleluniverse.fibers.Suspendable
+import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.ContractContract
-import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.StatusCode
-import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.flows.*
 import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.*
@@ -19,50 +18,82 @@ import java.util.*
 
 object UpdateContractFlow {
     @InitiatingFlow
-    class Initiator(val contractId: String, private val contractData: ContractData) : FlowLogic<FlowResult<ContractIdentifier>>() {
+    class Initiator(val contractId: String, private val contractData: ContractData) :
+        FlowLogic<FlowResult<ContractIdentifier>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call(): FlowResult<ContractIdentifier> {
+            logger.info("Initiated UpdateContract Flow")
             val repository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val inputContractStateAndRef = repository.findStateAndRefByContractId(UUID.fromString(contractId))
-                ?: return FlowResult.Error(StatusCode.NO_SUCH_CONTRACT, null, contractId)
+                ?: return FlowResult.Error(
+                    StatusCode.NO_SUCH_CONTRACT,
+                    null,
+                    StatusCode.NO_SUCH_CONTRACT.resolveMessage(contractId)
+                )
             val inputContractState = inputContractStateAndRef.state.data
 
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             // Creating the output.
-            val assetUpdated = false
-            val serviceUpdated  = false
+            val assetUpdated = !(inputContractState.assets.map { it.itemInstanceNbr } equalsIgnoreOrder contractData.assets.map { it.itemInstanceNbr })
+            val serviceUpdated = !(inputContractState.services equalsIgnoreOrder contractData.services)
 
-            val outputContractState = inputContractState.copy(status = ContractStatus.ACTIVE,
-                assets = if(assetUpdated) contractData.assets else inputContractState.assets,
-                services = if(serviceUpdated) contractData.services else inputContractState.services,
+            if(!(assetUpdated || serviceUpdated)){
+                return FlowResult.Error(StatusCode.NOTHING_TO_UPDATE, null, StatusCode.NOTHING_TO_UPDATE.resolveMessage("ContractNbr-Modifier: "+inputContractState.contractNbr+'-'+inputContractState.contractModifier))
+            }
+
+            val outputContractState = inputContractState.copy(
+                status = inputContractState.status,
+                assets = if (assetUpdated) contractData.assets else inputContractState.assets,
+                services = if (serviceUpdated) contractData.services else inputContractState.services,
+                addedServices = contractData.services - inputContractState.services.toSet(),
+                removedServices = inputContractState.services - contractData.services.toSet(),
                 actionOwner = ourIdentity,
                 updatedAt = serviceHub.localDateTime(),
-                serviceUpdated  = serviceUpdated,
-                assetUpdated = assetUpdated
+                serviceUpdated = serviceUpdated,
+                assetUpdated = assetUpdated,
+                autoUpdated = contractData.autoUpdated
             )
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
-            val txBuilder = TransactionBuilder(notary)
-            txBuilder.addOutputState(outputContractState, ContractContract.ID)
-            txBuilder.addCommand(Command(ContractContract.Commands.Update(), listOf(ncr.owningKey, client.owningKey)))
+            lateinit var txBuilder: TransactionBuilder
+            try {
+                txBuilder = TransactionBuilder(notary)
+                    .addInputState(inputContractStateAndRef)
+                    .addOutputState(outputContractState, ContractContract.ID)
+                    .addCommand(Command(AssetContract.Commands.Update(), listOf(ncr.owningKey, client.owningKey)))
+                txBuilder.verify(serviceHub)
+            } catch (e: Exception) {
+                return FlowResult.Error(
+                    StatusCode.CONTRACT_VERIFICATION_FAILURE,
+                    e,
+                    "ContractProposalContract, ContractContract",
+                    "Match"
+                )
+            }
 
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)
 
             // Gathering the counterparty's signature.
-            val counterpartySession = initiateFlow(ncr)
+            val counterpartySession = initiateFlow(ourIdentity.counterParty(ncr, client))
             val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
 
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
             val ledgerId = finalisedTx.tx.outputsOfType<ContractState>().single().linearId.id
-            return FlowResult.Success(ContractIdentifier(UUID.fromString(contractId), ledgerId, ContractStatus.ACTIVE))
+            return FlowResult.Success(
+                ContractIdentifier(
+                    UUID.fromString(contractId),
+                    ledgerId,
+                    outputContractState.status
+                )
+            )
         }
     }
 

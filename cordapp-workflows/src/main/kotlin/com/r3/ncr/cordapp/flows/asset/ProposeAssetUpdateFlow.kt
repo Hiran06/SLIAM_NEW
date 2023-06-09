@@ -5,6 +5,7 @@ import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.contracts.AssetProposalContract
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.counterParty
 import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
@@ -17,6 +18,7 @@ import net.corda.core.identity.Party
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import net.corda.core.utilities.contextLogger
 import java.util.*
 
 /**
@@ -27,10 +29,10 @@ object ProposeAssetUpdateFlow {
     @InitiatingFlow
     @StartableByRPC
     class Initiator(private val assetUpdateData: AssetUpdateData) : FlowLogic<FlowResult<UUID>>() {
-        override val progressTracker = ProgressTracker()
 
         @Suspendable
         override fun call(): FlowResult<UUID> {
+            logger.info("Initiating ProposeAssetUpdateFlow")
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val inputAssetStateAndRef: StateAndRef<AssetState> =
@@ -95,7 +97,7 @@ object ProposeAssetUpdateFlow {
             val partStx = serviceHub.signInitialTransaction(txBuilder)
 
             // Gathering the counterparty's signature.
-            val counterparty = if (ourIdentity == ncr) client else ncr
+            val counterparty = ourIdentity.counterParty(ncr, client)
             val counterpartySession = initiateFlow(counterparty)
             val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
 

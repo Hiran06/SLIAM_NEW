@@ -59,9 +59,7 @@ class ContractServiceImpl(
             StatusCode.SUCCESS.code -> {
                 contractIdentifier = flowResult.result!!
                 logger.info("Flow succeeded for contract id ${contractIdentifier.contractId}")
-                contractRepository.saveAndFlush(contract)
-                contractRepository.setLedgerId(contractId, contractIdentifier.ledgerId.toString())
-                contractRepository.updateStatus(contractId, contractIdentifier.status)
+                contractRepository.saveAndFlush(contract.copy(ledgerId = contractIdentifier.ledgerId.toString()))
             }
 
             StatusCode.DUPLICATE_CONTRACT.code -> {
@@ -70,7 +68,7 @@ class ContractServiceImpl(
             }
 
             else -> {
-                throw DataIntegrityViolationException("Reason: " + flowResult.code)
+                throw DataIntegrityViolationException("Reason: " + flowResult.code+" Message: "+flowResult.msg)
             }
         }
 

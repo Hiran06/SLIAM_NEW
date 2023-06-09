@@ -27,7 +27,7 @@ object AssetIssueUpdateFlow {
             val ledgerRepository: LedgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val assetStateRef: StateAndRef<AssetState>? =
-                ledgerRepository.findAssetStateAndRefByProductIdAndSerialNo(assetData.productId, assetData.serialNbr)
+                ledgerRepository.findAssetStateAndRefByItemInstanceNbr(assetData.itemInstanceNbr)
             val flowResult: FlowResult<AssetIdentifier> = if (assetStateRef != null) {
                 subFlow(UpdateAssetFlow.Initiator(assetStateRef.state.data.assetId.toString(), assetData))
             } else {

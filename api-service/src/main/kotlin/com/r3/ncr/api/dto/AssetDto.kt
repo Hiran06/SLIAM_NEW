@@ -5,7 +5,7 @@ import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
-import com.r3.ncr.cordapp.states.asset.AssetMcnStatus
+import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 
@@ -22,7 +22,7 @@ data class AssetDto(
     val softwareKeyId: String? = null,
     val retired: Boolean = false,
     val status: AssetStatus? = null,
-    val assetMcnStatus: AssetMcnStatus? = null,
+    val assetServiceStatus: AssetServiceStatus? = null,
     val atDestination: Boolean = false,
     val createdBy: String? = null,
     val updatedBy: String? = null,
@@ -81,7 +81,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     entitlements = services.map{Entitlement(id = it.id, serviceNbr = it.serviceNbr, assetId = id)}.toMutableSet()
 )
 
-fun Asset.toAssetDto(contracts: List<Contract> = emptyList(), assetMcnStatus: AssetMcnStatus? = null): AssetDto {
+fun Asset.toAssetDto(contracts: List<Contract> = emptyList(), assetServiceStatus: AssetServiceStatus? = null): AssetDto {
     return AssetDto(
         id = id,
         assetType = assetType,
@@ -93,7 +93,7 @@ fun Asset.toAssetDto(contracts: List<Contract> = emptyList(), assetMcnStatus: As
         softwareKeyId = softwareKeyId,
         retired = isretired,
         status = status,
-        assetMcnStatus = assetMcnStatus,
+        assetServiceStatus = assetServiceStatus,
         atDestination = atDestination,
         createdBy = createdBy,
         updatedBy = createdBy,

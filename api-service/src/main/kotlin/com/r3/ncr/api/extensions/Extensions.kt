@@ -42,8 +42,8 @@ fun String.toLocalDateTime(dateFormats: Array<String> = arrayOf("yyyy-MM-dd HH:m
 }
 
 fun Exception.formatMessage(): String{
-    val stackTrace = this.stackTrace[0]
-    return " Cause: $this " + this.cause + " " + this.cause?.cause + " Trace: ${stackTrace.fileName}${stackTrace.methodName}${stackTrace.lineNumber}"
+    val stackTrace: StackTraceElement? = if(this.stackTrace.isNotEmpty()) this.stackTrace[0] else null
+    return " Cause: $this " + this.cause + " " + this.cause?.cause + " Trace: ${stackTrace?.fileName}${stackTrace?.methodName}${stackTrace?.lineNumber}"
 }
 
 fun <E> MutableList<E>?.isNullOrEmpty(): Boolean {

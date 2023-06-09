@@ -46,7 +46,7 @@ data class AssetState(
 
     val actionOwner: Party,
     val updatedAt: LocalDateTime = LocalDateTime.now(),
-    val assetMcnStatus: AssetMcnStatus? = null,
+    val assetServiceStatus: AssetServiceStatus? = null,
     val endDate: LocalDate? = null,
 
     val ncr: Party,
@@ -74,8 +74,6 @@ data class AssetState(
                 autoMoved = autoMoved,
                 atDestination = atDestination,
                 services = services,
-                addedServices = addedServices,
-                removedServices = removedServices,
                 contracts = contracts,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
@@ -83,7 +81,7 @@ data class AssetState(
                 ownerUpdated = ownerUpdated,
                 actionOwner = actionOwner,
                 updatedAt = updatedAt,
-                assetMcnStatus = assetMcnStatus,
+                assetServiceStatus = assetServiceStatus,
                 endDate = endDate
             )
         } else
@@ -104,6 +102,7 @@ data class AssetData(
     val serviceProviderId: UUID? = null,
     val siteId: String?,
     val customerId: String?,
+    val assetServiceStatus: AssetServiceStatus? = null,
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,
     val softwareKeyId: String? = null,
@@ -128,7 +127,7 @@ enum class AssetStatus {
 }
 
 @CordaSerializable
-enum class AssetMcnStatus {
+enum class AssetServiceStatus {
     ACTIVE,
     EXPIRED,
     TERMINATED,
@@ -151,4 +150,8 @@ data class AssetIdentifier(
 data class ContractUniqueId(
     val contractNbr: String,
     val contractModifier: String
-)
+){
+    override fun toString(): String {
+        return "$contractNbr'-'$contractModifier"
+    }
+}

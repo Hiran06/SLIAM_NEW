@@ -3,6 +3,7 @@ package com.r3.ncr.cordapp.flows
 import java.time.LocalDate
 import net.corda.core.contracts.ContractState
 import net.corda.core.contracts.StateAndRef
+import net.corda.core.identity.Party
 import net.corda.core.node.ServiceHub
 import net.corda.core.transactions.TransactionBuilder
 import java.time.LocalDateTime
@@ -26,3 +27,5 @@ private val trueValSet = setOf<String>("true", "yes", "1")
 fun String.toBooleanVal(): Boolean {
     return this.toLowerCase() in trueValSet
 }
+
+fun Party.counterParty(ncr: Party, client: Party): Party = if (this == ncr) client else ncr

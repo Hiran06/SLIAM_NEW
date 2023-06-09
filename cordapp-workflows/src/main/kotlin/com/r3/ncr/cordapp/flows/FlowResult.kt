@@ -16,8 +16,8 @@ enum class StatusCode(val code: Int, val msg: String) {
     ASSET_WITHOUT_CUSTOMER(1700, "EC-1500: No customer assigned to Asset with Id {{0}} exist"),
     NO_SUCH_CONTRACT(1800, "EC-1800: No Such Contract with Id {{0}} exist"),
     NO_SUCH_PROPOSAL(1900, "EC-1900: No Such Proposal with Id {{0}} exist"),
-    OPEN_PROPOSAL_EXIST(2000, "EC-2000: Open Proposal Exist for AssetID {{0}}");
-
+    OPEN_PROPOSAL_EXIST(2000, "EC-2000: Open Proposal Exist for AssetID {{0}}"),
+    NOTHING_TO_UPDATE(2100, "EC-2100: Nothing to Update for Id {{0}}");
     fun resolveMessage(vararg args: String): String {
         var constructedMessage = msg
         args.forEachIndexed { index, arg ->

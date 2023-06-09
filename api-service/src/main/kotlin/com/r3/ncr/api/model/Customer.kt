@@ -78,25 +78,7 @@ data class Customer(
     val accountName: String? = null,
 
     @Column(name = "ncr_industry")
-    val ncrIndustry: String? = null,
-
-    @OneToMany(
-        targetEntity = Asset::class,
-        mappedBy = "customer",
-        fetch = FetchType.LAZY,
-        cascade = [CascadeType.PERSIST, CascadeType.MERGE],
-        orphanRemoval = true
-    )
-    var assets: MutableSet<Asset> = mutableSetOf(),
-
-    @OneToMany(
-        targetEntity = Site::class,
-        mappedBy = "customer",
-        fetch = FetchType.LAZY,
-        cascade = [CascadeType.PERSIST, CascadeType.MERGE],
-        orphanRemoval = true
-    )
-    var sites: MutableSet<Site> = mutableSetOf()
+    val ncrIndustry: String? = null
 
 ) {
 
