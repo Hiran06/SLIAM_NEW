@@ -305,12 +305,6 @@ const SingleAssetClient = () => {
             </li>
             <li>
               <p>
-                <span>Manufacturer: </span>
-                {singleAsset?.manufacturer}
-              </p>
-            </li>
-            <li>
-              <p>
                 <span>Product ID: </span>
                 {singleAsset?.productId}
               </p>
@@ -325,12 +319,6 @@ const SingleAssetClient = () => {
               <p>
                 <span>Software Key ID: </span>
                 {singleAsset?.softwareKeyId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Owner: </span>
-                {singleAsset?.owner}
               </p>
             </li>
             <li>
@@ -401,24 +389,6 @@ const SingleAssetClient = () => {
         ]}
       >
         <form id="updateAsset" onSubmit={handleSubmit(updateAsset)}>
-          <Form.Item label="Manufacturer">
-            <Controller
-              name="manufacturer"
-              control={control}
-              rules={{ required: true }}
-              defaultValue={singleAsset?.manufacturer}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  placeholder="Enter manufacturer"
-                  aria-required="true"
-                />
-              )}
-            />
-            {errors.manufacturer?.type === 'required' && (
-              <p role="alert">Manufacturer is required</p>
-            )}
-          </Form.Item>
           <Form.Item label="Item Instance">
             <Controller
               name="itemInstance"
@@ -514,24 +484,6 @@ const SingleAssetClient = () => {
             />
             {errors.serialNbr?.type === 'required' && (
               <p role="alert">Serial Number is required</p>
-            )}
-          </Form.Item>
-          <Form.Item label="Owner">
-            <Controller
-              name="owner"
-              defaultValue={singleAsset?.owner}
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  placeholder="Enter Owner"
-                  aria-required="true"
-                />
-              )}
-            />
-            {errors.owner?.type === 'required' && (
-              <p role="alert">Owner is required</p>
             )}
           </Form.Item>
           <Form.Item label="Status">

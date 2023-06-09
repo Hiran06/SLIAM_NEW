@@ -1,4 +1,5 @@
 /* eslint-disable react/no-unused-prop-types */
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import {

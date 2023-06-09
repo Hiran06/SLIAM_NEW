@@ -7,11 +7,9 @@ export type AssetType = {
   id: string;
   assetType: string;
   itemInstance: string | '';
-  manufacturer: string;
   productId: string;
   serialNbr: string;
   softwareKeyId: string;
-  owner: string;
   addressLine1: string | undefined;
   city: string | undefined;
   state: string | undefined;
@@ -38,4 +36,7 @@ export type AssetType = {
   serviceMismatched: boolean;
   missingAttributes: string[];
   locationMismatched: boolean;
+  assetClass: string;
+  assetServiceStatus: string;
+  endDate: string;
 };

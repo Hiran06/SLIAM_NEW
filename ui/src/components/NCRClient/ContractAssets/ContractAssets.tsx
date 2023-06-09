@@ -3,6 +3,7 @@ import React from 'react';
 import { Card, Tabs, TabsProps } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import ContractAssetsTable from './ContractAssetsTable';
 import { useClient } from '../../../Context/ClientContextProvider';
 import AssetMap from '../../AssetMap/AssetMap';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
@@ -48,7 +49,7 @@ const ContractAssets: React.FC<ContractAssetsProps> = ({
       key: 'asset-services',
       children: (
         <>
-          <NCRAssetTable
+          <ContractAssetsTable
             tableData={assetData!}
             tableAction={getSingleAssetView}
             tableFilter={`contractId=${lastSegment}`}

@@ -64,6 +64,11 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     { id: 'name', value: 'Name' },
     { id: 'siteStatus', value: 'Site Status' },
   ]);
+  const [siteStatusDropdown, setSiteStatusDropdown] = useState([
+    { id: 'Verified', value: 'Verified' },
+    { id: 'UnVerified', value: 'UnVerified' },
+    { id: 'Location Mismatch', value: 'LocationMismatch' },
+  ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -103,7 +108,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       key: 'siteStatus',
       dataIndex: 'siteStatus',
       filters: [
-        ...dropdownItems.map((item: any) => ({
+        ...siteStatusDropdown.map((item: any) => ({
           text: item.id,
           value: item.value,
         })),

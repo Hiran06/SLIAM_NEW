@@ -84,9 +84,7 @@ const ClientAssets = () => {
       serialNbr: '',
       itemInstance: '',
       productId: '',
-      manufacturer: '',
       softwareKeyId: '',
-      owner: '',
       scanLatitude: '',
       scanLongitude: '',
       retired: null,
@@ -364,30 +362,6 @@ const ClientAssets = () => {
           <Form.Item
             label={
               <span>
-                <span>Manufacturer</span>
-                <span style={{ color: '#FF0000' }}> * </span>
-              </span>
-            }
-          >
-            <Controller
-              name="manufacturer"
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  placeholder="Enter Manufacturer Name"
-                  aria-required="true"
-                />
-              )}
-            />
-            {errors.manufacturer?.type === 'required' && (
-              <p role="alert">Manufacturer Name is required</p>
-            )}
-          </Form.Item>
-          <Form.Item
-            label={
-              <span>
                 <span>Software Key ID</span>
                 <span style={{ color: '#FF0000' }}> * </span>
               </span>
@@ -423,30 +397,6 @@ const ClientAssets = () => {
                 />
               )}
             />
-          </Form.Item>
-          <Form.Item
-            label={
-              <span>
-                <span>Owner</span>
-                <span style={{ color: '#FF0000' }}> * </span>
-              </span>
-            }
-          >
-            <Controller
-              name="owner"
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  placeholder="Enter Owner"
-                  aria-required="true"
-                />
-              )}
-            />
-            {errors.owner?.type === 'required' && (
-              <p role="alert">Owner is required</p>
-            )}
           </Form.Item>
           <Form.Item label="Scan Latitude">
             <Controller

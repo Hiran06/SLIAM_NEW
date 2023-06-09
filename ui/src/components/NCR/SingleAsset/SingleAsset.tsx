@@ -47,6 +47,7 @@ import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistor
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import ClientSitesTable from '../../NCRClient/ClientSitesTable/ClientSitesTable';
 import RetireAsset from '../../RetireAsset/RetireAsset';
+import NCRAssetContractsTable from '../NCRAssetTable/NCRAssetContractsTable';
 import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
@@ -279,6 +280,18 @@ const SingleAsset = () => {
                 {contractsAction(singleAsset?.contracts)}
               </p>
             </li>
+            <li>
+              <p>
+                <span>Site ID: </span>
+                {singleAsset?.site?.id}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Subline Status: </span>
+                {singleAsset?.assetServiceStatus}
+              </p>
+            </li>
 
             <li>
               <p>
@@ -288,14 +301,14 @@ const SingleAsset = () => {
             </li>
             <li>
               <p>
-                <span>Manufacturer: </span>
-                {singleAsset?.manufacturer}
+                <span>Product ID: </span>
+                {singleAsset?.productId}
               </p>
             </li>
             <li>
               <p>
-                <span>Product ID: </span>
-                {singleAsset?.productId}
+                <span>Product Class: </span>
+                {singleAsset?.assetClass}
               </p>
             </li>
             <li>
@@ -308,12 +321,6 @@ const SingleAsset = () => {
               <p>
                 <span>Software Key ID: </span>
                 {singleAsset?.softwareKeyId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Owner: </span>
-                {singleAsset?.owner}
               </p>
             </li>
             <li>
@@ -388,31 +395,6 @@ const SingleAsset = () => {
         ]}
       >
         <form id="updateAsset" onSubmit={handleSubmit(onUpdateAsset)}>
-          <Form.Item
-            label={
-              <span>
-                <span>Manufacturer</span>
-                <span style={{ color: '#FF0000' }}> * </span>
-              </span>
-            }
-          >
-            <Controller
-              name="manufacturer"
-              control={control}
-              rules={{ required: true }}
-              defaultValue={singleAsset?.manufacturer}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  placeholder="Enter manufacturer"
-                  aria-required="true"
-                />
-              )}
-            />
-            {errors.manufacturer?.type === 'required' && (
-              <p role="alert">Manufacturer is required</p>
-            )}
-          </Form.Item>
           <Form.Item
             label={
               <span>
@@ -548,31 +530,6 @@ const SingleAsset = () => {
           <Form.Item
             label={
               <span>
-                <span>Owner</span>
-                <span style={{ color: '#FF0000' }}> * </span>
-              </span>
-            }
-          >
-            <Controller
-              name="owner"
-              defaultValue={singleAsset?.owner}
-              control={control}
-              rules={{ required: true }}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  placeholder="Enter Owner"
-                  aria-required="true"
-                />
-              )}
-            />
-            {errors.owner?.type === 'required' && (
-              <p role="alert">Owner is required</p>
-            )}
-          </Form.Item>
-          <Form.Item
-            label={
-              <span>
                 <span>Status</span>
                 <span style={{ color: '#FF0000' }}> * </span>
               </span>
@@ -689,7 +646,7 @@ const SingleAsset = () => {
           </Button>,
         ]}
       >
-        <NCRContractsTable
+        <NCRAssetContractsTable
           tableData={assetContracts}
           isCustomer
           searchFields={[

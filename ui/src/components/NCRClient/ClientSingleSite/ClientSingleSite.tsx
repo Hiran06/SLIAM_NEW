@@ -21,7 +21,6 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { asset1MoveHistory } from './SampleAssetData/SampleAssets';
 import states from '../../../assets/dataStates';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ServiceType } from '../../../models/ServiceType';
@@ -39,7 +38,6 @@ const ClientSingleSite = () => {
   const [updatedSite, setUpdatedSite] = useState<SiteType>();
   const siteID: string = window.location.pathname.split('/').pop()!;
   const customerID: string = window.location.pathname.split('/').slice(-3)[0];
-  const moveHistory = asset1MoveHistory;
   const [successfulAlert, setSuccessfulAlert] = useState(false);
   const [errorAlert, setErrorAlert] = useState(false);
   const [loading, setLoading] = useState(false);

@@ -195,6 +195,11 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
+      title: 'Item Instance',
+      dataIndex: 'itemInstance',
+      key: 'itemInstance',
+    },
+    {
       title: 'Product ID',
       dataIndex: 'productId',
       key: 'productId',
@@ -203,6 +208,14 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Serial Number',
       dataIndex: 'serialNbr',
       key: 'serialNbr',
+    },
+    {
+      title: 'Customer Number',
+      dataIndex: 'customerNbr',
+      key: 'customerNbr',
+      render: (_, { customer }) => {
+        return <span>{customer.customerNbr}</span>;
+      },
     },
     {
       title: 'Contract',
@@ -271,18 +284,6 @@ const AssetTable: React.FC<tableDataProps> = ({
           </Tag>
         );
       },
-    },
-    {
-      title: 'Updated At',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
-      responsive: ['lg'],
-      sortDirections: ['descend', 'ascend'],
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
-      },
-      sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
     },
     {
       title: 'Action',
