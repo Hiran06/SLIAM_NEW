@@ -4,8 +4,8 @@
 
     <changeSet author="PY" id="add_column-contract-assets-1">
         <addColumn tableName="CONTRACT_ASSETS">
-            <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
-                <constraints nullable="false" primaryKey="true"/>
+            <column name="ID" type="VARCHAR2(36)" >
+                <constraints nullable="false"/>
             </column>
             <column name="UPDATED_AT" type="TIMESTAMP" />
             <column name="CREATED_BY" type="VARCHAR2(36)" />
@@ -17,6 +17,9 @@
             <column name="FILE_ID" type="VARCHAR2(36)" />
             <column name="RECENT" type="BOOLEAN" defaultValueBoolean="false" />
         </addColumn>
+    </changeSet>
+    <changeSet author="PY" id="add_pk-contract-assets-1">
+        <addPrimaryKey columnNames="id" tableName="CONTRACT_ASSETS"/>
     </changeSet>
 
 </databaseChangeLog>
