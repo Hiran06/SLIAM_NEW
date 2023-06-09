@@ -5,9 +5,11 @@ import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.CustomerDto
 import com.r3.ncr.api.dto.toModel
+import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
 import io.restassured.http.ContentType
@@ -69,6 +71,74 @@ class AssetControllerTest : BaseController() {
         // Then
         assertTrue(result.isNotEmpty())
         //assertTrue(result[0].approvalStatus == ApprovalStatus.NotApproved)
+    }
+
+    @Test
+    fun should_get_valid_asset_based_on_search_params() {
+        val customerNumber = "123456"
+        val ncrSiteId = "NCR-UNIQ-7665"
+        // Given
+        val customer = RestAssured.given().contentType(ContentType.JSON)
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
+            .body(sampleCustomerDto(customerNbr = customerNumber))
+            .post("/customers")
+            .then().log().all()
+            .statusCode(200).extract().body().`as`(CustomerDto::class.java)
+
+        val site = createTestSite(customerId = customer.id!!, ncrSiteId = ncrSiteId)
+
+        RestAssured.given().contentType(ContentType.JSON)
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
+            .body(sampleAssetDto(customer.id!!, site.id!!, null))
+            .post("/assets")
+            .then().log().all()
+            .statusCode(200)
+        // When
+        val validResult = RestAssured.given()
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
+            .`when`()
+            .queryParam("customerNbr", customerNumber)
+            .queryParam("customerId", customer.id)
+            .queryParam("ncrSiteId", ncrSiteId)
+            .queryParam("status", AssetStatus.PendingApproval)
+            .queryParam("siteStatus", SiteStatus.UnVerified)
+            .get("/assets")
+            .then()
+            .statusCode(200).extract().body().`as`(Array<AssetDto>::class.java)
+        // Then
+        assertTrue(validResult.isNotEmpty() && validResult.size == 1)
+        assertTrue(validResult[0].customer?.customerNbr == customerNumber)
+        assertTrue(validResult[0].customer?.id == customer.id)
+        assertTrue(validResult[0].site?.ncrSiteId == ncrSiteId)
+        assertTrue(validResult[0].status == AssetStatus.PendingApproval)
+        assertTrue(validResult[0].site?.siteStatus == SiteStatus.UnVerified)
+
+
+        val noResult = RestAssured.given()
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
+            .`when`()
+            .queryParam("customerNbr", customerNumber.substring(1))
+            .get("/assets")
+            .then()
+            .statusCode(200).extract().body().`as`(Array<AssetDto>::class.java)
+
+        assertTrue(noResult.isEmpty())
     }
 
     @Test

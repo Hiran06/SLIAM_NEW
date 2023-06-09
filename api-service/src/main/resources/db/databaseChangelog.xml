@@ -15,6 +15,7 @@
     <include file="db/004a-assets.xml"/>
     <include file="db/004-assets-v1.xml"/>
     <include file="db/004_1-assetclass_service_mapping.xml"/>
+    <include file="db/011-assets.sql"/>
     <include file="db/001-customers-v1.xml"/>
     <include file="db/007-services-v1.xml"/>
     <include file="db/005-contracts-v1.xml"/>

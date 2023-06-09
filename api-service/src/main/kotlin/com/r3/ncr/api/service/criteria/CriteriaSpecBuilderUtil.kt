@@ -12,6 +12,7 @@ import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.jpa.domain.Specification
 import java.util.*
 import javax.persistence.criteria.CriteriaBuilder
+import javax.persistence.criteria.Path
 import javax.persistence.criteria.Predicate
 import javax.persistence.criteria.Root
 
@@ -39,33 +40,30 @@ object CriteriaSpecBuilderUtil {
 
                 if (!paramMap["itemInstance"].isNullOrEmpty()) {
                     predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("itemInstance"),
-                                paramMap["itemInstance"]
-                            )
+                        buildSearchCriteria(
+                            root.get<String>("itemInstance"),
+                            paramMap["itemInstance"],
+                            criteriaBuilder
                         )
                     )
                 }
 
                 if (!paramMap["productId"].isNullOrEmpty()) {
                     predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("productId"),
-                                paramMap["productId"]
-                            )
+                        buildSearchCriteria(
+                            root.get<String>("productId"),
+                            paramMap["productId"],
+                            criteriaBuilder
                         )
                     )
                 }
 
                 if (!paramMap["serialNbr"].isNullOrEmpty()) {
                     predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("serialNbr"),
-                                paramMap["serialNbr"]
-                            )
+                        buildSearchCriteria(
+                            root.get<String>("serialNbr"),
+                            paramMap["serialNbr"],
+                            criteriaBuilder
                         )
                     )
                 }
@@ -199,7 +197,7 @@ object CriteriaSpecBuilderUtil {
                         criteriaBuilder.and(
                             criteriaBuilder.`in`(
                                 root.join<Asset, Site>("site").get<Any>("siteStatus")
-                            ).value(paramMap["siteStatus"])
+                            ).value(SiteStatus.valueOf(paramMap["siteStatus"]!!))
                         )
                     )
                 }
@@ -367,7 +365,7 @@ object CriteriaSpecBuilderUtil {
                         criteriaBuilder.and(
                             criteriaBuilder.equal(
                                 root.get<Any>("siteStatus"),
-                                SiteStatus.valueOf(paramMap["status"]!!)
+                                SiteStatus.valueOf(paramMap["siteStatus"]!!)
                             )
                         )
                     )
@@ -528,6 +526,27 @@ object CriteriaSpecBuilderUtil {
             }
             criteriaBuilder.and(*predicates.toTypedArray())
         }
+    }
+
+    fun buildSearchCriteria(
+        path: Path<String>,
+        searchFor: String?,
+        criteriaBuilder: CriteriaBuilder
+    ): Predicate {
+        val regexReplace = criteriaBuilder.function(
+            "regexp_replace",
+            String::class.java,
+            path,
+            criteriaBuilder.literal(queryRegex),
+            criteriaBuilder.literal(""),
+            criteriaBuilder.literal("g")
+        )
+        return criteriaBuilder.like(
+            criteriaBuilder.function("lower", String::class.java, regexReplace),
+            "%${
+                searchFor?.toLowerCase()?.replace(Regex(queryRegex), "")
+            }%"
+        )
     }
 
 }
