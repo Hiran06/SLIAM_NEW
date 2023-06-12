@@ -1,5 +1,4 @@
-trigger:
-- Dev
+trigger: none
 
 parameters:
 - name: workspace
