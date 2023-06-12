@@ -84,7 +84,7 @@ class ContractControllerTest : BaseController() {
             .`when`()
             .delete("/contracts/${UUID.randomUUID()}")
             .then()
-            .statusCode(405)
+            .statusCode(404)
     }
 
 }

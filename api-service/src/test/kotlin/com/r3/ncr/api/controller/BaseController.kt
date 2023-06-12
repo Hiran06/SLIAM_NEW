@@ -188,14 +188,12 @@ abstract class BaseController {
         )
     }
 
-    fun createTestCustomer(customerNumber: String = ""): Customer {
-        return if (customerNumber.isNullOrEmpty()) customerRepository.save(sampleCustomerDto().toModel("0"))
-        else customerRepository.save(sampleCustomerDto(customerNbr = customerNumber).toModel("0"))
+    fun createTestCustomer(): Customer {
+        return customerRepository.save(sampleCustomerDto().toModel("0"))
     }
 
-    fun createTestSite(customerId: String, ncrSiteId: String = ""): Site {
-        return if (ncrSiteId.isNullOrEmpty()) siteRepository.save(sampleSiteDto(customerId).toModel("0", customerId))
-        else siteRepository.save(sampleSiteDto(customerId = customerId, ncrSiteId = ncrSiteId).toModel("0", customerId))
+    fun createTestSite(customerId: String): Site {
+        return siteRepository.save(sampleSiteDto(customerId).toModel("0", customerId))
     }
 }
 
