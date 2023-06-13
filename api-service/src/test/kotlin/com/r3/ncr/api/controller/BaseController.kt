@@ -6,10 +6,12 @@ import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
 import io.restassured.RestAssured
@@ -47,6 +49,9 @@ abstract class BaseController {
     @Autowired
     lateinit var assetRepository: AssetRepository
 
+    @Autowired
+    lateinit var contractRepository: ContractRepository
+
     @LocalServerPort
     val port = 0
 
@@ -64,21 +69,20 @@ abstract class BaseController {
         mock.stop()
     }
 
-    fun sampleContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {
+    fun sampleContractDto(customerId: String): ContractDto {
         return ContractDto(
             id = UUID.randomUUID().toString(),
-            contractNbr = "CTR-"+ Random().nextInt(),
-            contractModifier = "R"+ Random().nextInt(),
+            contractNbr = Random().nextInt(999999999).toString(),
+            contractModifier = "R01",
             customer = CustomerDto(id = customerId),
-            ncrId = "Test-"+ Random().nextInt(),
+            ncrId = "CR-"+Random().nextInt(9999999),
             startDate = LocalDate.now(),
             endDate = LocalDate.now().plusMonths(15),
             createdAt = LocalDateTime.now(),
             createdBy = "unknown",
             updatedAt = LocalDateTime.now(),
             updatedBy = "unknown",
-            assets = assets
-            //services = listOf(ServiceCategory.repairs, ServiceCategory.atm_installation, ServiceCategory.software_upgrade)
+            status = ContractStatus.ACTIVE
         )
     }
 

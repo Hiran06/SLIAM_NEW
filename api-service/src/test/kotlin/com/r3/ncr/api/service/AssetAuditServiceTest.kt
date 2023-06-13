@@ -3,6 +3,7 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -60,7 +61,8 @@ class AssetAuditServiceTest : BaseService() {
                 updatedBy = "0",
                 softwareKeyId = "v1.02",
                 scanLongitude = "32.32632",
-                scanLatitude = "-94.21521"
+                scanLatitude = "-94.21521",
+                status = AssetStatus.Initialized
             )
         )
 
@@ -145,7 +147,8 @@ class AssetAuditServiceTest : BaseService() {
                 updatedBy = "0",
                 softwareKeyId = "v1.02",
                 scanLongitude = "32.32632",
-                scanLatitude = "-94.21521"
+                scanLatitude = "-94.21521",
+                status = AssetStatus.Initialized
             )
         )
 
@@ -231,8 +234,7 @@ class AssetAuditServiceTest : BaseService() {
                 isretired = false,
                 updatedBy = "0",
                 softwareKeyId = "v1.02",
-                scanLongitude = null,
-                scanLatitude = null
+                status = AssetStatus.Initialized
             )
         )
 
