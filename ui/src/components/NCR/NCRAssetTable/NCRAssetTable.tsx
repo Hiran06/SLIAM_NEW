@@ -94,8 +94,8 @@ const AssetTable: React.FC<tableDataProps> = ({
   ]);
 
   const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
+    const p = d.split('T')[0].split('-');
+    return +(p[0] + p[1] + p[2]);
   };
 
   const openViewContracts = (contractData: [ContractType], id: string) => {
@@ -238,6 +238,44 @@ const AssetTable: React.FC<tableDataProps> = ({
         return (
           <Tag color="volcano" key={id}>
             No Contract
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'New Contract Needed',
+      dataIndex: 'contractNeeded',
+      key: 'contractNeeded',
+      responsive: ['lg'],
+      render: (
+        text,
+        { contracts, id, assetServiceStatus, endDate, updatedAt }
+      ) => {
+        if (assetServiceStatus === 'Expired') {
+          if (convertDate(endDate) < convertDate(updatedAt)) {
+            return (
+              <Tag color="volcano" key={id}>
+                New Contract Needed
+              </Tag>
+            );
+          }
+          // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+          if (contracts?.length! < 1) {
+            return (
+              <Tag color="volcano" key={id}>
+                New Contract Needed
+              </Tag>
+            );
+          }
+          return (
+            <Tag color="green" key={id}>
+              Not Needed
+            </Tag>
+          );
+        }
+        return (
+          <Tag color="green" key={id}>
+            Not Needed
           </Tag>
         );
       },

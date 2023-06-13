@@ -201,6 +201,22 @@ const SingleAsset = () => {
     );
   };
 
+  const newContractNeeded = (contracts: [ContractType]) => {
+    if (singleAsset?.assetServiceStatus === 'Expired') {
+      if (
+        convertDate(singleAsset?.endDate) < convertDate(singleAsset?.updatedAt)
+      ) {
+        return <Tag color="volcano">New Contract Needed</Tag>;
+      }
+      // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+      if (contracts.length! < 1) {
+        return <Tag color="volcano">New Contract Needed</Tag>;
+      }
+      return <Tag color="green">Not Needed</Tag>;
+    }
+    return <Tag color="green">Not Needed</Tag>;
+  };
+
   const viewSingleCustomer = (customer: string, asset: string) => {
     sessionStorage.setItem('customer', customer);
     navigate(`/ncr/customers/${customer}/assets/${asset}`);
@@ -278,6 +294,12 @@ const SingleAsset = () => {
               <p>
                 <span>Contracts: </span>
                 {contractsAction(singleAsset?.contracts)}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>New Contract Needed: </span>
+                {newContractNeeded(singleAsset?.contracts)}
               </p>
             </li>
             <li>
