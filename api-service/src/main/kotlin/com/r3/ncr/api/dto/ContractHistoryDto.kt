@@ -1,0 +1,25 @@
+package com.r3.ncr.api.dto
+
+import com.fasterxml.jackson.annotation.JsonInclude
+import com.r3.ncr.cordapp.states.contract.ContractStatus
+import java.time.LocalDateTime
+import java.util.*
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+data class ContractHistoryDto (
+    val historyStateId: String? = null,
+
+    val contractId: String? = null,
+    val status: ContractStatus,
+    val customer: CustomerDto?,
+    val actionOwner: String,
+    val updatedAt: LocalDateTime?,
+
+    val services: List<String>? = emptyList(),
+    val addedServices: List<String>? = emptyList(),
+    val removedServices: List<String>? = emptyList(),
+    val autoUpdated: Boolean = false,
+    val assetUpdated: Boolean = false,
+    val serviceUpdated: Boolean = false
+
+)

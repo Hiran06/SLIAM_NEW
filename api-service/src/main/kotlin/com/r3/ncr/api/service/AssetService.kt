@@ -1,6 +1,6 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.client.dto.toAssetActivityDto
+import com.r3.ncr.api.client.dto.toAssetHistoryDto
 import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.client.dto.toAssetUpdateData
 import com.r3.ncr.api.client.dto.toDto
@@ -425,7 +425,7 @@ class AssetServiceImpl(
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
-            flowResult.result!!.map { it.toAssetActivityDto() }
+            flowResult.result!!.map { it.toAssetHistoryDto() }
         } else {
             throw DataIntegrityViolationException(
                 "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
@@ -551,7 +551,7 @@ class StubAssetService(
             throw DataIntegrityViolationException("NO_CUSTOMER_ASSIGNED")
         }
 
-        if (modifiedAssetDto.site != null && modifiedAssetDto.customer != null
+        if (modifiedAssetDto.site != null
             && !modifiedAssetDto.site.id.isNullOrBlank() && !modifiedAssetDto.customer.id.isNullOrBlank()
         ) {
             isValidCustomerSite(modifiedAssetDto.site.id!!, modifiedAssetDto.customer.id!!)

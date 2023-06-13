@@ -23,8 +23,6 @@ import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.time.Duration
 import java.time.LocalDateTime
 
@@ -133,11 +131,10 @@ class CustomerSiteDataBulkImporter(
                                     val customer = customerRepository.findByCustomerNbr(customerNbr)
                                         ?: throw DataIntegrityViolationException("No such Customer exist $customerNbr")
 
-                                    val updatedSite = if (site != null) {
-                                        siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord))
-                                    } else {
-                                        siteRepository.save(siteRecord.toModel(modifiedBy, customer))
-                                    }
+                                    site?.let { siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord)) }
+                                        ?: run {
+                                            siteRepository.save(siteRecord.toModel(modifiedBy, customer))
+                                        }
                                     executionStatus = true
                                     successCount++
                                 }

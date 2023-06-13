@@ -11,7 +11,6 @@ import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.cordapp.states.asset.AssetStatus
-import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
 import io.restassured.RestAssured
@@ -33,7 +32,10 @@ import java.time.LocalDateTime
 import java.util.*
 
 @ExtendWith(SpringExtension::class)
-@SpringBootTest(classes = [com.r3.ncr.api.NcrAppApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+    classes = [com.r3.ncr.api.NcrAppApplication::class],
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
+)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @ContextConfiguration(classes = [TestKeycloakConfiguration::class])
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
@@ -67,30 +69,35 @@ abstract class BaseController {
     @AfterEach
     fun clean() {
         mock.stop()
+        contractRepository.deleteAll()
+        assetRepository.deleteAll()
+        siteRepository.deleteAll()
+        customerRepository.deleteAll()
     }
 
-    fun sampleContractDto(customerId: String): ContractDto {
+    fun sampleContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {
         return ContractDto(
             id = UUID.randomUUID().toString(),
-            contractNbr = Random().nextInt(999999999).toString(),
-            contractModifier = "R01",
+            contractNbr = "CTR-"+ Random().nextInt(),
+            contractModifier = "R"+ Random().nextInt(),
             customer = CustomerDto(id = customerId),
-            ncrId = "CR-"+Random().nextInt(9999999),
+            ncrId = "Test-"+ Random().nextInt(),
             startDate = LocalDate.now(),
             endDate = LocalDate.now().plusMonths(15),
             createdAt = LocalDateTime.now(),
             createdBy = "unknown",
             updatedAt = LocalDateTime.now(),
             updatedBy = "unknown",
-            status = ContractStatus.ACTIVE
+            assets = assets
+            //services = listOf(ServiceCategory.repairs, ServiceCategory.atm_installation, ServiceCategory.software_upgrade)
         )
     }
 
-    fun sampleServiceProviderDto(providerNbr: String = "SP-" + Random().nextInt()): ServiceProviderDto {
+    fun sampleServiceProviderDto(providerNbr: String = Random().nextInt(9999).toString()): ServiceProviderDto {
         return ServiceProviderDto(
             providerNbr = providerNbr,
             providerName = "Test Bank 1",
-            primaryEmail= "test@test.com",
+            primaryEmail = "test@test.com",
             primaryPhone = "+1 425 9525 42",
             addressLine1 = "Test Address Line 1",
             addressLine2 = "Test Address Line 2",
@@ -107,12 +114,12 @@ abstract class BaseController {
         )
     }
 
-    fun sampleCustomerDto(customerNbr: String = "CS-" + Random().nextInt()): CustomerDto {
+    fun sampleCustomerDto(customerNbr: String = Random().nextInt(999).toString()): CustomerDto {
         return CustomerDto(
             customerNbr = customerNbr,
             customerName = "Test Bank 1",
             contactPerson = "Test",
-            primaryEmail= "test@test.com",
+            primaryEmail = "test@test.com",
             primaryPhone = "+1 425 9525 42",
             hqAddressline1 = "Test Address Line 1",
             hqAddressline2 = "Test Address Line 2",
@@ -129,12 +136,13 @@ abstract class BaseController {
         )
     }
 
-    fun sampleAssetDto(customerId: String,
-                       siteId: String,
-                       services: List<EntitlementDto>? = emptyList(),
-                       itemInstance: String = "IT-ATM" + Random().nextInt(),
-                       productId: String = "PR-ATM-" + Random().nextInt(),
-                       serialNbr: String = "#SR-ATM-" + Random().nextInt()
+    fun sampleAssetDto(
+        customerId: String,
+        siteId: String,
+        services: List<EntitlementDto>? = emptyList(),
+        itemInstance: String = Random().nextInt(99999999).toString(),
+        productId: String = "235-" + Random().nextInt(999) + "-" + Random().nextInt(999),
+        serialNbr: String = "41-" + Random().nextInt(99999999)
     ): AssetDto {
         return AssetDto(
             id = UUID.randomUUID().toString(),
@@ -158,15 +166,15 @@ abstract class BaseController {
             scanLatitude = "13.24215",
             scanLongitude = "-80.523517",
             contracts = emptyList(),
-            services = services?:emptyList()
+            services = services ?: emptyList()
         )
     }
 
-    fun sampleSiteDto(customerId: String, ncrSiteId: String = "SIT-"+Random().nextInt()): SiteDto {
+    fun sampleSiteDto(customerId: String, ncrSiteId: String = Random().nextInt(99999999).toString()): SiteDto {
         return SiteDto(
             ncrSiteId = ncrSiteId,
             customer = CustomerDto(id = customerId),
-            name = "Site "+Random().nextInt(),
+            name = "Test Site $ncrSiteId",
             originalCorp = "TestCorp",
             branchNo = "BR-745128",
             siteStatus = SiteStatus.UnVerified,
@@ -204,5 +212,5 @@ abstract class BaseController {
 @TestConfiguration
 open class TestKeycloakConfiguration {
     @Bean
-    open fun keycloakManagementService() : KeycloakManagementService = mock(KeycloakManagementService::class.java)
+    open fun keycloakManagementService(): KeycloakManagementService = mock(KeycloakManagementService::class.java)
 }

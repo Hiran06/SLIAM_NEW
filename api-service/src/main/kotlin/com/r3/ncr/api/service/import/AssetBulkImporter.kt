@@ -135,7 +135,7 @@ class AssetBulkImporter(
                                             assetId,
                                             modifiedBy,
                                             AssetStatus.Initialized,
-                                            customer!!,
+                                            customer,
                                             site!!,
                                             entitlementSet,
                                             fileId

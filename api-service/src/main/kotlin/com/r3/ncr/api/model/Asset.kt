@@ -52,7 +52,7 @@ data class Asset(
     val updatedBy: String?,
 
     @Column(name = "created_at")
-    val createdAt: LocalDateTime?,
+    val createdAt: LocalDateTime? = LocalDateTime.now(),
 
     @Column(name = "updated_at")
     val updatedAt: LocalDateTime?,

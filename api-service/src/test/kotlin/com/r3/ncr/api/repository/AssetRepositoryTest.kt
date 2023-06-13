@@ -1,6 +1,7 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.assertj.core.api.Assertions
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -67,9 +68,9 @@ open class AssetRepositoryTest: BaseRepository() {
         val assetId = UUID.randomUUID().toString()
         val saved = Asset(
             id = assetId,
-            itemInstance = "CR-"+Random().nextInt(),
-            productId = "235-"+Random().nextInt(9999999)+"-"+Random().nextInt(99999999),
-            serialNbr = "SR-"+ Random().nextInt(99999999)+"-"+Random().nextInt(99999999),
+            itemInstance = Random().nextInt(99999999).toString(),
+            productId = "235-"+Random().nextInt(999)+"-"+Random().nextInt(999),
+            serialNbr = Random().nextInt(99).toString()+"-"+Random().nextInt(99999999),
             softwareKeyId = "v1.02",
             createdAt = LocalDateTime.now(),
             updatedAt = LocalDateTime.now(),
@@ -77,7 +78,8 @@ open class AssetRepositoryTest: BaseRepository() {
             createdBy = "0",
             customer = customer,
             isretired = false,
-            updatedBy = "0"
+            updatedBy = "0",
+            status = AssetStatus.Initialized
         )
             .copy(customer = customer)
         val returned: Asset = assetRepository.save(saved)

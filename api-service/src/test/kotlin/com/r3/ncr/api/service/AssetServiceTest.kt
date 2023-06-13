@@ -90,10 +90,9 @@ class AssetServiceTest {
     private fun prepareSampleAsset(): AssetDto {
         return AssetDto(
             assetType = AssetType.ATM,
-            itemInstance = "IT-ATM" + Random().nextInt(),
-            manufacturer = "Test",
-            productId = "PR-ATM-" + Random().nextInt(),
-            serialNbr = "#SR-ATM-" + Random().nextInt(),
+            itemInstance = Random().nextInt(99999999).toString(),
+            productId = "235-"+Random().nextInt(999)+"-"+Random().nextInt(999),
+            serialNbr = Random().nextInt(99).toString()+"-"+Random().nextInt(99999999),
             softwareKeyId = "v2.1",
             retired = false,
             status = AssetStatus.Initialized,

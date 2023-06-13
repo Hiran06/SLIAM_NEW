@@ -62,4 +62,18 @@ class ContractController(private val contractService: ContractService,
         }
     }
 
+    @GetMapping("/{contractId}/history")
+    fun listContractActivityHistory(@PathVariable contractId: String,
+                                 @RequestParam filterMap: Map<String, String>,
+                                 @RequestParam(defaultValue = "0") page: Int,
+                                 @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
+        logger.info("getting contract history list")
+        return try {
+            val contractHistoryList = contractService.listActivityHistoryByContract(contractId, filterMap)
+            ResponseEntity(contractHistoryList, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message,e.formatMessage()), HttpStatus.BAD_REQUEST)
+        }
+    }
+
 }

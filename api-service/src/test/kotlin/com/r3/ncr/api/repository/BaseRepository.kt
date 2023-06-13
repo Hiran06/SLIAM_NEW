@@ -4,20 +4,24 @@ import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
+import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
 open class BaseRepository {
 
-    fun createSampleAssetModel(): Asset{
+    fun createSampleAssetModel(): Asset {
         return Asset(
             id = UUID.randomUUID().toString(),
-            itemInstance = "CR-"+Random().nextInt(),
-            productId = "235-"+Random().nextInt(9999999)+"-"+Random().nextInt(99999999),
-            serialNbr = "SR-"+ Random().nextInt(99999999)+"-"+Random().nextInt(99999999),
+            itemInstance = Random().nextInt(99999999).toString(),
+            productId = "235-" + Random().nextInt(999) + "-" + Random().nextInt(999),
+            serialNbr = "41-" + Random().nextInt(99999999),
             createdAt = LocalDateTime.now(),
             updatedAt = LocalDateTime.now(),
             atDestination = false,
+            status = AssetStatus.Initialized,
             createdBy = "0",
             customer = null,
             isretired = false,
@@ -26,16 +30,34 @@ open class BaseRepository {
         )
     }
 
-    fun createSampleCustomerModel(): Customer{
-        return Customer("CS-"+Random().nextInt(), "Jerome")
+    fun createSampleCustomerModel(): Customer {
+        return Customer(
+            customerNbr = Random().nextInt(999).toString(),
+            customerName = "Test Customer",
+            createdAt = LocalDateTime.now(),
+            updatedAt = LocalDateTime.now()
+        )
     }
 
     fun createSampleContractModel(customer: Customer): Contract {
-        return Contract(id = UUID.randomUUID().toString(), contractNbr = "CR-"+Random().nextInt(),  contractModifier = "R01", customer = customer)
+        return Contract(
+            id = UUID.randomUUID().toString(),
+            contractNbr = Random().nextInt(9999999).toString(),
+            contractModifier = "R"+Random().nextInt(99).toString(),
+            customer = customer,
+            status = ContractStatus.ACTIVE,
+            startDate = LocalDate.now(),
+            endDate = LocalDate.now().plusMonths(24),
+            createdAt = LocalDateTime.now()
+        )
     }
 
-    fun createSampleSiteModel(): Site{
-        return Site("ST-"+Random().nextInt(), "Site GT Road")
+    fun createSampleSiteModel(): Site {
+        return Site(
+            ncrSiteId = Random().nextInt(999999).toString(),
+            name = "Site GT Road",
+            createdAt = LocalDateTime.now()
+        )
     }
 
 }

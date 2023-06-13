@@ -5,8 +5,10 @@ import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
 import io.restassured.RestAssured
@@ -39,6 +41,9 @@ abstract class BaseService {
     @Autowired
     lateinit var assetRepository: AssetRepository
 
+    @Autowired
+    lateinit var cotractRepository: ContractRepository
+
     @LocalServerPort
     val port = 0
 
@@ -50,13 +55,17 @@ abstract class BaseService {
 
     @AfterEach
     fun clean() {
+        cotractRepository.deleteAll()
+        assetRepository.deleteAll()
+        siteRepository.deleteAll()
+        customerRepository.deleteAll()
     }
 
     fun sampleContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {
         return ContractDto(
             id = UUID.randomUUID().toString(),
-            contractNbr = "CTR-"+ Random().nextInt(),
-            contractModifier = "R"+ Random().nextInt(),
+            contractNbr = Random().nextInt(9999999).toString(),
+            contractModifier = "R"+Random().nextInt(99).toString(),
             customer = CustomerDto(id = customerId),
             ncrId = "Test-"+ Random().nextInt(),
             startDate = LocalDate.now(),

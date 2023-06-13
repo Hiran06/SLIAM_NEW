@@ -91,7 +91,7 @@ data class Site(
     val updatedBy: String = "0",
 
     @Column(name = "created_at")
-    val createdAt: LocalDateTime,
+    val createdAt: LocalDateTime? = LocalDateTime.now(),
 
     @Column(name = "updated_at")
     val updatedAt: LocalDateTime = LocalDateTime.now(),
@@ -114,30 +114,4 @@ data class Site(
     @Column(name = "sugg_address")
     val suggestedAddress: String? = null
 
-) {
-
-    constructor(id: String?, ncrSiteId: String?, name: String?, addressLine1: String?, addressLine2: String?, city: String?, state: String?, province: String?, postalCode: String?, country: String?, county: String?) : this(
-        id = id,
-        ncrSiteId = ncrSiteId,
-        name = name,
-        customer = null,
-        siteStatus = SiteStatus.UnVerified,
-        addressLine1 = addressLine1,
-        addressLine2 = addressLine2,
-        city = city,
-        state = state,
-        province = province,
-        postalCode = postalCode,
-        county = county,
-        country = country,
-        createdBy = "0",
-        updatedBy = "0",
-        createdAt = LocalDateTime.now(),
-        updatedAt = LocalDateTime.now()
-    )
-
-    constructor(id: String?, ncrSiteId: String?, name: String?) : this(id, ncrSiteId, name, "", "", null, null, null, null, null, null)
-    constructor(ncrSiteId: String?, name: String?): this(null, ncrSiteId, name)
-    constructor(id: String?) : this(id, "","")
-
-}
+)

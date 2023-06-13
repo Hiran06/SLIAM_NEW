@@ -1,10 +1,9 @@
 package com.r3.ncr.api.client.dto
 
-import com.r3.ncr.api.dto.AssetDto
-import com.r3.ncr.api.dto.ContractDto
-import com.r3.ncr.api.dto.CustomerDto
-import com.r3.ncr.api.dto.EntitlementDto
+import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Contract
+import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.*
 import net.corda.core.contracts.StateAndRef
 import java.util.*
@@ -39,3 +38,18 @@ fun ContractState.toContractDto(): ContractDto =
     )
 
 fun StateAndRef<ContractState>.toContractDto(): ContractDto = with(state.data) { this.toContractDto() }
+
+fun ContractState.toContractHistoryDto(): ContractHistoryDto =
+    ContractHistoryDto(
+        contractId = contractId.toString(),
+        status = status,
+        customer = if (customerId != null) CustomerDto(id = customerId.toString()) else null,
+        services = services,
+        addedServices = addedServices,
+        removedServices = removedServices,
+        actionOwner = actionOwner.toString(),
+        updatedAt = updatedAt,
+        serviceUpdated = serviceUpdated,
+        assetUpdated = assetUpdated,
+        autoUpdated = autoUpdated
+    )

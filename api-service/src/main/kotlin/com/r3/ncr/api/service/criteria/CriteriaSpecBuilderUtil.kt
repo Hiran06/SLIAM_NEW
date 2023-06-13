@@ -478,9 +478,10 @@ object CriteriaSpecBuilderUtil {
     }
 
     fun buildFileUploadLogSpecification(paramMap: Map<String, String>?): Specification<FileUploadLog?> {
-        return Specification { root, _, criteriaBuilder ->
+        return Specification { root, cq, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
 
+            cq.orderBy(criteriaBuilder.desc(root.get<Any>("uploadedAt")))
             paramMap?.let {
                 if (!paramMap["progressStatus"].isNullOrEmpty()) {
                     predicates.add(

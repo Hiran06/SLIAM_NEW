@@ -51,28 +51,32 @@ fun AssetState.toAssetDto(): AssetDto =
         contracts = contracts.map { ContractDto(contractNbr = it.contractNbr, contractModifier = it.contractModifier) }
     )
 
-fun AssetState.toAssetActivityDto(): AssetHistoryDto =
+fun AssetState.toAssetHistoryDto(): AssetHistoryDto =
     AssetHistoryDto(
         assetId = assetId.toString(),
         softwareKeyId = softwareKeyId,
         retired = retired,
-        status = AssetStatus.PendingApproval,
+        status = status,
         atDestination = atDestination,
         site = if (siteId != null) SiteDto(id = siteId.toString()) else null,
         customer = if (customerId != null) CustomerDto(id = customerId.toString()) else null,
         services = services,
+        addedServices = addedServices,
+        removedServices = removedServices,
         contracts = contracts,
         actionOwner = actionOwner.toString(),
         updatedAt = updatedAt,
         locationUpdated = locationUpdated,
         contractUpdated = contractUpdated,
         serviceUpdated = serviceUpdated,
-        ownerUpdated = ownerUpdated
+        ownerUpdated = ownerUpdated,
+        autoUpdated = autoUpdated,
+        autoMoved = autoMoved
     )
 
 fun StateAndRef<AssetState>.toAssetDto(): AssetDto = with(state.data) { this.toAssetDto() }
 
-fun StateAndRef<AssetState>.toAssetActivityDto(): AssetHistoryDto = with(state.data) { this.toAssetActivityDto() }
+fun StateAndRef<AssetState>.toAssetHistoryDto(): AssetHistoryDto = with(state.data) { this.toAssetHistoryDto() }
 
 fun AssetDto.toAssetUpdateData(assetId: String): AssetUpdateData =
     AssetUpdateData(

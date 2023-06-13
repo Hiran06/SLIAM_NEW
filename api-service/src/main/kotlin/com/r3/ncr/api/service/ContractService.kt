@@ -1,17 +1,20 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.toContractData
+import com.r3.ncr.api.client.dto.toContractHistoryDto
+import com.r3.ncr.api.dto.ContractHistoryDto
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
-import com.r3.ncr.api.service.import.data.toUpdatedModel
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.contract.ContractIssueUpdateFlow
+import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
+import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
 import com.r3.ncr.cordapp.states.contract.ContractIdentifier
-import com.r3.ncr.cordapp.states.contract.ContractStatus
+import com.r3.ncr.cordapp.states.contract.ContractState
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
 import net.corda.core.utilities.getOrThrow
@@ -27,15 +30,13 @@ interface ContractService {
     fun getContractById(contractId: String): Contract
     fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<Contract>
     fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier
+    fun listActivityHistoryByContract(contractId: String, filterMap: Map<String, String>): List<ContractHistoryDto>
 
 }
 
 class ContractServiceImpl(
     private val contractRepository: ContractRepository,
-    private val assetRepository: AssetRepository,
-    private val customerRepository: CustomerRepository,
-    private val ncrRpcConnection: CordaRPCConnection,
-    private val customerRpcConnection: CordaRPCConnection
+    private val ncrRpcConnection: CordaRPCConnection
 ) : ContractService {
 
     companion object {
@@ -75,6 +76,24 @@ class ContractServiceImpl(
         return contractIdentifier
     }
 
+    override fun listActivityHistoryByContract(
+        contractId: String,
+        filterMap: Map<String, String>
+    ): List<ContractHistoryDto> {
+        val flow: FlowHandle<FlowResult<List<ContractState>>> = ncrRpcConnection.proxy
+            .startFlowDynamic(ContractQueryFlows.ListActivityHistoryByContractId::class.java, contractId, filterMap)
+        // Wait for the flow to complete
+        val flowResult = flow.returnValue.getOrThrow()
+        return if (flowResult.code == StatusCode.SUCCESS.code) {
+            flowResult.result!!.map { it.toContractHistoryDto() }
+        } else {
+            throw DataIntegrityViolationException(
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
+                flowResult.e!!
+            )
+        }
+    }
+
 }
 
 class StubContractService(
@@ -92,6 +111,13 @@ class StubContractService(
     override fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier {
         contractRepository.saveAndFlush(contract)
         return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), contract.status!!)
+    }
+
+    override fun listActivityHistoryByContract(
+        contractId: String,
+        filterMap: Map<String, String>
+    ): List<ContractHistoryDto> {
+        TODO("Not yet implemented")
     }
 
 }

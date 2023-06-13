@@ -131,7 +131,7 @@ class AssetInstallBaseExtractBulkImporter(
                                         val entitlementSet =
                                             assetRecord.services.map { Entitlement(serviceNbr = it, assetId = assetId) }
                                                 .toMutableSet()
-                                        val asset = assetRecord.toModel(
+                                        val assetModel = assetRecord.toModel(
                                             assetId,
                                             modifiedBy,
                                             AssetStatus.Initialized,
@@ -140,7 +140,7 @@ class AssetInstallBaseExtractBulkImporter(
                                             entitlementSet,
                                             fileId
                                         )
-                                        assetService.onLedgerAssetCreateUpdate(asset.toAssetData(), asset, asset.id!!)
+                                        assetService.onLedgerAssetCreateUpdate(assetModel.toAssetData(), assetModel, assetModel.id!!)
                                     }
 
                                     executionStatus = true

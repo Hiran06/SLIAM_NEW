@@ -24,6 +24,7 @@ data class ContractDto(
     val createdAt: LocalDateTime? = null,
     val updatedAt: LocalDateTime? = null,
     val active: Boolean? = true,
+    val autoUpdated: Boolean = false,
     val assets: List<AssetDto> = emptyList(),
     val services: List<EntitlementDto> = emptyList()
 

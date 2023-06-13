@@ -1,22 +1,27 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.config.SecurityRole
-import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.dto.ContractDto
+import com.r3.ncr.api.dto.toModel
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.ContractAssets
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
+import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.tngtech.keycloakmock.api.TokenConfig
 import io.restassured.RestAssured
-import io.restassured.http.ContentType
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
 import java.time.LocalDateTime
 import java.util.*
 
 class ContractControllerTest : BaseController() {
+
+    @Autowired
+    lateinit var contractRepository: ContractRepository
 
     @Test
     fun should_no_authentication_fails() {

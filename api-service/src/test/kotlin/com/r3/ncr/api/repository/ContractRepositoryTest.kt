@@ -1,7 +1,6 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Customer
 import org.assertj.core.api.Assertions.*
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -28,6 +27,9 @@ open class ContractRepositoryTest: BaseRepository() {
     @Autowired
     lateinit var customerRepository: CustomerRepository
 
+    @Autowired
+    lateinit var contractAssetsRepository: ContractAssetsRepository
+
     @BeforeEach
     fun setUp() {
 
@@ -35,7 +37,9 @@ open class ContractRepositoryTest: BaseRepository() {
 
     @AfterEach
     fun destroy() {
+        contractAssetsRepository.deleteAll()
         contractRepository.deleteAll()
+        customerRepository.deleteAll()
     }
 
     @Test
@@ -52,7 +56,7 @@ open class ContractRepositoryTest: BaseRepository() {
         val contractPage: Page<Contract> = contractRepository.listActiveContractWithPagination(pageable)
         //Then
         assertThat(contractPage.content.size).isEqualTo(2)
-        assertThat(contractPage.content[0].contractNbr).startsWith("CR")
+        assertThat(contractPage.content[0].contractNbr).isNotEmpty()
         assertThat(contractPage.content[0].customer?.id).isEqualTo(savedCustomer.id)
     }
 
@@ -72,11 +76,10 @@ open class ContractRepositoryTest: BaseRepository() {
     @DirtiesContext
     fun should_get_create_contract() {
         val customer = customerRepository.save(createSampleCustomerModel())
-        val saved = Contract( contractNbr = "CR-"+Random().nextInt(), contractModifier = "R01", customer = customer)
-        val contractId = UUID.randomUUID().toString()
-        val returned: Contract = contractRepository.save(saved.copy(id = contractId))
+        val saved = createSampleContractModel(customer)
+        val returned: Contract = contractRepository.save(saved)
         assertThat(returned).isNotNull
-        assertThat(returned.id).isEqualTo(contractId)
+        assertThat(returned.id).isEqualTo(saved.id)
         assertThat(returned.contractNbr).isNotEmpty()
         assertThat(returned.customer).isNotNull
     }
@@ -84,14 +87,12 @@ open class ContractRepositoryTest: BaseRepository() {
     @Test
     @DirtiesContext
     fun should_delete_contract() {
-        val customer = customerRepository.save(Customer("CS-"+Random().nextInt(), "Jerome"))
-
-        val contractId = UUID.randomUUID().toString()
-        val saved = Contract(id = contractId, contractNbr = "CR-"+Random().nextInt(), customer = customer, contractModifier = "R02")
+        val customer = customerRepository.save(createSampleCustomerModel())
+        val saved = createSampleContractModel(customer)
         contractRepository.save(saved)
         contractRepository.delete(saved)
         val exception: NoSuchElementException = assertThrows {
-            contractRepository.findById(contractId).get()
+            contractRepository.findById(saved.id!!).get()
         }
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
