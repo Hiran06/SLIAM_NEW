@@ -34,16 +34,18 @@ open class KeycloakManagementServiceImpl(
         return keycloak.realm(realm).users().get(userId).toRepresentation()
     }
 
+    private fun customerGroupName(id: String, code: String): String = id + "_" + code
+
     override fun listActiveUser(firstResult: Int, maxResult: Int): List<UserRepresentation> {
         return keycloak.realm(realm).users().search(null, firstResult, maxResult, true, null)
     }
 
     override fun createSubGroup(id: String, code: String, name: String?, parentGroupName: String) {
         val group = GroupRepresentation()
-        group.name = id
+        group.name = customerGroupName(id, code)
         group.singleAttribute("org-name", name)
         group.singleAttribute("org-code", code)
-        val parentGroupId = findAllGroups().filter { it.name.equals(parentGroupName) }[0].id
+        val parentGroupId = findAllGroups().first { it.name.equals(parentGroupName) }.id
         keycloak
             .realm(realm)
             .groups()
@@ -72,18 +74,23 @@ open class KeycloakManagementServiceImpl(
 
         val realmRoles = mutableListOf<String>()
         val groups = mutableListOf<String>()
-        if(userDto.customerId?.isNotBlank() == true){
-            customerRepository.findById(userDto.customerId).orElseThrow {
+        if (userDto.customerId?.isNotBlank() == true) {
+            val customer = customerRepository.findById(userDto.customerId).orElseThrow {
                 error("Customer with Id:${userDto.customerId} does not exist")
             }
             kcUser.attributes = Collections.singletonMap("customerId", listOf(userDto.customerId))
             //val roleId = keycloak.realm(realm).roles().get(SecurityRole.NCR_CLIENT.roleName).toRepresentation().id
             realmRoles.add(SecurityRole.NCR_CLIENT.roleName)
-            groups.add("/"+UserGroup.NCR_CLIENT_GROUP.groupName+"/"+userDto.customerId)
-        }else{
+            groups.add(
+                "/" + UserGroup.NCR_CLIENT_GROUP.groupName + "/" + customerGroupName(
+                    customer.id!!,
+                    customer.customerNbr!!
+                )
+            )
+        } else {
             //val roleId = keycloak.realm(realm).roles().get(SecurityRole.NCR_ADMIN.roleName).toRepresentation().id
             realmRoles.add(SecurityRole.NCR_ADMIN.roleName)
-            groups.add("/"+UserGroup.NCR_GROUP.groupName+"/" + "ncr-admins")
+            groups.add("/" + UserGroup.NCR_GROUP.groupName + "/" + "ncr-admins")
         }
         kcUser.groups = groups
         kcUser.realmRoles = realmRoles
@@ -131,12 +138,8 @@ open class KeycloakManagementServiceImpl(
             val token = (kPrincipal as KeycloakPrincipal<KeycloakSecurityContext>).keycloakSecurityContext.token
             val userGroups: List<GroupRepresentation> = keycloak.realm(realm).users().get(token.subject).groups()
 
-            val customerGroups = userGroups.filter { it.path.startsWith("/" + UserGroup.NCR_CLIENT_GROUP.groupName) }
-            return if (customerGroups.isNotEmpty()) {
-                customerGroups[0].name.toString()
-            } else {
-                null
-            }
+            val customerGroup = userGroups.first { it.path.startsWith("/" + UserGroup.NCR_CLIENT_GROUP.groupName) }
+            return customerGroup.name.split("_")[0]
         }
         return null
     }

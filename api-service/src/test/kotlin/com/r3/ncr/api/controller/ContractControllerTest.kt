@@ -20,9 +20,6 @@ import java.util.*
 
 class ContractControllerTest : BaseController() {
 
-    @Autowired
-    lateinit var contractRepository: ContractRepository
-
     @Test
     fun should_no_authentication_fails() {
         RestAssured.given().`when`().get("/contracts").then().statusCode(401)

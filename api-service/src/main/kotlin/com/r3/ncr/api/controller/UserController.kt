@@ -28,10 +28,12 @@ import java.security.Principal
 
 @RestController
 @RequestMapping("/users")
-class UserController(private var userService: KeycloakManagementService,
-                     private val keycloak: Keycloak,
-                     @Value("\${keycloak.realm}")
-                     private val realm: String = "ncr") {
+class UserController(
+    private var userService: KeycloakManagementService,
+    private val keycloak: Keycloak,
+    @Value("\${keycloak.realm}")
+    private val realm: String = "ncr"
+) {
 
     private val logger: Logger = LoggerFactory.getLogger(UserController::class.java)
 
@@ -111,9 +113,17 @@ class UserController(private var userService: KeycloakManagementService,
                 val token = (kPrincipal as KeycloakPrincipal<KeycloakSecurityContext>).keycloakSecurityContext.token
                 val userGroups: List<GroupRepresentation> = keycloak.realm(realm).users().get(token.subject).groups()
 
-                val customerGroups = userGroups.filter { it.path.startsWith("/"+ UserGroup.NCR_CLIENT_GROUP.groupName) }
-                val customerId = if(customerGroups.isNotEmpty()){ customerGroups[0].name.toString() } else {null}
-                ResponseEntity(UserInfo(token.givenName, token.familyName, token.email, customerId), HttpStatus.OK)
+                val customerGroup =
+                    userGroups.first { it.path.startsWith("/" + UserGroup.NCR_CLIENT_GROUP.groupName) }
+                val customerId = customerGroup.name.split("_")[0]
+                ResponseEntity(
+                    UserInfo(
+                        firstName = token.givenName,
+                        lastName = token.familyName,
+                        email = token.email,
+                        customerId = customerId
+                    ), HttpStatus.OK
+                )
             } else {
                 ResponseEntity(
                     ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, "Cannot verify user"),
