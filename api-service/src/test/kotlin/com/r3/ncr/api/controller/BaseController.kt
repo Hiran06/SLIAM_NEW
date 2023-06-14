@@ -5,12 +5,10 @@ import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.model.enum.SiteStatus
-import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.ContractRepository
-import com.r3.ncr.api.repository.CustomerRepository
-import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
 import io.restassured.RestAssured
@@ -36,7 +34,7 @@ import java.util.*
     classes = [com.r3.ncr.api.NcrAppApplication::class],
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
 )
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
+//@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @ContextConfiguration(classes = [TestKeycloakConfiguration::class])
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
 abstract class BaseController {
@@ -54,6 +52,12 @@ abstract class BaseController {
     @Autowired
     lateinit var contractRepository: ContractRepository
 
+    @Autowired
+    lateinit var contractAssetRepository: ContractAssetsRepository
+
+    @Autowired
+    lateinit var entitlementRepository: EntitlementRepository
+
     @LocalServerPort
     val port = 0
 
@@ -69,17 +73,14 @@ abstract class BaseController {
     @AfterEach
     fun clean() {
         mock.stop()
-        contractRepository.deleteAll()
-        assetRepository.deleteAll()
-        siteRepository.deleteAll()
-        customerRepository.deleteAll()
     }
 
     fun sampleContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {
         return ContractDto(
             id = UUID.randomUUID().toString(),
-            contractNbr = "CTR-"+ Random().nextInt(),
-            contractModifier = "R"+ Random().nextInt(),
+            contractNbr = Random().nextInt(9999999).toString(),
+            contractModifier = "R"+Random().nextInt(99).toString(),
+            status = ContractStatus.ACTIVE,
             customer = CustomerDto(id = customerId),
             ncrId = "Test-"+ Random().nextInt(),
             startDate = LocalDate.now(),

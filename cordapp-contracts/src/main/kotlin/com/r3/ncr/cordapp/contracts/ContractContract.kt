@@ -1,5 +1,6 @@
 package com.r3.ncr.cordapp.contracts
 
+import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.contract.ContractState
 import net.corda.core.contracts.CommandData
 import net.corda.core.contracts.Contract
@@ -24,6 +25,7 @@ class ContractContract : Contract {
 
             is Commands.Initialized -> {
                 requireThat {
+                    "This transaction should not have any input ContractState".using(tx.inputsOfType<ContractState>().isEmpty())
                     "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                     "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                 }

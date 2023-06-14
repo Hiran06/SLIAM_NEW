@@ -25,6 +25,7 @@ data class ContractDto(
     val updatedAt: LocalDateTime? = null,
     val active: Boolean? = true,
     val autoUpdated: Boolean = false,
+    val assetUpdated: Boolean = false,
     val assets: List<AssetDto> = emptyList(),
     val services: List<EntitlementDto> = emptyList()
 
@@ -39,6 +40,7 @@ fun ContractDto.toModel(createdBy: String, assets: MutableSet<ContractAssets>?) 
     status = status,
     startDate = startDate!!,
     endDate = endDate!!,
+    autoUpdated = autoUpdated,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
@@ -61,6 +63,7 @@ fun Contract.toContractDto(): ContractDto {
         status = status,
         startDate = startDate,
         endDate = endDate,
+        autoUpdated = autoUpdated,
         createdBy = createdBy,
         updatedBy = createdBy,
         createdAt = createdAt,

@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
+import java.util.Random
 import java.util.UUID
 
 class AssetControllerTest : BaseController() {
@@ -109,8 +110,8 @@ class AssetControllerTest : BaseController() {
     @Test
     fun should_accept_open_proposal_to_asset() {
         // Given
-        val customer = customerRepository.save(sampleCustomerDto(customerNbr = "574").toModel("0"))
-        val site = siteRepository.save(sampleSiteDto(customerId = customer.id!!, ncrSiteId = "7222551").toModel("0", customerId = customer.id!!))
+        val customer = customerRepository.save(sampleCustomerDto().toModel("0"))
+        val site = siteRepository.save(sampleSiteDto(customerId = customer.id!!).toModel("0", customerId = customer.id!!))
 
         val assetDto = sampleAssetDto(customer.id!!,site.id!!, null)
 

@@ -10,8 +10,8 @@ data class ContractHistoryDto (
     val historyStateId: String? = null,
 
     val contractId: String? = null,
-    val status: ContractStatus,
-    val customer: CustomerDto?,
+    val status: ContractStatus? = null,
+    val customer: CustomerDto? = null,
     val actionOwner: String,
     val updatedAt: LocalDateTime?,
 
