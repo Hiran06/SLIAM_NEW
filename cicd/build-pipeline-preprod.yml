@@ -82,7 +82,7 @@ steps:
       --protocol Tcp
 
 - task: Gradle@2
-  displayName: Gradle Build Api service
+  displayName: Gradle build & test API service
   inputs:
     workingDirectory: ''
     gradleWrapperFile: 'gradlew'
@@ -92,7 +92,7 @@ steps:
     jdkArchitectureOption: 'x64'
     publishJUnitResults: true
     testResultsFiles: '**/TEST-*.xml'
-    tasks: 'clean api-service:build --parallel -x test'
+    tasks: 'clean api-service:build --parallel'
 
 - task: Docker@2
   displayName:  Build and push api-service image to container registry
@@ -127,7 +127,7 @@ steps:
     readyTimeout: '20000'
 
 - task: Gradle@2
-  displayName: Gradle build Cordapp jars
+  displayName: Gradle build & test Cordapp jars
   inputs:
     workingDirectory: ''
     gradleWrapperFile: 'gradlew'
@@ -137,7 +137,7 @@ steps:
     jdkArchitectureOption: 'x64'
     publishJUnitResults: true
     testResultsFiles: '**/TEST-*.xml'
-    tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel -x test'
+    tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel'
 
 - task: AzureCLI@2
   displayName: Upload cordapps to Azure Storage

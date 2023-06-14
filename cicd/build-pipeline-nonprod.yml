@@ -85,7 +85,7 @@ steps:
       --protocol Tcp
 
 - task: Gradle@2
-  displayName: Gradle Build Api service
+  displayName: Gradle build & test API service
   inputs:
     workingDirectory: ''
     gradleWrapperFile: 'gradlew'
@@ -130,7 +130,7 @@ steps:
     readyTimeout: '20000'
 
 - task: Gradle@2
-  displayName: Gradle build Cordapp jars
+  displayName: Gradle build & test Cordapp jars
   inputs:
     workingDirectory: ''
     gradleWrapperFile: 'gradlew'
