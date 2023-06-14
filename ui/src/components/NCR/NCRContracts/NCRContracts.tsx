@@ -13,6 +13,7 @@ const ClientContracts: React.FC = () => {
         <NCRContractsTable
           searchFields={[
             { id: 'status', value: 'Status' },
+            { id: 'contractModifier', value: 'Contract Modifier' },
             { id: 'customerNbr', value: 'Customer Number' },
             { id: 'contractNbr', value: 'Contract Number' },
           ]}

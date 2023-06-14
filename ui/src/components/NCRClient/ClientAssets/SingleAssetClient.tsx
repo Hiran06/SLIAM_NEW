@@ -30,6 +30,7 @@ import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
+import { convertDate } from '../../../utils/ConvertDate';
 import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
@@ -209,11 +210,6 @@ const SingleAssetClient = () => {
     setMapData(mapData);
   }, [mapData, setMapData]);
 
-  const convertDate = (date: any) => {
-    const datetime = new Date(date);
-    return datetime.toLocaleDateString();
-  };
-
   const contractsAction = (data: any) => {
     if (data?.length >= 1) {
       return (
@@ -339,13 +335,13 @@ const SingleAssetClient = () => {
             <li>
               <p>
                 <span>Created: </span>
-                {convertDate(singleAsset?.createdAt)}
+                {convertDate(singleAsset?.createdAt!)}
               </p>
             </li>
             <li>
               <p>
                 <span>Last Updated: </span>
-                {convertDate(singleAsset?.updatedAt)}
+                {convertDate(singleAsset?.updatedAt!)}
               </p>
             </li>
           </ul>

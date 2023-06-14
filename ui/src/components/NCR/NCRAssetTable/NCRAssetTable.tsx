@@ -43,7 +43,6 @@ interface tableDataProps {
   tableTitle?: string;
   tableAction: (actionRoute: string, actionID: string) => void;
   isCustomer?: boolean;
-  searchFields?: { id: string; value: string }[];
   tableFilter?: string;
   tableData?: AssetType[];
   viewCustomer?: boolean;
@@ -55,7 +54,6 @@ const AssetTable: React.FC<tableDataProps> = ({
   tableAction,
   viewCustomer,
   isCustomer,
-  searchFields,
   tableFilter,
   tableData,
 }) => {
@@ -92,6 +90,18 @@ const AssetTable: React.FC<tableDataProps> = ({
     { id: 'PendingApproval', value: 'Pending Approval' },
     { id: 'Updated', value: 'Updated' },
   ]);
+
+  const searchFields = [
+    { id: 'serviceMismatched=true', value: 'Revenue Leakage' },
+    { id: 'actionRequired=true', value: 'Action Required' },
+    { id: 'autoUpdated=true', value: 'Auto Updated' },
+    { id: 'itemInstance', value: 'Item Instance' },
+    { id: 'productId', value: 'Product ID' },
+    { id: 'serialNbr', value: 'Serial Number' },
+    { id: 'customerNbr', value: 'Customer Number' },
+    { id: 'contractNbr', value: 'Contract Number' },
+    { id: 'status', value: 'Status' },
+  ];
 
   const convertDate = (d: string) => {
     const p = d.split('T')[0].split('-');
@@ -190,6 +200,25 @@ const AssetTable: React.FC<tableDataProps> = ({
         return (
           <Tag color="green" key={record.id} className="asset-approval-link">
             No Action Required
+          </Tag>
+        );
+      },
+    },
+    {
+      title: 'Auto Updates',
+      key: 'autoUpdates',
+      dataIndex: 'autoUpdates',
+      render: (_, record: AssetType) => {
+        if (record.autoUpdates === true) {
+          return (
+            <Tag color="blue" key={record.id} className="asset-approval-link">
+              Auto Updates
+            </Tag>
+          );
+        }
+        return (
+          <Tag color="green" key={record.id} className="asset-approval-link">
+            No Auto Updates
           </Tag>
         );
       },
@@ -367,7 +396,11 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const setMainSearchTerms = (value: string) => {
-    if (value === 'serviceMismatched=true' || value === 'actionRequired=true') {
+    if (
+      value === 'serviceMismatched=true' ||
+      value === 'actionRequired=true' ||
+      value === 'autoUpdated=true'
+    ) {
       setFilters(value);
     }
     setSearchField(value);
@@ -378,7 +411,12 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   useEffect(() => {
-    if (searchField === 'status' || searchField === 'serviceMismatched=true') {
+    if (
+      searchField === 'status' ||
+      searchField === 'serviceMismatched=true' ||
+      searchField === 'actionRequired=true' ||
+      searchField === 'autoUpdated=true'
+    ) {
       setIsSubField(true);
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
@@ -457,6 +495,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       )}
       {searchField === 'status' ||
       searchField === 'serviceMismatched=true' ||
+      searchField === 'autoUpdated=true' ||
       searchField === 'actionRequired=true' ? (
         <Button
           type="primary"

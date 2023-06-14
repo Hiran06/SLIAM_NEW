@@ -40,15 +40,6 @@ const NCRHome = () => {
             tableAction={getSingleAssetView}
             viewCustomer
             isCustomer={false}
-            searchFields={[
-              { id: 'serviceMismatched=true', value: 'Revenue Leakage' },
-              { id: 'status', value: 'Status' },
-              { id: 'customerNbr', value: 'Customer Number' },
-              { id: 'contractNbr', value: 'Contract Number' },
-              { id: 'itemInstance', value: 'Item Instance' },
-              { id: 'serialNbr', value: 'Serial Number' },
-              { id: 'productId', value: 'Product ID' },
-            ]}
           />
         </Col>
       </Row>

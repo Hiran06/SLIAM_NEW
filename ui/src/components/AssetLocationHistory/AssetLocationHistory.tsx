@@ -27,8 +27,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
     try {
       axiosPrivate({
         method: 'GET',
-        url: `assets/${singleAsset.id!}/history`,
-        params: '?locationUpdated=true',
+        url: `assets/${singleAsset.id!}/history?locationUpdated=true`,
       }).then((response) => {
         setMoveHistory(response);
       });

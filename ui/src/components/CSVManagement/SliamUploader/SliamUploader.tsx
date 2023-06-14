@@ -290,17 +290,17 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
               style={{ width: 200 }}
             >
               <>
-                <Select.Option value="asset-geotag-scan">
-                  Geo Tag Data
-                </Select.Option>
                 <Select.Option value="customer-site-import">
                   Customer Site Data
                 </Select.Option>
-                <Select.Option value="mcn-data-extract">
-                  MCN Data Extract
-                </Select.Option>
                 <Select.Option value="asset-install-base">
                   Base Asset
+                </Select.Option>
+                <Select.Option value="asset-geotag-scan">
+                  Geo Tag Data
+                </Select.Option>
+                <Select.Option value="mcn-data-extract">
+                  MCN Data Extract
                 </Select.Option>
               </>
             </Select>

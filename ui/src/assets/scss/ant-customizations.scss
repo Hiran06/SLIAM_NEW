@@ -338,3 +338,28 @@ tr.ant-table-row.ant-table-row-level-0 {
     color: red;
   }
 }
+
+.entitlements-snaps {
+  .ant-collapse-header-text {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .service-list {
+    .added-services {
+      .ant-list-header {
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+        background-color: #68db8c;
+      }
+    }
+    .removed-services {
+      .ant-list-header {
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+        background-color: #ff8080;
+      }
+    }
+  }
+}

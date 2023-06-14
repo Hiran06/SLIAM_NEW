@@ -58,8 +58,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     { id: 'EXPIRED', value: 'Expired' },
     { id: 'TERMINATED', value: 'Terminated' },
     { id: 'HOLD', value: 'Hold' },
-    { id: 'Initialized', value: 'Initialized' },
-    { id: 'Updated', value: 'Updated' },
   ]);
 
   const [page, setPage] = useState(0);
@@ -89,9 +87,37 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       render: (text) => <p>{text}</p>,
     },
     {
-      title: 'Category',
-      dataIndex: 'category',
-      key: 'category',
+      title: 'Contract Modifier',
+      dataIndex: 'contractModifier',
+      key: 'contractModifier',
+      render: (text) => <p>{text}</p>,
+    },
+    {
+      title: 'Auto Updates',
+      dataIndex: 'autoUpdated',
+      key: 'autoUpdated',
+      render: (_, record) => {
+        const color = 'green';
+        const text = 'No Updates';
+        if (record.autoUpdated) {
+          return (
+            <Tag
+              color="blue"
+              key={record.id}
+              className="asset-approval-link"
+              onClick={() => getSingleContractView(record.id!, clientID!)}
+            >
+              Auto Updates
+            </Tag>
+          );
+        }
+
+        return (
+          <Tag color={color} key={record.id}>
+            {text}
+          </Tag>
+        );
+      },
     },
     {
       title: 'Customer',
@@ -158,17 +184,22 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     },
   ];
 
+  // const { data: contracts, isLoading } = useQuery(
+  //   ['contracts', page, size, filters],
+  //   () =>
+  //     axiosPrivate({
+  //       method: 'GET',
+  //       url: '/contracts',
+  //       params: {
+  //         page,
+  //         size,
+  //       },
+  //     })
+  // );
+
   const { data: contracts, isLoading } = useQuery(
-    ['contracts', page, size, filters],
-    () =>
-      axiosPrivate({
-        method: 'GET',
-        url: '/contracts',
-        params: {
-          page,
-          size,
-        },
-      })
+    ['contract', page, size, filters],
+    () => ContractService.getContracts(page, size, filters)
   );
 
   const handleSearch = (e: any) => {

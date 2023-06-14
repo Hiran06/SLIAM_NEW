@@ -11,5 +11,15 @@ export type AssetMoveHistoryType = {
   retired?: boolean;
   services?: string[];
   actionOwner?: string;
-  updatedAt?: string;
+  updatedAt: string;
+  addedServices: [];
+  removedServices: [];
+  atDestination?: boolean;
+  autoMoved: boolean;
+  autoUpdated: boolean;
+  serviceUpdated: boolean;
+  contractUpdated: boolean;
+  locationUpdated: boolean;
+  ownerUpdated: boolean;
+  contracts: [];
 };

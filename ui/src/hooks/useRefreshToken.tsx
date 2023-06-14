@@ -1,4 +1,6 @@
-import { notification } from 'antd';
+import { useState } from 'react';
+
+import { Modal, notification } from 'antd';
 import Cookies from 'js-cookie';
 import jwt from 'jwt-decode';
 import { useQueryClient } from 'react-query';
@@ -10,21 +12,9 @@ import { axiosDefault } from '../api/axios';
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const useRefreshToken = () => {
-  const { setAuth, auth } = useAuth();
-  const logout = useLogout();
-  const queryClient = useQueryClient();
-  const [api, contextHolder] = notification.useNotification();
+  const { setAuth } = useAuth();
 
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
+  const logout = useLogout();
 
   const refresh = async () => {
     try {
@@ -44,8 +34,8 @@ const useRefreshToken = () => {
       });
       return response.data.access_token;
     } catch (error) {
-      console.error('Your refresh token has expired. Please login again.');
       logout();
+      console.error('Your refresh token has expired. Please login again.');
       return error;
     }
   };

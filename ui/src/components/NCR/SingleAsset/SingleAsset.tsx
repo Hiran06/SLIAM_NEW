@@ -45,6 +45,7 @@ import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
+import AssetEntitlements from '../../AsssetEntitlements/AssetEntitlements';
 import ClientSitesTable from '../../NCRClient/ClientSitesTable/ClientSitesTable';
 import RetireAsset from '../../RetireAsset/RetireAsset';
 import NCRAssetContractsTable from '../NCRAssetTable/NCRAssetContractsTable';
@@ -130,7 +131,7 @@ const SingleAsset = () => {
     {
       label: 'Entitlements',
       key: 'asset-services',
-      children: <NCRServicesTable tableData={singleAsset?.services!} />,
+      children: <AssetEntitlements singleAsset={singleAsset!} />,
     },
     {
       label: 'Asset History',

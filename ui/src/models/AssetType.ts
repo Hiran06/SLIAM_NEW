@@ -39,4 +39,5 @@ export type AssetType = {
   assetClass: string;
   assetServiceStatus: string;
   endDate: string;
+  autoUpdates: boolean;
 };

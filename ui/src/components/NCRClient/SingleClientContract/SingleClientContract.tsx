@@ -13,6 +13,7 @@ import {
   notification,
   TablePaginationConfig,
   TabsProps,
+  Tag,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 import './SingleClientContract.scss';
@@ -22,6 +23,7 @@ import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
+import ContractEntitlements from '../../ContractEntitlements/ContractEntitlements';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 import ContractAssets from '../ContractAssets/ContractAssets';
 
@@ -61,7 +63,12 @@ const SingleClientContract = () => {
     {
       label: 'Entitlements',
       key: 'services',
-      children: <NCRServicesTable tableData={serviceData!} />,
+      children: (
+        <ContractEntitlements
+          contractId={singleContract?.id}
+          contractServices={serviceData}
+        />
+      ),
     },
     {
       label: 'Assets',
@@ -135,29 +142,12 @@ const SingleClientContract = () => {
 
   useEffect(() => {
     fetchContractData();
-    fetchAssetTableData(tableParams.pagination);
+    // fetchAssetTableData(tableParams.pagination);
   }, []);
 
   const convertDate = (date: any) => {
     const datetime = new Date(date);
     return datetime.toLocaleDateString();
-  };
-
-  const addService = async () => {
-    try {
-      axiosPrivate({
-        method: 'PUT',
-        url: `contracts`,
-        params: {
-          id: contractID,
-          service: contractService!,
-        },
-      }).then((response) => {
-        return response;
-      });
-    } catch (error) {
-      console.log(error);
-    }
   };
   const viewSingleCustomer = (customer: string, contract: string) => {
     sessionStorage.setItem('customer', customer);
@@ -178,7 +168,12 @@ const SingleClientContract = () => {
           <ul className="AssetPropsList">
             <li>
               <p>
-                <span>Quote ID:</span> {singleContract?.id}{' '}
+                <span>Status:</span>{' '}
+                {singleContract?.status === 'ACTIVE' ? (
+                  <Tag color="green">Active</Tag>
+                ) : (
+                  <Tag color="red">Inactive</Tag>
+                )}
               </p>
             </li>
             <li>
@@ -206,17 +201,6 @@ const SingleClientContract = () => {
             <li>
               <p>
                 <span>Category:</span> {singleContract?.category}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>NCR ID: </span>
-                {singleContract?.ncrId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Status:</span> {singleContract?.status}
               </p>
             </li>
             <li>

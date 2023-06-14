@@ -29,4 +29,22 @@ export default class ContractService {
       method: 'GET',
     });
   }
+
+  static async getContractHistory(id: string, page: number, size: number) {
+    return axiosPrivate({
+      url: `/contracts/${id}/history`,
+      method: 'GET',
+      params: {
+        page,
+        size,
+      },
+    });
+  }
+
+  static async restoreSnapshot(id: string) {
+    return axiosPrivate({
+      url: `/contracts/${id}/history`,
+      method: 'PUT',
+    });
+  }
 }
