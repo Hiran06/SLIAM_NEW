@@ -18,9 +18,11 @@ import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.Mockito.mock
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.web.server.LocalServerPort
 import org.springframework.test.annotation.DirtiesContext
+import org.springframework.test.context.jdbc.Sql
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -28,8 +30,8 @@ import java.util.*
 
 @ExtendWith(SpringExtension::class)
 @SpringBootTest(classes = [com.r3.ncr.api.NcrAppApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD)
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
+@Sql(scripts = ["/cleanup-data.sql"])
 abstract class BaseService {
 
     @Autowired
@@ -55,10 +57,7 @@ abstract class BaseService {
 
     @AfterEach
     fun clean() {
-        cotractRepository.deleteAll()
-        assetRepository.deleteAll()
-        siteRepository.deleteAll()
-        customerRepository.deleteAll()
+
     }
 
     fun sampleContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {

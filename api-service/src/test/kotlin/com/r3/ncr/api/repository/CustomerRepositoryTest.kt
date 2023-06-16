@@ -14,8 +14,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension
 import java.util.*
 
 
-@ExtendWith(SpringExtension::class)
-@DataJpaTest
 open class CustomerRepositoryTest : BaseRepository(){
 
     @Autowired

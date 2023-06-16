@@ -13,9 +13,6 @@ import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import java.util.*
 
-
-@ExtendWith(SpringExtension::class)
-@DataJpaTest
 open class SiteRepositoryTest: BaseRepository() {
 
     @Autowired

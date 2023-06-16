@@ -6,6 +6,7 @@ import com.r3.ncr.api.client.dto.toAssetUpdateData
 import com.r3.ncr.api.client.dto.toDto
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.events.EventPublisher
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Entitlement
@@ -407,9 +408,9 @@ class AssetServiceImpl(
             }
 
             StatusCode.DUPLICATE_ASSET.code -> {
-                logger.info("Flow aborted: ${flowResult.msg}")
+                logger.info("Flow aborted: ${flowResult.msg}", flowResult.e)
                 assetRepository.updateStatus(assetId, AssetStatus.Rejected)
-                throw DataIntegrityViolationException("Reason: " + flowResult.code)
+                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: "+flowResult.msg + " " + flowResult.e?.formatMessage())
             }
 
             else -> {

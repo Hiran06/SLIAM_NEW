@@ -3,6 +3,7 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.client.dto.toContractData
 import com.r3.ncr.api.client.dto.toContractHistoryDto
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractAssetsRepository
@@ -71,7 +72,7 @@ class ContractServiceImpl(
 
             StatusCode.DUPLICATE_CONTRACT.code -> {
                 logger.info("Flow aborted: ${flowResult.msg}")
-                throw DataIntegrityViolationException("Reason: " + flowResult.code)
+                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: "+flowResult.msg + " " + flowResult.e?.formatMessage())
             }
 
             else -> {
@@ -93,10 +94,7 @@ class ContractServiceImpl(
         return if (flowResult.code == StatusCode.SUCCESS.code) {
             flowResult.result!!.map { it.toContractHistoryDto() }
         } else {
-            throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
-                flowResult.e!!
-            )
+            throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: "+flowResult.msg + " " + flowResult.e?.formatMessage())
         }
     }
 

@@ -90,7 +90,7 @@ object UpdateAssetFlow {
                 return FlowResult.Error(
                     StatusCode.CONTRACT_VERIFICATION_FAILURE,
                     e,
-                    "ContractProposalContract, ContractContract",
+                    "AssetContract",
                     "Match"
                 )
             }
