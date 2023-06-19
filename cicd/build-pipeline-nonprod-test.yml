@@ -84,6 +84,45 @@ steps:
       --protocol Tcp
 
 - task: Gradle@2
+  displayName: Gradle build & test Cordapp jars
+  inputs:
+    workingDirectory: ''
+    gradleWrapperFile: 'gradlew'
+    gradleOptions: '-Xmx3072m'
+    javaHomeOption: 'JDKVersion'
+    jdkVersionOption: '1.8.0_302'
+    jdkArchitectureOption: 'x64'
+    publishJUnitResults: true
+    testResultsFiles: '**/TEST-*.xml'
+    tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel'
+
+- task: AzureCLI@2
+  displayName: Upload cordapps to Azure Storage
+  inputs:
+    azureSubscription: Professional-Services-Shared-SP
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      az storage file upload-batch \
+      --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+      --account-key $(AZ_STORAGE_ACCOUNT_KEY) \
+      --destination $(AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE)-${{ parameters.workspace }}/${{ parameters.corda_env }}-environment \
+      --source build/libs
+  env:
+    AZ_STORAGE_ACCOUNT_KEY: $(AZ_STORAGE_ACCOUNT_KEY_SECRET) # the recommended way to map to an env variable
+
+- task: SSH@0
+  displayName: Restart worker nodes in Kubernetes
+  inputs:
+    sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
+    runOptions: 'inline'
+    inline: |
+      for NODE in $(kubectl get deploy -A -l role-env='${{ parameters.corda_env }}-corda-worker' -o jsonpath="{.items[*].metadata.name}"); do
+        kubectl rollout restart deployment/$NODE -n $NODE
+      done
+    readyTimeout: '20000'
+
+- task: Gradle@2
   displayName: Gradle build & test API service
   inputs:
     workingDirectory: ''
@@ -94,7 +133,7 @@ steps:
     jdkArchitectureOption: 'x64'
     publishJUnitResults: true
     testResultsFiles: '**/TEST-*.xml'
-    tasks: 'clean api-service:build --parallel -x test'
+    tasks: 'clean api-service:build --parallel'
 
 - task: Docker@2
   displayName:  Build and push api-service image to container registry
@@ -126,45 +165,6 @@ steps:
       echo "Version: $(version)"
       kubectl set image deployment/${{ parameters.corda_env }}-api-service api-service=$(AZ_ACR).azurecr.io/api-service:$(version) -n ${{ parameters.corda_env }}-api-service
       kubectl rollout restart deployment/${{ parameters.corda_env }}-api-service -n ${{ parameters.corda_env }}-api-service
-    readyTimeout: '20000'
-
-- task: Gradle@2
-  displayName: Gradle build & test Cordapp jars
-  inputs:
-    workingDirectory: ''
-    gradleWrapperFile: 'gradlew'
-    gradleOptions: '-Xmx3072m'
-    javaHomeOption: 'JDKVersion'
-    jdkVersionOption: '1.8.0_302'
-    jdkArchitectureOption: 'x64'
-    publishJUnitResults: true
-    testResultsFiles: '**/TEST-*.xml'
-    tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel -x test'
-
-- task: AzureCLI@2
-  displayName: Upload cordapps to Azure Storage
-  inputs:
-    azureSubscription: Professional-Services-Shared-SP
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-      az storage file upload-batch \
-      --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
-      --account-key $(AZ_STORAGE_ACCOUNT_KEY) \
-      --destination $(AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE)-${{ parameters.workspace }}/${{ parameters.corda_env }}-environment \
-      --source build/libs
-  env:
-    AZ_STORAGE_ACCOUNT_KEY: $(AZ_STORAGE_ACCOUNT_KEY_SECRET) # the recommended way to map to an env variable
-
-- task: SSH@0
-  displayName: Restart worker nodes in Kubernetes
-  inputs:
-    sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
-    runOptions: 'inline'
-    inline: |
-      for NODE in $(kubectl get deploy -A -l role-env='${{ parameters.corda_env }}-corda-worker' -o jsonpath="{.items[*].metadata.name}"); do
-        kubectl rollout restart deployment/$NODE -n $NODE
-      done
     readyTimeout: '20000'
 
 - task: AzureCLI@2
