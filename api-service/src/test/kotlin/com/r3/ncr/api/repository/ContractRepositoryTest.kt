@@ -35,9 +35,6 @@ open class ContractRepositoryTest: BaseRepository() {
 
     @AfterEach
     fun destroy() {
-        contractAssetsRepository.deleteAll()
-        contractRepository.deleteAll()
-        customerRepository.deleteAll()
     }
 
     @Test

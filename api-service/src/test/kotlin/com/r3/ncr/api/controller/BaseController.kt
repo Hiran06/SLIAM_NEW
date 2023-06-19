@@ -4,9 +4,11 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.KeycloakManagementService
+import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
@@ -59,6 +61,9 @@ abstract class BaseController {
     @Autowired
     lateinit var entitlementRepository: EntitlementRepository
 
+    @Autowired
+    lateinit var cachingService: CachingService
+
     @LocalServerPort
     val port = 0
 
@@ -74,6 +79,7 @@ abstract class BaseController {
     @AfterEach
     fun clean() {
         mock.stop()
+        cachingService.purgeAllCache()
     }
 
     fun sampleContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {
@@ -81,6 +87,7 @@ abstract class BaseController {
             id = UUID.randomUUID().toString(),
             contractNbr = Random().nextInt(9999999).toString(),
             contractModifier = "R"+Random().nextInt(99).toString(),
+            category = ContractCategory.SERVICE,
             status = ContractStatus.ACTIVE,
             customer = CustomerDto(id = customerId),
             ncrId = "Test-"+ Random().nextInt(),

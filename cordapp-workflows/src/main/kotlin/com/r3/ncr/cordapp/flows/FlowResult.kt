@@ -41,9 +41,9 @@ sealed class FlowResult<T>(val code: Int, open val result: T?, open val msg: Str
     }
 
     @CordaSerializable
-    class Error<T>(private val statusCode: StatusCode, override val e: Exception?, override val msg: String) :
-        FlowResult<T>(statusCode.code, null, msg ,e) {
-            constructor(statusCode: StatusCode, e: Exception?, vararg args: String) : this(statusCode, e, statusCode.resolveMessage(*args))
+    class Error<T>(private val statusCode: StatusCode, override val e: Exception? = null, override val result: T? = null, override val msg: String) :
+        FlowResult<T>(statusCode.code, result, msg , e) {
+            constructor(statusCode: StatusCode, e: Exception? = null, result: T? = null, vararg args: String) : this(statusCode, e, result, statusCode.resolveMessage(*args))
             override fun toString(): String {
                 return "Error(statusCode=$statusCode, e=$e, msg='$msg')"
             }

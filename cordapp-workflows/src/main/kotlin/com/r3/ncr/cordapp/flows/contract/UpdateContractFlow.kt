@@ -29,9 +29,8 @@ object UpdateContractFlow {
 
             val inputContractStateAndRef = repository.findStateAndRefByContractId(UUID.fromString(contractId))
                 ?: return FlowResult.Error(
-                    StatusCode.NO_SUCH_CONTRACT,
-                    null,
-                    StatusCode.NO_SUCH_CONTRACT.resolveMessage(contractId)
+                    statusCode = StatusCode.NO_SUCH_CONTRACT,
+                    msg = StatusCode.NO_SUCH_CONTRACT.resolveMessage(contractId)
                 )
             val inputContractState = inputContractStateAndRef.state.data
 
@@ -39,11 +38,20 @@ object UpdateContractFlow {
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             // Creating the output.
-            val assetUpdated = !(inputContractState.assets.map { it.itemInstanceNbr } equalsIgnoreOrder contractData.assets.map { it.itemInstanceNbr })
+            val assetUpdated =
+                !(inputContractState.assets.map { it.itemInstanceNbr } equalsIgnoreOrder contractData.assets.map { it.itemInstanceNbr })
             val serviceUpdated = !(inputContractState.services equalsIgnoreOrder contractData.services)
 
-            if(!(assetUpdated || serviceUpdated)){
-                return FlowResult.Error(StatusCode.NOTHING_TO_UPDATE, null, StatusCode.NOTHING_TO_UPDATE.resolveMessage("ContractNbr-Modifier: "+inputContractState.contractNbr+'-'+inputContractState.contractModifier))
+            if (!(assetUpdated || serviceUpdated)) {
+                return FlowResult.Error(
+                    statusCode = StatusCode.NOTHING_TO_UPDATE,
+                    msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage("ContractNbr-Modifier: " + inputContractState.contractNbr + '-' + inputContractState.contractModifier),
+                    result = ContractIdentifier(
+                        UUID.fromString(contractId),
+                        inputContractState.linearId.id,
+                        inputContractState.status
+                    )
+                )
             }
 
             val outputContractState = inputContractState.copy(
@@ -70,10 +78,14 @@ object UpdateContractFlow {
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {
                 return FlowResult.Error(
-                    StatusCode.CONTRACT_VERIFICATION_FAILURE,
-                    e,
-                    "ContractProposalContract, ContractContract",
-                    "Match"
+                    statusCode = StatusCode.CONTRACT_VERIFICATION_FAILURE,
+                    e = e,
+                    args = *arrayOf("ContractContract", "Update"),
+                    result = ContractIdentifier(
+                        UUID.fromString(contractId),
+                        inputContractState.linearId.id,
+                        outputContractState.status
+                    )
                 )
             }
 

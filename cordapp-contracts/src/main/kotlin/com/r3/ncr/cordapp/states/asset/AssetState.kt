@@ -73,7 +73,6 @@ data class AssetState(
                 autoUpdated = autoUpdated,
                 autoMoved = autoMoved,
                 atDestination = atDestination,
-                services = services,
                 contracts = contracts,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
@@ -112,8 +111,6 @@ data class AssetData(
     val retired: Boolean = false,
     val autoMoved: Boolean = false,
     val services: List<String> = emptyList(),
-    val addedServices: List<String>? = null,
-    val removedServices: List<String>? = null,
     val serviceReversalStateRef: StateRef? = null,
     val contracts: List<ContractUniqueId> = emptyList()
 )

@@ -36,14 +36,24 @@ fun <R> readInstanceProperty(instance: Any, propertyName: String): R {
     return property.get(instance) as R
 }
 
-fun String.toLocalDateTime(dateFormats: Array<String> = arrayOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "yy/MM/dd", "dd-MMM-yyyy")): LocalDateTime {
+fun String.toLocalDateTime(
+    dateFormats: Array<String> = arrayOf(
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd",
+        "yy/MM/dd",
+        "dd-MMM-yyyy",
+        "dd-MMM-yy"
+    )
+): LocalDateTime {
     val date: Date = DateUtils.parseDate(this, *dateFormats)
     return date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime()
 }
 
-fun Exception.formatMessage(): String{
-    val stackTrace: StackTraceElement? = if(this.stackTrace.isNotEmpty()) this.stackTrace[0] else null
-    return " Cause: $this " + this.cause + " " + this.cause?.cause + " Trace: ${stackTrace?.fileName}${stackTrace?.methodName}${stackTrace?.lineNumber}"
+fun Exception.formatMessage(): String {
+    val stackTrace: StackTraceElement? = if (this.stackTrace.isNotEmpty()) this.stackTrace[0] else null
+    return " Cause: $this " + (this.cause?.let {
+        it.toString() + " " + (it.cause ?: "")
+    } ?: "") + " Trace: C-${stackTrace?.fileName} M-${stackTrace?.methodName} L-${stackTrace?.lineNumber}"
 }
 
 fun <E> MutableList<E>?.isNullOrEmpty(): Boolean {

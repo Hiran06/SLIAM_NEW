@@ -33,7 +33,7 @@ object RejectAssetProposalFlow {
             // Retrieving the input from the vault.
             val inputProposalStateAndRef: StateAndRef<AssetProposalState> =
                 ledgerRepository.findStateAndRefByAssetProposalId(UUID.fromString(proposalId))
-                    ?: return FlowResult.Error(StatusCode.NO_SUCH_PROPOSAL, null, proposalId)
+                    ?: return FlowResult.Error(statusCode = StatusCode.NO_SUCH_PROPOSAL, args = *arrayOf(proposalId))
             val inputProposalState = inputProposalStateAndRef.state.data
 
             if (ourIdentity != inputProposalState.proposee) {
@@ -42,7 +42,10 @@ object RejectAssetProposalFlow {
 
             val inputAssetStateAndRef: StateAndRef<AssetState> =
                 ledgerRepository.findStateAndRefByAssetId(inputProposalState.assetId)
-                    ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, inputProposalState.assetId.toString())
+                    ?: return FlowResult.Error(
+                        statusCode = StatusCode.NO_SUCH_ASSET,
+                        args = *arrayOf(inputProposalState.assetId.toString())
+                    )
 
             // Creating the output.
             val assetProposalState = inputProposalState.copy(

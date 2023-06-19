@@ -64,9 +64,9 @@ class ContractBulkImporter(
                                 val contractNbr = csvRecord.get(0)
                                 val contractModifier = csvRecord.get(1)
                                 val customerNo = csvRecord.get(2)
-                                val status = ContractStatus.valueOf(csvRecord.get(3))
-                                val startDate = csvRecord.get(4).toLocalDateTime()
-                                val endDate = csvRecord.get(5).toLocalDateTime()
+                                val status = csvRecord.get(3)
+                                val startDate = csvRecord.get(4)
+                                val endDate = csvRecord.get(5)
                                 val assets = ImpexUtil.splitToList(csvRecord.get(6))
                                 val serviceList = ImpexUtil.splitToList(csvRecord.get(7))
 
@@ -75,8 +75,8 @@ class ContractBulkImporter(
                                     contractModifier = contractModifier,
                                     customerNbr = customerNo,
                                     contractStatus = status,
-                                    contractStartDate = startDate.toLocalDate(),
-                                    contractEndDate = endDate.toLocalDate(),
+                                    contractStartDate = startDate,
+                                    contractEndDate = endDate,
                                     assets = assets,
                                     services = serviceList
                                 )
@@ -85,7 +85,7 @@ class ContractBulkImporter(
                                     val customer = customerRepository.findByCustomerNbr(contractRecord.customerNbr!!)
                                         ?: throw DataIntegrityViolationException("Customer either deleted or doesn't exists with customerNbr ${contractRecord.customerNbr}")
 
-                                    var contract = contractRepository.findByContractNbr(contractNbr)
+                                    var contract = contractRepository.findByContractNbrAndContractModifier(contractNbr, "R01")
                                     val assetSet = assets.mapNotNull { assetRepository.findByItemInstance(it) }.map { asset ->
                                         ContractAssets(
                                             assetId = asset.id!!,
@@ -93,7 +93,7 @@ class ContractBulkImporter(
                                             status = AssetServiceStatus.ACTIVE,
                                             recent = true,
                                             fileId = fileId,
-                                            endDate = endDate.toLocalDate(),
+                                            endDate = endDate.toLocalDateTime().toLocalDate(),
                                             updatedBy = modifiedBy
                                         )
                                     }.toMutableSet()
@@ -109,7 +109,6 @@ class ContractBulkImporter(
                                         contract = contract.toUpdatedModel(
                                             modifiedBy = modifiedBy,
                                             status = ContractStatus.ACTIVE,
-                                            contractRecord = contractRecord,
                                             contractAssets = assetSet,
                                             entitlements = entitlementSet,
                                             fileId = fileId
@@ -142,7 +141,7 @@ class ContractBulkImporter(
                                 }
                             } catch (e: Exception) {
                                 failedCount++
-                                executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
+                                executionSummary = "Cause: " + e.message + " # " + (e.cause?.let{it.toString() + (it.cause?:"") }?: "")
                                 logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(

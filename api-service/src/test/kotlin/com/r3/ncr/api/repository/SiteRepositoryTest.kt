@@ -25,7 +25,6 @@ open class SiteRepositoryTest: BaseRepository() {
 
     @AfterEach
     fun destroy() {
-        siteRepository.deleteAll()
     }
 
 

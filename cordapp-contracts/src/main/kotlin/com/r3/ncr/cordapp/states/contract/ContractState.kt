@@ -50,7 +50,6 @@ data class ContractState(
                 autoUpdated = autoUpdated,
                 assetUpdated = assetUpdated,
                 serviceUpdated = serviceUpdated,
-                services = services,
                 actionOwner = actionOwner,
                 updatedAt = updatedAt
             )

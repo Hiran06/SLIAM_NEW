@@ -6,12 +6,7 @@ import com.r3.ncr.cordapp.states.asset.*
 import net.corda.core.contracts.StateAndRef
 import java.util.*
 
-fun Asset.toAssetData(
-    entitlements: List<String> = emptyList(),
-    contracts: List<ContractUniqueId> = emptyList(),
-    addedServices: List<String>? = null,
-    removedServices: List<String>? = null
-): AssetData =
+fun Asset.toAssetData(): AssetData =
     AssetData(
         assetId = UUID.fromString(id),
         itemInstanceNbr = itemInstance!!,
@@ -27,10 +22,15 @@ fun Asset.toAssetData(
         atDestination = atDestination,
         retired = isretired,
         autoMoved = autoMoved,
-        services = entitlements,
-        addedServices = addedServices,
-        removedServices = removedServices,
-        contracts = contracts
+        services = entitlements.mapNotNull { it.serviceNbr },
+        contracts = latestActiveContract?.let {
+            listOf(
+                ContractUniqueId(
+                    contractNbr = latestActiveContract.contractNbr!!,
+                    contractModifier = latestActiveContract.contractModifier!!
+                )
+            )
+        } ?: emptyList()
     )
 
 fun AssetState.toAssetDto(): AssetDto =

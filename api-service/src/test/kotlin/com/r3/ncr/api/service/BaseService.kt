@@ -8,6 +8,7 @@ import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.tngtech.keycloakmock.api.KeycloakMock
 import com.tngtech.keycloakmock.api.ServerConfig
@@ -44,7 +45,7 @@ abstract class BaseService {
     lateinit var assetRepository: AssetRepository
 
     @Autowired
-    lateinit var cotractRepository: ContractRepository
+    lateinit var cachingService: CachingService
 
     @LocalServerPort
     val port = 0
@@ -57,7 +58,7 @@ abstract class BaseService {
 
     @AfterEach
     fun clean() {
-
+        cachingService.purgeAllCache()
     }
 
     fun sampleContractDto(customerId: String, assets: List<AssetDto> = emptyList()): ContractDto {

@@ -7,6 +7,7 @@ import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
+import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
@@ -33,8 +34,11 @@ import java.util.*
 
 @RestController
 @RequestMapping("/impex")
-open class ImportExportController(private val fileUploadLogService: FileUploadLogService,
-                                  private val publisher: EventPublisher) {
+open class ImportExportController(
+    private val fileUploadLogService: FileUploadLogService,
+    private val publisher: EventPublisher,
+    private val cachingService: CachingService
+) {
 
     val logger: Logger = LoggerFactory.getLogger(ImportExportController::class.java)
 
@@ -155,7 +159,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message + " "+e.cause?.cause
+                    e.message + " " + e.cause?.cause
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -229,7 +233,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
     }
 
     @GetMapping("/import/logs/{logId}")
-    fun getUploadLogDetailById(@PathVariable logId: String) : ResponseEntity<Any?> {
+    fun getUploadLogDetailById(@PathVariable logId: String): ResponseEntity<Any?> {
         logger.info("Get the upload log detail for LogId: $logId")
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
@@ -246,7 +250,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
 
     @GetMapping("/import/logs/{logId}/srcfile")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun downloadIngestedSourceFile(@PathVariable logId: String) : ResponseEntity<Any?> {
+    fun downloadIngestedSourceFile(@PathVariable logId: String): ResponseEntity<Any?> {
         logger.info("Downloading Ingested Source File for LogId: $logId")
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
@@ -269,7 +273,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
     }
 
     @GetMapping("/complete-extract")
-    fun downloadCompleteExtract() : ResponseEntity<Any?> {
+    fun downloadCompleteExtract(): ResponseEntity<Any?> {
         logger.info("Downloading Complete Extract ")
         return try {
             /*val fileUploadLog = fileUploadLogService.getById(logId)
@@ -293,7 +297,7 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
 
     @GetMapping("/import/logs/{logId}/summaryfile")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun downloadSummaryFile(@PathVariable logId: String) : ResponseEntity<Any?> {
+    fun downloadSummaryFile(@PathVariable logId: String): ResponseEntity<Any?> {
         logger.info("Downloading Summary File for LogId: $logId")
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
@@ -320,18 +324,28 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
 
         if ("text/csv" != file.contentType) {
             return ResponseEntity(
-                ErrorResponse(ErrorCodes.FILE_UPLOAD_BAD_CONTENT_TYPE, "Only csv[text/csv] files allowed but received ${file.contentType}"),
+                ErrorResponse(
+                    ErrorCodes.FILE_UPLOAD_BAD_CONTENT_TYPE,
+                    "Only csv[text/csv] files allowed but received ${file.contentType}"
+                ),
                 HttpStatus.BAD_REQUEST
             )
         }
 
-        val fileStorageLocation = Paths.get("$downloadDir/$importType/"
-                +LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM")))
+        val fileStorageLocation = Paths.get(
+            "$downloadDir/$importType/"
+                    + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM"))
+        )
             .toAbsolutePath().normalize()
 
-        val fileName = StringUtils.cleanPath(file.originalFilename!!)
-        val fileID = UUID.randomUUID().toString()
-        val newFileName = FilenameUtils.getBaseName(fileName)+"-"+fileID+"."+FilenameUtils.getExtension(fileName)
+        val fileName = StringUtils.cleanPath(file.originalFilename!!).let {
+            if (it.length > 55) {
+                it.substring(0, 55)
+            }else it
+        }
+
+        val newFileName =
+            FilenameUtils.getBaseName(fileName) + "-" + System.currentTimeMillis() + "." + FilenameUtils.getExtension(fileName)
 
         Files.createDirectories(fileStorageLocation)
 
@@ -351,7 +365,10 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
         val persistImportFile = File(targetLocation.toString())
         file.transferTo(persistImportFile)
 
-        val summaryFileName = FilenameUtils.getBaseName(persistImportFile.name)+"_Summary"+"."+FilenameUtils.getExtension(persistImportFile.name)
+        val summaryFileName =
+            FilenameUtils.getBaseName(persistImportFile.name) + "_Summary" + "." + FilenameUtils.getExtension(
+                persistImportFile.name
+            )
         val summaryFilePath = FilenameUtils.concat(persistImportFile.parent, summaryFileName)
         File(summaryFilePath).createNewFile()
 
@@ -363,13 +380,19 @@ open class ImportExportController(private val fileUploadLogService: FileUploadLo
                 fileType = importType,
                 summaryFile = summaryFileName,
                 summaryCheckSum = "",
-                uploadedBy = principal?.name?:"unknown",
+                uploadedBy = principal?.name ?: "unknown",
                 progressStatus = FileUploadStatus.FilePersisted
             )
         )
-
         publisher.publishImportEvent(saveFile.id.toString(), importType)
-        return ResponseEntity(ImportExecutionResponse(status = FileUploadStatus.FilePersisted, logId = saveFile.id, description = "Under-Process"), HttpStatus.OK)
+        cachingService.purgeAllCache()
+        return ResponseEntity(
+            ImportExecutionResponse(
+                status = FileUploadStatus.FilePersisted,
+                logId = saveFile.id,
+                description = "Under-Process"
+            ), HttpStatus.OK
+        )
     }
 
 }

@@ -66,7 +66,7 @@ object AssetQueryFlows{
             return if(assetProposalState != null){
                 FlowResult.Success(assetProposalState)
             }else{
-                FlowResult.Error(StatusCode.NO_SUCH_PROPOSAL, null, proposalId)
+                FlowResult.Error(statusCode = StatusCode.NO_SUCH_PROPOSAL, args = *arrayOf(proposalId))
             }
         }
 

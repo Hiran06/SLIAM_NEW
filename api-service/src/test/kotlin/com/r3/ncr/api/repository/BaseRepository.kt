@@ -1,17 +1,15 @@
 package com.r3.ncr.api.repository
 
-import com.r3.ncr.api.controller.TestKeycloakConfiguration
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.jdbc.Sql
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import java.time.LocalDate
@@ -59,6 +57,7 @@ open class BaseRepository {
             id = UUID.randomUUID().toString(),
             contractNbr = Random().nextInt(9999999).toString(),
             contractModifier = "R"+Random().nextInt(99).toString(),
+            category = ContractCategory.SERVICE,
             customer = customer,
             status = ContractStatus.ACTIVE,
             startDate = LocalDate.now(),

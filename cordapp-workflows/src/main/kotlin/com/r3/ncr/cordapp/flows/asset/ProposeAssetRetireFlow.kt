@@ -33,7 +33,7 @@ object ProposeAssetRetireFlow {
             val repository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val inputAssetStateAndRef = repository.findStateAndRefByAssetId(UUID.fromString(assetId))
-                ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetId)
+                ?: return FlowResult.Error(statusCode = StatusCode.NO_SUCH_ASSET, args = *arrayOf(assetId))
             val inputAssetState = inputAssetStateAndRef.state.data
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
@@ -42,9 +42,8 @@ object ProposeAssetRetireFlow {
 
             if (repository.isPendingAssetProposalExist(UUID.fromString(assetId))) {
                 return FlowResult.Error(
-                    StatusCode.OPEN_PROPOSAL_EXIST,
-                    null,
-                    "Can not Retire. Open Proposal Exist for Asset ID: $assetId"
+                    statusCode = StatusCode.OPEN_PROPOSAL_EXIST,
+                    args = *arrayOf("Can not Retire. Open Proposal Exist for Asset ID: $assetId")
                 )
             }
 

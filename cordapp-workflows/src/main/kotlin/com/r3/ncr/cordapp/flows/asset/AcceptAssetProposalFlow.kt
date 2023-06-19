@@ -36,7 +36,7 @@ object AcceptAssetProposalFlow {
             // Retrieving the input from the vault.
             val inputProposalStateAndRef: StateAndRef<AssetProposalState> =
                 ledgerRepository.findStateAndRefByAssetProposalId(UUID.fromString(proposalId))
-                    ?: return FlowResult.Error(StatusCode.NO_SUCH_PROPOSAL, null, proposalId)
+                    ?: return FlowResult.Error(statusCode = StatusCode.NO_SUCH_PROPOSAL, args = *arrayOf(proposalId))
             val inputProposalState = inputProposalStateAndRef.state.data
 
             if (ourIdentity != inputProposalState.proposee) {
@@ -45,7 +45,10 @@ object AcceptAssetProposalFlow {
 
             val inputAssetStateAndRef: StateAndRef<AssetState> =
                 ledgerRepository.findStateAndRefByAssetId(inputProposalState.assetId)
-                    ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, inputProposalState.assetId.toString())
+                    ?: return FlowResult.Error(
+                        statusCode = StatusCode.NO_SUCH_ASSET,
+                        args = *arrayOf(inputProposalState.assetId.toString())
+                    )
             val inputAssetState = inputAssetStateAndRef.state.data
 
             // Creating the output
@@ -64,6 +67,7 @@ object AcceptAssetProposalFlow {
             if (isPendingAssetProposalExist && inputProposalState.action == AssetProposalAction.RETIRE) {
                 return FlowResult.Error(
                     StatusCode.OPEN_PROPOSAL_EXIST,
+                    null,
                     null,
                     "Can not Retire. Open Proposal Exist with Asset ID: ${inputProposalState.assetId}"
                 )

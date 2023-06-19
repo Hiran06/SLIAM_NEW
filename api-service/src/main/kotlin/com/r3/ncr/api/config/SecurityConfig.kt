@@ -58,6 +58,7 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
     override fun configure(http: HttpSecurity) {
         super.configure(http)
         http.cors().and().csrf().disable()
+            .headers().frameOptions().sameOrigin().and()
             .cors().configurationSource(corsConfigurationSource()).and()
             //.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
             .authorizeRequests()
@@ -66,7 +67,7 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
             .antMatchers(HttpMethod.GET, "/users/profile**","/users/reset-credential**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
             .antMatchers("/logout**", "/assets**","/assets/**","/contracts**",
                 "/contracts/**","/sites**","/sites/**","/service-providers/*").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
-            .antMatchers("/login", "/refreshAccessToken","/logout").permitAll()
+            .antMatchers("/login", "/refreshAccessToken","/logout", "/h2-console/**").permitAll()
             .antMatchers("/impex**", "/impex/**","/users/**/reset-credential**").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
             .anyRequest().hasAuthority(SecurityRole.NCR_ADMIN.roleName)
     }

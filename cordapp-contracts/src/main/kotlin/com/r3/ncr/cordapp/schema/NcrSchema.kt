@@ -132,10 +132,6 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "updated_at")
         val updatedAt: LocalDateTime = LocalDateTime.now(),
 
-        @Column(name = "services")
-        @Convert(converter = ListStringConverter::class)
-        val services: List<String>? = null,
-
         @Column(name = "contracts")
         @Convert(converter = ListContractUniqueIdConverter::class)
         val contracts: List<ContractUniqueId>? = null,
@@ -178,10 +174,6 @@ object NcrSchemaV1 : MappedSchema(
 
         @Column(name = "service_updated")
         val serviceUpdated: Boolean?,
-
-        @Column(name = "services")
-        @Convert(converter = ListStringConverter::class)
-        val services: List<String>?,
 
         @OrderColumn
         @OneToMany(fetch = FetchType.LAZY, cascade = [CascadeType.PERSIST])
@@ -274,10 +266,6 @@ object NcrSchemaV1 : MappedSchema(
 
         @Column(name = "updated_at")
         val updatedAt: LocalDateTime?,
-
-        @Column(name = "services")
-        @Convert(converter = ListStringConverter::class)
-        val services: List<String>?,
 
         @Column(name = "contracts")
         @Convert(converter = ListContractUniqueIdConverter::class)

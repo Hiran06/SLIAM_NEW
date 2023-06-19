@@ -1,7 +1,6 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Contract
-import com.r3.ncr.api.model.Customer
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -16,20 +15,12 @@ import java.util.*
 @Repository
 interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificationExecutor<Contract> {
 
-    fun findByContractNbr(contractNbr: String): Contract?
+    fun findByContractNbrAndContractModifier(contractNbr: String, contractModifier: String): Contract?
 
     @Query("from Contract u where u.isactive = true and isdeleted = false")
     fun listActiveContractWithPagination(pageable: Pageable): Page<Contract>
 
-    @Query("select u.customer from Contract u where u.id = :contractId")
-    fun getCustomerByContractId(contractId: String): Customer
-
     fun findByIdIn(ids: List<String>): List<Contract>?
-
-    @Modifying
-    @Transactional
-    @Query("update Contract set isactive = false, isdeleted = true where id = :contractId")
-    fun deleteContract(contractId: String)
 
     @Modifying
     @Transactional

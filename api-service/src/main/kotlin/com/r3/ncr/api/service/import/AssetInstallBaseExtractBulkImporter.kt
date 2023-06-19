@@ -6,7 +6,7 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.toLocalDateTime
-import com.r3.ncr.api.model.Entitlement
+import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
@@ -40,23 +40,13 @@ class AssetInstallBaseExtractBulkImporter(
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
-    private enum class AssetInstallBaseHeader {
-        ItemInstance, ItemProductId, ItemDescription, ReleaseNumber, Country, OrganizationName, LastVersionLabel, VersionLabelDate, ExternalReference, SerialNumber,
-        PreviousSerialNumber, PreviousProductID, Status, Quantity, StartDate, StartTime, ShippedOnDate, ShippedOnTime, EndDate, EndTime, ReturnByDate, ReturnByTime,
-        ActualReturnDate, ActualReturnTime, PartyName, PartyNumber, AccountNumber, CurrentLocationSiteNumber, CurrentLocationAddress, InstalledAtSiteNumber, InstalledAtAddress,
-        InstalledDate, InstalledTime, SalesOrderNumber, SalesOrderLine, SalesOrderDate, OMInvoiceDate, PurchaseOrderNumber, BOMEnabled, IBTrackable, Sellable, InventoryTrackable,
-        Shippable, SWUpgradeFlag, IPPProductTypeIndicator, ServiceableProduct, SubscriptionProductIndicator, ServiceTag, ContractReference, WarrantyCode, WarrantyEffectiveDate,
-        WarrantyExpirationDate, WOTQuoteNumber, MoveToSite, MoveToCustomer, MoveToDate, ProjectSiteID, SPOTId, OrderType, SystemName, IPPOrderNumber, IPPOrderNumberShipSet,
-        SRNSystemRegistrationNumber, HSRLegacyProductID, HSRLegacyPartyNumber, HSRLegacySiteNumber, SoftwareKeyNumber, SoftwareKeyEffectiveDate, SoftwareKeyExpirationDate,
-        EntitlementExpirationDate, RQSID, ServiceTier, PreviousCustomerNumber, PreviousSiteNumber, ESDLFlag, MediaType, LicenseModel, LicenseStartDate, LicenseEndDate,
-        CITVendor, MDMProductIdentifier, MDMProductDescription, MDMSolutionIdentifer, MDMSolutionDescription, PackageID, SubPackageID
+    private enum class AssetInstallBaseHeader() {
+        ItemInstance, ItemProductId, ItemDescription, ReleaseNumber, Country, OrganizationName, LastVersionLabel, VersionLabelDate, ExternalReference, SerialNumber, PreviousSerialNumber, PreviousProductID, Status, Quantity, StartDate, StartTime, ShippedOnDate, ShippedOnTime, EndDate, EndTime, ReturnByDate, ReturnByTime, ActualReturnDate, ActualReturnTime, PartyName, PartyNumber, AccountNumber, CurrentLocationSiteNumber, CurrentLocationAddress, InstalledAtSiteNumber, InstalledAtAddress, InstalledDate, InstalledTime, SalesOrderNumber, SalesOrderLine, SalesOrderDate, OMInvoiceDate, PurchaseOrderNumber, BOMEnabled, IBTrackable, Sellable, InventoryTrackable, Shippable, SWUpgradeFlag, IPPProductTypeIndicator, ServiceableProduct, SubscriptionProductIndicator, ServiceTag, ContractReference, WarrantyCode, WarrantyEffectiveDate, WarrantyExpirationDate, WOTQuoteNumber, MoveToSite, MoveToCustomer, MoveToDate, ProjectSiteID, SPOTId, OrderType, SystemName, IPPOrderNumber, IPPOrderNumberShipSet, SRNSystemRegistrationNumber, HSRLegacyProductID, HSRLegacyPartyNumber, HSRLegacySiteNumber, SoftwareKeyNumber, SoftwareKeyEffectiveDate, SoftwareKeyExpirationDate, EntitlementExpirationDate, RQSID, ServiceTier, PreviousCustomerNumber, PreviousSiteNumber, ESDLFlag, MediaType, LicenseModel, LicenseStartDate, LicenseEndDate, CITVendor, MDMProductIdentifier, MDMProductDescription, MDMSolutionIdentifer, MDMSolutionDescription, PackageID, SubPackageID
+
     }
 
     override fun processImportFile(
-        modifiedBy: String,
-        importFile: File,
-        summaryFile: File,
-        fileId: String
+        modifiedBy: String, importFile: File, summaryFile: File, fileId: String
     ): ImportExecutionResponse {
         var successCount = 0
         var failedCount = 0
@@ -66,7 +56,9 @@ class AssetInstallBaseExtractBulkImporter(
             summaryFile.bufferedWriter().use { outBufferedWriter ->
                 prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
 
-                CSVParser(inBufferedReader, CSVFormat.Builder.create().setHeader(AssetInstallBaseHeader::class.java).build()).use { csvParser ->
+                CSVParser(
+                    inBufferedReader, CSVFormat.Builder.create().setHeader(AssetInstallBaseHeader::class.java).build()
+                ).use { csvParser ->
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                         for (csvRecord in csvParser) {
                             var executionStatus = false
@@ -110,10 +102,12 @@ class AssetInstallBaseExtractBulkImporter(
                                 if (validateRecord(assetRecord)) {
                                     val customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!)
                                         ?: throw DataIntegrityViolationException("Customer either deleted or doesn't exists with customerNbr ${assetRecord.customerNbr}")
-                                    val site = siteRepository.findByNcrSiteId(assetRecord.siteNbr!!)
+                                    val site = siteRepository.findByNcrSiteIdAndCustomerNbr(
+                                        assetRecord.siteNbr!!, assetRecord.customerNbr
+                                    )
                                     val asset = assetRepository.findByItemInstance(itemInstanceNbr)
-                                    if (asset != null) {
-                                        val updatedAsset = asset.toUpdatedModel(
+                                    val assetModel = if (asset != null) {
+                                        asset.toUpdatedModel(
                                             modifiedBy = modifiedBy,
                                             status = AssetStatus.Updated,
                                             assetRecord = assetRecord,
@@ -121,28 +115,21 @@ class AssetInstallBaseExtractBulkImporter(
                                             updatedSite = site,
                                             fileId = fileId
                                         )
-                                        assetService.onLedgerAssetCreateUpdate(
-                                            updatedAsset.toAssetData(),
-                                            updatedAsset,
-                                            asset.id!!
-                                        )
                                     } else {
                                         val assetId = UUID.randomUUID().toString()
-                                        val entitlementSet =
-                                            assetRecord.services.map { Entitlement(serviceNbr = it, assetId = assetId) }
-                                                .toMutableSet()
-                                        val assetModel = assetRecord.toModel(
+                                        assetRecord.toModel(
                                             assetId,
                                             modifiedBy,
                                             AssetStatus.Initialized,
                                             customer,
                                             site!!,
-                                            entitlementSet,
+                                            mutableSetOf(),
                                             fileId
                                         )
-                                        assetService.onLedgerAssetCreateUpdate(assetModel.toAssetData(), assetModel, assetModel.id!!)
                                     }
-
+                                    assetService.onLedgerAssetCreateUpdate(
+                                        assetModel.toAssetData(), assetModel, assetModel.id!!
+                                    )
                                     executionStatus = true
                                     successCount++
                                 } else {
@@ -150,7 +137,9 @@ class AssetInstallBaseExtractBulkImporter(
                                 }
                             } catch (e: Exception) {
                                 failedCount++
-                                executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
+                                executionSummary =
+                                    "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
+                                        ?: "")
                                 logger.warn("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
@@ -177,13 +166,33 @@ class AssetInstallBaseExtractBulkImporter(
     private fun validateRecord(assetRecord: AssetRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
-            if (assetRecord.itemInstanceNbr.isNullOrBlank()) {
-                errorMessage.append(" # Serial Nbr field can't be left blank")
-            }
-
-            if (assetRecord.productId.isNullOrBlank()) {
-                errorMessage.append(" # Serial Nbr field can't be left blank")
-            }
+            errorMessage.append(listOf(
+                assetRecord.itemInstanceNbr.validate(
+                    fieldName = "Item Instance Nbr", mandatory = true, maxLen = 15, minLen = 5
+                ), assetRecord.productId.validate(
+                    fieldName = "Item", mandatory = true, maxLen = 15, minLen = 5
+                ), assetRecord.serialNbr.validate(
+                    fieldName = "SerialNbr", mandatory = true, maxLen = 15, minLen = 5
+                ), assetRecord.assetDescription.validate(
+                    fieldName = "Item Description", mandatory = true, maxLen = 180, minLen = 5
+                ), assetRecord.softwareKeyId.validate(
+                    fieldName = "softwareKey", maxLen = 15
+                ), assetRecord.externalRefNbr.validate(
+                    fieldName = "externalRefNbr", maxLen = 30, minLen = 5
+                ), assetRecord.customerNbr.validate(
+                    fieldName = "Customer Nbr", maxLen = 12, minLen = 2
+                ), assetRecord.siteNbr.validate(
+                    fieldName = "CurrentSiteNbr", maxLen = 15, minLen = 3
+                ), assetRecord.installedAtAddress.validate(
+                    fieldName = "installedAtAddress", maxLen = 200
+                ), assetRecord.serviceTag.validate(
+                    fieldName = "serviceTag", maxLen = 40
+                ), assetRecord.previousCustomerNbr.validate(
+                    fieldName = "serviceTag", maxLen = 12, minLen = 2
+                ), assetRecord.previousSiteNbr.validate(
+                    fieldName = "previousSiteNbr", maxLen = 15, minLen = 3
+                )
+            ).filter { it.message.isNotEmpty() }.joinToString { it.message })
 
             if (!assetRecord.customerNbr.isNullOrBlank() && customerRepository.findByCustomerNbr(assetRecord.customerNbr!!) == null) {
                 errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
@@ -194,7 +203,7 @@ class AssetInstallBaseExtractBulkImporter(
             }
 
         } catch (e: Exception) {
-            throw RecordValidationFailedException(" # Record validation failed")
+            throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())
         }
 
         if (errorMessage.isNotBlank()) {

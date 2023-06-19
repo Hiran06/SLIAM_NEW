@@ -18,6 +18,9 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
 
     fun findByNcrSiteId(ncrSiteId: String): Site?
 
+    @Query("from Site u where u.customer.customerNbr=:customerNbr and u.ncrSiteId = :ncrSiteId")
+    fun findByNcrSiteIdAndCustomerNbr(ncrSiteId: String, customerNbr: String): Site?
+
     @Query("select count(u.id) from Site u where u.customer.id=:customerId and u.id = :siteId and u.isactive = true and isdeleted = false")
     fun findCountByCustomerIdAndSiteId(siteId:String, customerId: String): Int
 

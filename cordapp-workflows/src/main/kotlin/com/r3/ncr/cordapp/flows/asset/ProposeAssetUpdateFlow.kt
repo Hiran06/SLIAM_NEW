@@ -37,11 +37,17 @@ object ProposeAssetUpdateFlow {
 
             val inputAssetStateAndRef: StateAndRef<AssetState> =
                 ledgerRepository.findStateAndRefByAssetId(assetUpdateData.assetId)
-                    ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, assetUpdateData.assetId.toString())
+                    ?: return FlowResult.Error(
+                        statusCode = StatusCode.NO_SUCH_ASSET,
+                        args = *arrayOf(assetUpdateData.assetId.toString())
+                    )
 
             val inputAssetState = inputAssetStateAndRef.state.data
             if (inputAssetState.customerId == null) {
-                return FlowResult.Error(StatusCode.ASSET_WITHOUT_CUSTOMER, null, assetUpdateData.customerId.toString())
+                return FlowResult.Error(
+                    statusCode = StatusCode.ASSET_WITHOUT_CUSTOMER,
+                    args = *arrayOf(assetUpdateData.customerId.toString())
+                )
             }
 
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
@@ -67,11 +73,7 @@ object ProposeAssetUpdateFlow {
                 services = assetUpdateData.services,
                 contracts = assetUpdateData.contracts,
                 proposer = ourIdentity,
-                proposee = if (ourIdentity == client) {
-                    ncr
-                } else {
-                    client
-                },
+                proposee = ourIdentity.counterParty(ncr, client),
                 actionOwner = ourIdentity,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),

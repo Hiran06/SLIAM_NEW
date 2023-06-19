@@ -174,9 +174,7 @@ data class AssetDataBuilder(
             retired = retired,
             services= services,
             contracts = contracts,
-            atDestination = atDestination,
-            addedServices = null,
-            removedServices = null
+            atDestination = atDestination
         )
     }
 }

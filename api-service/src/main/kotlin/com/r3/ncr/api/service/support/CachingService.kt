@@ -60,14 +60,17 @@ class CachingServiceImpl(
             refreshCustomerSiteCache()
         }
         return if (customerSiteCacheMap.containsKey(customerNbr)) {
-            customerSiteCacheMap[customerNbr] ?: siteRepository.findByCustomerNbr(customerNbr).map {
-                CustomerSiteCacheRecord(
-                    name = it.name,
-                    siteNbr = it.ncrSiteId!!,
-                    latitude = it.latitude,
-                    longitude = it.longitude
-                )
+            if(customerSiteCacheMap[customerNbr] == null){
+                customerSiteCacheMap[customerNbr] = siteRepository.findByCustomerNbr(customerNbr).map {
+                    CustomerSiteCacheRecord(
+                        name = it.name,
+                        siteNbr = it.ncrSiteId!!,
+                        latitude = it.latitude,
+                        longitude = it.longitude
+                    )
+                }
             }
+            customerSiteCacheMap[customerNbr]
         }else null
     }
 

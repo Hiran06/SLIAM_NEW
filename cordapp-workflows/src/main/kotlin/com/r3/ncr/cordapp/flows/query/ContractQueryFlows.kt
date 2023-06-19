@@ -19,7 +19,7 @@ object ContractQueryFlows{
             val finderService = serviceHub.cordaService(ContractFinderService::class.java)
             val contract: ContractState? = finderService.getContractState(contractId = contractId)
             return if(contract != null) FlowResult.Success(contract)
-            else FlowResult.Error(StatusCode.NO_SUCH_ASSET, null)
+            else FlowResult.Error(statusCode = StatusCode.NO_SUCH_ASSET)
         }
     }
 

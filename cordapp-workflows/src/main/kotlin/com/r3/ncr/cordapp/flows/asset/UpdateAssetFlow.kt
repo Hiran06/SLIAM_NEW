@@ -26,16 +26,18 @@ object UpdateAssetFlow {
             val repository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val inputAssetStateAndRef = repository.findStateAndRefByAssetId(UUID.fromString(assetId))
-                ?: return FlowResult.Error(StatusCode.NO_SUCH_ASSET, null, StatusCode.NO_SUCH_ASSET.resolveMessage(assetId))
+                ?: return FlowResult.Error(
+                    statusCode = StatusCode.NO_SUCH_ASSET,
+                    msg = StatusCode.NO_SUCH_ASSET.resolveMessage(assetId)
+                )
             val inputAssetState = inputAssetStateAndRef.state.data
 
             val isOpenProposal = repository.isPendingAssetProposalExist(UUID.fromString(assetId))
 
             if (isOpenProposal && assetData.retired) {
                 return FlowResult.Error(
-                    StatusCode.OPEN_PROPOSAL_EXIST,
-                    null,
-                    "Can not Retire. Open Proposal Exist for Asset ID: $assetId"
+                    statusCode = StatusCode.OPEN_PROPOSAL_EXIST,
+                    msg = "Can not Retire. Open Proposal Exist for Asset ID: $assetId"
                 )
             }
 
@@ -45,11 +47,20 @@ object UpdateAssetFlow {
             // Creating the output.
             val locationUpdated = inputAssetState.siteId != assetData.siteId
             val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder assetData.contracts)
-            val serviceUpdated = !(inputAssetState.services equalsIgnoreOrder assetData.services) || (assetData.serviceReversalStateRef != null)
+            val serviceUpdated =
+                !(inputAssetState.services equalsIgnoreOrder assetData.services) || (assetData.serviceReversalStateRef != null)
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
 
-            if(!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated)){
-                return FlowResult.Error(StatusCode.NOTHING_TO_UPDATE, null, StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: "+assetData.itemInstanceNbr+" ProductId: "+assetData.productId+" SerialNo: "+assetData.serialNbr))
+            if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated)) {
+                return FlowResult.Error(
+                    statusCode = StatusCode.NOTHING_TO_UPDATE,
+                    result = AssetIdentifier(
+                        inputAssetState.assetId,
+                        inputAssetState.linearId.id,
+                        inputAssetState.status
+                    ),
+                    msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
+                )
             }
 
             val outputAssetState = inputAssetState.copy(
@@ -88,10 +99,14 @@ object UpdateAssetFlow {
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {
                 return FlowResult.Error(
-                    StatusCode.CONTRACT_VERIFICATION_FAILURE,
-                    e,
-                    "AssetContract",
-                    "Match"
+                    statusCode = StatusCode.CONTRACT_VERIFICATION_FAILURE,
+                    e = e,
+                    result = AssetIdentifier(
+                        outputAssetState.assetId,
+                        inputAssetState.linearId.id,
+                        outputAssetState.status
+                    ),
+                    args = *arrayOf("AssetContract")
                 )
             }
 

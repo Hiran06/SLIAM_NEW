@@ -32,9 +32,8 @@ object IssueContractFlow {
                 ledgerRepository.findContractStateAndRefByContractNbrAndModifier(contractData.contractNbr, contractData.contractModifier)
             if (contractStateRef != null) {
                 return FlowResult.Error(
-                    StatusCode.DUPLICATE_CONTRACT,
-                    null,
-                    contractStateRef.state.data.linearId.id.toString()
+                    statusCode = StatusCode.DUPLICATE_CONTRACT,
+                    args = *arrayOf(contractStateRef.state.data.linearId.id.toString())
                 )
             }
 
@@ -68,10 +67,9 @@ object IssueContractFlow {
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {
                 return FlowResult.Error(
-                    StatusCode.CONTRACT_VERIFICATION_FAILURE,
-                    e,
-                    "ContractProposalContract, ContractContract",
-                    "Match"
+                    statusCode = StatusCode.CONTRACT_VERIFICATION_FAILURE,
+                    e = e,
+                    args = *arrayOf("ContractContract", "Initialized")
                 )
             }
 

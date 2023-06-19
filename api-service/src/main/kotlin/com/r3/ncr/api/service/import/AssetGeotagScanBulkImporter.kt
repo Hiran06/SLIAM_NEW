@@ -3,8 +3,12 @@ package com.r3.ncr.api.service.import
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
+import com.r3.ncr.api.extensions.ValidationRule
+import com.r3.ncr.api.extensions.ValidationRule.Latitude
+import com.r3.ncr.api.extensions.ValidationRule.Longitude
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.toLocalDateTime
+import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.SiteRepository
@@ -105,7 +109,9 @@ class AssetGeotagScanBulkImporter(
                                 }
                             } catch (e: Exception) {
                                 failedCount++
-                                executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
+                                executionSummary =
+                                    "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
+                                        ?: "")
                                 logger.info("Record failed: Cause: " + e.formatMessage())
                             }
 
@@ -146,32 +152,36 @@ class AssetGeotagScanBulkImporter(
     private fun validateRecord(assetRecord: AssetRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
-            if (assetRecord.serialNbr.isNullOrEmpty()) {
-                errorMessage.append(" # Serial Nbr field can't be left blank")
-            }
-
-            if (assetRecord.productId.isNullOrEmpty()) {
-                errorMessage.append(" # ProductId field can't be left blank")
-            }
-
-            if (assetRecord.scanLatitude.isNullOrBlank()) {
-                errorMessage.append(" # ScanLatitude field can not be left blank")
-            }
-
-            if (assetRecord.siteNbr.isNullOrBlank()) {
-                errorMessage.append(" # SiteNbr field can not be left blank")
-            }
-
-            if (assetRecord.customerNbr.isNullOrBlank()) {
-                errorMessage.append(" # CustomerNbr field can not be left blank")
-            }
-
-            if (assetRecord.scanLongitude.isNullOrBlank()) {
-                errorMessage.append(" # ScanLongitude field can not be left blank")
-            }
+            errorMessage.append(
+                listOf(
+                    assetRecord.siteNbr.validate(
+                        fieldName = "Site Nbr", mandatory = true, maxLen = 15, minLen = 3
+                    ), assetRecord.productId.validate(
+                        fieldName = "ProductId", mandatory = true, maxLen = 15, minLen = 5
+                    ), assetRecord.serialNbr.validate(
+                        fieldName = "Serial Nbr", mandatory = true, maxLen = 15, minLen = 5
+                    ), assetRecord.customerNbr.validate(
+                        fieldName = "Customer Nbr",
+                        mandatory = true,
+                        maxLen = 12,
+                        minLen = 2,
+                        rules = listOf(ValidationRule.Digit)
+                    ), assetRecord.scanLatitude.validate(
+                        fieldName = "Scan Latitude",
+                        mandatory = true,
+                        maxLen = 15,
+                        rules = listOf(Latitude)
+                    ), assetRecord.scanLongitude.validate(
+                        fieldName = "Scan Longitude",
+                        mandatory = true,
+                        maxLen = 15,
+                        rules = listOf(Longitude)
+                    )
+                ).filter { it.message.isNotEmpty() }.joinToString { it.message }
+            )
 
         } catch (e: Exception) {
-            throw RecordValidationFailedException(" # Record validation failed")
+            throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())
         }
 
         if (errorMessage.isNotBlank()) {

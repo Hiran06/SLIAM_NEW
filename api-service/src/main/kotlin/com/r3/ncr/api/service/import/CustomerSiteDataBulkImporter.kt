@@ -4,7 +4,9 @@ import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
+import com.r3.ncr.api.extensions.ValidationRule
 import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
@@ -140,7 +142,9 @@ class CustomerSiteDataBulkImporter(
                                 }
                             } catch (e: Exception) {
                                 failedCount++
-                                executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
+                                executionSummary =
+                                    "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
+                                        ?: "")
                                 logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
@@ -167,15 +171,30 @@ class CustomerSiteDataBulkImporter(
     private fun validateRecord(customerRecord: CustomerRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
-            if (customerRecord.customerNbr.isNullOrBlank()) {
-                errorMessage.append(" # Customer Nbr field can't be left blank")
-            }
-
-            if (customerRecord.customerName.isNullOrBlank()) {
-                errorMessage.append(" # Customer Name field can't be left blank")
-            }
+            errorMessage.append(
+                listOf(
+                    customerRecord.customerNbr.validate(
+                        fieldName = "Customer Nbr",
+                        mandatory = true,
+                        maxLen = 12,
+                        minLen = 2,
+                        rules = listOf(ValidationRule.Digit)
+                    ), customerRecord.customerName.validate(
+                        fieldName = "Customer Name", mandatory = true, maxLen = 60
+                    ), customerRecord.operatingUnit.validate(
+                        fieldName = "Operating Unit",
+                        maxLen = 20
+                    ), customerRecord.accountName.validate(
+                        fieldName = "Account Name",
+                        maxLen = 80
+                    ), customerRecord.ncrIndustry.validate(
+                        fieldName = "Ncr Industry",
+                        maxLen = 20
+                    )
+                ).filter { it.message.isNotEmpty() }.joinToString { it.message }
+            )
         } catch (e: Exception) {
-            throw RecordValidationFailedException(" # Record validation failed")
+            throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())
         }
 
         if (errorMessage.isNotBlank()) {
@@ -187,19 +206,58 @@ class CustomerSiteDataBulkImporter(
     private fun validateRecord(siteRecord: SiteRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
-            if (siteRecord.siteNbr.isNullOrBlank()) {
-                errorMessage.append(" # NCR SiteId field can't be left blank")
-            }
+            errorMessage.append(
+                listOf(
+                    siteRecord.customerNbr.validate(
+                        fieldName = "Customer Nbr",
+                        mandatory = true,
+                        maxLen = 12,
+                        minLen = 2,
+                        rules = listOf(ValidationRule.Digit)
+                    ), siteRecord.siteNbr.validate(
+                        fieldName = "NCR Site Id",
+                        mandatory = true,
+                        maxLen = 15,
+                        minLen = 3,
+                        rules = listOf(ValidationRule.Digit)
+                    ), siteRecord.siteName.validate(
+                        fieldName = "Site Name",
+                        maxLen = 50
+                    ), siteRecord.branchNo.validate(
+                        fieldName = "Branch No",
+                        maxLen = 20
+                    ), siteRecord.addressLine1.validate(
+                        fieldName = "Address Line 1",
+                        maxLen = 75
+                    ), siteRecord.addressLine2.validate(
+                        fieldName = "Address Line 2",
+                        maxLen = 75
+                    ), siteRecord.city.validate(
+                        fieldName = "City",
+                        maxLen = 40
+                    ), siteRecord.state.validate(
+                        fieldName = "State",
+                        maxLen = 75
+                    ), siteRecord.postalCode.validate(
+                        fieldName = "PostalCode",
+                        maxLen = 20
+                    ), siteRecord.country.validate(
+                        fieldName = "country",
+                        maxLen = 20
+                    ), siteRecord.latitude.validate(
+                        fieldName = "Site Latitude",
+                        maxLen = 15,
+                        rules = listOf(ValidationRule.Latitude)
+                    ), siteRecord.longitude.validate(
+                        fieldName = "Site Longitude",
+                        maxLen = 15,
+                        rules = listOf(ValidationRule.Longitude)
+                    )
+                ).filter { it.message.isNotEmpty() }.joinToString { it.message }
+            )
 
-            if (siteRecord.latitude.isNullOrBlank()) {
-                errorMessage.append(" # Site Latitude field can't be left blank")
-            }
-
-            if (siteRecord.longitude.isNullOrBlank()) {
-                errorMessage.append(" # Site Longitude field can't be left blank")
-            }
         } catch (e: Exception) {
-            throw RecordValidationFailedException(" # Record validation failed")
+            throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())
         }
 
         if (errorMessage.isNotBlank()) {

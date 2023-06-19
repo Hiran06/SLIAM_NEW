@@ -54,7 +54,6 @@ data class AssetProposalState(
                 createdAt = createdAt,
                 updatedAt = updatedAt,
                 action = action,
-                services = services,
                 contracts = contracts
             )
         } else

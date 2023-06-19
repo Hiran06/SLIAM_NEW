@@ -37,9 +37,8 @@ object ProposeAssetIssuanceFlow {
                 ledgerRepository.findAssetStateAndRefByItemInstanceNbr(assetData.itemInstanceNbr)
             if (assetStateRef != null) {
                 return FlowResult.Error(
-                    StatusCode.DUPLICATE_ASSET,
-                    null,
-                    "ASSET ID: " + assetStateRef.state.data.assetId.toString()
+                    statusCode = StatusCode.DUPLICATE_ASSET,
+                    args = *arrayOf("ASSET ID: " + assetStateRef.state.data.assetId.toString())
                 )
             }
 
@@ -103,7 +102,10 @@ object ProposeAssetIssuanceFlow {
                     .addOutputState(outputAsset)
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {
-                return FlowResult.Error(StatusCode.CONTRACT_VERIFICATION_FAILURE, e, "AssetContract", "Match")
+                return FlowResult.Error(
+                    statusCode = StatusCode.CONTRACT_VERIFICATION_FAILURE, e = e,
+                    args = *arrayOf("AssetContract")
+                )
             }
 
             // Sign the transaction.

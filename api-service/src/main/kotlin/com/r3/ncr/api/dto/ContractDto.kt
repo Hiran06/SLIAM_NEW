@@ -13,7 +13,7 @@ data class ContractDto(
     val id: String? = null,
     val contractNbr: String? = null,
     val contractModifier: String? = null,
-    val category: ContractCategory? = ContractCategory.service,
+    val category: ContractCategory? = ContractCategory.SERVICE,
     val customer: CustomerDto? = null,
     val ncrId: String? = null,
     val status: ContractStatus? = null,

@@ -62,7 +62,7 @@ class ContractServiceImpl(
         )
 
         val flowResult = flow.returnValue.getOrThrow()
-        var contractIdentifier: ContractIdentifier? = null
+        var contractIdentifier: ContractIdentifier
         when (flowResult.code) {
             StatusCode.SUCCESS.code -> {
                 contractIdentifier = flowResult.result!!
@@ -70,13 +70,19 @@ class ContractServiceImpl(
                 contractRepository.saveAndFlush(contract.copy(ledgerId = contractIdentifier.ledgerId.toString()))
             }
 
+            StatusCode.NOTHING_TO_UPDATE.code -> {
+                logger.info("Flow aborted: ${flowResult.msg}")
+                contractIdentifier = flowResult.result!!
+                contractRepository.saveAndFlush(contract.copy(ledgerId = contractIdentifier.ledgerId.toString()))
+            }
+
             StatusCode.DUPLICATE_CONTRACT.code -> {
                 logger.info("Flow aborted: ${flowResult.msg}")
-                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: "+flowResult.msg + " " + flowResult.e?.formatMessage())
+                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg + " " + flowResult.e?.formatMessage())
             }
 
             else -> {
-                throw DataIntegrityViolationException("Reason: " + flowResult.code+" Message: "+flowResult.msg)
+                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg)
             }
         }
 
@@ -94,7 +100,7 @@ class ContractServiceImpl(
         return if (flowResult.code == StatusCode.SUCCESS.code) {
             flowResult.result!!.map { it.toContractHistoryDto() }
         } else {
-            throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: "+flowResult.msg + " " + flowResult.e?.formatMessage())
+            throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg + " " + flowResult.e?.formatMessage())
         }
     }
 

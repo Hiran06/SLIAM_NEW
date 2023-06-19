@@ -121,7 +121,7 @@ class SiteBulkImporter(private val siteRepository: SiteRepository, private val c
                                 }
                             } catch (e: Exception) {
                                 failedCount++
-                                executionSummary = "Cause: " + e.message + " # " + e.cause + e.cause?.cause
+                                executionSummary = "Cause: " + e.message + " # " + (e.cause?.let{it.toString() + (it.cause?:"") }?: "")
                                 logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(

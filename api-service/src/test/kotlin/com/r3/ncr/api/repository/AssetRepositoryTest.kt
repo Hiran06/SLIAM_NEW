@@ -31,7 +31,6 @@ open class AssetRepositoryTest: BaseRepository() {
 
     @AfterEach
     fun destroy() {
-        assetRepository.deleteAll()
     }
 
     @Test

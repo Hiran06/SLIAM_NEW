@@ -26,7 +26,6 @@ open class CustomerRepositoryTest : BaseRepository(){
 
     @AfterEach
     fun destroy() {
-        customerRepository.deleteAll()
     }
 
     @Test

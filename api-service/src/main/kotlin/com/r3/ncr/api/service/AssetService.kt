@@ -401,20 +401,34 @@ class AssetServiceImpl(
             StatusCode.SUCCESS.code -> {
                 assetIdentifier = flowResult.result!!
                 logger.info("Flow succeeded for asset id ${assetIdentifier.assetId}")
-                assetRepository.save(modifiedAsset)
-                assetRepository.setLedgerId(assetId, assetIdentifier.ledgerId.toString())
-                assetRepository.updateStatus(assetId, assetIdentifier.status)
+                assetRepository.saveAndFlush(
+                    modifiedAsset.copy(
+                        ledgerId = assetIdentifier.ledgerId.toString(),
+                        status = assetIdentifier.status
+                    )
+                )
                 eventPublisher.publishAssetAuditEvent(assetId)
+            }
+
+            StatusCode.NOTHING_TO_UPDATE.code -> {
+                ContractServiceImpl.logger.info("Flow aborted: ${flowResult.msg}")
+                assetIdentifier = flowResult.result!!
+                assetRepository.saveAndFlush(
+                    modifiedAsset.copy(
+                        ledgerId = assetIdentifier.ledgerId.toString(),
+                        status = assetIdentifier.status
+                    )
+                )
             }
 
             StatusCode.DUPLICATE_ASSET.code -> {
                 logger.info("Flow aborted: ${flowResult.msg}", flowResult.e)
                 assetRepository.updateStatus(assetId, AssetStatus.Rejected)
-                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: "+flowResult.msg + " " + flowResult.e?.formatMessage())
+                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg + " " + flowResult.e?.formatMessage())
             }
 
             else -> {
-                throw DataIntegrityViolationException("Reason: " + flowResult.code+" Message: "+flowResult.msg)
+                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg)
             }
         }
         return assetIdentifier
@@ -954,11 +968,9 @@ class StubAssetService(
     override fun autoMoveAsset(assetId: String, newSite: Site) {
         val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
         if (assetOptional.isPresent) {
-            val contracts = listOf<ContractUniqueId>() //TODO:: get the latest Contract associated to Asset
-            val entitlements = mutableSetOf<Entitlement>() //TODO:: get the latest Entitlement associated to Asset
             val modifiedAsset = assetOptional.get()
-                .copy(site = newSite, autoMoved = true, entitlements = entitlements)
-            onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(contracts = contracts), modifiedAsset, assetId)
+                .copy(site = newSite, autoMoved = true)
+            onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset, assetId)
         } else {
             throw DataIntegrityViolationException("No Such asset exists $assetId")
         }

@@ -1,7 +1,9 @@
 package com.r3.ncr.api.service.import.data
 
+import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ContractCategory
+import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -13,10 +15,12 @@ data class ContractRecord(
     val category: ContractCategory? = null,
     val customerNbr: String? = null,
     val ncrId: String? = null,
-    val contractStatus: ContractStatus? = null,
-    val contractStartDate: LocalDate? = null,
-    val contractEndDate: LocalDate? = null,
+    val contractStatus: String? = null,
+    val contractStartDate: String? = null,
+    val contractEndDate: String? = null,
+
     val serviceNbr: String? = null,
+    val serviceStatus: String? = null,
 
     val subLineProductId: String? = null,
     val subLineStatus: String? = null,
@@ -24,8 +28,8 @@ data class ContractRecord(
     val subLineItemInstanceNbr: String? = null,
     val subLineExternalRefNbr: String? = null,
     val subLineInstalledSiteNbr: String? = null,
-    val subLineStartDate: LocalDate? = null,
-    val subLineEndDate: LocalDate? = null,
+    val subLineStartDate: String? = null,
+    val subLineEndDate: String? = null,
     val subLineTerminationDate: String? = null,
     val subLinePreviousCustomerNbr: String? = null,
     val subLinePreviousSiteNbr: String? = null,
@@ -37,14 +41,22 @@ data class ContractRecord(
 )
 
 
-fun ContractRecord.toModel(id: String, createdBy: String, customer: Customer, contractAssets: MutableSet<ContractAssets>? = null, entitlements: MutableSet<Entitlement>? = null, fileId: String) = Contract(
+fun ContractRecord.toModel(
+    id: String,
+    createdBy: String,
+    customer: Customer,
+    contractAssets: MutableSet<ContractAssets>? = null,
+    entitlements: MutableSet<Entitlement>? = null,
+    fileId: String
+) = Contract(
     id = id,
     contractNbr = contractNbr!!,
     contractModifier = contractModifier!!,
+    category = category,
     ncrId = ncrId,
-    status = contractStatus,
-    startDate = contractStartDate,
-    endDate = contractEndDate,
+    status = ContractStatus.valueOf(contractStatus!!),
+    startDate = contractStartDate?.toLocalDateTime()?.toLocalDate(),
+    endDate = contractEndDate?.toLocalDateTime()?.toLocalDate(),
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = LocalDateTime.now(),
@@ -52,17 +64,22 @@ fun ContractRecord.toModel(id: String, createdBy: String, customer: Customer, co
     isactive = true,
     isdeleted = false,
     customer = customer,
-    assets = contractAssets?:mutableSetOf(),
-    entitlements = entitlements?:mutableSetOf(),
+    assets = contractAssets ?: mutableSetOf(),
+    entitlements = entitlements ?: mutableSetOf(),
     fileId = fileId
 )
 
-fun Contract.toUpdatedModel(modifiedBy: String, status: ContractStatus, contractRecord: ContractRecord, contractAssets: MutableSet<ContractAssets>?, entitlements: MutableSet<Entitlement>?, fileId: String) = this.copy(
-    category = contractRecord.category?:ContractCategory.service,
+fun Contract.toUpdatedModel(
+    modifiedBy: String,
+    status: ContractStatus,
+    contractAssets: MutableSet<ContractAssets>?,
+    entitlements: MutableSet<Entitlement>?,
+    fileId: String
+) = this.copy(
     status = status,
     updatedBy = modifiedBy,
     updatedAt = updatedAt ?: LocalDateTime.now(),
-    assets = contractAssets?:mutableSetOf(),
-    entitlements = entitlements?:mutableSetOf(),
+    assets = contractAssets ?: mutableSetOf(),
+    entitlements = entitlements ?: mutableSetOf(),
     fileId = fileId
 )
