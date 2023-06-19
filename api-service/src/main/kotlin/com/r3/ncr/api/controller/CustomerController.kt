@@ -63,26 +63,35 @@ class CustomerController(private val customerService: CustomerService, private v
                 active = active
             ), pageable)
 
-            val customerProjStatsMap = customerService.listCustomerResourcesStats(customerPage.content.mapNotNull{ it.id })
+            if (customerPage.totalElements.toLong() == 0L) {
+                ResponseEntity(
+                    ErrorResponse(
+                        ErrorCodes.RECORD_NOT_FOUND_ERROR, "No Data Found", "No Data Found"
+                    ), HttpStatus.NOT_FOUND
+                )
+            } else {
+                val customerProjStatsMap =
+                    customerService.listCustomerResourcesStats(customerPage.content.mapNotNull { it.id })
 
-            val headers = HttpHeaders()
-            headers.add("X-Total-Count", customerPage.totalElements.toString())
-            headers.add("X-PAGE-Count", customerPage.totalPages.toString())
-            ResponseEntity(customerPage.content.map { customer ->
-                val customerProjStats = customerProjStatsMap[customer.id]
-                if (customerProjStats == null) {
-                    customer.toCustomerDto()
-                } else {
-                    customer.toCustomerDto(
-                        assetCount = customerProjStats.assetCount,
-                        siteCount = customerProjStats.siteCount,
-                        contractCount = customerProjStats.contractCount,
-                        autoMovedAssetCount = customerProjStats.autoMovedAssetCount,
-                        actionRequiredAssetCount = customerProjStats.actionRequiredAssetCount,
-                        serviceMismatchAssetCount = customerProjStats.serviceMismatchAssetCount
-                    )
-                }
-            }, headers, HttpStatus.OK)
+                val headers = HttpHeaders()
+                headers.add("X-Total-Count", customerPage.totalElements.toString())
+                headers.add("X-PAGE-Count", customerPage.totalPages.toString())
+                ResponseEntity(customerPage.content.map { customer ->
+                    val customerProjStats = customerProjStatsMap[customer.id]
+                    if (customerProjStats == null) {
+                        customer.toCustomerDto()
+                    } else {
+                        customer.toCustomerDto(
+                            assetCount = customerProjStats.assetCount,
+                            siteCount = customerProjStats.siteCount,
+                            contractCount = customerProjStats.contractCount,
+                            autoMovedAssetCount = customerProjStats.autoMovedAssetCount,
+                            actionRequiredAssetCount = customerProjStats.actionRequiredAssetCount,
+                            serviceMismatchAssetCount = customerProjStats.serviceMismatchAssetCount
+                        )
+                    }
+                }, headers, HttpStatus.OK)
+            }
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
