@@ -31,6 +31,7 @@ import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
+import ClientAssetTable from '../ClientAssetTable/ClientAssetTable';
 import ClientSitesTable from '../ClientSitesTable/ClientSitesTable';
 
 const { Dragger } = Upload;
@@ -182,8 +183,7 @@ const ClientAssets = () => {
               </Button>
             </div>
           </Col>
-          <NCRAssetTable
-            tableData={data!}
+          <ClientAssetTable
             tableAction={getSingleAssetView}
             tableTitle="Assets"
             isCustomer

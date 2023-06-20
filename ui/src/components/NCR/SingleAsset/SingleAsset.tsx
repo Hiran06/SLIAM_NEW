@@ -348,10 +348,8 @@ const SingleAsset = () => {
             </li>
             <li>
               <p>
-                <span>Address: </span>
-                {singleAsset?.site?.addressLine1}, {singleAsset?.site?.city},{' '}
-                {singleAsset?.site?.state},{singleAsset?.site?.postalCode},{' '}
-                {singleAsset?.site?.country}
+                <span>Location: </span>
+                {singleAsset?.site?.name}
               </p>
             </li>
             <li>

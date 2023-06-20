@@ -13,20 +13,22 @@ import {
 import { Card, Tag } from 'antd';
 import { useNavigate, useLocation } from 'react-router-dom';
 
-import './NCRClientHome.scss';
+import './ClientHome.scss';
 
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../../models/CustomerType';
-import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
+import ClientAssetTable from '../ClientAssetTable/ClientAssetTable';
 
-const NCRClientHome = () => {
+const ClientHome = () => {
   const { singleClient } = useClient();
+  const { auth } = useAuth();
   const [assetPending, setAssetPending] = useState('0');
-  const [tableFilter, setTableFilter] = useState('serviceMismatched=true');
+  const [tableFilter, setTableFilter] = useState('actionRequired=true');
   const navigate = useNavigate();
   const location = useLocation();
-  const [tableTitle, setTableTitle] = useState('Revenue Leakage');
+  const [tableTitle, setTableTitle] = useState('Action Required');
   const [customerData, setCustomerData] = useState<CustomerType>();
   const lastSegment = location.pathname.split('/').pop();
   const axiosPrivate = useAxiosPrivate();
@@ -85,32 +87,12 @@ const NCRClientHome = () => {
     <>
       <div className="dashboard-tiles">
         <Card
-          title="Revenue Leaks"
-          className="leaks-card"
-          onClick={() =>
-            setTableFilterByStatus({
-              value: 'Revenue Leakage',
-              name: 'serviceMismatched=true',
-            })
-          }
-          extra={
-            <Tag color="volcano" className="custom-tag">
-              <DollarCircleOutlined />
-            </Tag>
-          }
-        >
-          <p className="status-title">
-            {customerData?.serviceMismatchAssetCount}{' '}
-          </p>
-        </Card>
-
-        <Card
           title="Auto Moved Assets"
           className="moved-card"
           onClick={() =>
             setTableFilterByStatus({
               value: 'Auto Moved Assets',
-              name: 'status=AutoMoved',
+              name: 'autoMoved=true',
             })
           }
           extra={
@@ -127,7 +109,7 @@ const NCRClientHome = () => {
           onClick={() =>
             setTableFilterByStatus({
               value: 'Action Required Assets',
-              name: 'status=ActionRequired',
+              name: 'actionRequired=true',
             })
           }
           extra={
@@ -178,7 +160,7 @@ const NCRClientHome = () => {
         </Card>
       </div>
       <br />
-      <NCRAssetTable
+      <ClientAssetTable
         tableTitle={tableTitle}
         tableAction={getSingleAssetView}
         isCustomer
@@ -188,4 +170,4 @@ const NCRClientHome = () => {
   );
 };
 
-export default NCRClientHome;
+export default ClientHome;

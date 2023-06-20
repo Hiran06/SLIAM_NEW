@@ -17,7 +17,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import Dragger from 'antd/lib/upload/Dragger';
-import { QueryClient, useQuery } from 'react-query';
+import { useQueryClient, useQuery } from 'react-query';
 
 import CSVService from '../../../APIServices/CSVService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
@@ -37,7 +37,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const axiosPrivate = useAxiosPrivate();
-  const queryClient = new QueryClient();
+  const queryClient = useQueryClient();
 
   const [exeUploadButtonLoading, setExeUploadButtonLoading] = useState(false);
   const [downloadSourceFileButtonLoading, setUploadsourceFileButtonLoading] =
@@ -93,7 +93,6 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       })
         .then((res) => {
           options.onSuccess(res, options.file);
-          queryClient.invalidateQueries('recentUploads');
         })
         .catch((err) => {
           options.onError(err, options.file);
@@ -106,7 +105,11 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       }
       if (status === 'done') {
         message.success(`${info.file.name} file uploaded successfully.`);
-        queryClient.invalidateQueries('recentUploads');
+        queryClient.invalidateQueries(['recentUploads']);
+        queryClient.invalidateQueries(['assets']);
+        queryClient.invalidateQueries(['customers']);
+        queryClient.invalidateQueries(['contracts']);
+        queryClient.invalidateQueries(['sites']);
         setCurrentUploads([
           ...currentUploads,
           { name: info.file.name, fileData: info.file.response.data },

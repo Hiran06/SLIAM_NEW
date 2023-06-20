@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { InboxOutlined } from '@ant-design/icons';
 import { UploadProps, message, Select, Collapse } from 'antd';
 import Dragger from 'antd/lib/upload/Dragger';
+import { useQueryClient } from 'react-query';
 
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 
@@ -14,7 +15,7 @@ interface Props {
 const CSVUploader: React.FC<Props> = ({ sliam }) => {
   const [uploadFileType, setUploadFileType] = React.useState('Select Field');
   const axiosPrivate = useAxiosPrivate();
-
+  const queryClient = useQueryClient();
   const props: UploadProps = {
     name: 'file',
     multiple: false,
@@ -42,6 +43,11 @@ const CSVUploader: React.FC<Props> = ({ sliam }) => {
       }
       if (status === 'done') {
         message.success(`${info.file.name} file uploaded successfully.`);
+        queryClient.invalidateQueries(['recentUploads']);
+        queryClient.invalidateQueries(['assets']);
+        queryClient.invalidateQueries(['customers']);
+        queryClient.invalidateQueries(['contracts']);
+        queryClient.invalidateQueries(['sites']);
       } else if (status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }

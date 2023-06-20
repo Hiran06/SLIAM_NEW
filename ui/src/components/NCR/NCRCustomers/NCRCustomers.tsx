@@ -79,6 +79,7 @@ const NCRCustomers = () => {
         'Customer created successfully'
       );
       queryClient.invalidateQueries('customers');
+      setAddNewCustomerOpen(false);
     },
     onError: (error: any) => {
       openNotificationWithIcon(
@@ -96,6 +97,7 @@ const NCRCustomers = () => {
 
   return (
     <Row gutter={16}>
+      {contextHolder}
       <Col span={24}>
         <div className="cta-toolbar">
           <Button
@@ -140,8 +142,6 @@ const NCRCustomers = () => {
           </>
         }
       >
-        {contextHolder}
-
         <form id="createCustomer" onSubmit={handleSubmit(onSubmit)}>
           <Form.Item
             label={

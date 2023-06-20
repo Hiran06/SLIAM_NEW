@@ -28,6 +28,7 @@ import AssetService from '../../../APIServices/AssetService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
+import { convertDate } from '../../../utils/ConvertDate';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 
@@ -84,7 +85,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const [filters, setFilters] = useState(tableFilter || '');
+  const [filters, setFilters] = useState('');
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Active' },
     { id: 'PendingApproval', value: 'Pending Approval' },
@@ -102,11 +103,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     { id: 'contractNbr', value: 'Contract Number' },
     { id: 'status', value: 'Status' },
   ];
-
-  const convertDate = (d: string) => {
-    const p = d.split('T')[0].split('-');
-    return +(p[0] + p[1] + p[2]);
-  };
 
   const openViewContracts = (contractData: [ContractType], id: string) => {
     setAssetContracts(contractData);
@@ -407,7 +403,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     setSelectSearchTerms(value);
     setIsSubField(false);
     setSearchFieldSub('');
-    console.log(value, 'value');
   };
 
   useEffect(() => {
@@ -421,7 +416,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
       setSearchValue('');
-      console.log(searchField, 'searchField');
     } else {
       setIsSubField(false);
       setSearchFieldSub('Select Field');

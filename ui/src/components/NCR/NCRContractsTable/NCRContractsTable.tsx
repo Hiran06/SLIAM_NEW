@@ -198,7 +198,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   // );
 
   const { data: contracts, isLoading } = useQuery(
-    ['contract', page, size, filters],
+    ['contracts', page, size, filters],
     () => ContractService.getContracts(page, size, filters)
   );
 

@@ -23,6 +23,7 @@ const App = () => {
         refetchOnWindowFocus: false,
         retry: false,
         staleTime: 1000 * 60 * 60 * 24,
+        enabled: true,
       },
     },
   });

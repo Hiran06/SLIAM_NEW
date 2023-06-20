@@ -5,6 +5,7 @@ import CSVManagement from '../components/CSVManagement/CSVManagement';
 import DataManagement from '../components/DataManagement/DataManagement';
 import NCRAssets from '../components/NCR/NCRAssets/NCRAssets';
 import NCRClientDashboard from '../components/NCR/NCRClientDashboard/NCRClientDashboard';
+import NCRClientHome from '../components/NCR/NCRClientHome/NCRClientHome';
 import NCRContracts from '../components/NCR/NCRContracts/NCRContracts';
 import NCRCustomers from '../components/NCR/NCRCustomers/NCRCustomers';
 import NCRHome from '../components/NCR/NCRHome/NCRHome';
@@ -13,10 +14,10 @@ import SingleAssetNCR from '../components/NCR/SingleAsset/SingleAsset';
 import ClientAssets from '../components/NCRClient/ClientAssets/ClientAssets';
 import SingleAssetClient from '../components/NCRClient/ClientAssets/SingleAssetClient';
 import ClientContracts from '../components/NCRClient/ClientContracts/ClientContracts';
+import ClientHome from '../components/NCRClient/ClientHome/ClientHome';
 import ClientSingleSite from '../components/NCRClient/ClientSingleSite/ClientSingleSite';
 import ClientSites from '../components/NCRClient/ClientSites/ClientSites';
 import ClientUserProfileWrapper from '../components/NCRClient/ClientUserProfile/ClientUserProfileWrapper';
-import NCRClientHome from '../components/NCRClient/NCRClientHome/NCRClientHome';
 import SingleClientContract from '../components/NCRClient/SingleClientContract/SingleClientContract';
 
 export const routeType = {
@@ -122,7 +123,7 @@ export const NCRClientRoutes: Routes[] = [
   },
   {
     path: ROUTES.DASHBOARD_NCR_CLIENT,
-    element: <NCRClientHome />,
+    element: <ClientHome />,
     routeType: routeType.ncrClient,
   },
   {

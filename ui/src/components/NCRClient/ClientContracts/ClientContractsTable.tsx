@@ -1,23 +1,28 @@
 /* eslint-disable react/no-unused-prop-types */
 import React, { useEffect, useState } from 'react';
 
+import { CloseCircleOutlined } from '@ant-design/icons/lib/icons';
 import {
   Button,
   Row,
   Col,
   Card,
-  Space,
   Table,
   TablePaginationConfig,
   Tag,
+  Select,
+  Input,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { FilterValue } from 'antd/lib/table/interface';
+import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
-import { useClient } from '../../../Context/ClientContextProvider';
+import ContractService from '../../../APIServices/ContractService';
+import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
+import { CustomerType } from '../../../models/CustomerType';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -27,70 +32,51 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData: ContractType[];
+  tableData?: ContractType[];
+  searchFields?: { id: string; value: string }[];
+  isCustomer?: boolean;
 }
 
-const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
-  const { singleClient } = useClient();
-  const [data, setData] = useState<ContractType[]>(tableData!);
-  const [addNewContractOpen, setAddNewContractOpen] = useState(false);
+const ClientContractsTable: React.FC<tableDataProps> = ({
+  tableData,
+  searchFields,
+  isCustomer,
+}) => {
+  const [searchField, setSearchField] = useState('Select Field');
+  const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
+  const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
+  const { Search } = Input;
+  const { Option } = Select;
+  const clientID = sessionStorage.getItem('customer');
+  const [disableSearch, setDisableSearch] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const { auth } = useAuth();
+  const navigate = useNavigate();
   const axiosPrivate = useAxiosPrivate();
-
   const [dropdownItems, setDropdownItems] = useState([
-    'Initialized',
-    'Active',
-    'Pending Approval',
-    'Issue',
+    { id: 'ACTIVE', value: 'Active' },
+    { id: 'EXPIRED', value: 'Expired' },
+    { id: 'TERMINATED', value: 'Terminated' },
+    { id: 'HOLD', value: 'Hold' },
   ]);
 
-  const [loading, setLoading] = useState(false);
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
-
-  const navigate = useNavigate();
-
-  const getSingleContractView = (contractID: string) => {
-    navigate(contractID);
-  };
-
-  const fetchAssetTableData = async (pageParams: any) => {
-    setLoading(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `contracts?customerId=${singleClient?.id as string}`,
-        params: {
-          page: pageParams.current - 1,
-          size: pageParams.pageSize,
-        },
-      }).then((response) => {
-        setData(response.data);
-        setLoading(false);
-        setTableParams({
-          pagination: {
-            current: pageParams.current,
-            pageSize: pageParams.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      });
-    } catch (error: any) {
-      console.log(error);
-      setLoading(false);
-    }
-  };
-  useEffect(() => {
-    fetchAssetTableData(tableParams.pagination);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tableData]);
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(10);
+  const [filters, setFilters] = useState('');
 
   const convertDate = (d: string) => {
     const p = d.split('/');
     return +(p[2] + p[1] + p[0]);
+  };
+
+  const getSingleContractView = (contractID: string, customerID: string) => {
+    if (isCustomer && auth.roles.includes('ncr-admin')) {
+      navigate(`/ncr/customers/${clientID}/contracts/${contractID}`);
+    } else if (auth.roles.includes('ncr-admin')) {
+      navigate(`/ncr/contracts/${contractID}`);
+    } else if (auth.roles.includes('ncr-client')) {
+      navigate(`/dashboard/contracts/${contractID}`);
+    }
   };
 
   const columns: ColumnsType<ContractType> = [
@@ -98,23 +84,53 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Contract Number',
       dataIndex: 'contractNbr',
       key: 'contractNbr',
-      render: (text) => <span>{text}</span>,
+      render: (text) => <p>{text}</p>,
     },
     {
-      title: 'Category',
-      dataIndex: 'category',
-      key: 'category',
+      title: 'Contract Modifier',
+      dataIndex: 'contractModifier',
+      key: 'contractModifier',
+      render: (text) => <p>{text}</p>,
+    },
+    {
+      title: 'Auto Updates',
+      dataIndex: 'autoUpdated',
+      key: 'autoUpdated',
+      render: (_, record) => {
+        const color = 'green';
+        const text = 'No Updates';
+        if (record.autoUpdated) {
+          return (
+            <Tag
+              color="blue"
+              key={record.id}
+              className="asset-approval-link"
+              onClick={() => getSingleContractView(record.id!, clientID!)}
+            >
+              Auto Updates
+            </Tag>
+          );
+        }
+
+        return (
+          <Tag color={color} key={record.id}>
+            {text}
+          </Tag>
+        );
+      },
     },
     {
       title: 'Customer',
       dataIndex: 'customer',
       key: 'customer',
-      render: (customer) => <span>{customer.customerName}</span>,
+      render: (customer: CustomerType) => <span>{customer?.customerName}</span>,
     },
     {
       title: 'Start Date',
       dataIndex: 'startDate',
       key: 'startDate',
+      sortDirections: ['descend', 'ascend'],
+      responsive: ['lg'],
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
@@ -125,6 +141,8 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'End Date',
       dataIndex: 'endDate',
       key: 'endDate',
+      sortDirections: ['descend', 'ascend'],
+      responsive: ['lg'],
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
@@ -135,29 +153,14 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-      filters: [
-        ...dropdownItems.map((item) => ({
-          text: item,
-          value: item,
-        })),
-      ],
-      filterMode: 'menu',
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) => record.status.startsWith(value),
       render: (text, { status }) => {
         let color = 'green';
-        if (status === 'Rejected') {
+        text = 'Active';
+        if (status === 'Expired') {
           color = 'volcano';
         }
-        if (status === 'Pending') {
+        if (status === 'PendingApproval') {
           color = 'yellow';
-        }
-        if (status === 'service change') {
-          color = 'blue';
-        }
-        if (status === 'Initialized') {
-          color = 'cyan';
         }
         return (
           <Tag color={color} key={status}>
@@ -169,10 +172,10 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
     {
       title: 'Action',
       key: 'action',
-      render: (_, record) => (
+      render: (_, record: any) => (
         <Button
           type="primary"
-          onClick={() => getSingleContractView(record.id!)}
+          onClick={() => getSingleContractView(record.id!, clientID!)}
           size="small"
         >
           View
@@ -180,16 +183,148 @@ const ClientContractsTable: React.FC<tableDataProps> = ({ tableData }) => {
       ),
     },
   ];
+
+  const { data: contracts, isLoading } = useQuery(
+    ['contracts', page, size, filters],
+    () =>
+      axiosPrivate({
+        method: 'GET',
+        url: `/contracts?customerId=${sessionStorage.getItem('customer')}&${
+          filters || ''
+        }`,
+        params: {
+          page,
+          size,
+        },
+      })
+  );
+
+  // const { data: contracts, isLoading } = useQuery(
+  //   ['contracts', page, size, filters],
+  //   () => ContractService.getContracts(page, size, filters)
+  // );
+
+  const handleSearch = (e: any) => {
+    const encodedValue = encodeURIComponent(e.trim());
+    setFilters(`${searchField}=${encodedValue}`);
+  };
+
+  const handleChange = (pagination: any) => {
+    setPage(pagination.current - 1);
+    setSize(pagination.pageSize);
+  };
+
+  const setSearchTerms = (value: string) => {
+    setSearchFieldSub(value);
+    if (searchField === 'status') {
+      setFilters(`${searchField}=${value}`);
+    } else {
+      setFilters(``);
+    }
+  };
+
+  useEffect(() => {
+    if (searchField === 'status') {
+      setSearchFieldSub('Select Field');
+      setDisableSearch(true);
+      setSearchValue('');
+    } else {
+      setSearchFieldSub('Select Field');
+      setSelectSearchTerms('');
+      setDisableSearch(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchField]);
+
+  const setMainSearchTerms = (value: string) => {
+    setSearchField(value);
+    setSelectSearchTerms(value);
+    setSearchFieldSub('');
+  };
+
+  const selectBefore = (
+    <>
+      <Select
+        defaultValue="Select Field"
+        placeholder="Select Field"
+        value={searchField}
+        onChange={(e) => setMainSearchTerms(e)}
+        style={{ width: 200 }}
+      >
+        {searchFields?.map((item) => {
+          return (
+            <Option key={item.id} value={item.id}>
+              {item.value}
+            </Option>
+          );
+        })}
+      </Select>
+      {searchField === 'status' && (
+        <>
+          <Select
+            defaultValue="Select Field"
+            placeholder="Select Field"
+            value={searchFieldSub}
+            onChange={(e) => setSearchTerms(e)}
+            style={{ width: 200 }}
+          >
+            {dropdownItems?.map((item) => {
+              return (
+                <Option key={item.id} value={item.id}>
+                  {item.value}
+                </Option>
+              );
+            })}
+          </Select>
+          <Button
+            type="primary"
+            size="small"
+            className="clear-button"
+            onClick={() => {
+              setSearchValue('');
+              setFilters('');
+              setSearchField('Select Field');
+              setSearchFieldSub('Select Field');
+              setDisableSearch(false);
+            }}
+          >
+            Clear Filter
+            <CloseCircleOutlined />
+          </Button>
+        </>
+      )}
+    </>
+  );
   return (
     <Row className="h-full">
       <Col span={24}>
-        <Card title="Contracts" className="h-full" id="client-contracts">
+        <Card title="Contracts" className="h-full">
+          <div className="search-bar">
+            <Search
+              addonBefore={selectBefore}
+              placeholder="Search"
+              value={searchValue}
+              className={`${disableSearch ? 'disabled' : ''}`}
+              enterButton="Search"
+              onChange={(e) => setSearchValue(e.target.value)}
+              size="large"
+              allowClear
+              onSearch={(e) => handleSearch(e)}
+            />
+          </div>
+          <br />
           <Table
             columns={columns}
             rowKey={(record) => record.id!}
-            dataSource={data}
-            pagination={tableParams.pagination}
-            loading={loading}
+            dataSource={contracts?.data}
+            loading={isLoading}
+            onChange={handleChange}
+            pagination={{
+              defaultPageSize: 10,
+              total: Number(contracts?.headers['x-total-count']),
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+            }}
           />
         </Card>
       </Col>

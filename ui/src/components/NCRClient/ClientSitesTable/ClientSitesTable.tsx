@@ -258,18 +258,10 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
 
   const fetchSiteTableData = async (pageParams: any, filters?: any) => {
     setLoadingTable(true);
-    let apiPath: string;
-    if (siteSelector && isCustomer) {
-      apiPath = `?customerId=${customerId}`;
-    } else if (siteSelector) {
-      apiPath = ``;
-    } else {
-      apiPath = `?customerId=${customerId}`;
-    }
     try {
       axiosPrivate({
         method: 'GET',
-        url: `sites${apiPath}`,
+        url: `sites?customerId=${customerId}`,
         params: {
           filters,
           page: pageParams.current - 1,

@@ -28,6 +28,7 @@ import { AssetType } from '../../../models/AssetType';
 import ClientSitesTable from '../../NCRClient/ClientSitesTable/ClientSitesTable';
 import SiteSelector from '../../SiteSelector/SiteSelector';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
+
 import './NCRAssets.scss';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
@@ -49,6 +50,7 @@ const NCRAssets = () => {
     setValue,
     handleSubmit,
     control,
+    getValues,
     reset,
     formState: { errors, isSubmitSuccessful, isValid },
   } = useForm({
@@ -99,6 +101,7 @@ const NCRAssets = () => {
         'Asset Created Successfully',
         'Asset has been created successfully'
       );
+      setAddNewAssetOpen(false);
       queryClient.invalidateQueries('assets');
     },
     onError: (error: any) => {
@@ -131,6 +134,7 @@ const NCRAssets = () => {
 
   return (
     <Row gutter={16}>
+      {contextHolder}
       <Col span={24}>
         <div className="cta-toolbar">
           <Button
@@ -169,14 +173,13 @@ const NCRAssets = () => {
               disabled={!isValid}
               loading={createLoading}
               style={{ marginLeft: '10px' }}
+              onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
             >
               Create Asset
             </Button>
           </>
         }
       >
-        {contextHolder}
-
         <form id="createAsset" onSubmit={handleSubmit(onSubmit)}>
           <Form.Item
             label={
@@ -433,6 +436,7 @@ const NCRAssets = () => {
       <Modal
         title="Select Site"
         open={openSearchModal}
+        destroyOnClose
         onCancel={() => setOpenSearchModal(false)}
         width="80%"
         footer={[
@@ -445,7 +449,12 @@ const NCRAssets = () => {
           </Button>,
         ]}
       >
-        <ClientSitesTable tableAction={selectSiteForForm} siteSelector />
+        <ClientSitesTable
+          tableAction={selectSiteForForm}
+          customerId={getValues('customer.id')!}
+          siteSelector
+          isCustomer
+        />
       </Modal>
     </Row>
   );
