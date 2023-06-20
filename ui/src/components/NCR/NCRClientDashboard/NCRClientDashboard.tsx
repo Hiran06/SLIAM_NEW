@@ -94,7 +94,10 @@ const NCRClientDashboard: React.FC = () => {
         <div className="client-dashboard">
           <Row>
             <Col span={24} className="client-header" id="clientNav">
-              <h1 className="page-title">{singleClient?.customerName}</h1>
+              <span>
+                <h1 className="page-title">{singleClient?.customerName}</h1>
+                <h2>{singleClient?.customerNbr}</h2>
+              </span>
             </Col>
             <Col span={24}>
               <Menu

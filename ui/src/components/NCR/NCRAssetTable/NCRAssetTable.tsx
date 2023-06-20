@@ -268,42 +268,16 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'New Contract Needed',
-      dataIndex: 'contractNeeded',
-      key: 'contractNeeded',
-      responsive: ['lg'],
-      render: (
-        text,
-        { contracts, id, assetServiceStatus, endDate, updatedAt }
-      ) => {
-        if (assetServiceStatus === 'Expired') {
-          if (convertDate(endDate) < convertDate(updatedAt)) {
-            return (
-              <Tag color="volcano" key={id}>
-                New Contract Needed
-              </Tag>
-            );
-          }
-          // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
-          if (contracts?.length! < 1) {
-            return (
-              <Tag color="volcano" key={id}>
-                New Contract Needed
-              </Tag>
-            );
-          }
-          return (
-            <Tag color="green" key={id}>
-              Not Needed
-            </Tag>
-          );
-        }
-        return (
-          <Tag color="green" key={id}>
-            Not Needed
-          </Tag>
-        );
-      },
+      title: 'NCR Site ID',
+      dataIndex: 'ncrSiteId',
+      key: 'ncrSiteId',
+      render: (_, record: AssetType) => record.site.ncrSiteId,
+    },
+    {
+      title: 'Site Name',
+      dataIndex: 'name',
+      key: 'name',
+      render: (_, record: AssetType) => record.site.name,
     },
     {
       title: 'Status',

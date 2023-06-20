@@ -213,9 +213,9 @@ const SingleAsset = () => {
       if (contracts.length! < 1) {
         return <Tag color="volcano">New Contract Needed</Tag>;
       }
-      return <Tag color="green">Not Needed</Tag>;
+      return <Tag color="white"> </Tag>;
     }
-    return <Tag color="green">Not Needed</Tag>;
+    return <Tag color="white"> </Tag>;
   };
 
   const viewSingleCustomer = (customer: string, asset: string) => {
@@ -258,6 +258,9 @@ const SingleAsset = () => {
         <Card title="Asset Information">
           <ul className="AssetPropsList">
             <li>
+              <p>{newContractNeeded(singleAsset?.contracts)}</p>
+            </li>
+            <li>
               <p>
                 <span>Active: </span>
                 {singleAsset?.active ? (
@@ -299,14 +302,14 @@ const SingleAsset = () => {
             </li>
             <li>
               <p>
-                <span>New Contract Needed: </span>
-                {newContractNeeded(singleAsset?.contracts)}
+                <span>NCR Site ID: </span>
+                {singleAsset?.site?.ncrSiteId}
               </p>
             </li>
             <li>
               <p>
-                <span>Site ID: </span>
-                {singleAsset?.site?.id}
+                <span>Site Name: </span>
+                {singleAsset?.site?.name}
               </p>
             </li>
             <li>
