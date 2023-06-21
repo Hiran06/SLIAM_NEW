@@ -3,6 +3,7 @@ package com.r3.ncr.api.dto
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.asset.ContractUniqueId
+import net.corda.core.identity.CordaX500Name
 import java.time.LocalDateTime
 import java.util.*
 
@@ -16,7 +17,7 @@ data class AssetHistoryDto (
     val site: SiteDto?,
     val serviceProviderId: String? = null,
     val softwareKeyId: String?,
-    val actionOwner: String,
+    val actionOwner: CordaX500Name,
     val updatedAt: LocalDateTime?,
 
     val retired: Boolean = false,

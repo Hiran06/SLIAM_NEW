@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.cordapp.states.asset.AssetProposalAction
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.ContractUniqueId
+import net.corda.core.identity.CordaX500Name
 import java.time.LocalDateTime
 import java.util.*
 
@@ -15,7 +16,7 @@ data class AssetProposalDto (
     val customer: CustomerDto?,
     val site: SiteDto?,
     val softwareKeyId: String?,
-    val actionOwner: String,
+    val actionOwner: CordaX500Name,
     val action: AssetProposalAction,
     val createdAt: LocalDateTime,
     val serviceProviderId: String? = null,
@@ -32,7 +33,7 @@ data class AssetProposalDto (
 data class AssetProposalActivityDto (
 
     val status: AssetProposalStatus,
-    val actionOwner: String,
+    val actionOwner: CordaX500Name,
     val action: AssetProposalAction,
     val createdAt: LocalDateTime,
     val rejectionReason: String? = null

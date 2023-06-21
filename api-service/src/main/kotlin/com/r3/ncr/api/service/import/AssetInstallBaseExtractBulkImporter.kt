@@ -4,6 +4,7 @@ import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
+import com.r3.ncr.api.extensions.ValidationRule
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.extensions.validate
@@ -71,12 +72,8 @@ class AssetInstallBaseExtractBulkImporter(
                                 val serialNbr = csvRecord.get(SerialNumber)
                                 val customerNbr = csvRecord.get(PartyNumber)
                                 val currentSiteNbr = csvRecord.get(CurrentLocationSiteNumber)
-
                                 val installedAtAddress = csvRecord.get(InstalledAtAddress)
-                                val installedTs = if (!csvRecord.get(InstalledDate).isNullOrBlank()) csvRecord.get(
-                                    InstalledDate
-                                ).toLocalDateTime(arrayOf("dd-MMM-yyyy")) else null
-
+                                val installedTs = csvRecord.get(InstalledDate)
                                 val serviceTag = csvRecord.get(ServiceTag)
                                 val softwareKeyNbr = csvRecord.get(SoftwareKeyNumber)
                                 val previousCustomerNbr = csvRecord.get(PreviousCustomerNumber)
@@ -100,11 +97,18 @@ class AssetInstallBaseExtractBulkImporter(
                                 )
 
                                 if (validateRecord(assetRecord)) {
-                                    val customer = customerRepository.findByCustomerNbr(assetRecord.customerNbr!!)
-                                        ?: throw DataIntegrityViolationException("Customer either deleted or doesn't exists with customerNbr ${assetRecord.customerNbr}")
-                                    val site = siteRepository.findByNcrSiteIdAndCustomerNbr(
-                                        assetRecord.siteNbr!!, assetRecord.customerNbr
-                                    )
+                                    val customer = if (!assetRecord.customerNbr.isNullOrBlank()) {
+                                        assetRecord.customerNbr?.let { customerRepository.findByCustomerNbr(assetRecord.customerNbr) }
+                                    } else null
+
+                                    val site = if (!assetRecord.customerNbr.isNullOrBlank()) {
+                                        assetRecord.siteNbr?.let {
+                                            siteRepository.findByNcrSiteIdAndCustomerNbr(
+                                                assetRecord.siteNbr, assetRecord.customerNbr!!
+                                            )
+                                        }
+                                    } else null
+
                                     val asset = assetRepository.findByItemInstance(itemInstanceNbr)
                                     val assetModel = if (asset != null) {
                                         asset.toUpdatedModel(
@@ -122,7 +126,7 @@ class AssetInstallBaseExtractBulkImporter(
                                             modifiedBy,
                                             AssetStatus.Initialized,
                                             customer,
-                                            site!!,
+                                            site,
                                             mutableSetOf(),
                                             fileId
                                         )
@@ -182,15 +186,17 @@ class AssetInstallBaseExtractBulkImporter(
                 ), assetRecord.customerNbr.validate(
                     fieldName = "Customer Nbr", maxLen = 12, minLen = 2
                 ), assetRecord.siteNbr.validate(
-                    fieldName = "CurrentSiteNbr", maxLen = 15, minLen = 3
+                    fieldName = "Current Location Site Number", maxLen = 15, minLen = 3
                 ), assetRecord.installedAtAddress.validate(
-                    fieldName = "installedAtAddress", maxLen = 200
+                    fieldName = "Installed At Address", maxLen = 200
                 ), assetRecord.serviceTag.validate(
                     fieldName = "serviceTag", maxLen = 40
                 ), assetRecord.previousCustomerNbr.validate(
-                    fieldName = "serviceTag", maxLen = 12, minLen = 2
+                    fieldName = "Previous Customer Number", maxLen = 12, minLen = 2
                 ), assetRecord.previousSiteNbr.validate(
                     fieldName = "previousSiteNbr", maxLen = 15, minLen = 3
+                ), assetRecord.installedTs.validate(
+                    fieldName = "Installed Date", rules = listOf(ValidationRule.Date)
                 )
             ).filter { it.message.isNotEmpty() }.joinToString { it.message })
 

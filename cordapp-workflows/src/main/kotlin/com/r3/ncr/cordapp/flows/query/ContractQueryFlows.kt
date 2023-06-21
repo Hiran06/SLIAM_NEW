@@ -3,38 +3,59 @@ package com.r3.ncr.cordapp.flows.query
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
-import com.r3.ncr.cordapp.services.asset.AssetFinderService
 import com.r3.ncr.cordapp.services.contract.ContractFinderService
-import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.contract.ContractState
 import net.corda.core.flows.FlowLogic
 import net.corda.core.flows.StartableByRPC
+import net.corda.core.node.services.Vault
+import net.corda.core.node.services.vault.PageSpecification
 
-object ContractQueryFlows{
+object ContractQueryFlows {
     @StartableByRPC
-    class ContractQueryFlows(private val contractId: String): FlowLogic<FlowResult<ContractState?>>() {
+    class GetContractById(private val contractId: String) : FlowLogic<FlowResult<ContractState?>>() {
 
         @Suspendable
         override fun call(): FlowResult<ContractState?> {
             val finderService = serviceHub.cordaService(ContractFinderService::class.java)
             val contract: ContractState? = finderService.getContractState(contractId = contractId)
-            return if(contract != null) FlowResult.Success(contract)
+            return if (contract != null) FlowResult.Success(contract)
             else FlowResult.Error(statusCode = StatusCode.NO_SUCH_ASSET)
         }
     }
 
     @StartableByRPC
-    class ListActivityHistoryByContractId(private val contractId: String, private val filterMap: Map<String, String>): FlowLogic<FlowResult<List<ContractState>>>() {
+    class ListActivityHistoryByContractId(
+        private val contractId: String,
+        private val filterMap: Map<String, String>,
+        private val pageSpecification: PageSpecification
+    ) : FlowLogic<FlowResult<Vault.Page<ContractState>>>() {
         @Suspendable
-        override fun call(): FlowResult<List<ContractState>> {
+        override fun call(): FlowResult<Vault.Page<ContractState>> {
             val finderService = serviceHub.cordaService(ContractFinderService::class.java)
-            val contractStateList: List<ContractState>? = finderService.findHistoryByContractIdAndFilter(contractId, filterMap)
-            return if(contractStateList != null){
-                FlowResult.Success(contractStateList)
-            }else{
-                FlowResult.Success(emptyList())
-            }
+            return FlowResult.Success(
+                finderService.findHistoryByContractIdAndFilter(
+                    contractId,
+                    filterMap,
+                    pageSpecification
+                )
+            )
         }
+    }
 
+    @StartableByRPC
+    class ListContractsByFilters(
+        private val filterMap: Map<String, String>,
+        private val pageSpecification: PageSpecification
+    ) : FlowLogic<FlowResult<Vault.Page<ContractState>>>() {
+        @Suspendable
+        override fun call(): FlowResult<Vault.Page<ContractState>> {
+            val finderService = serviceHub.cordaService(ContractFinderService::class.java)
+            return FlowResult.Success(
+                finderService.findAllByFilter(
+                    filterMap,
+                    pageSpecification
+                )
+            )
+        }
     }
 }

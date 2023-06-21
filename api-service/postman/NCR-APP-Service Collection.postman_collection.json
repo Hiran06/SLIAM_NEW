@@ -768,7 +768,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/sites?page=0&size=10&customerId=&status&ncrSiteId&customerId&customerNbr&branchNo",
+							"raw": "{{url}}/sites?page=0&size=10&status&ncrSiteId&customerId=&customerNbr&branchNo",
 							"host": [
 								"{{url}}"
 							],
@@ -785,10 +785,6 @@
 									"value": "10"
 								},
 								{
-									"key": "customerId",
-									"value": ""
-								},
-								{
 									"key": "status",
 									"value": null
 								},
@@ -798,7 +794,7 @@
 								},
 								{
 									"key": "customerId",
-									"value": null
+									"value": ""
 								},
 								{
 									"key": "customerNbr",
@@ -930,7 +926,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"Test manufacturer\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"Test Corp\",\n    \"scanLatitude\":\"16.903257\",\n    \"scanLongitude\":\"-80.578154\",\n    \"retired\": false,\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"serviceProvider\":null,\n    \"site\": null, \n    \"services\": [\n        {\"serviceNbr\": \"45985804\"},\n        {\"serviceNbr\": \"6824350\"}\n    ]\n}",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"Test manufacturer\",\n    \"softwareKeyId\": \"v1.23\",\n    \"owner\": \"Test Corp\",\n    \"scanLatitude\":\"16.903257\",\n    \"scanLongitude\":\"-80.578154\",\n    \"retired\": false,\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"serviceProvider\":null,\n    \"site\": {\n        \"id\": \"{{siteId}}\"\n    }, \n    \"services\": [\n        {\"serviceNbr\": \"45985804\"},\n        {\"serviceNbr\": \"6824350\"}\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1083,13 +1079,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/f8bf1534-876a-4b91-a4c2-a6ae3c49bd82/history?customerId&status&locationUpdated=&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
+							"raw": "{{url}}/assets/f6401874-9116-459a-8d2f-43a81f08a92d/history?customerId&status&locationUpdated=&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"assets",
-								"f8bf1534-876a-4b91-a4c2-a6ae3c49bd82",
+								"f6401874-9116-459a-8d2f-43a81f08a92d",
 								"history"
 							],
 							"query": [
@@ -1317,6 +1313,55 @@
 								},
 								{
 									"key": "customerId",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Contract History",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/contracts/e5c9478e-5fcb-4758-a368-d57145d5db42/history?page=0&size=10&status=&customerId=&serviceUpdated=&assetUpdated=&autoUpdated=",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"contracts",
+								"e5c9478e-5fcb-4758-a368-d57145d5db42",
+								"history"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "10"
+								},
+								{
+									"key": "status",
+									"value": ""
+								},
+								{
+									"key": "customerId",
+									"value": ""
+								},
+								{
+									"key": "serviceUpdated",
+									"value": ""
+								},
+								{
+									"key": "assetUpdated",
+									"value": ""
+								},
+								{
+									"key": "autoUpdated",
 									"value": ""
 								}
 							]

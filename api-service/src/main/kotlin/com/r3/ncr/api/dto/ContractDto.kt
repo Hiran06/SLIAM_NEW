@@ -26,8 +26,11 @@ data class ContractDto(
     val active: Boolean? = true,
     val autoUpdated: Boolean = false,
     val assetUpdated: Boolean = false,
+    val serviceUpdated: Boolean = false,
     val assets: List<AssetDto> = emptyList(),
-    val services: List<EntitlementDto> = emptyList()
+    val services: List<EntitlementDto> = emptyList(),
+    val addedServices: List<String> = emptyList(),
+    val removedServices: List<String> = emptyList()
 
 )
 

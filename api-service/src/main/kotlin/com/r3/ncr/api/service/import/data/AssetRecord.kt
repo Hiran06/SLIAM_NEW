@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.import.data
 
+import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Entitlement
@@ -27,7 +28,7 @@ data class AssetRecord(
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,
     val installedAtAddress: String? = null,
-    val installedTs: LocalDateTime? = null,
+    val installedTs: String? = null,
     val atDestination: Boolean = false,
     val services: List<String> = emptyList(),
     val scanLatitude: String? = null,
@@ -35,7 +36,15 @@ data class AssetRecord(
 
 )
 
-fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, customer: Customer, site: Site, entitlements: MutableSet<Entitlement>? = null, fileId: String) = Asset(
+fun AssetRecord.toModel(
+    id: String,
+    modifiedBy: String,
+    status: AssetStatus,
+    customer: Customer?,
+    site: Site?,
+    entitlements: MutableSet<Entitlement>? = null,
+    fileId: String
+) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstanceNbr!!,
@@ -59,16 +68,24 @@ fun AssetRecord.toModel(id: String, modifiedBy: String, status: AssetStatus, cus
     site = site,
     serviceTag = serviceTag,
     installedAddress = installedAtAddress,
-    installedTs = installedTs,
+    installedTs = if(!installedTs.isNullOrBlank()) installedTs?.toLocalDateTime() else null,
     previousCustomerNbr = previousCustomerNbr,
     previousSiteNbr = previousSiteNbr,
-    entitlements = entitlements?:mutableSetOf(),
+    entitlements = entitlements ?: mutableSetOf(),
     fileId = fileId,
     scanLatitude = scanLatitude,
     scanLongitude = scanLongitude
 )
 
-fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: AssetRecord, updatedCustomer: Customer?, updatedSite: Site?, entitlements: MutableSet<Entitlement>? = null, fileId: String) = Asset(
+fun Asset.toUpdatedModel(
+    modifiedBy: String,
+    status: AssetStatus,
+    assetRecord: AssetRecord,
+    updatedCustomer: Customer?,
+    updatedSite: Site?,
+    entitlements: MutableSet<Entitlement>? = null,
+    fileId: String
+) = Asset(
     id = id,
     assetType = assetRecord.assetType,
     itemInstance = assetRecord.itemInstanceNbr!!,
@@ -91,10 +108,10 @@ fun Asset.toUpdatedModel(modifiedBy: String, status: AssetStatus, assetRecord: A
     site = updatedSite,
     serviceTag = assetRecord.serviceTag,
     installedAddress = assetRecord.installedAtAddress,
-    installedTs = assetRecord.installedTs,
+    installedTs = if(!assetRecord.installedTs.isNullOrBlank()) assetRecord.installedTs?.toLocalDateTime() else null,
     previousCustomerNbr = previousCustomerNbr,
     previousSiteNbr = previousSiteNbr,
-    entitlements = entitlements?:mutableSetOf(),
+    entitlements = entitlements ?: mutableSetOf(),
     fileId = fileId,
     scanLatitude = assetRecord.scanLatitude,
     scanLongitude = assetRecord.scanLongitude

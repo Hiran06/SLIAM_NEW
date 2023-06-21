@@ -1,6 +1,7 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.fasterxml.jackson.annotation.JsonInclude.Include
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
@@ -9,7 +10,7 @@ import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonInclude(Include.NON_NULL)
 data class AssetDto(
 
     val id: String? = null,
@@ -34,17 +35,31 @@ data class AssetDto(
     val site: SiteDto? = null,
     val scanLatitude: String? = null,
     val scanLongitude: String? = null,
+    @JsonInclude(Include.NON_EMPTY)
     val contracts: List<ContractDto> = emptyList(),
+    @JsonInclude(Include.NON_EMPTY)
     val services: List<EntitlementDto> = emptyList(),
+    @JsonInclude(Include.NON_EMPTY)
+    val addedServices: List<String> = emptyList(),
+    @JsonInclude(Include.NON_EMPTY)
+    val removedServices: List<String> = emptyList(),
     val ledgerId: String? = null,
     val installedAddress: String? = null,
     val installedTs: LocalDateTime? = null,
     val lastScannedTimeStamp: LocalDate? = null,
+    val previousCustomerNbr: String? = null,
+    val previousSiteNbr: String? = null,
+
+    val locationUpdated: Boolean = false,
+    val contractUpdated: Boolean = false,
+    val serviceUpdated: Boolean = false,
+    val ownerUpdated: Boolean = false,
 
     val actionRequired: Boolean = false,
     val locationMismatched: Boolean = false,
     val serviceMismatched: Boolean = false,
     val autoMoved: Boolean = false,
+    val autoUpdated: Boolean = false,
     val newLocationScan: Boolean = false,
     val mismatchedContractNos: List<String>? = null,
     val missingAttributes: List<String>? = null,
@@ -52,8 +67,15 @@ data class AssetDto(
     val proposalId: String? = null,
     val proposalStatus: AssetProposalStatus? = null,
     val proposalRejectionReason: String? = null,
-    val endDate: LocalDate? = null
-    )
+    val endDate: LocalDate? = null,
+
+    val terminationDate: LocalDate? = null,
+    val serviceTag: String? = null,
+    val assetDescription: String? = null,
+    val externalRefNbr: String? = null,
+    val updateFrozen: Boolean = false,
+    val requireContract: Boolean = false
+)
 
 fun AssetDto.toModel(createdBy: String) = Asset(
     id = id,
@@ -81,7 +103,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     entitlements = services.map{Entitlement(id = it.id, serviceNbr = it.serviceNbr, assetId = id)}.toMutableSet()
 )
 
-fun Asset.toAssetDto(contracts: List<Contract> = emptyList(), assetServiceStatus: AssetServiceStatus? = null): AssetDto {
+fun Asset.toAssetDto(contracts: List<com.r3.ncr.api.model.Contract> = emptyList(), assetServiceStatus: AssetServiceStatus? = null): AssetDto {
     return AssetDto(
         id = id,
         assetType = assetType,

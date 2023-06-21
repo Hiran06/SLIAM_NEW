@@ -131,7 +131,7 @@ class AssetBulkImporter(
                                         val entitlementSet =
                                             assetRecord.services.map { Entitlement(serviceNbr = it, assetId = assetId) }
                                                 .toMutableSet()
-                                        val asset = assetRecord.toModel(
+                                        val modifiedAsset = assetRecord.toModel(
                                             assetId,
                                             modifiedBy,
                                             AssetStatus.Initialized,
@@ -140,7 +140,7 @@ class AssetBulkImporter(
                                             entitlementSet,
                                             fileId
                                         )
-                                        assetService.onLedgerAssetCreateUpdate(asset.toAssetData(), asset, asset.id!!)
+                                        assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset, modifiedAsset.id!!)
                                     }
 
                                     executionStatus = true

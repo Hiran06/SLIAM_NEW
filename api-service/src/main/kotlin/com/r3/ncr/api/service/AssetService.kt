@@ -1,9 +1,6 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.client.dto.toAssetHistoryDto
-import com.r3.ncr.api.client.dto.toAssetData
-import com.r3.ncr.api.client.dto.toAssetUpdateData
-import com.r3.ncr.api.client.dto.toDto
+import com.r3.ncr.api.client.dto.*
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.extensions.formatMessage
@@ -24,11 +21,14 @@ import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
+import net.corda.core.node.services.Vault
+import net.corda.core.node.services.vault.PageSpecification
 import net.corda.core.utilities.getOrThrow
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import java.time.LocalDateTime
 import java.util.*
@@ -37,18 +37,13 @@ interface AssetService {
 
     fun proposeAssetIssuance(assetDto: AssetDto, createdBy: String, isCustomerInitiated: Boolean): AssetIdentifier?
     fun proposeAssetUpdate(
-        assetId: String,
-        modifiedAssetDto: AssetDto,
-        proposedBy: String,
-        isCustomerInitiated: Boolean
+        assetId: String, modifiedAssetDto: AssetDto, proposedBy: String, isCustomerInitiated: Boolean
     ): String
 
     fun proposeAssetRetirement(assetId: String, updatedBy: String, isCustomerInitiated: Boolean): String
-    fun getAssetById(assetId: String): Asset
+    fun getAssetById(assetId: String): AssetDto
     fun getAssetProposalByProposalId(
-        assetId: String,
-        proposalId: String,
-        isCustomerInitiated: Boolean
+        assetId: String, proposalId: String, isCustomerInitiated: Boolean
     ): AssetProposalDto
 
     fun listActiveAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset>
@@ -61,22 +56,18 @@ interface AssetService {
     ): List<AssetProposalDto>?
 
     fun acceptAssetProposal(
-        assetId: String,
-        proposalId: String,
-        updatedBy: String,
-        isCustomerInitiated: Boolean
+        assetId: String, proposalId: String, updatedBy: String, isCustomerInitiated: Boolean
     ): String
 
     fun rejectAssetProposal(
-        assetId: String,
-        proposalId: String,
-        updatedBy: String,
-        rejectionReason: String?,
-        isCustomerInitiated: Boolean
+        assetId: String, proposalId: String, updatedBy: String, rejectionReason: String?, isCustomerInitiated: Boolean
     ): String
 
     fun onLedgerAssetCreateUpdate(assetData: AssetData, modifiedAsset: Asset, assetId: String): AssetIdentifier
-    fun listActivityHistoryByAsset(assetId: String, filterMap: Map<String, String>): List<AssetHistoryDto>
+    fun listHistoryByAssetIdAndFilter(
+        assetId: String, filterMap: Map<String, String>, pageable: Pageable
+    ): Page<AssetHistoryDto>
+
     fun autoMoveAsset(assetId: String, newSite: Site)
 
 }
@@ -93,10 +84,16 @@ class AssetServiceImpl(
         val logger: Logger = LoggerFactory.getLogger(AssetServiceImpl::class.java)
     }
 
+    private fun getNodeRpcConnection(isCustomerInitiated: Boolean = false): CordaRPCConnection {
+        return if (isCustomerInitiated) {
+            customerRpcConnection
+        } else {
+            ncrRpcConnection
+        }
+    }
+
     override fun proposeAssetIssuance(
-        assetDto: AssetDto,
-        createdBy: String,
-        isCustomerInitiated: Boolean
+        assetDto: AssetDto, createdBy: String, isCustomerInitiated: Boolean
     ): AssetIdentifier? {
         logger.info("inside proposeAssetIssuance()")
         if (assetRepository.findByItemInstance(assetDto.itemInstance!!) != null) {
@@ -110,16 +107,9 @@ class AssetServiceImpl(
         val assetId = UUID.randomUUID()
         val modifiedAsset =
             assetDto.toModel(createdBy).copy(id = assetId.toString(), status = AssetStatus.PendingApproval)
-        //TODO :: Find active Contract
-        val nodeRpcConnection = if (isCustomerInitiated) {
-            customerRpcConnection
-        } else {
-            ncrRpcConnection
-        }
-
+        val nodeRpcConnection = getNodeRpcConnection(isCustomerInitiated)
         val flow: FlowHandle<FlowResult<AssetIdentifier>> = nodeRpcConnection.proxy.startFlowDynamic(
-            ProposeAssetIssuanceFlow.Initiator::class.java,
-            modifiedAsset.toAssetData()
+            ProposeAssetIssuanceFlow.Initiator::class.java, modifiedAsset.toAssetData()
         )
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
@@ -127,14 +117,12 @@ class AssetServiceImpl(
             assetRepository.save(modifiedAsset)
             eventPublisher.publishAssetAuditEvent(assetId.toString())
             assetRepository.setLedgerId(
-                assetId = assetId.toString(),
-                ledgerId = flow.returnValue.get().result?.ledgerId.toString()
+                assetId = assetId.toString(), ledgerId = flow.returnValue.get().result?.ledgerId.toString()
             )
             flowResult.result
         } else {
             throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
-                flowResult.e!!
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
             )
         }
     }
@@ -149,18 +137,44 @@ class AssetServiceImpl(
         return true
     }
 
-    override fun getAssetById(assetId: String): Asset = assetRepository.findById(assetId).get()
+    override fun getAssetById(assetId: String): AssetDto {
+        val nodeRpcConnection = getNodeRpcConnection()
+        val flow: FlowHandle<FlowResult<AssetState?>> = nodeRpcConnection.proxy.startFlowDynamic(
+            AssetQueryFlows.GetAssetById::class.java, assetId
+        )
+
+        val flowResult = flow.returnValue.getOrThrow()
+        return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
+
+            var assetDto = flowResult.result!!.toAssetDto()
+            assetDto.site?.ncrSiteId?.let { siteId ->
+                siteRepository.findByNcrSiteId(siteId)?.let { site ->
+                    assetDto = assetDto.copy(customer = site.customer?.toCustomerDto(), site = site.toSiteDto())
+                }
+            }
+
+            val assetOpt = assetRepository.findById(assetId)
+            if (assetOpt.isPresent) {
+                val asset = assetOpt.get()
+                assetDto.copy(
+                    updateFrozen = asset.updateFrozen,
+                    serviceTag = asset.serviceTag,
+                    assetDescription = asset.assetDescription,
+                    externalRefNbr = asset.externalRefNbr,
+                    requireContract = asset.requireContract
+                )
+            } else assetDto
+        } else {
+            throw DataIntegrityViolationException(
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
+            )
+        }
+    }
 
     override fun getAssetProposalByProposalId(
-        assetId: String,
-        proposalId: String,
-        isCustomerInitiated: Boolean
+        assetId: String, proposalId: String, isCustomerInitiated: Boolean
     ): AssetProposalDto {
-        val nodeRpcConnection = if (isCustomerInitiated) {
-            customerRpcConnection
-        } else {
-            ncrRpcConnection
-        }
+        val nodeRpcConnection = getNodeRpcConnection(isCustomerInitiated)
         val flow: FlowHandle<FlowResult<AssetProposalState>> =
             nodeRpcConnection.proxy.startFlowDynamic(AssetQueryFlows.GetProposalByProposalId::class.java)
 
@@ -169,8 +183,7 @@ class AssetServiceImpl(
             flowResult.result!!.toDto()
         } else {
             throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
-                flowResult.e!!
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
             )
         }
     }
@@ -180,30 +193,20 @@ class AssetServiceImpl(
     }
 
     override fun proposeAssetUpdate(
-        assetId: String,
-        modifiedAssetDto: AssetDto,
-        proposedBy: String,
-        isCustomerInitiated: Boolean
+        assetId: String, modifiedAssetDto: AssetDto, proposedBy: String, isCustomerInitiated: Boolean
     ): String {
         logger.info("inside proposeAssetUpdate()")
         assetRepository.findById(assetId).orElseThrow {
             error("Asset Id:$assetId  does not exist")
         }
 
-        if (modifiedAssetDto.site != null && modifiedAssetDto.customer != null
-            && !modifiedAssetDto.site.id.isNullOrBlank() && !modifiedAssetDto.customer.id.isNullOrBlank()
-        ) {
+        if (modifiedAssetDto.site != null && modifiedAssetDto.customer != null && !modifiedAssetDto.site.id.isNullOrBlank() && !modifiedAssetDto.customer.id.isNullOrBlank()) {
             isValidCustomerSite(modifiedAssetDto.site.id!!, modifiedAssetDto.customer.id!!)
         }
 
-        val nodeRpcConnection = if (isCustomerInitiated) {
-            customerRpcConnection
-        } else {
-            ncrRpcConnection
-        }
+        val nodeRpcConnection = getNodeRpcConnection(isCustomerInitiated)
         val flow: FlowHandle<FlowResult<UUID>> = nodeRpcConnection.proxy.startFlowDynamic(
-            ProposeAssetUpdateFlow.Initiator::class.java,
-            modifiedAssetDto.toAssetUpdateData(assetId)
+            ProposeAssetUpdateFlow.Initiator::class.java, modifiedAssetDto.toAssetUpdateData(assetId)
         )
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
@@ -212,8 +215,7 @@ class AssetServiceImpl(
             flowResult.result.toString()
         } else {
             throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
-                flowResult.e!!
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
             )
         }
     }
@@ -225,17 +227,10 @@ class AssetServiceImpl(
         action: AssetProposalAction?,
         isCustomerActioned: Boolean
     ): List<AssetProposalDto>? {
-        val nodeRpcConnection = if (isCustomerActioned) {
-            customerRpcConnection
-        } else {
-            ncrRpcConnection
-        }
+        val nodeRpcConnection = getNodeRpcConnection(isCustomerActioned)
 
         val flow: FlowHandle<FlowResult<List<AssetProposalState>?>> = nodeRpcConnection.proxy.startFlowDynamic(
-            AssetQueryFlows.GetOpenProposalsByAssetIdAndCustomerIdAndAction::class.java,
-            assetId,
-            customerId,
-            action
+            AssetQueryFlows.GetOpenProposalsByAssetIdAndCustomerIdAndAction::class.java, assetId, customerId, action
         )
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
@@ -243,30 +238,20 @@ class AssetServiceImpl(
             flowResult.result?.map { it.toDto() }
         } else {
             throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
-                flowResult.e!!
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
             )
         }
 
     }
 
     override fun acceptAssetProposal(
-        assetId: String,
-        proposalId: String,
-        updatedBy: String,
-        isCustomerInitiated: Boolean
+        assetId: String, proposalId: String, updatedBy: String, isCustomerInitiated: Boolean
     ): String {
         logger.info("inside acceptAssetProposal()")
-        val nodeRpcConnection = if (isCustomerInitiated) {
-            customerRpcConnection
-        } else {
-            ncrRpcConnection
-        }
-        val flow: FlowHandle<FlowResult<AssetProposalResponse>> =
-            nodeRpcConnection.proxy.startFlowDynamic(
-                AcceptAssetProposalFlow.Initiator::class.java,
-                proposalId
-            )
+        val nodeRpcConnection = getNodeRpcConnection(isCustomerInitiated)
+        val flow: FlowHandle<FlowResult<AssetProposalResponse>> = nodeRpcConnection.proxy.startFlowDynamic(
+            AcceptAssetProposalFlow.Initiator::class.java, proposalId
+        )
 
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
@@ -278,9 +263,7 @@ class AssetServiceImpl(
                 AssetProposalAction.ISSUE -> {
                     assetRepository.save(
                         asset.copy(
-                            status = updatedAsset.status,
-                            updatedBy = updatedBy,
-                            updatedAt = LocalDateTime.now()
+                            status = updatedAsset.status, updatedBy = updatedBy, updatedAt = LocalDateTime.now()
                         )
                     )
                 }
@@ -318,27 +301,21 @@ class AssetServiceImpl(
             flowResult.code.toString()
         } else {
             throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
-                flowResult.e!!
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
             )
         }
     }
 
     override fun rejectAssetProposal(
-        assetId: String,
-        proposalId: String,
-        updatedBy: String,
-        rejectionReason: String?,
-        isCustomerInitiated: Boolean
+        assetId: String, proposalId: String, updatedBy: String, rejectionReason: String?, isCustomerInitiated: Boolean
     ): String {
         logger.info("inside rejectAssetProposal()")
-        val nodeRpcConnection = if (isCustomerInitiated) {
-            customerRpcConnection
-        } else {
-            ncrRpcConnection
-        }
-        val flow: FlowHandle<FlowResult<AssetProposalResponse>> = nodeRpcConnection.proxy
-            .startFlowDynamic(RejectAssetProposalFlow.Initiator::class.java, proposalId, rejectionReason)
+        val nodeRpcConnection = getNodeRpcConnection(isCustomerInitiated)
+        val flow: FlowHandle<FlowResult<AssetProposalResponse>> = nodeRpcConnection.proxy.startFlowDynamic(
+            RejectAssetProposalFlow.Initiator::class.java,
+            proposalId,
+            rejectionReason
+        )
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
@@ -356,8 +333,7 @@ class AssetServiceImpl(
             flowResult.code.toString()
         } else {
             throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
-                flowResult.e!!
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
             )
         }
     }
@@ -367,13 +343,9 @@ class AssetServiceImpl(
         assetRepository.findById(assetId).orElseThrow {
             error("Asset Id:$assetId  does not exist")
         }
-        val nodeRpcConnection = if (isCustomerInitiated) {
-            customerRpcConnection
-        } else {
-            ncrRpcConnection
-        }
-        val flow: FlowHandle<FlowResult<UUID>> = nodeRpcConnection.proxy
-            .startFlowDynamic(ProposeAssetRetireFlow.Initiator::class.java, assetId)
+        val nodeRpcConnection = getNodeRpcConnection(isCustomerInitiated)
+        val flow: FlowHandle<FlowResult<UUID>> =
+            nodeRpcConnection.proxy.startFlowDynamic(ProposeAssetRetireFlow.Initiator::class.java, assetId)
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
@@ -381,22 +353,19 @@ class AssetServiceImpl(
             flowResult.result.toString()
         } else {
             throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
-                flowResult.e!!
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
             )
         }
     }
 
     override fun onLedgerAssetCreateUpdate(
-        assetData: AssetData,
-        modifiedAsset: Asset,
-        assetId: String
+        assetData: AssetData, modifiedAsset: Asset, assetId: String
     ): AssetIdentifier {
         logger.info("inside onLedgerAssetCreateUpdate()")
         val flow: FlowHandle<FlowResult<AssetIdentifier>> =
             ncrRpcConnection.proxy.startFlowDynamic(AssetIssueUpdateFlow.Initiator::class.java, assetData)
         val flowResult = flow.returnValue.get()
-        var assetIdentifier: AssetIdentifier? = null
+        val assetIdentifier: AssetIdentifier?
         when (flowResult.code) {
             StatusCode.SUCCESS.code -> {
                 assetIdentifier = flowResult.result!!
@@ -434,17 +403,23 @@ class AssetServiceImpl(
         return assetIdentifier
     }
 
-    override fun listActivityHistoryByAsset(assetId: String, filterMap: Map<String, String>): List<AssetHistoryDto> {
-        val flow: FlowHandle<FlowResult<List<AssetState>>> = ncrRpcConnection.proxy
-            .startFlowDynamic(AssetQueryFlows.ListActivityHistoryByAsset::class.java, assetId, filterMap)
+    override fun listHistoryByAssetIdAndFilter(
+        assetId: String, filterMap: Map<String, String>, pageable: Pageable
+    ): Page<AssetHistoryDto> {
+        val flow: FlowHandle<FlowResult<Vault.Page<AssetState>>> = ncrRpcConnection.proxy.startFlowDynamic(
+            AssetQueryFlows.ListActivityHistoryByAsset::class.java,
+            assetId,
+            filterMap,
+            PageSpecification(pageNumber = pageable.pageNumber + 1, pageSize = pageable.pageSize)
+        )
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
-            flowResult.result!!.map { it.toAssetHistoryDto() }
+            val results = flowResult.result?.states?.map { it.state.data.toAssetHistoryDto() } ?: emptyList()
+            PageImpl<AssetHistoryDto>(results, pageable, flowResult.result?.totalStatesAvailable ?: 0L)
         } else {
             throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
-                flowResult.e!!
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
             )
         }
     }
@@ -476,10 +451,8 @@ class StubAssetService(
     private val assetUpdateProposals: MutableMap<UUID, MutableList<AssetProposalDto>> = HashMap()
 
     override fun proposeAssetIssuance(
-        assetDto: AssetDto,
-        createdBy: String,
-        isClientInitiated: Boolean
-    ): AssetIdentifier? {
+        assetDto: AssetDto, createdBy: String, isCustomerInitiated: Boolean
+    ): AssetIdentifier {
         if (assetRepository.findByItemInstance(assetDto.itemInstance!!) != null) {
             throw DataIntegrityViolationException("Asset either exists or marked deleted for ItemInstance Nbr ${assetDto.itemInstance}")
         }
@@ -491,15 +464,14 @@ class StubAssetService(
         val assetId = UUID.randomUUID()
         assetRepository.save(
             assetDto.toModel(createdBy).copy(
-                id = assetId.toString(),
-                status = AssetStatus.PendingApproval
+                id = assetId.toString(), status = AssetStatus.PendingApproval
             )
         )
 
         val assetHistoryDto = AssetHistoryDto(
             historyStateId = UUID.randomUUID().toString(),
             services = assetDto.services.map { it.serviceNbr!! },
-            actionOwner = (if (isClientInitiated) Parties.CLIENT else Parties.NCR).partyName,
+            actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name(),
             status = AssetStatus.PendingApproval,
             updatedAt = LocalDateTime.now(),
             contracts = null,
@@ -517,7 +489,7 @@ class StubAssetService(
             action = AssetProposalAction.ISSUE,
             services = assetDto.services.map { it.serviceNbr!! }.toList(),
             contracts = emptyList(),
-            actionOwner = (if (isClientInitiated) Parties.CLIENT else Parties.NCR).partyName,
+            actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name(),
             atDestination = assetDto.atDestination,
             updatedAt = LocalDateTime.now(),
             assetId = assetId.toString(),
@@ -553,10 +525,7 @@ class StubAssetService(
     }
 
     override fun proposeAssetUpdate(
-        assetId: String,
-        modifiedAssetDto: AssetDto,
-        proposedBy: String,
-        isCustomerInitiated: Boolean
+        assetId: String, modifiedAssetDto: AssetDto, proposedBy: String, isCustomerInitiated: Boolean
     ): String {
         val asset = assetRepository.findById(assetId).orElseThrow {
             error("Asset Id:$assetId  does not exist")
@@ -566,9 +535,7 @@ class StubAssetService(
             throw DataIntegrityViolationException("NO_CUSTOMER_ASSIGNED")
         }
 
-        if (modifiedAssetDto.site != null
-            && !modifiedAssetDto.site.id.isNullOrBlank() && !modifiedAssetDto.customer.id.isNullOrBlank()
-        ) {
+        if (modifiedAssetDto.site != null && !modifiedAssetDto.site.id.isNullOrBlank() && !modifiedAssetDto.customer.id.isNullOrBlank()) {
             isValidCustomerSite(modifiedAssetDto.site.id!!, modifiedAssetDto.customer.id!!)
         }
 
@@ -578,11 +545,10 @@ class StubAssetService(
             if (modifiedAssetDto.contracts.isNotEmpty()) asset.latestActiveContract?.id != modifiedAssetDto.contracts.first().id else false
 
         val updateProposalId = UUID.randomUUID().toString()
-        val assetProposal = AssetProposalDto(
-            proposalId = updateProposalId,
+        val assetProposal = AssetProposalDto(proposalId = updateProposalId,
             assetId = assetId,
             services = if (serviceUpdated) modifiedAssetDto.services.mapNotNull { it.serviceNbr } else emptyList(),
-            actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).partyName,
+            actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name(),
             status = AssetProposalStatus.Proposed,
             atDestination = if (asset.atDestination != modifiedAssetDto.atDestination) modifiedAssetDto.atDestination else false,
             site = if (!modifiedAssetDto.site?.id.isNullOrBlank() && asset.site?.id != modifiedAssetDto.site?.id) modifiedAssetDto.site else null,
@@ -591,14 +557,12 @@ class StubAssetService(
             retired = if (asset.isretired != modifiedAssetDto.retired) modifiedAssetDto.retired else asset.isretired,
             contracts = if (contractUpdated) modifiedAssetDto.contracts.map {
                 ContractUniqueId(
-                    contractNbr = it.contractNbr!!,
-                    contractModifier = it.contractModifier!!
+                    contractNbr = it.contractNbr!!, contractModifier = it.contractModifier!!
                 )
             } else emptyList(),
             action = AssetProposalAction.UPDATE,
             createdAt = LocalDateTime.now(),
-            updatedAt = LocalDateTime.now()
-        )
+            updatedAt = LocalDateTime.now())
         assetProposal.activityHistory.add(assetProposal.toAssetProposalActivity())
         val proposalList = assetUpdateProposals[UUID.fromString(assetId)] ?: mutableListOf()
         proposalList.add(assetProposal)
@@ -621,7 +585,7 @@ class StubAssetService(
                 action = AssetProposalAction.RETIRE,
                 assetId = assetId,
                 updatedAt = LocalDateTime.now(),
-                actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).partyName,
+                actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name(),
                 customer = null,
                 site = null,
                 softwareKeyId = null,
@@ -637,11 +601,9 @@ class StubAssetService(
         }
     }
 
-    override fun getAssetById(assetId: String): Asset = assetRepository.findById(assetId).get()
+    override fun getAssetById(assetId: String): AssetDto = assetRepository.findById(assetId).get().toAssetDto()
     override fun getAssetProposalByProposalId(
-        assetId: String,
-        proposalId: String,
-        isCustomerInitiated: Boolean
+        assetId: String, proposalId: String, isCustomerInitiated: Boolean
     ): AssetProposalDto {
         val proposalList: MutableList<AssetProposalDto>? = assetUpdateProposals[UUID.fromString(assetId)]
         return proposalList?.first { it.proposalId == proposalId }!!
@@ -661,33 +623,30 @@ class StubAssetService(
         var proposals = assetUpdateProposals[UUID.fromString(assetId)] ?: listOf<AssetProposalDto>()
 
         if (proposalStatus != null) {
-            proposals = proposals.filter { it.status == proposalStatus }.toList()
+            proposals = proposals.filter { it.status == proposalStatus }
         }
         logger.info("Total Open Proposal Count: ${proposals.size}")
 
         if (customerId != null) {
-            proposals = proposals.filter { it.customer?.id == customerId }.toList()
+            proposals = proposals.filter { it.customer?.id == customerId }
         }
 
         proposals = if (action != null) {
-            proposals.filter { it.action == action }.toList()
+            proposals.filter { it.action == action }
         } else {
             proposals
         }
 
         proposals = if (isCustomerActioned) {
-            proposals.filter { it.actionOwner == Parties.NCR.partyName }.toList()
+            proposals.filter { it.actionOwner == Parties.NCR.getX500Name() }
         } else {
-            proposals.filter { it.actionOwner == Parties.CLIENT.partyName }.toList()
+            proposals.filter { it.actionOwner == Parties.CLIENT.getX500Name() }
         }
         return proposals
     }
 
     override fun acceptAssetProposal(
-        assetId: String,
-        proposalId: String,
-        updatedBy: String,
-        isCustomerInitiated: Boolean
+        assetId: String, proposalId: String, updatedBy: String, isCustomerInitiated: Boolean
     ): String {
 
         val proposalList: MutableList<AssetProposalDto>? = assetUpdateProposals[UUID.fromString(assetId)]
@@ -699,9 +658,9 @@ class StubAssetService(
         logger.info("Pending Proposal Count: ${pendingProposals.size}")
         val proposal = proposalList?.first { it.proposalId == proposalId }
 
-        if (isCustomerInitiated && proposal?.actionOwner == Parties.CLIENT.partyName) {
+        if (isCustomerInitiated && proposal?.actionOwner == Parties.CLIENT.getX500Name()) {
             throw DataIntegrityViolationException("Only the CounterParty: " + Parties.NCR.partyName + " can take an action")
-        } else if (!isCustomerInitiated && proposal?.actionOwner == Parties.NCR.partyName) {
+        } else if (!isCustomerInitiated && proposal?.actionOwner == Parties.NCR.getX500Name()) {
             throw DataIntegrityViolationException("Only the CounterParty: " + Parties.CLIENT.partyName + " can take an action")
         }
 
@@ -741,8 +700,7 @@ class StubAssetService(
                             atDestination = proposal.atDestination,
                             entitlements = if (serviceUpdated) proposal.services.map {
                                 Entitlement(
-                                    serviceNbr = it,
-                                    assetId = asset.id
+                                    serviceNbr = it, assetId = asset.id
                                 )
                             }.toMutableSet() else asset.entitlements,
                             updatedBy = updatedBy,
@@ -778,7 +736,7 @@ class StubAssetService(
                 val assetHistoryDto = AssetHistoryDto(
                     historyStateId = UUID.randomUUID().toString(),
                     services = if (serviceUpdated) proposal.services else null,
-                    actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).partyName,
+                    actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name(),
                     status = assetUpdated.status!!,
                     updatedAt = LocalDateTime.now(),
                     //contracts = if(contractUpdated) proposal.contracts else null,
@@ -801,18 +759,14 @@ class StubAssetService(
     }
 
     override fun rejectAssetProposal(
-        assetId: String,
-        proposalId: String,
-        updatedBy: String,
-        rejectionReason: String?,
-        isCustomerInitiated: Boolean
+        assetId: String, proposalId: String, updatedBy: String, rejectionReason: String?, isCustomerInitiated: Boolean
     ): String {
         val proposalList: MutableList<AssetProposalDto>? = assetUpdateProposals[UUID.fromString(assetId)]
         val proposal = proposalList?.first { it.proposalId == proposalId }
 
-        if (isCustomerInitiated && proposal?.actionOwner == Parties.CLIENT.partyName) {
+        if (isCustomerInitiated && proposal?.actionOwner == Parties.CLIENT.getX500Name()) {
             throw DataIntegrityViolationException("Only the CounterParty: " + Parties.NCR.partyName + " can take an action")
-        } else if (!isCustomerInitiated && proposal?.actionOwner == Parties.NCR.partyName) {
+        } else if (!isCustomerInitiated && proposal?.actionOwner == Parties.NCR.getX500Name()) {
             throw DataIntegrityViolationException("Only the CounterParty: " + Parties.CLIENT.partyName + " can take an action")
         }
 
@@ -838,17 +792,14 @@ class StubAssetService(
     }
 
     override fun onLedgerAssetCreateUpdate(
-        assetData: AssetData,
-        modifiedAsset: Asset,
-        assetId: String
+        assetData: AssetData, modifiedAsset: Asset, assetId: String
     ): AssetIdentifier {
-        val status = if (modifiedAsset.status == AssetStatus.Initialized
-            && modifiedAsset.ledgerId?.isNotBlank() == true
-        ) {
-            AssetStatus.Updated
-        } else {
-            AssetStatus.Initialized
-        }
+        val status =
+            if (modifiedAsset.status == AssetStatus.Initialized && modifiedAsset.ledgerId?.isNotBlank() == true) {
+                AssetStatus.Updated
+            } else {
+                AssetStatus.Initialized
+            }
 
         var locationUpdated = false
         var contractUpdated = false
@@ -863,26 +814,31 @@ class StubAssetService(
         if (oldAssetOptional.isPresent) {
             val oldAsset = oldAssetOptional.get()
             locationUpdated = oldAsset.site?.id != modifiedAsset.site?.id
-            /*contractUpdated = !(modifiedAsset.contracts.map { it.contractNbr }
-                .toList() equalsIgnoreOrder oldAsset.contracts.map { it.contractNbr }.toList())*/
+
+            contractUpdated = modifiedAsset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier } != oldAsset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier }
+
             serviceUpdated = !(modifiedAsset.entitlements.map { it.serviceNbr }
                 .toList() equalsIgnoreOrder oldAsset.entitlements.map { it.serviceNbr }.toList())
+
             ownerUpdated = modifiedAsset.customer?.id != oldAsset.customer?.id
+
             atDestination =
                 if (modifiedAsset.atDestination != oldAsset.atDestination) modifiedAsset.atDestination else oldAsset.atDestination
             site = if (locationUpdated) modifiedAsset.site?.toSiteDto() else oldAsset.site?.toSiteDto()
+
             softwareKeyId =
                 if (modifiedAsset.softwareKeyId != oldAsset.softwareKeyId) modifiedAsset.softwareKeyId else null
+
             customer = if (ownerUpdated) modifiedAsset.customer?.toCustomerDto() else oldAsset.customer?.toCustomerDto()
         }
 
-        val assetHistoryDto = AssetHistoryDto(
-            historyStateId = UUID.randomUUID().toString(),
+        val assetHistoryDto = AssetHistoryDto(historyStateId = UUID.randomUUID().toString(),
             services = if (serviceUpdated) modifiedAsset.entitlements.map { it.serviceNbr!! } else null,
-            actionOwner = Parties.NCR.partyName,
+            actionOwner = Parties.NCR.getX500Name(),
             status = status,
             updatedAt = LocalDateTime.now(),
-            //contracts = if (contractUpdated) modifiedAsset.contracts.map { it.contractNbr } else null,
+            contracts = if (contractUpdated) modifiedAsset.latestActiveContract?.let { ContractUniqueId(it.contractNbr!!, it.contractModifier!!) }
+                ?.let { listOf(it) } else null,
             atDestination = atDestination,
             site = site,
             customer = customer,
@@ -891,8 +847,7 @@ class StubAssetService(
             contractUpdated = contractUpdated,
             serviceUpdated = serviceUpdated,
             ownerUpdated = ownerUpdated,
-            autoMoved = assetData.autoMoved
-        )
+            autoMoved = assetData.autoMoved)
 
         addToHistory(UUID.fromString(assetId), assetHistoryDto)
         assetRepository.save(modifiedAsset)
@@ -904,65 +859,80 @@ class StubAssetService(
         return AssetIdentifier(UUID.fromString(modifiedAsset.id), UUID.randomUUID(), status)
     }
 
-    override fun listActivityHistoryByAsset(assetId: String, filterMap: Map<String, String>): List<AssetHistoryDto> {
-        var activities = assetHistoryMap[UUID.fromString(assetId)] ?: listOf<AssetHistoryDto>()
+    override fun listHistoryByAssetIdAndFilter(
+        assetId: String, filterMap: Map<String, String>, pageable: Pageable
+    ): Page<AssetHistoryDto> {
+        var historicalStates = assetHistoryMap[UUID.fromString(assetId)] ?: listOf<AssetHistoryDto>()
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {
-            activities = activities.filter { it.customer?.id == customerId }.toList()
+            historicalStates = historicalStates.filter { it.customer?.id == customerId }.toList()
         }
 
         val status = filterMap["status"]
         if (!status.isNullOrBlank()) {
-            activities = activities.filter { it.status == AssetStatus.valueOf(status!!) }.toList()
+            historicalStates = historicalStates.filter { it.status == AssetStatus.valueOf(status!!) }.toList()
         }
 
         val serviceProviderId = filterMap["serviceProviderId"]
         if (!serviceProviderId.isNullOrBlank()) {
-            activities = activities.filter { it.serviceProviderId == serviceProviderId }.toList()
+            historicalStates = historicalStates.filter { it.serviceProviderId == serviceProviderId }.toList()
         }
 
         val softwareKeyId = filterMap["softwareKeyId"]
         if (!softwareKeyId.isNullOrBlank()) {
-            activities = activities.filter { it.softwareKeyId == softwareKeyId }.toList()
+            historicalStates = historicalStates.filter { it.softwareKeyId == softwareKeyId }.toList()
         }
 
         val siteId = filterMap["siteId"]
         if (!siteId.isNullOrBlank()) {
-            activities = activities.filter { it.site?.id == siteId }.toList()
+            historicalStates = historicalStates.filter { it.site?.id == siteId }.toList()
         }
 
         val atDestination = filterMap["atDestination"]
         if (!atDestination.isNullOrBlank()) {
-            activities = activities.filter { it.atDestination == atDestination!!.toBooleanVal() }.toList()
+            historicalStates = historicalStates.filter { it.atDestination == atDestination!!.toBooleanVal() }.toList()
         }
 
         val retired = filterMap["retired"]
         if (!retired.isNullOrBlank()) {
-            activities = activities.filter { it.retired == retired!!.toBooleanVal() }.toList()
+            historicalStates = historicalStates.filter { it.retired == retired!!.toBooleanVal() }.toList()
         }
 
         val contractUpdated = filterMap["contractUpdated"]
         if (!contractUpdated.isNullOrBlank()) {
-            activities = activities.filter { it.contractUpdated == contractUpdated!!.toBooleanVal() }.toList()
+            historicalStates =
+                historicalStates.filter { it.contractUpdated == contractUpdated!!.toBooleanVal() }.toList()
         }
 
         val serviceUpdated = filterMap["serviceUpdated"]
         if (!serviceUpdated.isNullOrBlank()) {
-            activities = activities.filter { it.serviceUpdated == serviceUpdated!!.toBooleanVal() }.toList()
+            historicalStates = historicalStates.filter { it.serviceUpdated == serviceUpdated!!.toBooleanVal() }.toList()
         }
 
         val ownerUpdated = filterMap["ownerUpdated"]
         if (!ownerUpdated.isNullOrBlank()) {
-            activities = activities.filter { it.ownerUpdated == ownerUpdated!!.toBooleanVal() }.toList()
+            historicalStates = historicalStates.filter { it.ownerUpdated == ownerUpdated!!.toBooleanVal() }.toList()
         }
 
         val locationUpdated = filterMap["locationUpdated"]
         if (!locationUpdated.isNullOrBlank()) {
-            activities = activities.filter { it.locationUpdated == locationUpdated!!.toBooleanVal() }.toList()
+            historicalStates =
+                historicalStates.filter { it.locationUpdated == locationUpdated!!.toBooleanVal() }.toList()
         }
 
-        return activities
+        val totalItems: Int = historicalStates.count()
+        val fromIndex: Int = pageable.pageNumber * pageable.pageSize
+        var toIndex: Int = fromIndex + pageable.pageSize
+        val pageElements = if (fromIndex <= totalItems) {
+            if (toIndex > totalItems) {
+                toIndex = totalItems
+            }
+            historicalStates.subList(fromIndex, toIndex)
+        } else {
+            Collections.emptyList()
+        }
+        return PageImpl<AssetHistoryDto>(pageElements, pageable, pageElements.count().toLong())
     }
 
     override fun autoMoveAsset(assetId: String, newSite: Site) {

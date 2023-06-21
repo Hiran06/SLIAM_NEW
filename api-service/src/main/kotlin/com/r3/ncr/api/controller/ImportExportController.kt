@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.core.io.InputStreamResource
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -206,6 +207,26 @@ open class ImportExportController(
         }
     }
 
+    @PostMapping("/import/asset-class-service-mapping")
+    open fun uploadAssetClassServiceMappingFile(
+        principal: Principal?,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("AssetClass-Service Mapping import endpoint called. User has requested to upload file: $file.name")
+        return try {
+            executeImport(principal, FileType.AssetClassServiceMap, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.formatMessage()
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
     @GetMapping("/import/logs")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun listUploadLog(
@@ -215,7 +236,7 @@ open class ImportExportController(
     ): ResponseEntity<Any?> {
         logger.info("getting Upload log list")
         return try {
-            val pageable: Pageable = PageRequest.of(page, size)
+            val pageable: Pageable = PageRequest.of(page, size, Sort.by(Sort.Order(Sort.Direction.DESC, "uploadedAt")))
             val logPage = fileUploadLogService.listFile(paramMap, pageable)
 
             val headers = HttpHeaders()

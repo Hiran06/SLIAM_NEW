@@ -25,7 +25,7 @@ class LoginService(
     //@Value("\${keycloak.credentials.secret}") private val clientSecret: String
 ) {
 
-    val logger: Logger = LoggerFactory.getLogger(LoginService::class.java)
+    val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     fun login(loginDto: LoginDto): AccessTokenResponse {
         logger.info("Logging in user: ${loginDto.username} KeycloakServer Url: $authServerUrl realm: $realm")

@@ -353,14 +353,14 @@ class McnExtractBulkImporter(
                         minLen = 2,
                         rules = listOf(ValidationRule.Digit)
                     ), contractRecord.subLineInstalledSiteNbr.validate(
-                        fieldName = "SubLine Installed SiteNbr", mandatory = true, maxLen = 15, minLen = 3
+                        fieldName = "Sub-line Installed at in IB", mandatory = true, maxLen = 15, minLen = 3
                     ), contractRecord.contractStatus.validate(
-                        fieldName = "Contract Status",
+                        fieldName = "Header Status",
                         mandatory = true,
                         maxLen = 15,
                         valSet = ContractStatus.values().map { it.toString() }
                     ), contractRecord.serviceNbr.validate(
-                        fieldName = "Service Nbr", mandatory = true, maxLen = 15, minLen = 5
+                        fieldName = "Service Name", mandatory = true, maxLen = 15, minLen = 5
                     ), contractRecord.subLineItemInstanceNbr.validate(
                         fieldName = "SubLine ItemInstance Nbr", mandatory = true, maxLen = 15, minLen = 5
                     ), contractRecord.subLineStatus.validate(
@@ -369,9 +369,9 @@ class McnExtractBulkImporter(
                         maxLen = 15,
                         valSet = AssetServiceStatus.values().map { it.toString() }
                     ), contractRecord.contractStartDate.validate(
-                        fieldName = "Contract StartDate", mandatory = true, rules = listOf(ValidationRule.Date)
+                        fieldName = "Header Start Date", mandatory = true, rules = listOf(ValidationRule.Date)
                     ), contractRecord.contractEndDate.validate(
-                        fieldName = "Contract EndDate", mandatory = true, rules = listOf(ValidationRule.Date)
+                        fieldName = "Header End Date", mandatory = true, rules = listOf(ValidationRule.Date)
                     ), contractRecord.subLineStartDate.validate(
                         fieldName = "SubLine StartDate", mandatory = true, rules = listOf(ValidationRule.Date)
                     ), contractRecord.subLineEndDate.validate(

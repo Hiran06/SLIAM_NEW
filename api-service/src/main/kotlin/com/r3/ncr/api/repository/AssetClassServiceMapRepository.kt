@@ -1,5 +1,7 @@
 package com.r3.ncr.api.repository
 
+import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.repository.projections.CustomerResourcesStatsPj
 import org.springframework.data.domain.Page
@@ -13,8 +15,9 @@ import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
 @Repository
-interface AssetClassServiceMapRepository : JpaRepository<Customer, String?> {
+interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, String?> {
 
+    fun findByCustomerNbrAndAssetClassAndServiceId(customerNbr: String, assetClass: String, serviceId: String): AssetClassServiceMap?
 
 }
 

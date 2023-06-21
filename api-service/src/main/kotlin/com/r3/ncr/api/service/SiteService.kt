@@ -1,9 +1,12 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
@@ -28,6 +31,8 @@ interface SiteService {
 @Service
 class SiteServiceImpl(private val siteRepository: SiteRepository,
                       private val outboundApiService: OutboundApiService) : SiteService {
+
+    val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     override fun createSite(site: Site): String {
         if(siteRepository.findByNcrSiteId(site.ncrSiteId!!) != null){
@@ -112,25 +117,16 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
                             || validateAddressResponse.result.verdict.hasReplacedComponents == true
                             || validateAddressResponse.result.verdict.hasUnconfirmedComponents == true)
                 ){
-                    var suggestedAddress: String? = null
-                    var suggestedGeotag: String? = null
-                    var placeId: String? = null
-
-                    if(validateAddressResponse.result.address != null){
-                        suggestedAddress = validateAddressResponse.result.address.formattedAddress
+                    val suggestedAddress = validateAddressResponse.result.address?.let{
+                        validateAddressResponse.result.address.formattedAddress
                     }
-
-                    if(validateAddressResponse.result.geocode?.location != null){
-                        suggestedGeotag = validateAddressResponse.result.geocode.location.latitude + ","+ validateAddressResponse.result.geocode.location.longitude
-                        placeId = validateAddressResponse.result.geocode.placeId
-                    }
-                    siteRepository.setSiteStatusSuggestedAddressAndGeotag(site.id!!, SiteStatus.LocationMismatch, suggestedAddress, suggestedGeotag)
+                    siteRepository.setSiteStatusSuggestedAddressAndGeotag(site.id!!, SiteStatus.LocationMismatch, suggestedAddress, null)
                 }else{
                     siteRepository.setSiteStatusSuggestedAddressAndGeotag(site.id!!, SiteStatus.Verified, null, null)
                 }
             }
         }catch (e: Exception){
-            e.printStackTrace()
+            logger.info("Site Validation Service failed. "+e.formatMessage())
         }
     }
 

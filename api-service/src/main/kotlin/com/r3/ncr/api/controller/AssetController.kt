@@ -38,18 +38,28 @@ class AssetController(
     @PostMapping
     public fun proposeCreateAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
-            if(assetDto.site != null && assetDto.customer != null && assetDto.site.id != null
-                && !siteService.isValidCustomerSite(assetDto.site.id, assetDto.customer.id!!)){
-                    throw SiteNotExistException("Not a valid customer site: "+assetDto.site.id)
+            if (assetDto.site != null && assetDto.customer != null && assetDto.site.id != null
+                && !siteService.isValidCustomerSite(assetDto.site.id, assetDto.customer.id!!)
+            ) {
+                throw SiteNotExistException("Not a valid customer site: " + assetDto.site.id)
             }
 
-            val assetResult: AssetIdentifier? = assetService.proposeAssetIssuance(assetDto, principal.getName(), isCustomerUser())
-            ResponseEntity(assetService.getAssetById(assetResult?.assetId.toString()).toAssetDto()
-                .copy(proposalId = assetResult?.proposalId.toString()), HttpStatus.OK)
+            val assetResult: AssetIdentifier? =
+                assetService.proposeAssetIssuance(assetDto, principal.getName(), isCustomerUser())
+            ResponseEntity(
+                assetService.getAssetById(assetResult?.assetId.toString())
+                    .copy(proposalId = assetResult?.proposalId.toString()), HttpStatus.OK
+            )
         } catch (e: DataIntegrityViolationException) {
-            ResponseEntity(ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message, e.formatMessage()), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.DUPLICATE_RECORD_ERROR, e.message, e.formatMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()), HttpStatus.BAD_REQUEST)
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()),
+                HttpStatus.BAD_REQUEST
+            )
         }
     }
 
@@ -63,17 +73,20 @@ class AssetController(
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
 
-            if(isCustomerUser()){
+            if (isCustomerUser()) {
                 paramMap["customerId"] = userService.getAuthenticCustomerId()!!
             }
-            val assetPage = assetService.listActiveAsset(paramMap , pageable)
+            val assetPage = assetService.listActiveAsset(paramMap, pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", assetPage.totalElements.toString())
             headers.add("X-PAGE-Count", assetPage.totalPages.toString())
             ResponseEntity(assetPage.content.map { it.toAssetDto() }, headers, HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()), HttpStatus.INTERNAL_SERVER_ERROR)
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
         }
     }
 
@@ -82,84 +95,124 @@ class AssetController(
         logger.info("getting asset by id $assetId")
         return try {
             val asset = assetService.getAssetById(assetId)
-            ResponseEntity(asset.toAssetDto(), HttpStatus.OK)
+            ResponseEntity(asset, HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()), HttpStatus.NOT_FOUND)
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()),
+                HttpStatus.NOT_FOUND
+            )
         }
     }
 
     @GetMapping("/{assetId}/history")
-    fun listAssetActivityHistory(@PathVariable assetId: String,
-                                 @RequestParam filterMap: Map<String, String>,
-                                 @RequestParam(defaultValue = "0") page: Int,
-                                 @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
+    fun listAssetActivityHistory(
+        @PathVariable assetId: String,
+        @RequestParam filterMap: Map<String, String>,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "10") size: Int
+    ): ResponseEntity<Any?> {
         logger.info("getting asset history list")
         return try {
-            val assetHistoryList = assetService.listActivityHistoryByAsset(assetId, filterMap)
-            ResponseEntity(assetHistoryList, HttpStatus.OK)
+            val pageable: Pageable = PageRequest.of(page, size)
+            val assetHistoryPage = assetService.listHistoryByAssetIdAndFilter(assetId, filterMap, pageable)
+
+            val headers = HttpHeaders()
+            headers.add("X-Total-Count", assetHistoryPage.totalElements.toString())
+            headers.add("X-PAGE-Count", assetHistoryPage.totalPages.toString())
+            ResponseEntity(assetHistoryPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message,e.formatMessage()), HttpStatus.BAD_REQUEST)
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()),
+                HttpStatus.BAD_REQUEST
+            )
         }
     }
 
     @PatchMapping("/{assetId}/proposal/{proposalId}")
-    fun getProposalDetail(principal: Principal?,
-               @PathVariable assetId: String,
-               @PathVariable proposalId: String): ResponseEntity<Any?> {
+    fun getProposalDetail(
+        principal: Principal?,
+        @PathVariable assetId: String,
+        @PathVariable proposalId: String
+    ): ResponseEntity<Any?> {
         logger.info("Get asset proposal by id $proposalId")
         return try {
             val proposalDto = assetService.getAssetProposalByProposalId(assetId, proposalId, isCustomerUser())
             ResponseEntity(proposalDto, HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()), HttpStatus.NOT_FOUND)
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()),
+                HttpStatus.NOT_FOUND
+            )
         }
     }
 
     @GetMapping("/{assetId}/pending-action")
-    fun listPendingActionItems(principal: Principal?,
-                                @PathVariable assetId: String,
-                               @RequestParam paramCustomerId: String?,
-                               @RequestParam action: AssetProposalAction?,
-                               @RequestParam(defaultValue = "0") page: Int,
-                               @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
+    fun listPendingActionItems(
+        principal: Principal?,
+        @PathVariable assetId: String,
+        @RequestParam paramCustomerId: String?,
+        @RequestParam action: AssetProposalAction?,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "100") size: Int
+    ): ResponseEntity<Any?> {
         logger.info("getting asset pending action Items")
         return try {
-            val filterCustomerId: String? = if(isCustomerUser()){
+            val filterCustomerId: String? = if (isCustomerUser()) {
                 userService.getAuthenticCustomerId()
-            }else{
+            } else {
                 paramCustomerId
             }
 
-            val assetPendingActionItems = assetService.listProposal(assetId, filterCustomerId, AssetProposalStatus.Proposed, action, isCustomerUser())
+            val assetPendingActionItems = assetService.listProposal(
+                assetId,
+                filterCustomerId,
+                AssetProposalStatus.Proposed,
+                action,
+                isCustomerUser()
+            )
             ResponseEntity(assetPendingActionItems, HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()), HttpStatus.BAD_REQUEST)
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()),
+                HttpStatus.BAD_REQUEST
+            )
         }
     }
 
     @PatchMapping("/{assetId}/proposal/{proposalId}/accept")
-    fun approveProposal(principal: Principal?,
-                @PathVariable assetId: String,
-               @PathVariable proposalId: String
+    fun approveProposal(
+        principal: Principal?,
+        @PathVariable assetId: String,
+        @PathVariable proposalId: String
     ): ResponseEntity<Any?> {
         logger.info("Accept asset proposal by id $proposalId")
         return try {
             assetService.acceptAssetProposal(assetId, proposalId, principal.getName(), isCustomerUser())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()), HttpStatus.NOT_FOUND)
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()),
+                HttpStatus.NOT_FOUND
+            )
         }
     }
 
     @PatchMapping("/{assetId}/proposal/{proposalId}/reject")
-    fun rejectProposal(principal: Principal?,
-               @PathVariable assetId: String,
-               @PathVariable proposalId: String,
-               @RequestParam rejectionReason: String?
+    fun rejectProposal(
+        principal: Principal?,
+        @PathVariable assetId: String,
+        @PathVariable proposalId: String,
+        @RequestParam rejectionReason: String?
     ): ResponseEntity<Any?> {
         logger.info("Reject asset proposal by id $proposalId")
         return try {
-            assetService.rejectAssetProposal(assetId, proposalId, principal.getName(), rejectionReason, isCustomerUser())
+            assetService.rejectAssetProposal(
+                assetId,
+                proposalId,
+                principal.getName(),
+                rejectionReason,
+                isCustomerUser()
+            )
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -169,8 +222,10 @@ class AssetController(
     }
 
     @PatchMapping("/{assetId}/retire")
-    fun retireAssetProposal(principal: Principal?,
-               @PathVariable assetId: String): ResponseEntity<Any?> {
+    fun retireAssetProposal(
+        principal: Principal?,
+        @PathVariable assetId: String
+    ): ResponseEntity<Any?> {
         logger.info("Retire asset by id $assetId")
         return try {
             val proposalId = assetService.proposeAssetRetirement(assetId, principal.getName(), isCustomerUser())
@@ -178,14 +233,14 @@ class AssetController(
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,e.formatMessage()
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
         }
     }
 
     @PutMapping("/{assetId}")
-    fun proposeAssetUpdate (
+    fun proposeAssetUpdate(
         principal: Principal?,
         @PathVariable assetId: String,
         @RequestBody assetDto: AssetDto
@@ -199,13 +254,15 @@ class AssetController(
 
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
-                    ResponseEntity(ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
+                    ResponseEntity(
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
                         HttpStatus.NOT_FOUND
                     )
                 }
 
                 else -> ResponseEntity(
-                    ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, ex.message, ex.formatMessage()
+                    ErrorResponse(
+                        ErrorCodes.INVALID_REQUEST_ERROR, ex.message, ex.formatMessage()
                     ), HttpStatus.BAD_REQUEST
                 )
             }
@@ -213,18 +270,20 @@ class AssetController(
     }
 
     @PatchMapping("/perform-audit/{assetId}")
-    fun performAudit(principal: Principal?,
-                     @PathVariable assetId: String?): ResponseEntity<Any?> {
+    fun performAudit(
+        principal: Principal?,
+        @PathVariable assetId: String?
+    ): ResponseEntity<Any?> {
         logger.info("perform Audit of all the Asset")
         return try {
-            if(!assetId.isNullOrBlank()){
+            if (!assetId.isNullOrBlank()) {
                 ResponseEntity(assetAuditService.auditSingleAsset(assetId!!), HttpStatus.OK)
-            }else{
+            } else {
                 ResponseEntity(assetAuditService.auditAllAsset(), HttpStatus.OK)
             }
         } catch (e: Exception) {
             ResponseEntity(
-                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage() ), HttpStatus.NOT_FOUND
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()), HttpStatus.NOT_FOUND
             )
         }
     }

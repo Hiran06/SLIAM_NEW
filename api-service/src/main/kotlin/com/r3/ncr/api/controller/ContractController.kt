@@ -17,8 +17,10 @@ import java.util.*
 
 @RestController
 @RequestMapping("/contracts")
-class ContractController(private val contractService: ContractService,
-                         private val assetService: AssetService) {
+class ContractController(
+    private val contractService: ContractService,
+    private val assetService: AssetService
+) {
 
     private val logger: Logger = LoggerFactory.getLogger(ContractController::class.java)
 
@@ -36,11 +38,11 @@ class ContractController(private val contractService: ContractService,
             val headers = HttpHeaders()
             headers.add("X-Total-Count", contractPage.totalElements.toString())
             headers.add("X-PAGE-Count", contractPage.totalPages.toString())
-            ResponseEntity(contractPage.content.map { it.toContractDto() }.toMutableList(), headers, HttpStatus.OK)
+            ResponseEntity(contractPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -52,27 +54,37 @@ class ContractController(private val contractService: ContractService,
         logger.info("getting contract by id $contractId")
         return try {
             val contract = contractService.getContractById(contractId)
-            ResponseEntity(contract.toContractDto(), HttpStatus.OK )
+            ResponseEntity(contract, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,e.formatMessage()
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
         }
     }
 
     @GetMapping("/{contractId}/history")
-    fun listContractActivityHistory(@PathVariable contractId: String,
-                                 @RequestParam filterMap: Map<String, String>,
-                                 @RequestParam(defaultValue = "0") page: Int,
-                                 @RequestParam(defaultValue = "100") size: Int): ResponseEntity<Any?> {
+    fun listContractActivityHistory(
+        @PathVariable contractId: String,
+        @RequestParam filterMap: Map<String, String>,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "100") size: Int
+    ): ResponseEntity<Any?> {
         logger.info("getting contract history list")
         return try {
-            val contractHistoryList = contractService.listActivityHistoryByContract(contractId, filterMap)
-            ResponseEntity(contractHistoryList, HttpStatus.OK)
+            val pageable: Pageable = PageRequest.of(page, size)
+            val contractHistoryPage = contractService.listActivityHistoryByContract(contractId, filterMap, pageable)
+
+            val headers = HttpHeaders()
+            headers.add("X-Total-Count", contractHistoryPage.totalElements.toString())
+            headers.add("X-PAGE-Count", contractHistoryPage.totalPages.toString())
+            ResponseEntity(contractHistoryPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message,e.formatMessage()), HttpStatus.BAD_REQUEST)
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()),
+                HttpStatus.BAD_REQUEST
+            )
         }
     }
 

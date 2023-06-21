@@ -30,9 +30,10 @@ open class CordaConfig {
 
     @Bean
     open fun contractService(@Autowired nodeRPCConnection: NodeRPCConnection,
-                             @Autowired contractRepository: ContractRepository
+                             @Autowired contractRepository: ContractRepository,
+                             @Autowired customerRepository: CustomerRepository
     ): ContractService {
-        return ContractServiceImpl(contractRepository, nodeRPCConnection.ncrRpcConnection)
+        return ContractServiceImpl(contractRepository, customerRepository, nodeRPCConnection.ncrRpcConnection)
     }
 
 }

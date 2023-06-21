@@ -62,7 +62,7 @@ fun String?.validate(
     }
 
     if ((minLen > 0) && (!this.isNullOrBlank() && (this!!.length < minLen))) {
-        message.append("$fieldName field length(${this?.length ?: 0}) should be greater than $minLen.")
+        message.append("$fieldName field length(${this.length ?: 0}) should be greater than $minLen.")
     }
 
     if (regEx != null && this != null && !regEx.matches(this)) {
