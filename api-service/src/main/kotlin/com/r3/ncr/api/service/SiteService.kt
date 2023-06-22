@@ -95,7 +95,7 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
         siteRepository.deleteSite(siteId)
     }
 
-    @Scheduled(cron = "0 */10 * * * *")
+    @Scheduled(cron = "0 0 1 * * *")
     override fun verifyAllUnverifiedSite(){
         val unverifiedSiteList = siteRepository.findBySiteStatus(SiteStatus.UnVerified)
         unverifiedSiteList?.forEach {site ->
