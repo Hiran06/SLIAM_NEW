@@ -84,8 +84,6 @@ data class Contract(
 
 ) {
 
-
-
     override fun hashCode(): Int {
         var result = contractNbr?.hashCode() ?: 0
         result = 31 * result + (contractModifier?.hashCode() ?: 0)
@@ -110,5 +108,8 @@ data class Contract(
         return true
     }
 
+    override fun toString(): String {
+        return "Contract(contractNbr=$contractNbr, contractModifier=$contractModifier)"
+    }
 
 }

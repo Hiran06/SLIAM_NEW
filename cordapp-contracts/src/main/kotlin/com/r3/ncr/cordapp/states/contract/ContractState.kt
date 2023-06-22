@@ -31,6 +31,7 @@ data class ContractState(
     val autoUpdated: Boolean = false,
     val assetUpdated: Boolean = false,
     val serviceUpdated: Boolean = false,
+    val statusUpdated: Boolean = false,
 
     val ncr: Party,
     val client: Party,
@@ -79,6 +80,7 @@ data class ContractState(
 @CordaSerializable
 data class ContractData(
     val contractId: UUID,
+    val status: ContractStatus,
     val contractNbr: String,
     val contractModifier: String,
     val autoUpdated: Boolean = false,

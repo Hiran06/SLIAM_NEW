@@ -101,7 +101,6 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
                         )
                     )
                 )
-                .and(QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED))
         )
     }
 

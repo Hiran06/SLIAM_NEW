@@ -26,12 +26,12 @@ data class CustomerDto(
     val createdAt: LocalDateTime? = null,
     val updatedAt: LocalDateTime? = null,
     val active: Boolean? = true,
-    val assetCount: Int = 0,
-    val contractCount: Int = 0,
-    val siteCount: Int = 0,
-    val autoMovedAssetCount: Int = 0,
-    val actionRequiredAssetCount: Int = 0,
-    val serviceMismatchAssetCount: Int = 0
+    val assetCount: Int = -1,
+    val contractCount: Int = -1,
+    val siteCount: Int = -1,
+    val autoMovedAssetCount: Int = -1,
+    val actionRequiredAssetCount: Int = -1,
+    val serviceMismatchAssetCount: Int = -1
 
 )
 

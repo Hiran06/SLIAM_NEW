@@ -11,6 +11,7 @@ fun ContractDto.toContractData(contractId: UUID): ContractData =
         contractId = contractId,
         contractNbr = contractNbr!!,
         contractModifier = contractModifier!!,
+        status = status!!,
         customerId = customer?.customerNbr!!,
         assets = assets.map {
             ContractAssetRecord(
@@ -28,7 +29,8 @@ fun Contract.toContractData(contractId: UUID): ContractData =
         contractId = contractId,
         contractNbr = contractNbr!!,
         contractModifier = contractModifier!!,
-        customerId = customer?.customerNbr!!,
+        status = status!!,
+        customerId = customer!!.customerNbr!!,
         assets = assets.map {
             ContractAssetRecord(
                 assetId = it.assetId!!,

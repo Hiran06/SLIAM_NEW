@@ -22,7 +22,6 @@ class LoginService(
     @Value("\${keycloak.auth-server-url}") private val authServerUrl: String,
     @Value("\${keycloak.realm}") private val realm: String,
     @Value("\${keycloak.resource}") private val clientId: String
-    //@Value("\${keycloak.credentials.secret}") private val clientSecret: String
 ) {
 
     val logger: Logger = LoggerFactory.getLogger(this::class.java)

@@ -188,12 +188,13 @@ class McnExtractBulkImporter(
                                         contract = contractRepository.findByContractNbrAndContractModifier(
                                             contractRecord.contractNbr!!,
                                             contractRecord.contractModifier!!
-                                        ) ?: contractRecord.toModel(
-                                            id = UUID.randomUUID().toString(),
-                                            createdBy = modifiedBy,
-                                            customer = customer,
-                                            fileId = fileId
-                                        )
+                                        )?.copy(status = ContractStatus.valueOf(contractRecord.contractStatus!!))
+                                            ?: contractRecord.toModel(
+                                                id = UUID.randomUUID().toString(),
+                                                createdBy = modifiedBy,
+                                                customer = customer,
+                                                fileId = fileId
+                                            )
 
                                     }
 

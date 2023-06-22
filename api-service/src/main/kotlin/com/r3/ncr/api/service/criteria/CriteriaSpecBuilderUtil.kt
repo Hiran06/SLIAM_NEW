@@ -83,7 +83,7 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(
                         criteriaBuilder.and(
                             criteriaBuilder.`in`(
-                                root.join<Asset, Contract>("contracts").get<Any>("id")
+                                root.join<Asset, Contract>("latestActiveContract").get<Any>("id")
                             ).value(paramMap["contractId"])
                         )
                     )
@@ -93,7 +93,7 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(
                         criteriaBuilder.and(
                             criteriaBuilder.`in`(
-                                root.join<Asset, Contract>("contracts").get<Any>("contractNbr")
+                                root.join<Asset, Contract>("latestActiveContract").get<Any>("contractNbr")
                             ).value(paramMap["contractNbr"])
                         )
                     )

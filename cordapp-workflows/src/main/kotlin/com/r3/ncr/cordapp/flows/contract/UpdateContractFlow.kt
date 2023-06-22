@@ -42,7 +42,9 @@ object UpdateContractFlow {
                 !(inputContractState.assets.map { it.itemInstanceNbr } equalsIgnoreOrder contractData.assets.map { it.itemInstanceNbr })
             val serviceUpdated = !(inputContractState.services equalsIgnoreOrder contractData.services)
 
-            if (!(assetUpdated || serviceUpdated)) {
+            val statusUpdated = contractData.status != inputContractState.status
+
+            if (!(assetUpdated || serviceUpdated || statusUpdated)) {
                 return FlowResult.Error(
                     statusCode = StatusCode.NOTHING_TO_UPDATE,
                     msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage("ContractNbr-Modifier: " + inputContractState.contractNbr + '-' + inputContractState.contractModifier),
@@ -55,7 +57,7 @@ object UpdateContractFlow {
             }
 
             val outputContractState = inputContractState.copy(
-                status = inputContractState.status,
+                status = contractData.status,
                 assets = if (assetUpdated) contractData.assets else inputContractState.assets,
                 services = if (serviceUpdated) contractData.services else inputContractState.services,
                 addedServices = contractData.services - inputContractState.services.toSet(),
@@ -64,7 +66,8 @@ object UpdateContractFlow {
                 updatedAt = serviceHub.localDateTime(),
                 serviceUpdated = serviceUpdated,
                 assetUpdated = assetUpdated,
-                autoUpdated = contractData.autoUpdated
+                autoUpdated = contractData.autoUpdated,
+                statusUpdated = statusUpdated
             )
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]

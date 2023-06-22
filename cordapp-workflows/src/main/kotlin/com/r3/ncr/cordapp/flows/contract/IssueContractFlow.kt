@@ -44,7 +44,7 @@ object IssueContractFlow {
 
             //Building the output Contract state based on ContractData
             val outputContractState = ContractState(
-                status = ContractStatus.ACTIVE,
+                status = contractData.status,
                 contractId = contractData.contractId,
                 contractNbr = contractData.contractNbr,
                 contractModifier = contractData.contractModifier,
