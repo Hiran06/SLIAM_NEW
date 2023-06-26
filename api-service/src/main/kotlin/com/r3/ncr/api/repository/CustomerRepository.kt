@@ -17,9 +17,6 @@ interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificatio
 
     fun findByCustomerNbr(customerNbr: String): Customer?
 
-    @Query("from Customer c where c.isactive = true and c.isdeleted = false")
-    fun listActiveCustomerWithPagination(pageable: Pageable): Page<Customer>
-
     @Modifying
     @Transactional
     @Query("update Customer set isactive = false, isdeleted = true where id = :customerId")
@@ -28,16 +25,14 @@ interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificatio
     @Query(
         """
         select customer.id customerId,
-            COUNT(DISTINCT site.ncr_site_id) as siteCount,
-            COUNT(DISTINCT asset.item_instance) as assetCount,
-            COUNT(DISTINCT contract.contract_nbr) as contractCount,
+            (select count(id) from sites where customer_id = customer.id) as siteCount,
+            COUNT(DISTINCT asset.id) as assetCount,
+            (select count(id) from contracts where customer_id = customer.id) as contractCount,
             COUNT(DISTINCT CASE WHEN asset.auto_moved = true THEN asset.item_instance END) as autoMovedAssetCount,
             COUNT(DISTINCT CASE WHEN asset.action_required = true THEN asset.item_instance END) as actionRequiredAssetCount,
             COUNT(DISTINCT CASE WHEN asset.service_mismatched = true THEN asset.item_instance END) as serviceMismatchAssetCount
-        FROM customers customer 
-        LEFT JOIN sites as site on (site.customer_id = customer.id) 
-        LEFT JOIN assets as asset on (asset.customer_id = customer.id) 
-        LEFT JOIN contracts as contract on (contract.customer_id = customer.id) 
+        FROM customers as customer
+        LEFT JOIN assets as asset on (asset.customer_id = customer.id)
         WHERE customer.id IN (:customerIds)
         GROUP BY customer.id
     """,
