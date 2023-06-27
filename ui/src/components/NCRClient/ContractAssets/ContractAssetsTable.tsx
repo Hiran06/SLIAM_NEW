@@ -4,6 +4,7 @@ import {
   DollarCircleOutlined,
   FileDoneOutlined,
   CloseCircleOutlined,
+  ExclamationCircleOutlined,
 } from '@ant-design/icons/lib/icons';
 import {
   Button,
@@ -24,6 +25,7 @@ import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import AssetService from '../../../APIServices/AssetService';
+import ContractService from '../../../APIServices/ContractService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -183,7 +185,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 )
               }
             >
-              Action Required <DollarCircleOutlined />
+              Action Required <ExclamationCircleOutlined />
             </Tag>
           );
         }
@@ -214,34 +216,34 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'customerNbr',
       key: 'customerNbr',
       render: (_, { customer }) => {
-        return <span>{customer.customerNbr}</span>;
+        return <span>{customer?.customerNbr}</span>;
       },
     },
-    {
-      title: 'Contract',
-      dataIndex: 'contract',
-      key: 'contract',
-      responsive: ['lg'],
-      render: (text, { contracts, id }) => {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
-        if (contracts?.length! >= 1) {
-          return (
-            <Button
-              type="primary"
-              size="small"
-              onClick={() => openViewContracts(contracts!, id!)}
-            >
-              View Contracts
-            </Button>
-          );
-        }
-        return (
-          <Tag color="volcano" key={id}>
-            No Contract
-          </Tag>
-        );
-      },
-    },
+    // {
+    //   title: 'Contract',
+    //   dataIndex: 'contract',
+    //   key: 'contract',
+    //   responsive: ['lg'],
+    //   render: (text, { contracts, id }) => {
+    //     // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+    //     if (contracts?.length! >= 1) {
+    //       return (
+    //         <Button
+    //           type="primary"
+    //           size="small"
+    //           onClick={() => openViewContracts(contracts!, id!)}
+    //         >
+    //           View Contracts
+    //         </Button>
+    //       );
+    //     }
+    //     return (
+    //       <Tag color="volcano" key={id}>
+    //         No Contract
+    //       </Tag>
+    //     );
+    //   },
+    // },
     {
       title: 'Status',
       key: 'status',
@@ -298,8 +300,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     {
       title: 'Action',
       key: 'action',
-      fixed: 'right',
-      width: 100,
       render: (_, record: AssetType) => {
         if (isCustomer || viewCustomer) {
           return (
@@ -364,11 +364,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchField]);
-
-  const { data: assets, isLoading } = useQuery(
-    ['assets', page, pageSize, filters, tableFilter],
-    () => AssetService.getAssets(page, pageSize, filters || tableFilter)
-  );
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
@@ -453,7 +448,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     <Row>
       <Col span={24}>
         <Card title={tableTitle !== '' ? tableTitle : ''} className="h-full">
-          <div className="search-bar">
+          {/* <div className="search-bar">
             <Search
               addonBefore={selectBefore}
               placeholder="Search"
@@ -466,20 +461,20 @@ const AssetTable: React.FC<tableDataProps> = ({
               value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
             />
-          </div>
+          </div> */}
           <br />
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
-            dataSource={assets?.data}
-            loading={isLoading}
+            dataSource={tableData}
             onChange={handleChange}
-            pagination={{
-              defaultPageSize: 4,
-              total: Number(assets?.headers['x-total-count']),
-              pageSizeOptions: ['4', '20', '50', '100'],
-              showSizeChanger: true,
-            }}
+            pagination={false}
+            // pagination={{
+            //   defaultPageSize: 4,
+            //   total: Number(assets?.headers['x-total-count']),
+            //   pageSizeOptions: ['4', '20', '50', '100'],
+            //   showSizeChanger: true,
+            // }}
           />
         </Card>
       </Col>

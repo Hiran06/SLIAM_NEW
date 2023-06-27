@@ -61,9 +61,14 @@ export default class AssetService {
     });
   }
 
-  static async getAssetHistory(id: string, page: number, size: number) {
+  static async getAssetHistory(
+    id: string,
+    page: number,
+    size: number,
+    filters?: string
+  ) {
     return axiosPrivate({
-      url: `/assets/${id}/history`,
+      url: `/assets/${id}/history${filters ? `?${filters}` : ''}`,
       method: 'GET',
       params: {
         page,

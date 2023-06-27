@@ -119,7 +119,7 @@ const SingleAsset = () => {
 
   const items: TabsProps['items'] = [
     {
-      label: 'Revenue Leaks',
+      label: 'Action Required',
       key: 'action-required',
       children: <AssetActions singleAsset={singleAsset} />,
     },
@@ -136,14 +136,12 @@ const SingleAsset = () => {
     {
       label: 'Asset History',
       key: 'asset-history',
-      children: <AssetActionHistory singleAsset={singleAsset!} tab={current} />,
+      children: <AssetActionHistory singleAsset={singleAsset!} />,
     },
     {
       label: 'Location History',
       key: 'location-history',
-      children: (
-        <AssetLocationHistory singleAsset={singleAsset!} tab={current} />
-      ),
+      children: <AssetLocationHistory singleAsset={singleAsset!} />,
     },
   ];
 
@@ -184,6 +182,13 @@ const SingleAsset = () => {
   };
 
   const contractsAction = (data: any) => {
+    if (singleAsset?.assetServiceStatus === 'Expired') {
+      return (
+        <Tag color="volcano" key={1}>
+          New Contract Needed
+        </Tag>
+      );
+    }
     if (data?.length >= 1) {
       return (
         <Button
@@ -200,22 +205,6 @@ const SingleAsset = () => {
         No Contract
       </Tag>
     );
-  };
-
-  const newContractNeeded = (contracts: [ContractType]) => {
-    if (singleAsset?.assetServiceStatus === 'Expired') {
-      if (
-        convertDate(singleAsset?.endDate) < convertDate(singleAsset?.updatedAt)
-      ) {
-        return <Tag color="volcano">New Contract Needed</Tag>;
-      }
-      // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
-      if (contracts.length! < 1) {
-        return <Tag color="volcano">New Contract Needed</Tag>;
-      }
-      return <Tag color="white"> </Tag>;
-    }
-    return <Tag color="white"> </Tag>;
   };
 
   const viewSingleCustomer = (customer: string, asset: string) => {
@@ -258,9 +247,6 @@ const SingleAsset = () => {
         <Card title="Asset Information">
           <ul className="AssetPropsList">
             <li>
-              <p>{newContractNeeded(singleAsset?.contracts)}</p>
-            </li>
-            <li>
               <p>
                 <span>Active: </span>
                 {singleAsset?.active ? (
@@ -290,7 +276,7 @@ const SingleAsset = () => {
                     )
                   }
                 >
-                  View Customer
+                  {singleAsset?.customer?.customerName}
                 </Button>
               </p>
             </li>
@@ -310,12 +296,6 @@ const SingleAsset = () => {
               <p>
                 <span>Site Name: </span>
                 {singleAsset?.site?.name}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Subline Status: </span>
-                {singleAsset?.assetServiceStatus}
               </p>
             </li>
 

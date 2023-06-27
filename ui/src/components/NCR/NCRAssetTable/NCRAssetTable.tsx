@@ -4,6 +4,7 @@ import {
   DollarCircleOutlined,
   FileDoneOutlined,
   CloseCircleOutlined,
+  ExclamationCircleOutlined,
 } from '@ant-design/icons/lib/icons';
 import {
   Button,
@@ -189,7 +190,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 )
               }
             >
-              Action Required <DollarCircleOutlined />
+              Action Required <ExclamationCircleOutlined />
             </Tag>
           );
         }
@@ -272,12 +273,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
       render: (_, record: AssetType) => record.site.ncrSiteId,
-    },
-    {
-      title: 'Site Name',
-      dataIndex: 'name',
-      key: 'name',
-      render: (_, record: AssetType) => record.site.name,
     },
     {
       title: 'Status',

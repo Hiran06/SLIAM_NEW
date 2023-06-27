@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 import {
-  DollarCircleOutlined,
+  ExclamationCircleOutlined,
   FileDoneOutlined,
   CloseCircleOutlined,
 } from '@ant-design/icons/lib/icons';
@@ -158,7 +158,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 )
               }
             >
-              Action Required <DollarCircleOutlined />
+              Action Required <ExclamationCircleOutlined />
             </Tag>
           );
         }

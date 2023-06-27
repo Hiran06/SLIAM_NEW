@@ -10,6 +10,7 @@ import {
   TablePaginationConfig,
   Tag,
   Drawer,
+  Tooltip,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -159,11 +160,27 @@ const CSVUploads = () => {
       title: 'Success Count',
       dataIndex: 'successCount',
       key: 'successCount',
+      render: (record) => {
+        return (
+          <Tag color="green" key={record}>
+            {record}
+          </Tag>
+        );
+      },
     },
     {
       title: 'Failed Count',
       dataIndex: 'failedCount',
       key: 'failedCount',
+      render: (record) => {
+        return (
+          <Tooltip title="To view failed records download execution summary">
+            <Tag color="red" key={record}>
+              {record}
+            </Tag>
+          </Tooltip>
+        );
+      },
     },
     {
       title: 'Execution Time',

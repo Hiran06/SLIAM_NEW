@@ -8,7 +8,7 @@ export type ContractType = {
   category: string;
   customer: CustomerType;
   assets: AssetType[];
-  service: ServiceType[];
+  services: ServiceType[];
   ncrId: string;
   status: string;
   startDate: string;

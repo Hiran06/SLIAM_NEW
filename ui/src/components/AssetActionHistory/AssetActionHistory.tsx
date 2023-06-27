@@ -2,7 +2,17 @@ import { type } from 'os';
 
 import React, { useState, useEffect } from 'react';
 
-import { Card, Col, Row, Table, TablePaginationConfig, Tag } from 'antd';
+import {
+  Card,
+  Col,
+  Collapse,
+  List,
+  Row,
+  Table,
+  TablePaginationConfig,
+  Tag,
+  Timeline,
+} from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { FilterValue } from 'antd/lib/table/interface';
 import { useQuery } from 'react-query';
@@ -12,7 +22,9 @@ import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import { AssetMoveHistoryType } from '../../models/AssetMoveHistoryType';
 import { AssetType } from '../../models/AssetType';
 import { CustomerType } from '../../models/CustomerType';
+import { AssetHistoryType } from '../../models/HistoryAsset';
 import { SiteType } from '../../models/SiteType';
+import { convertDate } from '../../utils/ConvertDate';
 
 interface AssetActionHistoryProps {
   singleAsset?: any;
@@ -48,6 +60,8 @@ type ActionType = {
   serviceUpdated: boolean;
 };
 
+const { Panel } = Collapse;
+
 const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   singleAsset,
   tab,
@@ -60,9 +74,13 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
     () => AssetService.getAssetHistory(singleAsset.id, page, pageSize)
   );
 
-  const handleChange = (pagination: any) => {
+  const tableChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+  };
+
+  const onChange = (key: string | string[]) => {
+    console.log(key);
   };
 
   function formatDateTime(dateTimeString: any) {
@@ -99,8 +117,8 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
           color = 'purple';
           text = 'Contract Updated';
         } else {
-          color = 'green';
-          text = 'false';
+          color = 'default';
+          text = '-';
         }
 
         return (
@@ -120,8 +138,8 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
           color = 'purple';
           text = 'Auto Moved';
         } else {
-          color = 'green';
-          text = 'false';
+          color = 'default';
+          text = '-';
         }
 
         return (
@@ -141,8 +159,8 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
           color = 'purple';
           text = 'Owner Updated';
         } else {
-          color = 'green';
-          text = 'false';
+          color = 'default';
+          text = '-';
         }
 
         return (
@@ -162,8 +180,8 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
           color = 'purple';
           text = 'Service Updated';
         } else {
-          color = 'green';
-          text = 'false';
+          color = 'default';
+          text = '-';
         }
 
         return (
@@ -216,11 +234,210 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
     },
   ];
 
+  // const historyChanges = (historyChangesObject: any) => {
+  //   // search through object and return the key that has a value of true and return list item
+  //   const historyChangesArray = Object.keys(historyChangesObject).map((key) => {
+  //     if (historyChangesObject[key] === false) {
+  //       return <li key={key}>{key}</li>;
+  //     }
+  //   });
+  //   return historyChangesArray;
+  // };
+
+  const historyStatus = (status: any) => {
+    if (status === 'Initialized') {
+      return (
+        <Timeline.Item>
+          <strong>Status:</strong> <Tag color="blue"> Asset Initialized</Tag>
+        </Timeline.Item>
+      );
+    }
+    if (status === 'PendingApproval') {
+      return (
+        <Timeline.Item>
+          <strong>Status:</strong> <Tag color="yellow">Pending Approval</Tag>
+        </Timeline.Item>
+      );
+    }
+    if (status === 'Rejected') {
+      return (
+        <Timeline.Item>
+          <strong>Status:</strong> <Tag color="volcano">Rejected</Tag>
+        </Timeline.Item>
+      );
+    }
+    if (status === 'Updated') {
+      return (
+        <Timeline.Item>
+          <strong>Status:</strong> <Tag color="green">Updated</Tag>
+        </Timeline.Item>
+      );
+    }
+  };
+
   return (
     <Row>
       <Col span={24}>
         <Card title="Asset History">
-          <Table
+          <List
+            className="added-services"
+            loading={isLoading}
+            pagination={{
+              defaultPageSize: 10,
+              total: Number(assetHistory?.headers['x-total-count']),
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+            }}
+          >
+            {assetHistory?.data.map((historyItem: AssetHistoryType) => (
+              <Collapse
+                onChange={onChange}
+                key={historyItem.historyStateId + historyItem.updatedAt}
+              >
+                <Panel
+                  header={`Asset - ${convertDate(historyItem.updatedAt)}`}
+                  key={historyItem.historyStateId}
+                  extra={<Tag color="green">{historyItem.historyStateId}</Tag>}
+                >
+                  <Row>
+                    <Col span={24}>
+                      <List className="object-snaps snaps" loading={isLoading}>
+                        <List.Item>
+                          <Timeline className="status-list" mode="alternate">
+                            {historyStatus(historyItem.status)}
+                            {/* {historyItem.atDestination && (
+                              <Timeline.Item>
+                                <strong>At Destination:</strong>{' '}
+                                <Tag color="green">Yes</Tag>
+                              </Timeline.Item>
+                            )} */}
+
+                            {historyItem.contractUpdated && (
+                              <Timeline.Item>
+                                <strong>Contract Updated:</strong>{' '}
+                                <Tag color="green">Yes</Tag>
+                              </Timeline.Item>
+                            )}
+                            {historyItem.locationUpdated && (
+                              <Timeline.Item>
+                                <span>
+                                  <strong>Location Updated:</strong>{' '}
+                                  <Tag color="green">Yes</Tag>
+                                  {!historyItem.autoUpdated ? (
+                                    <Tag color="blue">Auto Updated</Tag>
+                                  ) : (
+                                    <Tag color="purple">Manual</Tag>
+                                  )}
+                                </span>
+                                <p>
+                                  {' '}
+                                  <span>
+                                    <strong>Ncr Id:</strong>
+                                    {historyItem.site.ncrSiteId}
+                                  </span>
+                                  <br />
+                                  <span>
+                                    <strong>Site Name:</strong>
+                                    {historyItem.site.name}
+                                  </span>
+                                </p>
+                              </Timeline.Item>
+                            )}
+                            {historyItem.ownerUpdated && (
+                              <Timeline.Item>
+                                <strong>Owner Updated:</strong>{' '}
+                                <Tag color="green">Yes</Tag>
+                                <p>
+                                  {' '}
+                                  <span>
+                                    <strong>Customer Nbr:</strong>
+                                    {historyItem.customer.customerNbr}
+                                  </span>
+                                  <br />
+                                  <span>
+                                    <strong>Customer Name:</strong>
+                                    {historyItem.customer.customerName}
+                                  </span>
+                                </p>
+                              </Timeline.Item>
+                            )}
+
+                            {historyItem.serviceUpdated && (
+                              <Timeline.Item>
+                                <span>
+                                  <strong>Service Updated:</strong>{' '}
+                                  <Tag color="green">Yes</Tag>
+                                  {!historyItem.autoUpdated ? (
+                                    <Tag color="blue">Auto Updated</Tag>
+                                  ) : (
+                                    <Tag color="purple">Manual</Tag>
+                                  )}
+                                </span>
+
+                                <Collapse
+                                  onChange={onChange}
+                                  className="service-panel"
+                                  key={
+                                    historyItem.historyStateId +
+                                    historyItem.updatedAt
+                                  }
+                                >
+                                  <Panel
+                                    header="Service Updates"
+                                    key={historyItem.actionOwner.commonName}
+                                  >
+                                    <Row>
+                                      <Col span={12}>
+                                        <div className="service-list">
+                                          <List
+                                            header={<div>Added</div>}
+                                            className="added-services"
+                                            bordered
+                                            dataSource={
+                                              historyItem.addedServices
+                                            }
+                                            renderItem={(item: any) => (
+                                              <List.Item>{item}</List.Item>
+                                            )}
+                                          />
+                                        </div>
+                                      </Col>
+                                      <Col span={12}>
+                                        <div className="service-list">
+                                          <List
+                                            header={<div>Removed</div>}
+                                            className="removed-services"
+                                            bordered
+                                            dataSource={
+                                              historyItem.removedServices
+                                            }
+                                            renderItem={(item: any) => (
+                                              <List.Item>{item}</List.Item>
+                                            )}
+                                          />
+                                        </div>
+                                      </Col>
+                                    </Row>
+                                  </Panel>
+                                </Collapse>
+                              </Timeline.Item>
+                            )}
+                            {historyItem.retired && (
+                              <Timeline.Item>
+                                <strong>Retired:</strong>{' '}
+                                <Tag color="green">Yes</Tag>
+                              </Timeline.Item>
+                            )}
+                          </Timeline>
+                        </List.Item>
+                      </List>
+                    </Col>
+                  </Row>
+                </Panel>
+              </Collapse>
+            ))}
+          </List>
+          {/* <Table
             columns={columns}
             rowKey={(record) => record.historyStateId!}
             dataSource={assetHistory?.data}
@@ -232,7 +449,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
             }}
-          />
+          /> */}
         </Card>
       </Col>
     </Row>

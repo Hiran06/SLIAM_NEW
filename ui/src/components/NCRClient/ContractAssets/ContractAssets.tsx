@@ -43,49 +43,57 @@ const ContractAssets: React.FC<ContractAssetsProps> = ({
     }
   };
 
-  const contractAssets: TabsProps['items'] = [
-    {
-      label: 'Table View',
-      key: 'asset-services',
-      children: (
-        <>
-          <ContractAssetsTable
-            tableData={assetData!}
-            tableAction={getSingleAssetView}
-            tableFilter={`contractId=${lastSegment}`}
-            searchFields={[
-              { id: 'serviceMismatched=true', value: 'Revenue Leak' },
-              { id: 'status', value: 'Status' },
-              { id: 'contractNbr', value: 'Contract Number' },
-              { id: 'serialNbr', value: 'Serial Number' },
-              { id: 'productId', value: 'Product ID' },
-            ]}
-          />
-        </>
-      ),
-    },
-    {
-      label: 'Map View',
-      key: 'pending-tasks',
-      children: (
-        <>
-          <AssetMap
-            redData={mismatchedData!}
-            greenData={verifiedData!}
-            height={576}
-          />
-        </>
-      ),
-    },
-  ];
+  // const contractAssets: TabsProps['items'] = [
+  //   {
+  //     label: 'Table View',
+  //     key: 'asset-services',
+  //     children: (
+  //       <>
+  //         <ContractAssetsTable
+  //           tableData={assetData!}
+  //           tableAction={getSingleAssetView}
+  //           tableFilter={`contractId=${lastSegment}`}
+  //           searchFields={[
+  //             { id: 'serviceMismatched=true', value: 'Revenue Leak' },
+  //             { id: 'status', value: 'Status' },
+  //             { id: 'contractNbr', value: 'Contract Number' },
+  //             { id: 'serialNbr', value: 'Serial Number' },
+  //             { id: 'productId', value: 'Product ID' },
+  //           ]}
+  //         />
+  //       </>
+  //     ),
+  //   },
+  //   {
+  //     label: 'Map View',
+  //     key: 'pending-tasks',
+  //     children: (
+  //       <>
+  //         <AssetMap
+  //           redData={mismatchedData!}
+  //           greenData={verifiedData!}
+  //           height={576}
+  //         />
+  //       </>
+  //     ),
+  //   },
+  // ];
 
   return (
     <Card title="Assets">
-      <Tabs
-        defaultActiveKey="1"
-        items={contractAssets}
-        className="inner-tabs"
+      <ContractAssetsTable
+        tableData={assetData!}
+        tableAction={getSingleAssetView}
+        tableFilter={`contractId=${lastSegment}`}
+        searchFields={[
+          { id: 'serviceMismatched=true', value: 'Revenue Leak' },
+          { id: 'status', value: 'Status' },
+          { id: 'contractNbr', value: 'Contract Number' },
+          { id: 'serialNbr', value: 'Serial Number' },
+          { id: 'productId', value: 'Product ID' },
+        ]}
       />
+
       <br />
     </Card>
   );

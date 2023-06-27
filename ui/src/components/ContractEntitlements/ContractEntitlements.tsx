@@ -20,6 +20,7 @@ import { useMutation, useQuery, useQueryClient } from 'react-query';
 
 import ContractService from '../../APIServices/ContractService';
 import { ServiceType } from '../../models/ServiceType';
+import { convertDate } from '../../utils/ConvertDate';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -65,12 +66,14 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
       key: 'serviceCategory',
     },
     {
-      title: 'Updated At',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
-      render(value, record, index) {
-        return value ? new Date(value).toLocaleString() : '';
-      },
+      title: 'Auto Update',
+      dataIndex: 'autoUpdate',
+      key: 'autoUpdate',
+      render: (text) => (
+        <Tag color={text ? 'blue' : 'default'}>
+          {text ? 'Auto Updated' : '-'}
+        </Tag>
+      ),
     },
     {
       title: 'Entitlements Status',
@@ -142,25 +145,27 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                     key={entitlements.contractId + entitlements.updatedAt}
                   >
                     <Panel
-                      header={`Snapshot - ${entitlements.updatedAt}`}
+                      header={`Snapshot - ${convertDate(
+                        entitlements.updatedAt
+                      )}`}
                       key={entitlements.contractId}
-                      extra={
-                        <Tooltip title="Feature not yet enabled">
-                          <Button
-                            type="primary"
-                            disabled
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              handleRevert(
-                                entitlements.contractId,
-                                entitlements.updatedAt
-                              );
-                            }}
-                          >
-                            Revert
-                          </Button>
-                        </Tooltip>
-                      }
+                      // extra={
+                      //   <Tooltip title="Feature not yet enabled">
+                      //     <Button
+                      //       type="primary"
+                      //       disabled
+                      //       onClick={(event) => {
+                      //         event.stopPropagation();
+                      //         handleRevert(
+                      //           entitlements.contractId,
+                      //           entitlements.updatedAt
+                      //         );
+                      //       }}
+                      //     >
+                      //       Revert
+                      //     </Button>
+                      //   </Tooltip>
+                      // }
                     >
                       <Row>
                         <Col span={24}>
@@ -170,7 +175,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                               {entitlements.autoUpdated ? (
                                 <Tag color="green">Auto Updated</Tag>
                               ) : (
-                                <Tag color="red">False</Tag>
+                                <Tag color="default">-</Tag>
                               )}
                             </li>
                             <li>
@@ -178,7 +183,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                               {entitlements.serviceUpdated ? (
                                 <Tag color="green">Entitlement Updated</Tag>
                               ) : (
-                                <Tag color="red">False</Tag>
+                                <Tag color="default">-</Tag>
                               )}
                             </li>
                             <li>
@@ -186,7 +191,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                               {entitlements.assetUpdated ? (
                                 <Tag color="green">Asset Updated</Tag>
                               ) : (
-                                <Tag color="red">False</Tag>
+                                <Tag color="default">-</Tag>
                               )}
                             </li>
                           </ul>

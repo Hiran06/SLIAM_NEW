@@ -10,6 +10,7 @@ const ClientContracts: React.FC = () => {
     <Row gutter={16}>
       <Col span={24}>
         <ClientContractsTable
+          isCustomer
           searchFields={[
             { id: 'status', value: 'Status' },
             { id: 'contractModifier', value: 'Contract Modifier' },

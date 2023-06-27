@@ -41,6 +41,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
   const [revertModalData, setRevertModalData] = useState(false);
   const [snapshotId, setSnapshotId] = useState('');
   const [dateId, setDateId] = useState('');
+  const [filters, setFilters] = useState('serviceUpdated');
   const [api, contextHolder] = notification.useNotification();
   const queryClient = useQueryClient();
 
@@ -62,18 +63,32 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       key: 'serviceNbr',
     },
     {
+      title: 'Auto Update',
+      dataIndex: 'autoUpdate',
+      key: 'autoUpdate',
+      render: (text) => (
+        <Tag color={text ? 'blue' : 'default'}>
+          {text ? 'Auto Updated' : '-'}
+        </Tag>
+      ),
+    },
+    {
       title: 'Entitlements Status',
       dataIndex: 'active',
       key: 'active',
       render: (text) => (
-        <Tag color={text ? 'green' : 'red'}>{text ? 'Active' : 'Inactive'}</Tag>
+        <Tag color={text ? 'green' : 'default'}>{text ? 'Active' : '-'}</Tag>
       ),
     },
   ];
 
+  // serviceUpdated flag
+
   const { data: entitlementsHistory, isLoading: isLoadingEntitlements } =
-    useQuery(['currentEntitlements', singleAsset?.id], () =>
-      AssetService.getAssetHistory(singleAsset.id, page, pageSize)
+    useQuery(
+      ['currentEntitlements', singleAsset?.id, page, pageSize, filters],
+      () =>
+        AssetService.getAssetHistory(singleAsset.id, page, pageSize, filters)
     );
 
   const onChange = (key: string | string[]) => {
@@ -136,23 +151,23 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                           entitlements.updatedAt
                         )}`}
                         key={entitlements.historyStateId}
-                        extra={
-                          <Tooltip title="Feature not yet enabled">
-                            <Button
-                              type="primary"
-                              disabled
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                handleRevert(
-                                  entitlements.historyStateId,
-                                  entitlements.updatedAt
-                                );
-                              }}
-                            >
-                              Revert
-                            </Button>
-                          </Tooltip>
-                        }
+                        // extra={
+                        //   <Tooltip title="Feature not yet enabled">
+                        //     <Button
+                        //       type="primary"
+                        //       disabled
+                        //       onClick={(event) => {
+                        //         event.stopPropagation();
+                        //         handleRevert(
+                        //           entitlements.historyStateId,
+                        //           entitlements.updatedAt
+                        //         );
+                        //       }}
+                        //     >
+                        //       Revert
+                        //     </Button>
+                        //   </Tooltip>
+                        // }
                       >
                         <Row>
                           <Col span={24}>
@@ -162,7 +177,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                                 {entitlements.autoUpdated ? (
                                   <Tag color="green">Auto Updated</Tag>
                                 ) : (
-                                  <Tag color="red">False</Tag>
+                                  <Tag color="red">-</Tag>
                                 )}
                               </li>
                               <li>
@@ -170,7 +185,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                                 {entitlements.serviceUpdated ? (
                                   <Tag color="green">Entitlement Updated</Tag>
                                 ) : (
-                                  <Tag color="red">False</Tag>
+                                  <Tag color="red">-</Tag>
                                 )}
                               </li>
                               <li>
@@ -178,7 +193,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                                 {entitlements.contractUpdated ? (
                                   <Tag color="green">Contract Updated</Tag>
                                 ) : (
-                                  <Tag color="red">False</Tag>
+                                  <Tag color="red">-</Tag>
                                 )}
                               </li>
                             </ul>

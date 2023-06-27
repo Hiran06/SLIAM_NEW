@@ -49,11 +49,6 @@ const NCRUserProfileWrapper = () => {
       key: 'user-password',
       children: <NCRUserProfilePassword />,
     },
-    {
-      label: 'Data Management',
-      key: 'data-management',
-      children: <CSVManagement />,
-    },
   ];
 
   return (
