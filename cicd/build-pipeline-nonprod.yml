@@ -63,16 +63,25 @@ steps:
       echo "##vso[task.setvariable variable=version]$version"
 
 - task: AzureCLI@2
-  displayName: Get Agent IP and add rule to ACR and Bastion
+  displayName: Get Agent IP and add rule to ACR, Storage Account, Bastion
   inputs:
     azureSubscription: Professional-Services-Shared-SP
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
       AGENT_IP_ADDRESS=$(curl ipconfig.io -4)
-      echo "Adding ip address:$AGENT_IP_ADDRESS to ACR"
       echo "##vso[task.setvariable variable=AGENT_IP_ADDRESS]$AGENT_IP_ADDRESS"
+      # Add network rule to ACR
+      echo "Adding ip address: $AGENT_IP_ADDRESS to ACR"
       az acr network-rule add -n $(AZ_ACR) --ip-address $AGENT_IP_ADDRESS
+      # Add network rule to Storage Account
+      echo "Adding ip address: $AGENT_IP_ADDRESS to Storage Account"
+      az storage account network-rule add \
+        -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
+        --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+        --ip-address $AGENT_IP_ADDRESS
+      # Add network rule to Bastion
+      echo "Adding ip address: $AGENT_IP_ADDRESS to Bastion"
       az network nsg rule create \
       -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
       --nsg-name $AZ_NETWORK_SECURITY_GROUP_BASTION \
@@ -154,7 +163,7 @@ steps:
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
-      echo "Removing ip address:$(AGENT_IP_ADDRESS) from ACR"
+      echo "Removing ip address: $(AGENT_IP_ADDRESS) from ACR"
       az acr network-rule remove -n $(AZ_ACR) --ip-address $(AGENT_IP_ADDRESS)
 
 - task: SSH@0
@@ -176,7 +185,7 @@ steps:
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
-      echo "Removing ip address:$(AGENT_IP_ADDRESS) from Bastion"
+      echo "Removing ip address: $(AGENT_IP_ADDRESS) from Bastion"
       az network nsg rule delete \
       -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
       --nsg-name $AZ_NETWORK_SECURITY_GROUP_BASTION \
@@ -220,3 +229,17 @@ steps:
       --account-key $(AZ_STORAGE_ACCOUNT_KEY) \
       --destination $(AZ_STORAGE_ACCOUNT_UI_SHARE)-${{ parameters.workspace }}/${{ parameters.corda_env }}-environment \
       --source ui/build
+
+- task: AzureCLI@2
+  displayName: Remove Agent IP from Storage Account
+  condition: always()
+  inputs:
+    azureSubscription: Professional-Services-Shared-SP
+    scriptType: bash
+    scriptLocation: inlineScript
+    inlineScript: |
+      echo "Removing ip address: $(AGENT_IP_ADDRESS) from Storage Account"
+      az storage account network-rule remove \
+        -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
+        --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+        --ip-address $AGENT_IP_ADDRESS
