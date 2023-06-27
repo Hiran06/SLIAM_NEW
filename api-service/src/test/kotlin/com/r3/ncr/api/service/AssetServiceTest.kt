@@ -79,7 +79,7 @@ class AssetServiceTest {
             on { proxy } doReturn rpcMock
         }
 
-        val service = AssetServiceImpl(assetRepoMock, siteRepoMock, ncrConnMock, customerConnMock, eventPublisherMock)
+        val service = AssetServiceImpl(assetRepoMock, siteRepoMock, ncrConnMock, customerConnMock)
         service.proposeAssetIssuance(asset, "unknown", false)
 
         verify(rpcMock).startFlowDynamic(MockitoHelper.anyObject<Class<ProposeAssetIssuanceFlow.Initiator>>(),

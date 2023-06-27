@@ -6,12 +6,12 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.ValidationRule
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.AssetInstallBaseExtractBulkImporter.AssetInstallBaseHeader.*
 import com.r3.ncr.api.service.import.data.AssetRecord
@@ -23,7 +23,6 @@ import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
@@ -36,7 +35,8 @@ class AssetInstallBaseExtractBulkImporter(
     private val assetService: AssetService,
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
-    private val siteRepository: SiteRepository
+    private val siteRepository: SiteRepository,
+    private val assetAuditService: AssetAuditService
 ) : BaseBulkImporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -134,6 +134,7 @@ class AssetInstallBaseExtractBulkImporter(
                                     assetService.onLedgerAssetCreateUpdate(
                                         assetModel.toAssetData(), assetModel, assetModel.id!!
                                     )
+                                    assetAuditService.auditAsset(assetModel.id)
                                     executionStatus = true
                                     successCount++
                                 } else {
@@ -180,9 +181,9 @@ class AssetInstallBaseExtractBulkImporter(
                 ), assetRecord.assetDescription.validate(
                     fieldName = "Item Description", mandatory = true, maxLen = 180, minLen = 5
                 ), assetRecord.softwareKeyId.validate(
-                    fieldName = "softwareKey", maxLen = 15
+                    fieldName = "SoftwareKey", maxLen = 15
                 ), assetRecord.externalRefNbr.validate(
-                    fieldName = "externalRefNbr", maxLen = 30, minLen = 5
+                    fieldName = "ExternalRefNbr", maxLen = 30, minLen = 5
                 ), assetRecord.customerNbr.validate(
                     fieldName = "Customer Nbr", maxLen = 12, minLen = 2
                 ), assetRecord.siteNbr.validate(
@@ -190,11 +191,11 @@ class AssetInstallBaseExtractBulkImporter(
                 ), assetRecord.installedAtAddress.validate(
                     fieldName = "Installed At Address", maxLen = 200
                 ), assetRecord.serviceTag.validate(
-                    fieldName = "serviceTag", maxLen = 40
+                    fieldName = "ServiceTag", maxLen = 40
                 ), assetRecord.previousCustomerNbr.validate(
                     fieldName = "Previous Customer Number", maxLen = 12, minLen = 2
                 ), assetRecord.previousSiteNbr.validate(
-                    fieldName = "previousSiteNbr", maxLen = 15, minLen = 3
+                    fieldName = "PreviousSiteNbr", maxLen = 15, minLen = 3
                 ), assetRecord.installedTs.validate(
                     fieldName = "Installed Date", rules = listOf(ValidationRule.Date)
                 )

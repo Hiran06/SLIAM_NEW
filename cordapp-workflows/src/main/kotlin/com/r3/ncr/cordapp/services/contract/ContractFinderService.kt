@@ -29,7 +29,25 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         filterMap: Map<String, String>,
         pageSpecification: PageSpecification
     ): Vault.Page<ContractState> {
-        var criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
+        var criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria()
+
+        val contractNbr = filterMap["contractNbr"]
+        if (!contractNbr.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentContract::contractNbr.equal(contractNbr)
+                )
+            )
+        }
+
+        val contractModifier = filterMap["contractModifier"]
+        if (!contractModifier.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentContract::contractModifier.equal(contractModifier)
+                )
+            )
+        }
 
         val customerNbr = filterMap["customerNbr"]
         if (!customerNbr.isNullOrBlank()) {
@@ -86,8 +104,7 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         filterMap: Map<String, String>,
         pageSpecification: PageSpecification
     ): Vault.Page<ContractState> {
-        var criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
-            .and(VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::id.equal(UUID.fromString(contractId))))
+        var criteria: QueryCriteria = VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::id.equal(UUID.fromString(contractId)))
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {
@@ -134,8 +151,10 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
             )
         }
 
+        val consumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
+
         return serviceHub.vaultService.queryBy(
-            criteria = criteria, paging = pageSpecification, sorting = Sort(
+            criteria = criteria and consumedCriteria, paging = pageSpecification, sorting = Sort(
                 listOf(
                     Sort.SortColumn(
                         sortAttribute = SortAttribute.Standard(Sort.VaultStateAttribute.RECORDED_TIME),

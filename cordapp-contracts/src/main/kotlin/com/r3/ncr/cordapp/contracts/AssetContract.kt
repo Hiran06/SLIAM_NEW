@@ -37,11 +37,7 @@ class AssetContract : Contract {
                     val assetOutputState = tx.outputsOfType<AssetState>()[0]
                     requireThat {
                         "This transaction should have at-least one update".using(
-                            assetOutputState.locationUpdated
-                                    || assetOutputState.serviceUpdated || assetOutputState.contractUpdated || assetOutputState.ownerUpdated
-                                    || assetInputState.softwareKeyId != assetOutputState.softwareKeyId
-                                    || assetInputState.assetClass != assetOutputState.assetClass
-                                    || assetInputState.assetServiceStatus != assetOutputState.assetServiceStatus
+                            assetOutputState.locationUpdated || assetOutputState.serviceUpdated || assetOutputState.contractUpdated || assetOutputState.ownerUpdated || assetOutputState.otherUpdated
                         )
                         "Asset State status should be Updated".using(assetOutputState.status == AssetStatus.Updated)
                         "This transaction should have one input AssetState".using(tx.inputsOfType<AssetState>().size == 1)

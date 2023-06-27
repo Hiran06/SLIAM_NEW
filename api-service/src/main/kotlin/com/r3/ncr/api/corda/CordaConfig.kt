@@ -13,27 +13,35 @@ import org.springframework.context.annotation.Profile
 open class CordaConfig {
 
     @Bean
-    open fun assetService(@Autowired nodeRPCConnection: NodeRPCConnection,
-                          @Autowired assetRepository: AssetRepository,
-                          @Autowired customerRepository: CustomerRepository,
-                          @Autowired siteRepository: SiteRepository,
-                          @Autowired eventPublisher: EventPublisher
+    open fun assetService(
+        @Autowired nodeRPCConnection: NodeRPCConnection,
+        @Autowired assetRepository: AssetRepository,
+        @Autowired customerRepository: CustomerRepository,
+        @Autowired siteRepository: SiteRepository
     ): AssetService {
         return AssetServiceImpl(
             assetRepository,
             siteRepository,
             nodeRPCConnection.ncrRpcConnection,
-            nodeRPCConnection.customerRpcConnection,
-            eventPublisher
+            nodeRPCConnection.customerRpcConnection
         )
     }
 
     @Bean
-    open fun contractService(@Autowired nodeRPCConnection: NodeRPCConnection,
-                             @Autowired contractRepository: ContractRepository,
-                             @Autowired customerRepository: CustomerRepository
+    open fun contractService(
+        @Autowired nodeRPCConnection: NodeRPCConnection,
+        @Autowired assetRepository: AssetRepository,
+        @Autowired contractRepository: ContractRepository,
+        @Autowired customerRepository: CustomerRepository,
+        @Autowired assetService: AssetService
     ): ContractService {
-        return ContractServiceImpl(contractRepository, customerRepository, nodeRPCConnection.ncrRpcConnection)
+        return ContractServiceImpl(
+            contractRepository,
+            assetRepository,
+            customerRepository,
+            nodeRPCConnection.ncrRpcConnection,
+            assetService
+        )
     }
 
 }

@@ -40,9 +40,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
     }
 
     fun getAssetProposalByAssetIdAndCustomerId(
-        assetId: String,
-        customerId: String?,
-        action: AssetProposalAction?
+        assetId: String, customerId: String?, action: AssetProposalAction?
     ): List<AssetProposalState> {
         var inputCriteria = VaultCustomQueryCriteria(
             NcrSchemaV1.PersistentAssetProposal::assetId.equal(UUID.fromString(assetId))
@@ -80,12 +78,10 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
     }
 
     fun findAssetHistoryByAssetIdAndFilter(
-        assetId: String,
-        filterMap: Map<String, String>,
-        pageSpecification: PageSpecification
+        assetId: String, filterMap: Map<String, String>, pageSpecification: PageSpecification
     ): Vault.Page<AssetState> {
-        var criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
-            .and(VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::id.equal(UUID.fromString(assetId))))
+        var criteria: QueryCriteria =
+            VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::id.equal(UUID.fromString(assetId)))
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {
@@ -186,8 +182,10 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
             )
         }
 
+        var consumedCriteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
+
         return serviceHub.vaultService.queryBy(
-            criteria = criteria, paging = pageSpecification, sorting = Sort(
+            criteria = criteria and consumedCriteria, paging = pageSpecification, sorting = Sort(
                 listOf(
                     Sort.SortColumn(
                         sortAttribute = SortAttribute.Standard(Sort.VaultStateAttribute.RECORDED_TIME),

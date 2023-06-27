@@ -76,7 +76,7 @@ class AssetController(
             if (isCustomerUser()) {
                 paramMap["customerId"] = userService.getAuthenticCustomerId()!!
             }
-            val assetPage = assetService.listActiveAsset(paramMap, pageable)
+            val assetPage = assetService.listAsset(paramMap, pageable)
 
             val headers = HttpHeaders()
             headers.add("X-Total-Count", assetPage.totalElements.toString())
@@ -277,7 +277,7 @@ class AssetController(
         logger.info("perform Audit of all the Asset")
         return try {
             if (!assetId.isNullOrBlank()) {
-                ResponseEntity(assetAuditService.auditSingleAsset(assetId!!), HttpStatus.OK)
+                ResponseEntity(assetAuditService.auditAsset(assetId!!), HttpStatus.OK)
             } else {
                 ResponseEntity(assetAuditService.auditAllAsset(), HttpStatus.OK)
             }

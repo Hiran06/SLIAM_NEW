@@ -134,7 +134,7 @@ class ContractControllerTest : BaseController() {
                 )
             )
         )
-        contractService.onLedgerContractCreateUpdate(contract, contract.id!!)
+        contractService.onLedgerContractCreateUpdate(contract.id!!, contract)
 
         // When
         val contractResult = RestAssured.given()

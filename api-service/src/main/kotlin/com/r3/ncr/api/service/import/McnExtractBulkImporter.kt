@@ -11,6 +11,7 @@ import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.repository.*
+import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.import.McnExtractBulkImporter.MCNHeaders.*
@@ -40,7 +41,8 @@ class McnExtractBulkImporter(
     private val customerRepository: CustomerRepository,
     private val siteRepository: SiteRepository,
     private val assetRepository: AssetRepository,
-    private val cachingService: CachingService
+    private val cachingService: CachingService,
+    private val assetAuditService: AssetAuditService
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -171,8 +173,6 @@ class McnExtractBulkImporter(
                                     if (previousContractIdentifier == null || previousContractIdentifier != currentContractIdentifier) {
                                         if (previousContractIdentifier != null) {
                                             persistContractAndCleanupContractSpace(
-                                                fileId,
-                                                modifiedBy,
                                                 contractAssets,
                                                 contractEntitlements,
                                                 contract,
@@ -188,7 +188,13 @@ class McnExtractBulkImporter(
                                         contract = contractRepository.findByContractNbrAndContractModifier(
                                             contractRecord.contractNbr!!,
                                             contractRecord.contractModifier!!
-                                        )?.copy(status = ContractStatus.valueOf(contractRecord.contractStatus!!))
+                                        )?.copy(
+                                            status = ContractStatus.valueOf(contractRecord.contractStatus!!),
+                                            fileId = fileId,
+                                            recent = true,
+                                            updatedBy = modifiedBy,
+                                            updatedAt = LocalDateTime.now()
+                                        )
                                             ?: contractRecord.toModel(
                                                 id = UUID.randomUUID().toString(),
                                                 createdBy = modifiedBy,
@@ -270,8 +276,6 @@ class McnExtractBulkImporter(
         //To Process Last remaining Contract from the imported file
         if (currentInvalidContractId != currentContractIdentifier) {
             persistContractAndCleanupContractSpace(
-                fileId,
-                modifiedBy,
                 contractAssets,
                 contractEntitlements,
                 contract,
@@ -290,46 +294,22 @@ class McnExtractBulkImporter(
     }
 
     private fun persistContractAndCleanupContractSpace(
-        fileId: String,
-        modifiedBy: String,
         contractAssets: MutableSet<ContractAssets>,
         contractEntitlements: MutableSet<Entitlement>,
         contract: Contract,
         assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>>
     ) {
         contractService.onLedgerContractCreateUpdate(
+            contract.id!!,
             contract.copy(
                 entitlements = contractEntitlements,
-                assets = contractAssets,
-                recent = true,
-                updatedBy = modifiedBy,
-                updatedAt = LocalDateTime.now()
-            ), contract.id!!
+                assets = contractAssets
+            ),
+            assetEntitlementsMap
         )
-
-        //Persist Asset entitlements and update the Active Contract if new active Contract discovered
-        assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
-            var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!
-            asset = asset.copy(
-                entitlements = entitlements,
-                fileId = fileId,
-                updatedBy = modifiedBy,
-                updatedAt = LocalDateTime.now()
-            )
-
-            if (contract.id != asset.latestActiveContract?.id) {
-                logger.info("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
-                asset = asset.copy(
-                    latestActiveContract = contract,
-                    contractUpdated = true,
-                    updateFrozen = false
-                )
-            }
-            assetService.onLedgerAssetCreateUpdate(
-                asset.toAssetData(), asset, asset.id!!
-            )
+        contractAssets.forEach { contractAsset ->
+            assetAuditService.auditAsset(contractAsset.assetId!!)
         }
-
         //clean-up all the In-memory Details related to previous Contract
         contractAssets.clear()
         assetEntitlementsMap.clear()

@@ -32,10 +32,11 @@ class ContractContract : Contract {
             }
 
             is Commands.Update -> {
+                val outputState = tx.outputsOfType<ContractState>()[0]
                 requireThat {
                     "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
                     "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)
-                    "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
+                    "This transaction should have at-least one update".using(outputState.assetUpdated || outputState.statusUpdated || outputState.serviceUpdated)
                 }
             }
 

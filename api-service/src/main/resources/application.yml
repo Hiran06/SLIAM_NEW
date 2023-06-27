@@ -92,8 +92,8 @@ spring:
   datasource:
     driverClassName: org.postgresql.Driver
     url: jdbc:postgresql://localhost:54321/postgres
-    username: "root"
-    password: "toor"
+    username: ncr
+    password: test
 
 development: true
 ---

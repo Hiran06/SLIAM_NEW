@@ -15,6 +15,9 @@ import java.util.*
 @Repository
 interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificationExecutor<Contract> {
 
+    @Query("select distinct cn from Contract cn LEFT JOIN FETCH cn.assets where cn.id = :contractId")
+    fun findByContractId(contractId: String): Contract?
+
     fun findByContractNbrAndContractModifier(contractNbr: String, contractModifier: String): Contract?
 
     @Query("from Contract u where u.isactive = true and isdeleted = false")

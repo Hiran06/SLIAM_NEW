@@ -1,6 +1,5 @@
 package com.r3.ncr.api.corda
 
-import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import org.springframework.beans.factory.annotation.Autowired
@@ -23,16 +22,20 @@ open class DevelopmentConfig {
     val clientId: String = "ncr-client"
 
     @Bean
-    open fun assetService(@Autowired assetRepository: AssetRepository,
-                          @Autowired siteRepository: SiteRepository,
-                          @Autowired eventPublisher: EventPublisher
+    open fun assetService(
+        @Autowired assetRepository: AssetRepository,
+        @Autowired siteRepository: SiteRepository
     ): AssetService {
-        return StubAssetService(assetRepository, siteRepository, eventPublisher)
+        return StubAssetService(assetRepository, siteRepository)
     }
 
     @Bean
-    open fun contractService(@Autowired contractRepository: ContractRepository): ContractService {
-        return StubContractService(contractRepository)
+    open fun contractService(
+        @Autowired contractRepository: ContractRepository,
+        @Autowired assetRepository: AssetRepository,
+        @Autowired assetService: AssetService
+    ): ContractService {
+        return StubContractService(contractRepository, assetRepository, assetService)
     }
 
 }

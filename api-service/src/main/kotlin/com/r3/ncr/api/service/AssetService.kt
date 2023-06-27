@@ -2,7 +2,6 @@ package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.*
 import com.r3.ncr.api.dto.*
-import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.model.Asset
@@ -46,7 +45,7 @@ interface AssetService {
         assetId: String, proposalId: String, isCustomerInitiated: Boolean
     ): AssetProposalDto
 
-    fun listActiveAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset>
+    fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset>
     fun listProposal(
         assetId: String,
         customerId: String?,
@@ -76,8 +75,7 @@ class AssetServiceImpl(
     private val assetRepository: AssetRepository,
     private val siteRepository: SiteRepository,
     private val ncrRpcConnection: CordaRPCConnection,
-    private val customerRpcConnection: CordaRPCConnection,
-    private val eventPublisher: EventPublisher
+    private val customerRpcConnection: CordaRPCConnection
 ) : AssetService {
 
     companion object {
@@ -115,7 +113,6 @@ class AssetServiceImpl(
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
             assetRepository.save(modifiedAsset)
-            eventPublisher.publishAssetAuditEvent(assetId.toString())
             assetRepository.setLedgerId(
                 assetId = assetId.toString(), ledgerId = flow.returnValue.get().result?.ledgerId.toString()
             )
@@ -188,7 +185,7 @@ class AssetServiceImpl(
         }
     }
 
-    override fun listActiveAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {
+    override fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {
         return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(paramMap), pageable)
     }
 
@@ -297,7 +294,6 @@ class AssetServiceImpl(
 
                 else -> {}
             }
-            eventPublisher.publishAssetAuditEvent(assetId)
             flowResult.code.toString()
         } else {
             throw DataIntegrityViolationException(
@@ -376,7 +372,6 @@ class AssetServiceImpl(
                         status = assetIdentifier.status
                     )
                 )
-                eventPublisher.publishAssetAuditEvent(assetId)
             }
 
             StatusCode.NOTHING_TO_UPDATE.code -> {
@@ -439,8 +434,7 @@ class AssetServiceImpl(
 
 class StubAssetService(
     private val assetRepository: AssetRepository,
-    private val siteRepository: SiteRepository,
-    private val eventPublisher: EventPublisher
+    private val siteRepository: SiteRepository
 ) : AssetService {
 
     companion object {
@@ -471,7 +465,7 @@ class StubAssetService(
         val assetHistoryDto = AssetHistoryDto(
             historyStateId = UUID.randomUUID().toString(),
             services = assetDto.services.map { it.serviceNbr!! },
-            actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name(),
+            actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name().toString(),
             status = AssetStatus.PendingApproval,
             updatedAt = LocalDateTime.now(),
             contracts = null,
@@ -504,7 +498,6 @@ class StubAssetService(
         assetUpdateProposals[assetId] = mutableListOf(assetProposalDto)
         val ledgerUUID = UUID.randomUUID();
         assetRepository.setLedgerId(assetId = assetId.toString(), ledgerId = ledgerUUID.toString())
-        eventPublisher.publishAssetAuditEvent(assetId.toString())
         return AssetIdentifier(assetId, ledgerUUID, AssetStatus.PendingApproval, proposalId)
     }
 
@@ -609,7 +602,7 @@ class StubAssetService(
         return proposalList?.first { it.proposalId == proposalId }!!
     }
 
-    override fun listActiveAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {
+    override fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {
         return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(paramMap), pageable)
     }
 
@@ -736,7 +729,7 @@ class StubAssetService(
                 val assetHistoryDto = AssetHistoryDto(
                     historyStateId = UUID.randomUUID().toString(),
                     services = if (serviceUpdated) proposal.services else null,
-                    actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name(),
+                    actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name().toString(),
                     status = assetUpdated.status!!,
                     updatedAt = LocalDateTime.now(),
                     //contracts = if(contractUpdated) proposal.contracts else null,
@@ -750,7 +743,6 @@ class StubAssetService(
                     ownerUpdated = ownerUpdated
                 )
                 addToHistory(UUID.fromString(assetId), assetHistoryDto)
-                eventPublisher.publishAssetAuditEvent(assetId)
             } else {
                 throw DataIntegrityViolationException("Proposal not in valid status. Current Status: " + proposal.status)
             }
@@ -815,7 +807,8 @@ class StubAssetService(
             val oldAsset = oldAssetOptional.get()
             locationUpdated = oldAsset.site?.id != modifiedAsset.site?.id
 
-            contractUpdated = modifiedAsset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier } != oldAsset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier }
+            contractUpdated =
+                modifiedAsset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier } != oldAsset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier }
 
             serviceUpdated = !(modifiedAsset.entitlements.map { it.serviceNbr }
                 .toList() equalsIgnoreOrder oldAsset.entitlements.map { it.serviceNbr }.toList())
@@ -834,10 +827,15 @@ class StubAssetService(
 
         val assetHistoryDto = AssetHistoryDto(historyStateId = UUID.randomUUID().toString(),
             services = if (serviceUpdated) modifiedAsset.entitlements.map { it.serviceNbr!! } else null,
-            actionOwner = Parties.NCR.getX500Name(),
+            actionOwner = Parties.NCR.getX500Name().toString(),
             status = status,
             updatedAt = LocalDateTime.now(),
-            contracts = if (contractUpdated) modifiedAsset.latestActiveContract?.let { ContractUniqueId(it.contractNbr!!, it.contractModifier!!) }
+            contracts = if (contractUpdated) modifiedAsset.latestActiveContract?.let {
+                ContractUniqueId(
+                    it.contractNbr!!,
+                    it.contractModifier!!
+                )
+            }
                 ?.let { listOf(it) } else null,
             atDestination = atDestination,
             site = site,
@@ -855,7 +853,6 @@ class StubAssetService(
             assetRepository.setLedgerId(assetId, UUID.randomUUID().toString())
         }
         assetRepository.updateStatus(assetId, status)
-        eventPublisher.publishAssetAuditEvent(assetId)
         return AssetIdentifier(UUID.fromString(modifiedAsset.id), UUID.randomUUID(), status)
     }
 

@@ -23,4 +23,7 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
     @Query("update Entitlement set isactive = false, isdeleted = true where id = :serviceId")
     fun deleteAssetContractEntitlement(serviceId: String)
 
+    @Query("select distinct e.serviceNbr from Entitlement e where e.assetId in (:assetIds)")
+    fun findServiceNbrByAssetIds(assetIds: List<String>): List<String>
+
 }

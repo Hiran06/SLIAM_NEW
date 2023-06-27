@@ -66,7 +66,8 @@ fun ContractRecord.toModel(
     customer = customer,
     assets = contractAssets ?: mutableSetOf(),
     entitlements = entitlements ?: mutableSetOf(),
-    fileId = fileId
+    fileId = fileId,
+    recent = true
 )
 
 fun Contract.toUpdatedModel(

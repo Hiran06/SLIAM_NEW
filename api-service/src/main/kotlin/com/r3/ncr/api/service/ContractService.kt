@@ -4,8 +4,8 @@ import com.r3.ncr.api.client.dto.*
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.Contract
+import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.ContractAssetsRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
@@ -15,6 +15,7 @@ import com.r3.ncr.cordapp.flows.contract.ContractIssueUpdateFlow
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
 import com.r3.ncr.cordapp.flows.toBooleanVal
+import com.r3.ncr.cordapp.states.contract.ContractAssetRecord
 import com.r3.ncr.cordapp.states.contract.ContractIdentifier
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.states.contract.ContractStatus
@@ -37,30 +38,34 @@ interface ContractService {
 
     fun getContractById(contractId: String): ContractDto
     fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto>
-    fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier
-    fun listActivityHistoryByContract(
+    fun onLedgerContractCreateUpdate(
         contractId: String,
-        filterMap: Map<String, String>,
-        pageable: Pageable
+        contract: Contract,
+        assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
+    ): ContractIdentifier
+
+    fun listActivityHistoryByContract(
+        contractId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<ContractHistoryDto>
 
 }
 
 class ContractServiceImpl(
     private val contractRepository: ContractRepository,
+    private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
-    private val ncrRpcConnection: CordaRPCConnection
+    private val ncrRpcConnection: CordaRPCConnection,
+    private val assetService: AssetService
 ) : ContractService {
 
     companion object {
-        val logger: Logger = LoggerFactory.getLogger(ContractServiceImpl::class.java)
+        val logger: Logger = LoggerFactory.getLogger(this::class.java)
     }
 
     override fun getContractById(contractId: String): ContractDto {
         val nodeRpcConnection = ncrRpcConnection
         val flow: FlowHandle<FlowResult<ContractState?>> = nodeRpcConnection.proxy.startFlowDynamic(
-            ContractQueryFlows.GetContractById::class.java,
-            contractId
+            ContractQueryFlows.GetContractById::class.java, contractId
         )
 
         val flowResult = flow.returnValue.getOrThrow()
@@ -72,8 +77,7 @@ class ContractServiceImpl(
             }
 
             contractRepository.findByContractNbrAndContractModifier(
-                contractDto.contractNbr!!,
-                contractDto.contractModifier!!
+                contractDto.contractNbr!!, contractDto.contractModifier!!
             )?.let { contract ->
                 contractDto.copy(
                     category = contract.category,
@@ -84,18 +88,17 @@ class ContractServiceImpl(
             } ?: contractDto
         } else {
             throw DataIntegrityViolationException(
-                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg,
-                flowResult.e
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
             )
         }
     }
 
     override fun listContract(filterMap: Map<String, String>, pageable: Pageable): Page<ContractDto> {
-        val flow: FlowHandle<FlowResult<Vault.Page<ContractState>>> = ncrRpcConnection.proxy
-            .startFlowDynamic(
-                ContractQueryFlows.ListContractsByFilters::class.java, filterMap,
-                PageSpecification(pageNumber = pageable.pageNumber + 1, pageSize = pageable.pageSize)
-            )
+        val flow: FlowHandle<FlowResult<Vault.Page<ContractState>>> = ncrRpcConnection.proxy.startFlowDynamic(
+            ContractQueryFlows.ListContractsByFilters::class.java,
+            filterMap,
+            PageSpecification(pageNumber = pageable.pageNumber + 1, pageSize = pageable.pageSize)
+        )
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
@@ -106,24 +109,30 @@ class ContractServiceImpl(
         }
     }
 
-    override fun onLedgerContractCreateUpdate(contract: Contract, contractId: String): ContractIdentifier {
+    override fun onLedgerContractCreateUpdate(
+        contractId: String,
+        contract: Contract,
+        assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
+    ): ContractIdentifier {
         val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
             ContractIssueUpdateFlow.Initiator::class.java, contract.toContractData(UUID.fromString(contractId))
         )
 
         val flowResult = flow.returnValue.getOrThrow()
-        var contractIdentifier: ContractIdentifier
+        val contractIdentifier: ContractIdentifier
         when (flowResult.code) {
             StatusCode.SUCCESS.code -> {
                 contractIdentifier = flowResult.result!!
                 logger.info("Flow succeeded for contract id ${contractIdentifier.contractId}")
                 contractRepository.saveAndFlush(contract.copy(ledgerId = contractIdentifier.ledgerId.toString()))
+                updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
             }
 
             StatusCode.NOTHING_TO_UPDATE.code -> {
                 logger.info("Flow aborted: ${flowResult.msg}")
                 contractIdentifier = flowResult.result!!
                 contractRepository.saveAndFlush(contract.copy(ledgerId = contractIdentifier.ledgerId.toString()))
+                updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
             }
 
             StatusCode.DUPLICATE_CONTRACT.code -> {
@@ -139,16 +148,44 @@ class ContractServiceImpl(
         return contractIdentifier
     }
 
-    override fun listActivityHistoryByContract(
-        contractId: String,
-        filterMap: Map<String, String>,
-        pageable: Pageable
-    ): Page<ContractHistoryDto> {
-        val flow: FlowHandle<FlowResult<Vault.Page<ContractState>>> = ncrRpcConnection.proxy
-            .startFlowDynamic(
-                ContractQueryFlows.ListActivityHistoryByContractId::class.java, contractId, filterMap,
-                PageSpecification(pageNumber = pageable.pageNumber + 1, pageSize = pageable.pageSize)
+    private fun updateOnLedgerAssetServiceContract(
+        contract: Contract,
+        assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
+    ) {
+        //Persist Asset entitlements and update the Active Contract if new active Contract discovered
+        assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
+            var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!
+            asset = asset.copy(
+                entitlements = entitlements,
+                updatedBy = contract.updatedBy,
+                updatedAt = contract.updatedAt,
+                fileId = contract.fileId
             )
+
+            if (contract.id != asset.latestActiveContract?.id) {
+                logger.info("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
+                asset = asset.copy(
+                    latestActiveContract = contract,
+                    requireContract = false,
+                    contractUpdated = true,
+                    updateFrozen = false
+                )
+            }
+            assetService.onLedgerAssetCreateUpdate(
+                asset.toAssetData(), asset, asset.id!!
+            )
+        }
+    }
+
+    override fun listActivityHistoryByContract(
+        contractId: String, filterMap: Map<String, String>, pageable: Pageable
+    ): Page<ContractHistoryDto> {
+        val flow: FlowHandle<FlowResult<Vault.Page<ContractState>>> = ncrRpcConnection.proxy.startFlowDynamic(
+            ContractQueryFlows.ListActivityHistoryByContractId::class.java,
+            contractId,
+            filterMap,
+            PageSpecification(pageNumber = pageable.pageNumber + 1, pageSize = pageable.pageSize)
+        )
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
@@ -162,8 +199,12 @@ class ContractServiceImpl(
 }
 
 class StubContractService(
-    private val contractRepository: ContractRepository
+    private val contractRepository: ContractRepository,
+    private val assetRepository: AssetRepository,
+    private val assetService: AssetService
 ) : ContractService {
+
+    val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     private val contractHistoryMap: MutableMap<UUID, MutableList<ContractHistoryDto>> = HashMap()
 
@@ -174,45 +215,100 @@ class StubContractService(
         val contractPage =
             contractRepository.findAll(CriteriaSpecBuilderUtil.buildContractSpecification(paramMap), pageable)
         return PageImpl<ContractDto>(
-            contractPage.content.map { it.toContractDto() },
-            pageable,
-            contractPage.count().toLong()
+            contractPage.content.map { it.toContractDto() }, pageable, contractPage.count().toLong()
         )
     }
 
-    override fun onLedgerContractCreateUpdate(modifiedContract: Contract, contractId: String): ContractIdentifier {
+    override fun onLedgerContractCreateUpdate(
+        contractId: String,
+        contract: Contract,
+        assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
+    ): ContractIdentifier {
         var assetUpdated = false
         var serviceUpdated = false
-        var customer: CustomerDto? = modifiedContract.customer?.toCustomerDto()
+        var statusUpdated = false
+        var addedServices: List<String>? = null
+        var removedServices: List<String>? = null
+        val customer: CustomerDto? = contract.customer?.toCustomerDto()
 
-        val oldContractOptional: Optional<Contract> = contractRepository.findById(contractId)
-        if (oldContractOptional.isPresent) {
-            val oldContract = oldContractOptional.get()
-            serviceUpdated = !(modifiedContract.entitlements.map { it.serviceNbr }
-                .toList() equalsIgnoreOrder oldContract.entitlements.map { it.serviceNbr }.toList())
-
+        val oldContract = contractRepository.findByContractId(contractId)
+        if (oldContract != null) {
+            statusUpdated = contract.status != oldContract.status
+            serviceUpdated =
+                !(contract.entitlements.map { it.serviceNbr } equalsIgnoreOrder oldContract.entitlements.map { it.serviceNbr })
+            assetUpdated =
+                !(contract.assets.map { it.assetId } equalsIgnoreOrder oldContract.assets.map { it.assetId })
+            addedServices =
+                contract.entitlements.mapNotNull { it.serviceNbr } - oldContract.entitlements.mapNotNull { it.serviceNbr }
+                    .toSet()
+            removedServices =
+                oldContract.entitlements.mapNotNull { it.serviceNbr } - contract.entitlements.mapNotNull { it.serviceNbr }
+                    .toSet()
         }
 
         val contractHistoryDto = ContractHistoryDto(
             historyStateId = UUID.randomUUID().toString(),
-            services = if (serviceUpdated) modifiedContract.entitlements.map { it.serviceNbr!! } else null,
-            actionOwner = Parties.NCR.partyName,
-            status = modifiedContract.status,
+            contractId = contractId,
+            contractModifier = contract.contractModifier!!,
+            contractNbr = contract.contractNbr!!,
+            services = contract.entitlements.map { it.serviceNbr!! },
+            addedServices = addedServices,
+            removedServices = removedServices,
+            assets = contract.assets.map {
+                ContractAssetRecord(
+                    assetId = it.assetId,
+                    itemInstanceNbr = it.itemInstanceNbr,
+                    endDate = it.endDate,
+                    status = it.status
+                )
+            },
+            actionOwner = Parties.NCR.getX500Name().toString(),
+            status = contract.status,
             updatedAt = LocalDateTime.now(),
             customer = customer,
+            autoUpdated = contract.autoUpdated,
+            statusUpdated = statusUpdated,
             serviceUpdated = serviceUpdated,
             assetUpdated = assetUpdated
         )
 
         addToHistory(UUID.fromString(contractId), contractHistoryDto)
-        contractRepository.saveAndFlush(modifiedContract.copy(ledgerId = UUID.randomUUID().toString()))
-        return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), modifiedContract.status!!)
+        contractRepository.saveAndFlush(contract.copy(ledgerId = UUID.randomUUID().toString()))
+        updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
+        return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), contract.status!!)
+    }
+
+    private fun updateOnLedgerAssetServiceContract(
+        contract: Contract,
+        assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
+    ) {
+        //Persist Asset entitlements and update the Active Contract if new active Contract discovered
+        assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
+            var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!
+            asset = asset.copy(
+                entitlements = entitlements,
+                updatedBy = contract.updatedBy,
+                updatedAt = contract.updatedAt,
+                fileId = contract.fileId
+            )
+
+            if (contract.id != asset.latestActiveContract?.id) {
+                logger.info("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
+                asset = asset.copy(
+                    latestActiveContract = contract,
+                    requireContract = false,
+                    contractUpdated = true,
+                    updateFrozen = false
+                )
+            }
+            assetService.onLedgerAssetCreateUpdate(
+                asset.toAssetData(), asset, asset.id!!
+            )
+        }
     }
 
     override fun listActivityHistoryByContract(
-        contractId: String,
-        filterMap: Map<String, String>,
-        pageable: Pageable
+        contractId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<ContractHistoryDto> {
         var history = contractHistoryMap[UUID.fromString(contractId)] ?: listOf<ContractHistoryDto>()
 

@@ -57,4 +57,24 @@ data class ContractAssets(
     @Column(name = "recent")
     val recent: Boolean = false
 
-)
+){
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as ContractAssets
+
+        if (contractId != other.contractId) return false
+        if (assetId != other.assetId) return false
+        if (itemInstanceNbr != other.itemInstanceNbr) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = contractId?.hashCode() ?: 0
+        result = 31 * result + (assetId?.hashCode() ?: 0)
+        result = 31 * result + (itemInstanceNbr?.hashCode() ?: 0)
+        return result
+    }
+}

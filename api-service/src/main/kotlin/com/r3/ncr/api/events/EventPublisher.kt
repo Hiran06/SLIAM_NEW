@@ -11,8 +11,4 @@ class EventPublisher(private val publisher: ApplicationEventPublisher) {
         publisher.publishEvent(BulkImportEvent(this, fileLogId, fileType))
     }
 
-    fun publishAssetAuditEvent(assetId: String) {
-        // Publishing event created by extending ApplicationEvent
-        publisher.publishEvent(AssetAuditEvent(this, assetId))
-    }
 }

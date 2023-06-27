@@ -12,7 +12,6 @@ import net.corda.core.identity.Party
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
-import net.corda.core.utilities.contextLogger
 import java.util.*
 
 object UpdateAssetFlow {
@@ -50,8 +49,10 @@ object UpdateAssetFlow {
             val serviceUpdated =
                 !(inputAssetState.services equalsIgnoreOrder assetData.services) || (assetData.serviceReversalStateRef != null)
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
+            val otherUpdated =
+                assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus || assetData.assetClass != inputAssetState.assetClass
 
-            if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated)) {
+            if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated)) {
                 return FlowResult.Error(
                     statusCode = StatusCode.NOTHING_TO_UPDATE,
                     result = AssetIdentifier(
@@ -68,6 +69,8 @@ object UpdateAssetFlow {
                 serviceProviderId = assetData.serviceProviderId,
                 customerId = if (ownerUpdated) assetData.customerId else inputAssetState.customerId,
                 siteId = if (locationUpdated) assetData.siteId else assetData.siteId,
+                assetClass = inputAssetState.assetClass ?: assetData.assetClass
+                ?: inputAssetState.productId.split("-")[0],
                 previousCustomerNbr = assetData.previousCustomerNbr,
                 previousSiteNbr = assetData.previousSiteNbr,
                 atDestination = assetData.atDestination,
@@ -81,9 +84,10 @@ object UpdateAssetFlow {
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
                 serviceUpdated = serviceUpdated,
+                otherUpdated = otherUpdated,
                 ownerUpdated = ownerUpdated,
                 autoMoved = if (locationUpdated) assetData.autoMoved else false,
-                autoUpdated = if (serviceUpdated) assetData.autoUpdated else false,
+                autoUpdated = assetData.autoUpdated,
                 assetServiceStatus = assetData.assetServiceStatus
             )
 

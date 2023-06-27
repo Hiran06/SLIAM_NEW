@@ -149,7 +149,7 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         extraConfig = ['h2Settings.address' : 'localhost:20040']
         /*extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
-                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/notary",
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'notary_node',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
@@ -169,7 +169,7 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         extraConfig = ['h2Settings.address' : 'localhost:20041']
         /*extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
-                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/ncr",
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'ncr_node',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
@@ -189,7 +189,7 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         extraConfig = ['h2Settings.address' : 'localhost:20042']
         /*extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
-                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://postgres:5432/client",
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'client_node',
                 "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
@@ -217,6 +217,17 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
             adminAddress("localhost:10043")
         }
         cordapps.clear()
+        rpcUsers = [[ user: "corda", "password": "test", "permissions": ["ALL"]]]
+        sshdPort 2222
+        useTestClock true
+        //extraConfig = ['h2Settings.address' : 'localhost:20040']
+        extraConfig = [
+                "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
+                "dataSourceProperties.dataSource.user"    : 'notary_node',
+                "dataSourceProperties.dataSource.password": 'test',
+                "jarDirs"                                 : ['../../../postgres/drivers']
+        ]
     }
 
     node {
@@ -227,7 +238,14 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
             adminAddress("localhost:10046")
         }
         rpcUsers = [[ user: "corda", "password": "test", "permissions": ["ALL"]]]
-        extraConfig = ['h2Settings.address' : 'localhost:20041']
+        //extraConfig = ['h2Settings.address' : 'localhost:20041']
+        extraConfig = [
+                "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
+                "dataSourceProperties.dataSource.user"    : 'ncr_node',
+                "dataSourceProperties.dataSource.password": 'test',
+                "jarDirs"                                 : ['../../../postgres/drivers']
+        ]
     }
 
     node {
@@ -238,7 +256,14 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
             adminAddress("localhost:10049")
         }
         rpcUsers = [[ user: "corda", "password": "test", "permissions": ["ALL"]]]
-        extraConfig = ['h2Settings.address' : 'localhost:20042']
+        //extraConfig = ['h2Settings.address' : 'localhost:20042']
+        extraConfig = [
+                "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
+                "dataSourceProperties.dataSource.user"    : 'client_node',
+                "dataSourceProperties.dataSource.password": 'test',
+                "jarDirs"                                 : ['../../../postgres/drivers']
+        ]
     }
 
 }

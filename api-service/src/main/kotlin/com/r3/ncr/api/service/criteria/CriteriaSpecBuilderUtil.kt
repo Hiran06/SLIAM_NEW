@@ -23,9 +23,6 @@ object CriteriaSpecBuilderUtil {
         return Specification { root, _, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
 
-            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
-            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
-
             paramMap?.let {
                 if (!paramMap["status"].isNullOrEmpty()) {
                     predicates.add(
@@ -211,9 +208,6 @@ object CriteriaSpecBuilderUtil {
         return Specification { root, _, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
 
-            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
-            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
-
             paramMap?.let {
                 if (!paramMap["status"].isNullOrEmpty()) {
                     predicates.add(
@@ -232,6 +226,17 @@ object CriteriaSpecBuilderUtil {
                             criteriaBuilder.equal(
                                 root.get<Any>("contractNbr"),
                                 paramMap["contractNbr"]
+                            )
+                        )
+                    )
+                }
+
+                if (!paramMap["contractModifier"].isNullOrEmpty()) {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.equal(
+                                root.get<Any>("contractModifier"),
+                                paramMap["contractModifier"]
                             )
                         )
                     )
@@ -261,31 +266,12 @@ object CriteriaSpecBuilderUtil {
                     predicates.add(
                         criteriaBuilder.and(
                             criteriaBuilder.`in`(
-                                root.join<Contract, Asset>("assets").get<Any>("id")
+                                root.join<Contract, ContractAssets>("assets").get<Any>("assetId")
                             ).value(paramMap["assetId"])
                         )
                     )
                 }
 
-                if (!paramMap["assetSerialNbr"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Contract, Asset>("assets").get<Any>("serialNbr")
-                            ).value(paramMap["assetSerialNbr"])
-                        )
-                    )
-                }
-
-                if (!paramMap["assetProductId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Contract, Asset>("assets").get<Any>("productId")
-                            ).value(paramMap["assetProductId"])
-                        )
-                    )
-                }
             }
 
             criteriaBuilder.and(*predicates.toTypedArray())
@@ -295,9 +281,6 @@ object CriteriaSpecBuilderUtil {
     fun buildCustomerSpecification(customerRequestFilter: CustomerRequestFilter?): Specification<Customer?> {
         return Specification { root, _, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
-
-            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
-            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
 
             customerRequestFilter?.let {
                 if (!customerRequestFilter.customerNbr.isNullOrEmpty()) {
@@ -421,9 +404,6 @@ object CriteriaSpecBuilderUtil {
     fun buildEntitlementSpecification(paramMap: Map<String, String>?): Specification<Entitlement?> {
         return Specification { root, _, criteriaBuilder ->
             val predicates: MutableList<Predicate> = ArrayList()
-
-            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
-            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
 
             paramMap?.let {
                 if (!paramMap["serviceStatus"].isNullOrEmpty()) {

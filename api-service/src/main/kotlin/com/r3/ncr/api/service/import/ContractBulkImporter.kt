@@ -114,7 +114,7 @@ class ContractBulkImporter(
                                             fileId = fileId
                                         )
 
-                                        contractService.onLedgerContractCreateUpdate(contract, contract.id!!)
+                                        contractService.onLedgerContractCreateUpdate(contract.id!!, contract)
                                     } else {
                                         val contractID = UUID.randomUUID().toString()
                                         val entitlementSet = contractRecord.services.map {
@@ -131,7 +131,7 @@ class ContractBulkImporter(
                                             entitlements = entitlementSet,
                                             fileId = fileId
                                         )
-                                        contractService.onLedgerContractCreateUpdate(contract, contract.id!!)
+                                        contractService.onLedgerContractCreateUpdate(contract.id!!, contract)
                                     }
 
                                     executionStatus = true

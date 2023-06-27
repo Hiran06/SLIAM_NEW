@@ -17,7 +17,7 @@ data class AssetHistoryDto (
     val site: SiteDto?,
     val serviceProviderId: String? = null,
     val softwareKeyId: String?,
-    val actionOwner: CordaX500Name,
+    val actionOwner: String? = null,
     val updatedAt: LocalDateTime?,
 
     val retired: Boolean = false,

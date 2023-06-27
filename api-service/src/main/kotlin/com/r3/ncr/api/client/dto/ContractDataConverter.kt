@@ -71,14 +71,18 @@ fun StateAndRef<ContractState>.toContractDto(): ContractDto = with(state.data) {
 fun ContractState.toContractHistoryDto(): ContractHistoryDto =
     ContractHistoryDto(
         contractId = contractId.toString(),
+        contractNbr = contractNbr,
+        contractModifier = contractModifier,
         status = status,
         customer = CustomerDto(customerNbr = customerId),
+        assets = assets,
         services = services,
         addedServices = addedServices,
         removedServices = removedServices,
-        actionOwner = actionOwner.toString(),
+        actionOwner = actionOwner.name.toString(),
         updatedAt = updatedAt,
+        autoUpdated = autoUpdated,
+        statusUpdated = statusUpdated,
         serviceUpdated = serviceUpdated,
-        assetUpdated = assetUpdated,
-        autoUpdated = autoUpdated
+        assetUpdated = assetUpdated
     )

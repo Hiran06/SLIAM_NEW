@@ -1,6 +1,7 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.Contract
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.bouncycastle.its.asn1.Longitude
 import org.springframework.data.domain.Page
@@ -39,8 +40,6 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("update Asset set status = :status where id = :assetId")
     fun updateStatus(assetId: String, status: AssetStatus)
 
-    fun findByFileId(fileId: String): List<Asset>
-
     @Modifying
     @Transactional
     @Query("update Asset set missingAttributes = :missingAttributes, actionRequired = :actionRequired where id = :assetId")
@@ -64,9 +63,6 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("update Asset set locationMismatched = false, newLocationScan = false, scanLatitude = null, scanLongitude = null where id = :assetId")
     fun markScannedLocationValidness(assetId: String)
 
-    @Query("from Asset u where u.isactive = true and u.isdeleted = false and u.site.id =:siteId and (u.isretired is null or u.isretired = false) ")
-    fun findBySiteId(siteId: String): List<Asset>
-
     @Modifying
     @Transactional
     @Query("update Asset set scanLatitude = :scanLatitude, scanLongitude = :scanLongitude where id = :assetId")
@@ -81,5 +77,18 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Transactional
     @Query("update Asset set lastScannedTimeStamp = :lastScannedTimeStamp where id = :assetId")
     fun updateLastScannedTimeStamp(assetId: String, lastScannedTimeStamp: LocalDate)
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set requireContract = :requireContract where id = :assetId")
+    fun updateContractRequirement(assetId: String, requireContract: Boolean)
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set latestActiveContract = :contract where id in (:assetIds)")
+    fun updateLatestActiveContract(assetIds: List<String>, contract: Contract)
+
+    @Query("select a.id from Asset a where a.assetClass = :assetClass")
+    fun findAssetIdByAssetClass(assetClass: String): List<String>?
 
 }

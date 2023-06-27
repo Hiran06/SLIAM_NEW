@@ -101,7 +101,7 @@ class AssetGeotagScanBulkImporter(
                                         assetRecord.scanLongitude!!
                                     )
                                     assetRepository.updateLastScannedTimeStamp(asset.id, scanTimeStamp.toLocalDate())
-
+                                    assetAuditService.auditAsset(asset.id)
                                     executionStatus = true
                                     successCount++
                                 } else {

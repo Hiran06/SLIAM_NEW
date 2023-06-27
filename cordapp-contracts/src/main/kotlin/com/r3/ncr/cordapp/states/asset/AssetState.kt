@@ -43,6 +43,7 @@ data class AssetState(
     val contractUpdated: Boolean = false,
     val serviceUpdated: Boolean = false,
     val ownerUpdated: Boolean = false,
+    val otherUpdated: Boolean = false,
 
     val actionOwner: Party,
     val updatedAt: LocalDateTime = LocalDateTime.now(),

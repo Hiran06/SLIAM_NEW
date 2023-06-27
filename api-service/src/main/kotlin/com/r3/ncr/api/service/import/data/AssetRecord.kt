@@ -92,6 +92,7 @@ fun Asset.toUpdatedModel(
     manufacturer = assetRecord.manufacturer,
     productId = assetRecord.productId,
     serialNbr = assetRecord.serialNbr,
+    assetClass = productId!!.split("-")[0],
     externalRefNbr = externalRefNbr,
     assetDescription = assetDescription,
     softwareKeyId = assetRecord.softwareKeyId,

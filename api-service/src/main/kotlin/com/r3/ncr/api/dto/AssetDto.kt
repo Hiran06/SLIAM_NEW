@@ -81,14 +81,14 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     id = id,
     assetType = assetType,
     itemInstance = itemInstance!!,
-    manufacturer = manufacturer!!,
+    manufacturer = manufacturer,
     productId = productId!!,
     serialNbr = serialNbr!!,
     assetClass = productId.split("-")[0],
     softwareKeyId = softwareKeyId,
     isretired = retired,
     status = status,
-    atDestination = atDestination?:false,
+    atDestination = atDestination ?: false,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = createdAt ?: LocalDateTime.now(),
@@ -97,13 +97,17 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     isdeleted = false,
     scanLatitude = scanLatitude,
     scanLongitude = scanLongitude,
-    customer = customer?.id?.let{Customer(id = customer.id)},
-    serviceProvider = serviceProvider?.id?.let{ServiceProvider(id = serviceProvider.id)},
-    site = if(site?.id != null && customer?.id != null) { Site(id = site.id) } else { site?.toModel(createdBy, customer?.id!!) },
-    entitlements = services.map{Entitlement(id = it.id, serviceNbr = it.serviceNbr, assetId = id)}.toMutableSet()
+    customer = customer?.id?.let { Customer(id = customer.id) },
+    serviceProvider = serviceProvider?.id?.let { ServiceProvider(id = serviceProvider.id) },
+    site = if (site?.id != null && customer?.id != null) {
+        Site(id = site.id)
+    } else {
+        site?.toModel(createdBy, customer?.id!!)
+    },
+    entitlements = services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, assetId = id) }.toMutableSet()
 )
 
-fun Asset.toAssetDto(contracts: List<com.r3.ncr.api.model.Contract> = emptyList(), assetServiceStatus: AssetServiceStatus? = null): AssetDto {
+fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
     return AssetDto(
         id = id,
         assetType = assetType,
@@ -122,13 +126,44 @@ fun Asset.toAssetDto(contracts: List<com.r3.ncr.api.model.Contract> = emptyList(
         createdAt = createdAt,
         updatedAt = updatedAt,
         active = isactive,
-        customer = customer?.let{ CustomerDto(id = customer.id!!, customerNbr = customer.customerNbr, customerName = customer.customerName) },
-        serviceProvider = serviceProvider?.let{ ServiceProviderDto(id = serviceProvider.id!!, providerNbr = serviceProvider.providerNbr, providerName = serviceProvider.providerName) },
-        site = site?.let { SiteDto(id = site.id, name = site.name, ncrSiteId = site.ncrSiteId, siteStatus = site.siteStatus, geotag = if(site.latitude != null && site.longitude != null) listOf(site.latitude, site.longitude) else null)},
+        customer = customer?.let {
+            CustomerDto(
+                id = customer.id!!,
+                customerNbr = customer.customerNbr,
+                customerName = customer.customerName
+            )
+        },
+        serviceProvider = serviceProvider?.let {
+            ServiceProviderDto(
+                id = serviceProvider.id!!,
+                providerNbr = serviceProvider.providerNbr,
+                providerName = serviceProvider.providerName
+            )
+        },
+        site = site?.let {
+            SiteDto(
+                id = site.id,
+                name = site.name,
+                ncrSiteId = site.ncrSiteId,
+                siteStatus = site.siteStatus,
+                geotag = if (site.latitude != null && site.longitude != null) listOf(
+                    site.latitude,
+                    site.longitude
+                ) else null
+            )
+        },
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
         services = entitlements.map { EntitlementDto(serviceNbr = it.serviceNbr) },
-        contracts = contracts.map{ ContractDto(id = it.id, contractNbr = it.contractNbr, contractModifier = it.contractModifier) },
+        contracts = latestActiveContract?.let {
+            listOf(
+                ContractDto(
+                    id = it.id,
+                    contractNbr = it.contractNbr,
+                    contractModifier = it.contractModifier
+                )
+            )
+        } ?: emptyList(),
         ledgerId = ledgerId,
         actionRequired = actionRequired,
         locationMismatched = locationMismatched,

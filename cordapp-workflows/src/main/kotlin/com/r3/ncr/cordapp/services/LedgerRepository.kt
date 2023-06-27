@@ -37,7 +37,7 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
     fun findStateAndRefByContractId(contractId: UUID): StateAndRef<com.r3.ncr.cordapp.states.contract.ContractState>? =
         customQuerySingle(NcrSchemaV1.PersistentContract::id, contractId)
 
-    inline fun <reified S : QueryableState, T : PersistentState, V : Any> customQuerySingle(
+    private inline fun <reified S : QueryableState, T : PersistentState, V : Any> customQuerySingle(
         column: KProperty1<T, V?>,
         value: V
     ): StateAndRef<S>? {

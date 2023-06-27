@@ -56,6 +56,6 @@ fun Exception.formatMessage(): String {
     } ?: "") + " Trace: C-${stackTrace?.fileName} M-${stackTrace?.methodName} L-${stackTrace?.lineNumber}"
 }
 
-fun <E> MutableList<E>?.isNullOrEmpty(): Boolean {
+fun <E> List<E>?.isNullOrEmpty(): Boolean {
     return this == null || this.isEmpty()
 }

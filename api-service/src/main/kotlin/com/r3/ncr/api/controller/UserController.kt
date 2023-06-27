@@ -114,14 +114,13 @@ class UserController(
                 val userGroups: List<GroupRepresentation> = keycloak.realm(realm).users().get(token.subject).groups()
 
                 val customerGroup =
-                    userGroups.first { it.path.startsWith("/" + UserGroup.NCR_CLIENT_GROUP.groupName) }
-                val customerId = customerGroup.name.split("_")[0]
+                    userGroups.find { it.path.startsWith("/" + UserGroup.NCR_CLIENT_GROUP.groupName) }
                 ResponseEntity(
                     UserInfo(
                         firstName = token.givenName,
                         lastName = token.familyName,
                         email = token.email,
-                        customerId = customerId
+                        customerId = customerGroup?.let { it.name.split("_")[0] }
                     ), HttpStatus.OK
                 )
             } else {

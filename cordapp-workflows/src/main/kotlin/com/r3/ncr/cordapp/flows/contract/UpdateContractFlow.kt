@@ -39,7 +39,7 @@ object UpdateContractFlow {
 
             // Creating the output.
             val assetUpdated =
-                !(inputContractState.assets.map { it.itemInstanceNbr } equalsIgnoreOrder contractData.assets.map { it.itemInstanceNbr })
+                !(inputContractState.assets.map { it.assetId } equalsIgnoreOrder contractData.assets.map { it.assetId })
             val serviceUpdated = !(inputContractState.services equalsIgnoreOrder contractData.services)
 
             val statusUpdated = contractData.status != inputContractState.status
