@@ -1,0 +1,43 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="PRAMOD YADAV" id="create_indexes_tables">
+        <createIndex indexName="site_customer_id_idx" tableName="SITES">
+            <column name="CUSTOMER_ID"/>
+        </createIndex>
+        <createIndex indexName="site_ncr_site_id_idx" tableName="SITES">
+            <column name="NCR_SITE_ID"/>
+        </createIndex>
+        <createIndex indexName="asset_item_instance_idx" tableName="ASSETS">
+            <column name="ITEM_INSTANCE"/>
+        </createIndex>
+        <createIndex indexName="asset_asset_class_idx" tableName="ASSETS">
+            <column name="ASSET_CLASS"/>
+        </createIndex>
+        <createIndex indexName="asset_customer_id_idx" tableName="ASSETS">
+            <column name="CUSTOMER_ID"/>
+        </createIndex>
+        <createIndex indexName="asset_act_contract_id_idx" tableName="ASSETS">
+            <column name="ACTIVE_CONTRACT_ID"/>
+        </createIndex>
+        <createIndex indexName="assetservicem_asset_class_idx" tableName="ASSET_CLASS_SERVICE_MAP">
+            <column name="ASSET_CLASS"/>
+        </createIndex>
+        <createIndex indexName="contract_customer_id_idx" tableName="CONTRACTS">
+            <column name="CUSTOMER_ID"/>
+        </createIndex>
+        <createIndex indexName="cntrctasset_contract_id_idx" tableName="CONTRACT_ASSETS">
+            <column name="CONTRACT_ID"/>
+        </createIndex>
+        <createIndex indexName="cntrctasset_asset_id_idx" tableName="CONTRACT_ASSETS">
+            <column name="ASSET_ID"/>
+        </createIndex>
+        <createIndex indexName="service_asset_id_idx" tableName="SERVICES">
+            <column name="ASSET_ID"/>
+        </createIndex>
+        <createIndex indexName="service_contract_id_idx" tableName="SERVICES">
+            <column name="CONTRACT_ID"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>
