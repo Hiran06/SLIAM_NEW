@@ -142,82 +142,131 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<AssetType> = [
     {
-      title: `Revenue Leakage`,
+      title: `Needs Attention`,
       key: 'serviceMismatched',
       dataIndex: 'serviceMismatched',
       render: (_, record: AssetType) => {
-        if (record.serviceMismatched === true) {
+        const { serviceMismatched, actionRequired, autoUpdated } = record;
+
+        if (serviceMismatched) {
+          if (actionRequired && autoUpdated) {
+            return (
+              <>
+                <Tag
+                  color="volcano"
+                  key={record.id}
+                  className="asset-approval-link"
+                >
+                  Revenue Leak <DollarCircleOutlined />
+                </Tag>
+                <Tag
+                  color="orange"
+                  key={record.id}
+                  className="asset-approval-link"
+                  onClick={() =>
+                    getAssetActions(
+                      record.id!,
+                      record.serialNbr!,
+                      record.customer.id!
+                    )
+                  }
+                >
+                  Action Required <ExclamationCircleOutlined />
+                </Tag>
+                <Tag
+                  color="blue"
+                  key={record.id}
+                  className="asset-approval-link"
+                >
+                  Auto Updates
+                </Tag>
+              </>
+            );
+          }
+
           return (
-            <Tag
-              color="volcano"
-              key={record.id}
-              className="asset-approval-link"
-              onClick={() =>
-                getAssetActions(
-                  record.id!,
-                  record.serialNbr!,
-                  record.customer.id!
-                )
-              }
-            >
-              Revenue Leak <DollarCircleOutlined />
-            </Tag>
+            <>
+              <Tag
+                color="volcano"
+                key={record.id}
+                className="asset-approval-link"
+              >
+                Revenue Leak <DollarCircleOutlined />
+              </Tag>
+              {actionRequired && (
+                <Tag
+                  color="orange"
+                  key={record.id}
+                  className="asset-approval-link"
+                  onClick={() =>
+                    getAssetActions(
+                      record.id!,
+                      record.serialNbr!,
+                      record.customer.id!
+                    )
+                  }
+                >
+                  Action Required <ExclamationCircleOutlined />
+                </Tag>
+              )}
+            </>
           );
         }
-        return (
-          <Tag color="green" key={record.id} className="asset-approval-link">
-            No Revenue Leak
-          </Tag>
-        );
-      },
-    },
-    {
-      title: `Action Required`,
-      key: 'actionRequired',
-      dataIndex: 'actionRequired',
-      render: (_, record: AssetType) => {
-        if (record.actionRequired === true) {
+
+        if (actionRequired && autoUpdated) {
           return (
-            <Tag
-              color="volcano"
-              key={record.id}
-              className="asset-approval-link"
-              onClick={() =>
-                getAssetActions(
-                  record.id!,
-                  record.serialNbr!,
-                  record.customer.id!
-                )
-              }
-            >
-              Action Required <ExclamationCircleOutlined />
-            </Tag>
+            <>
+              <Tag
+                color="orange"
+                key={record.id}
+                className="asset-approval-link"
+                onClick={() =>
+                  getAssetActions(
+                    record.id!,
+                    record.serialNbr!,
+                    record.customer.id!
+                  )
+                }
+              >
+                Action Required <ExclamationCircleOutlined />
+              </Tag>
+              <Tag color="blue" key={record.id} className="asset-approval-link">
+                Auto Updates
+              </Tag>
+            </>
           );
         }
-        return (
-          <Tag color="green" key={record.id} className="asset-approval-link">
-            No Action Required
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Auto Updates',
-      key: 'autoUpdates',
-      dataIndex: 'autoUpdates',
-      render: (_, record: AssetType) => {
-        if (record.autoUpdates === true) {
+
+        if (autoUpdated) {
           return (
             <Tag color="blue" key={record.id} className="asset-approval-link">
               Auto Updates
             </Tag>
           );
         }
-        return (
-          <Tag color="green" key={record.id} className="asset-approval-link">
-            No Auto Updates
-          </Tag>
-        );
+
+        if (actionRequired) {
+          return (
+            <>
+              <Tag
+                color="volcano"
+                key={record.id}
+                className="asset-approval-link"
+                onClick={() =>
+                  getAssetActions(
+                    record.id!,
+                    record.serialNbr!,
+                    record.customer.id!
+                  )
+                }
+              >
+                Action Required <ExclamationCircleOutlined />
+              </Tag>
+            </>
+          );
+        }
+
+        return null;
       },
     },
     {
@@ -231,12 +280,12 @@ const AssetTable: React.FC<tableDataProps> = ({
       key: 'productId',
     },
     {
-      title: 'Serial Number',
+      title: 'Serial Num',
       dataIndex: 'serialNbr',
       key: 'serialNbr',
     },
     {
-      title: 'Customer Number',
+      title: 'Customer Num',
       dataIndex: 'customerNbr',
       key: 'customerNbr',
       render: (_, { customer }) => {
@@ -284,11 +333,11 @@ const AssetTable: React.FC<tableDataProps> = ({
         text = 'Other';
         if (record.status === 'Initialized') {
           color = 'green';
-          text = 'Active';
+          text = 'Initialized';
         }
         if (record.status === 'Updated') {
-          color = 'green';
-          text = 'Active';
+          color = 'blue';
+          text = 'Updated';
         }
         if (record.status === 'PendingApproval') {
           color = 'yellow';
@@ -320,8 +369,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     {
       title: 'Action',
       key: 'action',
-      fixed: 'right',
-      width: 100,
       render: (_, record: AssetType) => {
         if (isCustomer || viewCustomer) {
           return (
@@ -514,7 +561,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         </Card>
       </Col>
       <Modal
-        title={`Revenue Leakage: Serial Number ${asset?.serial}`}
+        title={`Action Required: Serial Number ${asset?.serial}`}
         open={openActionModal}
         onCancel={() => setOpenActionModal(false)}
         width="80%"

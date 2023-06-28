@@ -28,6 +28,7 @@ import { useNavigate } from 'react-router-dom';
 import SingleAssetClient from './SingleAssetClient';
 import states from '../../../assets/dataStates';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
@@ -61,6 +62,7 @@ type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const ClientAssets = () => {
   const { singleClient } = useClient();
+  const { auth } = useAuth();
   const [addNewAssetOpen, setAddNewAssetOpen] = useState(false);
   const [loadingButton, setLoadingButton] = useState(false);
   const [newAsset, setNewAsset] = useState<AssetType>();
@@ -183,11 +185,19 @@ const ClientAssets = () => {
               </Button>
             </div>
           </Col>
-          <ClientAssetTable
-            tableAction={getSingleAssetView}
-            tableTitle="Assets"
-            isCustomer
-          />
+          {auth.roles.includes('ncr-admin') ? (
+            <NCRAssetTable
+              tableAction={getSingleAssetView}
+              tableTitle="Assets"
+              isCustomer
+            />
+          ) : (
+            <ClientAssetTable
+              tableAction={getSingleAssetView}
+              tableTitle="Assets"
+              isCustomer
+            />
+          )}
         </>
       </Col>
       <Drawer

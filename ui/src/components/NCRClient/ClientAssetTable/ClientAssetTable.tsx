@@ -4,6 +4,7 @@ import {
   ExclamationCircleOutlined,
   FileDoneOutlined,
   CloseCircleOutlined,
+  DollarCircleOutlined,
 } from '@ant-design/icons/lib/icons';
 import {
   Button,
@@ -24,12 +25,9 @@ import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import ClientAssetsContractsTable from './ClientAssetContractsTable';
-import AssetService from '../../../APIServices/AssetService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
-import { convertDate } from '../../../utils/ConvertDate';
-import AssetActions from '../../AssetActions/AssetActions';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 
 interface TableParams {
@@ -140,52 +138,65 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<AssetType> = [
     {
-      title: `Action Required`,
-      key: 'actionRequired',
-      dataIndex: 'actionRequired',
+      title: `Needs Attention`,
+      key: 'serviceMismatched',
+      dataIndex: 'serviceMismatched',
       render: (_, record: AssetType) => {
-        if (record.actionRequired === true) {
+        const { actionRequired, autoUpdated } = record;
+        if (actionRequired && autoUpdated) {
           return (
-            <Tag
-              color="volcano"
-              key={record.id}
-              className="asset-approval-link"
-              onClick={() =>
-                getAssetActions(
-                  record.id!,
-                  record.serialNbr!,
-                  record.customer.id!
-                )
-              }
-            >
-              Action Required <ExclamationCircleOutlined />
-            </Tag>
+            <>
+              <Tag
+                color="orange"
+                key={record.id}
+                className="asset-approval-link"
+                onClick={() =>
+                  getAssetActions(
+                    record.id!,
+                    record.serialNbr!,
+                    record.customer.id!
+                  )
+                }
+              >
+                Action Required <ExclamationCircleOutlined />
+              </Tag>
+              <Tag color="blue" key={record.id} className="asset-approval-link">
+                Auto Updates
+              </Tag>
+            </>
           );
         }
-        return (
-          <Tag color="green" key={record.id} className="asset-approval-link">
-            No Action Required
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Auto Updates',
-      key: 'autoUpdates',
-      dataIndex: 'autoUpdates',
-      render: (_, record: AssetType) => {
-        if (record.autoUpdates === true) {
+
+        if (autoUpdated) {
           return (
             <Tag color="blue" key={record.id} className="asset-approval-link">
               Auto Updates
             </Tag>
           );
         }
-        return (
-          <Tag color="green" key={record.id} className="asset-approval-link">
-            No Auto Updates
-          </Tag>
-        );
+
+        if (actionRequired) {
+          return (
+            <>
+              <Tag
+                color="volcano"
+                key={record.id}
+                className="asset-approval-link"
+                onClick={() =>
+                  getAssetActions(
+                    record.id!,
+                    record.serialNbr!,
+                    record.customer.id!
+                  )
+                }
+              >
+                Action Required <ExclamationCircleOutlined />
+              </Tag>
+            </>
+          );
+        }
+
+        return null;
       },
     },
     {
@@ -204,72 +215,33 @@ const AssetTable: React.FC<tableDataProps> = ({
       key: 'serialNbr',
     },
     {
-      title: 'Customer Number',
-      dataIndex: 'customerNbr',
-      key: 'customerNbr',
-      render: (_, { customer }) => {
-        return <span>{customer.customerNbr}</span>;
-      },
-    },
-    {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
       responsive: ['lg'],
-      render: (text, { contracts, id }) => {
+      render: (text, record) => {
         // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
-        if (contracts?.length! >= 1) {
+        if (record.contracts?.length! >= 1) {
           return (
             <Button
               type="primary"
               size="small"
-              onClick={() => openViewContracts(contracts!, id!)}
+              onClick={() => openViewContracts(record.contracts!, record.id!)}
             >
               View Contracts
             </Button>
           );
         }
-        return (
-          <Tag color="volcano" key={id}>
-            No Contract
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'New Contract Needed',
-      dataIndex: 'contractNeeded',
-      key: 'contractNeeded',
-      responsive: ['lg'],
-      render: (
-        text,
-        { contracts, id, assetServiceStatus, endDate, updatedAt }
-      ) => {
-        if (assetServiceStatus === 'Expired') {
-          if (convertDate(endDate) < convertDate(updatedAt)) {
-            return (
-              <Tag color="volcano" key={id}>
-                New Contract Needed
-              </Tag>
-            );
-          }
-          // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
-          if (contracts?.length! < 1) {
-            return (
-              <Tag color="volcano" key={id}>
-                New Contract Needed
-              </Tag>
-            );
-          }
+        if (record.requireContract === true) {
           return (
-            <Tag color="green" key={id}>
-              Not Needed
+            <Tag color="volcano" key={record.id}>
+              Need new contract
             </Tag>
           );
         }
         return (
-          <Tag color="green" key={id}>
-            Not Needed
+          <Tag color="volcano" key={record.id}>
+            No Contract
           </Tag>
         );
       },
@@ -278,7 +250,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-
       render: (text, record: AssetType) => {
         let color = 'green';
         text = 'Other';
@@ -320,8 +291,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     {
       title: 'Action',
       key: 'action',
-      fixed: 'right',
-      width: 100,
       render: (_, record: AssetType) => {
         if (isCustomer || viewCustomer) {
           return (

@@ -154,6 +154,21 @@ const SingleContract = () => {
     navigate(`/ncr/customers/${customer}/contracts/${contract}`);
   };
 
+  const contractStatus = (status: string) => {
+    if (status === 'ACTIVE') {
+      return <Tag color="green">Active</Tag>;
+    }
+    if (status === 'TERMINATED') {
+      return <Tag color="default">Terminated</Tag>;
+    }
+    if (status === 'EXPIRED') {
+      return <Tag color="red">Expired</Tag>;
+    }
+    if (status === 'HOLD') {
+      return <Tag color="orange">Hold</Tag>;
+    }
+  };
+
   return (
     <Row
       gutter={20}
@@ -168,17 +183,24 @@ const SingleContract = () => {
           <ul className="AssetPropsList">
             <li>
               <p>
-                <span>Status:</span>{' '}
-                {singleContract?.status === 'ACTIVE' ? (
-                  <Tag color="green">Active</Tag>
-                ) : (
-                  <Tag color="red">Inactive</Tag>
-                )}
+                <span>Status:</span>
+                {contractStatus(singleContract?.status!)}
               </p>
             </li>
             <li>
               <p>
                 <span>Contract Number:</span> {singleContract?.contractNbr}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>Contract Modifier:</span>{' '}
+                {singleContract?.contractModifier}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>NCR ID:</span> {singleContract?.ncrId}
               </p>
             </li>
             <li className="view-customer">

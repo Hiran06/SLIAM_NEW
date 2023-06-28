@@ -345,6 +345,7 @@ tr.ant-table-row.ant-table-row-level-0 {
     font-weight: 600;
   }
   .service-list {
+    margin: 0.5rem;
     .added-services {
       .ant-list-header {
         font-size: 16px;
@@ -362,18 +363,27 @@ tr.ant-table-row.ant-table-row-level-0 {
       }
     }
   }
-  ul {
-    padding-left: 20px;
-    width: 100%;
-    li {
-      width: 100%;
-      margin: 1rem 0;
-    }
-  }
+  // ul {
+  //   padding-left: 20px;
+  //   width: 100%;
+  //   li {
+  //     width: 100%;
+  //     margin: 1rem 0;
+  //   }
+  // }
   .service-panel {
     margin-top: 1rem;
   }
   .status-list {
     width: 100%;
+  }
+}
+
+.ant-table-cell {
+  .ant-tag {
+    display: table-caption;
+    text-align: center;
+    width: auto;
+    margin-bottom: 0.25rem;
   }
 }

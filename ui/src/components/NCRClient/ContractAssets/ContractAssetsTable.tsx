@@ -291,6 +291,20 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Subline Status',
       key: 'assetServiceStatus',
       dataIndex: 'assetServiceStatus',
+      render: (text) => {
+        if (text === 'ACTIVE') {
+          return <Tag color="green">{text}</Tag>;
+        }
+        if (text === 'HOLD') {
+          return <Tag color="orange">{text}</Tag>;
+        }
+        if (text === 'EXPIRED') {
+          return <Tag color="red">{text}</Tag>;
+        }
+        if (text === 'TERMINATED') {
+          return <Tag color="default">{text}</Tag>;
+        }
+      },
     },
     {
       title: 'End Date',

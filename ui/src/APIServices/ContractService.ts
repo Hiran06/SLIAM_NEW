@@ -30,9 +30,14 @@ export default class ContractService {
     });
   }
 
-  static async getContractHistory(id: string, page: number, size: number) {
+  static async getContractHistory(
+    id: string,
+    page: number,
+    size: number,
+    filters?: string
+  ) {
     return axiosPrivate({
-      url: `/contracts/${id}/history`,
+      url: `/contracts/${id}/history${filters ? `?${filters}` : ''}`,
       method: 'GET',
       params: {
         page,

@@ -19,4 +19,5 @@ export type ContractType = {
   updatedAt: string;
   active: true;
   autoUpdated?: boolean;
+  contractModifier: string;
 };

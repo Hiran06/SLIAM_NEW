@@ -71,10 +71,8 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   });
 
   const navigate = useNavigate();
-  const { singleClient } = useClient();
 
   const getSingleContractView = (contractID: string, customerID: string) => {
-    console.log('getSingleContractView');
     if (isCustomer && auth.roles.includes('ncr-admin')) {
       navigate(`/ncr/customers/${clientID}/contracts/${contractID}`);
     } else if (auth.roles.includes('ncr-admin')) {
@@ -97,6 +95,11 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
       render: (text) => <p>{text}</p>,
     },
     {
+      title: 'Contract Modifier',
+      dataIndex: 'contractModifier',
+      key: 'contractModifier',
+    },
+    {
       title: 'Category',
       dataIndex: 'category',
       key: 'category',
@@ -104,38 +107,14 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
 
     {
       title: 'Status',
-      key: 'status',
-      dataIndex: 'status',
-      filters: [
-        ...dropdownItems.map((item) => ({
-          text: item,
-          value: item,
-        })),
-      ],
-      filterMode: 'menu',
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) => record.status.startsWith(value),
-      render: (text, { status }) => {
-        let color = 'green';
+      key: 'active',
+      dataIndex: 'active',
+      render: (text, record) => {
+        if (record.active) {
+          return <Tag color="green">Active</Tag>;
+        }
 
-        if (status === 'Expired') {
-          color = 'volcano';
-          text = 'Expired';
-        }
-        if (status === 'Active') {
-          color = 'green';
-          text = 'Active';
-        }
-        if (status === 'PendingApproval') {
-          color = 'yellow';
-          text = 'Pending Approval';
-        }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
+        return <Tag color="red">Inactive</Tag>;
       },
     },
     {
@@ -197,7 +176,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
     <Row className="h-full">
       <Col span={24}>
         <Card title="Contracts" className="h-full">
-          <div className="search-bar">
+          {/* <div className="search-bar">
             <Search
               addonBefore={selectBefore}
               placeholder="Search"
@@ -207,12 +186,13 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
               onSearch={(e) => onSearch(e)}
             />
           </div>
-          <br />
+          <br /> */}
           <Table
             columns={columns}
             rowKey={(record) => record.id!}
             dataSource={data}
             loading={loading}
+            pagination={false}
           />
         </Card>
       </Col>
