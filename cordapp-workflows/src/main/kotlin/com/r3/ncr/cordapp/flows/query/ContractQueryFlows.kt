@@ -58,4 +58,19 @@ object ContractQueryFlows {
             )
         }
     }
+
+    @StartableByRPC
+    class GetContractByContractNbrAndModifier(private val contractNbr: String, private val contractModifier: String) :
+        FlowLogic<FlowResult<ContractState?>>() {
+        @Suspendable
+        override fun call(): FlowResult<ContractState?> {
+            val finderService = serviceHub.cordaService(ContractFinderService::class.java)
+            val contract: ContractState? = finderService.getContractByContractNbrAndModifier(
+                contractNbr = contractNbr,
+                contractModifier = contractModifier
+            )
+            return if (contract != null) FlowResult.Success(contract)
+            else FlowResult.Error(statusCode = StatusCode.NO_SUCH_ASSET)
+        }
+    }
 }

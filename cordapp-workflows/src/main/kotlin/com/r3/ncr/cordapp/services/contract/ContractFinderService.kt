@@ -25,6 +25,16 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         return serviceHub.vaultService.queryBy<ContractState>(inputCriteria).states.map { it.state.data }.singleOrNull()
     }
 
+    fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractState? {
+        val inputCriteria = VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentContract::contractNbr.equal(contractNbr)
+        ).and(VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentContract::contractModifier.equal(contractModifier)
+        ))
+
+        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria).states.map { it.state.data }.singleOrNull()
+    }
+
     fun findAllByFilter(
         filterMap: Map<String, String>,
         pageSpecification: PageSpecification

@@ -77,4 +77,9 @@ data class ContractAssets(
         result = 31 * result + (itemInstanceNbr?.hashCode() ?: 0)
         return result
     }
+
+    override fun toString(): String {
+        return "ContractAssets(contractId=$contractId, assetId=$assetId, itemInstanceNbr=$itemInstanceNbr, status=$status)"
+    }
+
 }

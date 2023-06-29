@@ -131,7 +131,7 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
         }
         cordapp project(":cordapp-contracts")
         cordapp project(":cordapp-workflows")
-        runSchemaMigration = true
+        runSchemaMigration = false
 
     }
 

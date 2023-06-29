@@ -10,8 +10,8 @@ import org.springframework.stereotype.Repository
 @Repository
 interface ContractAssetsRepository : JpaRepository<ContractAssets, String?>, JpaSpecificationExecutor<ContractAssets> {
 
-    @Query("select min(ca) from ContractAssets ca, Contract c where ca.contractId = c.id and c.customer.id = :customerId and c.status= :status and ca.assetId = :assetId")
-    fun findFirstByAssetAndStatus(assetId: String, customerId: String, status: ContractStatus): List<ContractAssets>
+    @Query("select min(ca) from ContractAssets ca, Contract c where ca.contractId = c.id and ca.contractId = :contractId and c.status= :status and ca.assetId = :assetId")
+    fun findByAssetAndContractAndStatus(contractId: String, status: ContractStatus, assetId: String): List<ContractAssets>
 
     @Query("select min(ca) from ContractAssets ca, Contract c, Asset ast where ca.contractId = c.id and ast.id = ca.assetId and c.customer.id = :customerId and c.status= :status and ast.assetClass = :assetClass")
     fun findContractByAssetClassAndStatus(assetClass: String, customerId: String, status: ContractStatus): List<ContractAssets>

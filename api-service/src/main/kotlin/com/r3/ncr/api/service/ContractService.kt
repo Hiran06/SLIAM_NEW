@@ -93,10 +93,10 @@ class ContractServiceImpl(
         }
     }
 
-    override fun listContract(filterMap: Map<String, String>, pageable: Pageable): Page<ContractDto> {
+    override fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto> {
         val flow: FlowHandle<FlowResult<Vault.Page<ContractState>>> = ncrRpcConnection.proxy.startFlowDynamic(
             ContractQueryFlows.ListContractsByFilters::class.java,
-            filterMap,
+            paramMap,
             PageSpecification(pageNumber = pageable.pageNumber + 1, pageSize = pageable.pageSize)
         )
         // Wait for the flow to complete
@@ -170,7 +170,7 @@ class ContractServiceImpl(
                     contractUpdated = true,
                     updateFrozen = false
                 )
-            }else{
+            } else {
                 asset = asset.copy(
                     latestActiveContract = null,
                     requireContract = false,

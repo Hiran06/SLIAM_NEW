@@ -36,8 +36,7 @@ class AssetInstallBaseExtractBulkImporter(
     private val assetService: AssetService,
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
-    private val siteRepository: SiteRepository,
-    private val assetAuditService: AssetAuditService
+    private val siteRepository: SiteRepository
 ) : BaseBulkImporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -72,7 +71,7 @@ class AssetInstallBaseExtractBulkImporter(
                                 val externalRefNbr = csvRecord.get(ExternalReference)
                                 val serialNbr = csvRecord.get(SerialNumber)
                                 val customerNbr = csvRecord.get(PartyNumber)
-                                val currentSiteNbr = csvRecord.get(CurrentLocationSiteNumber)
+                                val installedSiteNbr = csvRecord.get(InstalledAtSiteNumber)
                                 val installedAtAddress = csvRecord.get(InstalledAtAddress)
                                 val installedTs = csvRecord.get(InstalledDate)
                                 val serviceTag = csvRecord.get(ServiceTag)
@@ -89,7 +88,7 @@ class AssetInstallBaseExtractBulkImporter(
                                     softwareKeyId = softwareKeyNbr,
                                     externalRefNbr = externalRefNbr,
                                     customerNbr = customerNbr,
-                                    siteNbr = currentSiteNbr,
+                                    siteNbr = installedSiteNbr,
                                     serviceTag = serviceTag,
                                     installedAtAddress = installedAtAddress,
                                     installedTs = installedTs,
@@ -191,7 +190,7 @@ class AssetInstallBaseExtractBulkImporter(
                     minLen = CustomerNbrValidation.minLength,
                     rules = CustomerNbrValidation.rules
                 ), assetRecord.siteNbr.validate(
-                    fieldName = "Current Location Site Number", maxLen = 15, minLen = 3
+                    fieldName = "Installed At Site Number", maxLen = 15, minLen = 3
                 ), assetRecord.installedAtAddress.validate(
                     fieldName = "Installed At Address", maxLen = 200
                 ), assetRecord.serviceTag.validate(

@@ -114,7 +114,11 @@ data class AssetData(
     val services: List<String> = emptyList(),
     val serviceReversalStateRef: StateRef? = null,
     val contracts: List<ContractUniqueId> = emptyList()
-)
+) {
+    override fun toString(): String {
+        return "AssetData(assetId=$assetId, itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', serviceProviderId=$serviceProviderId, siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, services=$services, serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts)"
+    }
+}
 
 @CordaSerializable
 enum class AssetStatus {

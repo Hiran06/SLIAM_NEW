@@ -8,7 +8,6 @@ import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
@@ -17,8 +16,10 @@ import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.asset.*
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
+import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
@@ -76,7 +77,6 @@ interface AssetService {
 
 class AssetServiceImpl(
     private val assetRepository: AssetRepository,
-    private val contractRepository: ContractRepository,
     private val customerRepository: CustomerRepository,
     private val siteRepository: SiteRepository,
     private val ncrRpcConnection: CordaRPCConnection,
@@ -147,7 +147,7 @@ class AssetServiceImpl(
 
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
-            var assetDto = flowResult.result!!.toAssetDto()
+            val assetDto = flowResult.result!!.toAssetDto()
             val site = flowResult.result!!.siteId?.let { siteId ->
                 siteRepository.findByNcrSiteId(siteId)
             }
@@ -157,7 +157,7 @@ class AssetServiceImpl(
             }
 
             val contract = flowResult.result!!.contracts.firstOrNull()?.let { contract ->
-                contractRepository.findByContractNbrAndContractModifier(contract.contractNbr, contract.contractModifier)
+                getContractByContractNbrAndModifier(contract.contractNbr, contract.contractModifier)
             }
 
             val assetOpt = assetRepository.findById(assetId)
@@ -171,7 +171,7 @@ class AssetServiceImpl(
                     assetDescription = asset.assetDescription,
                     externalRefNbr = asset.externalRefNbr,
                     requireContract = asset.requireContract,
-                    contracts = contract?.let { listOf(contract.toContractDto()) } ?: emptyList()
+                    contracts = contract?.let { listOf(contract) } ?: emptyList()
                 )
             } else assetDto
         } else {
@@ -370,7 +370,7 @@ class AssetServiceImpl(
     override fun onLedgerAssetCreateUpdate(
         assetData: AssetData, modifiedAsset: Asset, assetId: String
     ): AssetIdentifier {
-        logger.info("inside onLedgerAssetCreateUpdate()")
+        logger.info("Inside onLedgerAssetCreateUpdate() AssetData: $assetData")
         val flow: FlowHandle<FlowResult<AssetIdentifier>> =
             ncrRpcConnection.proxy.startFlowDynamic(AssetIssueUpdateFlow.Initiator::class.java, assetData)
         val flowResult = flow.returnValue.get()
@@ -446,6 +446,21 @@ class AssetServiceImpl(
         assetRepository.updateFrozenStatus(assetId, frozenStatus)
     }
 
+    private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
+        val flow: FlowHandle<FlowResult<ContractState?>> = ncrRpcConnection.proxy.startFlowDynamic(
+            ContractQueryFlows.GetContractByContractNbrAndModifier::class.java, contractNbr, contractModifier
+        )
+
+        val flowResult = flow.returnValue.getOrThrow()
+        return when (flowResult.code) {
+            StatusCode.SUCCESS.code -> {
+                flowResult.result!!.toContractDto()
+            }
+            else -> {
+                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg)
+            }
+        }
+    }
 
 }
 

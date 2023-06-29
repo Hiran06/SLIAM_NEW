@@ -13,7 +13,6 @@ fun Asset.toAssetData(): AssetData =
         productId = productId!!,
         serialNbr = serialNbr!!,
         assetClass = assetClass,
-        serviceProviderId = null,
         softwareKeyId = softwareKeyId,
         siteId = site?.ncrSiteId,
         customerId = customer?.customerNbr,
@@ -21,6 +20,7 @@ fun Asset.toAssetData(): AssetData =
         previousSiteNbr = previousSiteNbr,
         atDestination = atDestination,
         retired = isretired,
+        autoUpdated = autoUpdated,
         autoMoved = autoMoved,
         services = entitlements.mapNotNull { it.serviceNbr },
         contracts = latestActiveContract?.let {
@@ -42,14 +42,27 @@ fun AssetState.toAssetDto(): AssetDto =
         serialNbr = serialNbr,
         softwareKeyId = softwareKeyId,
         retired = retired,
-        active = retired,
+        active = true,
         status = status,
         assetServiceStatus = assetServiceStatus,
         endDate = endDate,
         atDestination = atDestination,
         site = siteId?.map { SiteDto(ncrSiteId = siteId) }?.firstOrNull(),
         customer = customerId?.map { CustomerDto(customerNbr = customerId) }?.firstOrNull(),
-        services = services.map { EntitlementDto(serviceNbr = it) },
+        services = services.map {
+            EntitlementDto(
+                serviceNbr = it,
+                autoUpdate = autoUpdated,
+                added = addedServices.contains(it),
+                removed = removedServices.contains(it)
+            )
+        } + removedServices.map {
+            EntitlementDto(
+                serviceNbr = it,
+                autoUpdate = autoUpdated,
+                removed = true
+            )
+        },
         addedServices = addedServices,
         removedServices = removedServices,
         contracts = contracts.map { ContractDto(contractNbr = it.contractNbr, contractModifier = it.contractModifier) },
