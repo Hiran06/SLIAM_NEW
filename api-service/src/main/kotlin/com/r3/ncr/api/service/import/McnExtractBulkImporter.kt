@@ -202,8 +202,12 @@ class McnExtractBulkImporter(
                                                 fileId = fileId
                                             )
 
+                                        if(contract.customer!!.customerNbr != contractRecord.customerNbr){
+                                            throw DataIntegrityViolationException("Customer mismatch: Existing - New[${contract.customer!!.customerNbr} - ${contractRecord.customerNbr}] ")
+                                        }
                                     }
 
+                                    // Individual Record Processing Starts Here
                                     val asset =
                                         assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr!!)
                                             ?: throw DataIntegrityViolationException("Asset[SubLine ItemInstanceNbr: ${contractRecord.subLineItemInstanceNbr} does not exist. Upload Asset InstallBase first")
@@ -211,7 +215,7 @@ class McnExtractBulkImporter(
                                     asset.site?.let { assetSite ->
                                         if (assetSite.ncrSiteId != subLineInstalledSiteNbr) {
                                             logger.warn("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than Site[$subLineInstalledSiteNbr] in MCN extract")
-                                            executionSummary.append("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than $subLineInstalledSiteNbr")
+                                            executionSummary.append(" Info: Asset[${contractRecord.subLineItemInstanceNbr}]] existing InstalledSite(${assetSite.ncrSiteId}) differs $subLineInstalledSiteNbr")
                                         }
                                     }
 
@@ -232,6 +236,8 @@ class McnExtractBulkImporter(
                                                 ?: mutableSetOf()
                                         entitlements.add(entitlement)
                                         assetEntitlementsMap[contractRecord.subLineItemInstanceNbr] = entitlements
+                                    }else{
+                                        executionSummary.append(" Info: No update to Asset services for InActive Contract")
                                     }
 
                                     contractEntitlements.add(entitlement)

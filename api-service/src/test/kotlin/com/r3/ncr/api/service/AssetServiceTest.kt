@@ -4,6 +4,8 @@ import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.ContractRepository
+import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.asset.ProposeAssetIssuanceFlow
@@ -57,6 +59,8 @@ class AssetServiceTest {
     @Test
     fun test_propose_asset_issuance_and_starts_flow() {
         val assetRepoMock: AssetRepository = mock()
+        val customerRepoMock: CustomerRepository = mock()
+        val contractRepoMock: ContractRepository = mock()
         val siteRepoMock: SiteRepository = mock()
         val eventPublisherMock: EventPublisher = mock()
 
@@ -79,7 +83,7 @@ class AssetServiceTest {
             on { proxy } doReturn rpcMock
         }
 
-        val service = AssetServiceImpl(assetRepoMock, siteRepoMock, ncrConnMock, customerConnMock)
+        val service = AssetServiceImpl(assetRepoMock, contractRepoMock, customerRepoMock, siteRepoMock, ncrConnMock, customerConnMock)
         service.proposeAssetIssuance(asset, "unknown", false)
 
         verify(rpcMock).startFlowDynamic(MockitoHelper.anyObject<Class<ProposeAssetIssuanceFlow.Initiator>>(),

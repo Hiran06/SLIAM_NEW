@@ -8,6 +8,8 @@ import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.ContractRepository
+import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.cordapp.flows.FlowResult
@@ -74,6 +76,8 @@ interface AssetService {
 
 class AssetServiceImpl(
     private val assetRepository: AssetRepository,
+    private val contractRepository: ContractRepository,
+    private val customerRepository: CustomerRepository,
     private val siteRepository: SiteRepository,
     private val ncrRpcConnection: CordaRPCConnection,
     private val customerRpcConnection: CordaRPCConnection
@@ -143,23 +147,31 @@ class AssetServiceImpl(
 
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
-
             var assetDto = flowResult.result!!.toAssetDto()
-            assetDto.site?.ncrSiteId?.let { siteId ->
-                siteRepository.findByNcrSiteId(siteId)?.let { site ->
-                    assetDto = assetDto.copy(customer = site.customer?.toCustomerDto(), site = site.toSiteDto())
-                }
+            val site = flowResult.result!!.siteId?.let { siteId ->
+                siteRepository.findByNcrSiteId(siteId)
+            }
+
+            val customer = flowResult.result!!.customerId?.let { customerId ->
+                customerRepository.findByCustomerNbr(customerId)
+            }
+
+            val contract = flowResult.result!!.contracts.firstOrNull()?.let { contract ->
+                contractRepository.findByContractNbrAndContractModifier(contract.contractNbr, contract.contractModifier)
             }
 
             val assetOpt = assetRepository.findById(assetId)
             if (assetOpt.isPresent) {
                 val asset = assetOpt.get()
                 assetDto.copy(
+                    customer = customer?.toCustomerDto(),
+                    site = site?.toSiteDto(),
                     updateFrozen = asset.updateFrozen,
                     serviceTag = asset.serviceTag,
                     assetDescription = asset.assetDescription,
                     externalRefNbr = asset.externalRefNbr,
-                    requireContract = asset.requireContract
+                    requireContract = asset.requireContract,
+                    contracts = contract?.let { listOf(contract.toContractDto()) } ?: emptyList()
                 )
             } else assetDto
         } else {
