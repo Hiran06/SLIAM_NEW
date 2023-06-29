@@ -13,6 +13,7 @@ import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.SiteService
 import com.r3.ncr.api.service.import.CustomerSiteDataBulkImporter.CustomerSiteDataHeader.*
+import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.CustomerRecord
 import com.r3.ncr.api.service.import.data.SiteRecord
 import com.r3.ncr.api.service.import.data.toModel
@@ -176,9 +177,9 @@ class CustomerSiteDataBulkImporter(
                     customerRecord.customerNbr.validate(
                         fieldName = "Customer Nbr",
                         mandatory = true,
-                        maxLen = 12,
-                        minLen = 2,
-                        rules = listOf(ValidationRule.Digit)
+                        maxLen = CustomerNbrValidation.maxLength,
+                        minLen = CustomerNbrValidation.minLength,
+                        rules = CustomerNbrValidation.rules
                     ), customerRecord.customerName.validate(
                         fieldName = "Customer Name", mandatory = true, maxLen = 60
                     ), customerRecord.operatingUnit.validate(
@@ -211,15 +212,15 @@ class CustomerSiteDataBulkImporter(
                     siteRecord.customerNbr.validate(
                         fieldName = "Customer Nbr",
                         mandatory = true,
-                        maxLen = 12,
-                        minLen = 2,
-                        rules = listOf(ValidationRule.Digit)
+                        maxLen = CustomerNbrValidation.maxLength,
+                        minLen = CustomerNbrValidation.minLength,
+                        rules = CustomerNbrValidation.rules
                     ), siteRecord.siteNbr.validate(
                         fieldName = "NCR Site Id",
                         mandatory = true,
-                        maxLen = 15,
-                        minLen = 3,
-                        rules = listOf(ValidationRule.Digit)
+                        maxLen = SiteNbrValidation.maxLength,
+                        minLen = SiteNbrValidation.minLength,
+                        rules = SiteNbrValidation.rules
                     ), siteRecord.siteName.validate(
                         fieldName = "Site Name",
                         maxLen = 50
@@ -246,12 +247,12 @@ class CustomerSiteDataBulkImporter(
                         maxLen = 20
                     ), siteRecord.latitude.validate(
                         fieldName = "Site Latitude",
-                        maxLen = 15,
-                        rules = listOf(ValidationRule.Latitude)
+                        maxLen = LatitudeValidation.maxLength,
+                        rules = LatitudeValidation.rules
                     ), siteRecord.longitude.validate(
                         fieldName = "Site Longitude",
-                        maxLen = 15,
-                        rules = listOf(ValidationRule.Longitude)
+                        maxLen = LongitudeValidation.maxLength,
+                        rules = LongitudeValidation.rules
                     )
                 ).filter { it.message.isNotEmpty() }.joinToString { it.message }
             )

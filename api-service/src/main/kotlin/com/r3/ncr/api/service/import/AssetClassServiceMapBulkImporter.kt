@@ -11,6 +11,7 @@ import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.import.AssetClassServiceMapBulkImporter.AssetClassServiceMapHeader.*
+import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -124,15 +125,18 @@ class AssetClassServiceMapBulkImporter(
                 csvRecord.get(AssetClass).validate(
                     fieldName = "Class", mandatory = true, maxLen = 10
                 ), csvRecord.get(ServiceID).validate(
-                    fieldName = "ServiceID", mandatory = true, maxLen = 20
+                    fieldName = "ServiceID",
+                    mandatory = true,
+                    maxLen = ServiceNbrValidation.maxLength,
+                    minLen = ServiceNbrValidation.minLength
                 ), csvRecord.get(ServiceDescription).validate(
                     fieldName = "ServiceDescription", mandatory = true, maxLen = 100
                 ), csvRecord.get(CustomerNbr).validate(
                     fieldName = "Customer Nbr",
                     mandatory = true,
-                    maxLen = 12,
-                    minLen = 2,
-                    rules = listOf(ValidationRule.Digit)
+                    maxLen = CustomerNbrValidation.maxLength,
+                    minLen = CustomerNbrValidation.minLength,
+                    rules = CustomerNbrValidation.rules
                 ), csvRecord.get(Coverage).validate(
                     fieldName = "Coverage", mandatory = false, maxLen = 15
                 )

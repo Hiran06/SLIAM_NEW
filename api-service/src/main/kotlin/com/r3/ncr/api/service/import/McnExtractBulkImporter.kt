@@ -14,6 +14,7 @@ import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
+import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.McnExtractBulkImporter.MCNHeaders.*
 import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toModel
@@ -324,26 +325,35 @@ class McnExtractBulkImporter(
                     contractRecord.contractNbr.validate(
                         fieldName = "Contract Nbr",
                         mandatory = true,
-                        maxLen = 15,
-                        minLen = 5,
+                        maxLen = ContractNbrValidation.maxLength,
+                        minLen = ContractNbrValidation.minLength,
                         rules = listOf(ValidationRule.Digit)
                     ), contractRecord.customerNbr.validate(
                         fieldName = "Customer Nbr",
                         mandatory = true,
-                        maxLen = 12,
-                        minLen = 2,
-                        rules = listOf(ValidationRule.Digit)
+                        maxLen = CustomerNbrValidation.maxLength,
+                        minLen = CustomerNbrValidation.minLength,
+                        rules = CustomerNbrValidation.rules
                     ), contractRecord.subLineInstalledSiteNbr.validate(
-                        fieldName = "Sub-line Installed at in IB", mandatory = true, maxLen = 15, minLen = 3
+                        fieldName = "Sub-line Installed at in IB",
+                        mandatory = true,
+                        maxLen = SiteNbrValidation.maxLength,
+                        minLen = SiteNbrValidation.minLength
                     ), contractRecord.contractStatus.validate(
                         fieldName = "Header Status",
                         mandatory = true,
                         maxLen = 15,
                         valSet = ContractStatus.values().map { it.toString() }
                     ), contractRecord.serviceNbr.validate(
-                        fieldName = "Service Name", mandatory = true, maxLen = 15, minLen = 5
+                        fieldName = "Service Name",
+                        mandatory = true,
+                        maxLen = ServiceNbrValidation.maxLength,
+                        minLen = ServiceNbrValidation.minLength
                     ), contractRecord.subLineItemInstanceNbr.validate(
-                        fieldName = "SubLine ItemInstance Nbr", mandatory = true, maxLen = 15, minLen = 5
+                        fieldName = "SubLine ItemInstance Nbr",
+                        mandatory = true,
+                        maxLen = ItemInstanceNbrValidation.maxLength,
+                        minLen = ItemInstanceNbrValidation.minLength
                     ), contractRecord.subLineStatus.validate(
                         fieldName = "SubLine Status",
                         mandatory = true,

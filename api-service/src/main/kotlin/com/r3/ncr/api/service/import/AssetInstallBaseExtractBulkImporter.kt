@@ -14,6 +14,7 @@ import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.AssetInstallBaseExtractBulkImporter.AssetInstallBaseHeader.*
+import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.import.data.toUpdatedModel
@@ -173,11 +174,11 @@ class AssetInstallBaseExtractBulkImporter(
         try {
             errorMessage.append(listOf(
                 assetRecord.itemInstanceNbr.validate(
-                    fieldName = "Item Instance Nbr", mandatory = true, maxLen = 15, minLen = 5
+                    fieldName = "Item Instance Nbr", mandatory = true, maxLen = ImportFieldValidation.ItemInstanceNbrValidation.maxLength, minLen = ImportFieldValidation.ItemInstanceNbrValidation.minLength
                 ), assetRecord.productId.validate(
-                    fieldName = "Item", mandatory = true, maxLen = 15, minLen = 5
+                    fieldName = "Item", mandatory = true, maxLen = ProductIdValidation.maxLength, minLen = ProductIdValidation.minLength
                 ), assetRecord.serialNbr.validate(
-                    fieldName = "SerialNbr", mandatory = true, maxLen = 15, minLen = 5
+                    fieldName = "SerialNbr", mandatory = true, maxLen = SerialNbrValidation.maxLength, minLen = SerialNbrValidation.minLength
                 ), assetRecord.assetDescription.validate(
                     fieldName = "Item Description", mandatory = true, maxLen = 180, minLen = 5
                 ), assetRecord.softwareKeyId.validate(
@@ -185,7 +186,10 @@ class AssetInstallBaseExtractBulkImporter(
                 ), assetRecord.externalRefNbr.validate(
                     fieldName = "ExternalRefNbr", maxLen = 30, minLen = 5
                 ), assetRecord.customerNbr.validate(
-                    fieldName = "Customer Nbr", maxLen = 12, minLen = 2
+                    fieldName = "Customer Nbr",
+                    maxLen = CustomerNbrValidation.maxLength,
+                    minLen = CustomerNbrValidation.minLength,
+                    rules = CustomerNbrValidation.rules
                 ), assetRecord.siteNbr.validate(
                     fieldName = "Current Location Site Number", maxLen = 15, minLen = 3
                 ), assetRecord.installedAtAddress.validate(
@@ -193,9 +197,13 @@ class AssetInstallBaseExtractBulkImporter(
                 ), assetRecord.serviceTag.validate(
                     fieldName = "ServiceTag", maxLen = 40
                 ), assetRecord.previousCustomerNbr.validate(
-                    fieldName = "Previous Customer Number", maxLen = 12, minLen = 2
+                    fieldName = "Previous Customer Number", maxLen = CustomerNbrValidation.maxLength,
+                    minLen = CustomerNbrValidation.minLength,
+                    rules = CustomerNbrValidation.rules
                 ), assetRecord.previousSiteNbr.validate(
-                    fieldName = "PreviousSiteNbr", maxLen = 15, minLen = 3
+                    fieldName = "PreviousSiteNbr", maxLen = SiteNbrValidation.maxLength,
+                    minLen = SiteNbrValidation.minLength,
+                    rules = SiteNbrValidation.rules
                 ), assetRecord.installedTs.validate(
                     fieldName = "Installed Date", rules = listOf(ValidationRule.Date)
                 )

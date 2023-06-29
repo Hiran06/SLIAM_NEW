@@ -14,6 +14,7 @@ import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.import.AssetGeotagScanBulkImporter.AssetGeoTagScanHeader.*
+import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.AssetRecord
 import com.r3.ncr.api.service.support.CachingService
 import org.apache.commons.csv.CSVFormat
@@ -155,27 +156,36 @@ class AssetGeotagScanBulkImporter(
             errorMessage.append(
                 listOf(
                     assetRecord.siteNbr.validate(
-                        fieldName = "Site Nbr", mandatory = true, maxLen = 15, minLen = 3
+                        fieldName = "Site Nbr",
+                        mandatory = true,
+                        maxLen = SiteNbrValidation.maxLength,
+                        minLen = SiteNbrValidation.minLength
                     ), assetRecord.productId.validate(
-                        fieldName = "ProductId", mandatory = true, maxLen = 15, minLen = 5
+                        fieldName = "ProductId",
+                        mandatory = true,
+                        maxLen = ProductIdValidation.maxLength,
+                        minLen = ProductIdValidation.minLength
                     ), assetRecord.serialNbr.validate(
-                        fieldName = "Serial Nbr", mandatory = true, maxLen = 15, minLen = 5
+                        fieldName = "Serial Nbr",
+                        mandatory = true,
+                        maxLen = SerialNbrValidation.maxLength,
+                        minLen = SerialNbrValidation.minLength
                     ), assetRecord.customerNbr.validate(
                         fieldName = "Customer Nbr",
                         mandatory = true,
-                        maxLen = 12,
-                        minLen = 2,
-                        rules = listOf(ValidationRule.Digit)
+                        maxLen = CustomerNbrValidation.maxLength,
+                        minLen = CustomerNbrValidation.minLength,
+                        rules = CustomerNbrValidation.rules
                     ), assetRecord.scanLatitude.validate(
                         fieldName = "Scan Latitude",
                         mandatory = true,
-                        maxLen = 15,
-                        rules = listOf(Latitude)
+                        maxLen = LatitudeValidation.maxLength,
+                        rules = LatitudeValidation.rules
                     ), assetRecord.scanLongitude.validate(
                         fieldName = "Scan Longitude",
                         mandatory = true,
-                        maxLen = 15,
-                        rules = listOf(Longitude)
+                        maxLen = LongitudeValidation.maxLength,
+                        rules = LongitudeValidation.rules
                     )
                 ).filter { it.message.isNotEmpty() }.joinToString { it.message }
             )
