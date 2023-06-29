@@ -119,7 +119,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
   return (
     <Row>
       <Col span={24}>
-        <Card title="Entitlements" className="h-full entitlements-snaps">
+        <Card title="Entitlements" className="h-full snaps">
           <h3>Current Entitlements</h3>
           <Table
             columns={columns}

@@ -1,4 +1,5 @@
 export type LogType = {
+  fileData: any;
   id: string;
   fileLocation: string;
   srcFile: string;

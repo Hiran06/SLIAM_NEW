@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
-import { InboxOutlined } from '@ant-design/icons';
+import { CloseCircleOutlined, InboxOutlined } from '@ant-design/icons';
 import {
   UploadProps,
   message,
@@ -15,6 +15,7 @@ import {
   Card,
   Tag,
   Tooltip,
+  Input,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import Dragger from 'antd/lib/upload/Dragger';
@@ -36,7 +37,7 @@ type recentUploadsType = {
 const SliamUploader: React.FC<Props> = ({ sliam }) => {
   const [uploadFileType, setUploadFileType] = React.useState('Select Field');
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
 
@@ -48,6 +49,15 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
     useState(false);
   const [currentUploads, setCurrentUploads] = useState<any>([]);
   const [filters, setFilters] = useState<any>('');
+  const [searchField, setSearchField] = useState('Select Field');
+  const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
+
+  const [isSubField, setIsSubField] = useState(false);
+  const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
+  const [disableSearch, setDisableSearch] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const { Search } = Input;
+  const { Option } = Select;
 
   const downloadSummaryFile = (log: LogType, fileName: string) => {
     setExeUploadButtonLoading(true);
@@ -77,6 +87,29 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       setDisableUploadSourceFileButton(false);
     }
   };
+
+  const searchFields = [
+    { id: 'progressStatus', value: 'Progress Status' },
+    { id: 'fileType', value: 'File Type' },
+    { id: 'srcFile', value: 'File' },
+  ];
+
+  const [statusDropdowns, setStatusDropdowns] = useState([
+    { id: 'FilePersisted', value: 'Accepted' },
+    { id: 'NonStarted', value: 'Non Started' },
+    { id: 'InProgress', value: 'In Progress' },
+    { id: 'Completed', value: 'Completed' },
+    { id: 'Aborted', value: 'Aborted' },
+    { id: 'Paused', value: 'Paused' },
+  ]);
+
+  const [typeDropdowns, setTypeDropdowns] = useState([
+    { id: 'customer_site', value: 'Customer Site' },
+    { id: 'asset_ib_extract', value: 'Asset IB Extract' },
+    { id: 'service_contract', value: 'Service Contract' },
+    { id: 'asset_geotag_scan', value: 'Asset GeoTag Scan' },
+    { id: 'AssetClassServiceMap', value: 'Asset Class Service Map' },
+  ]);
 
   const props: UploadProps = {
     name: 'file',
@@ -172,7 +205,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
   ];
 
   const { data: recentUploads, isLoading } = useQuery(
-    ['recentUploads', page, pageSize],
+    ['recentUploads', page, pageSize, filters],
     () => CSVService.getUploadList(page, pageSize, filters)
   );
   const convertDate = (d: string) => {
@@ -298,10 +331,124 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
     setPageSize(pagination.pageSize);
   };
 
+  const setSearchTerms = (value: string) => {
+    setSearchFieldSub(value);
+    if (searchField === 'progressStatus' || searchField === 'fileType') {
+      setFilters(`${searchField}=${value}`);
+    } else {
+      setFilters(``);
+    }
+  };
+
+  const setMainSearchTerms = (value: string) => {
+    if (searchField === 'progressStatus' || searchField === 'fileType') {
+      setFilters(value);
+    }
+    setSearchField(value);
+    setSelectSearchTerms(value);
+    setIsSubField(false);
+    setSearchFieldSub('');
+  };
+
+  useEffect(() => {
+    if (searchField === 'progressStatus' || searchField === 'fileType') {
+      setIsSubField(true);
+      setSearchFieldSub('Select Field');
+      setDisableSearch(true);
+      setSearchValue('');
+    } else {
+      setIsSubField(false);
+      setSearchFieldSub('Select Field');
+      setSelectSearchTerms('');
+      setDisableSearch(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchField]);
+
+  const selectBefore = (
+    <>
+      <Select
+        defaultValue="Select Field"
+        placeholder="Select Field"
+        value={searchField}
+        onChange={(e) => setMainSearchTerms(e)}
+        style={{ width: 200 }}
+      >
+        {searchFields?.map((item) => {
+          return (
+            <Option key={item.id} value={item.id}>
+              {item.value}
+            </Option>
+          );
+        })}
+      </Select>
+      {searchField === 'progressStatus' && (
+        <>
+          <Select
+            defaultValue="Select Field"
+            placeholder="Select Field"
+            value={searchFieldSub}
+            onChange={(e) => setSearchTerms(e)}
+            style={{ width: 200 }}
+          >
+            {statusDropdowns?.map((item) => {
+              return (
+                <Option key={item.id} value={item.id}>
+                  {item.value}
+                </Option>
+              );
+            })}
+          </Select>
+        </>
+      )}
+      {searchField === 'fileType' && (
+        <>
+          <Select
+            defaultValue="Select Field"
+            placeholder="Select Field"
+            value={searchFieldSub}
+            onChange={(e) => setSearchTerms(e)}
+            style={{ width: 200 }}
+          >
+            {typeDropdowns?.map((item) => {
+              return (
+                <Option key={item.id} value={item.id}>
+                  {item.value}
+                </Option>
+              );
+            })}
+          </Select>
+        </>
+      )}
+      {searchField === 'progressStatus' || searchField === 'fileType' ? (
+        <Button
+          type="primary"
+          size="small"
+          className="clear-button"
+          onClick={() => {
+            setSearchValue('');
+            setFilters('');
+            setSearchField('Select Field');
+            setSearchFieldSub('Select Field');
+            setDisableSearch(false);
+          }}
+        >
+          Clear Filter
+          <CloseCircleOutlined />
+        </Button>
+      ) : null}
+    </>
+  );
+
+  const handleSearch = (e: any) => {
+    const encodedValue = encodeURIComponent(e.trim());
+    setFilters(`${searchField}=${encodedValue}`);
+  };
+
   return (
     <>
       <Row gutter={20}>
-        <Col lg={8}>
+        <Col md={12} lg={12} xl={8}>
           <Card title="SliAM Uploader" style={{ marginBottom: 32 }}>
             <Select
               defaultValue="assets"
@@ -353,7 +500,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
             </Dragger>
           </Card>
         </Col>
-        <Col lg={16}>
+        <Col md={12} lg={12} xl={16}>
           <Card title="Current Uploads" style={{ marginBottom: 22 }}>
             <Table
               columns={columns}
@@ -362,6 +509,19 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
             />
           </Card>
           <Card title="Recent Uploads" style={{ marginBottom: 22 }}>
+            <div className="search-bar">
+              <Search
+                addonBefore={selectBefore}
+                placeholder="Search"
+                enterButton="Search"
+                size="large"
+                allowClear
+                className={`${disableSearch ? 'disabled' : ''}`}
+                disabled={disableSearch}
+                onSearch={(e) => handleSearch(e)}
+              />
+            </div>
+            <br />
             <Table
               columns={columnsUploads}
               id="recent-uploads"
@@ -370,9 +530,9 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
               loading={isLoading}
               onChange={handleChange}
               pagination={{
-                defaultPageSize: 10,
+                defaultPageSize: 5,
                 total: Number(recentUploads?.headers['x-total-count']),
-                pageSizeOptions: ['10', '20', '50', '100'],
+                pageSizeOptions: ['5', '10', '20', '50', '100'],
                 showSizeChanger: true,
               }}
             />

@@ -297,21 +297,25 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'contract',
       key: 'contract',
       responsive: ['lg'],
-      render: (text, { contracts, id }) => {
-        // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
-        if (contracts?.length! >= 1) {
+      render: (text, record) => {
+        if (record.requireContract) {
+          <Tag color="volcano" key={record.id}>
+            Require New Contract
+          </Tag>;
+        }
+        if (record.contracts?.length >= 1) {
           return (
             <Button
               type="primary"
               size="small"
-              onClick={() => openViewContracts(contracts!, id!)}
+              onClick={() => openViewContracts(record.contracts!, record.id!)}
             >
               View Contracts
             </Button>
           );
         }
         return (
-          <Tag color="volcano" key={id}>
+          <Tag color="volcano" key={record.id}>
             No Contract
           </Tag>
         );

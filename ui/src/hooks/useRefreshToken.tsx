@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { Modal, notification } from 'antd';
+import { notification } from 'antd';
 import Cookies from 'js-cookie';
 import jwt from 'jwt-decode';
 import { useQueryClient } from 'react-query';
@@ -35,8 +35,13 @@ const useRefreshToken = () => {
       return response.data.access_token;
     } catch (error) {
       logout();
-      console.error('Your refresh token has expired. Please login again.');
-      return error;
+      notification.open({
+        message: 'Session Expired',
+        key: 'token-expired',
+        type: 'warning',
+        duration: 0,
+        description: 'Your session has expired. Please login again.',
+      });
     }
   };
   return refresh;

@@ -183,24 +183,24 @@ const SingleContract = () => {
           <ul className="AssetPropsList">
             <li>
               <p>
-                <span>Status:</span>
+                <span>Status: </span>
                 {contractStatus(singleContract?.status!)}
               </p>
             </li>
             <li>
               <p>
-                <span>Contract Number:</span> {singleContract?.contractNbr}
+                <span>Contract Number: </span> {singleContract?.contractNbr}
               </p>
             </li>
             <li>
               <p>
-                <span>Contract Modifier:</span>{' '}
+                <span>Contract Modifier: </span>{' '}
                 {singleContract?.contractModifier}
               </p>
             </li>
             <li>
               <p>
-                <span>NCR ID:</span> {singleContract?.ncrId}
+                <span>NCR ID: </span> {singleContract?.ncrId}
               </p>
             </li>
             <li className="view-customer">
@@ -227,23 +227,21 @@ const SingleContract = () => {
             </li>
             <li>
               <p>
-                <span>Start Date:</span> {singleContract?.startDate}
+                <span>Start Date: </span>
+
+                {convertDate(singleContract?.startDate)}
               </p>
             </li>
             <li>
               <p>
-                <span>End Date:</span> {singleContract?.endDate}
+                <span>End Date:</span> {convertDate(singleContract?.endDate)}
               </p>
             </li>
+
             <li>
               <p>
-                <span>Created: </span>
-                {convertDate(singleContract?.createdAt)}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Updated:</span> {convertDate(singleContract?.updatedAt)}
+                <span>Last Updated:</span>{' '}
+                {convertDate(singleContract?.updatedAt)}
               </p>
             </li>
             {/* <li>Active: {singleContract?.active}</li> */}

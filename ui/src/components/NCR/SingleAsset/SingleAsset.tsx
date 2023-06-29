@@ -182,10 +182,10 @@ const SingleAsset = () => {
   };
 
   const contractsAction = (data: any) => {
-    if (singleAsset?.assetServiceStatus === 'Expired') {
+    if (singleAsset?.requireContract === 'true') {
       return (
         <Tag color="volcano" key={1}>
-          New Contract Needed
+          Require New Contract
         </Tag>
       );
     }
@@ -258,7 +258,6 @@ const SingleAsset = () => {
             </li>
             <li>
               <p>
-                {' '}
                 <span>Status: </span>
                 {statusUtil(singleAsset?.status!)}
               </p>
@@ -339,13 +338,6 @@ const SingleAsset = () => {
               <p>
                 <span>Retired: </span>
                 {singleAsset?.retired ? 'True' : 'False'}
-              </p>
-            </li>
-
-            <li>
-              <p>
-                <span>Created: </span>
-                {convertDate(singleAsset?.createdAt)}
               </p>
             </li>
             <li>

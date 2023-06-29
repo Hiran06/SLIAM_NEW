@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
+import { CloseCircleOutlined } from '@ant-design/icons';
 import {
   Button,
   Row,
@@ -11,13 +12,20 @@ import {
   Tag,
   Drawer,
   Tooltip,
+  Input,
+  Select,
+  UploadProps,
+  message,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useQueryClient, useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
+import CSVService from '../../../APIServices/CSVService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
+import { convertDate } from '../../../utils/ConvertDate';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -27,21 +35,29 @@ interface TableParams {
 }
 
 const CSVUploads = () => {
-  const [data, setData] = useState<LogType[]>();
-  const [loading, setLoading] = useState(false);
+  const [uploadFileType, setUploadFileType] = React.useState('Select Field');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+  const axiosPrivate = useAxiosPrivate();
+  const queryClient = useQueryClient();
+
   const [exeUploadButtonLoading, setExeUploadButtonLoading] = useState(false);
   const [downloadSourceFileButtonLoading, setUploadsourceFileButtonLoading] =
     useState(false);
   const [disableExeUploadButton, setDisableExeUploadButton] = useState(false);
   const [disableUploadSourceFileButton, setDisableUploadSourceFileButton] =
     useState(false);
-  const axiosPrivate = useAxiosPrivate();
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
+  const [currentUploads, setCurrentUploads] = useState<any>([]);
+  const [filters, setFilters] = useState<any>('');
+  const [searchField, setSearchField] = useState('Select Field');
+  const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
+
+  const [isSubField, setIsSubField] = useState(false);
+  const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
+  const [disableSearch, setDisableSearch] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const { Search } = Input;
+  const { Option } = Select;
 
   const downloadSummaryFile = (log: LogType, fileName: string) => {
     setExeUploadButtonLoading(true);
@@ -71,6 +87,80 @@ const CSVUploads = () => {
       setDisableUploadSourceFileButton(false);
     }
   };
+
+  const searchFields = [
+    { id: 'progressStatus', value: 'Progress Status' },
+    { id: 'fileType', value: 'File Type' },
+    { id: 'srcFile', value: 'File' },
+  ];
+
+  const [statusDropdowns, setStatusDropdowns] = useState([
+    { id: 'FilePersisted', value: 'Accepted' },
+    { id: 'NonStarted', value: 'Non Started' },
+    { id: 'InProgress', value: 'In Progress' },
+    { id: 'Completed', value: 'Completed' },
+    { id: 'Aborted', value: 'Aborted' },
+    { id: 'Paused', value: 'Paused' },
+  ]);
+
+  const [typeDropdowns, setTypeDropdowns] = useState([
+    { id: 'customer_site', value: 'Customer Site' },
+    { id: 'asset_ib_extract', value: 'Asset IB Extract' },
+    { id: 'service_contract', value: 'Service Contract' },
+    { id: 'asset_geotag_scan', value: 'Asset GeoTag Scan' },
+    { id: 'AssetClassServiceMap', value: 'Asset Class Service Map' },
+  ]);
+
+  const props: UploadProps = {
+    name: 'file',
+    multiple: false,
+    accept: '.csv, .xlsx',
+    showUploadList: false,
+    // action: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
+    customRequest: (options: any) => {
+      const formData = new FormData();
+      formData.append('file', options.file);
+      axiosPrivate({
+        method: 'POST',
+        url: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
+        data: formData,
+      })
+        .then((res) => {
+          options.onSuccess(res, options.file);
+        })
+        .catch((err) => {
+          options.onError(err, options.file);
+        });
+    },
+    onChange(info) {
+      const { status } = info.file;
+      if (status !== 'uploading') {
+        console.log(info.file, info.fileList, 'uploading');
+      }
+      if (status === 'done') {
+        message.success(`${info.file.name} file uploaded successfully.`);
+        queryClient.invalidateQueries(['recentUploads']);
+        queryClient.invalidateQueries(['assets']);
+        queryClient.invalidateQueries(['customers']);
+        queryClient.invalidateQueries(['contracts']);
+        queryClient.invalidateQueries(['sites']);
+        setCurrentUploads([
+          ...currentUploads,
+          { name: info.file.name, fileData: info.file.response.data },
+        ]);
+      } else if (status === 'error') {
+        message.error(`${info.file.name} file upload failed.`);
+      }
+    },
+    onDrop(e) {
+      console.log('Dropped files', e.dataTransfer.files);
+    },
+  };
+
+  const { data: recentUploads, isLoading } = useQuery(
+    ['uploadHistory', page, pageSize, filters],
+    () => CSVService.getUploadList(page, pageSize, filters)
+  );
 
   const downloadSourceFile = (log: LogType, fileName: string) => {
     setUploadsourceFileButtonLoading(true);
@@ -104,11 +194,6 @@ const CSVUploads = () => {
       setUploadsourceFileButtonLoading(false);
       setDisableExeUploadButton(false);
     }
-  };
-
-  const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
   };
 
   const columns: ColumnsType<LogType> = [
@@ -201,12 +286,10 @@ const CSVUploads = () => {
       title: 'Uploaded',
       dataIndex: 'uploadedAt',
       key: 'uploadedAt',
-      sortDirections: ['descend', 'ascend'],
       render: (time) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
       },
-      sorter: (a, b) => convertDate(a.uploadedAt!) - convertDate(b.uploadedAt!),
     },
 
     {
@@ -249,65 +332,162 @@ const CSVUploads = () => {
     },
   ];
 
-  const fetchUploadData = async (pageParams: any) => {
-    setLoading(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/impex/import/logs`,
-        params: {
-          page: pageParams!.current - 1,
-          size: pageParams?.pageSize,
-        },
-      }).then((response) => {
-        setData(response.data);
-        setLoading(false);
-        setTableParams({
-          pagination: {
-            current: tableParams.pagination!.current! - 1,
-            pageSize: tableParams.pagination?.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      });
-    } catch (error: any) {
-      console.log(error);
-      setData([]);
-      setLoading(false);
+  const handleChange = (pagination: any) => {
+    setPage(pagination.current - 1);
+    setPageSize(pagination.pageSize);
+  };
+
+  const setSearchTerms = (value: string) => {
+    setSearchFieldSub(value);
+    if (searchField === 'progressStatus' || searchField === 'fileType') {
+      setFilters(`${searchField}=${value}`);
+    } else {
+      setFilters(``);
     }
   };
-  const handleTableChange = (pagination: any) => {
-    fetchUploadData({
-      current: pagination.current,
-      pageSize: pagination.pageSize,
-    });
+
+  const setMainSearchTerms = (value: string) => {
+    if (searchField === 'progressStatus' || searchField === 'fileType') {
+      setFilters(value);
+    }
+    setSearchField(value);
+    setSelectSearchTerms(value);
+    setIsSubField(false);
+    setSearchFieldSub('');
   };
 
   useEffect(() => {
-    fetchUploadData(tableParams.pagination);
+    if (searchField === 'progressStatus' || searchField === 'fileType') {
+      setIsSubField(true);
+      setSearchFieldSub('Select Field');
+      setDisableSearch(true);
+      setSearchValue('');
+    } else {
+      setIsSubField(false);
+      setSearchFieldSub('Select Field');
+      setSelectSearchTerms('');
+      setDisableSearch(false);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [searchField]);
+
+  const selectBefore = (
+    <>
+      <Select
+        defaultValue="Select Field"
+        placeholder="Select Field"
+        value={searchField}
+        onChange={(e) => setMainSearchTerms(e)}
+        style={{ width: 200 }}
+      >
+        {searchFields?.map((item) => {
+          return (
+            <Option key={item.id} value={item.id}>
+              {item.value}
+            </Option>
+          );
+        })}
+      </Select>
+      {searchField === 'progressStatus' && (
+        <>
+          <Select
+            defaultValue="Select Field"
+            placeholder="Select Field"
+            value={searchFieldSub}
+            onChange={(e) => setSearchTerms(e)}
+            style={{ width: 200 }}
+          >
+            {statusDropdowns?.map((item) => {
+              return (
+                <Option key={item.id} value={item.id}>
+                  {item.value}
+                </Option>
+              );
+            })}
+          </Select>
+        </>
+      )}
+      {searchField === 'fileType' && (
+        <>
+          <Select
+            defaultValue="Select Field"
+            placeholder="Select Field"
+            value={searchFieldSub}
+            onChange={(e) => setSearchTerms(e)}
+            style={{ width: 200 }}
+          >
+            {typeDropdowns?.map((item) => {
+              return (
+                <Option key={item.id} value={item.id}>
+                  {item.value}
+                </Option>
+              );
+            })}
+          </Select>
+        </>
+      )}
+      {searchField === 'progressStatus' || searchField === 'fileType' ? (
+        <Button
+          type="primary"
+          size="small"
+          className="clear-button"
+          onClick={() => {
+            setSearchValue('');
+            setFilters('');
+            setSearchField('Select Field');
+            setSearchFieldSub('Select Field');
+            setDisableSearch(false);
+          }}
+        >
+          Clear Filter
+          <CloseCircleOutlined />
+        </Button>
+      ) : null}
+    </>
+  );
+
+  const handleSearch = (e: any) => {
+    queryClient.invalidateQueries('uploadHistory');
+    const encodedValue = encodeURIComponent(e.trim());
+    setFilters(`${searchField}=${encodedValue}`);
+  };
+
   return (
-    <Row>
-      <Col span={24}>
-        <Card title="CSV Uploads" className="h-full">
-          <Table
-            columns={columns}
-            id="upload-history"
-            rowKey={(record) => record.id!}
-            dataSource={data}
-            loading={loading}
-            onChange={handleTableChange}
-            pagination={{
-              defaultPageSize: 10,
-              total: tableParams.pagination?.total,
-              pageSizeOptions: ['10', '20', '50', '100'],
-              showSizeChanger: true,
-            }}
-          />
-        </Card>
-      </Col>
-    </Row>
+    <>
+      <Row gutter={20}>
+        <Col xl={24}>
+          <Card title="Uploads History" style={{ marginBottom: 22 }}>
+            <div className="search-bar">
+              <Search
+                addonBefore={selectBefore}
+                placeholder="Search"
+                enterButton="Search"
+                size="large"
+                allowClear
+                className={`${disableSearch ? 'disabled' : ''}`}
+                disabled={disableSearch}
+                onSearch={(e) => handleSearch(e)}
+              />
+            </div>
+            <br />
+            <Table
+              columns={columns}
+              id="recent-uploads"
+              rowKey={(record) => record.summaryCheckSum!}
+              dataSource={recentUploads?.data}
+              loading={isLoading}
+              onChange={handleChange}
+              pagination={{
+                defaultPageSize: 10,
+                total: Number(recentUploads?.headers['x-total-count']),
+                pageSizeOptions: ['10', '20', '50', '100'],
+                showSizeChanger: true,
+              }}
+            />
+          </Card>
+        </Col>
+      </Row>
+    </>
   );
 };
 
