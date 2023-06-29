@@ -23,7 +23,7 @@ fun ServiceHub.localDate(): LocalDate = clock.instant().atZone(clock.zone).toLoc
 
 fun ServiceHub.localDateTime(): LocalDateTime = clock.instant().atZone(clock.zone).toLocalDateTime()
 
-private val trueValSet = setOf<String>("true", "yes", "1")
+private val trueValSet = arrayOf("true", "yes", "1")
 fun String.toBooleanVal(): Boolean {
     return this.toLowerCase() in trueValSet
 }

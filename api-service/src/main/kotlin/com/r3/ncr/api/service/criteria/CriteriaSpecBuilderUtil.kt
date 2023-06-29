@@ -3,6 +3,7 @@ package com.r3.ncr.api.service.criteria
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.model.enum.SiteStatus
@@ -10,506 +11,319 @@ import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.jpa.domain.Specification
-import java.util.*
 import javax.persistence.criteria.CriteriaBuilder
 import javax.persistence.criteria.Path
 import javax.persistence.criteria.Predicate
 import javax.persistence.criteria.Root
 
 object CriteriaSpecBuilderUtil {
-    val queryRegex = "[^a-z|^A-Z|^0-9|^\\s]"
+    private const val queryRegex = "[^a-z|^A-Z|^0-9|^\\s]"
 
-    fun buildAssetSpecification(paramMap: Map<String, String>?): Specification<Asset?> {
+    fun buildAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
         return Specification { root, _, criteriaBuilder ->
-            val predicates: MutableList<Predicate> = ArrayList()
+            val predicates = mutableListOf<Predicate>()
 
-            paramMap?.let {
-                if (!paramMap["status"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("status"),
-                                AssetStatus.valueOf(paramMap["status"]!!)
-                            )
-                        )
-                    )
-                }
+            val booleanFields = arrayOf(
+                "serviceMismatched",
+                "actionRequired",
+                "autoUpdated",
+                "autoMoved",
+                "updateFrozen",
+                "requireContract",
+                "missingAttributes",
+                "locationMismatched"
+            )
 
-                if (!paramMap["itemInstance"].isNullOrEmpty()) {
-                    predicates.add(
-                        buildSearchCriteria(
-                            root.get<String>("itemInstance"),
-                            paramMap["itemInstance"],
-                            criteriaBuilder
-                        )
-                    )
-                }
-
-                if (!paramMap["productId"].isNullOrEmpty()) {
-                    predicates.add(
-                        buildSearchCriteria(
-                            root.get<String>("productId"),
-                            paramMap["productId"],
-                            criteriaBuilder
-                        )
-                    )
-                }
-
-                if (!paramMap["serialNbr"].isNullOrEmpty()) {
-                    predicates.add(
-                        buildSearchCriteria(
-                            root.get<String>("serialNbr"),
-                            paramMap["serialNbr"],
-                            criteriaBuilder
-                        )
-                    )
-                }
-
-                if (!paramMap["retired"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("isretired"),
-                                paramMap["retired"]!!.toBooleanVal()
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["contractId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Asset, Contract>("latestActiveContract").get<Any>("id")
-                            ).value(paramMap["contractId"])
-                        )
-                    )
-                }
-
-                if (!paramMap["contractNbr"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Asset, Contract>("latestActiveContract").get<Any>("contractNbr")
-                            ).value(paramMap["contractNbr"])
-                        )
-                    )
-                }
-
-                if (!paramMap["customerId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Asset, Customer>("customer").get<Any>("id")
-                            ).value(paramMap["customerId"])
-                        )
-                    )
-                }
-
-                if (!paramMap["siteId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Asset, Site>("site").get<Any>("id")
-                            ).value(paramMap["siteId"])
-                        )
-                    )
-                }
-
-                if (!paramMap["ncrSiteId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Asset, Site>("site").get<Any>("ncrSiteId")
-                            ).value(paramMap["ncrSiteId"])
-                        )
-                    )
-                }
-
-                if (!paramMap["customerNbr"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Asset, Customer>("customer").get<Any>("customerNbr")
-                            ).value(paramMap["customerNbr"])
-                        )
-                    )
-                }
-
-                if (!paramMap["atDestination"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("atDestination"),
-                                paramMap["atDestination"]!!.toBooleanVal()
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["serviceMismatched"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("serviceMismatched"),
-                                paramMap["serviceMismatched"]!!.toBooleanVal()
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["actionRequired"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("actionRequired"),
-                                paramMap["actionRequired"]!!.toBooleanVal()
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["isMissingData"].isNullOrEmpty() && paramMap["isMissingData"]!!.toBooleanVal()) {
-                    predicates.add(
-                        criteriaBuilder.or(
-                            criteriaBuilder.isNull(root.get<Any>("missingAttributes")),
-                            criteriaBuilder.notEqual(root.get<Any>("missingAttributes"), "")
-                        )
-                    )
-                }
-
-                if (!paramMap["locationMismatched"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("locationMismatched"),
-                                paramMap["locationMismatched"]!!.toBooleanVal()
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["siteStatus"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Asset, Site>("site").get<Any>("siteStatus")
-                            ).value(SiteStatus.valueOf(paramMap["siteStatus"]!!))
-                        )
-                    )
-                }
-
+            val stringFields = arrayOf("status", "itemInstance", "productId", "serialNbr")
+            val normalizedMap = paramMap.entries.associate {
+                if (!it.value.isNullOrBlank()) {
+                    it.key to when (it.key) {
+                        "status" -> enumValueOfOrNull<AssetStatus>(it.value)
+                        in booleanFields -> it.value.toBooleanVal()
+                        in stringFields -> it.value
+                        else -> null
+                    }
+                } else "" to null
             }
-            criteriaBuilder.and(*predicates.toTypedArray())
-        }
-    }
 
-    fun buildContractSpecification(paramMap: Map<String, String>?): Specification<Contract?> {
-        return Specification { root, _, criteriaBuilder ->
-            val predicates: MutableList<Predicate> = ArrayList()
+            prepareCriteria(
+                paramMap = normalizedMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
 
-            paramMap?.let {
-                if (!paramMap["status"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("status"),
-                                ContractStatus.valueOf(paramMap["status"]!!)
-                            )
-                        )
-                    )
-                }
+            prepareCriteriaGenerics<Asset, Site>(
+                primaryAttribute = "site",
+                paramMap = mapOf<String, Any?>(
+                    "id" to paramMap["siteId"],
+                    "ncrSiteId" to paramMap["ncrSiteId"],
+                    "siteStatus" to enumValueOfOrNull<SiteStatus>(paramMap["siteStatus"])
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
 
-                if (!paramMap["contractNbr"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("contractNbr"),
-                                paramMap["contractNbr"]
-                            )
-                        )
-                    )
-                }
+            prepareCriteriaGenerics<Asset, Contract>(
+                primaryAttribute = "latestActiveContract",
+                paramMap = mapOf<String, Any?>(
+                    "id" to paramMap["contractId"],
+                    "contractNbr" to paramMap["contractNbr"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
 
-                if (!paramMap["contractModifier"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("contractModifier"),
-                                paramMap["contractModifier"]
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["customerId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Contract, Customer>("customer").get<Any>("id")
-                            ).value(paramMap["customerId"])
-                        )
-                    )
-                }
-
-                if (!paramMap["customerNbr"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Contract, Customer>("customer").get<Any>("customerNbr")
-                            ).value(paramMap["customerNbr"])
-                        )
-                    )
-                }
-
-                if (!paramMap["assetId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Contract, ContractAssets>("assets").get<Any>("assetId")
-                            ).value(paramMap["assetId"])
-                        )
-                    )
-                }
-
-            }
+            prepareCriteriaGenerics<Asset, Customer>(
+                primaryAttribute = "customer",
+                paramMap = mapOf<String, Any?>(
+                    "id" to paramMap["customerId"],
+                    "customerNbr" to paramMap["customerNbr"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
 
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }
 
-    fun buildCustomerSpecification(customerRequestFilter: CustomerRequestFilter?): Specification<Customer?> {
+    fun buildContractSpecification(paramMap: Map<String, String>): Specification<Contract?> {
         return Specification { root, _, criteriaBuilder ->
-            val predicates: MutableList<Predicate> = ArrayList()
+            val predicates = mutableListOf<Predicate>()
 
-            customerRequestFilter?.let {
-                if (!customerRequestFilter.customerNbr.isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("customerNbr"),
-                                customerRequestFilter.customerNbr
-                            )
+            val booleanFields = arrayOf("autoUpdated")
+            val stringFields = arrayOf("status", "contractNbr", "contractModifier", "serialNbr")
+            val normalizedMap = paramMap.entries.associate {
+                if (!it.value.isNullOrBlank()) {
+                    it.key to when (it.key) {
+                        "status" -> enumValueOfOrNull<ContractStatus>(it.value)
+                        in booleanFields -> it.value.toBooleanVal()
+                        in stringFields -> it.value
+                        else -> null
+                    }
+                } else "" to null
+            }
+
+            prepareCriteria(
+                paramMap = normalizedMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareCriteriaGenerics<Contract, Customer>(
+                primaryAttribute = "customer",
+                paramMap = mapOf<String, Any?>(
+                    "id" to paramMap["customerId"],
+                    "customerNbr" to paramMap["customerNbr"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareCriteriaGenerics<Contract, ContractAssets>(
+                primaryAttribute = "assets",
+                paramMap = mapOf<String, Any?>(
+                    "assetId" to paramMap["assetId"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    fun buildCustomerSpecification(customerRequestFilter: CustomerRequestFilter): Specification<Customer?> {
+        return Specification { root, _, criteriaBuilder ->
+            val predicates = mutableListOf<Predicate>()
+
+            if (!customerRequestFilter.customerNbr.isNullOrEmpty()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                            root.get<Any>("customerNbr"),
+                            customerRequestFilter.customerNbr
                         )
                     )
-                }
+                )
+            }
 
-                if (!customerRequestFilter.customerName.isNullOrEmpty()) {
-                    val regexReplace = criteriaBuilder.function(
-                        "regexp_replace",
-                        String::class.java,
-                        root.get<String>("customerName"),
-                        criteriaBuilder.literal(queryRegex),
-                        criteriaBuilder.literal(""),
-                        criteriaBuilder.literal("g")
+            if (!customerRequestFilter.customerName.isNullOrEmpty()) {
+                val regexReplace = criteriaBuilder.function(
+                    "regexp_replace",
+                    String::class.java,
+                    root.get<String>("customerName"),
+                    criteriaBuilder.literal(queryRegex),
+                    criteriaBuilder.literal(""),
+                    criteriaBuilder.literal("g")
+                )
+                predicates.add(
+                    criteriaBuilder.like(
+                        criteriaBuilder.function("lower", String::class.java, regexReplace),
+                        "%${
+                            customerRequestFilter.customerName?.toLowerCase()
+                                ?.replace(Regex(queryRegex), "")
+                        }%"
                     )
-                    predicates.add(
+                )
+            }
+
+            if (!customerRequestFilter.searchKeyword.isNullOrEmpty()) {
+                predicates.add(
+                    criteriaBuilder.or(
                         criteriaBuilder.like(
-                            criteriaBuilder.function("lower", String::class.java, regexReplace),
-                            "%${
-                                customerRequestFilter.customerName?.toLowerCase()
-                                    ?.replace(Regex(queryRegex), "")
-                            }%"
+                            root.get("customerNbr"),
+                            "%" + customerRequestFilter.searchKeyword + "%"
+                        ),
+                        criteriaBuilder.like(
+                            root.get("customerName"),
+                            "%" + customerRequestFilter.searchKeyword + "%"
                         )
                     )
-                }
-
-                if (!customerRequestFilter.searchKeyword.isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.or(
-                            criteriaBuilder.like(
-                                root.get("customerNbr"),
-                                "%" + customerRequestFilter.searchKeyword + "%"
-                            ),
-                            criteriaBuilder.like(
-                                root.get("customerName"),
-                                "%" + customerRequestFilter.searchKeyword + "%"
-                            )
-                        )
-                    )
-                }
-
+                )
             }
 
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }
 
-    fun buildSiteSpecification(paramMap: Map<String, String>?): Specification<Site?> {
+    fun buildSiteSpecification(paramMap: Map<String, String>): Specification<Site?> {
         return Specification { root, _, criteriaBuilder ->
-            val predicates: MutableList<Predicate> = ArrayList()
+            val predicates = mutableListOf<Predicate>()
 
-            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isactive"), true)))
-            predicates.add(criteriaBuilder.and(criteriaBuilder.equal(root.get<Any>("isdeleted"), false)))
-
-            paramMap?.let {
-                if (!paramMap["siteStatus"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("siteStatus"),
-                                SiteStatus.valueOf(paramMap["siteStatus"]!!)
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["ncrSiteId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("ncrSiteId"),
-                                paramMap["ncrSiteId"]
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["branchNo"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("branchNo"),
-                                paramMap["branchNo"]
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["customerId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Site, Customer>("customer").get<Any>("id")
-                            ).value(paramMap["customerId"])
-                        )
-                    )
-                }
-
-                if (!paramMap["customerNbr"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.`in`(
-                                root.join<Site, Customer>("customer").get<Any>("customerNbr")
-                            ).value(paramMap["customerNbr"])
-                        )
-                    )
-                }
+            val stringFields = arrayOf("siteStatus", "ncrSiteId", "branchNo")
+            val normalizedMap = paramMap.entries.associate {
+                if (!it.value.isNullOrBlank()) {
+                    it.key to when (it.key) {
+                        "siteStatus" -> enumValueOfOrNull<SiteStatus>(it.value)
+                        in stringFields -> it.value
+                        else -> null
+                    }
+                } else "" to null
             }
+
+            prepareCriteria(
+                paramMap = normalizedMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareCriteriaGenerics<Site, Customer>(
+                primaryAttribute = "customer",
+                paramMap = mapOf<String, Any?>(
+                    "id" to paramMap["customerId"],
+                    "customerNbr" to paramMap["customerNbr"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
 
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }
 
-    fun buildEntitlementSpecification(paramMap: Map<String, String>?): Specification<Entitlement?> {
+    fun buildEntitlementSpecification(paramMap: Map<String, String>): Specification<Entitlement?> {
         return Specification { root, _, criteriaBuilder ->
-            val predicates: MutableList<Predicate> = ArrayList()
+            val predicates = mutableListOf<Predicate>()
 
-            paramMap?.let {
-                if (!paramMap["serviceStatus"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("serviceStatus"),
-                                ServiceStatus.valueOf(paramMap["serviceStatus"]!!)
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["serviceNbr"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("serviceNbr"),
-                                paramMap["serviceNbr"]
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["assetId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("assetId"),
-                                paramMap["assetId"]
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["contractId"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("contractId"),
-                                paramMap["contractId"]
-                            )
-                        )
-                    )
-                }
-
+            val stringParams = arrayOf("serviceStatus", "serviceNbr", "assetId", "contractId")
+            val normalizedMap = paramMap.entries.associate {
+                if (!it.value.isNullOrBlank()) {
+                    it.key to when (it.key) {
+                        "serviceStatus" -> enumValueOfOrNull<ServiceStatus>(it.value)
+                        in stringParams -> it.value
+                        else -> null
+                    }
+                } else "" to null
             }
+
+            prepareCriteria(
+                paramMap = normalizedMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }
 
-    fun buildFileUploadLogSpecification(paramMap: Map<String, String>?): Specification<FileUploadLog?> {
+    fun buildFileUploadLogSpecification(paramMap: Map<String, String>): Specification<FileUploadLog?> {
         return Specification { root, cq, criteriaBuilder ->
-            val predicates: MutableList<Predicate> = ArrayList()
+            val predicates = mutableListOf<Predicate>()
 
             cq.orderBy(criteriaBuilder.desc(root.get<Any>("uploadedAt")))
-            paramMap?.let {
-                if (!paramMap["progressStatus"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("progressStatus"),
-                                FileUploadStatus.valueOf(paramMap["progressStatus"]!!)
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["fileType"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("fileType"),
-                                FileType.valueOf(paramMap["fileType"]!!)
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["srcFile"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("srcFile"),
-                                paramMap["srcFile"]
-                            )
-                        )
-                    )
-                }
-
-                if (!paramMap["id"].isNullOrEmpty()) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.equal(
-                                root.get<Any>("id"),
-                                paramMap["id"]
-                            )
-                        )
-                    )
-                }
+            val params = arrayOf("progressStatus", "fileType", "id")
+            val normalizedMap = paramMap.entries.associate {
+                if (!it.value.isNullOrBlank()) {
+                    it.key to when (it.key) {
+                        "progressStatus" -> enumValueOfOrNull<FileUploadStatus>(it.value)
+                        "fileType" -> enumValueOfOrNull<FileType>(it.value)
+                        in params -> it.value
+                        else -> null
+                    }
+                } else "" to null
             }
+
+            prepareCriteria(
+                paramMap = normalizedMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }
 
-    fun buildSearchCriteria(
+    private fun prepareCriteria(
+        paramMap: Map<String, Any?>,
+        root: Root<*>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (param, paramVal) ->
+            if ((paramVal !is String && paramVal != null) || (paramVal is String && !paramVal.isNullOrBlank())) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                            root.get<Any>(param),
+                            paramMap[param]
+                        )
+                    )
+                )
+            }
+        }
+    }
+
+
+    private fun <P : Any, C : Any> prepareCriteriaGenerics(
+        primaryAttribute: String,
+        paramMap: Map<String, Any?>,
+        root: Root<*>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (paramKey, paramVal) ->
+            if ((paramVal !is String && paramVal != null) || (paramVal is String && !paramVal.isNullOrBlank())) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.`in`(
+                            root.join<P, C>(primaryAttribute).get<Any>(paramKey)
+                        ).value(paramVal)
+                    )
+                )
+            }
+        }
+    }
+
+    private fun buildSearchCriteria(
         path: Path<String>,
         searchFor: String?,
         criteriaBuilder: CriteriaBuilder

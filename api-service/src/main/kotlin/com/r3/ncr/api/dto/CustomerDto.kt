@@ -2,6 +2,7 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.repository.projections.CustomerResourcesStatsPj
 import java.time.LocalDateTime
 import java.util.*
 
@@ -31,8 +32,9 @@ data class CustomerDto(
     val siteCount: Int = -1,
     val autoMovedAssetCount: Int = -1,
     val actionRequiredAssetCount: Int = -1,
-    val serviceMismatchAssetCount: Int = -1
-
+    val serviceMismatchAssetCount: Int = -1,
+    val autoUpdatedAssetCount: Int = -1,
+    val requireContractAssetCount: Int = -1
 )
 
 fun CustomerDto.toModel(createdBy: String) = Customer(
@@ -58,12 +60,8 @@ fun CustomerDto.toModel(createdBy: String) = Customer(
     isdeleted = false
 )
 
-fun Customer.toCustomerDto(assetCount: Int = 0,
-                           siteCount: Int = 0,
-                           contractCount: Int = 0,
-                           autoMovedAssetCount: Int = 0,
-                           actionRequiredAssetCount: Int = 0,
-                           serviceMismatchAssetCount: Int = 0
+fun Customer.toCustomerDto(
+    customerProjStatsMap: CustomerResourcesStatsPj? = null
 ): CustomerDto = CustomerDto(
     id = id,
     customerNbr = customerNbr,
@@ -83,11 +81,13 @@ fun Customer.toCustomerDto(assetCount: Int = 0,
     createdBy = createdBy,
     updatedAt = updatedAt,
     active = isactive,
-    assetCount = assetCount,
-    contractCount = contractCount,
-    siteCount = siteCount,
-    autoMovedAssetCount = autoMovedAssetCount,
-    actionRequiredAssetCount = actionRequiredAssetCount,
-    serviceMismatchAssetCount = serviceMismatchAssetCount
+    assetCount = customerProjStatsMap?.assetCount?: -1,
+    contractCount = customerProjStatsMap?.contractCount?: -1,
+    siteCount = customerProjStatsMap?.siteCount?: -1,
+    autoMovedAssetCount = customerProjStatsMap?.autoMovedAssetCount?: -1,
+    actionRequiredAssetCount = customerProjStatsMap?.actionRequiredAssetCount?: -1,
+    serviceMismatchAssetCount = customerProjStatsMap?.serviceMismatchAssetCount?: -1,
+    autoUpdatedAssetCount = customerProjStatsMap?.autoUpdatedAssetCount?: -1,
+    requireContractAssetCount = customerProjStatsMap?.autoUpdatedAssetCount?: -1
 )
 

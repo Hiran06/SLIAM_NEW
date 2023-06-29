@@ -5,7 +5,6 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.getName
-import com.r3.ncr.api.repository.projections.CustomerResourcesStatsPj
 import com.r3.ncr.api.service.CustomerService
 import com.r3.ncr.api.service.KeycloakManagementService
 import org.slf4j.Logger
@@ -22,7 +21,10 @@ import java.security.Principal
 
 @RestController
 @RequestMapping("/customers")
-class CustomerController(private val customerService: CustomerService, private val userService: KeycloakManagementService) {
+class CustomerController(
+    private val customerService: CustomerService,
+    private val userService: KeycloakManagementService
+) {
 
     private val logger: Logger = LoggerFactory.getLogger(CustomerController::class.java)
 
@@ -31,14 +33,19 @@ class CustomerController(private val customerService: CustomerService, private v
         logger.info("inside create customer()")
         return try {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
-            customerId.let{
-                userService.createSubGroup(customerId, customerDto.customerNbr!!, customerDto.customerName, UserGroup.NCR_CLIENT_GROUP.groupName)
+            customerId.let {
+                userService.createSubGroup(
+                    customerId,
+                    customerDto.customerNbr!!,
+                    customerDto.customerName,
+                    UserGroup.NCR_CLIENT_GROUP.groupName
+                )
             }
             ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,e.formatMessage()
+                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message, e.formatMessage()
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -56,12 +63,14 @@ class CustomerController(private val customerService: CustomerService, private v
         logger.info("getting active customer list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val customerPage = customerService.listActiveCustomer(CustomerRequestFilter(
-                customerNbr = customerNbr,
-                customerName = customerName,
-                searchKeyword = searchKeyword,
-                active = active
-            ), pageable)
+            val customerPage = customerService.listActiveCustomer(
+                CustomerRequestFilter(
+                    customerNbr = customerNbr,
+                    customerName = customerName,
+                    searchKeyword = searchKeyword,
+                    active = active
+                ), pageable
+            )
 
             if (customerPage.totalElements.toLong() == 0L) {
                 ResponseEntity(
@@ -81,14 +90,7 @@ class CustomerController(private val customerService: CustomerService, private v
                     if (customerProjStats == null) {
                         customer.toCustomerDto()
                     } else {
-                        customer.toCustomerDto(
-                            assetCount = customerProjStats.assetCount,
-                            siteCount = customerProjStats.siteCount,
-                            contractCount = customerProjStats.contractCount,
-                            autoMovedAssetCount = customerProjStats.autoMovedAssetCount,
-                            actionRequiredAssetCount = customerProjStats.actionRequiredAssetCount,
-                            serviceMismatchAssetCount = customerProjStats.serviceMismatchAssetCount
-                        )
+                        customer.toCustomerDto(customerProjStats)
                     }
                 }, headers, HttpStatus.OK)
             }
@@ -112,20 +114,13 @@ class CustomerController(private val customerService: CustomerService, private v
             val customerDto = if (customerProjStats == null) {
                 customer.toCustomerDto()
             } else {
-                customer.toCustomerDto(
-                    assetCount = customerProjStats.assetCount,
-                    siteCount = customerProjStats.siteCount,
-                    contractCount = customerProjStats.contractCount,
-                    autoMovedAssetCount = customerProjStats.autoMovedAssetCount,
-                    actionRequiredAssetCount = customerProjStats.actionRequiredAssetCount,
-                    serviceMismatchAssetCount = customerProjStats.serviceMismatchAssetCount
-                )
+                customer.toCustomerDto(customerProjStats)
             }
             ResponseEntity(customerDto, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,e.formatMessage()
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()
                 ), HttpStatus.NOT_FOUND
             )
         }

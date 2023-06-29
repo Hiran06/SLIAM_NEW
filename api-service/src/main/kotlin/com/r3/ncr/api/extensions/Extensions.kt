@@ -59,3 +59,10 @@ fun Exception.formatMessage(): String {
 fun <E> List<E>?.isNullOrEmpty(): Boolean {
     return this == null || this.isEmpty()
 }
+
+/**
+ * Returns an enum entry with the specified name or `null` if no such entry was found.
+ */
+inline fun <reified T : Enum<T>> enumValueOfOrNull(name: String?): T? {
+    return enumValues<T>().find { it.name == name }
+}

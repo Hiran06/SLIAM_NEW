@@ -171,9 +171,12 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         serviceMismatched = serviceMismatched,
         mismatchedContractNos = mismatchedContractNbrs?.split(","),
         autoMoved = autoMoved,
+        autoUpdated = autoUpdated,
+        contractUpdated = contractUpdated,
         newLocationScan = newLocationScan,
         installedAddress = installedAddress,
         installedTs = installedTs,
+        requireContract = requireContract,
         lastScannedTimeStamp = lastScannedTimeStamp,
         updateFrozen = updateFrozen
     )

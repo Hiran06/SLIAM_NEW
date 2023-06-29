@@ -30,7 +30,9 @@ interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificatio
             (select count(id) from contracts where customer_id = customer.id) as contractCount,
             COUNT(DISTINCT CASE WHEN asset.auto_moved = true THEN asset.item_instance END) as autoMovedAssetCount,
             COUNT(DISTINCT CASE WHEN asset.action_required = true THEN asset.item_instance END) as actionRequiredAssetCount,
-            COUNT(DISTINCT CASE WHEN asset.service_mismatched = true THEN asset.item_instance END) as serviceMismatchAssetCount
+            COUNT(DISTINCT CASE WHEN asset.service_mismatched = true THEN asset.item_instance END) as serviceMismatchAssetCount,
+            COUNT(DISTINCT CASE WHEN asset.auto_updated = true THEN asset.item_instance END) as autoUpdatedAssetCount,
+            COUNT(DISTINCT CASE WHEN asset.require_contract = true THEN asset.item_instance END) as requireContractAssetCount
         FROM customers as customer
         LEFT JOIN assets as asset on (asset.customer_id = customer.id)
         WHERE customer.id IN (:customerIds)

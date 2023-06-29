@@ -8,4 +8,6 @@ interface CustomerResourcesStatsPj {
     val autoMovedAssetCount: Int
     val actionRequiredAssetCount: Int
     val serviceMismatchAssetCount: Int
+    val autoUpdatedAssetCount: Int
+    val requireContractAssetCount: Int
 }

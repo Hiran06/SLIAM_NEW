@@ -333,6 +333,12 @@ class McnExtractBulkImporter(
                         maxLen = ContractNbrValidation.maxLength,
                         minLen = ContractNbrValidation.minLength,
                         rules = listOf(ValidationRule.Digit)
+                    ),contractRecord.contractModifier.validate(
+                        fieldName = "Contract Modifier",
+                        mandatory = true,
+                        maxLen = 5,
+                        minLen = 3,
+                        rules = listOf(ValidationRule.AlphaNum)
                     ), contractRecord.customerNbr.validate(
                         fieldName = "Customer Nbr",
                         mandatory = true,
