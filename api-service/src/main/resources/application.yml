@@ -140,5 +140,5 @@ corda-rpc:
     port: ${NODE_NOTARY_PORT}
     username: ${NODE_NOTARY_USERNAME}
     password: ${NODE_NOTARY_PASSWORD}
-uploads-dir: /home/spring/csv-files
+uploads-dir: ${CSV_FILES_PATH}
 validate-address-apikey: ${GOOGLE_MAPS_API_KEY}
