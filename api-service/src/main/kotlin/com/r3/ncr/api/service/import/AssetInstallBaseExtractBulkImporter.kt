@@ -135,7 +135,7 @@ class AssetInstallBaseExtractBulkImporter(
                                     assetService.onLedgerAssetCreateUpdate(
                                         assetModel.toAssetData(), assetModel, assetModel.id!!
                                     )
-                                    assetAuditService.auditAsset(assetModel.id)
+                                    assetRepository.markScanProcessRequire(listOf(assetModel.id))
                                     executionStatus = true
                                     successCount++
                                 } else {

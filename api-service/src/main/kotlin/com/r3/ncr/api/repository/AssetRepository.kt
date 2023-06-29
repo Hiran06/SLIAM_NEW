@@ -50,8 +50,8 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("update Asset set serviceMismatched = :serviceMismatched, mismatchedContractNbrs= :mismatchedContractNbrs, actionRequired = :actionRequired where id = :assetId")
     fun setServiceMismatchAndContractAndActionRequired(assetId: String, mismatchedContractNbrs: String, serviceMismatched: Boolean, actionRequired: Boolean)
 
-    @Query("select u.id from Asset u where u.isactive = true and u.isdeleted = false and (u.isretired is null or u.isretired = false) ")
-    fun listAllActiveAssetId(): List<String>
+    @Query("select u.id from Asset u where u.scanProcessed = false and u.isdeleted = false")
+    fun listAllScanProcessingPending(): List<String>
 
     @Modifying
     @Transactional
@@ -85,10 +85,20 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set latestActiveContract = :contract where id in (:assetIds)")
-    fun updateLatestActiveContract(assetIds: List<String>, contract: Contract)
+    @Query("update Asset set scanProcessed = false where id in (:assetIds)")
+    fun markScanProcessRequire(assetIds: List<String>)
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set scanProcessed = true where id in (:assetIds)")
+    fun markScanProcessed(assetIds: List<String>)
 
     @Query("select a.id from Asset a where a.assetClass = :assetClass")
     fun findAssetIdByAssetClass(assetClass: String): List<String>?
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set updateFrozen = :frozenStatus where id = :assetId")
+    fun updateFrozenStatus(assetId: String, frozenStatus: Boolean)
 
 }

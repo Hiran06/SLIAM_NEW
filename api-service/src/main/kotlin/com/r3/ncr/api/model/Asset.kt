@@ -156,7 +156,10 @@ data class Asset(
     val contractUpdated: Boolean = false,
 
     @Column(name = "require_contract")
-    val requireContract: Boolean = false
+    val requireContract: Boolean = false,
+
+    @Column(name = "scan_processed")
+    val scanProcessed: Boolean = true
 
 ) {
     override fun equals(other: Any?): Boolean {

@@ -42,8 +42,7 @@ class McnExtractBulkImporter(
     private val customerRepository: CustomerRepository,
     private val siteRepository: SiteRepository,
     private val assetRepository: AssetRepository,
-    private val cachingService: CachingService,
-    private val assetAuditService: AssetAuditService
+    private val cachingService: CachingService
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -226,7 +225,7 @@ class McnExtractBulkImporter(
                                         recent = true
                                     )
 
-                                    //Update of entitlements from an Active Contract for an Asset if asset is not frozen OR Asset moved to New Active Contract
+                                    //Allow update to entitlements for an Asset of Active Contract provided asset is not marked as frozen OR Asset moved to any new Active Contract
                                     if (ContractStatus.valueOf(contractRecord.contractStatus!!) == ContractStatus.ACTIVE && (!asset.updateFrozen || contract.id != asset.latestActiveContract?.id)) {
                                         val entitlements =
                                             assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
@@ -308,8 +307,8 @@ class McnExtractBulkImporter(
             ),
             assetEntitlementsMap
         )
-        contractAssets.forEach { contractAsset ->
-            assetAuditService.auditAsset(contractAsset.assetId!!)
+        if(contract.status == ContractStatus.ACTIVE){
+            assetRepository.markScanProcessRequire(contractAssets.mapNotNull { it.assetId })
         }
         //clean-up all the In-memory Details related to previous Contract
         contractAssets.clear()

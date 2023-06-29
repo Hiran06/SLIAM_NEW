@@ -288,4 +288,23 @@ class AssetController(
         }
     }
 
+    @PatchMapping("/{assetId}/manage-update-frozen/{frozenStatus}")
+    fun manageUpdateFrozenFlag(
+        @PathVariable assetId: String?,
+        @PathVariable frozenStatus: Boolean?
+    ): ResponseEntity<Any?> {
+        logger.info("manageUpdateFrozenFlag: AssetId- $assetId frozenStatus- $frozenStatus")
+        return try {
+            if (!assetId.isNullOrBlank() || frozenStatus == null) {
+                ResponseEntity(assetService.manageUpdateFrozenFlag(assetId!!, frozenStatus!!), HttpStatus.OK)
+            }else{
+                throw DataIntegrityViolationException("either AssetId or Frozen Status not provided")
+            }
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()), HttpStatus.NOT_FOUND
+            )
+        }
+    }
+
 }

@@ -68,6 +68,7 @@ interface AssetService {
     ): Page<AssetHistoryDto>
 
     fun autoMoveAsset(assetId: String, newSite: Site)
+    fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean)
 
 }
 
@@ -427,6 +428,10 @@ class AssetServiceImpl(
         } else {
             throw DataIntegrityViolationException("No Such asset exists $assetId")
         }
+    }
+
+    override fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean) {
+        assetRepository.updateFrozenStatus(assetId, frozenStatus)
     }
 
 
@@ -941,6 +946,10 @@ class StubAssetService(
         } else {
             throw DataIntegrityViolationException("No Such asset exists $assetId")
         }
+    }
+
+    override fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean) {
+        assetRepository.updateFrozenStatus(assetId, frozenStatus)
     }
 
 }

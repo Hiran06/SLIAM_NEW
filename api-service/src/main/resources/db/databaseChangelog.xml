@@ -22,5 +22,6 @@
     <include file="db/005-contracts-v2.sql"/>
     <include file="db/011-assets.sql"/>
     <include file="db/012-table-idx.xml"/>
+    <include file="db/004-assets-v2.xml"/>
 </databaseChangeLog>
 

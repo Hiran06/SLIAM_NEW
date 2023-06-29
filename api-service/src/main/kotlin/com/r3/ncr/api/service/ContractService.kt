@@ -162,12 +162,19 @@ class ContractServiceImpl(
                 fileId = contract.fileId
             )
 
-            if (contract.id != asset.latestActiveContract?.id) {
+            if (contract.status == ContractStatus.ACTIVE) {
                 logger.info("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
                 asset = asset.copy(
                     latestActiveContract = contract,
                     requireContract = false,
                     contractUpdated = true,
+                    updateFrozen = false
+                )
+            }else{
+                asset = asset.copy(
+                    latestActiveContract = null,
+                    requireContract = false,
+                    contractUpdated = false,
                     updateFrozen = false
                 )
             }

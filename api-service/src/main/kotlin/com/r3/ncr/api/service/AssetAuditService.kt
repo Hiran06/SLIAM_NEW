@@ -49,7 +49,7 @@ class AssetAuditServiceImpl(
     override fun auditAllAsset(): List<String> {
         logger.info("Audit Asset Scheduler started")
         val t = System.currentTimeMillis()
-        val assetIds = assetRepository.listAllActiveAssetId()
+        val assetIds = assetRepository.listAllScanProcessingPending()
         assetIds.forEach {
             auditAsset(it)
         }
@@ -85,6 +85,7 @@ class AssetAuditServiceImpl(
         } else {
             markAssetForNewContractRequirement(assetId)
         }
+        assetRepository.markScanProcessed(listOf(assetId))
     }
 
     // Method to Find Active Contract record for a given assetId or asset-class of that assetId

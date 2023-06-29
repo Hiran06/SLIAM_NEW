@@ -174,6 +174,7 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         newLocationScan = newLocationScan,
         installedAddress = installedAddress,
         installedTs = installedTs,
-        lastScannedTimeStamp = lastScannedTimeStamp
+        lastScannedTimeStamp = lastScannedTimeStamp,
+        updateFrozen = updateFrozen
     )
 }
