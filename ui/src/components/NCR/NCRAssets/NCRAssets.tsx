@@ -140,6 +140,7 @@ const NCRAssets = () => {
           <Button
             type="primary"
             onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
+            hidden
           >
             Create New Asset
           </Button>

@@ -180,6 +180,7 @@ const ClientAssets = () => {
               <Button
                 type="primary"
                 onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
+                hidden
               >
                 Create New Asset
               </Button>
