@@ -283,7 +283,13 @@ const SingleAssetClient = () => {
             <li>
               <p>
                 <span>Contracts: </span>
-                {contractsAction(singleAsset?.contracts)}
+                {singleAsset?.requireContract! ? (
+                  <Tag color="volcano" key={1}>
+                    Require New Contract
+                  </Tag>
+                ) : (
+                  contractsAction(singleAsset?.contracts)
+                )}
               </p>
             </li>
             <li>

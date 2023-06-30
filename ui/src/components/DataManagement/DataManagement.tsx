@@ -18,11 +18,11 @@ const DataManagement = () => {
       key: 'sliamUploader',
       children: <SliamUploader />,
     },
-    {
-      label: 'Downloader',
-      key: 'downloader',
-      children: <Downloader />,
-    },
+    // {
+    //   label: 'Downloader',
+    //   key: 'downloader',
+    //   children: <Downloader />,
+    // },
     {
       label: 'Uploads History',
       key: 'upload-history',

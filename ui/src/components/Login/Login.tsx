@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Divider, Form, Input } from 'antd';
+import { Button, Divider, Form, Input, notification } from 'antd';
 import Cookies from 'js-cookie';
 import jwt from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
@@ -89,6 +89,8 @@ const Login = () => {
       sessionStorage.setItem('accessToken', refreshToken);
       sessionStorage.setItem('refreshToken', refreshToken);
       sessionStorage.setItem('customer', customerId);
+
+      notification.close('token-expired');
       setUsername('');
       setPassword('');
       if (roles.includes('ncr-admin')) {

@@ -195,8 +195,11 @@ const AssetTable: React.FC<tableDataProps> = ({
             </>
           );
         }
-
-        return null;
+        return (
+          <Tag color="default" key={record.id}>
+            -
+          </Tag>
+        );
       },
     },
     {

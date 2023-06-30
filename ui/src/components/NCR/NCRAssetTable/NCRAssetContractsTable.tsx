@@ -107,14 +107,28 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
 
     {
       title: 'Status',
-      key: 'active',
-      dataIndex: 'active',
-      render: (text, record) => {
-        if (record.active) {
-          return <Tag color="green">Active</Tag>;
+      key: 'status',
+      dataIndex: 'status',
+      render: (text, { status }) => {
+        let color = 'green';
+        text = 'Active';
+        if (status === 'EXPIRED') {
+          color = 'volcano';
+          text = 'Expired';
         }
-
-        return <Tag color="red">Inactive</Tag>;
+        if (status === 'HOLD') {
+          color = 'yellow';
+          text = 'Hold';
+        }
+        if (status === 'TERMINATED') {
+          color = 'red';
+          text = 'Terminated';
+        }
+        return (
+          <Tag color={color} key={status}>
+            {text}
+          </Tag>
+        );
       },
     },
     {

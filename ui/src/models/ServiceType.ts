@@ -8,4 +8,7 @@ export type ServiceType = {
   updatedAt: string;
   active: boolean;
   serviceStatus?: string;
+  autoUpdate?: boolean;
+  added?: boolean;
+  removed: boolean;
 };

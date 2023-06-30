@@ -5,6 +5,8 @@ import {
   FileDoneOutlined,
   CloseCircleOutlined,
   ExclamationCircleOutlined,
+  StopOutlined,
+  WarningOutlined,
 } from '@ant-design/icons/lib/icons';
 import {
   Button,
@@ -95,6 +97,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const searchFields = [
     { id: 'serviceMismatched=true', value: 'Revenue Leakage' },
+    { id: 'requireContract=true', value: 'Require New Contract' },
     { id: 'actionRequired=true', value: 'Action Required' },
     { id: 'autoUpdated=true', value: 'Auto Updated' },
     { id: 'itemInstance', value: 'Item Instance' },
@@ -152,11 +155,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           if (actionRequired && autoUpdated) {
             return (
               <>
-                <Tag
-                  color="volcano"
-                  key={record.id}
-                  className="asset-approval-link"
-                >
+                <Tag color="volcano" key={record.id}>
                   Revenue Leak <DollarCircleOutlined />
                 </Tag>
                 <Tag
@@ -173,11 +172,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                 >
                   Action Required <ExclamationCircleOutlined />
                 </Tag>
-                <Tag
-                  color="blue"
-                  key={record.id}
-                  className="asset-approval-link"
-                >
+                <Tag color="blue" key={record.id}>
                   Auto Updates
                 </Tag>
               </>
@@ -186,11 +181,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
           return (
             <>
-              <Tag
-                color="volcano"
-                key={record.id}
-                className="asset-approval-link"
-              >
+              <Tag color="volcano" key={record.id}>
                 Revenue Leak <DollarCircleOutlined />
               </Tag>
               {actionRequired && (
@@ -230,7 +221,7 @@ const AssetTable: React.FC<tableDataProps> = ({
               >
                 Action Required <ExclamationCircleOutlined />
               </Tag>
-              <Tag color="blue" key={record.id} className="asset-approval-link">
+              <Tag color="blue" key={record.id}>
                 Auto Updates
               </Tag>
             </>
@@ -239,7 +230,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
         if (autoUpdated) {
           return (
-            <Tag color="blue" key={record.id} className="asset-approval-link">
+            <Tag color="blue" key={record.id}>
               Auto Updates
             </Tag>
           );
@@ -266,7 +257,11 @@ const AssetTable: React.FC<tableDataProps> = ({
           );
         }
 
-        return null;
+        return (
+          <Tag color="default" key={record.id}>
+            -
+          </Tag>
+        );
       },
     },
     {
@@ -299,9 +294,11 @@ const AssetTable: React.FC<tableDataProps> = ({
       responsive: ['lg'],
       render: (text, record) => {
         if (record.requireContract) {
-          <Tag color="volcano" key={record.id}>
-            Require New Contract
-          </Tag>;
+          return (
+            <Tag color="volcano" key={record.id}>
+              Require New Contract
+            </Tag>
+          );
         }
         if (record.contracts?.length >= 1) {
           return (
@@ -415,7 +412,8 @@ const AssetTable: React.FC<tableDataProps> = ({
     if (
       value === 'serviceMismatched=true' ||
       value === 'actionRequired=true' ||
-      value === 'autoUpdated=true'
+      value === 'autoUpdated=true' ||
+      value === 'requireContract=true'
     ) {
       setFilters(value);
     }
@@ -430,7 +428,8 @@ const AssetTable: React.FC<tableDataProps> = ({
       searchField === 'status' ||
       searchField === 'serviceMismatched=true' ||
       searchField === 'actionRequired=true' ||
-      searchField === 'autoUpdated=true'
+      searchField === 'autoUpdated=true' ||
+      searchField === 'requireContract=true'
     ) {
       setIsSubField(true);
       setSearchFieldSub('Select Field');

@@ -443,6 +443,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
   const handleSearch = (e: any) => {
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
+    queryClient.invalidateQueries('recentUploads');
   };
 
   return (

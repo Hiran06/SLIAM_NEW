@@ -9,6 +9,8 @@ import {
   ExclamationCircleOutlined,
   FileDoneOutlined,
   AreaChartOutlined,
+  FileExclamationOutlined,
+  RedoOutlined,
 } from '@ant-design/icons/lib/icons';
 import { Card, Tag } from 'antd';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -107,6 +109,48 @@ const NCRClientHome = () => {
             </p>
           </Card>
         )}
+        <Card
+          title="Auto Updates"
+          className="total-card"
+          onClick={() =>
+            setTableFilterByStatus({
+              value: 'Auto Updates',
+              name: 'autoUpdated=true',
+            })
+          }
+          extra={
+            <Tag color="blue" className="custom-tag">
+              <RedoOutlined />
+            </Tag>
+          }
+        >
+          <p className="status-title">
+            {customerData?.autoUpdatedAssetCount === undefined
+              ? 0
+              : customerData?.autoUpdatedAssetCount}
+          </p>
+        </Card>
+        <Card
+          title="Require New Contract"
+          className="leaks-card"
+          onClick={() =>
+            setTableFilterByStatus({
+              value: 'Require New Contract',
+              name: 'requireContract=true',
+            })
+          }
+          extra={
+            <Tag color="red" className="custom-tag">
+              <FileExclamationOutlined />
+            </Tag>
+          }
+        >
+          <p className="status-title">
+            {customerData?.requireContractAssetCount === undefined
+              ? 0
+              : customerData?.requireContractAssetCount}
+          </p>
+        </Card>
 
         <Card
           title="Auto Moved Assets"
@@ -123,11 +167,15 @@ const NCRClientHome = () => {
             </Tag>
           }
         >
-          <p className="status-title">{customerData?.autoMovedAssetCount}</p>
+          <p className="status-title">
+            {customerData?.autoMovedAssetCount === undefined
+              ? 0
+              : customerData?.autoMovedAssetCount}
+          </p>
         </Card>
         <Card
           title="Action Required"
-          className="action-card"
+          className="leaks-card"
           onClick={() =>
             setTableFilterByStatus({
               value: 'Action Required Assets',
@@ -141,7 +189,9 @@ const NCRClientHome = () => {
           }
         >
           <p className="status-title">
-            {customerData?.actionRequiredAssetCount}
+            {customerData?.actionRequiredAssetCount === undefined
+              ? 0
+              : customerData?.actionRequiredAssetCount}
           </p>
         </Card>
 
@@ -173,7 +223,7 @@ const NCRClientHome = () => {
           }
           className="total-card"
           extra={
-            <Tag color="blue" className="custom-tag">
+            <Tag color="default" className="custom-tag">
               <AreaChartOutlined />
             </Tag>
           }

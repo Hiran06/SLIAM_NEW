@@ -1,7 +1,11 @@
 export type CustomerType = {
+  autoUpdatedAssetCount: number;
+  requireContractCount: any;
+  updatedAssetCount: any;
   serviceMismatchAssetCount: number;
   actionRequiredAssetCount: number;
   autoMovedAssetCount: number;
+  requireContractAssetCount: number;
   id: string;
   customerNbr: string;
   customerName: string;

@@ -36,7 +36,7 @@ const NCRHome = () => {
         <Col span={24}>
           <NCRAssetTable
             tableTitle="Latest Updates"
-            tableFilter="actionRequired=true"
+            tableFilter="requireContract=true"
             tableAction={getSingleAssetView}
             viewCustomer
             isCustomer={false}

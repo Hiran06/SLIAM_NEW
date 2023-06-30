@@ -62,37 +62,38 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
       key: 'serviceNbr',
     },
     {
-      title: 'Entitlements Category',
-      dataIndex: 'serviceCategory',
-      key: 'serviceCategory',
-    },
-    {
-      title: 'Auto Update',
+      title: 'Added',
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
-      render: (text) => (
-        <Tag color={text ? 'blue' : 'default'}>
-          {text ? 'Auto Updated' : '-'}
-        </Tag>
-      ),
+      render: (_, record) => {
+        if (record.autoUpdate && record.added === true) {
+          return <Tag color="blue">Auto Added</Tag>;
+        }
+        if (!record.autoUpdate && record.added === true) {
+          return <Tag color="purple">Manually Added</Tag>;
+        }
+
+        return <Tag color="default">-</Tag>;
+      },
     },
     {
-      title: 'Entitlements Status',
-      dataIndex: 'serviceStatus',
-      key: 'serviceStatus',
-      render: (text) => {
-        if (text === 'ACTIVE') {
-          return <Tag color="green">{text}</Tag>;
+      title: 'Removed',
+      dataIndex: 'autoUpdate',
+      key: 'autoUpdate',
+      render: (_, record) => {
+        if (record.autoUpdate && record.removed === true) {
+          return (
+            <Tag color="red">
+              <Tooltip title="Removed">Auto Removed</Tooltip>
+            </Tag>
+          );
         }
-        if (text === 'HOLD') {
-          return <Tag color="orange">{text}</Tag>;
+
+        if (!record.autoUpdate && record.removed === true) {
+          return <Tag color="orange">Manually Removed</Tag>;
         }
-        if (text === 'EXPIRED') {
-          return <Tag color="red">{text}</Tag>;
-        }
-        if (text === 'TERMINATED') {
-          return <Tag color="default">{text}</Tag>;
-        }
+
+        return <Tag color="default">-</Tag>;
       },
     },
   ];
@@ -193,8 +194,8 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                         </ul>
                       </Col>
                     </Row>
-                    <Row>
-                      <Col span={12}>
+                    <div className="service-history-lists">
+                      {entitlements.addedServices.length !== 0 && (
                         <div className="service-list">
                           <List
                             header={<div>Added</div>}
@@ -206,8 +207,8 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                             )}
                           />
                         </div>
-                      </Col>
-                      <Col span={12}>
+                      )}
+                      {entitlements.removedServices.length !== 0 && (
                         <div className="service-list">
                           <List
                             header={<div>Removed</div>}
@@ -219,8 +220,21 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                             )}
                           />
                         </div>
-                      </Col>
-                    </Row>
+                      )}
+                      {entitlements.services.length !== 0 && (
+                        <div className="service-list">
+                          <List
+                            header={<div>Active</div>}
+                            className="current-services"
+                            bordered
+                            dataSource={entitlements.services}
+                            renderItem={(item: any) => (
+                              <List.Item>{item}</List.Item>
+                            )}
+                          />
+                        </div>
+                      )}
+                    </div>
                   </Panel>
                 </Collapse>
               ))}

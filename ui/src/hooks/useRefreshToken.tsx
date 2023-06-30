@@ -39,7 +39,7 @@ const useRefreshToken = () => {
         message: 'Session Expired',
         key: 'token-expired',
         type: 'warning',
-        duration: 0,
+        duration: 10000,
         description: 'Your session has expired. Please login again.',
       });
     }

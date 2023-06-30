@@ -344,8 +344,12 @@ tr.ant-table-row.ant-table-row-level-0 {
     font-size: 16px;
     font-weight: 600;
   }
+  .service-history-lists {
+    display: flex;
+  }
   .service-list {
     margin: 0.5rem;
+    flex-grow: 1;
     .added-services {
       .ant-list-header {
         font-size: 16px;
@@ -360,6 +364,14 @@ tr.ant-table-row.ant-table-row-level-0 {
         font-weight: 600;
         color: #fff;
         background-color: #ff8080;
+      }
+    }
+    .current-services {
+      .ant-list-header {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        background-color: #f4f4f4;
       }
     }
   }
@@ -386,4 +398,8 @@ tr.ant-table-row.ant-table-row-level-0 {
     width: auto;
     margin-bottom: 0.25rem;
   }
+}
+
+.no-data-tag {
+  padding: 2rem;
 }

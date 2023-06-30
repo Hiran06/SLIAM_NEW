@@ -119,6 +119,11 @@ const SingleAsset = () => {
 
   const items: TabsProps['items'] = [
     {
+      label: 'Entitlements',
+      key: 'asset-services',
+      children: <AssetEntitlements singleAsset={singleAsset!} />,
+    },
+    {
       label: 'Action Required',
       key: 'action-required',
       children: <AssetActions singleAsset={singleAsset} />,
@@ -128,11 +133,7 @@ const SingleAsset = () => {
       key: 'pending-tasks',
       children: <AssetPendingTasks assetId={singleAsset?.id} />,
     },
-    {
-      label: 'Entitlements',
-      key: 'asset-services',
-      children: <AssetEntitlements singleAsset={singleAsset!} />,
-    },
+
     {
       label: 'Asset History',
       key: 'asset-history',
@@ -182,13 +183,6 @@ const SingleAsset = () => {
   };
 
   const contractsAction = (data: any) => {
-    if (singleAsset?.requireContract === 'true') {
-      return (
-        <Tag color="volcano" key={1}>
-          Require New Contract
-        </Tag>
-      );
-    }
     if (data?.length >= 1) {
       return (
         <Button
@@ -262,6 +256,74 @@ const SingleAsset = () => {
                 {statusUtil(singleAsset?.status!)}
               </p>
             </li>
+            {singleAsset?.autoUpdated && (
+              <li>
+                <p>
+                  <span>Auto Updated: </span>
+                  <Tag color="blue">Auto Updated</Tag>
+                </p>
+              </li>
+            )}
+            {singleAsset?.autoMoved && (
+              <li>
+                <p>
+                  <span>Auto Moved: </span>
+                  <Tag color="blue">Auto Moved</Tag>
+                </p>
+              </li>
+            )}
+            {singleAsset?.contractUpdate && (
+              <li>
+                <p>
+                  <span>Contract Update: </span>
+                  <Tag color="blue">Contract Update</Tag>
+                </p>
+              </li>
+            )}
+            {singleAsset?.locationUpdated && (
+              <li>
+                <p>
+                  <span>Location Updated: </span>
+                  <Tag color="blue">Location Updated</Tag>
+                </p>
+              </li>
+            )}
+            {singleAsset?.serviceUpdated && (
+              <li>
+                <p>
+                  <span>Service Updated: </span>
+                  <Tag color="blue">Service Updated</Tag>
+                </p>
+              </li>
+            )}
+            {singleAsset?.updateFrozen && (
+              <li>
+                <p>
+                  <span>Asset Frozen: </span>
+                  <Tag color="red">Asset Frozen</Tag>
+                </p>
+              </li>
+            )}
+            <li>
+              <p>
+                <span>Contracts: </span>
+                {singleAsset?.requireContract === true ? (
+                  <Tag color="volcano" key={1}>
+                    Require New Contract
+                  </Tag>
+                ) : (
+                  contractsAction(singleAsset?.contracts)
+                )}
+              </p>
+            </li>
+            {singleAsset?.serviceTag !== '' && (
+              <li>
+                <p>
+                  <span>Service Tag: </span>
+                  {singleAsset?.serviceTag}
+                </p>
+              </li>
+            )}
             <li className="view-customer">
               <p>
                 <span>Customer: </span>
@@ -279,12 +341,14 @@ const SingleAsset = () => {
                 </Button>
               </p>
             </li>
+
             <li>
               <p>
-                <span>Contracts: </span>
-                {contractsAction(singleAsset?.contracts)}
+                <span>Asset Description: </span>
+                {singleAsset?.assetDescription}
               </p>
             </li>
+
             <li>
               <p>
                 <span>NCR Site ID: </span>

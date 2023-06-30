@@ -29,6 +29,7 @@ import ContractService from '../../../APIServices/ContractService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
+import { convertDate } from '../../../utils/ConvertDate';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRAssetsContractsTable from '../../NCR/NCRAssetTable/NCRAssetContractsTable';
@@ -95,11 +96,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     { id: 'Updated', value: 'Updated' },
   ]);
 
-  const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
-  };
-
   const openViewContracts = (contractData: [ContractType], id: string) => {
     setAssetContracts(contractData);
     setAssetId(id);
@@ -137,61 +133,133 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<AssetType> = [
     {
-      title: `Revenue Leakage`,
+      title: `Needs Attention`,
       key: 'serviceMismatched',
       dataIndex: 'serviceMismatched',
       render: (_, record: AssetType) => {
-        if (record.serviceMismatched === true) {
+        const { serviceMismatched, actionRequired, autoUpdated } = record;
+
+        if (serviceMismatched) {
+          if (actionRequired && autoUpdated) {
+            return (
+              <>
+                <Tag
+                  color="volcano"
+                  key={record.id}
+                  className="asset-approval-link"
+                >
+                  Revenue Leak <DollarCircleOutlined />
+                </Tag>
+                <Tag
+                  color="orange"
+                  key={record.id}
+                  className="asset-approval-link"
+                  onClick={() =>
+                    getAssetActions(
+                      record.id!,
+                      record.serialNbr!,
+                      record.customer.id!
+                    )
+                  }
+                >
+                  Action Required <ExclamationCircleOutlined />
+                </Tag>
+                <Tag
+                  color="blue"
+                  key={record.id}
+                  className="asset-approval-link"
+                >
+                  Auto Updates
+                </Tag>
+              </>
+            );
+          }
+
           return (
-            <Tag
-              color="volcano"
-              key={record.id}
-              className="asset-approval-link"
-              onClick={() =>
-                getAssetActions(
-                  record.id!,
-                  record.serialNbr!,
-                  record.customer.id!
-                )
-              }
-            >
-              Revenue Leak <DollarCircleOutlined />
+            <>
+              <Tag
+                color="volcano"
+                key={record.id}
+                className="asset-approval-link"
+              >
+                Revenue Leak <DollarCircleOutlined />
+              </Tag>
+              {actionRequired && (
+                <Tag
+                  color="orange"
+                  key={record.id}
+                  className="asset-approval-link"
+                  onClick={() =>
+                    getAssetActions(
+                      record.id!,
+                      record.serialNbr!,
+                      record.customer.id!
+                    )
+                  }
+                >
+                  Action Required <ExclamationCircleOutlined />
+                </Tag>
+              )}
+            </>
+          );
+        }
+
+        if (actionRequired && autoUpdated) {
+          return (
+            <>
+              <Tag
+                color="orange"
+                key={record.id}
+                className="asset-approval-link"
+                onClick={() =>
+                  getAssetActions(
+                    record.id!,
+                    record.serialNbr!,
+                    record.customer.id!
+                  )
+                }
+              >
+                Action Required <ExclamationCircleOutlined />
+              </Tag>
+              <Tag color="blue" key={record.id} className="asset-approval-link">
+                Auto Updates
+              </Tag>
+            </>
+          );
+        }
+
+        if (autoUpdated) {
+          return (
+            <Tag color="blue" key={record.id} className="asset-approval-link">
+              Auto Updates
             </Tag>
           );
         }
-        return (
-          <Tag color="green" key={record.id} className="asset-approval-link">
-            No Revenue Leak
-          </Tag>
-        );
-      },
-    },
-    {
-      title: `Action Required`,
-      key: 'actionRequired',
-      dataIndex: 'actionRequired',
-      render: (_, record: AssetType) => {
-        if (record.actionRequired === true) {
+
+        if (actionRequired) {
           return (
-            <Tag
-              color="volcano"
-              key={record.id}
-              className="asset-approval-link"
-              onClick={() =>
-                getAssetActions(
-                  record.id!,
-                  record.serialNbr!,
-                  record.customer.id!
-                )
-              }
-            >
-              Action Required <ExclamationCircleOutlined />
-            </Tag>
+            <>
+              <Tag
+                color="volcano"
+                key={record.id}
+                className="asset-approval-link"
+                onClick={() =>
+                  getAssetActions(
+                    record.id!,
+                    record.serialNbr!,
+                    record.customer.id!
+                  )
+                }
+              >
+                Action Required <ExclamationCircleOutlined />
+              </Tag>
+            </>
           );
         }
+
         return (
-          <Tag color="green" key={record.id} className="asset-approval-link">
-            No Action Required
+          <Tag color="default" key={record.id}>
+            -
           </Tag>
         );
       },
@@ -224,6 +292,9 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'End Date',
       key: 'endDate',
       dataIndex: 'endDate',
+      render: (text) => {
+        return convertDate(text);
+      },
     },
     {
       title: 'Action',

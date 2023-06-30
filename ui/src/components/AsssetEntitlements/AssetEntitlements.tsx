@@ -63,22 +63,39 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       key: 'serviceNbr',
     },
     {
-      title: 'Auto Update',
+      title: 'Added',
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
-      render: (text) => (
-        <Tag color={text ? 'blue' : 'default'}>
-          {text ? 'Auto Updated' : '-'}
-        </Tag>
-      ),
+      render: (_, record) => {
+        if (record.autoUpdate && record.added === true) {
+          return <Tag color="blue">Auto Added</Tag>;
+        }
+        if (!record.autoUpdate && record.added === true) {
+          return <Tag color="purple">Manually Added</Tag>;
+        }
+
+        return <Tag color="default">-</Tag>;
+      },
     },
     {
-      title: 'Entitlements Status',
-      dataIndex: 'active',
-      key: 'active',
-      render: (text) => (
-        <Tag color={text ? 'green' : 'default'}>{text ? 'Active' : '-'}</Tag>
-      ),
+      title: 'Removed',
+      dataIndex: 'autoUpdate',
+      key: 'autoUpdate',
+      render: (_, record) => {
+        if (record.autoUpdate && record.removed === true) {
+          return (
+            <Tag color="red">
+              <Tooltip title="Removed">Auto Removed</Tooltip>
+            </Tag>
+          );
+        }
+
+        if (!record.autoUpdate && record.removed === true) {
+          return <Tag color="orange">Manually Removed</Tag>;
+        }
+
+        return <Tag color="default">-</Tag>;
+      },
     },
   ];
 

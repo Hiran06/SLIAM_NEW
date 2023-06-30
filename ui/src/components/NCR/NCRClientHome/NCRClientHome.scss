@@ -23,12 +23,15 @@
   display: flex;
   flex-wrap: wrap;
   .ant-card {
-    flex: 1 0 calc(15% - 10px);
+    flex: 1 0 calc(5% - 10px);
     margin: 5px;
     box-sizing: border-box;
     text-align: center;
     transition: all 0.5s ease-in-out;
     max-height: 160px;
+    .ant-card-head-title {
+      font-size: 1rem;
+    }
     &:hover {
       cursor: pointer;
       box-shadow: rgba(149, 157, 165, 0.6) 0px 8px 24px;

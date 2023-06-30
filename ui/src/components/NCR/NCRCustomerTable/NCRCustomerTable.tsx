@@ -108,19 +108,63 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       sortDirections: ['descend', 'ascend'],
       sorter: (a, b) => a.autoMovedAssetCount! - b.autoMovedAssetCount!,
       render: (_, record: any) => {
+        if (record.autoMovedAssetCount >= 1) {
+          return (
+            <Tag color="blue" key={record.autoMoved}>
+              {record.autoMovedAssetCount} <RightSquareOutlined />
+            </Tag>
+          );
+        }
         return (
-          <Tag color="blue" key={record.autoMovedAssetCount}>
-            {record.autoMovedAssetCount}
+          <Tag color="green" key={record.autoMoved}>
+            0
           </Tag>
         );
       },
     },
+
     {
-      title: 'Contract Count',
-      dataIndex: 'contractCount',
-      key: 'contractCount',
+      title: 'Require Contract',
+      dataIndex: 'requireContractCount',
+      key: 'requireContractCount',
       sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) => a.contractCount! - b.contractCount!,
+      sorter: (a, b) => a.requireContractCount! - b.requireContractCount!,
+      render: (_, record: any) => {
+        if (record.requireContractCount >= 1) {
+          return (
+            <Tag color="volcano" key={record.requireContractCount}>
+              {record.requireContractCount} <RightSquareOutlined />
+            </Tag>
+          );
+        }
+        return (
+          <Tag color="green" key={record.requireContractCount}>
+            0
+          </Tag>
+        );
+      },
+    },
+
+    {
+      title: 'Updated Asset',
+      dataIndex: 'updatedAssetCount',
+      key: 'updatedAssetCount',
+      sortDirections: ['descend', 'ascend'],
+      sorter: (a, b) => a.updatedAssetCount! - b.updatedAssetCount!,
+      render: (_, record: any) => {
+        if (record.updatedAssetCount >= 1) {
+          return (
+            <Tag color="volcano" key={record.updatedAssetCount}>
+              {record.updatedAssetCount} <RightSquareOutlined />
+            </Tag>
+          );
+        }
+        return (
+          <Tag color="green" key={record.updatedAssetCount}>
+            0
+          </Tag>
+        );
+      },
     },
     {
       title: 'Asset Count',
@@ -128,6 +172,13 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       key: 'assetCount',
       sortDirections: ['descend', 'ascend'],
       sorter: (a, b) => a.assetCount! - b.assetCount!,
+    },
+    {
+      title: 'Contract Count',
+      dataIndex: 'contractCount',
+      key: 'contractCount',
+      sortDirections: ['descend', 'ascend'],
+      sorter: (a, b) => a.contractCount! - b.contractCount!,
     },
     {
       title: 'Site Count',
