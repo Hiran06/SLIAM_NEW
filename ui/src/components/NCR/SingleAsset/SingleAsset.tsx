@@ -61,7 +61,7 @@ interface TableParams {
 }
 
 const SingleAsset = () => {
-  const [current, setCurrent] = useState('action-required');
+  const [current, setCurrent] = useState('asset-services');
 
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
