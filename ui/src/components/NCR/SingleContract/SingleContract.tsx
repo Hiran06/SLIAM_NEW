@@ -14,6 +14,7 @@ import {
   TablePaginationConfig,
   TabsProps,
   Tag,
+  Tooltip,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 import './SingleContract.scss';
@@ -205,19 +206,21 @@ const SingleContract = () => {
             </li>
             <li className="view-customer">
               <p>
-                <span>Customer: </span>
-                <Button
-                  type="link"
-                  size="small"
-                  onClick={() =>
-                    viewSingleCustomer(
-                      singleContract?.customer?.id!,
-                      singleContract?.id!
-                    )
-                  }
-                >
-                  {singleContract?.customer?.customerName}
-                </Button>
+                <span>Customer Number: </span>
+                <Tooltip title={singleContract?.customer?.customerName}>
+                  <Button
+                    type="link"
+                    size="small"
+                    onClick={() =>
+                      viewSingleCustomer(
+                        singleContract?.customer?.id!,
+                        singleContract?.id!
+                      )
+                    }
+                  >
+                    {singleContract?.customer?.customerNbr}
+                  </Button>
+                </Tooltip>
               </p>
             </li>
             <li>

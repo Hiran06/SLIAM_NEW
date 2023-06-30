@@ -25,6 +25,7 @@ import {
   notification,
   Tag,
   TablePaginationConfig,
+  Tooltip,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -326,19 +327,21 @@ const SingleAsset = () => {
             )}
             <li className="view-customer">
               <p>
-                <span>Customer: </span>
-                <Button
-                  type="link"
-                  size="small"
-                  onClick={() =>
-                    viewSingleCustomer(
-                      singleAsset?.customer?.id!,
-                      singleAsset?.id!
-                    )
-                  }
-                >
-                  {singleAsset?.customer?.customerName}
-                </Button>
+                <span>Customer Number: </span>
+                <Tooltip title={singleAsset?.customer?.customerName}>
+                  <Button
+                    type="link"
+                    size="small"
+                    onClick={() =>
+                      viewSingleCustomer(
+                        singleAsset?.customer?.id!,
+                        singleAsset?.id!
+                      )
+                    }
+                  >
+                    {singleAsset?.customer?.customerNbr}
+                  </Button>
+                </Tooltip>
               </p>
             </li>
 
