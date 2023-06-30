@@ -50,7 +50,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("update Asset set serviceMismatched = :serviceMismatched, mismatchedContractNbrs= :mismatchedContractNbrs, actionRequired = :actionRequired where id = :assetId")
     fun setServiceMismatchAndContractAndActionRequired(assetId: String, mismatchedContractNbrs: String, serviceMismatched: Boolean, actionRequired: Boolean)
 
-    @Query("select u.id from Asset u where u.scanProcessed = false and u.isdeleted = false")
+    @Query("select u.id from Asset u where u.scanProcessed = false and u.updateFrozen = false and u.isdeleted = false")
     fun listAllScanProcessingPending(): List<String>
 
     @Modifying

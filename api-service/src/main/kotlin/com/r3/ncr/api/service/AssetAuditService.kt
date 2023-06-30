@@ -61,9 +61,7 @@ class AssetAuditServiceImpl(
         val activeContractId = findOrResolveActiveContract(assetId)
         if (!activeContractId.isNullOrBlank()) {
             val contractAssets = contractAssetsRepository.findByAssetAndContractAndStatus(
-                activeContractId!!,
-                ContractStatus.ACTIVE,
-                assetId
+                activeContractId!!, ContractStatus.ACTIVE, assetId
             ).first()
             executeRule(contractAssets)
         } else {
@@ -96,9 +94,7 @@ class AssetAuditServiceImpl(
                 if (contractAssets?.assetId != null && contractAssets.assetId != assetId) {
                     val assetClassServiceMapList = getAssetClassServiceMap(assetId)
                     syncAssetByAssetClassServicesAndContract(
-                        assetId,
-                        contractAssets.contractId!!,
-                        assetClassServiceMapList
+                        assetId, contractAssets.contractId!!, assetClassServiceMapList
                     )
 
                     val newActiveContract = contractRepository.findByContractId(contractAssets.contractId!!)
@@ -147,9 +143,7 @@ class AssetAuditServiceImpl(
     private fun executeActiveStatusRule(contractAssets: ContractAssets) {
         val assetClassServiceMapList = getAssetClassServiceMap(contractAssets.assetId!!)
         syncAssetByAssetClassServicesAndContract(
-            contractAssets.assetId,
-            contractAssets.contractId!!,
-            assetClassServiceMapList
+            contractAssets.assetId, contractAssets.contractId!!, assetClassServiceMapList
         )
         syncContractServicesByAssetServices(contractAssets.contractId)
     }
@@ -180,7 +174,7 @@ class AssetAuditServiceImpl(
                 Entitlement(
                     serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true
                 )
-            }.toMutableSet(), latestActiveContract = contract, autoUpdated = true
+            }.toMutableSet(), latestActiveContract = contract, autoUpdated = true, requireContract = false
         )
         assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset, modifiedAsset.id!!)
     }
@@ -219,35 +213,6 @@ class AssetAuditServiceImpl(
         return contractAssetsRepository.findAssetIdByContractId(contractAssets.contractId!!).let {
             (assetIdList!! - it.toSet()).isNotEmpty()
         } ?: false
-    }
-
-    private fun autoAddRemoveAssetServiceSingleAsset(assetId: String) {
-        val assetOptional = assetRepository.findById(assetId)
-        if (assetOptional.isPresent) {
-            val asset = assetOptional.get()
-            if (asset.customer?.customerNbr != null && asset.assetClass != null) {
-                val assetClassServiceMapList = assetClassServiceMapRepository.findByCustomerNbrAndAssetClass(
-                    asset.customer.customerNbr, asset.assetClass
-                )
-
-                val entitlements: MutableSet<Entitlement> = mutableSetOf()
-                assetClassServiceMapList?.forEach { assetClassServiceMap ->
-                    entitlements.add(
-                        Entitlement(
-                            serviceNbr = assetClassServiceMap.serviceId,
-                            serviceDesc = assetClassServiceMap.serviceDescription,
-                            assetId = assetId,
-                            autoUpdate = true
-                        )
-                    )
-                }
-                val modifiedAsset = asset.copy(
-                    entitlements = entitlements, autoUpdated = true
-                )
-
-                assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset, modifiedAsset.id!!)
-            }
-        }
     }
 
     private fun auditActiveContractExistence(assetId: String) {

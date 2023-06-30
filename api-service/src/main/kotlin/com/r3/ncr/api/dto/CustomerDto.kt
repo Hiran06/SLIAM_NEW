@@ -88,6 +88,6 @@ fun Customer.toCustomerDto(
     actionRequiredAssetCount = customerProjStatsMap?.actionRequiredAssetCount?: -1,
     serviceMismatchAssetCount = customerProjStatsMap?.serviceMismatchAssetCount?: -1,
     autoUpdatedAssetCount = customerProjStatsMap?.autoUpdatedAssetCount?: -1,
-    requireContractAssetCount = customerProjStatsMap?.autoUpdatedAssetCount?: -1
+    requireContractAssetCount = customerProjStatsMap?.requireContractAssetCount?: -1
 )
 
