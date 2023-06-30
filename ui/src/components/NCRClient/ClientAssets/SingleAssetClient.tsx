@@ -117,7 +117,7 @@ const SingleAssetClient = () => {
 
   const items: TabsProps['items'] = [
     {
-      label: 'Revenue Leaks',
+      label: 'Action Required',
       key: 'action-required',
       children: <AssetActions singleAsset={singleAsset} />,
     },

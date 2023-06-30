@@ -86,7 +86,6 @@ const ContractAssets: React.FC<ContractAssetsProps> = ({
         tableAction={getSingleAssetView}
         tableFilter={`contractId=${lastSegment}`}
         searchFields={[
-          { id: 'serviceMismatched=true', value: 'Revenue Leak' },
           { id: 'status', value: 'Status' },
           { id: 'contractNbr', value: 'Contract Number' },
           { id: 'serialNbr', value: 'Serial Number' },

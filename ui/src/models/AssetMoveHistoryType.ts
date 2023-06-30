@@ -9,7 +9,7 @@ export type AssetMoveHistoryType = {
   site?: SiteType;
   softwareKeyId?: string;
   retired?: boolean;
-  services?: string[];
+  services: [];
   actionOwner?: string;
   updatedAt: string;
   addedServices: [];
