@@ -111,6 +111,8 @@ data class AssetData(
     val autoUpdated: Boolean = false,
     val retired: Boolean = false,
     val autoMoved: Boolean = false,
+    val isServiceUpdate: Boolean = true,
+    val isContractUpdate: Boolean = true,
     val services: List<String> = emptyList(),
     val serviceReversalStateRef: StateRef? = null,
     val contracts: List<ContractUniqueId> = emptyList()

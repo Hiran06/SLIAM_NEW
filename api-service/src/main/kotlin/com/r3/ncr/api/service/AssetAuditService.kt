@@ -18,8 +18,7 @@ import org.springframework.stereotype.Service
 import kotlin.math.*
 
 interface AssetAuditService {
-    fun auditAsset(assetId: String)
-    fun auditAllAsset(): List<String>?
+    fun auditAssets(): List<String>?
     fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String)
 }
 
@@ -46,7 +45,7 @@ class AssetAuditServiceImpl(
      * frequency could be once in midnight
      */
     @Scheduled(cron = "0 0 2 * * *")
-    override fun auditAllAsset(): List<String> {
+    override fun auditAssets(): List<String> {
         logger.info("Audit Asset Scheduler started")
         val t = System.currentTimeMillis()
         val assetIds = assetRepository.listAllScanProcessingPending()
@@ -57,7 +56,7 @@ class AssetAuditServiceImpl(
         return assetIds
     }
 
-    override fun auditAsset(assetId: String) {
+    private fun auditAsset(assetId: String) {
         performMissingDataAudit(assetId)
         val activeContractId = findOrResolveActiveContract(assetId)
         if (!activeContractId.isNullOrBlank()) {
@@ -71,6 +70,7 @@ class AssetAuditServiceImpl(
             markAssetForNewContractRequirement(assetId)
         }
         assetRepository.markScanProcessed(listOf(assetId))
+        performEntitlementsMismatchAudit(assetId)
     }
 
     // Method to Find Active Contract record for a given assetId or asset-class of that assetId
@@ -101,9 +101,9 @@ class AssetAuditServiceImpl(
                         assetClassServiceMapList
                     )
 
-                    val activeContract = contractRepository.findByContractId(contractAssets.contractId!!)
-                    if (activeContract != null) {
-                        val assetSet = activeContract.assets
+                    val newActiveContract = contractRepository.findByContractId(contractAssets.contractId!!)
+                    if (newActiveContract != null) {
+                        val assetSet = newActiveContract.assets
                         assetSet.add(
                             ContractAssets(
                                 assetId = assetId,
@@ -115,7 +115,7 @@ class AssetAuditServiceImpl(
                             )
                         )
                         contractService.onLedgerContractCreateUpdate(
-                            activeContract.id!!, activeContract.copy(
+                            newActiveContract.id!!, newActiveContract.copy(
                                 assets = assetSet
                             )
                         )
@@ -264,16 +264,12 @@ class AssetAuditServiceImpl(
         val asset: Asset = assetRepository.findById(assetId).get()
         if (asset.latestActiveContract != null) {
             val assetServices = asset.entitlements.map { it.serviceNbr }.toList()
-            val contractIds = listOf<String>(asset.latestActiveContract.id!!)
-            val contractList: List<Contract>? = contractRepository.findByIdIn(contractIds)
             val mismatchedContract: MutableList<String> = mutableListOf()
-            contractList?.forEach { contract ->
-                val contractNbr = contract.contractNbr
-                val contractServices = contract.entitlements.map { it.serviceNbr }.toList()
-                if (!(assetServices equalsIgnoreOrder contractServices)) {
-                    mismatchedContract.add(contractNbr!!)
-                    logger.info("contractNbr: $contractNbr contractServices: $contractServices, assetServices: $assetServices mismatched")
-                }
+            val contractNbr = asset.latestActiveContract.contractNbr
+            val contractServices = asset.latestActiveContract.entitlements.map { it.serviceNbr }.toList()
+            if (!(assetServices equalsIgnoreOrder contractServices)) {
+                mismatchedContract.add(contractNbr!!)
+                logger.info("contractNbr: $contractNbr contractServices: $contractServices, assetServices: $assetServices mismatched")
             }
 
             if (mismatchedContract.isNotEmpty()) {

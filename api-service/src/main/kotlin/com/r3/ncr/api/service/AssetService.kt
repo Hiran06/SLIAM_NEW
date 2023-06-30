@@ -436,7 +436,11 @@ class AssetServiceImpl(
         val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
         if (assetOptional.isPresent) {
             val modifiedAsset = assetOptional.get().copy(site = newSite, autoMoved = true)
-            onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset, assetId)
+            onLedgerAssetCreateUpdate(
+                modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
+                modifiedAsset,
+                assetId
+            )
         } else {
             throw DataIntegrityViolationException("No Such asset exists $assetId")
         }
@@ -969,7 +973,11 @@ class StubAssetService(
         if (assetOptional.isPresent) {
             val modifiedAsset = assetOptional.get()
                 .copy(site = newSite, autoMoved = true)
-            onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset, assetId)
+            onLedgerAssetCreateUpdate(
+                modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
+                modifiedAsset,
+                assetId
+            )
         } else {
             throw DataIntegrityViolationException("No Such asset exists $assetId")
         }

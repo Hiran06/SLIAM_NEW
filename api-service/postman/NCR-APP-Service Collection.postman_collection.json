@@ -10,7 +10,7 @@
 			"name": "Auth-Login",
 			"item": [
 				{
-					"name": "/login",
+					"name": "NCR Admin Login",
 					"event": [
 						{
 							"listen": "test",
@@ -157,7 +157,7 @@
 					"response": []
 				},
 				{
-					"name": "/refreshAccessToken",
+					"name": "RefreshAccessToken",
 					"event": [
 						{
 							"listen": "test",
@@ -768,7 +768,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/sites?page=0&size=10&status&ncrSiteId&customerId=&customerNbr&branchNo",
+							"raw": "{{url}}/sites?page=0&size=10&status=&ncrSiteId=&customerId=&customerNbr=&branchNo=",
 							"host": [
 								"{{url}}"
 							],
@@ -786,11 +786,11 @@
 								},
 								{
 									"key": "status",
-									"value": null
+									"value": ""
 								},
 								{
 									"key": "ncrSiteId",
-									"value": null
+									"value": ""
 								},
 								{
 									"key": "customerId",
@@ -798,11 +798,11 @@
 								},
 								{
 									"key": "customerNbr",
-									"value": null
+									"value": ""
 								},
 								{
 									"key": "branchNo",
-									"value": null
+									"value": ""
 								}
 							]
 						}
@@ -849,30 +849,6 @@
 							"path": [
 								"sites",
 								"{{siteId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Deprecated-Find All Site by Customer",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/sites/findByCustomer?customer={{customerId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"sites",
-								"findByCustomer"
-							],
-							"query": [
-								{
-									"key": "customer",
-									"value": "{{customerId}}"
-								}
 							]
 						}
 					},
@@ -969,7 +945,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets?page=0&size=10&itemInstance=&customerId=&status=&contractId=&productId=&customerNbr=&siteStatus=&actionRequired=&serviceMismatched=&retired=&contractNbr=&siteId=&ncrSiteId=&atDestination=&isMissingData=&locationMismatched",
+							"raw": "{{url}}/assets?page=0&size=10&itemInstance=&customerId=&status=&contractId=&productId=&customerNbr=&siteStatus=&actionRequired=&serviceMismatched=&contractNbr=&siteId=&ncrSiteId=&atDestination=&isMissingData=&locationMismatched=&autoMoved=&autoUpdated=&updateFrozen=&requireContract=",
 							"host": [
 								"{{url}}"
 							],
@@ -1022,10 +998,6 @@
 									"value": ""
 								},
 								{
-									"key": "retired",
-									"value": ""
-								},
-								{
 									"key": "contractNbr",
 									"value": ""
 								},
@@ -1047,7 +1019,23 @@
 								},
 								{
 									"key": "locationMismatched",
-									"value": null
+									"value": ""
+								},
+								{
+									"key": "autoMoved",
+									"value": ""
+								},
+								{
+									"key": "autoUpdated",
+									"value": ""
+								},
+								{
+									"key": "updateFrozen",
+									"value": ""
+								},
+								{
+									"key": "requireContract",
+									"value": ""
 								}
 							]
 						}
@@ -1079,13 +1067,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/f6401874-9116-459a-8d2f-43a81f08a92d/history?customerId&status&locationUpdated=&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
+							"raw": "{{url}}/assets/{{assetId}}/history?customerId&status&locationUpdated=&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"assets",
-								"f6401874-9116-459a-8d2f-43a81f08a92d",
+								"{{assetId}}",
 								"history"
 							],
 							"query": [
@@ -1129,6 +1117,24 @@
 									"key": "contractUpdated",
 									"value": null
 								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Perform Asset Audit",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/perform-audit",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"perform-audit"
 							]
 						}
 					},
@@ -1182,7 +1188,7 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/proposal/5fb848d9-8c8e-498f-a866-31cf67b68b29/accept",
+							"raw": "{{url}}/assets/{{assetId}}/proposal/{{assetId}}/accept",
 							"host": [
 								"{{url}}"
 							],
@@ -1190,7 +1196,7 @@
 								"assets",
 								"{{assetId}}",
 								"proposal",
-								"5fb848d9-8c8e-498f-a866-31cf67b68b29",
+								"{{assetId}}",
 								"accept"
 							]
 						}
@@ -1203,7 +1209,7 @@
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/proposal/97790968-5ef3-4bd7-9328-2eca160714be/reject?rejectionReason=Incorrect Value",
+							"raw": "{{url}}/assets/{{assetId}}/proposal/{{assetId}}/reject?rejectionReason=Incorrect Value",
 							"host": [
 								"{{url}}"
 							],
@@ -1211,7 +1217,7 @@
 								"assets",
 								"{{assetId}}",
 								"proposal",
-								"97790968-5ef3-4bd7-9328-2eca160714be",
+								"{{assetId}}",
 								"reject"
 							],
 							"query": [
@@ -1244,19 +1250,20 @@
 					"response": []
 				},
 				{
-					"name": "Perform Asset Audit",
+					"name": "Manage Update Frozen",
 					"request": {
 						"method": "PATCH",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/perform-audit/{{assetId}}",
+							"raw": "{{url}}/assets/{{assetId}}/manage-update-frozen/true",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"assets",
-								"perform-audit",
-								"{{assetId}}"
+								"{{assetId}}",
+								"manage-update-frozen",
+								"true"
 							]
 						}
 					},
@@ -1291,7 +1298,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/contracts?page=0&size=10&status=&customerId=",
+							"raw": "{{url}}/contracts?page=0&size=10&status=&customerNbr=&contractNbr=&contractModifier=&serviceUpdated=&assetUpdated=&autoUpdated=",
 							"host": [
 								"{{url}}"
 							],
@@ -1312,7 +1319,27 @@
 									"value": ""
 								},
 								{
-									"key": "customerId",
+									"key": "customerNbr",
+									"value": ""
+								},
+								{
+									"key": "contractNbr",
+									"value": ""
+								},
+								{
+									"key": "contractModifier",
+									"value": ""
+								},
+								{
+									"key": "serviceUpdated",
+									"value": ""
+								},
+								{
+									"key": "assetUpdated",
+									"value": ""
+								},
+								{
+									"key": "autoUpdated",
 									"value": ""
 								}
 							]
@@ -1326,13 +1353,13 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/contracts/e5c9478e-5fcb-4758-a368-d57145d5db42/history?page=0&size=10&status=&customerId=&serviceUpdated=&assetUpdated=&autoUpdated=",
+							"raw": "{{url}}/contracts/{{contractId}}/history?page=0&size=10&status=&customerId=&serviceUpdated=&assetUpdated=&autoUpdated=",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"contracts",
-								"e5c9478e-5fcb-4758-a368-d57145d5db42",
+								"{{contractId}}",
 								"history"
 							],
 							"query": [
@@ -1364,24 +1391,6 @@
 									"key": "autoUpdated",
 									"value": ""
 								}
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Contract by Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"contracts",
-								"{{contractId}}"
 							]
 						}
 					},
@@ -1500,7 +1509,7 @@
 					"response": []
 				},
 				{
-					"name": "Download Slam complete extract",
+					"name": "Download SLiAM complete extract",
 					"request": {
 						"method": "GET",
 						"header": [],
@@ -1669,7 +1678,7 @@
 					"response": []
 				},
 				{
-					"name": "v2.MCN-Data-Extract-Upload",
+					"name": "v2.MCN/CFS-Data-Extract-Upload",
 					"event": [
 						{
 							"listen": "prerequest",
@@ -1713,6 +1722,36 @@
 								"impex",
 								"import",
 								"mcn-data-extract"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "v2.AssetClass-Service-Map",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"contentType": "",
+									"type": "file",
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/v3.0/Import/AssetClassServiceMap/574_US Bank_Services Mapping.csv"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{url}}/impex/import/asset-class-service-mapping",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"asset-class-service-mapping"
 							]
 						}
 					},
@@ -1934,202 +1973,6 @@
 									"key": "key",
 									"value": ""
 								}
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "Service Provider",
-			"item": [
-				{
-					"name": "Create Service Provider",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"",
-									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
-									"});",
-									"",
-									"pm.collectionVariables.set(\"serviceProviderId\", pm.response.json().id);",
-									"pm.collectionVariables.set(\"providerNbr\", pm.response.json().customerNbr);"
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"//console.log(\"randomAlphaNumeric\"+ pm.variables.replaceIn('{{$randomFirstName}}'));",
-									"pm.environment.set(\"customerNbr\", pm.variables.replaceIn('SP-{{$randomInt}}'));",
-									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Test Provider '+'{{$randomCountry}}'));",
-									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
-									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
-									"pm.environment.set(\"primaryPhone\", pm.variables.replaceIn('{{$randomPhoneNumberExt}}'));",
-									"pm.environment.set(\"hqAddressline1\", pm.variables.replaceIn('{{$randomStreetAddress}}'));",
-									"pm.environment.set(\"hqAddressline2\", pm.variables.replaceIn('{{$randomStreetName}}'));",
-									"pm.environment.set(\"hqState\", pm.variables.replaceIn('{{$randomCity}}'));",
-									"pm.environment.set(\"hqCity\", pm.variables.replaceIn('{{$randomCity}}'));",
-									"pm.environment.set(\"hqPostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"hqCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"providerNbr\": \"{{customerNbr}}\",\n    \"providerName\": \"{{customerName}}\",\n    \"primaryEmail\": \"{{primaryEmail}}\",\n    \"primaryPhone\": \"{{primaryPhone}}\",\n    \"addressLine1\": \"{{hqAddressline1}}\",\n    \"addressLine2\": \"{{hqAddressline2}}\",\n    \"state\": \"{{hqState}}\",\n    \"city\": \"{{hqCity}}\",\n    \"province\": \"{{hqCity}}\",\n    \"postalCode\": \"{{hqPostalcode}}\",\n    \"county\": \"{{hqCity}}\",\n    \"country\": \"US\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/service-providers",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"service-providers"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Get Service Provider by Id",
-					"request": {
-						"method": "GET",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"service-providers",
-								"{{serviceProviderId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "List All Active Service Provider",
-					"protocolProfileBehavior": {
-						"disableBodyPruning": true
-					},
-					"request": {
-						"method": "GET",
-						"header": [],
-						"body": {
-							"mode": "urlencoded",
-							"urlencoded": []
-						},
-						"url": {
-							"raw": "{{url}}/service-providers",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"service-providers"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Update Service Provider",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									"pm.environment.set(\"customerName\", pm.variables.replaceIn('Provider '+'{{$randomCountry}}'));",
-									"pm.environment.set(\"contactPerson\", pm.variables.replaceIn('{{$randomFullName}}'));",
-									"pm.environment.set(\"primaryEmail\", pm.variables.replaceIn('{{$randomEmail}}'));",
-									"pm.environment.set(\"primaryPhone\", pm.variables.replaceIn('{{$randomPhoneNumberExt}}'));",
-									"pm.environment.set(\"hqAddressline1\", pm.variables.replaceIn('{{$randomStreetAddress}}'));",
-									"pm.environment.set(\"hqAddressline2\", pm.variables.replaceIn('{{$randomStreetName}}'));",
-									"pm.environment.set(\"hqState\", pm.variables.replaceIn('{{$randomCity}}'));",
-									"pm.environment.set(\"hqCity\", pm.variables.replaceIn('{{$randomCity}}'));",
-									"pm.environment.set(\"hqPostalcode\", pm.variables.replaceIn('{{$randomInt}}-{{$randomInt}}'));",
-									"pm.environment.set(\"hqCountry\", pm.variables.replaceIn('{{$randomCountry}}'));",
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Status code is 200\", function () {",
-									"    pm.response.to.have.status(200);",
-									"});",
-									"",
-									"pm.test(\"Response payload contains id\", function () {",
-									"    pm.expect(pm.response.json()).to.have.ownProperty(\"id\");",
-									"});",
-									""
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "PUT",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"providerNbr\": \"{{customerNbr}}\",\n    \"providerName\": \"{{customerName}}\",\n    \"primaryEmail\": \"{{primaryEmail}}\",\n    \"primaryPhone\": \"{{primaryPhone}}\",\n    \"addressLine1\": \"{{hqAddressline1}}\",\n    \"addressLine2\": \"{{hqAddressline2}}\",\n    \"state\": \"{{hqState}}\",\n    \"city\": \"{{hqCity}}\",\n    \"province\": \"{{hqCity}}\",\n    \"postalCode\": \"{{hqPostalcode}}\",\n    \"county\": \"{{hqCity}}\",\n    \"country\": \"US\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"service-providers",
-								"{{serviceProviderId}}"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "Delete Service Provider by Id",
-					"request": {
-						"method": "DELETE",
-						"header": [],
-						"url": {
-							"raw": "{{url}}/service-providers/{{serviceProviderId}}",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"service-providers",
-								"{{serviceProviderId}}"
 							]
 						}
 					},

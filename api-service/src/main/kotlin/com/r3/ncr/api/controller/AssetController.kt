@@ -21,6 +21,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.security.Principal
 
@@ -269,18 +270,11 @@ class AssetController(
         }
     }
 
-    @PatchMapping("/perform-audit/{assetId}")
-    fun performAudit(
-        principal: Principal?,
-        @PathVariable assetId: String?
-    ): ResponseEntity<Any?> {
+    @GetMapping("/perform-audit")
+    fun performAudit(): ResponseEntity<Any?> {
         logger.info("perform Audit of all the Asset")
         return try {
-            if (!assetId.isNullOrBlank()) {
-                ResponseEntity(assetAuditService.auditAsset(assetId!!), HttpStatus.OK)
-            } else {
-                ResponseEntity(assetAuditService.auditAllAsset(), HttpStatus.OK)
-            }
+            ResponseEntity(assetAuditService.auditAssets(), HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()), HttpStatus.NOT_FOUND

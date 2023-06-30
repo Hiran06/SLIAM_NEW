@@ -39,8 +39,10 @@ object UpdateContractFlow {
 
             // Creating the output.
             val assetUpdated =
-                !(inputContractState.assets.map { it.assetId + it.status } equalsIgnoreOrder contractData.assets.map { it.assetId + it.status })
-            val serviceUpdated = !(inputContractState.services equalsIgnoreOrder contractData.services)
+                !(inputContractState.assets.map { it.assetId + it.status }
+                    .distinct() equalsIgnoreOrder contractData.assets.map { it.assetId + it.status }.distinct())
+            val serviceUpdated =
+                !(inputContractState.services.distinct() equalsIgnoreOrder contractData.services.distinct())
 
             val statusUpdated = contractData.status != inputContractState.status
 
@@ -58,10 +60,10 @@ object UpdateContractFlow {
 
             val outputContractState = inputContractState.copy(
                 status = contractData.status,
-                assets = if (assetUpdated) contractData.assets else inputContractState.assets,
-                services = if (serviceUpdated) contractData.services else inputContractState.services,
-                addedServices = contractData.services - inputContractState.services.toSet(),
-                removedServices = inputContractState.services - contractData.services.toSet(),
+                assets = if (assetUpdated) contractData.assets.distinct() else inputContractState.assets.distinct(),
+                services = if (serviceUpdated) contractData.services.distinct() else inputContractState.services.distinct(),
+                addedServices = contractData.services.distinct() - inputContractState.services.toSet(),
+                removedServices = inputContractState.services.distinct() - contractData.services.toSet(),
                 actionOwner = ourIdentity,
                 updatedAt = serviceHub.localDateTime(),
                 serviceUpdated = serviceUpdated,

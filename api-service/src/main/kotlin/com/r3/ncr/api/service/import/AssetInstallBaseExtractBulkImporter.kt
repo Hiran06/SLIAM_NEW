@@ -132,7 +132,10 @@ class AssetInstallBaseExtractBulkImporter(
                                         )
                                     }
                                     assetService.onLedgerAssetCreateUpdate(
-                                        assetModel.toAssetData(), assetModel, assetModel.id!!
+                                        assetModel.toAssetData(
+                                            isServiceUpdate = false,
+                                            isContractUpdate = false
+                                        ), assetModel, assetModel.id!!
                                     )
                                     assetRepository.markScanProcessRequire(listOf(assetModel.id))
                                     executionStatus = true
@@ -173,11 +176,20 @@ class AssetInstallBaseExtractBulkImporter(
         try {
             errorMessage.append(listOf(
                 assetRecord.itemInstanceNbr.validate(
-                    fieldName = "Item Instance Nbr", mandatory = true, maxLen = ImportFieldValidation.ItemInstanceNbrValidation.maxLength, minLen = ImportFieldValidation.ItemInstanceNbrValidation.minLength
+                    fieldName = "Item Instance Nbr",
+                    mandatory = true,
+                    maxLen = ImportFieldValidation.ItemInstanceNbrValidation.maxLength,
+                    minLen = ImportFieldValidation.ItemInstanceNbrValidation.minLength
                 ), assetRecord.productId.validate(
-                    fieldName = "Item", mandatory = true, maxLen = ProductIdValidation.maxLength, minLen = ProductIdValidation.minLength
+                    fieldName = "Item",
+                    mandatory = true,
+                    maxLen = ProductIdValidation.maxLength,
+                    minLen = ProductIdValidation.minLength
                 ), assetRecord.serialNbr.validate(
-                    fieldName = "SerialNbr", mandatory = true, maxLen = SerialNbrValidation.maxLength, minLen = SerialNbrValidation.minLength
+                    fieldName = "SerialNbr",
+                    mandatory = true,
+                    maxLen = SerialNbrValidation.maxLength,
+                    minLen = SerialNbrValidation.minLength
                 ), assetRecord.assetDescription.validate(
                     fieldName = "Item Description", mandatory = true, maxLen = 180, minLen = 5
                 ), assetRecord.softwareKeyId.validate(

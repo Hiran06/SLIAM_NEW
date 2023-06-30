@@ -45,9 +45,10 @@ object UpdateAssetFlow {
 
             // Creating the output.
             val locationUpdated = inputAssetState.siteId != assetData.siteId
-            val contractUpdated = !(inputAssetState.contracts equalsIgnoreOrder assetData.contracts)
-            val serviceUpdated =
-                !(inputAssetState.services equalsIgnoreOrder assetData.services) || (assetData.serviceReversalStateRef != null)
+            val contractUpdated =
+                assetData.isContractUpdate && !(inputAssetState.contracts.distinct() equalsIgnoreOrder assetData.contracts.distinct())
+            val serviceUpdated = assetData.isServiceUpdate &&
+                    !(inputAssetState.services.distinct() equalsIgnoreOrder assetData.services.distinct()) || (assetData.serviceReversalStateRef != null)
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
             val otherUpdated =
                 assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus || assetData.assetClass != inputAssetState.assetClass
@@ -76,10 +77,10 @@ object UpdateAssetFlow {
                 atDestination = assetData.atDestination,
                 retired = assetData.retired,
                 updatedAt = serviceHub.localDateTime(),
-                services = if (serviceUpdated) assetData.services else assetData.services,
-                addedServices = assetData.services - inputAssetState.services.toSet(),
-                removedServices = inputAssetState.services - assetData.services.toSet(),
-                contracts = if (contractUpdated) assetData.contracts else assetData.contracts,
+                services = if (serviceUpdated) assetData.services.distinct() else inputAssetState.services.distinct(),
+                addedServices = assetData.services.distinct() - inputAssetState.services.toSet(),
+                removedServices = inputAssetState.services.distinct() - assetData.services.toSet(),
+                contracts = if (contractUpdated) assetData.contracts.distinct() else inputAssetState.contracts.distinct(),
                 actionOwner = ourIdentity,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,

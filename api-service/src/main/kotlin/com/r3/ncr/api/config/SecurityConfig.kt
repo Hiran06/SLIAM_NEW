@@ -66,7 +66,7 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
             .antMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
             .antMatchers(HttpMethod.GET, "/users/profile**","/users/reset-credential**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
             .antMatchers("/logout**", "/assets**","/assets/**","/contracts**",
-                "/contracts/**","/sites**","/sites/**","/service-providers/*").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+                "/contracts/**","/sites**","/sites/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
             .antMatchers("/login", "/refreshAccessToken","/logout", "/h2-console/**").permitAll()
             .antMatchers("/impex**", "/impex/**","/users/**/reset-credential**").hasAuthority(SecurityRole.NCR_ADMIN.roleName)
             .anyRequest().hasAuthority(SecurityRole.NCR_ADMIN.roleName)
