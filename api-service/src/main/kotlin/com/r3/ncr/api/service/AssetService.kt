@@ -7,6 +7,7 @@ import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
@@ -971,6 +972,7 @@ class StubAssetService(
     override fun autoMoveAsset(assetId: String, newSite: Site) {
         val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
         if (assetOptional.isPresent) {
+            siteRepository.setSiteStatus(newSite.id!!, SiteStatus.Verified)
             val modifiedAsset = assetOptional.get()
                 .copy(site = newSite, autoMoved = true)
             onLedgerAssetCreateUpdate(

@@ -5,6 +5,7 @@ import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.readInstanceProperty
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.MandatoryAssetAttribute
+import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
@@ -68,7 +69,7 @@ class AssetAuditServiceImpl(
             markAssetForNewContractRequirement(assetId)
         }
         assetRepository.markScanProcessed(listOf(assetId))
-        performEntitlementsMismatchAudit(assetId)
+        performActionRequiredAudit(assetId)
     }
 
     // Method to Find Active Contract record for a given assetId or asset-class of that assetId
@@ -225,13 +226,13 @@ class AssetAuditServiceImpl(
         }
     }
 
-    private fun performEntitlementsMismatchAudit(assetId: String) {
+    private fun performActionRequiredAudit(assetId: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
         if (asset.latestActiveContract != null) {
-            val assetServices = asset.entitlements.map { it.serviceNbr }.toList()
+            val assetServices = asset.entitlements.map { it.serviceNbr }.toList().distinct()
             val mismatchedContract: MutableList<String> = mutableListOf()
             val contractNbr = asset.latestActiveContract.contractNbr
-            val contractServices = asset.latestActiveContract.entitlements.map { it.serviceNbr }.toList()
+            val contractServices = asset.latestActiveContract.entitlements.map { it.serviceNbr }.toList().distinct()
             if (!(assetServices equalsIgnoreOrder contractServices)) {
                 mismatchedContract.add(contractNbr!!)
                 logger.info("contractNbr: $contractNbr contractServices: $contractServices, assetServices: $assetServices mismatched")
@@ -246,6 +247,11 @@ class AssetAuditServiceImpl(
                 )
             }
         }
+
+        //ActionRequired cases: missing Attribute, location Mismatched, new location scanned, require Contract
+        val actionRequired = !(asset.missingAttributes.isNullOrBlank() && !asset.locationMismatched && !asset.newLocationScan && !asset.requireContract)
+        assetRepository.updateActionRequired(assetId, actionRequired)
+
     }
 
     override fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String) {
@@ -262,6 +268,7 @@ class AssetAuditServiceImpl(
             )
         ) {
             assetRepository.markScannedLocationValidness(assetId)
+            siteRepository.setSiteStatus(asset.site.id!!, SiteStatus.Verified)
         } else {
             val site = findCustomerSiteInScannedRange(
                 asset.customer!!, scannedLatitude, scannedLongitude

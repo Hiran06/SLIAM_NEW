@@ -101,4 +101,10 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("update Asset set updateFrozen = :frozenStatus where id = :assetId")
     fun updateFrozenStatus(assetId: String, frozenStatus: Boolean)
 
+    @Modifying
+    @Transactional
+    @Query("update Asset set actionRequired = :actionRequired where id = :assetId")
+    fun updateActionRequired(assetId: String, actionRequired: Boolean)
+
+
 }
