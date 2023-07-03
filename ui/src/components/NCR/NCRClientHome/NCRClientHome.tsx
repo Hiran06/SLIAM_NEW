@@ -27,10 +27,10 @@ const NCRClientHome = () => {
   const { singleClient } = useClient();
   const { auth } = useAuth();
   const [assetPending, setAssetPending] = useState('0');
-  const [tableFilter, setTableFilter] = useState('serviceMismatched=true');
+  const [tableFilter, setTableFilter] = useState('autoUpdated=true');
   const navigate = useNavigate();
   const location = useLocation();
-  const [tableTitle, setTableTitle] = useState('Revenue Leakage');
+  const [tableTitle, setTableTitle] = useState('Auto Updates');
   const [customerData, setCustomerData] = useState<CustomerType>();
   const lastSegment = location.pathname.split('/').pop();
   const axiosPrivate = useAxiosPrivate();
@@ -88,33 +88,12 @@ const NCRClientHome = () => {
   return (
     <>
       <div className="dashboard-tiles">
-        {auth.roles.includes('ncr-admin') && (
-          <Card
-            title="Revenue Leaks"
-            className="leaks-card"
-            onClick={() =>
-              setTableFilterByStatus({
-                value: 'Revenue Leakage',
-                name: 'serviceMismatched=true',
-              })
-            }
-            extra={
-              <Tag color="volcano" className="custom-tag">
-                <DollarCircleOutlined />
-              </Tag>
-            }
-          >
-            <p className="status-title">
-              {customerData?.serviceMismatchAssetCount}{' '}
-            </p>
-          </Card>
-        )}
         <Card
           title="Auto Updates"
           className="total-card"
           onClick={() =>
             setTableFilterByStatus({
-              value: 'Auto Updates',
+              value: 'Auto Update Assets',
               name: 'autoUpdated=true',
             })
           }
@@ -135,7 +114,7 @@ const NCRClientHome = () => {
           className="leaks-card"
           onClick={() =>
             setTableFilterByStatus({
-              value: 'Require New Contract',
+              value: 'Require New Contract Assets',
               name: 'requireContract=true',
             })
           }
@@ -153,7 +132,7 @@ const NCRClientHome = () => {
         </Card>
 
         <Card
-          title="Auto Moved Assets"
+          title="Auto Moved"
           className="moved-card"
           onClick={() =>
             setTableFilterByStatus({
@@ -196,7 +175,7 @@ const NCRClientHome = () => {
         </Card>
 
         <Card
-          title="Assets Pending Approval"
+          title="Pending Approval"
           onClick={() =>
             setTableFilterByStatus({
               value: 'Assets Pending Approval',
@@ -214,10 +193,10 @@ const NCRClientHome = () => {
         </Card>
 
         <Card
-          title="Total Assets"
+          title="Total"
           onClick={() =>
             setTableFilterByStatus({
-              value: 'Assets',
+              value: 'All Assets',
               name: '',
             })
           }

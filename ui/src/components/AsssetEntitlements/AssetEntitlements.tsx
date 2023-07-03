@@ -137,7 +137,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
     <Row>
       <Col span={24}>
         <Card title="Entitlements" className="h-full snaps">
-          <h3>Current Entitlements</h3>
+          <h3>Entitlement Updates</h3>
           <Table
             columns={columns}
             rowKey={(record) => record.id!}
@@ -184,7 +184,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                               )}
                             </li>
                             <li>
-                              <strong>Service Updated:</strong>{' '}
+                              <strong>Entitlement:</strong>{' '}
                               {entitlements.serviceUpdated ? (
                                 <Tag color="green">Entitlement Updated</Tag>
                               ) : (
@@ -192,7 +192,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                               )}
                             </li>
                             <li>
-                              <strong>Contract Updated:</strong>{' '}
+                              <strong>Contract:</strong>{' '}
                               {entitlements.contractUpdated ? (
                                 <Tag color="green">Contract Updated</Tag>
                               ) : (

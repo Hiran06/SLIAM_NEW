@@ -148,7 +148,7 @@ const AssetTable: React.FC<tableDataProps> = ({
                   key={record.id}
                   className="asset-approval-link"
                 >
-                  Revenue Leak <DollarCircleOutlined />
+                  Service MisMatch <DollarCircleOutlined />
                 </Tag>
                 <Tag
                   color="orange"

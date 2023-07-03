@@ -171,14 +171,14 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
       },
     },
     {
-      title: 'Service Update',
+      title: 'Entitlement Update',
       dataIndex: 'serviceUpdated',
       key: 'serviceUpdated',
       render: (text, { serviceUpdated }) => {
         let color = 'green';
         if (serviceUpdated) {
           color = 'purple';
-          text = 'Service Updated';
+          text = 'Entitlement Updated';
         } else {
           color = 'default';
           text = '-';
@@ -365,7 +365,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
                             {historyItem.serviceUpdated && (
                               <Timeline.Item>
                                 <span>
-                                  <strong>Service Updated:</strong>{' '}
+                                  <strong>Entitlement Updated:</strong>{' '}
                                   <Tag color="green">Yes</Tag>
                                   {!historyItem.autoUpdated ? (
                                     <Tag color="blue">Auto Updated</Tag>

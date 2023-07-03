@@ -49,14 +49,6 @@ const AssetActions: React.FC<AssetActionsProps> = ({
       //     'The following asset address has a typo, please update before proceeding',
       // });
     }
-    if (singleAsset?.serviceMismatched) {
-      data.push({
-        id: '3',
-        title: 'Service Mismatch',
-        description:
-          'The following service is incorrect, please update before proceeding',
-      });
-    }
     return data;
   };
 

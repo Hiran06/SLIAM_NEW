@@ -58,7 +58,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       key: 'customerName',
     },
     {
-      title: 'Revenue Leakage',
+      title: 'Service MisMatch',
       dataIndex: 'serviceMismatchAssetCount',
       key: 'serviceMismatchAssetCount',
       sortDirections: ['descend', 'ascend'],

@@ -292,8 +292,8 @@ const SingleAsset = () => {
             {singleAsset?.serviceUpdated && (
               <li>
                 <p>
-                  <span>Service Updated: </span>
-                  <Tag color="blue">Service Updated</Tag>
+                  <span>Entitlement: </span>
+                  <Tag color="blue">Updated</Tag>
                 </p>
               </li>
             )}

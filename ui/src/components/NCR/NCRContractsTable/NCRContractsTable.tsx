@@ -144,7 +144,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Service Updated',
+      title: 'Entitlement Updated',
       dataIndex: 'serviceUpdated',
       key: 'serviceUpdated',
       render: (_, record) => {
@@ -153,7 +153,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
         if (record.autoUpdated) {
           return (
             <Tag color="blue" key={record.id}>
-              Service Updates
+              Entitlement Updates
             </Tag>
           );
         }

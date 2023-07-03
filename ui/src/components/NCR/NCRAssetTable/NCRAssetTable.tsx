@@ -96,7 +96,6 @@ const AssetTable: React.FC<tableDataProps> = ({
   ]);
 
   const searchFields = [
-    { id: 'serviceMismatched=true', value: 'Revenue Leakage' },
     { id: 'requireContract=true', value: 'Require New Contract' },
     { id: 'actionRequired=true', value: 'Action Required' },
     { id: 'autoUpdated=true', value: 'Auto Updated' },
@@ -156,7 +155,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             return (
               <>
                 <Tag color="volcano" key={record.id}>
-                  Revenue Leak <DollarCircleOutlined />
+                  Service MisMatch <DollarCircleOutlined />
                 </Tag>
                 <Tag
                   color="orange"
@@ -182,7 +181,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           return (
             <>
               <Tag color="volcano" key={record.id}>
-                Revenue Leak <DollarCircleOutlined />
+                Service MisMatch <DollarCircleOutlined />
               </Tag>
               {actionRequired && (
                 <Tag
@@ -509,6 +508,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       {searchField === 'status' ||
       searchField === 'serviceMismatched=true' ||
       searchField === 'autoUpdated=true' ||
+      searchField === 'requireContract=true' ||
       searchField === 'actionRequired=true' ? (
         <Button
           type="primary"
