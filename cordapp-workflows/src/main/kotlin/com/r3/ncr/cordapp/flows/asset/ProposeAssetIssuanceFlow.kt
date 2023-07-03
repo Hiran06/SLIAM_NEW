@@ -46,7 +46,7 @@ object ProposeAssetIssuanceFlow {
 
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
-            val assetId = assetData.assetId
+            val assetId = UUID.randomUUID()
             //Building the output Asset state based on AssetData
             val outputAsset = AssetState(
                 status = AssetStatus.PendingApproval,

@@ -162,7 +162,6 @@ data class AssetDataBuilder(
 
     fun build(): AssetData {
         return AssetData (
-            assetId = assetId,
             itemInstanceNbr = itemInstanceNbr,
             productId = productId,
             serialNbr = serialNbr,

@@ -66,7 +66,7 @@ interface AssetService {
         assetId: String, proposalId: String, updatedBy: String, rejectionReason: String?, isCustomerInitiated: Boolean
     ): String
 
-    fun onLedgerAssetCreateUpdate(assetData: AssetData, modifiedAsset: Asset, assetId: String): AssetIdentifier
+    fun onLedgerAssetCreateUpdate(assetData: AssetData, modifiedAsset: Asset, isScanned: Boolean = false): AssetIdentifier
     fun listHistoryByAssetIdAndFilter(
         assetId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<AssetHistoryDto>
@@ -172,6 +172,14 @@ class AssetServiceImpl(
                     assetDescription = asset.assetDescription,
                     externalRefNbr = asset.externalRefNbr,
                     requireContract = asset.requireContract,
+                    actionRequired = asset.actionRequired,
+                    mismatchedContractNos = asset.mismatchedContractNbrs?.split(","),
+                    missingAttributes = asset.missingAttributes?.split(","),
+                    newLocationScan = asset.newLocationScan,
+                    locationMismatched = asset.locationMismatched,
+                    serviceMismatched = asset.serviceMismatched,
+                    scanLatitude = asset.scanLatitude,
+                    scanLongitude = asset.scanLongitude,
                     contracts = contract?.let { listOf(contract) } ?: emptyList()
                 )
             } else assetDto
@@ -369,19 +377,19 @@ class AssetServiceImpl(
     }
 
     override fun onLedgerAssetCreateUpdate(
-        assetData: AssetData, modifiedAsset: Asset, assetId: String
+        assetData: AssetData, modifiedAsset: Asset, isScanned: Boolean
     ): AssetIdentifier {
         logger.info("Inside onLedgerAssetCreateUpdate() AssetData: $assetData")
         val flow: FlowHandle<FlowResult<AssetIdentifier>> =
             ncrRpcConnection.proxy.startFlowDynamic(AssetIssueUpdateFlow.Initiator::class.java, assetData)
         val flowResult = flow.returnValue.get()
-        val assetIdentifier: AssetIdentifier?
+        val assetIdentifier = flowResult.result
         when (flowResult.code) {
             StatusCode.SUCCESS.code -> {
-                assetIdentifier = flowResult.result!!
-                logger.info("Flow succeeded for asset id ${assetIdentifier.assetId}")
-                assetRepository.saveAndFlush(
+                logger.info("Flow succeeded for asset id ${assetIdentifier!!.assetId}")
+                assetRepository.save(
                     modifiedAsset.copy(
+                        id = assetIdentifier.assetId.toString(),
                         ledgerId = assetIdentifier.ledgerId.toString(),
                         status = assetIdentifier.status
                     )
@@ -389,10 +397,10 @@ class AssetServiceImpl(
             }
 
             StatusCode.NOTHING_TO_UPDATE.code -> {
-                ContractServiceImpl.logger.info("Flow aborted: ${flowResult.msg}")
-                assetIdentifier = flowResult.result!!
-                assetRepository.saveAndFlush(
+                logger.info("Flow aborted: ${flowResult.msg}")
+                assetRepository.save(
                     modifiedAsset.copy(
+                        id = assetIdentifier!!.assetId.toString(),
                         ledgerId = assetIdentifier.ledgerId.toString(),
                         status = assetIdentifier.status
                     )
@@ -401,13 +409,17 @@ class AssetServiceImpl(
 
             StatusCode.DUPLICATE_ASSET.code -> {
                 logger.info("Flow aborted: ${flowResult.msg}", flowResult.e)
-                assetRepository.updateStatus(assetId, AssetStatus.Rejected)
+                assetRepository.updateStatus(assetIdentifier!!.assetId.toString(), AssetStatus.Rejected)
                 throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg + " " + flowResult.e?.formatMessage())
             }
 
             else -> {
                 throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg)
             }
+        }
+
+        if(isScanned){
+            assetRepository.markScanProcessRequire(listOf(assetIdentifier.assetId.toString()))
         }
         return assetIdentifier
     }
@@ -439,8 +451,7 @@ class AssetServiceImpl(
             val modifiedAsset = assetOptional.get().copy(site = newSite, autoMoved = true)
             onLedgerAssetCreateUpdate(
                 modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
-                modifiedAsset,
-                assetId
+                modifiedAsset
             )
         } else {
             throw DataIntegrityViolationException("No Such asset exists $assetId")
@@ -461,6 +472,7 @@ class AssetServiceImpl(
             StatusCode.SUCCESS.code -> {
                 flowResult.result!!.toContractDto()
             }
+
             else -> {
                 throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg)
             }
@@ -821,7 +833,7 @@ class StubAssetService(
     }
 
     override fun onLedgerAssetCreateUpdate(
-        assetData: AssetData, modifiedAsset: Asset, assetId: String
+        assetData: AssetData, modifiedAsset: Asset, isScanned: Boolean
     ): AssetIdentifier {
         val status =
             if (modifiedAsset.status == AssetStatus.Initialized && modifiedAsset.ledgerId?.isNotBlank() == true) {
@@ -838,6 +850,8 @@ class StubAssetService(
         var site: SiteDto? = modifiedAsset.site?.toSiteDto()
         var softwareKeyId: String? = null
         var customer: CustomerDto? = modifiedAsset.customer?.toCustomerDto()
+
+        val assetId = modifiedAsset.id ?: UUID.randomUUID().toString()
 
         val oldAssetOptional: Optional<Asset> = assetRepository.findById(assetId)
         if (oldAssetOptional.isPresent) {
@@ -890,6 +904,9 @@ class StubAssetService(
             assetRepository.setLedgerId(assetId, UUID.randomUUID().toString())
         }
         assetRepository.updateStatus(assetId, status)
+        if(isScanned){
+            assetRepository.markScanProcessRequire(listOf(assetId))
+        }
         return AssetIdentifier(UUID.fromString(modifiedAsset.id), UUID.randomUUID(), status)
     }
 
@@ -977,8 +994,7 @@ class StubAssetService(
                 .copy(site = newSite, autoMoved = true)
             onLedgerAssetCreateUpdate(
                 modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
-                modifiedAsset,
-                assetId
+                modifiedAsset
             )
         } else {
             throw DataIntegrityViolationException("No Such asset exists $assetId")

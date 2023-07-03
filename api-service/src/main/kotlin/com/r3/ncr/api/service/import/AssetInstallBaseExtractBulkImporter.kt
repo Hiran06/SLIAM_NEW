@@ -11,7 +11,6 @@ import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
-import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.AssetInstallBaseExtractBulkImporter.AssetInstallBaseHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
@@ -135,9 +134,8 @@ class AssetInstallBaseExtractBulkImporter(
                                         assetModel.toAssetData(
                                             isServiceUpdate = false,
                                             isContractUpdate = false
-                                        ), assetModel, assetModel.id!!
+                                        ), assetModel, true
                                     )
-                                    assetRepository.markScanProcessRequire(listOf(assetModel.id))
                                     executionStatus = true
                                     successCount++
                                 } else {

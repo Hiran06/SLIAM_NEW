@@ -8,7 +8,6 @@ import java.util.*
 
 fun ContractDto.toContractData(contractId: UUID): ContractData =
     ContractData(
-        contractId = contractId,
         contractNbr = contractNbr!!,
         contractModifier = contractModifier!!,
         status = status!!,
@@ -24,9 +23,8 @@ fun ContractDto.toContractData(contractId: UUID): ContractData =
         services = services.map { it.serviceNbr!! }
     )
 
-fun Contract.toContractData(contractId: UUID): ContractData =
+fun Contract.toContractData(): ContractData =
     ContractData(
-        contractId = contractId,
         contractNbr = contractNbr!!,
         contractModifier = contractModifier!!,
         status = status!!,
@@ -34,7 +32,7 @@ fun Contract.toContractData(contractId: UUID): ContractData =
         assets = assets.map {
             ContractAssetRecord(
                 assetId = it.assetId!!,
-                itemInstanceNbr = it.itemInstanceNbr,
+                itemInstanceNbr = it.itemInstanceNbr!!,
                 endDate = it.endDate,
                 status = it.status
             )

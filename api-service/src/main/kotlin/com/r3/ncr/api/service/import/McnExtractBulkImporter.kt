@@ -306,7 +306,6 @@ class McnExtractBulkImporter(
         assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>>
     ) {
         contractService.onLedgerContractCreateUpdate(
-            contract.id!!,
             contract.copy(
                 entitlements = contractEntitlements,
                 assets = contractAssets

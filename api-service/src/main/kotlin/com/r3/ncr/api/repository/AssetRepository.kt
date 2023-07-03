@@ -106,5 +106,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("update Asset set actionRequired = :actionRequired where id = :assetId")
     fun updateActionRequired(assetId: String, actionRequired: Boolean)
 
+    @Query("select id, itemInstance from Asset where id in (:assetIds)")
+    fun findIdAndItemInstanceByIds(assetIds: List<String>): List<Array<Any>>
 
 }

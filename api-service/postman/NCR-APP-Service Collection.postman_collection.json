@@ -1128,13 +1128,14 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/perform-audit",
+							"raw": "{{url}}/assets/perform-audit/",
 							"host": [
 								"{{url}}"
 							],
 							"path": [
 								"assets",
-								"perform-audit"
+								"perform-audit",
+								""
 							]
 						}
 					},
@@ -1659,7 +1660,7 @@
 									"key": "file",
 									"contentType": "",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/v3.0/Import/US Bank 2022 Geotag Sample.xlsx"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/Test Data/HSBC/CSV-sample/HSBC_Geotag Sample.csv"
 								}
 							]
 						},
@@ -1752,176 +1753,6 @@
 								"impex",
 								"import",
 								"asset-class-service-mapping"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "v1.Customer Bulk Import",
-					"event": [
-						{
-							"listen": "prerequest",
-							"script": {
-								"exec": [
-									""
-								],
-								"type": "text/javascript"
-							}
-						},
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "file",
-									"contentType": "",
-									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/customer-sample.csv"
-								}
-							]
-						},
-						"url": {
-							"raw": "{{url}}/impex/import/customers",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"import",
-								"customers"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "v1.Site Bulk Import",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "file",
-									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/site-sample.csv"
-								}
-							]
-						},
-						"url": {
-							"raw": "{{url}}/impex/import/sites",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"import",
-								"sites"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "v1.Asset Bulk Import",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "file",
-									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/asset-sample.csv"
-								}
-							]
-						},
-						"url": {
-							"raw": "{{url}}/impex/import/assets",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"import",
-								"assets"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "v1.Contract Bulk Import",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.collectionVariables.set(\"logId\", pm.response.json().logId);"
-								],
-								"type": "text/javascript"
-							}
-						}
-					],
-					"request": {
-						"method": "POST",
-						"header": [],
-						"body": {
-							"mode": "formdata",
-							"formdata": [
-								{
-									"key": "file",
-									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/SLiAM-Sample/contract-sample.csv"
-								}
-							]
-						},
-						"url": {
-							"raw": "{{url}}/impex/import/contracts",
-							"host": [
-								"{{url}}"
-							],
-							"path": [
-								"impex",
-								"import",
-								"contracts"
 							]
 						}
 					},

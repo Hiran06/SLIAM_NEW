@@ -8,7 +8,6 @@ import java.util.*
 
 fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean = true): AssetData =
     AssetData(
-        assetId = UUID.fromString(id),
         itemInstanceNbr = itemInstance!!,
         productId = productId!!,
         serialNbr = serialNbr!!,

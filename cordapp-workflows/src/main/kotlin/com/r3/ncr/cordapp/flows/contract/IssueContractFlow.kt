@@ -42,10 +42,11 @@ object IssueContractFlow {
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
+            val contractId = UUID.randomUUID()
             //Building the output Contract state based on ContractData
             val outputContractState = ContractState(
                 status = contractData.status,
-                contractId = contractData.contractId,
+                contractId = contractId,
                 contractNbr = contractData.contractNbr,
                 contractModifier = contractData.contractModifier,
                 customerId = contractData.customerId,

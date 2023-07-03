@@ -39,7 +39,6 @@ interface ContractService {
     fun getContractById(contractId: String): ContractDto
     fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto>
     fun onLedgerContractCreateUpdate(
-        contractId: String,
         contract: Contract,
         assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
     ): ContractIdentifier
@@ -110,12 +109,21 @@ class ContractServiceImpl(
     }
 
     override fun onLedgerContractCreateUpdate(
-        contractId: String,
         contract: Contract,
         assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
     ): ContractIdentifier {
+        val assetIdItemInstanceMap =
+            assetRepository.findIdAndItemInstanceByIds(contract.assets.mapNotNull { it.assetId })
+                .associateBy({ it[0] as String }, { it[1] as String })
+        val updatedContractAssets = contract.assets.map { contractAssets ->
+            contractAssets.copy(
+                itemInstanceNbr = assetIdItemInstanceMap[contractAssets.assetId]
+            )
+        }.toMutableSet()
+
         val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
-            ContractIssueUpdateFlow.Initiator::class.java, contract.toContractData(UUID.fromString(contractId))
+            ContractIssueUpdateFlow.Initiator::class.java,
+            contract.copy(assets = updatedContractAssets).toContractData()
         )
 
         val flowResult = flow.returnValue.getOrThrow()
@@ -124,15 +132,25 @@ class ContractServiceImpl(
             StatusCode.SUCCESS.code -> {
                 contractIdentifier = flowResult.result!!
                 logger.info("Flow succeeded for contract id ${contractIdentifier.contractId}")
-                contractRepository.saveAndFlush(contract.copy(ledgerId = contractIdentifier.ledgerId.toString()))
-                updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
+                val updatedContract = contractRepository.saveAndFlush(
+                    contract.copy(
+                        id = contractIdentifier.contractId.toString(),
+                        ledgerId = contractIdentifier.ledgerId.toString()
+                    )
+                )
+                updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)
             }
 
             StatusCode.NOTHING_TO_UPDATE.code -> {
                 logger.info("Flow aborted: ${flowResult.msg}")
                 contractIdentifier = flowResult.result!!
-                contractRepository.saveAndFlush(contract.copy(ledgerId = contractIdentifier.ledgerId.toString()))
-                updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
+                val updatedContract = contractRepository.saveAndFlush(
+                    contract.copy(
+                        id = contractIdentifier.contractId.toString(),
+                        ledgerId = contractIdentifier.ledgerId.toString()
+                    )
+                )
+                updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)
             }
 
             StatusCode.DUPLICATE_CONTRACT.code -> {
@@ -179,7 +197,7 @@ class ContractServiceImpl(
                 )
             }
             assetService.onLedgerAssetCreateUpdate(
-                asset.toAssetData(), asset, asset.id!!
+                asset.toAssetData(), asset
             )
         }
     }
@@ -227,7 +245,6 @@ class StubContractService(
     }
 
     override fun onLedgerContractCreateUpdate(
-        contractId: String,
         contract: Contract,
         assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
     ): ContractIdentifier {
@@ -237,6 +254,8 @@ class StubContractService(
         var addedServices: List<String>? = null
         var removedServices: List<String>? = null
         val customer: CustomerDto? = contract.customer?.toCustomerDto()
+
+        val contractId = contract.id?: UUID.randomUUID().toString()
 
         val oldContract = contractRepository.findByContractId(contractId)
         if (oldContract != null) {
@@ -309,7 +328,7 @@ class StubContractService(
                 )
             }
             assetService.onLedgerAssetCreateUpdate(
-                asset.toAssetData(), asset, asset.id!!
+                asset.toAssetData(), asset
             )
         }
     }

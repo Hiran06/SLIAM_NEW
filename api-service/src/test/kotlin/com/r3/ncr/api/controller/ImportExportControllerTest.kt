@@ -18,114 +18,12 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun test_should_upload_customer_batch_file() {
         //Given & When
-        val importFile = File ("src/test/resources/import/customer-sample.csv")
+        val importFile = File ("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .multiPart("file", importFile, "text/csv").`when`()
-            .post("/impex/import/customers")
-            .then().log().all()
-            .assertThat()
-            .statusCode(200)
-            .and().extract().body().`as`(ImportExecutionResponse::class.java)
-        //Then
-        assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
-    }
-
-    @Test
-    fun test_should_upload_site_batch_file() {
-        //Given
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .multiPart("file", File ("src/test/resources/import/customer-sample.csv"), "text/csv").`when`()
-            .post("/impex/import/customers")
-            .then().log().all()
-            .assertThat()
-            .statusCode(200)
-            .and().extract().body().`as`(ImportExecutionResponse::class.java)
-
-        //When
-        val importFile = File ("src/test/resources/import/site-sample.csv")
-        importFile.exists()
-        val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .multiPart("file", importFile, "text/csv").`when`()
-            .post("/impex/import/sites")
-            .then().log().all()
-            .assertThat()
-            .statusCode(200)
-            .and().extract().body().`as`(ImportExecutionResponse::class.java)
-        //Then
-        assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
-    }
-
-    @Test
-    fun test_should_upload_asset_batch_file() {
-        //Given
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .multiPart("file", File ("src/test/resources/import/customer-sample.csv"), "text/csv").`when`()
-            .post("/impex/import/customers")
-            .then().log().all()
-            .assertThat()
-            .statusCode(200)
-            .and().extract().body().`as`(ImportExecutionResponse::class.java)
-
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .multiPart("file", File ("src/test/resources/import/site-sample.csv"), "text/csv").`when`()
-            .post("/impex/import/sites")
-            .then().log().all()
-            .assertThat()
-            .statusCode(200)
-            .and().extract().body().`as`(ImportExecutionResponse::class.java)
-
-        //When
-        val importFile = File ("src/test/resources/import/asset-sample.csv")
-        importFile.exists()
-        val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .multiPart("file", importFile,"text/csv").`when`()
-            .post("/impex/import/assets")
-            .then().log().all()
-            .assertThat()
-            .statusCode(200)
-            .and().extract().body().`as`(ImportExecutionResponse::class.java)
-        //Then
-        assertThat(executionResponse).isNotNull
-        assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
-    }
-
-    @Test
-    fun test_upload_contract_batch_file() {
-        //Given
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .multiPart("file", File ("src/test/resources/import/customer-sample.csv"), "text/csv").`when`()
-            .post("/impex/import/customers")
-            .then().log().all()
-            .assertThat()
-            .statusCode(200)
-            .and().extract().body().`as`(ImportExecutionResponse::class.java)
-
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .multiPart("file", File ("src/test/resources/import/site-sample.csv"), "text/csv").`when`()
-            .post("/impex/import/sites")
-            .then().log().all()
-            .assertThat()
-            .statusCode(200)
-            .and().extract().body().`as`(ImportExecutionResponse::class.java)
-
-        // When
-        val importFile = File ("src/test/resources/import/contract-sample.csv")
-        importFile.exists()
-        val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .multiPart("file", importFile, "text/csv").`when`()
-            .post("/impex/import/contracts")
+            .post("/impex/import/customer-site-import")
             .then().log().all()
             .assertThat()
             .statusCode(200)
@@ -138,12 +36,12 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun listUploadLogDetailById() {
         //Given
-        val importFile = File ("src/test/resources/import/customer-sample.csv")
+        val importFile = File ("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .multiPart("file", importFile, "text/csv").`when`()
-            .post("/impex/import/customers")
+            .post("/impex/import/customer-site-import")
             .then().log().all()
             .assertThat()
             .statusCode(200)
@@ -166,12 +64,12 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun listUploadLog() {
         //Given
-        val importFile = File ("src/test/resources/import/customer-sample.csv")
+        val importFile = File ("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .multiPart("file", importFile, "text/csv").`when`()
-            .post("/impex/import/customers")
+            .post("/impex/import/customer-site-import")
             .then().log().all()
             .assertThat()
             .statusCode(200)
@@ -193,12 +91,12 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun test_download_source_file() {
         //Given
-        val importFile = File ("src/test/resources/import/customer-sample.csv")
+        val importFile = File ("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .multiPart("file", importFile, "text/csv").`when`()
-            .post("/impex/import/customers")
+            .post("/impex/import/customer-site-import")
             .then().log().all()
             .assertThat()
             .statusCode(200)
@@ -230,12 +128,12 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun test_download_summary_file() {
         //Given
-        val importFile = File ("src/test/resources/import/customer-sample.csv")
+        val importFile = File ("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
             .multiPart("file", importFile, "text/csv").`when`()
-            .post("/impex/import/customers")
+            .post("/impex/import/customer-site-import")
             .then().log().all()
             .assertThat()
             .statusCode(200)

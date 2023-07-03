@@ -79,7 +79,6 @@ data class ContractState(
 
 @CordaSerializable
 data class ContractData(
-    val contractId: UUID,
     val status: ContractStatus,
     val contractNbr: String,
     val contractModifier: String,

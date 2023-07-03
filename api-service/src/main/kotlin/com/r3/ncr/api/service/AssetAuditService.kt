@@ -50,26 +50,33 @@ class AssetAuditServiceImpl(
         logger.info("Audit Asset Scheduler started")
         val t = System.currentTimeMillis()
         val assetIds = assetRepository.listAllScanProcessingPending()
+        val assetIdStatsList = mutableListOf<String>()
         assetIds.forEach {
-            auditAsset(it)
+            assetIdStatsList.add(auditAsset(it))
         }
         logger.info("Audit Asset Scheduler completed for Asset Count: ${assetIds.size} in " + (System.currentTimeMillis() - t) + " ms")
-        return assetIds
+        return assetIdStatsList
     }
 
-    private fun auditAsset(assetId: String) {
-        performMissingDataAudit(assetId)
-        val activeContractId = findOrResolveActiveContract(assetId)
-        if (!activeContractId.isNullOrBlank()) {
-            val contractAssets = contractAssetsRepository.findByAssetAndContractAndStatus(
-                activeContractId!!, ContractStatus.ACTIVE, assetId
-            ).first()
-            executeRule(contractAssets)
-        } else {
-            markAssetForNewContractRequirement(assetId)
+    private fun auditAsset(assetId: String): String {
+        try {
+            performMissingDataAudit(assetId)
+            val activeContractId = findOrResolveActiveContract(assetId)
+            if (!activeContractId.isNullOrBlank()) {
+                val contractAssets = contractAssetsRepository.findByAssetAndContractAndStatus(
+                    activeContractId!!, ContractStatus.ACTIVE, assetId
+                ).first()
+                executeRule(contractAssets)
+            } else {
+                markAssetForNewContractRequirement(assetId)
+            }
+            assetRepository.markScanProcessed(listOf(assetId))
+            performActionRequiredAudit(assetId)
+        } catch (e: Exception) {
+            logger.error("Something went wrong with Asset Id: $assetId", e)
+            return "ERROR: ASSET_ID: $assetId"
         }
-        assetRepository.markScanProcessed(listOf(assetId))
-        performActionRequiredAudit(assetId)
+        return "SUCCESS AUDIT: ASSET_ID: $assetId"
     }
 
     // Method to Find Active Contract record for a given assetId or asset-class of that assetId
@@ -112,7 +119,7 @@ class AssetAuditServiceImpl(
                             )
                         )
                         contractService.onLedgerContractCreateUpdate(
-                            newActiveContract.id!!, newActiveContract.copy(
+                            newActiveContract.copy(
                                 assets = assetSet
                             )
                         )
@@ -177,7 +184,7 @@ class AssetAuditServiceImpl(
                 )
             }.toMutableSet(), latestActiveContract = contract, autoUpdated = true, requireContract = false
         )
-        assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset, modifiedAsset.id!!)
+        assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset)
     }
 
     // Sync up Contract Services with Assets service
@@ -185,7 +192,7 @@ class AssetAuditServiceImpl(
         val contract = contractRepository.findByContractId(contractId)
         val serviceList = entitlementRepository.findServiceNbrByAssetIds(contract!!.assets.mapNotNull { it.assetId })
         contractService.onLedgerContractCreateUpdate(
-            contractId, contract.copy(
+            contract.copy(
                 entitlements = serviceList.map { serviceNbr ->
                     Entitlement(
                         contractId = contractId, serviceNbr = serviceNbr, autoUpdate = true, recent = true
@@ -249,7 +256,8 @@ class AssetAuditServiceImpl(
         }
 
         //ActionRequired cases: missing Attribute, location Mismatched, new location scanned, require Contract
-        val actionRequired = !(asset.missingAttributes.isNullOrBlank() && !asset.locationMismatched && !asset.newLocationScan && !asset.requireContract)
+        val actionRequired =
+            !(asset.missingAttributes.isNullOrBlank() && !asset.locationMismatched && !asset.newLocationScan && !asset.requireContract)
         assetRepository.updateActionRequired(assetId, actionRequired)
 
     }

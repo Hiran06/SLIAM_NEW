@@ -95,7 +95,6 @@ data class AssetState(
 
 @CordaSerializable
 data class AssetData(
-    val assetId: UUID,
     val itemInstanceNbr: String,
     val productId: String,
     val serialNbr: String,
@@ -118,7 +117,7 @@ data class AssetData(
     val contracts: List<ContractUniqueId> = emptyList()
 ) {
     override fun toString(): String {
-        return "AssetData(assetId=$assetId, itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', serviceProviderId=$serviceProviderId, siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, services=$services, serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts)"
+        return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', serviceProviderId=$serviceProviderId, siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts)"
     }
 }
 

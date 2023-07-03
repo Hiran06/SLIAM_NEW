@@ -123,8 +123,7 @@ class AssetBulkImporter(
                                         )
                                         assetService.onLedgerAssetCreateUpdate(
                                             updatedAsset.toAssetData(),
-                                            updatedAsset,
-                                            asset.id!!
+                                            updatedAsset
                                         )
                                     } else {
                                         val assetId = UUID.randomUUID().toString()
@@ -140,7 +139,7 @@ class AssetBulkImporter(
                                             entitlementSet,
                                             fileId
                                         )
-                                        assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset, modifiedAsset.id!!)
+                                        assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset)
                                     }
 
                                     executionStatus = true
