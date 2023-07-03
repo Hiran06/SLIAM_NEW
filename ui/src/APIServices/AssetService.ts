@@ -76,4 +76,11 @@ export default class AssetService {
       },
     });
   }
+
+  static async performAudit() {
+    return axiosPrivate({
+      url: `/assets/perform-audit`,
+      method: 'GET',
+    });
+  }
 }

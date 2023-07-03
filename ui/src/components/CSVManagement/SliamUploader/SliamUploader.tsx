@@ -16,12 +16,16 @@ import {
   Tag,
   Tooltip,
   Input,
+  Steps,
+  notification,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import Dragger from 'antd/lib/upload/Dragger';
-import { useQueryClient, useQuery } from 'react-query';
+import { useQueryClient, useQuery, useMutation } from 'react-query';
 
+import AssetService from '../../../APIServices/AssetService';
 import CSVService from '../../../APIServices/CSVService';
+import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
 
@@ -34,8 +38,11 @@ type recentUploadsType = {
   fileData: any;
 };
 
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
 const SliamUploader: React.FC<Props> = ({ sliam }) => {
-  const [uploadFileType, setUploadFileType] = React.useState('Select Field');
+  const { auth } = useAuth();
+  const [uploadFileType, setUploadFileType] = useState('customer-site-import');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
   const axiosPrivate = useAxiosPrivate();
@@ -51,13 +58,28 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
   const [filters, setFilters] = useState<any>('');
   const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
-
+  const [api, contextHolder] = notification.useNotification();
   const [isSubField, setIsSubField] = useState(false);
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const [currentStep, setCurrentStep] = useState<any>(0);
+  const [enableSyncButton, setEnableSyncButton] = useState(true);
+  const [uploadFileTypeTitle, setUploadFileTypeTitle] =
+    useState('Customer Site Data');
   const { Search } = Input;
   const { Option } = Select;
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
 
   const downloadSummaryFile = (log: LogType, fileName: string) => {
     setExeUploadButtonLoading(true);
@@ -127,6 +149,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       })
         .then((res) => {
           options.onSuccess(res, options.file);
+          setCurrentStep(currentStep + 1);
         })
         .catch((err) => {
           options.onError(err, options.file);
@@ -156,6 +179,34 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       console.log('Dropped files', e.dataTransfer.files);
     },
   };
+
+  useEffect(() => {
+    switch (currentStep) {
+      case 0:
+        setUploadFileTypeTitle('Customer Site Data');
+        setUploadFileType('customer-site-import');
+        break;
+      case 1:
+        setUploadFileTypeTitle('Asset IB Extract');
+        setUploadFileType('asset-install-base');
+        break;
+      case 2:
+        setUploadFileTypeTitle('Asset GeoTag Scan');
+        setUploadFileType('asset-geotag-scan');
+        break;
+      case 3:
+        setUploadFileTypeTitle('CFS/MCN Data Extract');
+        setUploadFileType('mcn-data-extract');
+        break;
+      case 4:
+        setEnableSyncButton(false);
+        break;
+      default:
+        setUploadFileTypeTitle('Customer Site Data');
+        setUploadFileType('customer-site-import');
+        break;
+    }
+  }, [currentStep]);
 
   const columns: ColumnsType<recentUploadsType> = [
     {
@@ -446,62 +497,128 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
     queryClient.invalidateQueries('recentUploads');
   };
 
+  const performAudit = useMutation({
+    mutationFn: () => AssetService.performAudit(),
+    onSuccess: () => {
+      openNotificationWithIcon('success', 'Success', 'Data sync successful');
+      queryClient.invalidateQueries(['recentUploads']);
+      queryClient.invalidateQueries(['assets']);
+      queryClient.invalidateQueries(['customers']);
+      queryClient.invalidateQueries(['contracts']);
+      queryClient.invalidateQueries(['sites']);
+    },
+    onError: () => {
+      openNotificationWithIcon('error', 'Failed', 'Data sync failed');
+    },
+  });
   return (
     <>
       <Row gutter={20}>
-        <Col md={12} lg={12} xl={8}>
-          <Card title="SliAM Uploader" style={{ marginBottom: 32 }}>
-            <Select
-              defaultValue="assets"
-              value={uploadFileType}
-              onChange={(e) => setUploadFileType(e)}
-              style={{ width: 200 }}
-            >
+        <Col md={12} lg={12} xl={9}>
+          {contextHolder}
+          <Card
+            title="SliAM Uploader"
+            style={{ marginBottom: 32 }}
+            extra={
+              <Tooltip title="Return to step 1">
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    setCurrentStep(0);
+                  }}
+                >
+                  Reset Uploader
+                </Button>
+              </Tooltip>
+            }
+          >
+            {auth.roles?.includes('ncr-admin') ? (
+              <Steps
+                current={currentStep}
+                size="small"
+                direction="vertical"
+                items={[
+                  {
+                    title: 'Customer Site Data',
+                  },
+                  {
+                    title: 'Base Asset',
+                  },
+                  {
+                    title: 'Geo Tag Data',
+                  },
+                  {
+                    title: 'CFS/MCN Data Extract',
+                  },
+                  {
+                    title: 'Sync Data',
+                  },
+                ]}
+              />
+            ) : (
+              <Steps
+                current={currentStep}
+                size="small"
+                direction="vertical"
+                items={[
+                  {
+                    title: 'Customer Site Data',
+                  },
+                  {
+                    title: 'Base Asset',
+                  },
+                  {
+                    title: 'Geo Tag Data',
+                  },
+                  {
+                    title: 'CFS/MCN Data Extract',
+                  },
+                ]}
+              />
+            )}
+            <br />
+
+            {(currentStep === 4 && auth.roles?.includes('ncr-admin') && (
+              <Card title="Uploads Complete">
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    performAudit.mutate();
+                  }}
+                  disabled={enableSyncButton}
+                >
+                  Sync Data
+                </Button>
+              </Card>
+            )) || (
               <>
-                <Select.Option value="customer-site-import">
-                  Customer Site Data
-                </Select.Option>
-                <Select.Option value="asset-install-base">
-                  Base Asset
-                </Select.Option>
-                <Select.Option value="asset-geotag-scan">
-                  Geo Tag Data
-                </Select.Option>
-                <Select.Option value="mcn-data-extract">
-                  MCN Data Extract
-                </Select.Option>
+                <h3
+                  style={{
+                    textAlign: 'center',
+                    marginTop: '1rem',
+                    textTransform: 'capitalize',
+                  }}
+                >
+                  Upload {uploadFileTypeTitle}
+                </h3>
+                <Dragger {...props} height={200}>
+                  <p className="ant-upload-drag-icon">
+                    <InboxOutlined />
+                  </p>
+                  <p className="ant-upload-text">
+                    Click or drag file to this area to upload{' '}
+                    {uploadFileTypeTitle}
+                  </p>
+                  <p className="ant-upload-hint">
+                    Support for a single or bulk upload. Strictly prohibit from
+                    uploading company data or other band files
+                  </p>
+                </Dragger>
               </>
-            </Select>
-            <br />
-            <br />
-            <h3
-              style={{
-                textAlign: 'center',
-                marginTop: '1rem',
-                textTransform: 'capitalize',
-              }}
-            >
-              Upload {uploadFileType} data
-            </h3>
-            <Dragger
-              {...props}
-              height={200}
-              disabled={uploadFileType === 'Select Field'}
-            >
-              <p className="ant-upload-drag-icon">
-                <InboxOutlined />
-              </p>
-              <p className="ant-upload-text">
-                Click or drag file to this area to upload {uploadFileType}
-              </p>
-              <p className="ant-upload-hint">
-                Support for a single or bulk upload. Strictly prohibit from
-                uploading company data or other band files
-              </p>
-            </Dragger>
+            )}
           </Card>
         </Col>
-        <Col md={12} lg={12} xl={16}>
+        <Col md={12} lg={12} xl={15}>
           <Card title="Current Uploads" style={{ marginBottom: 22 }}>
             <Table
               columns={columns}
