@@ -162,9 +162,14 @@ const SingleAsset = () => {
     setCurrent(tabID);
   };
 
+  console.log(singleAsset, 'single');
+
   const onUpdateAsset = async (data: any) => {
     try {
-      const { data: response } = await AssetService.updateAsset(data);
+      const { data: response } = await AssetService.updateAsset(
+        singleAsset.id,
+        data
+      );
       openNotificationWithIcon('success', 'Success', 'Asset update successful');
       queryClient.invalidateQueries('assets');
       return response;

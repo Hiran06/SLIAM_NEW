@@ -24,8 +24,7 @@ const AssetActions: React.FC<AssetActionsProps> = ({
       data.push({
         id: '1',
         title: 'Missing Attributes',
-        description:
-          'The following mandatory fields are missing data, please update them before proceeding',
+        description: 'The following mandatory fields are missing data.',
         data: singleAsset?.missingAttributes,
       });
     }
@@ -33,21 +32,22 @@ const AssetActions: React.FC<AssetActionsProps> = ({
       data.push({
         id: '2',
         title: 'Location Mismatch',
-        description:
-          'The following assets address is missing, please update before proceeding',
+        description: 'The following assets address is missing.',
       });
-      // data.push({
-      //   id: '4',
-      //   title: 'Geo Mismatch',
-      //   description:
-      //     'The following asset has geo location with no address, please update before proceeding',
-      // });
-      // data.push({
-      //   id: '5',
-      //   title: 'Location Address Mismatch',
-      //   description:
-      //     'The following asset address has a typo, please update before proceeding',
-      // });
+    }
+    if (singleAsset?.requireContract) {
+      data.push({
+        id: '2',
+        title: 'Require New Contract',
+        description: 'The following asset requires a new contract.',
+      });
+    }
+    if (singleAsset?.serviceMismatched) {
+      data.push({
+        id: '3',
+        title: 'Entitlement Mismatch',
+        description: 'This Asset has a entitlement mismatch.',
+      });
     }
     return data;
   };

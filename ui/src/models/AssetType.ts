@@ -30,7 +30,7 @@ export type AssetType = {
   retired: boolean;
   customer: CustomerType;
   services: [ServiceType];
-  site: SiteType;
+  site?: SiteType;
   actionRequired: boolean;
   mismatchedContractNos: string[];
   serviceMismatched: boolean;

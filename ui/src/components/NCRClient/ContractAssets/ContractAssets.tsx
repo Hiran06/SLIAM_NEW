@@ -12,79 +12,26 @@ interface ContractAssetsProps {
   assetData?: any;
   mismatchedData?: any;
   verifiedData?: any;
+  isCustomer?: boolean;
 }
 
 const ContractAssets: React.FC<ContractAssetsProps> = ({
   assetData,
   mismatchedData,
   verifiedData,
+  isCustomer,
 }) => {
   const location = useLocation();
   const lastSegment = location.pathname.split('/')[3];
   const navigate = useNavigate();
   const { singleClient } = useClient();
-  const getSingleAssetView = (assetID: string) => {
-    if (lastSegment === 'overview') {
-      navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
-    } else if (
-      location.pathname.includes('ncr') &&
-      location.pathname.includes('contracts') &&
-      location.pathname.includes('customers')
-    ) {
-      navigate(`/ncr/assets/${assetID}`);
-      navigate(`/ncr/customers/${singleClient?.id}/assets/${assetID}`);
-    } else if (
-      location.pathname.includes('ncr') &&
-      location.pathname.includes('contracts')
-    ) {
-      navigate(`/ncr/assets/${assetID}`);
-    } else {
-      navigate(`/dashboard/assets/${assetID}`);
-    }
-  };
-
-  // const contractAssets: TabsProps['items'] = [
-  //   {
-  //     label: 'Table View',
-  //     key: 'asset-services',
-  //     children: (
-  //       <>
-  //         <ContractAssetsTable
-  //           tableData={assetData!}
-  //           tableAction={getSingleAssetView}
-  //           tableFilter={`contractId=${lastSegment}`}
-  //           searchFields={[
-  //             { id: 'serviceMismatched=true', value: 'Revenue Leak' },
-  //             { id: 'status', value: 'Status' },
-  //             { id: 'contractNbr', value: 'Contract Number' },
-  //             { id: 'serialNbr', value: 'Serial Number' },
-  //             { id: 'productId', value: 'Product ID' },
-  //           ]}
-  //         />
-  //       </>
-  //     ),
-  //   },
-  //   {
-  //     label: 'Map View',
-  //     key: 'pending-tasks',
-  //     children: (
-  //       <>
-  //         <AssetMap
-  //           redData={mismatchedData!}
-  //           greenData={verifiedData!}
-  //           height={576}
-  //         />
-  //       </>
-  //     ),
-  //   },
-  // ];
 
   return (
     <Card title="Assets">
       <ContractAssetsTable
-        tableData={assetData!}
-        tableAction={getSingleAssetView}
+        tableData={assetData}
         tableFilter={`contractId=${lastSegment}`}
+        isCustomer={isCustomer}
         searchFields={[
           { id: 'status', value: 'Status' },
           { id: 'contractNbr', value: 'Contract Number' },

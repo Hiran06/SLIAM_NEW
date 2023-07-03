@@ -23,6 +23,7 @@ import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
 import { CustomerType } from '../../../models/CustomerType';
+import { convertDate } from '../../../utils/ConvertDate';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -63,11 +64,6 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [filters, setFilters] = useState('');
-
-  const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
-  };
 
   const getSingleContractView = (contractID: string, customerID: string) => {
     if (isCustomer && auth.roles.includes('ncr-admin')) {
@@ -119,29 +115,50 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
         );
       },
     },
+
     {
-      title: 'Start Date',
-      dataIndex: 'startDate',
-      key: 'startDate',
-      sortDirections: ['descend', 'ascend'],
-      responsive: ['lg'],
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
+      title: 'Asset Updated',
+      dataIndex: 'assetUpdated',
+      key: 'assetUpdated',
+      render: (_, record) => {
+        const color = 'green';
+        const text = 'No Updates';
+        if (record.autoUpdated) {
+          return (
+            <Tag color="blue" key={record.id}>
+              Asset Updates
+            </Tag>
+          );
+        }
+
+        return (
+          <Tag color={color} key={record.id}>
+            {text}
+          </Tag>
+        );
       },
-      sorter: (a, b) => convertDate(a.startDate!) - convertDate(b.startDate!),
     },
     {
-      title: 'End Date',
-      dataIndex: 'endDate',
-      key: 'endDate',
-      sortDirections: ['descend', 'ascend'],
-      responsive: ['lg'],
-      render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
+      title: 'Service Updated',
+      dataIndex: 'serviceUpdated',
+      key: 'serviceUpdated',
+      render: (_, record) => {
+        const color = 'green';
+        const text = 'No Updates';
+        if (record.autoUpdated) {
+          return (
+            <Tag color="blue" key={record.id}>
+              Service Updates
+            </Tag>
+          );
+        }
+
+        return (
+          <Tag color={color} key={record.id}>
+            {text}
+          </Tag>
+        );
       },
-      sorter: (a, b) => convertDate(a.endDate!) - convertDate(b.endDate!),
     },
     {
       title: 'Status',
@@ -150,17 +167,31 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
       render: (text, { status }) => {
         let color = 'green';
         text = 'Active';
-        if (status === 'Expired') {
+        if (status === 'EXPIRED') {
           color = 'volcano';
+          text = 'Expired';
         }
-        if (status === 'PendingApproval') {
+        if (status === 'HOLD') {
           color = 'yellow';
+          text = 'Hold';
+        }
+        if (status === 'TERMINATED') {
+          color = 'red';
+          text = 'Terminated';
         }
         return (
           <Tag color={color} key={status}>
             {text}
           </Tag>
         );
+      },
+    },
+    {
+      title: 'Last Updated',
+      dataIndex: 'updatedAt',
+      key: 'updatedAt',
+      render: (text) => {
+        return convertDate(text);
       },
     },
     {
@@ -179,7 +210,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
   ];
 
   const { data: contracts, isLoading } = useQuery(
-    ['contracts', page, size, filters],
+    ['contracts', page, size, filters, sessionStorage.getItem('customer')],
     () =>
       axiosPrivate({
         method: 'GET',

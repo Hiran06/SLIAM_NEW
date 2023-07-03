@@ -79,6 +79,7 @@ const SingleContract = () => {
           assetData={singleContract?.assets!}
           mismatchedData={assetMismatchData}
           verifiedData={assetVerifiedData}
+          isCustomer={false}
         />
       ),
     },

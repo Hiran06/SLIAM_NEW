@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 
 import AssetService from '../../../APIServices/AssetService';
 import ContractService from '../../../APIServices/ContractService';
+import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -44,7 +45,6 @@ interface TableParams {
 interface tableDataProps {
   columnParams?: ColumnsType<AssetType>;
   tableTitle?: string;
-  tableAction: (actionRoute: string, actionID: string) => void;
   isCustomer?: boolean;
   searchFields?: { id: string; value: string }[];
   tableFilter?: string;
@@ -55,7 +55,6 @@ interface tableDataProps {
 const AssetTable: React.FC<tableDataProps> = ({
   columnParams,
   tableTitle,
-  tableAction,
   viewCustomer,
   isCustomer,
   searchFields,
@@ -63,6 +62,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   tableData,
 }) => {
   const [loadingTable, setLoadingTable] = useState(false);
+  const { auth } = useAuth();
   const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
   const [openActionModal, setOpenActionModal] = useState(false);
@@ -83,7 +83,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     AssetId: '',
     customerId: '',
   });
-
+  const clientID = sessionStorage.getItem('customer');
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
@@ -129,6 +129,16 @@ const AssetTable: React.FC<tableDataProps> = ({
       });
     setActionAssetID({ AssetId: ID, customerId: customerID });
     setOpenActionModal(true);
+  };
+
+  const getSingleAssetView = (id: string) => {
+    if (isCustomer && auth.roles.includes('ncr-admin')) {
+      navigate(`/ncr/customers/${clientID}/assets/${id}`);
+    } else if (auth.roles.includes('ncr-admin')) {
+      navigate(`/ncr/assets/${id}`);
+    } else if (auth.roles.includes('ncr-client')) {
+      navigate(`/dashboard/assets/${id}`);
+    }
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -300,13 +310,13 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Action',
       key: 'action',
       render: (_, record: AssetType) => {
-        if (isCustomer || viewCustomer) {
+        if (isCustomer) {
           return (
             <Space size="middle">
               <Button
                 size="small"
                 type="primary"
-                onClick={() => tableAction(record.id!, record.customer.id!)}
+                onClick={() => getSingleAssetView(record.id!)}
               >
                 View
               </Button>

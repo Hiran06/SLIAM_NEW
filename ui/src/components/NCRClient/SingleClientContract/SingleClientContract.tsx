@@ -75,9 +75,10 @@ const SingleClientContract = () => {
       key: 'assets',
       children: (
         <ContractAssets
-          assetData={assetData!}
+          assetData={singleContract?.assets}
           mismatchedData={assetMismatchData}
           verifiedData={assetVerifiedData}
+          isCustomer
         />
       ),
     },

@@ -28,9 +28,9 @@ export default class AssetService {
     });
   }
 
-  static async updateAsset(asset: AssetType) {
+  static async updateAsset(assetId: string, asset: AssetType) {
     return axiosPrivate({
-      url: `/assets/${asset.id}`,
+      url: `/assets/${assetId}`,
       method: 'PUT',
       data: asset,
     });

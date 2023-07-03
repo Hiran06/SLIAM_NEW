@@ -283,6 +283,13 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'customerNbr',
       key: 'customerNbr',
       render: (_, { customer }) => {
+        if (customer.customerNbr === undefined) {
+          return (
+            <Tag color="default" key={customer.customerNbr}>
+              No Site ID
+            </Tag>
+          );
+        }
         return <span>{customer.customerNbr}</span>;
       },
     },
@@ -321,13 +328,21 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'NCR Site ID',
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
-      render: (_, record: AssetType) => record.site.ncrSiteId,
+      render: (_, record: AssetType) => {
+        if (record?.site?.ncrSiteId === undefined) {
+          return (
+            <Tag color="default" key={record.id}>
+              No Site ID
+            </Tag>
+          );
+        }
+        return <span>{record.site?.ncrSiteId}</span>;
+      },
     },
     {
       title: 'Status',
       key: 'status',
       dataIndex: 'status',
-
       render: (text, record: AssetType) => {
         let color = 'green';
         text = 'Other';
@@ -444,7 +459,14 @@ const AssetTable: React.FC<tableDataProps> = ({
   }, [searchField]);
 
   const { data: assets, isLoading } = useQuery(
-    ['assets', page, pageSize, filters, tableFilter],
+    [
+      'assets',
+      page,
+      pageSize,
+      filters,
+      tableFilter,
+      sessionStorage.getItem('customer'),
+    ],
     () => AssetService.getAssets(page, pageSize, filters || tableFilter)
   );
 
