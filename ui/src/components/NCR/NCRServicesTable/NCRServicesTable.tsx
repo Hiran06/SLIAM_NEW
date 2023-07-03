@@ -37,11 +37,6 @@ const ServicesTable: React.FC<tableDataProps> = ({ tableData }) => {
       key: 'serviceNbr',
     },
     {
-      title: 'Entitlements Category',
-      dataIndex: 'serviceCategory',
-      key: 'serviceCategory',
-    },
-    {
       title: 'Entitlements Description',
       dataIndex: 'serviceDesc',
       key: 'serviceDesc',

@@ -62,7 +62,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
       key: 'serviceNbr',
     },
     {
-      title: 'Added',
+      title: 'Auto Update',
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
       render: (_, record) => {
