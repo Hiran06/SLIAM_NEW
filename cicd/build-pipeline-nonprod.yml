@@ -104,7 +104,7 @@ steps:
     jdkArchitectureOption: 'x64'
     publishJUnitResults: true
     testResultsFiles: '**/TEST-*.xml'
-    tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel'
+    tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel --max-workers=2'
 
 - task: AzureCLI@2
   displayName: Upload cordapps to Azure Storage
@@ -143,7 +143,7 @@ steps:
     jdkArchitectureOption: 'x64'
     publishJUnitResults: true
     testResultsFiles: '**/TEST-*.xml'
-    tasks: 'clean api-service:build --parallel'
+    tasks: 'clean api-service:build --parallel --max-workers=2'
 
 - task: Docker@2
   displayName:  Build and push api-service image to container registry
