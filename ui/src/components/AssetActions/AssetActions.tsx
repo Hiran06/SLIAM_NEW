@@ -43,13 +43,13 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         description: 'The following asset requires a new contract.',
       });
     }
-    if (singleAsset?.serviceMismatched) {
-      data.push({
-        id: '3',
-        title: 'Entitlement Mismatch',
-        description: 'This Asset has a entitlement mismatch.',
-      });
-    }
+    // if (singleAsset?.serviceMismatched) {
+    //   data.push({
+    //     id: '3',
+    //     title: 'Entitlement Mismatch',
+    //     description: 'This Asset has a entitlement mismatch.',
+    //   });
+    // }
     if (singleAsset?.newLocationScan) {
       data.push({
         id: '4',

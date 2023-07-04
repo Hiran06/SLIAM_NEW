@@ -98,10 +98,7 @@ const CSVUploader: React.FC<Props> = ({ sliam }) => {
         <p className="ant-upload-text">
           Click or drag file to this area to upload {uploadFileType}
         </p>
-        <p className="ant-upload-hint">
-          Support for a single or bulk upload. Strictly prohibit from uploading
-          company data or other band files
-        </p>
+        <p className="ant-upload-hint">Support for a single upload.</p>
       </Dragger>
     </>
   );

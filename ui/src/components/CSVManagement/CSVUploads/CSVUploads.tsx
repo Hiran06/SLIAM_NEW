@@ -197,37 +197,46 @@ const CSVUploads = () => {
       title: 'Status',
       dataIndex: 'progressStatus',
       key: 'progressStatus',
-      render: (record) => {
+      render: (_, record) => {
+        console.log(record, 'record');
         let color = 'green';
         let text;
-        if (record === 'FilePersisted') {
+        if (record.progressStatus === 'FilePersisted') {
           color = 'slateBlue';
           text = 'Accepted';
         }
-        if (record === 'NonStarted') {
+        if (record.progressStatus === 'NonStarted') {
           color = 'darkGray';
           text = 'Not Started';
         }
-        if (record === 'InProgress') {
+        if (record.progressStatus === 'InProgress') {
           color = 'gold';
           text = 'In Progress';
         }
-        if (record === 'Completed') {
+        if (record.progressStatus === 'Completed') {
           color = 'green';
           text = 'Completed';
         }
-        if (record === 'Aborted') {
+        if (record.progressStatus === 'Aborted') {
           color = 'red';
           text = 'Aborted';
         }
-        if (record === 'Paused') {
+        if (record.progressStatus === 'Paused') {
           color = 'orange';
           text = 'Paused';
         }
         return (
-          <Tag color={color} key={record.logId}>
-            {text}
-          </Tag>
+          <>
+            {' '}
+            <Tag color={color} key={record.id}>
+              {text}
+            </Tag>
+            {record.failedCount > 0 && (
+              <Tag color="red" key={record.id}>
+                {text} with Errors
+              </Tag>
+            )}
+          </>
         );
       },
     },

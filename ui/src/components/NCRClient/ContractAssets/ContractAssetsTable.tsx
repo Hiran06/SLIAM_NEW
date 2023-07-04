@@ -144,75 +144,10 @@ const AssetTable: React.FC<tableDataProps> = ({
   const columns: ColumnsType<AssetType> = [
     {
       title: `Needs Attention`,
-      key: 'serviceMismatched',
-      dataIndex: 'serviceMismatched',
+      key: 'autoUpdated',
+      dataIndex: 'autoUpdated',
       render: (_, record: AssetType) => {
-        const { serviceMismatched, actionRequired, autoUpdated } = record;
-
-        if (serviceMismatched) {
-          if (actionRequired && autoUpdated) {
-            return (
-              <>
-                <Tag
-                  color="volcano"
-                  key={record.id}
-                  className="asset-approval-link"
-                >
-                  Service MisMatch <DollarCircleOutlined />
-                </Tag>
-                <Tag
-                  color="orange"
-                  key={record.id}
-                  className="asset-approval-link"
-                  onClick={() =>
-                    getAssetActions(
-                      record.id!,
-                      record.serialNbr!,
-                      record.customer.id!
-                    )
-                  }
-                >
-                  Action Required <ExclamationCircleOutlined />
-                </Tag>
-                <Tag
-                  color="blue"
-                  key={record.id}
-                  className="asset-approval-link"
-                >
-                  Auto Updates
-                </Tag>
-              </>
-            );
-          }
-
-          return (
-            <>
-              <Tag
-                color="volcano"
-                key={record.id}
-                className="asset-approval-link"
-              >
-                Revenue Leak <DollarCircleOutlined />
-              </Tag>
-              {actionRequired && (
-                <Tag
-                  color="orange"
-                  key={record.id}
-                  className="asset-approval-link"
-                  onClick={() =>
-                    getAssetActions(
-                      record.id!,
-                      record.serialNbr!,
-                      record.customer.id!
-                    )
-                  }
-                >
-                  Action Required <ExclamationCircleOutlined />
-                </Tag>
-              )}
-            </>
-          );
-        }
+        const { actionRequired, autoUpdated } = record;
 
         if (actionRequired && autoUpdated) {
           return (
@@ -231,7 +166,7 @@ const AssetTable: React.FC<tableDataProps> = ({
               >
                 Action Required <ExclamationCircleOutlined />
               </Tag>
-              <Tag color="blue" key={record.id} className="asset-approval-link">
+              <Tag color="blue" key={record.id}>
                 Auto Updates
               </Tag>
             </>
@@ -240,7 +175,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
         if (autoUpdated) {
           return (
-            <Tag color="blue" key={record.id} className="asset-approval-link">
+            <Tag color="blue" key={record.id}>
               Auto Updates
             </Tag>
           );
@@ -348,7 +283,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const setMainSearchTerms = (value: string) => {
-    if (value === 'serviceMismatched=true' || value === 'actionRequired=true') {
+    if (value === 'actionRequired=true') {
       setFilters(value);
     }
     setSearchField(value);
@@ -359,7 +294,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   useEffect(() => {
-    if (searchField === 'status' || searchField === 'serviceMismatched=true') {
+    if (searchField === 'status') {
       setIsSubField(true);
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
@@ -431,9 +366,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           </Select>
         </>
       )}
-      {searchField === 'status' ||
-      searchField === 'serviceMismatched=true' ||
-      searchField === 'actionRequired=true' ? (
+      {searchField === 'status' || searchField === 'actionRequired=true' ? (
         <Button
           type="primary"
           size="small"

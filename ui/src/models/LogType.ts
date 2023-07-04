@@ -12,4 +12,5 @@ export type LogType = {
   fileType: string;
   uploadedBy: string;
   uploadedAt: string;
+  progressStatus: string;
 };

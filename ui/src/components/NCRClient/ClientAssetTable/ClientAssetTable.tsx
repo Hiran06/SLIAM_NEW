@@ -139,8 +139,8 @@ const AssetTable: React.FC<tableDataProps> = ({
   const columns: ColumnsType<AssetType> = [
     {
       title: `Needs Attention`,
-      key: 'serviceMismatched',
-      dataIndex: 'serviceMismatched',
+      key: 'autoUpdated',
+      dataIndex: 'autoUpdated',
       render: (_, record: AssetType) => {
         const { actionRequired, autoUpdated } = record;
         if (actionRequired && autoUpdated) {
@@ -254,8 +254,8 @@ const AssetTable: React.FC<tableDataProps> = ({
       key: 'status',
       dataIndex: 'status',
       render: (text, record: AssetType) => {
-        let color = 'green';
-        text = 'Other';
+        let color = 'purple';
+        text = 'Status Not recongnized';
         if (record.status === 'Initialized') {
           color = 'green';
           text = 'Active';

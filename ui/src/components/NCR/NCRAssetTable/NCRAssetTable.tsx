@@ -145,63 +145,10 @@ const AssetTable: React.FC<tableDataProps> = ({
   const columns: ColumnsType<AssetType> = [
     {
       title: `Needs Attention`,
-      key: 'serviceMismatched',
-      dataIndex: 'serviceMismatched',
+      key: 'autoUpdated',
+      dataIndex: 'autoUpdated',
       render: (_, record: AssetType) => {
-        const { serviceMismatched, actionRequired, autoUpdated } = record;
-
-        if (serviceMismatched) {
-          if (actionRequired && autoUpdated) {
-            return (
-              <>
-                <Tag color="volcano" key={record.id}>
-                  Service MisMatch <DollarCircleOutlined />
-                </Tag>
-                <Tag
-                  color="orange"
-                  key={record.id}
-                  className="asset-approval-link"
-                  onClick={() =>
-                    getAssetActions(
-                      record.id!,
-                      record.serialNbr!,
-                      record.customer.id!
-                    )
-                  }
-                >
-                  Action Required <ExclamationCircleOutlined />
-                </Tag>
-                <Tag color="blue" key={record.id}>
-                  Auto Updates
-                </Tag>
-              </>
-            );
-          }
-
-          return (
-            <>
-              <Tag color="volcano" key={record.id}>
-                Service MisMatch <DollarCircleOutlined />
-              </Tag>
-              {actionRequired && (
-                <Tag
-                  color="orange"
-                  key={record.id}
-                  className="asset-approval-link"
-                  onClick={() =>
-                    getAssetActions(
-                      record.id!,
-                      record.serialNbr!,
-                      record.customer.id!
-                    )
-                  }
-                >
-                  Action Required <ExclamationCircleOutlined />
-                </Tag>
-              )}
-            </>
-          );
-        }
+        const { actionRequired, autoUpdated } = record;
 
         if (actionRequired && autoUpdated) {
           return (
@@ -424,7 +371,6 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const setMainSearchTerms = (value: string) => {
     if (
-      value === 'serviceMismatched=true' ||
       value === 'actionRequired=true' ||
       value === 'autoUpdated=true' ||
       value === 'requireContract=true'
@@ -440,7 +386,6 @@ const AssetTable: React.FC<tableDataProps> = ({
   useEffect(() => {
     if (
       searchField === 'status' ||
-      searchField === 'serviceMismatched=true' ||
       searchField === 'actionRequired=true' ||
       searchField === 'autoUpdated=true' ||
       searchField === 'requireContract=true'
@@ -528,7 +473,6 @@ const AssetTable: React.FC<tableDataProps> = ({
         </>
       )}
       {searchField === 'status' ||
-      searchField === 'serviceMismatched=true' ||
       searchField === 'autoUpdated=true' ||
       searchField === 'requireContract=true' ||
       searchField === 'actionRequired=true' ? (

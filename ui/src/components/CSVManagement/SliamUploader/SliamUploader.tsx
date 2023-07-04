@@ -265,37 +265,46 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       title: 'Status',
       dataIndex: 'progressStatus',
       key: 'progressStatus',
-      render: (record) => {
+      render: (_, record) => {
+        console.log(record, 'record');
         let color = 'green';
         let text;
-        if (record === 'FilePersisted') {
+        if (record.progressStatus === 'FilePersisted') {
           color = 'slateBlue';
           text = 'Accepted';
         }
-        if (record === 'NonStarted') {
+        if (record.progressStatus === 'NonStarted') {
           color = 'darkGray';
           text = 'Not Started';
         }
-        if (record === 'InProgress') {
+        if (record.progressStatus === 'InProgress') {
           color = 'gold';
           text = 'In Progress';
         }
-        if (record === 'Completed') {
+        if (record.progressStatus === 'Completed') {
           color = 'green';
           text = 'Completed';
         }
-        if (record === 'Aborted') {
+        if (record.progressStatus === 'Aborted') {
           color = 'red';
           text = 'Aborted';
         }
-        if (record === 'Paused') {
+        if (record.progressStatus === 'Paused') {
           color = 'orange';
           text = 'Paused';
         }
         return (
-          <Tag color={color} key={record.logId}>
-            {text}
-          </Tag>
+          <>
+            {' '}
+            <Tag color={color} key={record.id}>
+              {text}
+            </Tag>
+            {record.failedCount > 0 && (
+              <Tag color="red" key={record.id}>
+                {text} with Errors
+              </Tag>
+            )}
+          </>
         );
       },
     },
@@ -511,10 +520,14 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       openNotificationWithIcon('error', 'Failed', 'Data sync failed');
     },
   });
+
+  const onChange = (value: number) => {
+    setCurrentStep(value);
+  };
   return (
     <>
       <Row gutter={20}>
-        <Col md={12} lg={12} xl={9}>
+        <Col md={12} lg={24} xl={9}>
           {contextHolder}
           <Card
             title="SliAM Uploader"
@@ -538,6 +551,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
                   current={currentStep}
                   size="small"
                   direction="vertical"
+                  onChange={onChange}
                   items={[
                     {
                       title: 'Customer Site Data',
@@ -551,12 +565,9 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
                     {
                       title: 'CFS/MCN Data Extract',
                     },
-                    {
-                      title: 'Sync Data',
-                    },
                   ]}
                 />
-                <div className="flex-1 space-x-0 ">
+                <div className="flex justify-between ">
                   {currentStep > 0 && (
                     <Button
                       type="default"
@@ -614,15 +625,12 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
                   Click or drag file to this area to upload{' '}
                   {uploadFileTypeTitle}
                 </p>
-                <p className="ant-upload-hint">
-                  Support for a single or bulk upload. Strictly prohibit from
-                  uploading company data or other band files
-                </p>
+                <p className="ant-upload-hint">Support for a single upload.</p>
               </Dragger>
             </>
           </Card>
         </Col>
-        <Col md={12} lg={12} xl={15}>
+        <Col md={12} lg={24} xl={15}>
           <Card title="Current Uploads" style={{ marginBottom: 22 }}>
             <Table
               columns={columns}

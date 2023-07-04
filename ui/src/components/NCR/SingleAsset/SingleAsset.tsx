@@ -162,8 +162,6 @@ const SingleAsset = () => {
     setCurrent(tabID);
   };
 
-  console.log(singleAsset, 'single');
-
   const onUpdateAsset = async (data: any) => {
     try {
       const { data: response } = await AssetService.updateAsset(
@@ -716,7 +714,6 @@ const SingleAsset = () => {
       >
         <NCRAssetContractsTable
           tableData={assetContracts}
-          isCustomer
           searchFields={[
             { id: 'status', value: 'Status' },
             { id: 'contractNbr', value: 'Contract Number' },

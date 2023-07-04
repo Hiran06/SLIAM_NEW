@@ -55,6 +55,8 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
     });
   };
 
+  console.log('contractServices', contractId);
+
   const columns: ColumnsType<ServiceType> = [
     {
       title: 'Entitlements Number',

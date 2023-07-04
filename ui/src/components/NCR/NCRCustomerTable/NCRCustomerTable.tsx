@@ -57,28 +57,28 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       dataIndex: 'customerName',
       key: 'customerName',
     },
-    {
-      title: 'Service MisMatch',
-      dataIndex: 'serviceMismatchAssetCount',
-      key: 'serviceMismatchAssetCount',
-      sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) =>
-        a.serviceMismatchAssetCount! - b.serviceMismatchAssetCount!,
-      render: (_, record: any) => {
-        if (record.serviceMismatchAssetCount >= 1) {
-          return (
-            <Tag color="volcano" key={record.serviceMismatch}>
-              {record.serviceMismatchAssetCount} <DollarCircleOutlined />
-            </Tag>
-          );
-        }
-        return (
-          <Tag color="green" key={record.serviceMismatch}>
-            0
-          </Tag>
-        );
-      },
-    },
+    // {
+    //   title: 'Service MisMatch',
+    //   dataIndex: 'serviceMismatchAssetCount',
+    //   key: 'serviceMismatchAssetCount',
+    //   sortDirections: ['descend', 'ascend'],
+    //   sorter: (a, b) =>
+    //     a.serviceMismatchAssetCount! - b.serviceMismatchAssetCount!,
+    //   render: (_, record: any) => {
+    //     if (record.serviceMismatchAssetCount >= 1) {
+    //       return (
+    //         <Tag color="volcano" key={record.serviceMismatch}>
+    //           {record.serviceMismatchAssetCount} <DollarCircleOutlined />
+    //         </Tag>
+    //       );
+    //     }
+    //     return (
+    //       <Tag color="green" key={record.serviceMismatch}>
+    //         0
+    //       </Tag>
+    //     );
+    //   },
+    // },
     {
       title: 'Action Required',
       dataIndex: 'actionRequiredAssetCount',
@@ -259,6 +259,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
             dataSource={customers?.data}
             loading={isLoading}
             onChange={handleChange}
+            className="customer-table"
             pagination={{
               defaultPageSize: 10,
               total: Number(customers?.headers['x-total-count']),
