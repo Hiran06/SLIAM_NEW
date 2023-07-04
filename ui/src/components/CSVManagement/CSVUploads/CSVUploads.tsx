@@ -139,11 +139,7 @@ const CSVUploads = () => {
       }
       if (status === 'done') {
         message.success(`${info.file.name} file uploaded successfully.`);
-        queryClient.invalidateQueries(['recentUploads']);
-        queryClient.invalidateQueries(['assets']);
-        queryClient.invalidateQueries(['customers']);
-        queryClient.invalidateQueries(['contracts']);
-        queryClient.invalidateQueries(['sites']);
+        queryClient.clear();
         setCurrentUploads([
           ...currentUploads,
           { name: info.file.name, fileData: info.file.response.data },

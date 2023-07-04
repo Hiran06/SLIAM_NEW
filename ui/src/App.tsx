@@ -22,7 +22,7 @@ const App = () => {
       queries: {
         refetchOnWindowFocus: false,
         retry: false,
-        staleTime: 1000 * 60 * 60 * 24,
+        staleTime: 600000,
         enabled: true,
       },
     },

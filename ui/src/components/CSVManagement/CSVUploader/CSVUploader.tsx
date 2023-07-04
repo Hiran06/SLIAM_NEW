@@ -43,11 +43,7 @@ const CSVUploader: React.FC<Props> = ({ sliam }) => {
       }
       if (status === 'done') {
         message.success(`${info.file.name} file uploaded successfully.`);
-        queryClient.invalidateQueries(['recentUploads']);
-        queryClient.invalidateQueries(['assets']);
-        queryClient.invalidateQueries(['customers']);
-        queryClient.invalidateQueries(['contracts']);
-        queryClient.invalidateQueries(['sites']);
+        queryClient.clear();
       } else if (status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }

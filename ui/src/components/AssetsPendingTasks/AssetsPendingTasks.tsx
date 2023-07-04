@@ -94,7 +94,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetId }) => {
           'Success',
           'Asset proposal accepted successfully'
         );
-        queryClient.invalidateQueries('pendingItems');
+        queryClient.clear();
       });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');
@@ -117,7 +117,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetId }) => {
           'Asset proposal rejected successfully'
         );
         setRejectLoading(false);
-        queryClient.invalidateQueries('pendingItems');
+        queryClient.clear();
       });
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset proposal failed');

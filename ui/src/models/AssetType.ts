@@ -17,8 +17,6 @@ export type AssetType = {
   postalCode: string | undefined;
   country: string | undefined;
   geotag: string;
-  scanLatitude: string;
-  scanLongitude: string;
   contracts: [ContractType];
   status: string;
   createdBy: string;
@@ -41,4 +39,8 @@ export type AssetType = {
   endDate: string;
   autoUpdated: boolean;
   requireContract: boolean;
+  newLocationScan: boolean;
+  scanLatitude: string;
+  scanLongitude: string;
+  lastScannedTimeStamp: string;
 };

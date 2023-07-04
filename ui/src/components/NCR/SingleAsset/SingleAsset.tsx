@@ -171,7 +171,7 @@ const SingleAsset = () => {
         data
       );
       openNotificationWithIcon('success', 'Success', 'Asset update successful');
-      queryClient.invalidateQueries('assets');
+      queryClient.clear();
       return response;
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');

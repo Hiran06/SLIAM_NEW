@@ -162,11 +162,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       }
       if (status === 'done') {
         message.success(`${info.file.name} file uploaded successfully.`);
-        queryClient.invalidateQueries(['recentUploads']);
-        queryClient.invalidateQueries(['assets']);
-        queryClient.invalidateQueries(['customers']);
-        queryClient.invalidateQueries(['contracts']);
-        queryClient.invalidateQueries(['sites']);
+        queryClient.clear();
         setCurrentUploads([
           ...currentUploads,
           { name: info.file.name, fileData: info.file.response.data },
@@ -416,6 +412,14 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchField]);
 
+  const next = () => {
+    setCurrentStep(currentStep + 1);
+  };
+
+  const prev = () => {
+    setCurrentStep(currentStep - 1);
+  };
+
   const selectBefore = (
     <>
       <Select
@@ -501,11 +505,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
     mutationFn: () => AssetService.performAudit(),
     onSuccess: () => {
       openNotificationWithIcon('success', 'Success', 'Data sync successful');
-      queryClient.invalidateQueries(['recentUploads']);
-      queryClient.invalidateQueries(['assets']);
-      queryClient.invalidateQueries(['customers']);
-      queryClient.invalidateQueries(['contracts']);
-      queryClient.invalidateQueries(['sites']);
+      queryClient.clear();
     },
     onError: () => {
       openNotificationWithIcon('error', 'Failed', 'Data sync failed');
@@ -520,41 +520,59 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
             title="SliAM Uploader"
             style={{ marginBottom: 32 }}
             extra={
-              <Tooltip title="Return to step 1">
+              <Tooltip title="Click to perform data refresh">
                 <Button
                   type="primary"
                   onClick={() => {
-                    setCurrentStep(0);
+                    performAudit.mutate();
                   }}
                 >
-                  Reset Uploader
+                  Sync Data
                 </Button>
               </Tooltip>
             }
           >
             {auth.roles?.includes('ncr-admin') ? (
-              <Steps
-                current={currentStep}
-                size="small"
-                direction="vertical"
-                items={[
-                  {
-                    title: 'Customer Site Data',
-                  },
-                  {
-                    title: 'Base Asset',
-                  },
-                  {
-                    title: 'Geo Tag Data',
-                  },
-                  {
-                    title: 'CFS/MCN Data Extract',
-                  },
-                  {
-                    title: 'Sync Data',
-                  },
-                ]}
-              />
+              <>
+                <Steps
+                  current={currentStep}
+                  size="small"
+                  direction="vertical"
+                  items={[
+                    {
+                      title: 'Customer Site Data',
+                    },
+                    {
+                      title: 'Base Asset',
+                    },
+                    {
+                      title: 'Geo Tag Data',
+                    },
+                    {
+                      title: 'CFS/MCN Data Extract',
+                    },
+                    {
+                      title: 'Sync Data',
+                    },
+                  ]}
+                />
+                <div className="flex-1 space-x-0 ">
+                  {currentStep > 0 && (
+                    <Button
+                      type="default"
+                      style={{ margin: '0 8px' }}
+                      onClick={() => prev()}
+                    >
+                      Previous
+                    </Button>
+                  )}
+                  {currentStep >= 0 && (
+                    <Button type="primary" onClick={() => next()}>
+                      Next
+                    </Button>
+                  )}
+                </div>
+              </>
             ) : (
               <Steps
                 current={currentStep}
@@ -578,44 +596,30 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
             )}
             <br />
 
-            {(currentStep === 4 && auth.roles?.includes('ncr-admin') && (
-              <Card title="Uploads Complete">
-                <Button
-                  type="primary"
-                  onClick={() => {
-                    performAudit.mutate();
-                  }}
-                  disabled={enableSyncButton}
-                >
-                  Sync Data
-                </Button>
-              </Card>
-            )) || (
-              <>
-                <h3
-                  style={{
-                    textAlign: 'center',
-                    marginTop: '1rem',
-                    textTransform: 'capitalize',
-                  }}
-                >
-                  Upload {uploadFileTypeTitle}
-                </h3>
-                <Dragger {...props} height={200}>
-                  <p className="ant-upload-drag-icon">
-                    <InboxOutlined />
-                  </p>
-                  <p className="ant-upload-text">
-                    Click or drag file to this area to upload{' '}
-                    {uploadFileTypeTitle}
-                  </p>
-                  <p className="ant-upload-hint">
-                    Support for a single or bulk upload. Strictly prohibit from
-                    uploading company data or other band files
-                  </p>
-                </Dragger>
-              </>
-            )}
+            <>
+              <h3
+                style={{
+                  textAlign: 'center',
+                  marginTop: '1rem',
+                  textTransform: 'capitalize',
+                }}
+              >
+                Upload {uploadFileTypeTitle}
+              </h3>
+              <Dragger {...props} height={200}>
+                <p className="ant-upload-drag-icon">
+                  <InboxOutlined />
+                </p>
+                <p className="ant-upload-text">
+                  Click or drag file to this area to upload{' '}
+                  {uploadFileTypeTitle}
+                </p>
+                <p className="ant-upload-hint">
+                  Support for a single or bulk upload. Strictly prohibit from
+                  uploading company data or other band files
+                </p>
+              </Dragger>
+            </>
           </Card>
         </Col>
         <Col md={12} lg={12} xl={15}>

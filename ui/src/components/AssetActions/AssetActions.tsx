@@ -6,6 +6,7 @@ import { Card, Collapse, List, Alert, Tag, Button, Result } from 'antd';
 
 import './AssetActions.scss';
 import { AssetType } from '../../models/AssetType';
+import { convertDate } from '../../utils/ConvertDate';
 
 interface AssetActionsProps {
   assetID?: string;
@@ -47,6 +48,15 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         id: '3',
         title: 'Entitlement Mismatch',
         description: 'This Asset has a entitlement mismatch.',
+      });
+    }
+    if (singleAsset?.newLocationScan) {
+      data.push({
+        id: '4',
+        title: 'New Location Scanned',
+        description: `Lat: ${singleAsset?.scanLatitude} Lng: ${
+          singleAsset?.scanLongitude
+        } at ${convertDate(singleAsset?.lastScannedTimeStamp)}`,
       });
     }
     return data;

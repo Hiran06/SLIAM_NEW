@@ -43,7 +43,7 @@ const RetireAsset: React.FC<RetireAssetProps> = ({
     onSuccess: () => {
       openNotificationWithIcon('success', 'Success', 'Asset retire successful');
       setOpenRetireAssetModal(false);
-      queryClient.invalidateQueries(['assets', 'singleAsset']);
+      queryClient.clear();
     },
     onError: () => {
       openNotificationWithIcon('error', 'Failed', 'Asset retire failed');

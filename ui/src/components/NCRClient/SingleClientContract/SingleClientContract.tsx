@@ -182,6 +182,17 @@ const SingleClientContract = () => {
                 <span>Contract Number:</span> {singleContract?.contractNbr}
               </p>
             </li>
+            <li>
+              <p>
+                <span>Contract Modifier: </span>{' '}
+                {singleContract?.contractModifier}
+              </p>
+            </li>
+            <li>
+              <p>
+                <span>NCR ID: </span> {singleContract?.ncrId}
+              </p>
+            </li>
             <li className="view-customer">
               <p>
                 <span>Customer: </span>
