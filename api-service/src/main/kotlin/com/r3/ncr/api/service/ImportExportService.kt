@@ -25,7 +25,7 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
                               private val assetGeotagScanBulkImporter: AssetGeotagScanBulkImporter,
                               private val assetClassServiceMapBulkImporter: AssetClassServiceMapBulkImporter) : ImportExportService {
 
-    private val logger: Logger = LoggerFactory.getLogger(ImportExportService::class.java)
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     override fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
 

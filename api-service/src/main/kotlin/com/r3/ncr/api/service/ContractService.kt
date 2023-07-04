@@ -233,8 +233,19 @@ class StubContractService(
 
     private val contractHistoryMap: MutableMap<UUID, MutableList<ContractHistoryDto>> = HashMap()
 
-    override fun getContractById(contractId: String): ContractDto =
-        contractRepository.findById(contractId).get().toContractDto()
+    override fun getContractById(contractId: String): ContractDto {
+        val contract = contractRepository.findById(contractId).get()
+        val assetIdItemInstanceMap =
+            assetRepository.findIdAndItemInstanceByIds(contract.assets.mapNotNull { it.assetId })
+                .associateBy({ it[0] as String }, { it[1] as String })
+        val updatedContractAssets = contract.assets.map { contractAssets ->
+            contractAssets.copy(
+                itemInstanceNbr = assetIdItemInstanceMap[contractAssets.assetId]
+            )
+        }.toMutableSet()
+        return contract.copy(assets = updatedContractAssets).toContractDto()
+    }
+
 
     override fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto> {
         val contractPage =
@@ -255,7 +266,7 @@ class StubContractService(
         var removedServices: List<String>? = null
         val customer: CustomerDto? = contract.customer?.toCustomerDto()
 
-        val contractId = contract.id?: UUID.randomUUID().toString()
+        val contractId = contract.id ?: UUID.randomUUID().toString()
 
         val oldContract = contractRepository.findByContractId(contractId)
         if (oldContract != null) {

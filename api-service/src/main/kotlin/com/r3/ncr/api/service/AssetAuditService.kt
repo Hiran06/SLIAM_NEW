@@ -60,7 +60,6 @@ class AssetAuditServiceImpl(
 
     private fun auditAsset(assetId: String): String {
         try {
-            performMissingDataAudit(assetId)
             val activeContractId = findOrResolveActiveContract(assetId)
             if (!activeContractId.isNullOrBlank()) {
                 val contractAssets = contractAssetsRepository.findByAssetAndContractAndStatus(
@@ -234,7 +233,15 @@ class AssetAuditServiceImpl(
     }
 
     private fun performActionRequiredAudit(assetId: String) {
+        performMissingDataAudit(assetId)
         val asset: Asset = assetRepository.findById(assetId).get()
+        //ActionRequired cases: missing Attribute, location Mismatched, new location scanned, require Contract
+        val actionRequired =
+            !(asset.missingAttributes.isNullOrBlank() && !asset.locationMismatched && !asset.newLocationScan && !asset.requireContract)
+        assetRepository.updateActionRequired(assetId, actionRequired)
+    }
+
+    private fun performServiceMismatchCheck(asset: Asset){
         if (asset.latestActiveContract != null) {
             val assetServices = asset.entitlements.map { it.serviceNbr }.toList().distinct()
             val mismatchedContract: MutableList<String> = mutableListOf()
@@ -247,19 +254,13 @@ class AssetAuditServiceImpl(
 
             if (mismatchedContract.isNotEmpty()) {
                 assetRepository.setServiceMismatchAndContractAndActionRequired(
-                    assetId,
+                    asset.id!!,
                     mismatchedContract.joinToString(separator = ","),
                     serviceMismatched = true,
                     actionRequired = true
                 )
             }
         }
-
-        //ActionRequired cases: missing Attribute, location Mismatched, new location scanned, require Contract
-        val actionRequired =
-            !(asset.missingAttributes.isNullOrBlank() && !asset.locationMismatched && !asset.newLocationScan && !asset.requireContract)
-        assetRepository.updateActionRequired(assetId, actionRequired)
-
     }
 
     override fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String) {

@@ -26,8 +26,6 @@ import java.time.LocalDateTime
 
 @Component
 class AssetClassServiceMapBulkImporter(
-    private val assetRepository: AssetRepository,
-    private val customerRepository: CustomerRepository,
     private val assetClassServiceMapRepository: AssetClassServiceMapRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -141,8 +139,6 @@ class AssetClassServiceMapBulkImporter(
                     fieldName = "Coverage", mandatory = false, maxLen = 15
                 )
             ).filter { it.message.isNotEmpty() }.joinToString { it.message })
-            customerRepository.findByCustomerNbr(csvRecord.get(CustomerNbr))
-                ?: errorMessage.append("Customer doesn't exist")
         } catch (e: Exception) {
             throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())
         }
