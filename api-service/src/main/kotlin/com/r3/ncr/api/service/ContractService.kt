@@ -190,7 +190,11 @@ class ContractServiceImpl(
                 )
             } else {
                 asset = asset.copy(
-                    latestActiveContract = null,
+                    latestActiveContract = asset.latestActiveContract?.let {
+                        if (it.status == ContractStatus.ACTIVE) {
+                            it
+                        } else null
+                    },
                     requireContract = false,
                     contractUpdated = false,
                     updateFrozen = false

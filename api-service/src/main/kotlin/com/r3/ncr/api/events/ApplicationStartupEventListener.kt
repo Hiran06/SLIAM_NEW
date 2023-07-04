@@ -56,19 +56,19 @@ class ApplicationStartupEventListener(
 
         val resources = loadResources("classpath*:class-service-map/*.csv")
         resources?.map { serviceClassResources ->
-            uploadServiceClassFile(fileStorageLocation, serviceClassResources.file.toPath())
+            uploadServiceClassFile(fileStorageLocation, serviceClassResources)
         }
     }
 
-    private fun uploadServiceClassFile(baseStorageLocation: Path, sourcePath: Path){
-        logger.info("ServiceClassMapping File Import Started")
+    private fun uploadServiceClassFile(baseStorageLocation: Path, sourcePath: Resource){
+        logger.info("ServiceClassMapping File Import Started "+sourcePath.filename)
         val sourceFileName =
-            FilenameUtils.getBaseName(sourcePath.fileName.toString()) + "-" + System.currentTimeMillis() + "." + FilenameUtils.getExtension(sourcePath.fileName.toString())
+            FilenameUtils.getBaseName(sourcePath.filename) + "-" + System.currentTimeMillis() + "." + FilenameUtils.getExtension(sourcePath.filename)
 
         // Copy file to the target location (Replacing existing file with the same name)
         val targetSourcePath = baseStorageLocation.resolve(sourceFileName)
         val persistImportFile = targetSourcePath.toFile()
-        sourcePath.copyTo(targetSourcePath)
+        Files.copy(sourcePath.inputStream, targetSourcePath)
 
         val summaryFileName =
             FilenameUtils.getBaseName(persistImportFile.name) + "_Summary" + "." + FilenameUtils.getExtension(

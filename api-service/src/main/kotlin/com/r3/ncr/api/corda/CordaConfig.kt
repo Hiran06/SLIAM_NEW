@@ -1,6 +1,5 @@
 package com.r3.ncr.api.corda
 
-import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import org.springframework.beans.factory.annotation.Autowired
