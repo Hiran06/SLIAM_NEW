@@ -18,6 +18,7 @@ import {
   Input,
   Steps,
   notification,
+  Divider,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import Dragger from 'antd/lib/upload/Dragger';
@@ -527,10 +528,10 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
   return (
     <>
       <Row gutter={20}>
-        <Col md={12} lg={24} xl={9}>
+        <Col md={12} lg={24} xl={7}>
           {contextHolder}
           <Card
-            title="SliAM Uploader"
+            title="Uploader"
             style={{ marginBottom: 32 }}
             extra={
               <Tooltip title="Click to perform data refresh">
@@ -545,50 +546,13 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
               </Tooltip>
             }
           >
-            {auth.roles?.includes('ncr-admin') ? (
-              <>
-                <Steps
-                  current={currentStep}
-                  size="small"
-                  direction="vertical"
-                  onChange={onChange}
-                  items={[
-                    {
-                      title: 'Customer Site Data',
-                    },
-                    {
-                      title: 'Base Asset',
-                    },
-                    {
-                      title: 'Geo Tag Data',
-                    },
-                    {
-                      title: 'CFS/MCN Data Extract',
-                    },
-                  ]}
-                />
-                <div className="flex justify-between ">
-                  {currentStep > 0 && (
-                    <Button
-                      type="default"
-                      style={{ margin: '0 8px' }}
-                      onClick={() => prev()}
-                    >
-                      Previous
-                    </Button>
-                  )}
-                  {currentStep >= 0 && (
-                    <Button type="primary" onClick={() => next()}>
-                      Next
-                    </Button>
-                  )}
-                </div>
-              </>
-            ) : (
+            <>
               <Steps
                 current={currentStep}
+                progressDot
                 size="small"
                 direction="vertical"
+                onChange={onChange}
                 items={[
                   {
                     title: 'Customer Site Data',
@@ -604,9 +568,29 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
                   },
                 ]}
               />
-            )}
+              <div
+                className={`flex ${
+                  currentStep === 0 ? 'justify-end' : 'justify-between'
+                } `}
+              >
+                {currentStep > 0 && (
+                  <Button
+                    type="default"
+                    style={{ margin: '0 8px' }}
+                    onClick={() => prev()}
+                  >
+                    Previous
+                  </Button>
+                )}
+                {currentStep >= 0 && currentStep < 3 ? (
+                  <Button type="primary" onClick={() => next()}>
+                    Next
+                  </Button>
+                ) : null}
+              </div>
+            </>
+            <Divider />
             <br />
-
             <>
               <h3
                 style={{
@@ -630,7 +614,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
             </>
           </Card>
         </Col>
-        <Col md={12} lg={24} xl={15}>
+        <Col md={12} lg={24} xl={17}>
           <Card title="Current Uploads" style={{ marginBottom: 22 }}>
             <Table
               columns={columns}

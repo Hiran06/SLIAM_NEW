@@ -2,6 +2,7 @@ import { type } from 'os';
 
 import React, { useState, useEffect } from 'react';
 
+import { ClockCircleOutlined } from '@ant-design/icons';
 import {
   Card,
   Col,
@@ -67,7 +68,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   tab,
 }) => {
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(5);
 
   const { data: assetHistory, isLoading } = useQuery(
     ['assetHistory', page, pageSize, singleAsset],
@@ -248,7 +249,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
     if (status === 'Initialized') {
       return (
         <Timeline.Item>
-          <strong>Status:</strong> <Tag color="blue"> Asset Initialized</Tag>
+          <strong>Status:</strong> <Tag color="green"> Asset Initialized</Tag>
         </Timeline.Item>
       );
     }
@@ -269,7 +270,7 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
     if (status === 'Updated') {
       return (
         <Timeline.Item>
-          <strong>Status:</strong> <Tag color="green">Updated</Tag>
+          <strong>Status:</strong> <Tag color="blue">Updated</Tag>
         </Timeline.Item>
       );
     }
@@ -283,158 +284,157 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
             className="added-services"
             loading={isLoading}
             pagination={{
-              defaultPageSize: 10,
+              defaultPageSize: 5,
               total: Number(assetHistory?.headers['x-total-count']),
-              pageSizeOptions: ['10', '20', '50', '100'],
+              pageSizeOptions: ['5', '10', '25', '50'],
               showSizeChanger: true,
+              onChange: (pageList: any, pageSizeList: any) => {
+                setPage(pageList - 1);
+                setPageSize(pageSizeList);
+              },
             }}
           >
             {assetHistory?.data.map((historyItem: AssetHistoryType) => (
-              <Collapse
-                onChange={onChange}
-                key={historyItem.historyStateId + historyItem.updatedAt}
+              <Timeline
+                className="status-list snaps"
+                mode="alternate"
+                key={historyItem.historyStateId}
               >
-                <Panel
-                  header={`Asset - ${convertDate(historyItem.updatedAt)}`}
-                  key={historyItem.historyStateId}
-                  extra={<Tag color="green">{historyItem.historyStateId}</Tag>}
-                >
-                  <Row>
-                    <Col span={24}>
-                      <List className="object-snaps snaps" loading={isLoading}>
-                        <List.Item>
-                          <Timeline className="status-list" mode="alternate">
-                            {historyStatus(historyItem.status)}
-                            {/* {historyItem.atDestination && (
+                {historyStatus(historyItem.status)}
+                {/* {historyItem.atDestination && (
                               <Timeline.Item>
                                 <strong>At Destination:</strong>{' '}
                                 <Tag color="green">Yes</Tag>
                               </Timeline.Item>
                             )} */}
 
-                            {historyItem.contractUpdated && (
-                              <Timeline.Item>
-                                <strong>Contract Updated:</strong>{' '}
-                                <Tag color="green">Yes</Tag>
-                              </Timeline.Item>
-                            )}
-                            {historyItem.locationUpdated && (
-                              <Timeline.Item>
-                                <span>
-                                  <strong>Location Updated:</strong>{' '}
-                                  <Tag color="green">Yes</Tag>
-                                  {!historyItem.autoUpdated ? (
-                                    <Tag color="blue">Auto Updated</Tag>
-                                  ) : (
-                                    <Tag color="purple">Manual</Tag>
-                                  )}
-                                </span>
-                                <p>
-                                  {' '}
-                                  <span>
-                                    <strong>Ncr Id:</strong>
-                                    {historyItem.site.ncrSiteId}
-                                  </span>
-                                  <br />
-                                  <span>
-                                    <strong>Site Name:</strong>
-                                    {historyItem.site.name}
-                                  </span>
-                                </p>
-                              </Timeline.Item>
-                            )}
-                            {historyItem.ownerUpdated && (
-                              <Timeline.Item>
-                                <strong>Owner Updated:</strong>{' '}
-                                <Tag color="green">Yes</Tag>
-                                <p>
-                                  {' '}
-                                  <span>
-                                    <strong>Customer Nbr:</strong>
-                                    {historyItem.customer.customerNbr}
-                                  </span>
-                                  <br />
-                                  <span>
-                                    <strong>Customer Name:</strong>
-                                    {historyItem.customer.customerName}
-                                  </span>
-                                </p>
-                              </Timeline.Item>
-                            )}
+                {historyItem.contractUpdated && (
+                  <Timeline.Item>
+                    <strong>Contract Updated:</strong>{' '}
+                    <Tag color="green">Yes</Tag>
+                  </Timeline.Item>
+                )}
+                {historyItem.locationUpdated && (
+                  <Timeline.Item>
+                    <span>
+                      <strong>Location Updated:</strong>{' '}
+                      <Tag color="green">Yes</Tag>
+                      {!historyItem.autoUpdated ? (
+                        <Tag color="blue">Auto Updated</Tag>
+                      ) : (
+                        <Tag color="purple">Manual</Tag>
+                      )}
+                    </span>
+                    <p>
+                      {' '}
+                      <span>
+                        <strong>Ncr Id: </strong>
+                        {historyItem.site.ncrSiteId}
+                      </span>
+                      <br />
+                    </p>
+                  </Timeline.Item>
+                )}
+                {historyItem.ownerUpdated && (
+                  <Timeline.Item>
+                    <strong>Owner Updated:</strong> <Tag color="green">Yes</Tag>
+                    <p>
+                      {' '}
+                      <span>
+                        <strong>Customer Nbr:</strong>
+                        {historyItem.customer.customerNbr}
+                      </span>
+                      <br />
+                      <span>
+                        <strong>Customer Name:</strong>
+                        {historyItem.customer.customerName}
+                      </span>
+                    </p>
+                  </Timeline.Item>
+                )}
 
-                            {historyItem.serviceUpdated && (
-                              <Timeline.Item>
-                                <span>
-                                  <strong>Entitlement Updated:</strong>{' '}
-                                  <Tag color="green">Yes</Tag>
-                                  {!historyItem.autoUpdated ? (
-                                    <Tag color="blue">Auto Updated</Tag>
-                                  ) : (
-                                    <Tag color="purple">Manual</Tag>
-                                  )}
-                                </span>
-
-                                <Collapse
-                                  onChange={onChange}
-                                  className="service-panel"
-                                  key={
-                                    historyItem.historyStateId +
-                                    historyItem.updatedAt
-                                  }
-                                >
-                                  <Panel
-                                    header="Service Updates"
-                                    key={historyItem.actionOwner.commonName}
-                                  >
-                                    <Row>
-                                      <Col span={12}>
-                                        <div className="service-list">
-                                          <List
-                                            header={<div>Added</div>}
-                                            className="added-services"
-                                            bordered
-                                            dataSource={
-                                              historyItem.addedServices
-                                            }
-                                            renderItem={(item: any) => (
-                                              <List.Item>{item}</List.Item>
-                                            )}
-                                          />
-                                        </div>
-                                      </Col>
-                                      <Col span={12}>
-                                        <div className="service-list">
-                                          <List
-                                            header={<div>Removed</div>}
-                                            className="removed-services"
-                                            bordered
-                                            dataSource={
-                                              historyItem.removedServices
-                                            }
-                                            renderItem={(item: any) => (
-                                              <List.Item>{item}</List.Item>
-                                            )}
-                                          />
-                                        </div>
-                                      </Col>
-                                    </Row>
-                                  </Panel>
-                                </Collapse>
-                              </Timeline.Item>
-                            )}
-                            {historyItem.retired && (
-                              <Timeline.Item>
-                                <strong>Retired:</strong>{' '}
-                                <Tag color="green">Yes</Tag>
-                              </Timeline.Item>
-                            )}
-                          </Timeline>
-                        </List.Item>
-                      </List>
-                    </Col>
-                  </Row>
-                </Panel>
-              </Collapse>
+                {historyItem.serviceUpdated && (
+                  <Timeline.Item>
+                    <span>
+                      <strong>Entitlement Updated:</strong>{' '}
+                      <Tag color="green">Yes</Tag>
+                      {!historyItem.autoUpdated ? (
+                        <Tag color="blue">Auto Updated</Tag>
+                      ) : (
+                        <Tag color="purple">Manual</Tag>
+                      )}
+                    </span>
+                    <br />
+                    <br />
+                    <Collapse
+                      onChange={onChange}
+                      className="service-panel"
+                      key={historyItem.historyStateId + historyItem.updatedAt}
+                    >
+                      <Panel
+                        header="Service Updates"
+                        key={historyItem.actionOwner.commonName}
+                      >
+                        <div className="service-history-lists">
+                          {historyItem.addedServices.length !== 0 && (
+                            <div className="service-list">
+                              <List
+                                header={<div>Added</div>}
+                                className="added-services"
+                                bordered
+                                dataSource={historyItem.addedServices}
+                                renderItem={(item: any) => (
+                                  <List.Item>{item}</List.Item>
+                                )}
+                              />
+                            </div>
+                          )}
+                          {historyItem.removedServices.length !== 0 && (
+                            <div className="service-list">
+                              <List
+                                header={<div>Removed</div>}
+                                className="removed-services"
+                                bordered
+                                dataSource={historyItem.removedServices}
+                                renderItem={(item: any) => (
+                                  <List.Item>{item}</List.Item>
+                                )}
+                              />
+                            </div>
+                          )}
+                          {historyItem.services.length !== 0 && (
+                            <div className="service-list">
+                              <List
+                                header={<div>Active</div>}
+                                className="current-services"
+                                bordered
+                                dataSource={historyItem.services}
+                                renderItem={(item: any) => (
+                                  <List.Item>{item}</List.Item>
+                                )}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </Panel>
+                    </Collapse>
+                  </Timeline.Item>
+                )}
+                {historyItem.retired && (
+                  <Timeline.Item>
+                    <strong>Retired:</strong> <Tag color="green">Yes</Tag>
+                  </Timeline.Item>
+                )}
+                <Timeline.Item
+                  color="#000000d9"
+                  dot={<ClockCircleOutlined style={{ fontSize: '16px' }} />}
+                >
+                  <strong>Date:</strong>{' '}
+                  <Tag color="default">
+                    {convertDate(historyItem.updatedAt)}
+                  </Tag>
+                </Timeline.Item>
+              </Timeline>
             ))}
           </List>
           {/* <Table

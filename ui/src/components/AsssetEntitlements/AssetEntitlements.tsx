@@ -143,6 +143,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
             rowKey={(record) => record.id!}
             dataSource={singleAsset?.services}
             pagination={false}
+            loading={isLoadingEntitlements}
           />
           {entitlementsHistory?.data.length !== 0 ? (
             <List

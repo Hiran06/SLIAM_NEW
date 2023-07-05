@@ -25,13 +25,11 @@ import { convertDate } from '../../utils/ConvertDate';
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 interface ContractEntitlementsProps {
-  contractId?: string;
   contractServices: any;
 }
 const { Panel } = Collapse;
 
 const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
-  contractId,
   contractServices,
 }) => {
   const [page, setPage] = useState(0);
@@ -43,7 +41,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
   const [dateId, setDateId] = useState('');
   const [api, contextHolder] = notification.useNotification();
   const queryClient = useQueryClient();
-
+  const contractID: string = window.location.pathname.split('/').pop()!;
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -54,8 +52,6 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
       description,
     });
   };
-
-  console.log('contractServices', contractId);
 
   const columns: ColumnsType<ServiceType> = [
     {
@@ -101,8 +97,8 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
   ];
 
   const { data: entitlementsHistory, isLoading: isLoadingEntitlements } =
-    useQuery(['currentEntitlements', contractId, page, pageSize, filter], () =>
-      ContractService.getContractHistory(contractId!, page, pageSize, filter)
+    useQuery(['currentEntitlements', contractID, page, pageSize, filter], () =>
+      ContractService.getContractHistory(contractID, page, pageSize, filter)
     );
 
   const onChange = (key: string | string[]) => {

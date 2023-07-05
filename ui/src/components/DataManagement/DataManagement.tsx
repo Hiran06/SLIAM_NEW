@@ -14,7 +14,7 @@ const { Dragger } = Upload;
 const DataManagement = () => {
   const items: TabsProps['items'] = [
     {
-      label: 'SliAM Uploader',
+      label: 'Uploader',
       key: 'sliamUploader',
       children: <SliamUploader />,
     },
@@ -24,7 +24,7 @@ const DataManagement = () => {
     //   children: <Downloader />,
     // },
     {
-      label: 'Uploads History',
+      label: 'Upload History',
       key: 'upload-history',
       children: <CSVUploads />,
     },

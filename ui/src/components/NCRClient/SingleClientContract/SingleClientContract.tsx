@@ -17,8 +17,10 @@ import {
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 import './SingleClientContract.scss';
+import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
+import ContractService from '../../../APIServices/ContractService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -64,87 +66,31 @@ const SingleClientContract = () => {
       label: 'Entitlements',
       key: 'services',
       children: (
-        <ContractEntitlements
-          contractId={singleContract?.id}
-          contractServices={serviceData}
-        />
+        <ContractEntitlements contractServices={singleContract?.services} />
       ),
     },
     {
       label: 'Assets',
       key: 'assets',
       children: (
-        <ContractAssets
-          assetData={singleContract?.assets}
-          mismatchedData={assetMismatchData}
-          verifiedData={assetVerifiedData}
-          isCustomer
-        />
+        <ContractAssets assetData={singleContract?.assets} isCustomer />
       ),
     },
   ];
-  const sortMismatchedData = (data: AssetType[]) => {
-    const newMismatch: AssetType[] = [];
-    const newVerified: AssetType[] = [];
-    for (let i = 0; i < data?.length; i += 1) {
-      if (data[i]?.site?.siteStatus === 'LocationMismatch') {
-        newMismatch.push(data[i]);
-      } else {
-        newVerified.push(data[i]);
-      }
-    }
-    setAssetMismatchData(newMismatch);
-    setAssetVerifiedData(newVerified);
-  };
 
-  const fetchAssetTableData = async (pageParams: any, filters?: any) => {
-    setLoadingTable(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/assets?contractId=${contractID}`,
-        params: {
-          filters,
-          page: pageParams!.current - 1,
-          size: pageParams?.pageSize,
-        },
-      }).then((response) => {
-        setAssetData(response.data);
-        sortMismatchedData(response.data);
-        setTableParams({
-          pagination: {
-            current: pageParams!.current - 1,
-            pageSize: pageParams?.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      });
-    } catch (error: any) {
-      console.log(error);
+  const { refetch } = useQuery(
+    ['singleContract', contractID, singleContract],
+    () => ContractService.getContractById(contractID),
+    {
+      onSuccess: (res) => {
+        setSingleContract(res.data);
+      },
     }
-  };
-
-  const fetchContractData = async () => {
-    setLoadingAssets(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `contracts/${contractID}`,
-      }).then((response) => {
-        setServiceData(response.data.services);
-        setSingleContract(response.data);
-        setLoadingAssets(false);
-      });
-    } catch (error) {
-      setLoadingAssets(false);
-      console.log(error);
-    }
-  };
+  );
 
   useEffect(() => {
-    fetchContractData();
-    // fetchAssetTableData(tableParams.pagination);
-  }, []);
+    refetch();
+  }, [contractID]);
 
   const convertDate = (date: any) => {
     const datetime = new Date(date);

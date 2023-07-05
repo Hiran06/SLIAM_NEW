@@ -10,21 +10,15 @@ import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
 interface ContractAssetsProps {
   assetData?: any;
-  mismatchedData?: any;
-  verifiedData?: any;
   isCustomer?: boolean;
 }
 
 const ContractAssets: React.FC<ContractAssetsProps> = ({
   assetData,
-  mismatchedData,
-  verifiedData,
   isCustomer,
 }) => {
   const location = useLocation();
   const lastSegment = location.pathname.split('/')[3];
-  const navigate = useNavigate();
-  const { singleClient } = useClient();
 
   return (
     <Card title="Assets">

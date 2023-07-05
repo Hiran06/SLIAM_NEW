@@ -18,8 +18,10 @@ import {
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 import './SingleContract.scss';
+import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
+import ContractService from '../../../APIServices/ContractService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -39,23 +41,10 @@ const SingleContract = () => {
   const [singleContract, setSingleContract] = useState<ContractType>()!;
   const contractID: string = window.location.pathname.split('/').pop()!;
 
-  const [loadingAssets, setLoadingAssets] = useState(false);
-  const [assetData, setAssetData] = useState<AssetType[]>([]);
-  const [assetMismatchData, setAssetMismatchData] = useState<AssetType[]>([]);
-  const [assetVerifiedData, setAssetVerifiedData] = useState<AssetType[]>([]);
-  const [serviceData, setServiceData] = useState<ServiceType[]>([]);
-  const [contractService, setContractService] = useState<ServiceType>();
   const [current, setCurrent] = useState('');
-  const axiosPrivate = useAxiosPrivate();
-  const [api, contextHolder] = notification.useNotification();
+
   const navigate = useNavigate();
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
-  const [loadingTable, setLoadingTable] = useState(false);
+
   const onChange = (e: any) => {
     setCurrent(e.key);
   };
@@ -65,86 +54,29 @@ const SingleContract = () => {
       label: 'Entitlements',
       key: 'services',
       children: (
-        <ContractEntitlements
-          contractId={singleContract?.id}
-          contractServices={singleContract?.services}
-        />
+        <ContractEntitlements contractServices={singleContract?.services} />
       ),
     },
     {
       label: 'Assets',
       key: 'assets',
-      children: (
-        <ContractAssets
-          assetData={singleContract?.assets!}
-          mismatchedData={assetMismatchData}
-          verifiedData={assetVerifiedData}
-        />
-      ),
+      children: <ContractAssets assetData={singleContract?.assets!} />,
     },
   ];
-  const sortMismatchedData = (data: AssetType[]) => {
-    const newMismatch: AssetType[] = [];
-    const newVerified: AssetType[] = [];
-    for (let i = 0; i < data?.length; i += 1) {
-      if (data[i]?.site?.siteStatus === 'LocationMismatch') {
-        newMismatch.push(data[i]);
-      } else {
-        newVerified.push(data[i]);
-      }
-    }
-    setAssetMismatchData(newMismatch);
-    setAssetVerifiedData(newVerified);
-  };
 
-  // const fetchAssetTableData = async (pageParams: any, filters?: any) => {
-  //   setLoadingTable(true);
-  //   try {
-  //     axiosPrivate({
-  //       method: 'GET',
-  //       url: `/assets?contractId=${contractID}`,
-  //       params: {
-  //         filters,
-  //         page: pageParams!.current - 1,
-  //         size: pageParams?.pageSize,
-  //       },
-  //     }).then((response) => {
-  //       setAssetData(response.data);
-  //       sortMismatchedData(response.data);
-  //       setTableParams({
-  //         pagination: {
-  //           current: pageParams!.current - 1,
-  //           pageSize: pageParams?.pageSize,
-  //           total: Number(response.headers['x-total-count']),
-  //         },
-  //       });
-  //     });
-  //   } catch (error: any) {
-  //     console.log(error);
-  //   }
-  // };
-
-  const fetchContractData = async () => {
-    setLoadingAssets(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `contracts/${contractID}`,
-      }).then((response) => {
-        setServiceData(response.data.services);
-        setSingleContract(response.data);
-        setLoadingAssets(false);
-      });
-    } catch (error) {
-      setLoadingAssets(false);
-      console.log(error);
+  const { refetch } = useQuery(
+    ['singleContract', contractID, singleContract],
+    () => ContractService.getContractById(contractID),
+    {
+      onSuccess: (res) => {
+        setSingleContract(res.data);
+      },
     }
-  };
+  );
 
   useEffect(() => {
-    fetchContractData();
-    // fetchAssetTableData(tableParams.pagination);
-  }, []);
+    refetch();
+  }, [contractID]);
 
   const convertDate = (date: any) => {
     const datetime = new Date(date);

@@ -71,4 +71,5 @@ export type AssetHistoryType = {
   contractUpdated: boolean;
   serviceUpdated: boolean;
   ownerUpdated: boolean;
+  services: string[];
 };

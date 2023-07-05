@@ -214,19 +214,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  // const { data: contracts, isLoading } = useQuery(
-  //   ['contracts', page, size, filters],
-  //   () =>
-  //     axiosPrivate({
-  //       method: 'GET',
-  //       url: '/contracts',
-  //       params: {
-  //         page,
-  //         size,
-  //       },
-  //     })
-  // );
-
   const { data: contracts, isLoading } = useQuery(
     ['contracts', page, size, filters],
     () => ContractService.getContracts(page, size, filters)
@@ -234,6 +221,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
 
   const handleSearch = (e: any) => {
     const encodedValue = encodeURIComponent(e.trim());
+    console.log(encodedValue);
     setFilters(`${searchField}=${encodedValue}`);
   };
 
