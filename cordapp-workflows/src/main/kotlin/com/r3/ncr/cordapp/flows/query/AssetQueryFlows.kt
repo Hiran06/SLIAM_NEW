@@ -40,8 +40,8 @@ object AssetQueryFlows {
     @StartableByRPC
     class GetOpenProposalsByAssetIdAndCustomerIdAndAction(
         private val assetId: String,
-        private val customerId: String,
-        private val action: AssetProposalAction?
+        private val customerId: String? = null,
+        private val action: AssetProposalAction? = null
     ) : FlowLogic<FlowResult<List<AssetProposalState>?>>() {
         @Suspendable
         override fun call(): FlowResult<List<AssetProposalState>?> {

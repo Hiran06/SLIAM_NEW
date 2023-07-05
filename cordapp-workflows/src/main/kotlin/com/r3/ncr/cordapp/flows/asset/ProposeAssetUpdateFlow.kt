@@ -87,7 +87,7 @@ object ProposeAssetUpdateFlow {
             val txBuilder = TransactionBuilder(notary)
             txBuilder.addInputState(inputAssetStateAndRef)
             txBuilder.addOutputState(outputAssetState, AssetContract.ID)
-            txBuilder.addOutputState(updateProposalState, AssetContract.ID)
+            txBuilder.addOutputState(updateProposalState, AssetProposalContract.ID)
             txBuilder.addCommand(
                 Command(
                     AssetProposalContract.Commands.ProposeUpdate(),

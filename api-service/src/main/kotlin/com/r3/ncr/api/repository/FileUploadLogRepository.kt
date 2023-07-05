@@ -16,6 +16,8 @@ interface FileUploadLogRepository : JpaRepository<FileUploadLog, String?>, JpaSp
 
     fun findAllByFileType(fileType: FileType): List<FileUploadLog>
 
+    fun findBySrcCheckSumAndFileType(srcCheckSum: String, fileType: FileType): List<FileUploadLog>?
+
     @Modifying
     @Transactional
     @Query("update FileUploadLog set progressStatus = :progressStatus, successCount=:successCount, failedCount=:failedCount, executionTime=:executionTime, summaryCheckSum=:summaryCheckSum where id = :fileId")

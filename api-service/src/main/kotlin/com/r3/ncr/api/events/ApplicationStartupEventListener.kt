@@ -3,11 +3,12 @@ package com.r3.ncr.api.events
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.model.FileUploadLog
+import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.ImportExportService
 import com.r3.ncr.api.utils.ImpexUtil
-import net.corda.core.internal.createFile
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -30,6 +31,7 @@ import java.time.format.DateTimeFormatter
 @Component
 class ApplicationStartupEventListener(
     private val fileUploadLogService: FileUploadLogService,
+    private val fileUploadLogRepository: FileUploadLogRepository,
     private val importExportService: ImportExportService,
     private val resourceLoader: ResourceLoader
 ) : ApplicationListener<ContextRefreshedEvent> {
@@ -44,7 +46,7 @@ class ApplicationStartupEventListener(
         processServiceClassMappingImport()
     }
 
-    private fun processServiceClassMappingImport(){
+    private fun processServiceClassMappingImport() {
         val fileStorageLocation = Paths.get(
             "$downloadDir/${FileType.AssetClassServiceMap.name}/"
                     + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM"))
@@ -54,14 +56,23 @@ class ApplicationStartupEventListener(
 
         val resources = loadResources("classpath*:class-service-map/*.csv")
         resources?.map { serviceClassResources ->
-            uploadServiceClassFile(fileStorageLocation, serviceClassResources)
+            val checkSum = ImpexUtil.getCheckSum(serviceClassResources.inputStream)
+            val fileUploadLogList =
+                fileUploadLogRepository.findBySrcCheckSumAndFileType(checkSum, FileType.AssetClassServiceMap)
+            if (fileUploadLogList.isNullOrEmpty()) {
+                uploadServiceClassFile(fileStorageLocation, serviceClassResources)
+            } else {
+                logger.info("ServiceClassMapping File already uploaded: Skipping file " + serviceClassResources.filename)
+            }
         }
     }
 
-    private fun uploadServiceClassFile(baseStorageLocation: Path, sourcePath: Resource){
-        logger.info("ServiceClassMapping File Import Started "+sourcePath.filename)
+    private fun uploadServiceClassFile(baseStorageLocation: Path, sourcePath: Resource) {
+        logger.info("ServiceClassMapping File Import Started " + sourcePath.filename)
         val sourceFileName =
-            FilenameUtils.getBaseName(sourcePath.filename) + "-" + System.currentTimeMillis() + "." + FilenameUtils.getExtension(sourcePath.filename)
+            FilenameUtils.getBaseName(sourcePath.filename) + "-" + System.currentTimeMillis() + "." + FilenameUtils.getExtension(
+                sourcePath.filename
+            )
 
         // Copy file to the target location (Replacing existing file with the same name)
         val targetSourcePath = baseStorageLocation.resolve(sourceFileName)
@@ -89,7 +100,13 @@ class ApplicationStartupEventListener(
             )
         )
 
-        val executionResponse: ImportExecutionResponse = importExportService.performImport("system", FileType.AssetClassServiceMap, persistImportFile, summaryFile, saveFile.id!!)
+        val executionResponse: ImportExecutionResponse = importExportService.performImport(
+            "system",
+            FileType.AssetClassServiceMap,
+            persistImportFile,
+            summaryFile,
+            saveFile.id!!
+        )
         logger.info("ServiceClassMapping File Import Execution Response: $executionResponse")
         fileUploadLogService.updateProgressStatus(
             saveFile.id,

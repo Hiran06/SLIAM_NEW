@@ -24,10 +24,9 @@ object UpdateAssetFlow {
             logger.info("Initiating UpdateAssetFlow")
             val repository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val inputAssetStateAndRef = repository.findStateAndRefByAssetId(UUID.fromString(assetId))
-                ?: return FlowResult.Error(
-                    statusCode = StatusCode.NO_SUCH_ASSET,
-                    msg = StatusCode.NO_SUCH_ASSET.resolveMessage(assetId)
+            val inputAssetStateAndRef =
+                repository.findStateAndRefByAssetId(UUID.fromString(assetId)) ?: return FlowResult.Error(
+                    statusCode = StatusCode.NO_SUCH_ASSET, msg = StatusCode.NO_SUCH_ASSET.resolveMessage(assetId)
                 )
             val inputAssetState = inputAssetStateAndRef.state.data
 
@@ -47,8 +46,8 @@ object UpdateAssetFlow {
             val locationUpdated = inputAssetState.siteId != assetData.siteId
             val contractUpdated =
                 assetData.isContractUpdate && !(inputAssetState.contracts.distinct() equalsIgnoreOrder assetData.contracts.distinct())
-            val serviceUpdated = assetData.isServiceUpdate &&
-                    !(inputAssetState.services.distinct() equalsIgnoreOrder assetData.services.distinct()) || (assetData.serviceReversalStateRef != null)
+            val serviceUpdated =
+                assetData.isServiceUpdate && !(inputAssetState.services.distinct() equalsIgnoreOrder assetData.services.distinct()) || (assetData.serviceReversalStateRef != null)
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
             val otherUpdated =
                 assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus || assetData.assetClass != inputAssetState.assetClass
@@ -57,13 +56,29 @@ object UpdateAssetFlow {
                 return FlowResult.Error(
                     statusCode = StatusCode.NOTHING_TO_UPDATE,
                     result = AssetIdentifier(
-                        inputAssetState.assetId,
-                        inputAssetState.linearId.id,
-                        inputAssetState.status
+                        inputAssetState.assetId, inputAssetState.linearId.id, inputAssetState.status
                     ),
                     msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
                 )
             }
+
+            val updatedServices = if (ownerUpdated) {
+                emptyList()
+            } else if (serviceUpdated) assetData.services.distinct() else inputAssetState.services.distinct()
+
+            val addedServices = if (ownerUpdated) {
+                emptyList()
+            } else if (serviceUpdated) {
+                assetData.services.distinct() - inputAssetState.services.toSet()
+            } else inputAssetState.addedServices
+
+            val removedServices = if (ownerUpdated) {
+                emptyList()
+            } else if (serviceUpdated) inputAssetState.services.distinct() - assetData.services.toSet() else inputAssetState.removedServices
+
+            val contracts = if (ownerUpdated) {
+                emptyList()
+            } else if (contractUpdated) assetData.contracts.distinct() else inputAssetState.contracts.distinct()
 
             val outputAssetState = inputAssetState.copy(
                 status = AssetStatus.Updated,
@@ -77,10 +92,10 @@ object UpdateAssetFlow {
                 atDestination = assetData.atDestination,
                 retired = assetData.retired,
                 updatedAt = serviceHub.localDateTime(),
-                services = if (serviceUpdated) assetData.services.distinct() else inputAssetState.services.distinct(),
-                addedServices = if (serviceUpdated) assetData.services.distinct() - inputAssetState.services.toSet() else emptyList(),
-                removedServices = if (serviceUpdated) inputAssetState.services.distinct() - assetData.services.toSet() else emptyList(),
-                contracts = if (contractUpdated) assetData.contracts.distinct() else inputAssetState.contracts.distinct(),
+                services = updatedServices,
+                addedServices = addedServices,
+                removedServices = removedServices,
+                contracts = contracts,
                 actionOwner = ourIdentity,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
@@ -97,21 +112,15 @@ object UpdateAssetFlow {
 
             lateinit var txBuilder: TransactionBuilder
             try {
-                txBuilder = TransactionBuilder(notary)
-                    .addInputState(inputAssetStateAndRef)
+                txBuilder = TransactionBuilder(notary).addInputState(inputAssetStateAndRef)
                     .addOutputState(outputAssetState, AssetContract.ID)
                     .addCommand(Command(AssetContract.Commands.Update(), listOf(ncr.owningKey, client.owningKey)))
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {
                 return FlowResult.Error(
-                    statusCode = StatusCode.CONTRACT_VERIFICATION_FAILURE,
-                    e = e,
-                    result = AssetIdentifier(
-                        outputAssetState.assetId,
-                        inputAssetState.linearId.id,
-                        outputAssetState.status
-                    ),
-                    args = *arrayOf("AssetContract")
+                    statusCode = StatusCode.CONTRACT_VERIFICATION_FAILURE, e = e, result = AssetIdentifier(
+                        outputAssetState.assetId, inputAssetState.linearId.id, outputAssetState.status
+                    ), args = *arrayOf("AssetContract")
                 )
             }
 
