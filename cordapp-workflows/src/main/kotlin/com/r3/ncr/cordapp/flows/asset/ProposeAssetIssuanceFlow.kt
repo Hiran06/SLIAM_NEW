@@ -120,8 +120,16 @@ object ProposeAssetIssuanceFlow {
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))
             val proposalId = finalisedTx.tx.outputsOfType<AssetProposalState>().single().linearId.id
-            val ledgerId = finalisedTx.tx.outputsOfType<AssetState>().single().linearId.id
-            return FlowResult.Success(AssetIdentifier(assetId, ledgerId, outputAsset.status, proposalId))
+            val outputAssetState = finalisedTx.tx.outputsOfType<AssetState>().single()
+            return FlowResult.Success(
+                AssetIdentifier(
+                    assetId = outputAssetState.assetId,
+                    ledgerId = outputAssetState.linearId.id,
+                    status = outputAssetState.status,
+                    contracts = outputAssetState.contracts,
+                    proposalId = proposalId
+                )
+            )
         }
     }
 

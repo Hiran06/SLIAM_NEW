@@ -142,7 +142,8 @@ data class AssetIdentifier(
     val assetId: UUID,
     val ledgerId: UUID,
     val status: AssetStatus,
-    val proposalId: UUID? = null
+    val proposalId: UUID? = null,
+    val contracts: List<ContractUniqueId>? = null
 ) {
     override fun toString(): String {
         return "AssetIdentifier(assetId=$assetId, ledgerId=$ledgerId, status=$status, proposalId=$proposalId)"

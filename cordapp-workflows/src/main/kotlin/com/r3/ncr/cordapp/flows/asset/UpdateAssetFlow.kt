@@ -125,8 +125,15 @@ object UpdateAssetFlow {
 
             // Finalising the transaction.
             val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
-            val ledgerId = finalisedTx.tx.outputsOfType<AssetState>().single().linearId.id
-            return FlowResult.Success(AssetIdentifier(outputAssetState.assetId, ledgerId, outputAssetState.status))
+            val finalizedOutputAsset = finalisedTx.tx.outputsOfType<AssetState>().single()
+            return FlowResult.Success(
+                AssetIdentifier(
+                    assetId = finalizedOutputAsset.assetId,
+                    ledgerId = finalizedOutputAsset.linearId.id,
+                    status = finalizedOutputAsset.status,
+                    contracts = finalizedOutputAsset.contracts
+                )
+            )
         }
     }
 

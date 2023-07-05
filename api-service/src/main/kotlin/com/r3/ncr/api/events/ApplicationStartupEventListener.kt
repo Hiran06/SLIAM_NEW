@@ -7,7 +7,6 @@ import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.ImportExportService
 import com.r3.ncr.api.utils.ImpexUtil
-import net.corda.core.internal.copyTo
 import net.corda.core.internal.createFile
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
@@ -20,7 +19,6 @@ import org.springframework.core.io.ResourceLoader
 import org.springframework.core.io.support.ResourcePatternUtils
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Component
-import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -76,7 +74,8 @@ class ApplicationStartupEventListener(
             )
 
         val targetSummaryPath = baseStorageLocation.resolve(summaryFileName)
-        val summaryFile = targetSummaryPath.createFile().toFile()
+        val summaryFile = targetSummaryPath.toFile()
+        summaryFile.createNewFile()
 
         val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(

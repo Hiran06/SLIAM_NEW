@@ -1,6 +1,5 @@
 package com.r3.ncr.api.service.import
 
-import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
@@ -11,7 +10,6 @@ import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.repository.*
-import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
@@ -36,11 +34,8 @@ import java.util.*
 @Component
 class McnExtractBulkImporter(
     private val contractService: ContractService,
-    private val assetService: AssetService,
     private val contractRepository: ContractRepository,
-    private val entitlementRepository: EntitlementRepository,
     private val customerRepository: CustomerRepository,
-    private val siteRepository: SiteRepository,
     private val assetRepository: AssetRepository,
     private val cachingService: CachingService
 ) : BaseBulkImporter() {

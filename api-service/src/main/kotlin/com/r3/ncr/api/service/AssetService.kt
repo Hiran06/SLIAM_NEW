@@ -9,6 +9,7 @@ import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
@@ -66,7 +67,12 @@ interface AssetService {
         assetId: String, proposalId: String, updatedBy: String, rejectionReason: String?, isCustomerInitiated: Boolean
     ): String
 
-    fun onLedgerAssetCreateUpdate(assetData: AssetData, modifiedAsset: Asset, isScanned: Boolean = false): AssetIdentifier
+    fun onLedgerAssetCreateUpdate(
+        assetData: AssetData,
+        modifiedAsset: Asset,
+        isScanned: Boolean = false
+    ): AssetIdentifier
+
     fun listHistoryByAssetIdAndFilter(
         assetId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<AssetHistoryDto>
@@ -79,6 +85,7 @@ interface AssetService {
 class AssetServiceImpl(
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
+    private val contractRepository: ContractRepository,
     private val siteRepository: SiteRepository,
     private val ncrRpcConnection: CordaRPCConnection,
     private val customerRpcConnection: CordaRPCConnection
@@ -384,27 +391,31 @@ class AssetServiceImpl(
             ncrRpcConnection.proxy.startFlowDynamic(AssetIssueUpdateFlow.Initiator::class.java, assetData)
         val flowResult = flow.returnValue.get()
         val assetIdentifier = flowResult.result
+        val updatedAsset = assetIdentifier?.let {
+            val latestActiveContract = if (!assetIdentifier.contracts.isNullOrEmpty()) {
+                val contractUniqueId = assetIdentifier.contracts!![0]
+                contractRepository.findByContractNbrAndContractModifier(
+                    contractUniqueId.contractNbr,
+                    contractUniqueId.contractModifier
+                )
+            } else null
+
+            modifiedAsset.copy(
+                id = assetIdentifier.assetId.toString(),
+                ledgerId = assetIdentifier.ledgerId.toString(),
+                status = assetIdentifier.status,
+                latestActiveContract = latestActiveContract
+            )
+        }
         when (flowResult.code) {
             StatusCode.SUCCESS.code -> {
                 logger.info("Flow succeeded for asset id ${assetIdentifier!!.assetId}")
-                assetRepository.save(
-                    modifiedAsset.copy(
-                        id = assetIdentifier.assetId.toString(),
-                        ledgerId = assetIdentifier.ledgerId.toString(),
-                        status = assetIdentifier.status
-                    )
-                )
+                assetRepository.save(updatedAsset)
             }
 
             StatusCode.NOTHING_TO_UPDATE.code -> {
                 logger.info("Flow aborted: ${flowResult.msg}")
-                assetRepository.save(
-                    modifiedAsset.copy(
-                        id = assetIdentifier!!.assetId.toString(),
-                        ledgerId = assetIdentifier.ledgerId.toString(),
-                        status = assetIdentifier.status
-                    )
-                )
+                assetRepository.save(updatedAsset)
             }
 
             StatusCode.DUPLICATE_ASSET.code -> {
@@ -418,10 +429,10 @@ class AssetServiceImpl(
             }
         }
 
-        if(isScanned){
-            assetRepository.markScanProcessRequire(listOf(assetIdentifier.assetId.toString()))
+        if (isScanned) {
+            assetRepository.markScanProcessRequire(listOf(assetIdentifier!!.assetId.toString()))
         }
-        return assetIdentifier
+        return assetIdentifier!!
     }
 
     override fun listHistoryByAssetIdAndFilter(
@@ -904,7 +915,7 @@ class StubAssetService(
             assetRepository.setLedgerId(assetId, UUID.randomUUID().toString())
         }
         assetRepository.updateStatus(assetId, status)
-        if(isScanned){
+        if (isScanned) {
             assetRepository.markScanProcessRequire(listOf(assetId))
         }
         return AssetIdentifier(UUID.fromString(modifiedAsset.id), UUID.randomUUID(), status)

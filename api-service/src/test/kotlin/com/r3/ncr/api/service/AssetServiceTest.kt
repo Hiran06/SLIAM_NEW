@@ -60,8 +60,8 @@ class AssetServiceTest {
     fun test_propose_asset_issuance_and_starts_flow() {
         val assetRepoMock: AssetRepository = mock()
         val customerRepoMock: CustomerRepository = mock()
+        val contractRepoMock: ContractRepository = mock()
         val siteRepoMock: SiteRepository = mock()
-        val eventPublisherMock: EventPublisher = mock()
 
         val asset = prepareSampleAsset()
         val mockFuture = mock<CordaFuture<FlowResult<AssetIdentifier>>> {
@@ -82,7 +82,7 @@ class AssetServiceTest {
             on { proxy } doReturn rpcMock
         }
 
-        val service = AssetServiceImpl(assetRepoMock, customerRepoMock, siteRepoMock, ncrConnMock, customerConnMock)
+        val service = AssetServiceImpl(assetRepoMock, customerRepoMock, contractRepoMock, siteRepoMock, ncrConnMock, customerConnMock)
         service.proposeAssetIssuance(asset, "unknown", false)
 
         verify(rpcMock).startFlowDynamic(MockitoHelper.anyObject<Class<ProposeAssetIssuanceFlow.Initiator>>(),
