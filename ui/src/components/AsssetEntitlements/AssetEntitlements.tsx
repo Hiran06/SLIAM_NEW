@@ -145,110 +145,114 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
             pagination={false}
             loading={isLoadingEntitlements}
           />
-          {entitlementsHistory?.data.length !== 0 ? (
-            <List
-              header={<h3>Entitlements History</h3>}
-              className="added-services"
-              loading={isLoadingEntitlements}
-              pagination={{
-                defaultPageSize: 10,
-                total: Number(entitlementsHistory?.headers['x-total-count']),
-                pageSizeOptions: ['10', '20', '50', '100'],
-                showSizeChanger: true,
-                onChange: (pageList: any, pageSizeList: any) => {
-                  setPage(pageList - 1);
-                  setPageSize(pageSizeList);
-                },
-              }}
-            >
-              {entitlementsHistory?.data?.map(
-                (entitlements: AssetMoveHistoryType) => (
-                  <Collapse
-                    onChange={onChange}
-                    key={entitlements.historyStateId + entitlements.updatedAt}
-                  >
-                    <Panel
-                      header={`Snapshot - ${convertDate(
-                        entitlements.updatedAt
-                      )}`}
-                      key={entitlements.historyStateId}
+          <br />
+          {entitlementsHistory?.data.length >= 1 ? (
+            <>
+              <Divider />
+              <h3>Entitlements History</h3>
+              <List
+                className="added-services"
+                loading={isLoadingEntitlements}
+                pagination={{
+                  defaultPageSize: 10,
+                  total: Number(entitlementsHistory?.headers['x-total-count']),
+                  pageSizeOptions: ['10', '20', '50', '100'],
+                  showSizeChanger: true,
+                  onChange: (pageList: any, pageSizeList: any) => {
+                    setPage(pageList - 1);
+                    setPageSize(pageSizeList);
+                  },
+                }}
+              >
+                {entitlementsHistory?.data?.map(
+                  (entitlements: AssetMoveHistoryType) => (
+                    <Collapse
+                      onChange={onChange}
+                      key={entitlements.historyStateId + entitlements.updatedAt}
                     >
-                      <Row>
-                        <Col span={24}>
-                          <ul className="flex  space-x-4">
-                            <li>
-                              <strong>Auto Updated:</strong>{' '}
-                              {entitlements.autoUpdated ? (
-                                <Tag color="green">Auto Updated</Tag>
-                              ) : (
-                                <Tag color="default">-</Tag>
-                              )}
-                            </li>
-                            <li>
-                              <strong>Entitlement:</strong>{' '}
-                              {entitlements.serviceUpdated ? (
-                                <Tag color="green">Entitlement Updated</Tag>
-                              ) : (
-                                <Tag color="default">-</Tag>
-                              )}
-                            </li>
-                            <li>
-                              <strong>Contract:</strong>{' '}
-                              {entitlements.contractUpdated ? (
-                                <Tag color="green">Contract Updated</Tag>
-                              ) : (
-                                <Tag color="default">-</Tag>
-                              )}
-                            </li>
-                          </ul>
-                        </Col>
-                      </Row>
-                      <div className="service-history-lists">
-                        {entitlements.addedServices.length !== 0 && (
-                          <div className="service-list">
-                            <List
-                              header={<div>Added</div>}
-                              className="added-services"
-                              bordered
-                              dataSource={entitlements.addedServices}
-                              renderItem={(item: any) => (
-                                <List.Item>{item}</List.Item>
-                              )}
-                            />
-                          </div>
-                        )}
-                        {entitlements.removedServices.length !== 0 && (
-                          <div className="service-list">
-                            <List
-                              header={<div>Removed</div>}
-                              className="removed-services"
-                              bordered
-                              dataSource={entitlements.removedServices}
-                              renderItem={(item: any) => (
-                                <List.Item>{item}</List.Item>
-                              )}
-                            />
-                          </div>
-                        )}
-                        {entitlements?.services.length !== 0 && (
-                          <div className="service-list">
-                            <List
-                              header={<div>Active</div>}
-                              className="current-services"
-                              bordered
-                              dataSource={entitlements.services}
-                              renderItem={(item: any) => (
-                                <List.Item>{item}</List.Item>
-                              )}
-                            />
-                          </div>
-                        )}
-                      </div>
-                    </Panel>
-                  </Collapse>
-                )
-              )}
-            </List>
+                      <Panel
+                        header={`Snapshot - ${convertDate(
+                          entitlements.updatedAt
+                        )}`}
+                        key={entitlements.historyStateId}
+                      >
+                        <Row>
+                          <Col span={24}>
+                            <ul className="flex  space-x-4">
+                              <li>
+                                <strong>Auto Updated:</strong>{' '}
+                                {entitlements.autoUpdated ? (
+                                  <Tag color="green">Auto Updated</Tag>
+                                ) : (
+                                  <Tag color="default">-</Tag>
+                                )}
+                              </li>
+                              <li>
+                                <strong>Entitlement:</strong>{' '}
+                                {entitlements.serviceUpdated ? (
+                                  <Tag color="green">Entitlement Updated</Tag>
+                                ) : (
+                                  <Tag color="default">-</Tag>
+                                )}
+                              </li>
+                              <li>
+                                <strong>Contract:</strong>{' '}
+                                {entitlements.contractUpdated ? (
+                                  <Tag color="green">Contract Updated</Tag>
+                                ) : (
+                                  <Tag color="default">-</Tag>
+                                )}
+                              </li>
+                            </ul>
+                          </Col>
+                        </Row>
+                        <div className="service-history-lists">
+                          {entitlements.addedServices.length !== 0 && (
+                            <div className="service-list">
+                              <List
+                                header={<div>Added</div>}
+                                className="added-services"
+                                bordered
+                                dataSource={entitlements.addedServices}
+                                renderItem={(item: any) => (
+                                  <List.Item>{item}</List.Item>
+                                )}
+                              />
+                            </div>
+                          )}
+                          {entitlements.removedServices.length !== 0 && (
+                            <div className="service-list">
+                              <List
+                                header={<div>Removed</div>}
+                                className="removed-services"
+                                bordered
+                                dataSource={entitlements.removedServices}
+                                renderItem={(item: any) => (
+                                  <List.Item>{item}</List.Item>
+                                )}
+                              />
+                            </div>
+                          )}
+                          {entitlements?.services.length !== 0 && (
+                            <div className="service-list">
+                              <List
+                                header={<div>Active</div>}
+                                className="current-services"
+                                bordered
+                                dataSource={entitlements.services}
+                                renderItem={(item: any) => (
+                                  <List.Item>{item}</List.Item>
+                                )}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </Panel>
+                    </Collapse>
+                  )
+                )}
+              </List>
+            </>
           ) : null}
         </Card>
       </Col>

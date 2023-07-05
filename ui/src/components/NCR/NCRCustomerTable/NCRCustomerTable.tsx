@@ -5,6 +5,8 @@ import React, { useEffect, useState } from 'react';
 import {
   DollarCircleOutlined,
   ExclamationCircleOutlined,
+  FileExclamationOutlined,
+  RedoOutlined,
   RightSquareOutlined,
 } from '@ant-design/icons';
 import {
@@ -57,28 +59,6 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       dataIndex: 'customerName',
       key: 'customerName',
     },
-    // {
-    //   title: 'Service MisMatch',
-    //   dataIndex: 'serviceMismatchAssetCount',
-    //   key: 'serviceMismatchAssetCount',
-    //   sortDirections: ['descend', 'ascend'],
-    //   sorter: (a, b) =>
-    //     a.serviceMismatchAssetCount! - b.serviceMismatchAssetCount!,
-    //   render: (_, record: any) => {
-    //     if (record.serviceMismatchAssetCount >= 1) {
-    //       return (
-    //         <Tag color="volcano" key={record.serviceMismatch}>
-    //           {record.serviceMismatchAssetCount} <DollarCircleOutlined />
-    //         </Tag>
-    //       );
-    //     }
-    //     return (
-    //       <Tag color="green" key={record.serviceMismatch}>
-    //         0
-    //       </Tag>
-    //     );
-    //   },
-    // },
     {
       title: 'Action Required',
       dataIndex: 'actionRequiredAssetCount',
@@ -110,7 +90,10 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       render: (_, record: any) => {
         if (record.autoMovedAssetCount >= 1) {
           return (
-            <Tag color="blue" key={record.autoMoved}>
+            <Tag
+              color="blue"
+              key={`${record.autoMovedAssetCount}-autoMovedAssetCount`}
+            >
               {record.autoMovedAssetCount} <RightSquareOutlined />
             </Tag>
           );
@@ -125,20 +108,27 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
 
     {
       title: 'Require Contract',
-      dataIndex: 'requireContractCount',
-      key: 'requireContractCount',
+      dataIndex: 'requireContractAssetCount',
+      key: 'requireContractAssetCount',
       sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) => a.requireContractCount! - b.requireContractCount!,
+      sorter: (a, b) =>
+        a.requireContractAssetCount! - b.requireContractAssetCount!,
       render: (_, record: any) => {
-        if (record.requireContractCount >= 1) {
+        if (record.requireContractAssetCount >= 1) {
           return (
-            <Tag color="volcano" key={record.requireContractCount}>
-              {record.requireContractCount} <RightSquareOutlined />
+            <Tag
+              color="volcano"
+              key={`${record.requireContractAssetCount}-requireContractAssetCount`}
+            >
+              {record.requireContractAssetCount} <FileExclamationOutlined />
             </Tag>
           );
         }
         return (
-          <Tag color="green" key={record.requireContractCount}>
+          <Tag
+            color="green"
+            key={`${record.requireContractAssetCount}-requireContractAssetCount`}
+          >
             0
           </Tag>
         );
@@ -147,20 +137,20 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
 
     {
       title: 'Updated Asset',
-      dataIndex: 'updatedAssetCount',
-      key: 'updatedAssetCount',
+      dataIndex: 'autoUpdatedAssetCount',
+      key: 'autoUpdatedAssetCount',
       sortDirections: ['descend', 'ascend'],
-      sorter: (a, b) => a.updatedAssetCount! - b.updatedAssetCount!,
+      sorter: (a, b) => a.autoUpdatedAssetCount! - b.autoUpdatedAssetCount!,
       render: (_, record: any) => {
-        if (record.updatedAssetCount >= 1) {
+        if (record.autoUpdatedAssetCount >= 1) {
           return (
-            <Tag color="volcano" key={record.updatedAssetCount}>
-              {record.updatedAssetCount} <RightSquareOutlined />
+            <Tag color="blue" key={record.autoUpdatedAssetCount}>
+              {record.autoUpdatedAssetCount} <RedoOutlined />
             </Tag>
           );
         }
         return (
-          <Tag color="green" key={record.updatedAssetCount}>
+          <Tag color="green" key={record.autoUpdatedAssetCount}>
             0
           </Tag>
         );

@@ -2,9 +2,17 @@ import { axiosPrivate } from '../api/axios';
 import { AssetType } from '../models/AssetType';
 
 export default class AssetService {
-  static async getAssets(page: number, size: number, filters?: string) {
+  static async getAssets(
+    page: number,
+    size: number,
+    filters?: string,
+    customerId?: string,
+    isCustomer?: boolean
+  ) {
     return axiosPrivate({
-      url: `/assets${filters ? `?${filters}` : ''}`,
+      url: `/assets?${isCustomer ? `customerId=${customerId}&` : ''}${
+        filters ? `${filters}` : ''
+      }`,
       method: 'GET',
       params: {
         page,

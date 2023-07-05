@@ -363,7 +363,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   }, [searchField]);
 
   const { data: assets, isLoading } = useQuery(
-    ['contracts', page, size, filters, tableFilter],
+    ['clientAssets', page, size, filters, tableFilter],
     () =>
       axiosPrivate({
         method: 'GET',

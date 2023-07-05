@@ -23,7 +23,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
-import { useQuery } from 'react-query';
+import { useQuery, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import NCRAssetsContractsTable from './NCRAssetContractsTable';
@@ -78,10 +78,13 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
+  const clientId = sessionStorage.getItem('customer');
   const [actionAssetID, setActionAssetID] = useState({
     AssetId: '',
     customerId: '',
   });
+
+  const queryClient = useQueryClient();
 
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
@@ -90,7 +93,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [pageSize, setPageSize] = useState(10);
   const [filters, setFilters] = useState('');
   const [dropdownItems, setDropdownItems] = useState([
-    { id: 'Initialized', value: 'Active' },
+    { id: 'Initialized', value: 'Initialized' },
     { id: 'PendingApproval', value: 'Pending Approval' },
     { id: 'Updated', value: 'Updated' },
   ]);
@@ -244,7 +247,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
-      responsive: ['lg'],
+      responsive: ['xl'],
       render: (text, record) => {
         if (record.requireContract) {
           return (
@@ -403,6 +406,19 @@ const AssetTable: React.FC<tableDataProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchField]);
 
+  useEffect(() => {
+    setIsSubField(false);
+    setSearchFieldSub('Select Field');
+    setSearchField('Select Field');
+    setSelectSearchTerms('');
+    setDisableSearch(false);
+    queryClient.invalidateQueries('assets');
+  }, [tableFilter]);
+
+  useEffect(() => {
+    queryClient.invalidateQueries('assets');
+  }, [filters]);
+
   const { data: assets, isLoading } = useQuery(
     [
       'assets',
@@ -410,9 +426,17 @@ const AssetTable: React.FC<tableDataProps> = ({
       pageSize,
       filters,
       tableFilter,
+      clientId,
       sessionStorage.getItem('customer'),
     ],
-    () => AssetService.getAssets(page, pageSize, filters || tableFilter)
+    () =>
+      AssetService.getAssets(
+        page,
+        pageSize,
+        filters || tableFilter,
+        sessionStorage.getItem('customer')!,
+        isCustomer
+      )
   );
 
   const handleChange = (pagination: any) => {

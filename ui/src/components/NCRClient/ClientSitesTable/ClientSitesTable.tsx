@@ -138,11 +138,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
         );
       },
     },
-    {
-      title: 'Service Location Code',
-      dataIndex: 'serviceLocationCode',
-      key: 'serviceLocationCode',
-    },
+
     {
       title: 'Address Line 1',
       dataIndex: 'addressLine1',

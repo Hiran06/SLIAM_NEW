@@ -150,7 +150,6 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       })
         .then((res) => {
           options.onSuccess(res, options.file);
-          setCurrentStep(currentStep + 1);
         })
         .catch((err) => {
           options.onError(err, options.file);
@@ -350,11 +349,30 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       title: 'File Type',
       dataIndex: 'fileType',
       key: 'fileType',
+      render: (_, { fileType }) => {
+        if (fileType === 'service_contract') {
+          return 'Service Contract';
+        }
+        if (fileType === 'asset_ib_extract') {
+          return 'Asset IB Extract';
+        }
+        if (fileType === 'asset_geotag_scan') {
+          return 'Asset GeoTag Scan';
+        }
+        if (fileType === 'customer_site') {
+          return 'Customer Site';
+        }
+        if (fileType === 'AssetClassServiceMap') {
+          return 'Asset Class Service Map';
+        }
+        return fileType;
+      },
     },
     {
       title: 'Uploaded',
       dataIndex: 'uploadedAt',
       key: 'uploadedAt',
+      responsive: ['xxl'],
       sortDirections: ['descend', 'ascend'],
       render: (time) => {
         const datetime = new Date(time);
@@ -528,7 +546,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
   return (
     <>
       <Row gutter={20}>
-        <Col md={12} lg={24} xl={7}>
+        <Col md={24} lg={24} xl={7}>
           {contextHolder}
           <Card
             title="Uploader"
@@ -614,7 +632,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
             </>
           </Card>
         </Col>
-        <Col md={12} lg={24} xl={17}>
+        <Col md={24} lg={24} xl={17}>
           <Card title="Current Uploads" style={{ marginBottom: 22 }}>
             <Table
               columns={columns}
