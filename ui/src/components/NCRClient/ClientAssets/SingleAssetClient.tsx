@@ -22,9 +22,11 @@ import {
 } from 'antd';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { Controller, useForm } from 'react-hook-form';
+import { useQuery, useQueryClient } from 'react-query';
 import { Link, useNavigate } from 'react-router-dom';
 
 import './SingleAssetClient.scss';
+import AssetService from '../../../APIServices/AssetService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -47,7 +49,6 @@ const SingleAssetClient = () => {
   const [mapData, setMapData] = useState<samplePinDataObj[]>([]);
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
-  const [singleAsset, setSingleAsset] = useState<AssetType>()!;
   const assetID: string = window.location.pathname.split('/').pop()!;
   const [successfulAlert, setSuccessfulAlert] = useState(false);
   const [errorAlert, setErrorAlert] = useState(false);
@@ -63,7 +64,7 @@ const SingleAssetClient = () => {
   const [assetContracts, setAssetContracts] = useState<ContractType[]>([]);
   const [siteModal, setSiteModal] = useState(false);
   const [selectedSite, setSelectedSite] = useState<any>();
-
+  const queryClient = useQueryClient();
   const [updated, setUpdated] = useState(false);
   const navigate = useNavigate();
   const axiosPrivate = useAxiosPrivate();
@@ -75,24 +76,6 @@ const SingleAssetClient = () => {
     formState: { errors, isSubmitSuccessful },
   } = useForm();
 
-  const fetchServiceData = async () => {
-    setLoadingServices(true);
-    if (contractID !== undefined) {
-      try {
-        axiosPrivate({
-          method: 'GET',
-          url: `contracts/${contractID}/services`,
-        }).then((response) => {
-          setServiceData(response.data);
-          setLoadingServices(false);
-        });
-      } catch (error: any) {
-        console.log(error);
-        setServiceData([]);
-        setLoadingServices(false);
-      }
-    }
-  };
   const openViewContracts = (contractData: [ContractType]) => {
     setAssetContracts(contractData);
     setOpenContractsModal(true);
@@ -101,20 +84,21 @@ const SingleAssetClient = () => {
   const onChange = (e: any) => {
     setCurrent(e.key);
   };
-  const fetchSingleAsset = async () => {
-    try {
+
+  const { data: singleAsset, isLoading } = useQuery(
+    ['singleAsset', assetID],
+    () =>
       axiosPrivate({
         method: 'GET',
         url: `/assets/${assetID}`,
-      }).then((response) => {
-        setSingleAsset(response.data);
-        fetchServiceData();
-      });
-    } catch (error) {
-      console.log(error);
-    }
-  };
-
+      })
+        .then((res) => {
+          return res.data;
+        })
+        .catch((error) => {
+          console.log(error);
+        })
+  );
   const items: TabsProps['items'] = [
     {
       label: 'Action Required',
@@ -155,11 +139,6 @@ const SingleAssetClient = () => {
     });
   };
 
-  useEffect(() => {
-    fetchSingleAsset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const deleteAsset = async () => {
     setLoadingDelete(true);
     try {
@@ -184,28 +163,21 @@ const SingleAssetClient = () => {
     }
   };
 
-  const updateAsset = async (assetData: any) => {
+  const onUpdateAsset = async (data: any) => {
     try {
-      axiosPrivate({
-        method: 'PUT',
-        url: `/assets/${assetID}`,
-        data: assetData,
-      }).then((response) => {
-        openNotificationWithIcon(
-          'success',
-          'Success',
-          'Asset update submitted for review'
-        );
-        setLoading(false);
-        setUpdated(true);
-        fetchSingleAsset();
-      });
+      const { data: response } = await AssetService.updateAsset(
+        singleAsset.id,
+        data
+      );
+      openNotificationWithIcon('success', 'Success', 'Asset update successful');
+      queryClient.clear();
+      return response;
     } catch (error) {
       openNotificationWithIcon('error', 'Failed', 'Asset update failed');
-      setLoading(false);
-      console.log(error, 'error called');
+      throw error;
     }
   };
+
   useEffect(() => {
     setMapData(mapData);
   }, [mapData, setMapData]);
@@ -390,7 +362,7 @@ const SingleAssetClient = () => {
           </Button>,
         ]}
       >
-        <form id="updateAsset" onSubmit={handleSubmit(updateAsset)}>
+        <form id="updateAsset" onSubmit={handleSubmit(onUpdateAsset)}>
           <Form.Item label="Item Instance">
             <Controller
               name="itemInstance"

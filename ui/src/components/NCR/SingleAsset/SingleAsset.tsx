@@ -6,10 +6,6 @@
 import React, { useEffect, useState } from 'react';
 
 import {
-  ExclamationCircleOutlined,
-  CheckCircleOutlined,
-} from '@ant-design/icons';
-import {
   Button,
   Card,
   Col,
@@ -26,6 +22,7 @@ import {
   Tag,
   TablePaginationConfig,
   Tooltip,
+  Spin,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -35,12 +32,10 @@ import { useNavigate } from 'react-router-dom';
 
 import './SingleAsset.scss';
 import AssetService from '../../../APIServices/AssetService';
-import ContractService from '../../../APIServices/ContractService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
-import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
-import { SiteType } from '../../../models/SiteType';
+import { convertDate } from '../../../utils/ConvertDate';
 import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
@@ -50,8 +45,6 @@ import AssetEntitlements from '../../AsssetEntitlements/AssetEntitlements';
 import ClientSitesTable from '../../NCRClient/ClientSitesTable/ClientSitesTable';
 import RetireAsset from '../../RetireAsset/RetireAsset';
 import NCRAssetContractsTable from '../NCRAssetTable/NCRAssetContractsTable';
-import NCRContractsTable from '../NCRContractsTable/NCRContractsTable';
-import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 interface TableParams {
@@ -177,10 +170,6 @@ const SingleAsset = () => {
     }
   };
 
-  const convertDate = (date: any) => {
-    const datetime = new Date(date);
-    return datetime.toLocaleDateString();
-  };
   const openViewContracts = (contractData: [ContractType]) => {
     setAssetContracts(contractData);
     setOpenContractsModal(true);

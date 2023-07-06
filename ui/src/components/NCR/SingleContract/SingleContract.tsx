@@ -15,6 +15,7 @@ import {
   TabsProps,
   Tag,
   Tooltip,
+  Spin,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 import './SingleContract.scss';
@@ -26,6 +27,7 @@ import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
+import { convertDate } from '../../../utils/ConvertDate';
 import ContractEntitlements from '../../ContractEntitlements/ContractEntitlements';
 import ContractAssets from '../../NCRClient/ContractAssets/ContractAssets';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
@@ -38,16 +40,37 @@ interface TableParams {
 }
 
 const SingleContract = () => {
-  const [singleContract, setSingleContract] = useState<ContractType>()!;
+  // const [singleContract, setSingleContract] = useState<ContractType>()!;
   const contractID: string = window.location.pathname.split('/').pop()!;
 
   const [current, setCurrent] = useState('');
-
+  const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
   const onChange = (e: any) => {
     setCurrent(e.key);
   };
+
+  const {
+    data: singleContract,
+    isLoading,
+    refetch,
+  } = useQuery(['singleContract', contractID], () =>
+    axiosPrivate({
+      method: 'GET',
+      url: `/contracts/${contractID}`,
+    })
+      .then((res) => {
+        return res.data;
+      })
+      .catch((error) => {
+        console.log(error);
+      })
+  );
+
+  useEffect(() => {
+    refetch();
+  }, [contractID]);
 
   const items: TabsProps['items'] = [
     {
@@ -64,24 +87,6 @@ const SingleContract = () => {
     },
   ];
 
-  const { refetch } = useQuery(
-    ['singleContract', contractID, singleContract],
-    () => ContractService.getContractById(contractID),
-    {
-      onSuccess: (res) => {
-        setSingleContract(res.data);
-      },
-    }
-  );
-
-  useEffect(() => {
-    refetch();
-  }, [contractID]);
-
-  const convertDate = (date: any) => {
-    const datetime = new Date(date);
-    return datetime.toLocaleDateString();
-  };
   const viewSingleCustomer = (customer: string, contract: string) => {
     sessionStorage.setItem('customer', customer);
     navigate(`/ncr/customers/${customer}/contracts/${contract}`);
@@ -101,6 +106,10 @@ const SingleContract = () => {
       return <Tag color="orange">Hold</Tag>;
     }
   };
+
+  if (isLoading) {
+    return <Spin />;
+  }
 
   return (
     <Row

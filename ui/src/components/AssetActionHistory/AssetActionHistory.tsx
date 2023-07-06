@@ -310,14 +310,14 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
 
                 {historyItem.contractUpdated && (
                   <Timeline.Item>
-                    <strong>Contract Updated:</strong>{' '}
+                    <strong>Contract Updated: </strong>{' '}
                     <Tag color="green">Yes</Tag>
                   </Timeline.Item>
                 )}
                 {historyItem.locationUpdated && (
                   <Timeline.Item>
                     <span>
-                      <strong>Location Updated:</strong>{' '}
+                      <strong>Location Updated: </strong>{' '}
                       <Tag color="green">Yes</Tag>
                       {!historyItem.autoUpdated ? (
                         <Tag color="blue">Auto Updated</Tag>
@@ -325,14 +325,25 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
                         <Tag color="purple">Manual</Tag>
                       )}
                     </span>
-                    <p>
-                      {' '}
-                      <span>
-                        <strong>Ncr Id: </strong>
-                        {historyItem.site.ncrSiteId}
-                      </span>
-                      <br />
-                    </p>
+                    {historyItem.site?.ncrSiteId !== undefined ? (
+                      <p>
+                        {' '}
+                        <span>
+                          <strong>NCR Id: </strong>
+                          {historyItem.site?.ncrSiteId}
+                        </span>
+                        <br />
+                      </p>
+                    ) : (
+                      <p>
+                        {' '}
+                        <span>
+                          <strong>NCR: </strong>
+                          No Location Information
+                        </span>
+                        <br />
+                      </p>
+                    )}
                   </Timeline.Item>
                 )}
                 {historyItem.ownerUpdated && (
@@ -341,13 +352,8 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
                     <p>
                       {' '}
                       <span>
-                        <strong>Customer Nbr:</strong>
-                        {historyItem.customer.customerNbr}
-                      </span>
-                      <br />
-                      <span>
-                        <strong>Customer Name:</strong>
-                        {historyItem.customer.customerName}
+                        <strong>Customer Nbr: </strong>
+                        {historyItem.customer?.customerNbr}
                       </span>
                     </p>
                   </Timeline.Item>
@@ -356,9 +362,9 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
                 {historyItem.serviceUpdated && (
                   <Timeline.Item>
                     <span>
-                      <strong>Entitlement Updated:</strong>{' '}
+                      <strong>Entitlement Updated: </strong>{' '}
                       <Tag color="green">Yes</Tag>
-                      {!historyItem.autoUpdated ? (
+                      {historyItem.autoUpdated ? (
                         <Tag color="blue">Auto Updated</Tag>
                       ) : (
                         <Tag color="purple">Manual</Tag>
