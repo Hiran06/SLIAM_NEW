@@ -11,4 +11,9 @@ class EventPublisher(private val publisher: ApplicationEventPublisher) {
         publisher.publishEvent(BulkImportEvent(this, fileLogId, fileType))
     }
 
+    fun publishExportEvent(fileLogId: String, fileType: FileType) {
+        // Publishing event created by extending ApplicationEvent
+        publisher.publishEvent(BulkExportEvent(this, fileLogId, fileType))
+    }
+
 }

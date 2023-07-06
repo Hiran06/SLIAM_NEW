@@ -9,5 +9,6 @@ enum class FileType {
     asset_ib_extract,
     service_contract,
     asset_geotag_scan,
-    AssetClassServiceMap
+    AssetClassServiceMap,
+    complete_extract
 }

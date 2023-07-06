@@ -30,6 +30,8 @@ import java.nio.file.Files
 import java.nio.file.Paths
 import java.security.Principal
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
 
@@ -48,7 +50,7 @@ open class ImportExportController(
 
     @PostMapping("/import/customer-site-import")
     open fun uploadCustomerSiteImportBatchFile(
-        principal: Principal?,
+        principal: Principal,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
         logger.info("CDM import EndPoint Called. User has requested to upload file: $file.name")
@@ -68,7 +70,7 @@ open class ImportExportController(
 
     @PostMapping("/import/asset-install-base")
     open fun uploadAssetInstallBaseExtractFile(
-        principal: Principal?,
+        principal: Principal,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
         logger.info("InstallBase import endpoint called. User has requested to upload file: $file.name")
@@ -88,7 +90,7 @@ open class ImportExportController(
 
     @PostMapping("/import/asset-geotag-scan")
     open fun uploadGeotagBatchFile(
-        principal: Principal?,
+        principal: Principal,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
         logger.info("Asset Geotag scan import endpoint called. User has requested to upload file: $file.name")
@@ -108,7 +110,7 @@ open class ImportExportController(
 
     @PostMapping("/import/mcn-data-extract")
     open fun uploadMcnDataExtractBatchFile(
-        principal: Principal?,
+        principal: Principal,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
         logger.info("MCN-Data-Extract import endpoint called. User has requested to upload file: $file.name")
@@ -128,7 +130,7 @@ open class ImportExportController(
 
     @PostMapping("/import/asset-class-service-mapping")
     open fun uploadAssetClassServiceMappingFile(
-        principal: Principal?,
+        principal: Principal,
         @RequestParam("file") file: MultipartFile
     ): ResponseEntity<Any> {
         logger.info("AssetClass-Service Mapping import endpoint called. User has requested to upload file: $file.name")
@@ -212,25 +214,19 @@ open class ImportExportController(
         }
     }
 
-    @GetMapping("/complete-extract")
-    fun downloadCompleteExtract(): ResponseEntity<Any?> {
+    @GetMapping("/export/complete-extract")
+    fun downloadCompleteExtract(principal: Principal): ResponseEntity<Any> {
         logger.info("Downloading Complete Extract ")
         return try {
-            /*val fileUploadLog = fileUploadLogService.getById(logId)
-            val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
-            val targetLocation = fileStorageLocation.resolve(fileUploadLog.summaryFile)
-            val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))*/
-
-            ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=test.zip")
-                .contentType(MediaType.parseMediaType("application/octet-stream"))
-                .body(null)
+            executeExport(principal, FileType.complete_extract)
         } catch (e: Exception) {
-            ResponseEntity(
+            e.printStackTrace()
+            return ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
                     e.formatMessage()
-                ), HttpStatus.BAD_REQUEST
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
     }
@@ -260,7 +256,7 @@ open class ImportExportController(
         }
     }
 
-    private fun executeImport(principal: Principal?, importType: FileType, file: MultipartFile): ResponseEntity<Any> {
+    private fun executeImport(principal: Principal, importType: FileType, file: MultipartFile): ResponseEntity<Any> {
 
         if ("text/csv" != file.contentType) {
             return ResponseEntity(
@@ -272,22 +268,27 @@ open class ImportExportController(
             )
         }
 
-        val fileStorageLocation = Paths.get(
-            "$downloadDir/$importType/"
-                    + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM"))
-        )
-            .toAbsolutePath().normalize()
+        val today = LocalDateTime.now()
+        val fileStorageLocation = listOf(
+            importType,
+            today.year,
+            today.month,
+            today.dayOfMonth
+        ).fold(Paths.get(downloadDir)) { p, e -> p.resolve(e.toString()) }.toAbsolutePath().normalize()
+
+        Files.createDirectories(fileStorageLocation)
 
         val fileName = StringUtils.cleanPath(file.originalFilename!!).let {
             if (it.length > 55) {
                 it.substring(0, 55)
-            }else it
+            } else it
         }
 
         val newFileName =
-            FilenameUtils.getBaseName(fileName) + "-" + System.currentTimeMillis() + "." + FilenameUtils.getExtension(fileName)
-
-        Files.createDirectories(fileStorageLocation)
+            FilenameUtils.getBaseName(fileName) + "-" + today.atZone(ZoneId.systemDefault()).toInstant()
+                .toEpochMilli() + "." + FilenameUtils.getExtension(
+                fileName
+            )
 
         // Check if the file's name contains invalid characters
         if (fileName.contains("..")) {
@@ -320,12 +321,46 @@ open class ImportExportController(
                 fileType = importType,
                 summaryFile = summaryFileName,
                 summaryCheckSum = "",
-                uploadedBy = principal?.name ?: "unknown",
+                uploadedBy = principal.name,
                 progressStatus = FileUploadStatus.FilePersisted
             )
         )
         publisher.publishImportEvent(saveFile.id.toString(), importType)
         cachingService.purgeAllCache()
+        return ResponseEntity(
+            ImportExecutionResponse(
+                status = FileUploadStatus.FilePersisted,
+                logId = saveFile.id,
+                description = "Under-Process"
+            ), HttpStatus.OK
+        )
+    }
+
+    private fun executeExport(principal: Principal, importType: FileType): ResponseEntity<Any> {
+        val pathSep = File.separator
+        val fileStorageLocation = Paths.get(
+            "$downloadDir$pathSep$importType$pathSep"
+                    + LocalDate.now()
+                .format(DateTimeFormatter.ofPattern("yyyy" + pathSep + "MM" + pathSep + "dd")) + pathSep + System.currentTimeMillis()
+        )
+            .toAbsolutePath().normalize()
+        Files.createDirectories(fileStorageLocation)
+
+        // Copy file to the target location (Replacing existing file with the same name)
+
+        val saveFile = fileUploadLogService.saveFile(
+            FileUploadLog(
+                fileLocation = fileStorageLocation.toString(),
+                srcCheckSum = "",
+                fileType = importType,
+                summaryCheckSum = "",
+                uploadedBy = principal.name,
+                progressStatus = FileUploadStatus.FilePersisted
+            )
+        )
+        publisher.publishExportEvent(saveFile.id.toString(), importType)
+        cachingService.purgeAllCache()
+
         return ResponseEntity(
             ImportExecutionResponse(
                 status = FileUploadStatus.FilePersisted,

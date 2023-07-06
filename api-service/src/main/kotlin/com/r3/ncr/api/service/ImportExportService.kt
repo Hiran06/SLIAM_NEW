@@ -2,6 +2,7 @@ package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.service.export.CompleteBulkExporter
 import com.r3.ncr.api.service.import.*
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -11,6 +12,7 @@ import java.io.File
 interface ImportExportService {
 
     fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse
+    fun performExport(uploadType: FileType, baseFileLocation: String): File
 
 }
 
@@ -23,7 +25,8 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
                               private val assetInstallBaseExtractBulkImporter: AssetInstallBaseExtractBulkImporter,
                               private val mcnExtractBulkImporter: McnExtractBulkImporter,
                               private val assetGeotagScanBulkImporter: AssetGeotagScanBulkImporter,
-                              private val assetClassServiceMapBulkImporter: AssetClassServiceMapBulkImporter) : ImportExportService {
+                              private val assetClassServiceMapBulkImporter: AssetClassServiceMapBulkImporter,
+                              private val completeBulkExporter: CompleteBulkExporter) : ImportExportService {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -64,6 +67,26 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
 
             FileType.AssetClassServiceMap -> {
                 assetClassServiceMapBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
+            }
+
+            else -> {
+                logger.info("Unknown file type")
+                throw IllegalStateException("Unknown file type")
+            }
+        }
+    }
+
+    override fun performExport(
+        uploadType: FileType,
+        baseFileLocation: String
+    ): File {
+        return when (uploadType) {
+            FileType.complete_extract -> {
+                completeBulkExporter.processExportFile(baseFileLocation)
+            }
+            else -> {
+                logger.info("Unknown file type")
+                throw IllegalStateException("Unknown file type")
             }
         }
     }

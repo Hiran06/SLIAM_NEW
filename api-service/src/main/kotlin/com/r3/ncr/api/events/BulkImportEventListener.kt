@@ -12,6 +12,8 @@ import org.springframework.context.ApplicationListener
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Component
 import java.io.File
+import java.nio.file.Path
+import java.nio.file.Paths
 
 @Component
 class BulkImportEventListener(
@@ -24,10 +26,16 @@ class BulkImportEventListener(
     override fun onApplicationEvent(event: BulkImportEvent) {
 
         val fileUploadLog: FileUploadLog = fileUploadLogService.getById(event.fileLogId)
-        val persistImportFile = File(fileUploadLog.fileLocation+"/"+fileUploadLog.srcFile)
-        val summaryFile = File(fileUploadLog.fileLocation+"/"+fileUploadLog.summaryFile)
+        val persistImportFile = File(Paths.get(fileUploadLog.fileLocation!!, fileUploadLog.srcFile).toUri())
+        val summaryFile = File(Paths.get(fileUploadLog.fileLocation, fileUploadLog.summaryFile).toUri())
 
-        val executionResponse: ImportExecutionResponse = importExportService.performImport(fileUploadLog.uploadedBy, event.importFileType, persistImportFile, summaryFile, event.fileLogId)
+        val executionResponse: ImportExecutionResponse = importExportService.performImport(
+            fileUploadLog.uploadedBy,
+            event.importFileType,
+            persistImportFile,
+            summaryFile,
+            event.fileLogId
+        )
         logger.info("File Import Execution Response: $executionResponse")
         fileUploadLogService.updateProgressStatus(
             event.fileLogId,

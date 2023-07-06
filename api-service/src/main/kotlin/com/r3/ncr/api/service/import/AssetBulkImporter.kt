@@ -39,7 +39,7 @@ class AssetBulkImporter(
     private val customerRepository: CustomerRepository,
     private val siteRepository: SiteRepository
 ) : BaseBulkImporter() {
-    private val logger: Logger = LoggerFactory.getLogger(AssetBulkImporter::class.java)
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     override fun processImportFile(
         modifiedBy: String,
