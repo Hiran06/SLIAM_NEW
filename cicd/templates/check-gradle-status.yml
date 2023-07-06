@@ -1,0 +1,10 @@
+steps:
+  - task: Gradle@2
+    displayName: Gradle check status
+    inputs:
+      tasks: "--status"
+
+  - task: Gradle@2
+    displayName: Gradle stop all running daemons
+    inputs:
+      tasks: "--stop"

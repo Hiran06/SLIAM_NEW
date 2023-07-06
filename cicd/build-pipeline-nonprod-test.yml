@@ -26,6 +26,16 @@ parameters:
   values:
   - ncr
 
+variables:
+- name: ENABLE_API_SERVICE_DEPLOYMENT
+  value: true
+- name: ENABLE_CORDA_NODES_DEPLOYMENT
+  value: true
+- name: ENABLE_UI_DEPLOYMENT
+  value: true
+- name: NODE_MODULES_CACHE_FOLDER
+  value: $(Build.SourcesDirectory)/ui/node_modules
+
 pool:
   name: "PS Agent"
 
@@ -94,6 +104,7 @@ steps:
 
 - task: Gradle@2
   displayName: Gradle build & test Cordapp jars
+  condition: eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true)
   inputs:
     workingDirectory: ''
     gradleWrapperFile: 'gradlew'
@@ -107,6 +118,7 @@ steps:
 
 - task: AzureCLI@2
   displayName: Upload cordapps to Azure Storage
+  condition: eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true)
   inputs:
     azureSubscription: Professional-Services-Shared-SP
     scriptType: bash
@@ -122,6 +134,7 @@ steps:
 
 - task: SSH@0
   displayName: Restart worker nodes in Kubernetes
+  condition: eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true)
   inputs:
     sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
     runOptions: 'inline'
@@ -133,6 +146,7 @@ steps:
 
 - task: Gradle@2
   displayName: Gradle build & test API service
+  condition: eq(variables.ENABLE_API_SERVICE_DEPLOYMENT, true)
   inputs:
     workingDirectory: ''
     gradleWrapperFile: 'gradlew'
@@ -146,6 +160,7 @@ steps:
 
 - task: Docker@2
   displayName:  Build and push api-service image to container registry
+  condition: eq(variables.ENABLE_API_SERVICE_DEPLOYMENT, true)
   inputs:
     command: buildAndPush
     repository: 'api-service'
@@ -167,6 +182,8 @@ steps:
 
 - task: SSH@0
   displayName: Deploy API Service to Kubernetes
+  # Restart the API Service, even if only Corda nodes are deployed
+  condition: or(eq(variables.ENABLE_API_SERVICE_DEPLOYMENT, true), eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true))
   inputs:
     sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
     runOptions: 'inline'
@@ -190,23 +207,39 @@ steps:
       --nsg-name $AZ_NETWORK_SECURITY_GROUP_BASTION \
       -n "AllowDeploymentPipelineInBound"
 
+- ${{ if or(eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true), eq(variables.ENABLE_API_SERVICE_DEPLOYMENT, true)) }}:
+  - template: templates/check-gradle-status.yml
+
 - task: NodeTool@0
   inputs:
     versionSpec: '16.16.x'
   displayName: 'Install Node.js'
+  condition: eq(variables.ENABLE_UI_DEPLOYMENT, true)
+
+- task: Cache@2
+  displayName: Cache npm dependencies
+  condition: eq(variables.ENABLE_UI_DEPLOYMENT, true)  
+  inputs:
+    key: '"npm" | "$(Agent.OS)" | package-lock.json'
+    restoreKeys: |
+       "npm" | "$(Agent.OS)"
+    path: $(NODE_MODULES_CACHE_FOLDER)
 
 - script: |
     cd ui/
     npm install --legacy-peer-deps
   displayName: 'npm install --legacy-peer-deps'
+  condition: eq(variables.ENABLE_UI_DEPLOYMENT, true)
 
 - script: |
     cd ui/
     npm run build-nonprod-${{ parameters.corda_env }}
   displayName: 'npm run build-nonprod-${{ parameters.corda_env }}'
+  condition: eq(variables.ENABLE_UI_DEPLOYMENT, true)
 
 - task: AzureCLI@2
   displayName: Upload UI to Azure Storage
+  condition: eq(variables.ENABLE_UI_DEPLOYMENT, true)
   inputs:
     azureSubscription: Professional-Services-Shared-SP
     scriptType: bash

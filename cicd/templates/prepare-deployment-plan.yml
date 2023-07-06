@@ -1,0 +1,44 @@
+parameters:
+  - name: INDIVIDUAL_CI_BUILD
+    type: string
+  - name: TARGET_BRANCH
+    type: string
+
+steps:
+  - task: AzureCLI@2
+    displayName: Prepare deployment plan
+    inputs:
+      azureSubscription: Professional-Services-Shared-SP
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        # Step 1: Use different parameters for git diff check:
+        #  - for runs after a merge, compare new changes with the previous merged pull-request
+        #  - for pull request runs, compare new changes with the target branch
+        #  Individual CI runs start automatically after merging a new pull request
+        if [ "${{ parameters.INDIVIDUAL_CI_BUILD }}" = true ]; then
+            GIT_DIFF_CHECK=("HEAD" "HEAD~1")
+        else
+            GIT_DIFF_CHECK="origin/${{ parameters.TARGET_BRANCH }}"
+        fi
+
+        # Step 2: Enable deployments based on the changes inside:
+        #  - API service
+        #  - Corda nodes
+        #  - UI
+        function is_folder_changed() {
+            git diff --quiet ${GIT_DIFF_CHECK[@]} -- "$@" && echo false || echo true
+        }
+
+        ENABLE_API_SERVICE_DEPLOYMENT=$(is_folder_changed api-service)
+        ENABLE_CORDA_NODES_DEPLOYMENT=$(is_folder_changed cordapp-contracts cordapp-workflows)
+        ENABLE_UI_DEPLOYMENT=$(is_folder_changed ui)
+
+        echo "git diff check = ${GIT_DIFF_CHECK[@]}"
+        echo "API Service deployment enabled = $ENABLE_API_SERVICE_DEPLOYMENT"
+        echo "Corda nodes deployment enabled = $ENABLE_CORDA_NODES_DEPLOYMENT"
+        echo "UI deployment enabled = $ENABLE_UI_DEPLOYMENT"
+    
+        echo "##vso[task.setvariable variable=ENABLE_API_SERVICE_DEPLOYMENT]$ENABLE_API_SERVICE_DEPLOYMENT"
+        echo "##vso[task.setvariable variable=ENABLE_CORDA_NODES_DEPLOYMENT]$ENABLE_CORDA_NODES_DEPLOYMENT"
+        echo "##vso[task.setvariable variable=ENABLE_UI_DEPLOYMENT]$ENABLE_UI_DEPLOYMENT"
