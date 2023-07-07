@@ -539,7 +539,11 @@ const AssetTable: React.FC<tableDataProps> = ({
           </div>
           <br />
           <Table
-            columns={columnParams || columns}
+            columns={
+              columnParams || isCustomer
+                ? columns.filter((col) => col.key !== 'customerNbr')
+                : columns
+            }
             rowKey={(record) => record.id!}
             dataSource={assets?.data}
             loading={isLoading}
