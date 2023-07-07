@@ -1,5 +1,5 @@
 parameters:
-  - name: INDIVIDUAL_CI_BUILD
+  - name: BUILD_REASON
     type: string
   - name: TARGET_BRANCH
     type: string
@@ -15,8 +15,8 @@ steps:
         # Step 1: Use different parameters for git diff check:
         #  - for runs after a merge, compare new changes with the previous merged pull-request
         #  - for pull request runs, compare new changes with the target branch
-        #  Individual CI runs start automatically after merging a new pull request
-        if [ "${{ parameters.INDIVIDUAL_CI_BUILD }}" = true ]; then
+        # An individual CI run is triggered automatically after a new pull request is merged
+        if [ "${{ parameters.BUILD_REASON }}" = "IndividualCI" ]; then
             GIT_DIFF_CHECK=("HEAD" "HEAD~1")
         else
             GIT_DIFF_CHECK="origin/${{ parameters.TARGET_BRANCH }}"
@@ -34,11 +34,12 @@ steps:
         ENABLE_CORDA_NODES_DEPLOYMENT=$(is_folder_changed cordapp-contracts cordapp-workflows)
         ENABLE_UI_DEPLOYMENT=$(is_folder_changed ui)
 
+        echo "Build reason = ${BUILD_REASON}"
         echo "git diff check = ${GIT_DIFF_CHECK[@]}"
         echo "API Service deployment enabled = $ENABLE_API_SERVICE_DEPLOYMENT"
         echo "Corda nodes deployment enabled = $ENABLE_CORDA_NODES_DEPLOYMENT"
         echo "UI deployment enabled = $ENABLE_UI_DEPLOYMENT"
-    
+
         echo "##vso[task.setvariable variable=ENABLE_API_SERVICE_DEPLOYMENT]$ENABLE_API_SERVICE_DEPLOYMENT"
         echo "##vso[task.setvariable variable=ENABLE_CORDA_NODES_DEPLOYMENT]$ENABLE_CORDA_NODES_DEPLOYMENT"
         echo "##vso[task.setvariable variable=ENABLE_UI_DEPLOYMENT]$ENABLE_UI_DEPLOYMENT"

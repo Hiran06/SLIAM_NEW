@@ -28,10 +28,10 @@ parameters:
   - ncr
 
 variables:
-- name: INDIVIDUAL_CI_BUILD
-  value: ${{ eq(variables['Build.Reason'], 'IndividualCI') }}
+- name: BUILD_REASON
+  value: $(Build.Reason)
 - name: TARGET_BRANCH
-  ${{ if eq(variables['Build.Reason'], 'PullRequest') }}:
+  ${{ if eq(variables.BUILD_REASON, 'PullRequest') }}:
     value: $(System.PullRequest.TargetBranch)
   ${{ else }}:
     value: "Dev"
@@ -75,7 +75,7 @@ steps:
 
 - template: templates/prepare-deployment-plan.yml
   parameters:
-    INDIVIDUAL_CI_BUILD: ${{ variables.INDIVIDUAL_CI_BUILD }}
+    BUILD_REASON: ${{ variables.BUILD_REASON }}
     TARGET_BRANCH: ${{ variables.TARGET_BRANCH }}
 
 - task: AzureCLI@2

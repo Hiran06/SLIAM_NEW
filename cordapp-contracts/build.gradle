@@ -1,4 +1,3 @@
-
 apply plugin: 'net.corda.plugins.cordapp'
 
 archivesBaseName = "ncr-cordapp-contracts"
@@ -33,5 +32,3 @@ test {
 jacocoTestReport {
     dependsOn test // tests are required to run before generating the report
 }
-
-
