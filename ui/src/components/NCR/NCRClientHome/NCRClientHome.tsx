@@ -1,6 +1,8 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
+/* eslint-disable no-nested-ternary */
+/* eslint-disable no-unsafe-optional-chaining */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -107,27 +109,6 @@ const NCRClientHome = () => {
             {customerData?.autoUpdatedAssetCount === undefined
               ? 0
               : customerData?.autoUpdatedAssetCount}
-          </p>
-        </Card>
-        <Card
-          title="Require New Contract"
-          className="leaks-card"
-          onClick={() =>
-            setTableFilterByStatus({
-              value: 'Require New Contract Assets',
-              name: 'requireContract=true',
-            })
-          }
-          extra={
-            <Tag color="red" className="custom-tag">
-              <FileExclamationOutlined />
-            </Tag>
-          }
-        >
-          <p className="status-title">
-            {customerData?.requireContractAssetCount === undefined
-              ? 0
-              : customerData?.requireContractAssetCount}
           </p>
         </Card>
 
