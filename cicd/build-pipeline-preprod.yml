@@ -51,7 +51,7 @@ steps:
       AZ_NETWORK_SECURITY_GROUP_BASTION=$(az network nsg list --resource-group ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup --query "[].name" -o tsv)
       AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE=fs-${{ parameters.project }}-cordapps
       AZ_STORAGE_ACCOUNT_UI_SHARE=fs-${{ parameters.project }}-ui
-      version=`./gradlew properties -q | grep ^version: | awk '{print $2}'` ;
+      VERSION=`./gradlew properties -q | grep ^version: | awk '{print $2}'` ;
 
       echo "Container registry: $AZ_ACR"
       echo "Network Security Group Bastion: $AZ_NETWORK_SECURITY_GROUP_BASTION"
@@ -59,7 +59,7 @@ steps:
       echo "Storage account key: $AZ_STORAGE_ACCOUNT_KEY"
       echo "Cordapps share: $AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE"
       echo "UI share: $AZ_STORAGE_ACCOUNT_UI_SHARE"
-      echo "APP version = $version"
+      echo "API Service version = $VERSION"
       
       echo "##vso[task.setvariable variable=AZ_ACR]$AZ_ACR"
       echo "##vso[task.setvariable variable=AZ_NETWORK_SECURITY_GROUP_BASTION]$AZ_NETWORK_SECURITY_GROUP_BASTION"
@@ -67,10 +67,10 @@ steps:
       echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_KEY]$AZ_STORAGE_ACCOUNT_KEY"
       echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE]$AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE"
       echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_UI_SHARE]$AZ_STORAGE_ACCOUNT_UI_SHARE"
-      echo "##vso[task.setvariable variable=version]$version"
+      echo "##vso[task.setvariable variable=VERSION]$VERSION"
 
 - task: AzureCLI@2
-  displayName: Get Agent IP and add rule to ACR, Storage Account, Bastion
+  displayName: Get Agent IP and add network rules to ACR, Storage Account, Bastion
   inputs:
     azureSubscription: NCR-Preprod-SP
     scriptType: bash
@@ -78,17 +78,20 @@ steps:
     inlineScript: |
       AGENT_IP_ADDRESS=$(curl ipconfig.io -4)
       echo "##vso[task.setvariable variable=AGENT_IP_ADDRESS]$AGENT_IP_ADDRESS"
+
       # Add network rule to ACR
-      echo "Adding ip address: $AGENT_IP_ADDRESS to ACR"
+      echo "Adding IP address: $AGENT_IP_ADDRESS to ACR"
       az acr network-rule add -n $(AZ_ACR) --ip-address $AGENT_IP_ADDRESS
+
       # Add network rule to Storage Account
-      echo "Adding ip address: $AGENT_IP_ADDRESS to Storage Account"
+      echo "Adding IP address: $AGENT_IP_ADDRESS to Storage Account"
       az storage account network-rule add \
         -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
         --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
         --ip-address $AGENT_IP_ADDRESS
+
       # Add network rule to Bastion
-      echo "Adding ip address: $AGENT_IP_ADDRESS to Bastion"
+      echo "Adding IP address: $AGENT_IP_ADDRESS to Bastion"
       az network nsg rule create \
       -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
       --nsg-name $AZ_NETWORK_SECURITY_GROUP_BASTION \
@@ -128,19 +131,19 @@ steps:
       --destination $(AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE)-${{ parameters.workspace }}/${{ parameters.corda_env }}-environment \
       --source build/libs
   env:
-    AZ_STORAGE_ACCOUNT_KEY: $(AZ_STORAGE_ACCOUNT_KEY_SECRET) # the recommended way to map to an env variable
+    AZ_STORAGE_ACCOUNT_KEY: $(AZ_STORAGE_ACCOUNT_KEY_SECRET) # The recommended way to map a secret env var
 
 - task: SSH@0
-  displayName: Restart worker nodes in Kubernetes
+  displayName: Restart Corda nodes in Kubernetes
   condition: eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true)
   inputs:
     sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
     runOptions: 'inline'
     inline: |
-      for NODE in $(kubectl get deploy -A -l role-env='${{ parameters.corda_env }}-corda-worker' -o jsonpath="{.items[*].metadata.name}"); do
-        kubectl rollout restart deployment/$NODE -n $NODE
+      for node in $(kubectl get deploy -A -l role-env='${{ parameters.corda_env }}-corda-worker' -o jsonpath="{.items[*].metadata.name}"); do
+        kubectl rollout restart deployment/$node -n $node
       done
-    readyTimeout: '20000'
+    readyTimeout: '20000' # SSH handshake timeout (20s)
 
 - task: Gradle@2
   displayName: Gradle build & test API service
@@ -165,7 +168,7 @@ steps:
     dockerfile: 'api-service/Dockerfile'
     buildContext: 'api-service'
     containerRegistry: $(AZ_ACR)
-    tags: $(version)
+    tags: $(VERSION)
 
 - task: AzureCLI@2
   displayName: Remove Agent IP from ACR
@@ -175,7 +178,7 @@ steps:
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
-      echo "Removing ip address: $(AGENT_IP_ADDRESS) from ACR"
+      echo "Removing IP address: $(AGENT_IP_ADDRESS) from ACR"
       az acr network-rule remove -n $(AZ_ACR) --ip-address $(AGENT_IP_ADDRESS)
 
 - task: SSH@0
@@ -186,10 +189,10 @@ steps:
     sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
     runOptions: 'inline'
     inline: |
-      echo "Version: $(version)"
-      kubectl set image deployment/${{ parameters.corda_env }}-api-service api-service=$(AZ_ACR).azurecr.io/api-service:$(version) -n ${{ parameters.corda_env }}-api-service
+      echo "API Service version: $(VERSION)"
+      kubectl set image deployment/${{ parameters.corda_env }}-api-service api-service=$(AZ_ACR).azurecr.io/api-service:$(VERSION) -n ${{ parameters.corda_env }}-api-service
       kubectl rollout restart deployment/${{ parameters.corda_env }}-api-service -n ${{ parameters.corda_env }}-api-service
-    readyTimeout: '20000'
+    readyTimeout: '20000' # SSH handshake timeout (20s)
 
 - task: AzureCLI@2
   displayName: Remove Agent IP from Bastion
@@ -199,7 +202,7 @@ steps:
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
-      echo "Removing ip address: $(AGENT_IP_ADDRESS) from Bastion"
+      echo "Removing IP address: $(AGENT_IP_ADDRESS) from Bastion"
       az network nsg rule delete \
       -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
       --nsg-name $AZ_NETWORK_SECURITY_GROUP_BASTION \
@@ -268,7 +271,7 @@ steps:
     scriptType: bash
     scriptLocation: inlineScript
     inlineScript: |
-      echo "Removing ip address: $(AGENT_IP_ADDRESS) from Storage Account"
+      echo "Removing IP address: $(AGENT_IP_ADDRESS) from Storage Account"
       az storage account network-rule remove \
         -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
         --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
