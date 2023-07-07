@@ -150,6 +150,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       })
         .then((res) => {
           options.onSuccess(res, options.file);
+          setCurrentStep(currentStep + 1);
         })
         .catch((err) => {
           options.onError(err, options.file);
@@ -567,7 +568,6 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
             <>
               <Steps
                 current={currentStep}
-                progressDot
                 size="small"
                 direction="vertical"
                 onChange={onChange}
