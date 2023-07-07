@@ -143,7 +143,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<AssetType> = [
     {
-      title: `Needs Attention`,
+      title: `Action`,
       key: 'autoUpdated',
       dataIndex: 'autoUpdated',
       render: (_, record: AssetType) => {
@@ -242,7 +242,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Action',
+      title: '',
       key: 'action',
       render: (_, record: AssetType) => {
         if (isCustomer) {

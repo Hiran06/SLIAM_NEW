@@ -91,7 +91,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   ]);
 
   const searchFields = [
-    { id: 'actionRequired=true', value: 'Action Required' },
+    { id: 'actionRequired=true', value: 'Action' },
     { id: 'autoUpdated=true', value: 'Auto Updated' },
     { id: 'itemInstance', value: 'Item Instance' },
     { id: 'productId', value: 'Product ID' },
@@ -138,7 +138,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<AssetType> = [
     {
-      title: `Needs Attention`,
+      title: `Action`,
       key: 'autoUpdated',
       dataIndex: 'autoUpdated',
       render: (_, record: AssetType) => {
@@ -292,7 +292,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Action',
+      title: '',
       key: 'action',
       render: (_, record: AssetType) => {
         if (isCustomer || viewCustomer) {
