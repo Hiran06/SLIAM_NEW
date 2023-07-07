@@ -63,6 +63,20 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       key: 'serviceNbr',
     },
     {
+      title: 'Active',
+      dataIndex: 'autoUpdate',
+      key: 'autoUpdate',
+      render: (_, record) => {
+        if (
+          (record.active === true && record.autoUpdate && !record.removed) ||
+          (record.added && record.autoUpdate)
+        ) {
+          return <Tag color="green">Active</Tag>;
+        }
+        return <Tag color="default">-</Tag>;
+      },
+    },
+    {
       title: 'Added',
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
@@ -105,7 +119,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
     useQuery(
       ['currentEntitlements', singleAsset?.id, page, pageSize, filters],
       () =>
-        AssetService.getAssetHistory(singleAsset.id, page, pageSize, filters)
+        AssetService.getAssetHistory(singleAsset?.id, page, pageSize, filters)
     );
 
   const onChange = (key: string | string[]) => {
@@ -174,7 +188,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                         header={`Snapshot - ${convertDate(
                           entitlements.updatedAt
                         )}`}
-                        key={entitlements.historyStateId}
+                        key={entitlements.updatedAt}
                       >
                         <Row>
                           <Col span={24}>

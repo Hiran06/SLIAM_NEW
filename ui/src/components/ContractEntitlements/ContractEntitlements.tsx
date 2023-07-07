@@ -60,6 +60,20 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
       key: 'serviceNbr',
     },
     {
+      title: 'Active',
+      dataIndex: 'autoUpdate',
+      key: 'autoUpdate',
+      render: (_, record) => {
+        if (
+          (record.active === true && record.autoUpdate && !record.removed) ||
+          (!record.added && !record.autoUpdate && record.active)
+        ) {
+          return <Tag color="green">Active</Tag>;
+        }
+        return <Tag color="default">-</Tag>;
+      },
+    },
+    {
       title: 'Auto Update',
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
