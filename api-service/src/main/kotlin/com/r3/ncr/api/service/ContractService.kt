@@ -112,14 +112,16 @@ class ContractServiceImpl(
         contract: Contract,
         assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
     ): ContractIdentifier {
-        val assetIdItemInstanceMap =
-            assetRepository.findIdAndItemInstanceByIds(contract.assets.mapNotNull { it.assetId })
-                .associateBy({ it[0] as String }, { it[1] as String })
-        val updatedContractAssets = contract.assets.map { contractAssets ->
-            contractAssets.copy(
-                itemInstanceNbr = assetIdItemInstanceMap[contractAssets.assetId]
-            )
-        }.toMutableSet()
+        val updatedContractAssets = if (contract.assets.isNotEmpty()) {
+            val assetIdItemInstanceMap =
+                assetRepository.findIdAndItemInstanceByIds(contract.assets.mapNotNull { it.assetId })
+                    .associateBy({ it[0] as String }, { it[1] as String })
+            contract.assets.map { contractAssets ->
+                contractAssets.copy(
+                    itemInstanceNbr = assetIdItemInstanceMap[contractAssets.assetId]
+                )
+            }.toMutableSet()
+        } else contract.assets
 
         val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
             ContractIssueUpdateFlow.Initiator::class.java,
