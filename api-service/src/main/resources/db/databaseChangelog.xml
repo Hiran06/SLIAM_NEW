@@ -23,5 +23,6 @@
     <include file="db/011-assets.sql"/>
     <include file="db/012-table-idx.xml"/>
     <include file="db/004-assets-v2.xml"/>
+    <include file="db/003-sites-v1.xml"/>
 </databaseChangeLog>
 

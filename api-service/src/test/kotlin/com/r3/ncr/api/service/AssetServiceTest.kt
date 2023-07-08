@@ -106,7 +106,6 @@ class AssetServiceTest {
             updatedAt = LocalDateTime.now(),
             active = true,
             customer = null,
-            serviceProvider = null,
             site = null,
             scanLatitude = "13.24215",
             scanLongitude = "-80.523517",

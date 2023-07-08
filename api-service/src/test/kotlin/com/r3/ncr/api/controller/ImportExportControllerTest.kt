@@ -13,15 +13,19 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 
-class ImportExportControllerTest : BaseController()  {
+class ImportExportControllerTest : BaseController() {
 
     @Test
     fun test_should_upload_customer_batch_file() {
         //Given & When
-        val importFile = File ("src/test/resources/import/cdm-sample.csv")
+        val importFile = File("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .multiPart("file", importFile, "text/csv").`when`()
             .post("/impex/import/customer-site-import")
             .then().log().all()
@@ -36,10 +40,14 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun listUploadLogDetailById() {
         //Given
-        val importFile = File ("src/test/resources/import/cdm-sample.csv")
+        val importFile = File("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .multiPart("file", importFile, "text/csv").`when`()
             .post("/impex/import/customer-site-import")
             .then().log().all()
@@ -49,7 +57,11 @@ class ImportExportControllerTest : BaseController()  {
 
         //When
         val result = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .`when`()
             .get("/impex/import/logs/${executionResponse.logId}")
             .then()
@@ -64,10 +76,14 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun listUploadLog() {
         //Given
-        val importFile = File ("src/test/resources/import/cdm-sample.csv")
+        val importFile = File("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .multiPart("file", importFile, "text/csv").`when`()
             .post("/impex/import/customer-site-import")
             .then().log().all()
@@ -77,7 +93,11 @@ class ImportExportControllerTest : BaseController()  {
 
         //When
         val result = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .`when`()
             .get("/impex/import/logs")
             .then()
@@ -91,10 +111,14 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun test_download_source_file() {
         //Given
-        val importFile = File ("src/test/resources/import/cdm-sample.csv")
+        val importFile = File("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .multiPart("file", importFile, "text/csv").`when`()
             .post("/impex/import/customer-site-import")
             .then().log().all()
@@ -104,7 +128,11 @@ class ImportExportControllerTest : BaseController()  {
 
         //When
         val logs = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .`when`()
             .get("/impex/import/logs?size=1")
             .then()
@@ -113,7 +141,11 @@ class ImportExportControllerTest : BaseController()  {
         val logId = logs[0].id
 
         val inputStream = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .`when`()
             .get("/impex/import/logs/$logId/srcfile")
             .then()
@@ -128,10 +160,14 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun test_download_summary_file() {
         //Given
-        val importFile = File ("src/test/resources/import/cdm-sample.csv")
+        val importFile = File("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .multiPart("file", importFile, "text/csv").`when`()
             .post("/impex/import/customer-site-import")
             .then().log().all()
@@ -141,7 +177,11 @@ class ImportExportControllerTest : BaseController()  {
 
         //When
         val logs = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .`when`()
             .get("/impex/import/logs?size=1")
             .then()
@@ -150,7 +190,11 @@ class ImportExportControllerTest : BaseController()  {
         val logId = logs[0].id
 
         val inputStream = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .`when`()
             .get("/impex/import/logs/$logId/summaryfile")
             .then()
@@ -165,10 +209,14 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun test_should_upload_customer_site_cdm_batch_file() {
         //Given & When
-        val importFile = File ("src/test/resources/import/cdm-sample.csv")
+        val importFile = File("src/test/resources/import/cdm-sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .multiPart("file", importFile, "text/csv").`when`()
             .post("/impex/import/customer-site-import")
             .then().log().all()
@@ -180,17 +228,26 @@ class ImportExportControllerTest : BaseController()  {
         assertThat(executionResponse.status == FileUploadStatus.FilePersisted)
     }
 
-    //@Test
+    @Test
     fun test_should_upload_asset_ib_extract_file() {
         //Given
         val customer = customerRepository.save(sampleCustomerDto(customerNbr = "579").toModel("0"))
-        siteRepository.save(sampleSiteDto(customerId = customer.id!!, ncrSiteId = "7222551").toModel("0", customerId = customer.id!!))
+        siteRepository.save(
+            sampleSiteDto(customerId = customer.id!!, ncrSiteId = "7222551").toModel(
+                "0",
+                customerId = customer.id!!
+            )
+        )
 
         //When
-        val importAssetIBdataExtractFile = File ("src/test/resources/import/IB-Data-Extract.csv")
+        val importAssetIBdataExtractFile = File("src/test/resources/import/IB-Data-Extract.csv")
         importAssetIBdataExtractFile.exists()
         val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .multiPart("file", importAssetIBdataExtractFile, "text/csv").`when`()
             .post("/impex/import/asset-install-base")
             .then().log().all()
@@ -207,20 +264,77 @@ class ImportExportControllerTest : BaseController()  {
     fun test_should_upload_asset_location_scan_extract_file() {
         //Given
         val customer = customerRepository.save(sampleCustomerDto(customerNbr = "674").toModel("0"))
-        val site = siteRepository.save(sampleSiteDto(customerId = customer.id!!, ncrSiteId = "7222551").toModel("0", customerId = customer.id!!))
+        val site = siteRepository.save(
+            sampleSiteDto(customerId = customer.id!!, ncrSiteId = "7222551").toModel(
+                "0",
+                customerId = customer.id!!
+            )
+        )
 
-        assetRepository.save(sampleAssetDto(customerId = customer.id!!, siteId = site.id!!, itemInstance = "71862493", productId = "6634-5000-6205", serialNbr = "30-52557622").toModel("0"))
-        assetRepository.save(sampleAssetDto(customerId = customer.id!!, siteId = site.id!!, itemInstance = "56116270", productId = "6638-8000-6005", serialNbr = "30-51534451").toModel("0"))
-        assetRepository.save(sampleAssetDto(customerId = customer.id!!, siteId = site.id!!, itemInstance = "118608473", productId = "6684-4000-6206", serialNbr = "94-57698131").toModel("0"))
-        assetRepository.save(sampleAssetDto(customerId = customer.id!!, siteId = site.id!!, itemInstance = "118543556", productId = "6684-4000-6206", serialNbr = "57-55601607").toModel("0"))
-        assetRepository.save(sampleAssetDto(customerId = customer.id!!, siteId = site.id!!, itemInstance = "65421601", productId = "6634-7000-6005", serialNbr = "30-51955929").toModel("0"))
-        assetRepository.save(sampleAssetDto(customerId = customer.id!!, siteId = site.id!!, itemInstance = "58977869", productId = "6634-0100-6012", serialNbr = "30-46044423").toModel("0"))
+        assetRepository.save(
+            sampleAssetDto(
+                customerId = customer.id!!,
+                siteId = site.id!!,
+                itemInstance = "71862493",
+                productId = "6634-5000-6205",
+                serialNbr = "30-52557622"
+            ).toModel("0")
+        )
+        assetRepository.save(
+            sampleAssetDto(
+                customerId = customer.id!!,
+                siteId = site.id!!,
+                itemInstance = "56116270",
+                productId = "6638-8000-6005",
+                serialNbr = "30-51534451"
+            ).toModel("0")
+        )
+        assetRepository.save(
+            sampleAssetDto(
+                customerId = customer.id!!,
+                siteId = site.id!!,
+                itemInstance = "118608473",
+                productId = "6684-4000-6206",
+                serialNbr = "94-57698131"
+            ).toModel("0")
+        )
+        assetRepository.save(
+            sampleAssetDto(
+                customerId = customer.id!!,
+                siteId = site.id!!,
+                itemInstance = "118543556",
+                productId = "6684-4000-6206",
+                serialNbr = "57-55601607"
+            ).toModel("0")
+        )
+        assetRepository.save(
+            sampleAssetDto(
+                customerId = customer.id!!,
+                siteId = site.id!!,
+                itemInstance = "65421601",
+                productId = "6634-7000-6005",
+                serialNbr = "30-51955929"
+            ).toModel("0")
+        )
+        assetRepository.save(
+            sampleAssetDto(
+                customerId = customer.id!!,
+                siteId = site.id!!,
+                itemInstance = "58977869",
+                productId = "6634-0100-6012",
+                serialNbr = "30-46044423"
+            ).toModel("0")
+        )
 
         //When
-        val importAssetGeoScanFile = File ("src/test/resources/import/Asset-Geotag-scan-Sample.csv")
+        val importAssetGeoScanFile = File("src/test/resources/import/Asset-Geotag-scan-Sample.csv")
         importAssetGeoScanFile.exists()
         val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .multiPart("file", importAssetGeoScanFile, "text/csv").`when`()
             .post("/impex/import/asset-geotag-scan")
             .then().log().all()
@@ -236,10 +350,14 @@ class ImportExportControllerTest : BaseController()  {
     @Test
     fun test_should_upload_mcn_data_extract_file() {
         //Given & When
-        val importFile = File ("src/test/resources/import/MCN_data_extract_sample.csv")
+        val importFile = File("src/test/resources/import/MCN_data_extract_sample.csv")
         importFile.exists()
         val executionResponse = RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
+            .auth().preemptive().oauth2(
+                mock.getAccessToken(
+                    TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()
+                )
+            )
             .multiPart("file", importFile, "text/csv").`when`()
             .post("/impex/import/mcn-data-extract")
             .then().log().all()

@@ -8,6 +8,8 @@ import com.r3.ncr.api.dto.toUserDto
 import com.r3.ncr.api.exception.KeycloakUserCreationFailedException
 import com.r3.ncr.api.exception.UserAlreadyExistException
 import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.extensions.isCustomerUser
+import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.KeycloakManagementService
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.KeycloakSecurityContext
@@ -30,6 +32,7 @@ import java.security.Principal
 @RequestMapping("/users")
 class UserController(
     private var userService: KeycloakManagementService,
+    private var customerRepository: CustomerRepository,
     private val keycloak: Keycloak,
     @Value("\${keycloak.realm}")
     private val realm: String = "ncr"
@@ -113,16 +116,24 @@ class UserController(
                 val token = (kPrincipal as KeycloakPrincipal<KeycloakSecurityContext>).keycloakSecurityContext.token
                 val userGroups: List<GroupRepresentation> = keycloak.realm(realm).users().get(token.subject).groups()
 
-                val customerGroup =
-                    userGroups.find { it.path.startsWith("/" + UserGroup.NCR_CLIENT_GROUP.groupName) }
-                ResponseEntity(
-                    UserInfo(
-                        firstName = token.givenName,
-                        lastName = token.familyName,
-                        email = token.email,
-                        customerId = customerGroup?.let { it.name.split("_")[0] }
-                    ), HttpStatus.OK
+                var userInfo = UserInfo(
+                    firstName = token.givenName,
+                    lastName = token.familyName,
+                    email = token.email
                 )
+
+                if (isCustomerUser()) {
+                    userGroups.find { it.path.startsWith("/" + UserGroup.NCR_CLIENT_GROUP.groupName) }?.let {
+                        customerRepository.findByCustomerNbr(it.name.split("_")[0])?.let { customer ->
+                            userInfo = userInfo.copy(
+                                customerId = customer.id,
+                                customerNbr = customer.customerNbr
+                            )
+                        }
+                    }
+                }
+
+                ResponseEntity(userInfo, HttpStatus.OK)
             } else {
                 ResponseEntity(
                     ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, "Cannot verify user"),
