@@ -25,7 +25,7 @@ import java.util.*
 object ProposeAssetRetireFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val assetId: String) : FlowLogic<FlowResult<UUID>>() {
+    class Initiator(val assetId: String, val evolvedBy: String) : FlowLogic<FlowResult<UUID>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
@@ -69,6 +69,7 @@ object ProposeAssetRetireFlow {
                 actionOwner = ourIdentity,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
+                evolvedBy = evolvedBy,
                 action = AssetProposalAction.RETIRE
             )
 

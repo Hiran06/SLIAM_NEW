@@ -308,6 +308,7 @@ class StubContractService(
             actionOwner = Parties.NCR.getX500Name().toString(),
             status = contract.status,
             updatedAt = LocalDateTime.now(),
+            evolvedBy = contract.updatedBy,
             customer = customer,
             autoUpdated = contract.autoUpdated,
             statusUpdated = statusUpdated,

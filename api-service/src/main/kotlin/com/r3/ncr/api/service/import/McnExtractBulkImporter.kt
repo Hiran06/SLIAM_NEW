@@ -193,7 +193,7 @@ class McnExtractBulkImporter(
                                         entitlements.add(entitlement)
                                         assetEntitlementsMap[asset.itemInstance!!] = entitlements
                                     } else {
-                                        executionSummary.append(" Info: No update to Asset services for InActive Contract")
+                                        executionSummary.append(" Info: No update to Asset services for Contract in Non-Active[Hold/Expired/Terminate...] Status")
                                     }
 
                                     contractEntitlements.add(entitlement)

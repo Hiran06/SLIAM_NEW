@@ -20,11 +20,10 @@ import java.util.*
 
 object IssueAssetFlow {
     @InitiatingFlow
-    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<AssetIdentifier>>() {
-        override val progressTracker = ProgressTracker()
+    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<AssetState>>() {
 
         @Suspendable
-        override fun call(): FlowResult<AssetIdentifier> {
+        override fun call(): FlowResult<AssetState> {
             logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
@@ -67,7 +66,8 @@ object IssueAssetFlow {
                 services = assetData.services,
                 contracts = assetData.contracts,
                 ncr = ncr,
-                client = client
+                client = client,
+                evolvedBy = assetData.evolvedBy
             )
 
             lateinit var txBuilder: TransactionBuilder
@@ -95,12 +95,7 @@ object IssueAssetFlow {
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))
             val outputAssetState = finalisedTx.tx.outputsOfType<AssetState>().single()
             return FlowResult.Success(
-                AssetIdentifier(
-                    assetId = outputAssetState.assetId,
-                    ledgerId = outputAssetState.linearId.id,
-                    status = outputAssetState.status,
-                    contracts = outputAssetState.contracts
-                )
+                outputAssetState
             )
         }
     }

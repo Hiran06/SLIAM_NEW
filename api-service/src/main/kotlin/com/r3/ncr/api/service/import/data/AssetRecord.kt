@@ -37,7 +37,6 @@ data class AssetRecord(
 )
 
 fun AssetRecord.toModel(
-    id: String,
     modifiedBy: String,
     status: AssetStatus,
     customer: Customer?,
@@ -45,7 +44,6 @@ fun AssetRecord.toModel(
     entitlements: MutableSet<Entitlement>? = null,
     fileId: String
 ) = Asset(
-    id = id,
     assetType = assetType,
     itemInstance = itemInstanceNbr!!,
     manufacturer = manufacturer,

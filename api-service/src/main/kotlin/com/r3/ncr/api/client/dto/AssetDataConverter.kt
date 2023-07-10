@@ -31,7 +31,8 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
                     contractModifier = latestActiveContract.contractModifier!!
                 )
             )
-        } ?: emptyList()
+        } ?: emptyList(),
+        evolvedBy = updatedBy
     )
 
 fun AssetState.toAssetDto(): AssetDto =
@@ -76,7 +77,8 @@ fun AssetState.toAssetDto(): AssetDto =
         serviceUpdated = serviceUpdated,
         contractUpdated = contractUpdated,
         ownerUpdated = ownerUpdated,
-        updatedAt = updatedAt
+        updatedAt = updatedAt,
+        updatedBy = evolvedBy
     )
 
 fun AssetState.toAssetHistoryDto(): AssetHistoryDto =
@@ -94,6 +96,7 @@ fun AssetState.toAssetHistoryDto(): AssetHistoryDto =
         contracts = contracts,
         actionOwner = actionOwner.nameOrNull().toString(),
         updatedAt = updatedAt,
+        evolvedBy = evolvedBy,
         locationUpdated = locationUpdated,
         contractUpdated = contractUpdated,
         serviceUpdated = serviceUpdated,
@@ -117,7 +120,8 @@ fun AssetDto.toAssetUpdateData(assetId: String): AssetUpdateData =
         retired = retired,
         services = services.map { it.serviceNbr!! },
         contracts = contracts.map { ContractUniqueId(it.contractNbr!!, it.contractModifier!!) },
-        rejectionReason = proposalRejectionReason
+        rejectionReason = proposalRejectionReason,
+        evolvedBy = updatedBy!!
     )
 
 fun AssetProposalState.toDto(): AssetProposalDto =
@@ -130,6 +134,7 @@ fun AssetProposalState.toDto(): AssetProposalDto =
         actionOwner = actionOwner.nameOrNull(),
         atDestination = atDestination,
         updatedAt = updatedAt,
+        evolvedBy = evolvedBy,
         assetId = assetId.toString(),
         createdAt = createdAt,
         retired = retired,

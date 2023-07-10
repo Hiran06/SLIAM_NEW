@@ -109,19 +109,15 @@ class AssetInstallBaseExtractBulkImporter(
                                     } else null
 
                                     val asset = assetRepository.findByItemInstance(itemInstanceNbr)
-                                    val assetModel = if (asset != null) {
-                                        asset.toUpdatedModel(
-                                            modifiedBy = modifiedBy,
-                                            status = AssetStatus.Updated,
-                                            assetRecord = assetRecord,
-                                            updatedCustomer = customer,
-                                            updatedSite = site,
-                                            fileId = fileId
-                                        )
-                                    } else {
-                                        val assetId = UUID.randomUUID().toString()
-                                        assetRecord.toModel(
-                                            assetId,
+                                    val assetModel = asset?.toUpdatedModel(
+                                        modifiedBy = modifiedBy,
+                                        status = AssetStatus.Updated,
+                                        assetRecord = assetRecord,
+                                        updatedCustomer = customer,
+                                        updatedSite = site,
+                                        fileId = fileId
+                                    )
+                                        ?: assetRecord.toModel(
                                             modifiedBy,
                                             AssetStatus.Initialized,
                                             customer,
@@ -129,7 +125,6 @@ class AssetInstallBaseExtractBulkImporter(
                                             mutableSetOf(),
                                             fileId
                                         )
-                                    }
                                     assetService.onLedgerAssetCreateUpdate(
                                         assetModel.toAssetData(
                                             isServiceUpdate = false,

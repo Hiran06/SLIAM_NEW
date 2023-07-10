@@ -68,6 +68,7 @@ object ProposeAssetIssuanceFlow {
                 ownerUpdated = false,
                 actionOwner = ourIdentity,
                 updatedAt = serviceHub.localDateTime(),
+                evolvedBy = assetData.evolvedBy,
                 services = assetData.services,
                 contracts = assetData.contracts,
                 ncr = ncr,
@@ -91,6 +92,7 @@ object ProposeAssetIssuanceFlow {
                 actionOwner = ourIdentity,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
+                evolvedBy = assetData.evolvedBy,
                 action = AssetProposalAction.ISSUE
             )
 

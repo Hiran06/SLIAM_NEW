@@ -1,0 +1,16 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="PY" id="delete-duplicate-item-instance-records">
+        <sql>
+            DELETE FROM assets where id IN (SELECT max(id) from assets group by item_instance having count(*) > 1);
+        </sql>
+    </changeSet>
+    <changeSet author="PY" id="add-uniq-constraints-item-instance">
+        <addUniqueConstraint  columnNames="ITEM_INSTANCE"
+                              constraintName="uq_item_instance"
+                              tableName="ASSETS"
+        />
+    </changeSet>
+</databaseChangeLog>

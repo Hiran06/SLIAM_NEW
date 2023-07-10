@@ -24,6 +24,7 @@ data class AssetProposalState(
     val retired: Boolean = false,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
+    val evolvedBy: String,
     val services: List<String> = emptyList(),
     val contracts: List<ContractUniqueId> = emptyList(),
     val serviceReversalStateRef: StateRef? = null,
@@ -81,7 +82,8 @@ data class AssetUpdateData(
     val rejectionReason: String? = null,
 
     val assetStatus: AssetStatus? = null,
-    val proposalAction: AssetProposalAction? = null
+    val proposalAction: AssetProposalAction? = null,
+    val evolvedBy: String
 )
 
 @CordaSerializable

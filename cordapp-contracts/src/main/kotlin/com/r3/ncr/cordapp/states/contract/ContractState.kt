@@ -32,6 +32,7 @@ data class ContractState(
     val assetUpdated: Boolean = false,
     val serviceUpdated: Boolean = false,
     val statusUpdated: Boolean = false,
+    val evolvedBy: String,
 
     val ncr: Party,
     val client: Party,
@@ -85,7 +86,8 @@ data class ContractData(
     val autoUpdated: Boolean = false,
     val customerId: String,
     val assets: List<ContractAssetRecord> = emptyList(),
-    val services: List<String> = emptyList()
+    val services: List<String> = emptyList(),
+    val evolvedBy: String
 )
 
 @CordaSerializable

@@ -22,7 +22,7 @@ import java.util.UUID
 object RejectAssetProposalFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(val proposalId: String, private val rejectionReason: String?) :
+    class Initiator(private val proposalId: String, private val rejectionReason: String?, private val evolvedBy: String) :
         FlowLogic<FlowResult<AssetProposalResponse>>() {
         override val progressTracker = ProgressTracker()
 
@@ -51,7 +51,8 @@ object RejectAssetProposalFlow {
             val assetProposalState = inputProposalState.copy(
                 assetStateRef = inputAssetStateAndRef.ref,
                 status = AssetProposalStatus.Rejected,
-                rejectionReason = rejectionReason
+                rejectionReason = rejectionReason,
+                evolvedBy = evolvedBy
             )
 
 
