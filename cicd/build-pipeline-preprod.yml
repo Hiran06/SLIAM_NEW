@@ -60,7 +60,7 @@ steps:
       echo "Cordapps share: $AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE"
       echo "UI share: $AZ_STORAGE_ACCOUNT_UI_SHARE"
       echo "API Service version = $VERSION"
-      
+
       echo "##vso[task.setvariable variable=AZ_ACR]$AZ_ACR"
       echo "##vso[task.setvariable variable=AZ_NETWORK_SECURITY_GROUP_BASTION]$AZ_NETWORK_SECURITY_GROUP_BASTION"
       echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_NAME]$AZ_STORAGE_ACCOUNT_NAME"
