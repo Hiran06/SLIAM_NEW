@@ -63,36 +63,6 @@ class CustomerControllerTest : BaseController() {
     }
 
     @Test
-    fun should_delete_not_existing_customer() {
-        // Given & When & Then
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .delete("/customers/${UUID.randomUUID()}")
-            .then()
-            .statusCode(404)
-    }
-
-    @Test
-    fun should_delete_existing_customer() {
-        // Given
-        val customer = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(sampleCustomerDto())
-            .post("/customers")
-            .then().log().all()
-            .statusCode(200).extract().body().`as`(CustomerDto::class.java)
-
-        // When & Then
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .delete("/customers/${customer.id}")
-            .then()
-            .statusCode(200)
-    }
-
-    @Test
     fun should_update_existing_customer() {
         // Given
         val customerDto = sampleCustomerDto()

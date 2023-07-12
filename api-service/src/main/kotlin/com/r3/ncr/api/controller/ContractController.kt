@@ -18,8 +18,7 @@ import java.util.*
 @RestController
 @RequestMapping("/contracts")
 class ContractController(
-    private val contractService: ContractService,
-    private val assetService: AssetService
+    private val contractService: ContractService
 ) {
 
     private val logger: Logger = LoggerFactory.getLogger(ContractController::class.java)

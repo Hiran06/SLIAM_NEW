@@ -20,7 +20,7 @@ data class FileUploadLogDto (
     val failedCount: Int,
     val executionTime: Long,
     val fileType: FileType?,
-    val uploadedBy: String,
+    val uploadedBy: String? = null,
     val uploadedAt: LocalDateTime,
     val progressStatus: FileUploadStatus?,
     val action: FileImpexAction? = null

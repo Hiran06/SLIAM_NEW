@@ -3,8 +3,8 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.exception.SiteNotExistException
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.getName
 import com.r3.ncr.api.extensions.isCustomerUser
+import com.r3.ncr.api.extensions.loginId
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.KeycloakManagementService
@@ -45,7 +45,7 @@ class AssetController(
             }
 
             val assetResult: AssetIdentifier? =
-                assetService.proposeAssetIssuance(assetDto, principal.name, isCustomerUser())
+                assetService.proposeAssetIssuance(assetDto, principal.loginId(), isCustomerUser())
             ResponseEntity(
                 assetService.getAssetById(assetResult?.assetId.toString())
                     .copy(proposalId = assetResult?.proposalId.toString()), HttpStatus.OK
@@ -130,7 +130,7 @@ class AssetController(
 
     @PatchMapping("/{assetId}/proposal/{proposalId}")
     fun getProposalDetail(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String,
         @PathVariable proposalId: String
     ): ResponseEntity<Any?> {
@@ -148,7 +148,7 @@ class AssetController(
 
     @GetMapping("/{assetId}/pending-action")
     fun listPendingActionItems(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String,
         @RequestParam paramCustomerId: String?,
         @RequestParam action: AssetProposalAction?,
@@ -181,13 +181,13 @@ class AssetController(
 
     @PatchMapping("/{assetId}/proposal/{proposalId}/accept")
     fun approveProposal(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String,
         @PathVariable proposalId: String
     ): ResponseEntity<Any?> {
         logger.info("Accept asset proposal by id $proposalId")
         return try {
-            assetService.acceptAssetProposal(assetId, proposalId, principal.getName(), isCustomerUser())
+            assetService.acceptAssetProposal(assetId, proposalId, principal.loginId(), isCustomerUser())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -199,7 +199,7 @@ class AssetController(
 
     @PatchMapping("/{assetId}/proposal/{proposalId}/reject")
     fun rejectProposal(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String,
         @PathVariable proposalId: String,
         @RequestParam rejectionReason: String?
@@ -209,7 +209,7 @@ class AssetController(
             assetService.rejectAssetProposal(
                 assetId,
                 proposalId,
-                principal.getName(),
+                principal.loginId(),
                 rejectionReason,
                 isCustomerUser()
             )
@@ -223,12 +223,12 @@ class AssetController(
 
     @PatchMapping("/{assetId}/retire")
     fun retireAssetProposal(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String
     ): ResponseEntity<Any?> {
         logger.info("Retire asset by id $assetId")
         return try {
-            val proposalId = assetService.proposeAssetRetirement(assetId, principal.getName(), isCustomerUser())
+            val proposalId = assetService.proposeAssetRetirement(assetId, principal.loginId(), isCustomerUser())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -241,13 +241,13 @@ class AssetController(
 
     @PutMapping("/{assetId}")
     fun proposeAssetUpdate(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String,
         @RequestBody assetDto: AssetDto
     ): ResponseEntity<Any?> {
         logger.info("Updating asset by id $assetId")
         return try {
-            val proposalId = assetService.proposeAssetUpdate(assetId, assetDto, principal.getName(), isCustomerUser())
+            val proposalId = assetService.proposeAssetUpdate(assetId, assetDto, principal.loginId(), isCustomerUser())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (ex: Exception) {
             val stackTrace = ex.stackTrace[0]

@@ -1,11 +1,9 @@
 package com.r3.ncr.api.extensions
 
 import com.r3.ncr.api.config.SecurityRole
-import com.r3.ncr.api.config.UserGroup
 import org.apache.commons.lang3.time.DateUtils
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.adapters.springsecurity.token.KeycloakAuthenticationToken
-import org.keycloak.representations.idm.GroupRepresentation
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.util.DigestUtils
@@ -17,13 +15,14 @@ import java.util.*
 import kotlin.reflect.KProperty1
 import org.keycloak.KeycloakSecurityContext as KeycloakSecurityContext1
 
-fun Principal?.getName() = this?.let { (it as KeycloakAuthenticationToken).name } ?: "unknown"
+fun Principal.getOrganisation(): String {
+    return (((this as KeycloakAuthenticationToken).principal as KeycloakPrincipal<*>).keycloakSecurityContext.token.otherClaims["organisation"]
+        ?: "unknown") as String
+}
 
-fun getOrganisation(principal: Principal?): String {
-    val keyCloakAuthToken = principal as KeycloakAuthenticationToken
-    val keyCloakPrincipal = keyCloakAuthToken.principal as KeycloakPrincipal<*>
-    val claims: MutableMap<String, Any> = keyCloakPrincipal.keycloakSecurityContext.token.otherClaims
-    return (claims["organisation"] ?: "unknown") as String
+fun Principal.loginId(): String {
+    return ((this as KeycloakAuthenticationToken).principal as KeycloakPrincipal<*>).keycloakSecurityContext.token?.preferredUsername
+        ?: this.name
 }
 
 fun isCustomerUser(): Boolean {

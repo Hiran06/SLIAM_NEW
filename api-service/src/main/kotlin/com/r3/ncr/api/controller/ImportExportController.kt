@@ -7,6 +7,7 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.extensions.checkSum
 import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.extensions.loginId
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.support.CachingService
@@ -321,7 +322,7 @@ open class ImportExportController(
                 srcCheckSum = persistImportFile.inputStream().checkSum(),
                 fileType = importType,
                 summaryFile = summaryFileName,
-                uploadedBy = principal.name,
+                uploadedBy = principal.loginId(),
                 progressStatus = FileUploadStatus.FilePersisted,
                 action = FileImpexAction.UPLOAD
             )
@@ -355,7 +356,7 @@ open class ImportExportController(
                 srcCheckSum = "",
                 fileType = importType,
                 summaryCheckSum = "",
-                uploadedBy = principal.name,
+                uploadedBy = principal.loginId(),
                 progressStatus = FileUploadStatus.FilePersisted,
                 action = FileImpexAction.DOWNLOAD
             )

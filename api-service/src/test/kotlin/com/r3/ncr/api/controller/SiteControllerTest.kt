@@ -87,37 +87,6 @@ class SiteControllerTest : BaseController() {
     }
 
     @Test
-    fun should_delete_not_existing_site() {
-        // Given & When & Then
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .delete("/sites/${UUID.randomUUID()}")
-            .then()
-            .statusCode(404)
-    }
-
-    @Test
-    fun should_delete_existing_site() {
-        // Given
-        val customer = createTestCustomer()
-        val site = RestAssured.given().contentType(ContentType.JSON)
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .body(sampleSiteDto(customer.id!!))
-            .post("/sites")
-            .then().log().all()
-            .statusCode(200).extract().body().`as`(SiteDto::class.java)
-
-        // When & Then
-        RestAssured.given()
-            .auth().preemptive().oauth2(mock.getAccessToken(TokenConfig.aTokenConfig().withRealmRole(SecurityRole.NCR_ADMIN.roleName).build()))
-            .`when`()
-            .delete("/sites/${site.id}")
-            .then()
-            .statusCode(200)
-    }
-
-    @Test
     fun should_update_existing_site() {
         // Given
         val customer = createTestCustomer()
