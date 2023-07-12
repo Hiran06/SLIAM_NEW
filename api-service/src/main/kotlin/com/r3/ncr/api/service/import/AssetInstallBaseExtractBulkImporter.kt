@@ -176,8 +176,8 @@ class AssetInstallBaseExtractBulkImporter(
                 assetRecord.itemInstanceNbr.validate(
                     fieldName = "Item Instance Nbr",
                     mandatory = true,
-                    maxLen = ImportFieldValidation.ItemInstanceNbrValidation.maxLength,
-                    minLen = ImportFieldValidation.ItemInstanceNbrValidation.minLength
+                    maxLen = ItemInstanceNbrValidation.maxLength,
+                    minLen = ItemInstanceNbrValidation.minLength
                 ), assetRecord.productId.validate(
                     fieldName = "Item",
                     mandatory = true,

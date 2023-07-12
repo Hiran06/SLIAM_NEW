@@ -24,7 +24,7 @@ data class AssetProposalState(
     val retired: Boolean = false,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
-    val evolvedBy: String,
+    val evolvedBy: String? = null,
     val services: List<String> = emptyList(),
     val contracts: List<ContractUniqueId> = emptyList(),
     val serviceReversalStateRef: StateRef? = null,

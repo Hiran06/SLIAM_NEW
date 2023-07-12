@@ -409,7 +409,8 @@ class AssetServiceImpl(
                 previousSiteNbr = assetState.previousSiteNbr,
                 previousCustomerNbr = assetState.previousCustomerNbr
             )
-        } ?: throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: No AssetState returned from on-ledger. " + flowResult.msg + " " + flowResult.e?.formatMessage())
+        }
+            ?: throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: No AssetState returned from on-ledger. " + flowResult.msg + " " + flowResult.e?.formatMessage())
         when (flowResult.code) {
             StatusCode.SUCCESS.code -> {
                 logger.info("Flow succeeded for asset id ${assetState.assetId}")
@@ -921,11 +922,10 @@ class StubAssetService(
         )
 
         addToHistory(UUID.fromString(assetId), assetHistoryDto)
-        assetRepository.save(modifiedAsset)
+        assetRepository.save(modifiedAsset.copy(id = assetId, status = status))
         if (modifiedAsset.ledgerId.isNullOrBlank()) {
             assetRepository.setLedgerId(assetId, UUID.randomUUID().toString())
         }
-        assetRepository.updateStatus(assetId, status)
         if (isScanned) {
             assetRepository.markScanProcessRequire(listOf(assetId))
         }

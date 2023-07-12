@@ -18,7 +18,7 @@ data class ContractHistoryDto(
     val customer: CustomerDto? = null,
     val actionOwner: String? = null,
     val updatedAt: LocalDateTime?,
-    val evolvedBy: String,
+    val evolvedBy: String? = null,
 
     val assets: List<ContractAssetRecord> = emptyList(),
     val services: List<String>? = emptyList(),

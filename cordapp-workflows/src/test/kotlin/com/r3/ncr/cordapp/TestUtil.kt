@@ -1,6 +1,8 @@
 package com.r3.ncr.cordapp
 
 import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.states.contract.ContractAssetRecord
+import com.r3.ncr.cordapp.states.contract.ContractData
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import net.corda.core.contracts.StateRef
@@ -8,7 +10,104 @@ import java.util.UUID
 import net.corda.core.identity.Party
 import java.time.LocalDateTime
 
-data class AssetBuilder(
+data class AssetDataBuilder(
+    val itemInstanceNbr: String = "65158851",
+    val productId: String = "23-64158851",
+    val serialNbr: String = "3535-7431-3472",
+    var customerId: String? = "574",
+    var siteId: String? = "46252332",
+    val softwareKeyId: String? = "v1.01",
+    val retired: Boolean = false,
+    var services: List<String> = listOf("43734523","2235156"),
+    var contracts: List<ContractUniqueId> = emptyList(),
+    val atDestination: Boolean = false,
+    val evolvedBy: String = "0"
+) {
+
+    fun withCustomerId(customerId: String): AssetDataBuilder {
+        this.customerId = customerId
+        return this
+    }
+
+    fun withSiteId(siteId: String): AssetDataBuilder {
+        this.siteId = siteId
+        return this
+    }
+
+    fun withContracts(contracts: List<ContractUniqueId>): AssetDataBuilder {
+        this.contracts = contracts
+        return this
+    }
+
+    fun withServices(services: List<String>): AssetDataBuilder {
+        this.services = services
+        return this
+    }
+
+    fun build(): AssetData {
+        return AssetData (
+            itemInstanceNbr = itemInstanceNbr,
+            productId = productId,
+            serialNbr = serialNbr,
+            customerId = customerId,
+            assetClass = productId.split("-")[0],
+            siteId = siteId,
+            softwareKeyId = softwareKeyId,
+            retired = retired,
+            services= services,
+            contracts = contracts,
+            atDestination = atDestination,
+            evolvedBy = evolvedBy
+        )
+    }
+}
+
+data class ContractDataBuilder(
+    val contractNbr: String = "1556935",
+    val contractModifier: String = "R19",
+    var status: ContractStatus = ContractStatus.ACTIVE,
+    val autoUpdated: Boolean = false,
+    var assets: List<ContractAssetRecord> = emptyList(),
+    var services: List<String> = emptyList(),
+    var customerId: String = "574",
+    var serviceProviderId: UUID? = UUID.randomUUID(),
+    val evolvedBy: String = "0"
+) {
+
+    fun withCustomerId(customerId: String): ContractDataBuilder {
+        this.customerId = customerId
+        return this
+    }
+
+    fun withStatus(status: ContractStatus): ContractDataBuilder {
+        this.status = status
+        return this
+    }
+
+    fun withAssets(assets: List<ContractAssetRecord>): ContractDataBuilder {
+        this.assets = assets
+        return this
+    }
+
+    fun withServices(services: List<String>): ContractDataBuilder {
+        this.services = services
+        return this
+    }
+
+    fun build(): ContractData {
+        return ContractData (
+            status = status,
+            contractNbr = contractNbr,
+            contractModifier = contractModifier,
+            customerId = customerId,
+            autoUpdated = autoUpdated,
+            services= services,
+            evolvedBy = evolvedBy
+        )
+    }
+}
+
+data class AssetStateBuilder(
 
     val ncr: Party,
     val client: Party,
@@ -37,42 +136,42 @@ data class AssetBuilder(
 
 ) {
 
-    fun withStatus(status: AssetStatus): AssetBuilder {
+    fun withStatus(status: AssetStatus): AssetStateBuilder {
         this.status = status
         return this
     }
 
-    fun withAssetId(assetId: UUID): AssetBuilder {
+    fun withAssetId(assetId: UUID): AssetStateBuilder {
         this.assetId = assetId
         return this
     }
 
-    fun withCustomerId(customerId: String): AssetBuilder {
+    fun withCustomerId(customerId: String): AssetStateBuilder {
         this.customerId = customerId
         return this
     }
 
-    fun withServiceProviderId(serviceProviderId: UUID): AssetBuilder {
+    fun withServiceProviderId(serviceProviderId: UUID): AssetStateBuilder {
         this.serviceProviderId = serviceProviderId
         return this
     }
 
-    fun withSiteId(siteId: String): AssetBuilder {
+    fun withSiteId(siteId: String): AssetStateBuilder {
         this.siteId = siteId
         return this
     }
 
-    fun withContracts(contracts: List<ContractUniqueId>): AssetBuilder {
+    fun withContracts(contracts: List<ContractUniqueId>): AssetStateBuilder {
         this.contracts = contracts
         return this
     }
 
-    fun withServices(services: List<String>): AssetBuilder {
+    fun withServices(services: List<String>): AssetStateBuilder {
         this.services = services
         return this
     }
 
-    fun withActionOwner(actionOwner: Party): AssetBuilder{
+    fun withActionOwner(actionOwner: Party): AssetStateBuilder{
         this.actionOwner = actionOwner
         return this
     }
@@ -100,71 +199,6 @@ data class AssetBuilder(
             updatedAt = updatedAt,
             ncr = ncr,
             client = client,
-            evolvedBy = evolvedBy
-        )
-    }
-}
-
-data class AssetDataBuilder(
-    var assetId: UUID = UUID.randomUUID(),
-    val itemInstanceNbr: String = "65158851",
-    val productId: String = "231-4158851",
-    val serialNbr: String = "353-7431-63472-57",
-    var customerId: String? = "574",
-    var serviceProviderId: UUID? = UUID.randomUUID(),
-    var siteId: String? = "46252332",
-    val softwareKeyId: String? = "v1.01",
-    val retired: Boolean = false,
-    var services: List<String> = listOf("43734523","2235156"),
-    var contracts: List<ContractUniqueId> = emptyList(),
-    val atDestination: Boolean = false,
-    val evolvedBy: String = "0"
-) {
-
-    fun withAssetId(assetId: UUID): AssetDataBuilder {
-        this.assetId = assetId
-        return this
-    }
-
-    fun withCustomerId(customerId: String): AssetDataBuilder {
-        this.customerId = customerId
-        return this
-    }
-
-    fun withServiceProviderId(serviceProviderId: UUID): AssetDataBuilder {
-        this.serviceProviderId = serviceProviderId
-        return this
-    }
-
-    fun withSiteId(siteId: String): AssetDataBuilder {
-        this.siteId = siteId
-        return this
-    }
-
-    fun withContracts(contracts: List<ContractUniqueId>): AssetDataBuilder {
-        this.contracts = contracts
-        return this
-    }
-
-    fun withServices(services: List<String>): AssetDataBuilder {
-        this.services = services
-        return this
-    }
-
-    fun build(): AssetData {
-        return AssetData (
-            itemInstanceNbr = itemInstanceNbr,
-            productId = productId,
-            serialNbr = serialNbr,
-            customerId = customerId,
-            assetClass = productId.split("-")[0],
-            serviceProviderId = serviceProviderId,
-            siteId = siteId,
-            softwareKeyId = softwareKeyId,
-            retired = retired,
-            services= services,
-            contracts = contracts,
-            atDestination = atDestination,
             evolvedBy = evolvedBy
         )
     }

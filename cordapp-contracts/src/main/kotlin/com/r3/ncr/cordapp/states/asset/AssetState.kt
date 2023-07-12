@@ -46,7 +46,7 @@ data class AssetState(
     val otherUpdated: Boolean = false,
 
     val actionOwner: Party,
-    val evolvedBy: String,
+    val evolvedBy: String? = null,
     val updatedAt: LocalDateTime = LocalDateTime.now(),
     val assetServiceStatus: AssetServiceStatus? = null,
     val endDate: LocalDate? = null,
@@ -99,7 +99,6 @@ data class AssetData(
     val itemInstanceNbr: String,
     val productId: String,
     val serialNbr: String,
-    val serviceProviderId: UUID? = null,
     val siteId: String?,
     val customerId: String?,
     val assetServiceStatus: AssetServiceStatus? = null,
@@ -116,10 +115,10 @@ data class AssetData(
     val services: List<String> = emptyList(),
     val serviceReversalStateRef: StateRef? = null,
     val contracts: List<ContractUniqueId> = emptyList(),
-    val evolvedBy: String
+    val evolvedBy: String? = null
 ) {
     override fun toString(): String {
-        return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', serviceProviderId=$serviceProviderId, siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts)"
+        return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts)"
     }
 }
 

@@ -52,7 +52,6 @@ object IssueAssetFlow {
                 customerId = assetData.customerId,
                 previousCustomerNbr = assetData.previousCustomerNbr,
                 previousSiteNbr = assetData.previousSiteNbr,
-                serviceProviderId = assetData.serviceProviderId,
                 softwareKeyId = assetData.softwareKeyId,
                 siteId = assetData.siteId,
                 locationUpdated = false,

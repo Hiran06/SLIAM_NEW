@@ -19,7 +19,7 @@ data class AssetHistoryDto (
     val softwareKeyId: String?,
     val actionOwner: String? = null,
     val updatedAt: LocalDateTime?,
-    val evolvedBy: String,
+    val evolvedBy: String? = null,
 
     val retired: Boolean = false,
     val services: List<String>? = emptyList(),

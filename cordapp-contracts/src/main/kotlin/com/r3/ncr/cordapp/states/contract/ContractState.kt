@@ -32,7 +32,7 @@ data class ContractState(
     val assetUpdated: Boolean = false,
     val serviceUpdated: Boolean = false,
     val statusUpdated: Boolean = false,
-    val evolvedBy: String,
+    val evolvedBy: String? = null,
 
     val ncr: Party,
     val client: Party,
@@ -85,8 +85,21 @@ data class ContractData(
     val contractModifier: String,
     val autoUpdated: Boolean = false,
     val customerId: String,
-    val assets: List<ContractAssetRecord> = emptyList(),
-    val services: List<String> = emptyList(),
+    val assets: List<ContractAssetRecord> = listOf(
+        ContractAssetRecord(
+            UUID.randomUUID().toString(),
+            Random().nextInt(999999999).toString(),
+            AssetServiceStatus.ACTIVE,
+            LocalDate.now()
+        ),
+        ContractAssetRecord(
+            UUID.randomUUID().toString(),
+            Random().nextInt(999999999).toString(),
+            AssetServiceStatus.ACTIVE,
+            LocalDate.now()
+        )
+    ),
+    val services: List<String> = listOf("3144-SERV-4143", "2144-SERV-4143", "1144-SERV-4143"),
     val evolvedBy: String
 )
 

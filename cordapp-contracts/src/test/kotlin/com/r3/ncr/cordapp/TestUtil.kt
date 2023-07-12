@@ -170,7 +170,6 @@ data class AssetDataBuilder(
             serialNbr = serialNbr,
             customerId = customerId,
             assetClass = productId.split("-")[0],
-            serviceProviderId = serviceProviderId,
             siteId = siteId,
             softwareKeyId = softwareKeyId,
             retired = retired,

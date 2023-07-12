@@ -69,7 +69,6 @@ object UpdateAssetFlow {
 
             var outputAssetState = inputAssetState.copy(
                 status = AssetStatus.Updated,
-                serviceProviderId = assetData.serviceProviderId,
                 assetClass = inputAssetState.assetClass ?: assetData.assetClass
                 ?: inputAssetState.productId.split("-")[0],
                 atDestination = assetData.atDestination,
@@ -122,8 +121,6 @@ object UpdateAssetFlow {
                     if (contractUpdated) assetData.contracts.distinct() else inputAssetState.contracts.distinct()
 
                 outputAssetState = outputAssetState.copy(
-                    siteId = if (locationUpdated) assetData.siteId else assetData.siteId,
-                    previousSiteNbr = if (locationUpdated) inputAssetState.siteId else inputAssetState.previousSiteNbr,
                     services = updatedServices,
                     addedServices = addedServices,
                     removedServices = removedServices,
