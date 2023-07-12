@@ -16,29 +16,35 @@ steps:
       scriptType: bash
       scriptLocation: inlineScript
       inlineScript: |
+        # Step 1: Set env vars
         AZ_STORAGE_ACCOUNT_NAME=$(az storage account list --resource-group ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup --query "[].name" -o tsv)
-        AZ_STORAGE_ACCOUNT_KEY=$(az storage account keys list --resource-group ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup --account-name $AZ_STORAGE_ACCOUNT_NAME --query "[0].value" -o tsv)
         AZ_ACR=$(az acr list --resource-group ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup --query "[].name" -o tsv)
         AZ_NETWORK_SECURITY_GROUP_BASTION=$(az network nsg list --resource-group ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup --query "[].name" -o tsv)
         AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE=fs-${{ parameters.PROJECT }}-cordapps
         AZ_STORAGE_ACCOUNT_UI_SHARE=fs-${{ parameters.PROJECT }}-ui
         VERSION=`./gradlew properties -q | grep ^version: | awk '{print $2}'` ;
+        AGENT_IP_ADDRESS=$(curl ipconfig.io -4)
 
         echo "Container registry: $AZ_ACR"
         echo "Network Security Group Bastion: $AZ_NETWORK_SECURITY_GROUP_BASTION"
         echo "Storage account name: $AZ_STORAGE_ACCOUNT_NAME"
-        echo "Storage account key: $AZ_STORAGE_ACCOUNT_KEY"
         echo "Cordapps share: $AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE"
         echo "UI share: $AZ_STORAGE_ACCOUNT_UI_SHARE"
         echo "API Service version = $VERSION"
+        echo "Agent IP address = $AGENT_IP_ADDRESS"
 
         echo "##vso[task.setvariable variable=AZ_ACR]$AZ_ACR"
         echo "##vso[task.setvariable variable=AZ_NETWORK_SECURITY_GROUP_BASTION]$AZ_NETWORK_SECURITY_GROUP_BASTION"
         echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_NAME]$AZ_STORAGE_ACCOUNT_NAME"
-        echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_KEY]$AZ_STORAGE_ACCOUNT_KEY"
         echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE]$AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE"
         echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_UI_SHARE]$AZ_STORAGE_ACCOUNT_UI_SHARE"
         echo "##vso[task.setvariable variable=VERSION]$VERSION"
+        echo "##vso[task.setvariable variable=AGENT_IP_ADDRESS]$AGENT_IP_ADDRESS"
+
+        # Step 2: Set secrets
+        AZ_STORAGE_ACCOUNT_KEY_SECRET=$(az storage account keys list --resource-group ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup --account-name $AZ_STORAGE_ACCOUNT_NAME --query "[0].value" -o tsv)
+
+        echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_KEY_SECRET;issecret=true]$AZ_STORAGE_ACCOUNT_KEY_SECRET"
 
   - task: AzureCLI@2
     displayName: Get Agent IP and add network rules to ACR, Storage Account, Bastion
@@ -47,28 +53,25 @@ steps:
       scriptType: bash
       scriptLocation: inlineScript
       inlineScript: |
-        AGENT_IP_ADDRESS=$(curl ipconfig.io -4)
-        echo "##vso[task.setvariable variable=AGENT_IP_ADDRESS]$AGENT_IP_ADDRESS"
-
         # Add network rule to ACR
-        echo "Adding IP address: $AGENT_IP_ADDRESS to ACR"
-        az acr network-rule add -n $AZ_ACR --ip-address $AGENT_IP_ADDRESS
+        echo "Adding IP address: $(AGENT_IP_ADDRESS) to ACR"
+        az acr network-rule add -n $(AZ_ACR) --ip-address $(AGENT_IP_ADDRESS)
 
         # Add network rule to Storage Account
-        echo "Adding IP address: $AGENT_IP_ADDRESS to Storage Account"
+        echo "Adding IP address: $(AGENT_IP_ADDRESS) to Storage Account"
         az storage account network-rule add \
           -g ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup \
-          --account-name $AZ_STORAGE_ACCOUNT_NAME \
-          --ip-address $AGENT_IP_ADDRESS
+          --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+          --ip-address $(AGENT_IP_ADDRESS)
 
         # Add network rule to Bastion
-        echo "Adding IP address: $AGENT_IP_ADDRESS to Bastion"
+        echo "Adding IP address: $(AGENT_IP_ADDRESS) to Bastion"
         az network nsg rule create \
           -g ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup \
-          --nsg-name $AZ_NETWORK_SECURITY_GROUP_BASTION \
+          --nsg-name $(AZ_NETWORK_SECURITY_GROUP_BASTION) \
           -n "AllowDeploymentPipelineInBound" \
           --priority 110 \
-          --source-address-prefix $AGENT_IP_ADDRESS \
+          --source-address-prefix $(AGENT_IP_ADDRESS) \
           --source-port-range "*" \
           --destination-port-range 22 \
           --access Allow \

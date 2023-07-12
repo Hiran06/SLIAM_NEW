@@ -32,9 +32,9 @@ steps:
       scriptLocation: inlineScript
       inlineScript: |
         az storage file upload-batch \
-          --account-name $AZ_STORAGE_ACCOUNT_NAME \
-          --account-key $AZ_STORAGE_ACCOUNT_KEY \
-          --destination $AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE-${{ parameters.WORKSPACE }}/${{ parameters.CORDA_ENV }}-environment \
+          --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+          --account-key $(AZ_STORAGE_ACCOUNT_KEY_SECRET) \
+          --destination $(AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE)-${{ parameters.WORKSPACE }}/${{ parameters.CORDA_ENV }}-environment \
           --source build/libs
 
   - task: SSH@0
@@ -44,7 +44,9 @@ steps:
       sshEndpoint: '${{ parameters.PROJECT }}-${{ parameters.WORKSPACE }}-bastion'
       runOptions: 'inline'
       inline: |
-        for node in $(kubectl get deploy -A -l role-env='${{ parameters.CORDA_ENV }}-corda-worker' -o jsonpath="{.items[*].metadata.name}"); do
+        CORDA_NODE_LABEL='${{ parameters.CORDA_ENV }}-corda-worker'
+
+        for node in $(kubectl get deploy -A -l role-env=$CORDA_NODE_LABEL -o jsonpath="{.items[*].metadata.name}"); do
           kubectl rollout restart deployment/$node -n $node
         done
       readyTimeout: '20000' # SSH handshake timeout (20s)

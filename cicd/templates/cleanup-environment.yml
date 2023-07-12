@@ -18,21 +18,21 @@ steps:
       scriptLocation: inlineScript
       inlineScript: |
         # Remove network rule from ACR
-        echo "Removing IP address: $AGENT_IP_ADDRESS from ACR"
-        az acr network-rule remove -n $AZ_ACR --ip-address $AGENT_IP_ADDRESS
+        echo "Removing IP address: $(AGENT_IP_ADDRESS) from ACR"
+        az acr network-rule remove -n $(AZ_ACR) --ip-address $(AGENT_IP_ADDRESS)
 
         # Remove network rule from Storage Account
-        echo "Removing IP address: $AGENT_IP_ADDRESS from Storage Account"
+        echo "Removing IP address: $(AGENT_IP_ADDRESS) from Storage Account"
         az storage account network-rule remove \
           -g ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup \
-          --account-name $AZ_STORAGE_ACCOUNT_NAME \
-          --ip-address $AGENT_IP_ADDRESS
+          --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+          --ip-address $(AGENT_IP_ADDRESS)
 
         # Remove network rule from Bastion
-        echo "Removing IP address: $AGENT_IP_ADDRESS from Bastion"
+        echo "Removing IP address: $(AGENT_IP_ADDRESS) from Bastion"
         az network nsg rule delete \
           -g ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup \
-          --nsg-name $AZ_NETWORK_SECURITY_GROUP_BASTION \
+          --nsg-name $(AZ_NETWORK_SECURITY_GROUP_BASTION) \
           -n "AllowDeploymentPipelineInBound"
 
   - task: Gradle@2

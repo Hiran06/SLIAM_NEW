@@ -40,7 +40,12 @@ steps:
       sshEndpoint: '${{ parameters.PROJECT }}-${{ parameters.WORKSPACE }}-bastion'
       runOptions: 'inline'
       inline: |
-        echo "API Service version: $VERSION"
-        kubectl set image deployment/${{ parameters.CORDA_ENV }}-api-service api-service=$AZ_ACR.azurecr.io/api-service:$VERSION -n ${{ parameters.CORDA_ENV }}-api-service
-        kubectl rollout restart deployment/${{ parameters.CORDA_ENV }}-api-service -n ${{ parameters.CORDA_ENV }}-api-service
+        echo "API Service version: $(VERSION)"
+        echo "Azure Container Registry: $(AZ_ACR)"
+
+        DEPLOYMENT='${{ parameters.CORDA_ENV }}-api-service'
+        IMAGE_NAME='api-service=$(AZ_ACR).azurecr.io/api-service:$(VERSION)'
+
+        kubectl set image deployment/$DEPLOYMENT $IMAGE_NAME -n $DEPLOYMENT
+        kubectl rollout restart deployment/$DEPLOYMENT -n $DEPLOYMENT
       readyTimeout: '20000' # SSH handshake timeout (20s)
