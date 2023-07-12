@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.criteria
 
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
+import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.extensions.enumValueOfOrNull
@@ -260,12 +261,13 @@ object CriteriaSpecBuilderUtil {
             val predicates = mutableListOf<Predicate>()
 
             cq.orderBy(criteriaBuilder.desc(root.get<Any>("uploadedAt")))
-            val params = arrayOf("progressStatus", "fileType", "id")
+            val params = arrayOf("progressStatus", "fileType", "id", "action")
             val normalizedMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {
                     it.key to when (it.key) {
                         "progressStatus" -> enumValueOfOrNull<FileUploadStatus>(it.value)
                         "fileType" -> enumValueOfOrNull<FileType>(it.value)
+                        "action" -> enumValueOfOrNull<FileImpexAction>(it.value)
                         in params -> it.value
                         else -> null
                     }

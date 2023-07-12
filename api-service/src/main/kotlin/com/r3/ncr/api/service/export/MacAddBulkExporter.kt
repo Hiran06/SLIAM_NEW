@@ -1,0 +1,375 @@
+package com.r3.ncr.api.service.export
+
+import com.r3.ncr.api.extensions.isNullOrEmpty
+import com.r3.ncr.api.extensions.splitToList
+import org.apache.commons.csv.CSVFormat
+import org.apache.commons.csv.CSVPrinter
+import org.hibernate.query.NativeQuery
+import org.hibernate.type.LocalDateType
+import org.hibernate.type.StringType
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Component
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import javax.persistence.EntityManager
+
+
+@Component
+class MacAddBulkExporter(
+    private val entityManager: EntityManager
+) : BaseBulkExporter() {
+
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+        logger.info("Processing MacAddBulkExport")
+        val startTimeStamp = System.currentTimeMillis()
+        val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
+        macAddBulkFile.createNewFile()
+        val customerAssetClassServicesCache = prepareCustomerAssetClassCache()
+        var recordCounter = 0
+        macAddBulkFile.bufferedWriter().use { outBufferedWriter ->
+            CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+                csvPrinter.printRecord((1..macAddHeaderArray.size).toList())
+                csvPrinter.printRecord("Add", "Date", LocalDateTime.now())
+                csvPrinter.printRecord(*macAddHeaderArray)
+
+                val q = entityManager.createNativeQuery(
+                    StringBuilder()
+                        .append("select contract.contract_nbr, contract.contract_modifier, customer.customer_nbr, ")
+                        .append("ast.item_instance, ast.asset_class, ast.serial_nbr, ast.product_id, ")
+                        .append("serv.service_nbr, site.ncr_site_id, site.country, coat.end_date ")
+                        .append("from contracts contract, contract_assets coat, assets ast, services serv, sites site, customers customer ")
+                        .append("where contract.id = coat.contract_id ")
+                        .append("AND coat.asset_id = ast.id AND serv.contract_id = contract.id ")
+                        .append("AND customer.id = ast.customer_id AND site.id = ast.site_id ")
+                        .append("ORDER BY contract.id, serv.service_nbr ")
+                        .toString()
+                )
+
+                q.unwrap(NativeQuery::class.java)
+                    .addScalar("contract_nbr", StringType.INSTANCE)
+                    .addScalar("contract_modifier", StringType.INSTANCE)
+                    .addScalar("customer_nbr", StringType.INSTANCE)
+                    .addScalar("item_instance", StringType.INSTANCE)
+                    .addScalar("asset_class", StringType.INSTANCE)
+                    .addScalar("serial_nbr", StringType.INSTANCE)
+                    .addScalar("product_id", StringType.INSTANCE)
+                    .addScalar("service_nbr", StringType.INSTANCE)
+                    .addScalar("ncr_site_id", StringType.INSTANCE)
+                    .addScalar("country", StringType.INSTANCE)
+                    .addScalar("end_date", LocalDateType.INSTANCE)
+
+                scrollableResults(q).use { results ->
+                    while (results.next()) {
+                        val contractNbr = results.getString(0)
+                        val contractModifier = results.getString(1)
+                        val customerNbr = results.getString(2)
+                        val itemInstance = results.getString(3)
+                        val assetClass = results.getString(4)
+                        val serialNbr = results.getString(5)
+                        val serviceNbr = results.getString(7)
+                        val ncrSiteId = results.getString(8)
+                        val endDate = results.get(10) as LocalDate
+
+                        val serviceList = customerAssetClassServicesCache[customerNbr]?.get(assetClass)
+                        if(serviceList.isNullOrEmpty() || serviceList!!.contains(serviceNbr)){
+                            val recordExportedArray = arrayOf<String>(
+                                (++recordCounter).toString(),  //Record counter
+                                "A", //Transaction Type - Add
+                                "", //Country
+                                "", //Add Level
+                                customerNbr,
+                                contractNbr,
+                                contractModifier,
+                                "", //Service Line Number
+                                serviceNbr, //Service Name *,
+                                "", // PO Number
+                                "", // Bill To Number
+                                ncrSiteId
+                            ).plus(Array(184) { "" })
+                                .plus(
+                                    arrayOf<String>(
+                                        serialNbr, //Serial Number
+                                        itemInstance, //Item Instance Number,
+                                        "", //PO Number
+                                        "", // Start Date
+                                        endDate?.let{
+                                            DateTimeFormatter.ofPattern("dd-MMM-yy").format(it)
+                                        }?: ""
+                                    )
+                                ).plus(Array(26) { "" })
+
+                            csvPrinter.printRecord(*recordExportedArray)
+                        }
+
+                        if (results.rowNumber % 50 == 0) {
+                            csvPrinter.flush()
+                        }
+                    }
+                }
+            }
+        }
+        logger.info("MAC Add file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp) + ", $recordCounter]")
+        return macAddBulkFile
+    }
+
+    private fun prepareCustomerAssetClassCache(): Map<String, Map<String, List<String>>> {
+        val cacheMap = mutableMapOf<String, MutableMap<String, List<String>>>()
+
+        val q = entityManager.createNativeQuery(
+            "select sm.customer_nbr, sm.asset_class, string_agg(sm.service_id, ',') services " + "from asset_class_service_map sm " + "GROUP BY sm.customer_nbr, sm.asset_class "
+        )
+        q.unwrap(NativeQuery::class.java)
+            .addScalar("customer_nbr", StringType.INSTANCE)
+            .addScalar("asset_class", StringType.INSTANCE)
+            .addScalar("services", StringType.INSTANCE)
+
+        scrollableResults(q).use { results ->
+            while (results.next()) {
+                val customerNbr = results.getString(0)
+                val assetClass = results.getString(1)
+                val services = results.getString(2).splitToList(",").distinct()
+                val assetClassServicesMap = cacheMap[customerNbr] ?: mutableMapOf()
+                assetClassServicesMap[assetClass] = services
+                cacheMap[customerNbr] = assetClassServicesMap
+            }
+        }
+        return cacheMap
+    }
+
+    private val macAddHeaderArray = arrayOf(
+        "Row #",
+        "Transaction Type",
+        "Country Code",
+        "Add Level *",
+        "Customer Number *",
+        "Contract Number *",
+        "Modifier Number *",
+        "Service Line Number",
+        "Service Name *",
+        "PO Number",
+        "Bill To Number",
+        "Ship To *",
+        "MDM Product Identifier",
+        "MDM Solution Identifier",
+        "Package ID",
+        "SubPackage ID",
+        "Line DFF5",
+        "Line DFF6",
+        "Line DFF7",
+        "Line DFF8",
+        "Line DFF9",
+        "Line DFF10",
+        "Line DFF11",
+        "Service Term/Reason Code",
+        "Line DFF14",
+        "Line DFF15",
+        "Contact Role",
+        "Contact Name",
+        "Contact Start Date",
+        "Contact End Date",
+        "",
+        "Revenue Distribution 1",
+        "",
+        "Revenue Distribution 1 Percentage",
+        "",
+        "Revenue Distribution 2",
+        "",
+        "Revenue Distribution 2 Percentage",
+        "Renewal Type",
+        "Invoice Text",
+        "Exempt",
+        "Tax Code",
+        "Default Coverage *",
+        "Coverage Name  ",
+        "Standardized Coverage Code",
+        "Coverage Description ",
+        "CE Meets",
+        "Coverage Type",
+        "Business Process *",
+        "Legacy D1 Severity",
+        "Coverage Start (Sunday) ",
+        "Coverage Break Start (Sunday)",
+        "Coverage Break End (Sunday)",
+        "Coverage End (Sunday) ",
+        "Reaction Time (Sunday) ",
+        "Resolution Time (Sunday) ",
+        "Reaction Time: 1Critical (Sunday) ",
+        "Resolution Time: 1Critical (Sunday) ",
+        "Reaction Time: 2Urgent (Sunday) ",
+        "Resolution Time: 2Urgent (Sunday) ",
+        " Reaction Time: 3Not Urgent (Sunday) ",
+        "Resolution Time: 3Not Urgent (Sunday) ",
+        "Reaction Time: 4Appointment (Sunday) ",
+        "Resolution Time: 4Appointment (Sunday) ",
+        "Reaction Time: ExceptionA (Sunday) ",
+        "Resolution Time: ExceptionA (Sunday) ",
+        "Reaction Time: ExceptionB (Sunday) ",
+        "Resolution Time: ExceptionB (Sunday)",
+        "Coverage Start (Monday)",
+        "Coverage Break Start (Monday)",
+        "Coverage Break End (Monday)",
+        "Coverage End (Monday)",
+        "Reaction Time (Monday) ",
+        "Resolution Time (Monday) ",
+        "Reaction Time: 1Critical (Monday) ",
+        "Resolution Time: 1Critical (Monday) ",
+        "Reaction Time: 2Urgent (Monday) ",
+        "Resolution Time: 2Urgent (Monday) ",
+        "Reaction Time: 3Not Urgent (Monday) ",
+        "Resolution Time: 3Not Urgent (Monday) ",
+        "Reaction Time: 4Appointment (Monday)",
+        "Resolution Time: 4Appointment (Monday) ",
+        "Reaction Time: ExceptionA (Monday) ",
+        "Resolution Time: ExceptionA (Monday) ",
+        "Reaction Time: ExceptionB (Monday)",
+        "Resolution Time: ExceptionB (Monday)",
+        "Coverage Start (Tuesday) ",
+        "Coverage Break Start (Tuesday)",
+        "Coverage Break End (Tuesday)",
+        "Coverage End (Tuesday) ",
+        "Reaction Time (Tuesday) ",
+        "Resolution Time (Tuesday) ",
+        "Reaction Time: 1Critical (Tuesday) ",
+        "Resolution Time: 1Critical (Tuesday) ",
+        "Reaction Time: 2Urgent (Tuesday) ",
+        "Resolution Time: 2Urgent (Tuesday) ",
+        "Reaction Time: 3Not Urgent (Tuesday) ",
+        "Resolution Time: 3Not Urgent (Tuesday) ",
+        "Reaction Time: 4Appointment (Tuesday) ",
+        "Resolution Time: 4Appointment (Tuesday) ",
+        "Reaction Time: ExceptionA (Tuesday)",
+        "Resolution Time: ExceptionA (Tuesday) ",
+        "Reaction Time: ExceptionB (Tuesday) ",
+        "Resolution Time: ExceptionB (Tuesday)",
+        "Coverage Start (Wednesday) ",
+        "Coverage Break Start (Wednesday)",
+        "Coverage Break End (Wednesday)",
+        "Coverage End (Wednesday) ",
+        "Reaction Time (Wednesday)",
+        "Resolution Time (Wednesday)",
+        "Reaction Time: 1Critical (Wednesday) ",
+        "Resolution Time: 1Critical (Wednesday)",
+        "Reaction Time: 2Urgent (Wednesday) ",
+        "Resolution Time: 2Urgent (Wednesday) ",
+        "Reaction Time: 3Not Urgent (Wednesday) ",
+        "Resolution Time: 3Not Urgent (Wednesday) ",
+        "Reaction Time: 4Appointment (Wednesday) ",
+        "Resolution Time: 4Appointment (Wednesday) ",
+        "Reaction Time: ExceptionA (Wednesday) ",
+        "Resolution Time: ExceptionA (Wednesday) ",
+        "Reaction Time: ExceptionB (Wednesday) ",
+        "Resolution Time: ExceptionB (Wednesday)",
+        "Coverage Start (Thursday) ",
+        "Coverage Break Start (Thursday)",
+        "Coverage Break End (Thursday)",
+        "Coverage End (Thursday) ",
+        "Reaction Time (Thursday) ",
+        "Resolution Time (Thursday) ",
+        "Reaction Time: 1Critical (Thursday) ",
+        "Resolution Time: 1Critical (Thursday) ",
+        "Reaction Time: 2Urgent (Thursday) ",
+        "Resolution Time: 2Urgent (Thursday) ",
+        "Reaction Time: 3Not Urgent (Thursday)",
+        "Resolution Time: 3Not Urgent (Thursday) ",
+        "Reaction Time: 4Appointment (Thursday) ",
+        "Resolution Time: 4Appointment (Thursday) ",
+        "Reaction Time: ExceptionA (Thursday)",
+        "Resolution Time: ExceptionA (Thursday) ",
+        "Reaction Time: ExceptionB (Thursday) ",
+        "Resolution Time: ExceptionB (Thursday)",
+        "Coverage Start (Friday) ",
+        "Coverage Break Start (Friday)",
+        "Coverage Break End (Friday)",
+        "Coverage End (Friday) ",
+        "Reaction Time (Friday) ",
+        "Resolution Time (Friday) ",
+        "Reaction Time: 1Critical (Friday) ",
+        "Resolution Time: 1Critical (Friday) ",
+        "Reaction Time: 2Urgent (Friday) ",
+        "Resolution Time: 2Urgent (Friday) ",
+        "Reaction Time: 3Not Urgent (Friday) ",
+        "Resolution Time: 3Not Urgent (Friday) ",
+        "Reaction Time: 4Appointment (Friday) ",
+        "Resolution Time: 4Appointment (Friday) ",
+        "Reaction Time: ExceptionA (Friday) ",
+        "Resolution Time: ExceptionA (Friday) ",
+        "Reaction Time: ExceptionB (Friday) ",
+        "Resolution Time: ExceptionB (Friday)",
+        "Coverage Start (Saturday) ",
+        "Coverage Break Start (Saturday)",
+        "Coverage Break End (Saturday)",
+        "Coverage End (Saturday) ",
+        "Reaction Time (Saturday) ",
+        "Resolution Time (Saturday) ",
+        "Reaction Time: 1Critical (Saturday) ",
+        "Resolution Time: 1Critical (Saturday) ",
+        "Reaction Time: 2Urgent (Saturday) ",
+        "Resolution Time: 2Urgent (Saturday) ",
+        "Reaction Time: 3Not Urgent (Saturday) ",
+        "Resolution Time: 3Not Urgent (Saturday) ",
+        "Reaction Time: 4Appointment (Saturday) ",
+        "Resolution Time: 4Appointment (Saturday)",
+        "Reaction Time: ExceptionA (Saturday) ",
+        "Resolution Time: ExceptionA (Saturday) ",
+        "Reaction Time: ExceptionB (Saturday) ",
+        "Resolution Time: ExceptionB (Saturday)",
+        "Severity *",
+        "Next Business Day",
+        "Service NBD Response Flag – 1Critical",
+        "Service NBD Response Flag – 2Urgent",
+        "Service NBD Response Flag – 3NonUrgent",
+        "Service NBD Response Flag – 4Appointment",
+        "Service NBD Response Flag – Exception-A",
+        "Service NBD Response Flag – Exception-B",
+        "Service NBD Resolve Flag - 1Critical",
+        "Service NBD Resolve Flag - 2Urgent",
+        "Service NBD Resolve Flag - 3Non Urgent",
+        "Service NBD Resolve Flag - 4Appointment",
+        "Service NBD Resolve Flag - Exception-A",
+        "Service NBD Resolve Flag - Exception-B",
+        "Holiday Coverage *",
+        "Percent of Parts Covered",
+        "Percent of Labor Covered",
+        "Sub-Line Number",
+        "Covered Level *",
+        "Covered Name *",
+        "Serial Number",
+        "Item Instance Number",
+        "PO Number",
+        "Start Date *",
+        "End Date *",
+        "Put Contract on QA Hold?",
+        "Perform QA Check?",
+        "Put Contract on Hold?",
+        "Hold Reason",
+        "Suspend Credits",
+        "Renewal Type",
+        "SubLine DFF1",
+        "SubLine DFF2",
+        "SubLine DFF3",
+        "SubLine DFF4",
+        "SubLine DFF5",
+        "SubLine DFF6",
+        "SubLine DFF7",
+        "SubLine DFF8",
+        "SubLine DFF9",
+        "SubLine DFF10",
+        "SubLine DFF11",
+        "SubLine DFF12",
+        "SubLine Term/Reason Code",
+        "Service Order ID *",
+        "",
+        "Services OM Order/Line",
+        "Invoice Text",
+        "Annual Net Price *",
+        "Results",
+        "Transaction Status"
+    )
+
+}

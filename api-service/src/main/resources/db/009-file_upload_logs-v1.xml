@@ -1,0 +1,25 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="Pramod Yadav" id="file_upload_logs_add_action_col">
+        <addColumn tableName="FILE_UPLOAD_LOGS">
+            <column name="ACTION" type="VARCHAR2(36)" defaultValue="U" />
+        </addColumn>
+    </changeSet>
+
+    <changeSet author="Pramod Yadav" id="file_upload_logs_add_indxs">
+        <createIndex indexName="ful_file_type_idx" tableName="FILE_UPLOAD_LOGS">
+            <column name="FILE_TYPE"/>
+        </createIndex>
+        <createIndex indexName="ful_action_idx" tableName="FILE_UPLOAD_LOGS">
+            <column name="ACTION"/>
+        </createIndex>
+        <createIndex indexName="ful_uploaded_at_idx" tableName="FILE_UPLOAD_LOGS">
+            <column name="UPLOADED_AT"/>
+        </createIndex>
+        <createIndex indexName="ful_progress_status_idx" tableName="FILE_UPLOAD_LOGS">
+            <column name="PROGRESS_STATUS"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

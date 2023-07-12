@@ -3,12 +3,12 @@ package com.r3.ncr.api.events
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.extensions.checkSum
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.ImportExportService
-import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -56,7 +56,7 @@ class ApplicationStartupEventListener(
 
         val resources = loadResources("classpath*:class-service-map/*.csv")
         resources?.map { serviceClassResources ->
-            val checkSum = ImpexUtil.getCheckSum(serviceClassResources.inputStream)
+            val checkSum = serviceClassResources.inputStream.checkSum()
             val fileUploadLogList =
                 fileUploadLogRepository.findBySrcCheckSumAndFileType(checkSum, FileType.AssetClassServiceMap)
             if (fileUploadLogList.isNullOrEmpty()) {
@@ -92,7 +92,7 @@ class ApplicationStartupEventListener(
             FileUploadLog(
                 fileLocation = baseStorageLocation.toString(),
                 srcFile = sourceFileName,
-                srcCheckSum = ImpexUtil.getCheckSum(persistImportFile.inputStream()),
+                srcCheckSum = persistImportFile.inputStream().checkSum(),
                 fileType = FileType.AssetClassServiceMap,
                 summaryFile = summaryFileName,
                 uploadedBy = "system",
@@ -114,7 +114,7 @@ class ApplicationStartupEventListener(
             executionResponse.successCount,
             executionResponse.failedCount,
             executionResponse.executionTime,
-            ImpexUtil.getCheckSum(summaryFile.inputStream())
+            summaryFile.inputStream().checkSum()
         )
     }
 

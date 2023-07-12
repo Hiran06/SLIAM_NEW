@@ -1,14 +1,15 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.events.EventPublisher
+import com.r3.ncr.api.extensions.checkSum
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.support.CachingService
-import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -317,12 +318,12 @@ open class ImportExportController(
             FileUploadLog(
                 fileLocation = fileStorageLocation.toString(),
                 srcFile = newFileName,
-                srcCheckSum = ImpexUtil.getCheckSum(persistImportFile.inputStream()),
+                srcCheckSum = persistImportFile.inputStream().checkSum(),
                 fileType = importType,
                 summaryFile = summaryFileName,
-                summaryCheckSum = "",
                 uploadedBy = principal.name,
-                progressStatus = FileUploadStatus.FilePersisted
+                progressStatus = FileUploadStatus.FilePersisted,
+                action = FileImpexAction.UPLOAD
             )
         )
         publisher.publishImportEvent(saveFile.id.toString(), importType)
@@ -355,7 +356,8 @@ open class ImportExportController(
                 fileType = importType,
                 summaryCheckSum = "",
                 uploadedBy = principal.name,
-                progressStatus = FileUploadStatus.FilePersisted
+                progressStatus = FileUploadStatus.FilePersisted,
+                action = FileImpexAction.DOWNLOAD
             )
         )
         publisher.publishExportEvent(saveFile.id.toString(), importType)

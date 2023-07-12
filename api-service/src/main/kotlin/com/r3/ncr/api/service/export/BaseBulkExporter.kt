@@ -8,7 +8,7 @@ import javax.persistence.Query
 
 abstract class BaseBulkExporter {
 
-    abstract fun processExportFile(baseFileLocation: String): File
+    abstract fun processExportFile(baseFileLocation: String, fileIdentifier: String): File
 
     fun prepareSummaryHeader(outWriter: BufferedWriter, headers: List<String>) {
         headers.forEach { header ->

@@ -11,15 +11,8 @@ import java.io.File
 
 interface ImportExportService {
 
-    fun performImport(
-        userId: String,
-        uploadType: FileType,
-        importFile: File,
-        summaryFile: File,
-        fileId: String
-    ): ImportExecutionResponse
-
-    fun performExport(uploadType: FileType, baseFileLocation: String): File
+    fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse
+    fun performExport(uploadType: FileType, baseFileLocation: String, fileIdentifier: String): File
 
 }
 
@@ -73,11 +66,12 @@ class ImportExportServiceImpl(
 
     override fun performExport(
         uploadType: FileType,
-        baseFileLocation: String
+        baseFileLocation: String,
+        fileIdentifier: String
     ): File {
         return when (uploadType) {
             FileType.complete_extract -> {
-                completeBulkExporter.processExportFile(baseFileLocation)
+                completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier)
             }
 
             else -> {

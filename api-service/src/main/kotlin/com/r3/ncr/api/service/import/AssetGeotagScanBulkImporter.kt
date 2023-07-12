@@ -93,7 +93,7 @@ class AssetGeotagScanBulkImporter(
                                             scanTimeStamp.toLocalDate()
                                         )
                                     ) {
-                                        throw DataIntegrityViolationException("Asset[Last Scanned TimeStamp > Current Scan TimeStamp]")
+                                        throw DataIntegrityViolationException("Asset[Last Scanned TimeStamp (${asset.lastScannedTimeStamp}) > Current Scan TimeStamp($scanTimeStamp)]")
                                     }
 
                                     assetAuditService.performScannedLocationAudit(

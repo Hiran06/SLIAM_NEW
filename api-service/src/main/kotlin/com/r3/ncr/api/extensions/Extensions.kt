@@ -1,16 +1,21 @@
 package com.r3.ncr.api.extensions
 
 import com.r3.ncr.api.config.SecurityRole
+import com.r3.ncr.api.config.UserGroup
 import org.apache.commons.lang3.time.DateUtils
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.adapters.springsecurity.token.KeycloakAuthenticationToken
+import org.keycloak.representations.idm.GroupRepresentation
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.util.DigestUtils
+import java.io.InputStream
 import java.security.Principal
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.*
 import kotlin.reflect.KProperty1
+import org.keycloak.KeycloakSecurityContext as KeycloakSecurityContext1
 
 fun Principal?.getName() = this?.let { (it as KeycloakAuthenticationToken).name } ?: "unknown"
 
@@ -66,3 +71,11 @@ fun <E> List<E>?.isNullOrEmpty(): Boolean {
 inline fun <reified T : Enum<T>> enumValueOfOrNull(name: String?): T? {
     return enumValues<T>().find { it.name == name }
 }
+
+fun InputStream.checkSum(): String {
+    return DigestUtils.md5DigestAsHex(this)
+}
+
+fun String.splitToArray(delimiter: String = ","): Array<String> = this.split(delimiter).toTypedArray()
+
+fun String.splitToList(delimiter: String = ","): List<String> = this.split(delimiter)

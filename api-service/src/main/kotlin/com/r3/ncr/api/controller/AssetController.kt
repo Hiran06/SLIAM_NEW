@@ -36,7 +36,7 @@ class AssetController(
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
     @PostMapping
-    public fun proposeCreateAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
+    public fun proposeCreateAsset(principal: Principal, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
             if (assetDto.site != null && assetDto.customer != null && assetDto.site.id != null
                 && !siteService.isValidCustomerSite(assetDto.site.id, assetDto.customer.id!!)
@@ -45,7 +45,7 @@ class AssetController(
             }
 
             val assetResult: AssetIdentifier? =
-                assetService.proposeAssetIssuance(assetDto, principal.getName(), isCustomerUser())
+                assetService.proposeAssetIssuance(assetDto, principal.name, isCustomerUser())
             ResponseEntity(
                 assetService.getAssetById(assetResult?.assetId.toString())
                     .copy(proposalId = assetResult?.proposalId.toString()), HttpStatus.OK

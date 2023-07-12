@@ -8,3 +8,8 @@ enum class FileUploadStatus {
     Aborted,
     Paused
 }
+
+enum class FileImpexAction {
+    UPLOAD,
+    DOWNLOAD
+}

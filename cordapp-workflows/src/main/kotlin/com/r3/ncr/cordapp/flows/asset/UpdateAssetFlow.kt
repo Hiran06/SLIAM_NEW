@@ -70,7 +70,6 @@ object UpdateAssetFlow {
             var outputAssetState = inputAssetState.copy(
                 status = AssetStatus.Updated,
                 serviceProviderId = assetData.serviceProviderId,
-                siteId = if (locationUpdated) assetData.siteId else inputAssetState.siteId,
                 assetClass = inputAssetState.assetClass ?: assetData.assetClass
                 ?: inputAssetState.productId.split("-")[0],
                 atDestination = assetData.atDestination,
@@ -82,11 +81,18 @@ object UpdateAssetFlow {
                 serviceUpdated = serviceUpdated,
                 otherUpdated = otherUpdated,
                 ownerUpdated = ownerUpdated,
-                autoMoved = if (locationUpdated) assetData.autoMoved else false,
                 autoUpdated = assetData.autoUpdated,
                 assetServiceStatus = assetData.assetServiceStatus,
                 evolvedBy = assetData.evolvedBy
             )
+
+            if(locationUpdated){
+                outputAssetState = outputAssetState.copy(
+                    autoMoved = assetData.autoMoved,
+                    previousSiteNbr = inputAssetState.siteId,
+                    siteId = assetData.siteId
+                )
+            }
 
             if (ownerUpdated) {
                 val updatedServices = if (serviceUpdated) assetData.services.distinct() else emptyList()

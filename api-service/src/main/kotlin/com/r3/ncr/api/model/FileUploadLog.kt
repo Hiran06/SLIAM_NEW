@@ -1,7 +1,9 @@
 package com.r3.ncr.api.model
 
+import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.repository.converter.ImpexActionAttributeConverter
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
 import javax.persistence.*
@@ -52,6 +54,10 @@ data class FileUploadLog(
 
     @Column(name = "progress_status")
     @Enumerated(EnumType.STRING)
-    val progressStatus: FileUploadStatus? = null
+    val progressStatus: FileUploadStatus? = null,
+
+    @Column(name = "action")
+    @Convert(converter = ImpexActionAttributeConverter::class)
+    val action: FileImpexAction = FileImpexAction.UPLOAD
 
 )
