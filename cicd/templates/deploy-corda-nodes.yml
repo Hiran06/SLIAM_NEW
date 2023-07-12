@@ -1,0 +1,50 @@
+parameters:
+  - name: AZURE_SUBSCRIPTION
+    type: string
+  - name: PROJECT
+    type: string
+  - name: WORKSPACE
+    type: string
+  - name: CORDA_ENV
+    type: string
+
+steps:
+  - task: Gradle@2
+    displayName: Gradle build & test Cordapp jars
+    condition: and(succeeded(), eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true))
+    inputs:
+      workingDirectory: ''
+      gradleWrapperFile: 'gradlew'
+      gradleOptions: '-Xmx3072m'
+      javaHomeOption: 'JDKVersion'
+      jdkVersionOption: '1.8.0_302'
+      jdkArchitectureOption: 'x64'
+      publishJUnitResults: true
+      testResultsFiles: '**/TEST-*.xml'
+      tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel --max-workers=2'
+
+  - task: AzureCLI@2
+    displayName: Upload cordapps to Azure Storage
+    condition: and(succeeded(), eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true))
+    inputs:
+      azureSubscription: ${{ parameters.AZURE_SUBSCRIPTION }}
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        az storage file upload-batch \
+          --account-name $AZ_STORAGE_ACCOUNT_NAME \
+          --account-key $AZ_STORAGE_ACCOUNT_KEY \
+          --destination $AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE-${{ parameters.WORKSPACE }}/${{ parameters.CORDA_ENV }}-environment \
+          --source build/libs
+
+  - task: SSH@0
+    displayName: Restart Corda nodes in Kubernetes
+    condition: and(succeeded(), eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true))
+    inputs:
+      sshEndpoint: '${{ parameters.PROJECT }}-${{ parameters.WORKSPACE }}-bastion'
+      runOptions: 'inline'
+      inline: |
+        for node in $(kubectl get deploy -A -l role-env='${{ parameters.CORDA_ENV }}-corda-worker' -o jsonpath="{.items[*].metadata.name}"); do
+          kubectl rollout restart deployment/$node -n $node
+        done
+      readyTimeout: '20000' # SSH handshake timeout (20s)

@@ -2,6 +2,12 @@ trigger:
 - Dev
 
 parameters:
+- name: azure_subscription
+  displayName: Azure Subscription
+  type: string
+  default: Professional-Services-Shared-SP
+  values:
+  - Professional-Services-Shared-SP
 - name: workspace
   displayName: Workspace
   type: string
@@ -48,247 +54,44 @@ pool:
   name: "PS Agent"
 
 steps:
-- task: AzureCLI@2
-  displayName: Collect environment details
-  inputs:
-    azureSubscription: Professional-Services-Shared-SP
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-      AZ_STORAGE_ACCOUNT_NAME=$(az storage account list --resource-group ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup --query "[].name" -o tsv)
-      AZ_STORAGE_ACCOUNT_KEY=$(az storage account keys list --resource-group ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup --account-name $AZ_STORAGE_ACCOUNT_NAME --query "[0].value" -o tsv)
-      AZ_ACR=$(az acr list --resource-group ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup --query "[].name" -o tsv)
-      AZ_NETWORK_SECURITY_GROUP_BASTION=$(az network nsg list --resource-group ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup --query "[].name" -o tsv)
-      AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE=fs-${{ parameters.project }}-cordapps
-      AZ_STORAGE_ACCOUNT_UI_SHARE=fs-${{ parameters.project }}-ui
-      VERSION=`./gradlew properties -q | grep ^version: | awk '{print $2}'` ;
-
-      echo "Container registry: $AZ_ACR"
-      echo "Network Security Group Bastion: $AZ_NETWORK_SECURITY_GROUP_BASTION"
-      echo "Storage account name: $AZ_STORAGE_ACCOUNT_NAME"
-      echo "Storage account key: $AZ_STORAGE_ACCOUNT_KEY"
-      echo "Cordapps share: $AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE"
-      echo "UI share: $AZ_STORAGE_ACCOUNT_UI_SHARE"
-      echo "API Service version = $VERSION"
-
-      echo "##vso[task.setvariable variable=AZ_ACR]$AZ_ACR"
-      echo "##vso[task.setvariable variable=AZ_NETWORK_SECURITY_GROUP_BASTION]$AZ_NETWORK_SECURITY_GROUP_BASTION"
-      echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_NAME]$AZ_STORAGE_ACCOUNT_NAME"
-      echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_KEY]$AZ_STORAGE_ACCOUNT_KEY"
-      echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE]$AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE"
-      echo "##vso[task.setvariable variable=AZ_STORAGE_ACCOUNT_UI_SHARE]$AZ_STORAGE_ACCOUNT_UI_SHARE"
-      echo "##vso[task.setvariable variable=VERSION]$VERSION"
+- template: templates/prepare-environment.yml
+  parameters:
+    AZURE_SUBSCRIPTION: ${{ parameters.azure_subscription }}
+    CLIENT: ${{ parameters.client }}
+    PROJECT: ${{ parameters.project }}
+    WORKSPACE: ${{ parameters.workspace }}
 
 - ${{ if eq(variables['Build.Reason'], 'PullRequest') }}:
   - template: templates/prepare-deployment-plan.yml
     parameters:
+      AZURE_SUBSCRIPTION: ${{ parameters.azure_subscription }}
       BUILD_REASON: ${{ variables.BUILD_REASON }}
       TARGET_BRANCH: ${{ variables.TARGET_BRANCH }}
 
-- task: AzureCLI@2
-  displayName: Get Agent IP and add network rules to ACR, Storage Account, Bastion
-  inputs:
-    azureSubscription: Professional-Services-Shared-SP
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-      AGENT_IP_ADDRESS=$(curl ipconfig.io -4)
-      echo "##vso[task.setvariable variable=AGENT_IP_ADDRESS]$AGENT_IP_ADDRESS"
+- template: templates/deploy-corda-nodes.yml
+  parameters:
+    AZURE_SUBSCRIPTION: ${{ parameters.azure_subscription }}
+    PROJECT: ${{ parameters.project }}
+    WORKSPACE: ${{ parameters.workspace }}
+    CORDA_ENV: ${{ parameters.corda_env }}
 
-      # Add network rule to ACR
-      echo "Adding IP address: $AGENT_IP_ADDRESS to ACR"
-      az acr network-rule add -n $(AZ_ACR) --ip-address $AGENT_IP_ADDRESS
+- template: templates/deploy-api-service.yml
+  parameters:
+    PROJECT: ${{ parameters.project }}
+    WORKSPACE: ${{ parameters.workspace }}
+    CORDA_ENV: ${{ parameters.corda_env }}
 
-      # Add network rule to Storage Account
-      echo "Adding IP address: $AGENT_IP_ADDRESS to Storage Account"
-      az storage account network-rule add \
-        -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
-        --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
-        --ip-address $AGENT_IP_ADDRESS
+- template: templates/deploy-ui.yml
+  parameters:
+    AZURE_SUBSCRIPTION: ${{ parameters.azure_subscription }}
+    WORKSPACE: ${{ parameters.workspace }}
+    CORDA_ENV: ${{ parameters.corda_env }}
+    NODE_MODULES_CACHE_FOLDER: ${{ variables.NODE_MODULES_CACHE_FOLDER }}
+    UI_BUILD_PREFIX: 'build-nonprod'
 
-      # Add network rule to Bastion
-      echo "Adding IP address: $AGENT_IP_ADDRESS to Bastion"
-      az network nsg rule create \
-      -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
-      --nsg-name $AZ_NETWORK_SECURITY_GROUP_BASTION \
-      -n "AllowDeploymentPipelineInBound" \
-      --priority 110 \
-      --source-address-prefix $AGENT_IP_ADDRESS \
-      --source-port-range "*" \
-      --destination-port-range 22 \
-      --access Allow \
-      --protocol Tcp
-
-- task: Gradle@2
-  displayName: Gradle build & test Cordapp jars
-  condition: eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true)
-  inputs:
-    workingDirectory: ''
-    gradleWrapperFile: 'gradlew'
-    gradleOptions: '-Xmx3072m'
-    javaHomeOption: 'JDKVersion'
-    jdkVersionOption: '1.8.0_302'
-    jdkArchitectureOption: 'x64'
-    publishJUnitResults: true
-    testResultsFiles: '**/TEST-*.xml'
-    tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel --max-workers=2'
-
-- task: AzureCLI@2
-  displayName: Upload cordapps to Azure Storage
-  condition: eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true)
-  inputs:
-    azureSubscription: Professional-Services-Shared-SP
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-      az storage file upload-batch \
-      --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
-      --account-key $(AZ_STORAGE_ACCOUNT_KEY) \
-      --destination $(AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE)-${{ parameters.workspace }}/${{ parameters.corda_env }}-environment \
-      --source build/libs
-  env:
-    AZ_STORAGE_ACCOUNT_KEY: $(AZ_STORAGE_ACCOUNT_KEY_SECRET) # The recommended way to map a secret env var
-
-- task: SSH@0
-  displayName: Restart Corda nodes in Kubernetes
-  condition: eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true)
-  inputs:
-    sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
-    runOptions: 'inline'
-    inline: |
-      for node in $(kubectl get deploy -A -l role-env='${{ parameters.corda_env }}-corda-worker' -o jsonpath="{.items[*].metadata.name}"); do
-        kubectl rollout restart deployment/$node -n $node
-      done
-    readyTimeout: '20000' # SSH handshake timeout (20s)
-
-- task: Gradle@2
-  displayName: Gradle build & test API service
-  condition: eq(variables.ENABLE_API_SERVICE_DEPLOYMENT, true)
-  inputs:
-    workingDirectory: ''
-    gradleWrapperFile: 'gradlew'
-    gradleOptions: '-Xmx3072m'
-    javaHomeOption: 'JDKVersion'
-    jdkVersionOption: '1.8.0_302'
-    jdkArchitectureOption: 'x64'
-    publishJUnitResults: true
-    testResultsFiles: '**/TEST-*.xml'
-    tasks: 'clean api-service:build --parallel --max-workers=2'
-
-- task: Docker@2
-  displayName:  Build and push api-service image to container registry
-  condition: eq(variables.ENABLE_API_SERVICE_DEPLOYMENT, true)
-  inputs:
-    command: buildAndPush
-    repository: 'api-service'
-    dockerfile: 'api-service/Dockerfile'
-    buildContext: 'api-service'
-    containerRegistry: $(AZ_ACR)
-    tags: $(VERSION)
-
-- task: AzureCLI@2
-  displayName: Remove Agent IP from ACR
-  condition: always()
-  inputs:
-    azureSubscription: Professional-Services-Shared-SP
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-      echo "Removing IP address: $(AGENT_IP_ADDRESS) from ACR"
-      az acr network-rule remove -n $(AZ_ACR) --ip-address $(AGENT_IP_ADDRESS)
-
-- task: SSH@0
-  displayName: Deploy API Service to Kubernetes
-  # Restart the API Service, even if only Corda nodes are deployed
-  condition: or(eq(variables.ENABLE_API_SERVICE_DEPLOYMENT, true), eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true))
-  inputs:
-    sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
-    runOptions: 'inline'
-    inline: |
-      echo "API Service version: $(VERSION)"
-      kubectl set image deployment/${{ parameters.corda_env }}-api-service api-service=$(AZ_ACR).azurecr.io/api-service:$(VERSION) -n ${{ parameters.corda_env }}-api-service
-      kubectl rollout restart deployment/${{ parameters.corda_env }}-api-service -n ${{ parameters.corda_env }}-api-service
-    readyTimeout: '20000' # SSH handshake timeout (20s)
-
-- task: AzureCLI@2
-  displayName: Remove Agent IP from Bastion
-  condition: always()
-  inputs:
-    azureSubscription: Professional-Services-Shared-SP
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-      echo "Removing IP address: $(AGENT_IP_ADDRESS) from Bastion"
-      az network nsg rule delete \
-      -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
-      --nsg-name $AZ_NETWORK_SECURITY_GROUP_BASTION \
-      -n "AllowDeploymentPipelineInBound"
-
-- ${{ if or(eq(variables.ENABLE_CORDA_NODES_DEPLOYMENT, true), eq(variables.ENABLE_API_SERVICE_DEPLOYMENT, true)) }}:
-  - template: templates/check-gradle-status.yml
-
-- task: NodeTool@0
-  inputs:
-    versionSpec: '16.16.x'
-  displayName: 'Install Node.js'
-  condition: eq(variables.ENABLE_UI_DEPLOYMENT, true)
-
-- task: Cache@2
-  displayName: Cache npm dependencies
-  condition: eq(variables.ENABLE_UI_DEPLOYMENT, true)  
-  inputs:
-    key: '"npm" | "$(Agent.OS)" | package-lock.json'
-    restoreKeys: |
-       "npm" | "$(Agent.OS)"
-    path: $(NODE_MODULES_CACHE_FOLDER)
-
-- script: |
-    cd ui/
-    npm install --legacy-peer-deps
-  displayName: 'npm install --legacy-peer-deps'
-  condition: eq(variables.ENABLE_UI_DEPLOYMENT, true)
-
-- script: |
-    cd ui/
-    npm run build-nonprod-${{ parameters.corda_env }}
-  displayName: 'npm run build-nonprod-${{ parameters.corda_env }}'
-  condition: eq(variables.ENABLE_UI_DEPLOYMENT, true)
-
-- task: AzureCLI@2
-  displayName: Upload UI to Azure Storage
-  condition: eq(variables.ENABLE_UI_DEPLOYMENT, true)
-  inputs:
-    azureSubscription: Professional-Services-Shared-SP
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-      az storage remove \
-      --account-name \$(AZ_STORAGE_ACCOUNT_NAME) \
-      --account-key \$(AZ_STORAGE_ACCOUNT_KEY) \
-      --share-name \$(AZ_STORAGE_ACCOUNT_UI_SHARE)-${{ parameters.workspace }}/${{ parameters.corda_env }}-environment \
-      --recursive
-
-      az storage directory create --name ${{ parameters.corda_env }}-environment \
-      --account-name \$(AZ_STORAGE_ACCOUNT_NAME) \
-      --account-key \$(AZ_STORAGE_ACCOUNT_KEY) \
-      --share-name \$(AZ_STORAGE_ACCOUNT_UI_SHARE)-${{ parameters.workspace }}
-
-      az storage file upload-batch \
-      --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
-      --account-key $(AZ_STORAGE_ACCOUNT_KEY) \
-      --destination $(AZ_STORAGE_ACCOUNT_UI_SHARE)-${{ parameters.workspace }}/${{ parameters.corda_env }}-environment \
-      --source ui/build
-
-- task: AzureCLI@2
-  displayName: Remove Agent IP from Storage Account
-  condition: always()
-  inputs:
-    azureSubscription: Professional-Services-Shared-SP
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: |
-      echo "Removing IP address: $(AGENT_IP_ADDRESS) from Storage Account"
-      az storage account network-rule remove \
-        -g ${{ parameters.client }}_${{ parameters.project }}_${{ parameters.workspace }}_resourcegroup \
-        --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
-        --ip-address $AGENT_IP_ADDRESS
+- template: templates/cleanup-environment.yml
+  parameters:
+    AZURE_SUBSCRIPTION: ${{ parameters.azure_subscription }}
+    CLIENT: ${{ parameters.client }}
+    PROJECT: ${{ parameters.project }}
+    WORKSPACE: ${{ parameters.workspace }}

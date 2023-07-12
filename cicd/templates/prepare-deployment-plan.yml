@@ -1,4 +1,6 @@
 parameters:
+  - name: AZURE_SUBSCRIPTION
+    type: string
   - name: BUILD_REASON
     type: string
   - name: TARGET_BRANCH
@@ -8,7 +10,7 @@ steps:
   - task: AzureCLI@2
     displayName: Prepare deployment plan
     inputs:
-      azureSubscription: Professional-Services-Shared-SP
+      azureSubscription: ${{ parameters.AZURE_SUBSCRIPTION }}
       scriptType: bash
       scriptLocation: inlineScript
       inlineScript: |

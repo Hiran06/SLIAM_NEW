@@ -1,0 +1,64 @@
+parameters:
+  - name: AZURE_SUBSCRIPTION
+    type: string
+  - name: WORKSPACE
+    type: string
+  - name: CORDA_ENV
+    type: string
+  - name: NODE_MODULES_CACHE_FOLDER
+    type: string
+  - name: UI_BUILD_PREFIX
+    type: string
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '16.16.x'
+    displayName: 'Install Node.js'
+    condition: and(succeeded(), eq(variables.ENABLE_UI_DEPLOYMENT, true))
+
+  - task: Cache@2
+    displayName: Cache npm dependencies
+    condition: and(succeeded(), eq(variables.ENABLE_UI_DEPLOYMENT, true))
+    inputs:
+      key: '"npm" | "$(Agent.OS)" | package-lock.json'
+      restoreKeys: |
+        "npm" | "$(Agent.OS)"
+      path: ${{ parameters.NODE_MODULES_CACHE_FOLDER }}
+
+  - script: |
+      cd ui/
+      npm install --legacy-peer-deps
+    displayName: 'npm install --legacy-peer-deps'
+    condition: and(succeeded(), eq(variables.ENABLE_UI_DEPLOYMENT, true))
+
+  - script: |
+      cd ui/
+      npm run ${{ parameters.UI_BUILD_PREFIX }}-${{ parameters.CORDA_ENV }}
+    displayName: 'npm run ${{ parameters.UI_BUILD_PREFIX }}-${{ parameters.CORDA_ENV }}'
+    condition: and(succeeded(), eq(variables.ENABLE_UI_DEPLOYMENT, true))
+
+  - task: AzureCLI@2
+    displayName: Upload UI to Azure Storage
+    condition: and(succeeded(), eq(variables.ENABLE_UI_DEPLOYMENT, true))
+    inputs:
+      azureSubscription: ${{ parameters.AZURE_SUBSCRIPTION }}
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        az storage remove \
+          --account-name $AZ_STORAGE_ACCOUNT_NAME \
+          --account-key $AZ_STORAGE_ACCOUNT_KEY \
+          --share-name $AZ_STORAGE_ACCOUNT_UI_SHARE-${{ parameters.WORKSPACE }}/${{ parameters.CORDA_ENV }}-environment \
+          --recursive
+
+        az storage directory create --name ${{ parameters.CORDA_ENV }}-environment \
+          --account-name $AZ_STORAGE_ACCOUNT_NAME \
+          --account-key $AZ_STORAGE_ACCOUNT_KEY \
+          --share-name $AZ_STORAGE_ACCOUNT_UI_SHARE-${{ parameters.WORKSPACE }}
+
+        az storage file upload-batch \
+          --account-name $AZ_STORAGE_ACCOUNT_NAME \
+          --account-key $AZ_STORAGE_ACCOUNT_KEY \
+          --destination $AZ_STORAGE_ACCOUNT_UI_SHARE-${{ parameters.WORKSPACE }}/${{ parameters.CORDA_ENV }}-environment \
+          --source ui/build
