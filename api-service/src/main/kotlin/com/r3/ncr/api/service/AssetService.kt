@@ -183,6 +183,7 @@ class AssetServiceImpl(
                     mismatchedContractNos = asset.mismatchedContractNbrs?.split(","),
                     missingAttributes = asset.missingAttributes?.split(","),
                     newLocationScan = asset.newLocationScan,
+                    lastScannedTimeStamp = asset.lastScannedTimeStamp,
                     locationMismatched = asset.locationMismatched,
                     serviceMismatched = asset.serviceMismatched,
                     scanLatitude = asset.scanLatitude,
