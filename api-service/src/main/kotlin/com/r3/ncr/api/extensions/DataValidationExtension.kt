@@ -108,11 +108,11 @@ fun String?.validate(
                 message.append("$fieldName is not valid Time format.")
             }
 
-            Latitude -> if (!NumberRegEx.toRegex().matches(dataVal) || dataVal.toDouble() !in -90 until 90) {
+            Latitude -> if (!NumberRegEx.toRegex().matches(dataVal) || !dataVal.toDouble().let{it >= -90 && it <= 90}) {
                 message.append("$fieldName is not valid Latitude and value should be number between -90 to 90.")
             }
 
-            Longitude -> if (!NumberRegEx.toRegex().matches(dataVal) || dataVal.toDouble() !in -180 until 180) {
+            Longitude -> if (!NumberRegEx.toRegex().matches(dataVal) || !dataVal.toDouble().let{it >= -180 && it <= 180}) {
                 message.append("$fieldName is not valid Longitude and value should be number between -180 to 180.")
             }
 
