@@ -85,13 +85,13 @@ class AssetAuditServiceImpl(
         if (!asset.customer?.id.isNullOrBlank() && !asset.assetClass.isNullOrBlank()) {
             val activeContract = asset.contracts.firstOrNull { it.status == ContractStatus.ACTIVE }
 
-            if (activeContract == null || activeContract.id.isNullOrBlank()) {
+            if (activeContract == null || activeContract.id.isNullOrBlank()) { //If No direct active contract exist then find Any Active Contract under same asset class
                 logger.info("No direct Active Contract AssetId: $assetId")
                 var contractAssets = contractAssetsRepository.findContractByAssetClassAndStatus(
                     asset.assetClass!!, asset.customer!!.id!!, ContractStatus.ACTIVE
                 ).firstOrNull()
 
-                if (contractAssets == null) {
+                if (contractAssets == null) { // If No Contract exist for the asset class, then Find Any of the Active Contract available to this Customer
                     contractAssets = contractAssetsRepository.findFirstByCustomerIdAndStatus(
                         asset.customer.id!!, ContractStatus.ACTIVE
                     ).firstOrNull()
@@ -135,10 +135,10 @@ class AssetAuditServiceImpl(
         assetRepository.updateContractRequirement(assetId, true)
     }
 
-    private fun executeRule(contractAssets: ContractAssets) {
-        when (contractAssets.status) {
-            AssetServiceStatus.ACTIVE -> executeActiveStatusRule(contractAssets)
-            AssetServiceStatus.EXPIRED -> TODO("")
+    private fun executeRule(contractAsset: ContractAssets) {
+        when (contractAsset.status) {
+            AssetServiceStatus.ACTIVE -> executeActiveStatusRule(contractAsset)
+            AssetServiceStatus.EXPIRED -> executeExpiredStatusRule(contractAsset)
             AssetServiceStatus.TERMINATED -> TODO("executeTerminatedStatusRule")
             AssetServiceStatus.HOLD -> TODO("executeHoldStatusRule")
             else -> {
@@ -153,6 +153,15 @@ class AssetAuditServiceImpl(
             contractAssets.assetId, contractAssets.contractId!!, assetClassServiceMapList
         )
         syncContractServicesByAssetServices(contractAssets.contractId)
+    }
+
+    private fun executeExpiredStatusRule(contractAssets: ContractAssets) {
+        val asset = assetService.getAssetById(contractAssets.assetId!!)
+        if(asset.lastScannedTimeStamp != null && contractAssets.endDate?.isBefore(asset.lastScannedTimeStamp) == true){
+            syncContractServicesByAssetServices(contractAssets.contractId!!)
+        }else {
+            markAssetForNewContractRequirement(contractAssets.assetId)
+        }
     }
 
     private fun getAssetClassServiceMap(assetId: String): List<String> {
@@ -183,7 +192,7 @@ class AssetAuditServiceImpl(
                 )
             }.toMutableSet(), latestActiveContract = contract, autoUpdated = true, requireContract = false
         )
-        assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset)
+        assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(isContractUpdate = true), modifiedAsset)
     }
 
     // Sync up Contract Services with Assets service
