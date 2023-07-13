@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -145,6 +146,11 @@ const AssetTable: React.FC<tableDataProps> = ({
     setOpenActionModal(true);
   };
 
+  const viewSingleSite = (customer: string, site: string) => {
+    sessionStorage.setItem('customer', customer);
+    navigate(`/ncr/customers/${customer}/sites/${site}`);
+  };
+
   const columns: ColumnsType<AssetType> = [
     {
       title: `Action`,
@@ -274,21 +280,61 @@ const AssetTable: React.FC<tableDataProps> = ({
         );
       },
     },
-    {
-      title: 'NCR Site ID',
-      dataIndex: 'ncrSiteId',
-      key: 'ncrSiteId',
-      render: (_, record: AssetType) => {
-        if (record?.site?.ncrSiteId === undefined) {
-          return (
-            <Tag color="default" key={record.id}>
-              No Site ID
-            </Tag>
-          );
+    isCustomer
+      ? {
+          title: 'NCR Site',
+          dataIndex: 'name',
+          key: 'name',
+          render: (_, record: AssetType) => {
+            if (record?.site === undefined) {
+              return (
+                <Tag color="default" key={record.id}>
+                  No Site Available
+                </Tag>
+              );
+            }
+            if (record.site && record?.site?.name === undefined) {
+              return (
+                <Button
+                  color="default"
+                  type="link"
+                  size="small"
+                  onClick={() =>
+                    viewSingleSite(record?.customer?.id!, record?.site?.id!)
+                  }
+                >
+                  {'SITE ID '.concat(record.site?.ncrSiteId)}
+                </Button>
+              );
+            }
+            return (
+              <Button
+                type="link"
+                size="small"
+                onClick={() =>
+                  viewSingleSite(record?.customer?.id!, record?.site?.id!)
+                }
+              >
+                {record.site?.name}
+              </Button>
+            );
+          },
         }
-        return <span>{record.site?.ncrSiteId}</span>;
-      },
-    },
+      : {
+          title: 'NCR Site ID',
+          dataIndex: 'ncrSiteId',
+          key: 'ncrSiteId',
+          render: (_, record: AssetType) => {
+            if (record?.site?.ncrSiteId === undefined) {
+              return (
+                <Tag color="default" key={record.id}>
+                  No Site ID
+                </Tag>
+              );
+            }
+            return <span>{record.site?.ncrSiteId}</span>;
+          },
+        },
     {
       title: 'Status',
       key: 'status',
