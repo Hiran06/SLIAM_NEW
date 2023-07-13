@@ -155,7 +155,7 @@ const CSVUploads = () => {
 
   const { data: recentUploads, isLoading } = useQuery(
     ['uploadHistory', page, pageSize, filters],
-    () => CSVService.getUploadList(page, pageSize, filters)
+    () => CSVService.getLogs(page, pageSize, filters)
   );
 
   const downloadSourceFile = (log: LogType, fileName: string) => {
@@ -198,7 +198,6 @@ const CSVUploads = () => {
       dataIndex: 'progressStatus',
       key: 'progressStatus',
       render: (_, record) => {
-        console.log(record, 'record');
         let color = 'green';
         let text;
         if (record.progressStatus === 'FilePersisted') {
@@ -281,6 +280,27 @@ const CSVUploads = () => {
       title: 'File Type',
       dataIndex: 'fileType',
       key: 'fileType',
+      render: (fileType) => {
+        if (fileType === 'service_contract') {
+          return 'Service Contract';
+        }
+        if (fileType === 'asset_geotag_scan') {
+          return 'Asset Geotag Scan';
+        }
+        if (fileType === 'asset_ib_extract') {
+          return 'Asset IB Extract';
+        }
+        if (fileType === 'asset_ib_scan') {
+          return 'Asset IB Scan';
+        }
+        if (fileType === 'AssetClassServiceMap') {
+          return 'Asset Class Service Map';
+        }
+        if (fileType === 'customer_site') {
+          return 'Customer Site';
+        }
+        return fileType;
+      },
     },
     {
       title: 'Uploaded By',
@@ -308,6 +328,7 @@ const CSVUploads = () => {
               type="primary"
               loading={downloadSourceFileButtonLoading}
               disabled={disableUploadSourceFileButton}
+              id={`download-source-file-${record.id}`}
               onClick={() => downloadSourceFile(record!, record.srcFile)}
             >
               Download
@@ -327,6 +348,7 @@ const CSVUploads = () => {
               type="primary"
               loading={exeUploadButtonLoading}
               disabled={disableExeUploadButton}
+              id={`download-summary-file-${record.id}`}
               onClick={() => downloadSummaryFile(record!, record.summaryFile)}
             >
               Download

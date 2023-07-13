@@ -46,6 +46,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
   const [uploadFileType, setUploadFileType] = useState('customer-site-import');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
+  const [filters, setFilters] = useState<any>('');
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
 
@@ -56,7 +57,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
   const [disableUploadSourceFileButton, setDisableUploadSourceFileButton] =
     useState(false);
   const [currentUploads, setCurrentUploads] = useState<any>([]);
-  const [filters, setFilters] = useState<any>('');
+
   const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
   const [api, contextHolder] = notification.useNotification();
@@ -254,7 +255,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
 
   const { data: recentUploads, isLoading } = useQuery(
     ['recentUploads', page, pageSize, filters],
-    () => CSVService.getUploadList(page, pageSize, filters)
+    () => CSVService.getLogs(page, pageSize, filters)
   );
   const convertDate = (d: string) => {
     const p = d.split('/');
@@ -267,7 +268,6 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       dataIndex: 'progressStatus',
       key: 'progressStatus',
       render: (_, record) => {
-        console.log(record, 'record');
         let color = 'green';
         let text;
         if (record.progressStatus === 'FilePersisted') {

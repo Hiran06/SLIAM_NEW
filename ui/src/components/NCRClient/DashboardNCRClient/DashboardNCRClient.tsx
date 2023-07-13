@@ -1,13 +1,23 @@
 import React, { useState } from 'react';
 
-import { BellOutlined, UserOutlined } from '@ant-design/icons';
-import { Avatar, Col, Dropdown, Layout, Menu, MenuProps, Row } from 'antd';
+import { BellOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import {
+  Avatar,
+  Button,
+  Col,
+  Dropdown,
+  Layout,
+  Menu,
+  MenuProps,
+  Row,
+} from 'antd';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import { UserRole } from '../../../auth/AuthProvider';
 import PersistLogin from '../../../auth/PersistLogin';
 import RequireAuth from '../../../auth/RequireAuth';
 import { useClient } from '../../../Context/ClientContextProvider';
+import useLogout from '../../../hooks/useLogout';
 import * as ROUTES from '../../../Routes/Routes';
 import Footer from '../../Footer/Footer';
 import MainHeader from '../../Header/Header';
@@ -21,6 +31,11 @@ const { Header, Content } = Layout;
 const DashboardNCRClient: React.FC = () => {
   const location = useLocation();
   const { singleClient } = useClient();
+  const logout = useLogout();
+
+  const handleLogout = async () => {
+    await logout();
+  };
 
   const items: MenuProps['items'] = [
     {
@@ -41,9 +56,9 @@ const DashboardNCRClient: React.FC = () => {
     {
       key: '2',
       label: (
-        <Link className={location.pathname === `${'/'}` ? 'active' : ''} to="/">
+        <Button type="link" size="small" onClick={() => handleLogout()}>
           Logout
-        </Link>
+        </Button>
       ),
     },
   ];

@@ -14,7 +14,7 @@ export default class CSVService {
     });
   }
 
-  static async getUploadList(page: number, size: number, filters?: string) {
+  static async getLogs(page: number, size: number, filters?: string) {
     return axiosPrivate({
       url: `/impex/import/logs${filters ? `?${filters}` : ''}`,
       method: 'GET',
