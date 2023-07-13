@@ -255,6 +255,12 @@ const ClientSingleSite = () => {
             </li>
             <li>
               <p>
+                <span>Site Coordinates: </span>
+                {singleSite?.geotag[0].concat(', ', singleSite?.geotag[1])}
+              </p>
+            </li>
+            <li>
+              <p>
                 <span>Site Usage: </span>
                 {singleSite?.siteUsage}
               </p>

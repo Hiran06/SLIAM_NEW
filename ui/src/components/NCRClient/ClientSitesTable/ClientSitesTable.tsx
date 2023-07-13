@@ -157,6 +157,14 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       responsive: ['lg'],
     },
     {
+      title: 'Geotag Coordinates',
+      dataIndex: 'geotag',
+      key: 'geotag',
+      render: (record) => {
+        return record[0].concat(', ', record[1]);
+      },
+    },
+    {
       title: 'Updated At',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
