@@ -31,7 +31,7 @@ class SiteController(private var siteService: SiteService,
     fun createSite(principal: Principal?, @RequestBody siteDto: SiteDto): ResponseEntity<Any?> {
         return try {
             val customerId = if(isCustomerUser()){
-                userService.getAuthenticCustomerNbr()!!
+                userService.getAuthenticCustomerId()!!
             }else{
                 siteDto.customer?.id
             }
@@ -58,7 +58,7 @@ class SiteController(private var siteService: SiteService,
             val pageable: Pageable = PageRequest.of(page, size)
 
             if(isCustomerUser()){
-                paramMap["customerId"] = userService.getAuthenticCustomerNbr()!!
+                paramMap["customerId"] = userService.getAuthenticCustomerId()!!
             }
 
             val sitePage = siteService.listActiveSite(paramMap, pageable)
@@ -104,7 +104,7 @@ class SiteController(private var siteService: SiteService,
         logger.info("Updating site by id $siteId")
         return try {
             val customerId = if(isCustomerUser()){
-                userService.getAuthenticCustomerNbr()!!
+                userService.getAuthenticCustomerId()!!
             }else{
                 siteDto.customer?.id
             }

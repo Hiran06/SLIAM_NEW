@@ -23,7 +23,6 @@ data class ContractRecord(
     val serviceStatus: String? = null,
 
     val subLineProductId: String? = null,
-    val subLineDescription: String? = null,
     val subLineStatus: String? = null,
     val subLineSerialNbr: String? = null,
     val subLineItemInstanceNbr: String? = null,
@@ -71,26 +70,17 @@ fun ContractRecord.toModel(
     recent = true
 )
 
-fun ContractRecord.toAssetModel(
-    createdBy: String,
-    customer: Customer,
-    site: Site? = null,
+fun Contract.toUpdatedModel(
+    modifiedBy: String,
+    status: ContractStatus,
+    contractAssets: MutableSet<ContractAssets>?,
+    entitlements: MutableSet<Entitlement>?,
     fileId: String
-) = Asset(
-    productId =  subLineProductId,
-    assetDescription = subLineDescription,
-    serialNbr = subLineSerialNbr,
-    itemInstance = subLineItemInstanceNbr,
-    externalRefNbr = subLineExternalRefNbr,
-    customer = customer,
-    site = site,
-    previousCustomerNbr = subLinePreviousCustomerNbr,
-    previousSiteNbr = subLinePreviousSiteNbr,
-    softwareKeyId = softwareKeyId,
-    createdBy = createdBy,
-    createdAt = LocalDateTime.now(),
-    updatedBy = createdBy,
-    updatedAt = LocalDateTime.now(),
+) = this.copy(
+    status = status,
+    updatedBy = modifiedBy,
+    updatedAt = updatedAt ?: LocalDateTime.now(),
+    assets = contractAssets ?: mutableSetOf(),
+    entitlements = entitlements ?: mutableSetOf(),
     fileId = fileId
 )
-

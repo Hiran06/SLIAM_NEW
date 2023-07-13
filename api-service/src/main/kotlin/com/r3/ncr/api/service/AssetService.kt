@@ -551,7 +551,8 @@ class StubAssetService(
             retired = assetDto.retired,
             site = if (assetDto.site?.id != null) SiteDto(assetDto.site.id) else null,
             customer = if (assetDto.customer?.id != null) CustomerDto(id = assetDto.customer.id) else null,
-            softwareKeyId = assetDto.softwareKeyId
+            softwareKeyId = assetDto.softwareKeyId,
+            serviceProviderId = assetDto.serviceProvider?.id
         )
         assetProposalDto.activityHistory.add(assetProposalDto.toAssetProposalActivity())
         assetUpdateProposals[assetId] = mutableListOf(assetProposalDto)

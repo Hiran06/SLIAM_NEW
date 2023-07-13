@@ -34,9 +34,10 @@ class CustomerController(
         return try {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
             customerId.let {
-                userService.createCustomerSubGroup(
+                userService.createSubGroup(
+                    customerId,
                     customerDto.customerNbr!!,
-                    customerDto.customerName!!,
+                    customerDto.customerName,
                     UserGroup.NCR_CLIENT_GROUP.groupName
                 )
             }

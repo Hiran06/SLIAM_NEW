@@ -44,21 +44,13 @@ object UpdateAssetFlow {
 
             // Creating the output.
             val locationUpdated = inputAssetState.siteId != assetData.siteId
-
-            val contractUpdated = assetData.isContractUpdate
-                    && !(inputAssetState.contracts.distinct() equalsIgnoreOrder assetData.contracts.distinct())
-
-            val serviceUpdated = assetData.isServiceUpdate
-                    && !(inputAssetState.services.distinct() equalsIgnoreOrder assetData.services.distinct())
-                    || (assetData.serviceReversalStateRef != null)
-
+            val contractUpdated =
+                assetData.isContractUpdate && !(inputAssetState.contracts.distinct() equalsIgnoreOrder assetData.contracts.distinct())
+            val serviceUpdated =
+                assetData.isServiceUpdate && !(inputAssetState.services.distinct() equalsIgnoreOrder assetData.services.distinct()) || (assetData.serviceReversalStateRef != null)
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
-
-            val otherUpdated = assetData.softwareKeyId != inputAssetState.softwareKeyId
-                    || assetData.assetServiceStatus != inputAssetState.assetServiceStatus
-                    || assetData.assetClass != inputAssetState.assetClass
-                    || assetData.productId != inputAssetState.productId
-                    || assetData.serialNbr != inputAssetState.serialNbr
+            val otherUpdated =
+                assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus || assetData.assetClass != inputAssetState.assetClass
 
             if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated)) {
                 return FlowResult.Error(
@@ -89,8 +81,6 @@ object UpdateAssetFlow {
             } else if (contractUpdated) assetData.contracts.distinct() else inputAssetState.contracts.distinct()
 
             val outputAssetState = inputAssetState.copy(
-                productId = assetData.productId,
-                serialNbr = assetData.serialNbr,
                 status = AssetStatus.Updated,
                 serviceProviderId = assetData.serviceProviderId,
                 customerId = if (ownerUpdated) assetData.customerId else inputAssetState.customerId,
@@ -167,6 +157,7 @@ object UpdateAssetFlow {
             }
 
             val txId = subFlow(signTransactionFlow).id
+
             subFlow(ReceiveFinalityFlow(counterpartySession, txId))
         }
     }

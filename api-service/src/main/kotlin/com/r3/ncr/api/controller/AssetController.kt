@@ -21,6 +21,7 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.orm.jpa.JpaObjectRetrievalFailureException
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.*
 import java.security.Principal
 
@@ -74,7 +75,7 @@ class AssetController(
             val pageable: Pageable = PageRequest.of(page, size)
 
             if (isCustomerUser()) {
-                paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
+                paramMap["customerId"] = userService.getAuthenticCustomerId()!!
             }
             val assetPage = assetService.listAsset(paramMap, pageable)
 
@@ -157,15 +158,15 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("getting asset pending action Items")
         return try {
-            val filterCustomerNbr: String? = if (isCustomerUser()) {
-                userService.getAuthenticCustomerNbr()
+            val filterCustomerId: String? = if (isCustomerUser()) {
+                userService.getAuthenticCustomerId()
             } else {
                 paramCustomerId
             }
 
             val assetPendingActionItems = assetService.listProposal(
                 assetId,
-                filterCustomerNbr,
+                filterCustomerId,
                 AssetProposalStatus.Proposed,
                 action,
                 isCustomerUser()

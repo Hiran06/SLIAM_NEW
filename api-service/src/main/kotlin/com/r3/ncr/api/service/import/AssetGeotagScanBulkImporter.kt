@@ -108,11 +108,6 @@ class AssetGeotagScanBulkImporter(
                                 } else {
                                     failedCount++
                                 }
-
-                                val totalCount = successCount + failedCount
-                                if(totalCount % 200 == 0){
-                                    logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
-                                }
                             } catch (e: Exception) {
                                 failedCount++
                                 executionSummary =

@@ -1,7 +1,6 @@
 package com.r3.ncr.cordapp.services
 
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.schema.NcrSchemaV1.PersistentAssetProposal
 import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetState
@@ -25,8 +24,12 @@ import java.util.*
 @CordaService
 class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken() {
 
+    fun findAllAssetProposalStateAndRef(): List<StateAndRef<AssetProposalState>> = queryAll()
+
+    fun findAllContractStateAndRef(): List<StateAndRef<com.r3.ncr.cordapp.states.contract.ContractState>> = queryAll()
+
     fun findStateAndRefByAssetProposalId(proposalId: UUID): StateAndRef<AssetProposalState>? =
-        customQuerySingle(PersistentAssetProposal::id, proposalId)
+        customQuerySingle(NcrSchemaV1.PersistentAssetProposal::id, proposalId)
 
     fun findStateAndRefByAssetId(assetId: UUID): StateAndRef<AssetState>? =
         customQuerySingle(NcrSchemaV1.PersistentAsset::id, assetId)
@@ -35,7 +38,8 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
         customQuerySingle(NcrSchemaV1.PersistentContract::id, contractId)
 
     private inline fun <reified S : QueryableState, T : PersistentState, V : Any> customQuerySingle(
-        column: KProperty1<T, V?>, value: V
+        column: KProperty1<T, V?>,
+        value: V
     ): StateAndRef<S>? {
         val expression = builder { column.equal(value, false) }
         val criteria = QueryCriteria.VaultCustomQueryCriteria(expression = expression)
@@ -43,42 +47,36 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
     }
 
     inline fun <reified S : ContractState> querySingle(criteria: QueryCriteria): StateAndRef<S>? =
-        serviceHub.vaultService.queryBy<S>(criteria, paging = PageSpecification(1, 2)).states.singleOrNull()
+        serviceHub.vaultService
+            .queryBy<S>(criteria, paging = PageSpecification(1, 2))
+            .states.singleOrNull()
 
     inline fun <reified S : ContractState> queryAll(
         criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
     ): List<StateAndRef<S>> = serviceHub.vaultService.queryBy<S>(criteria = criteria).states
 
-    fun isPendingAssetProposalExist(
-        assetId: UUID,
-        customerId: String? = null,
-        excludeProposalId: UUID? = null
-    ): Boolean {
+    fun isPendingAssetProposalExist(assetId: UUID, excludeProposalId: UUID? = null): Boolean {
         var criteria: QueryCriteria =
-            QueryCriteria.VaultCustomQueryCriteria(PersistentAssetProposal::assetId.equal(assetId)).and(
-                QueryCriteria.VaultCustomQueryCriteria(
-                    PersistentAssetProposal::status.equal(AssetProposalStatus.Proposed)
+            QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentAssetProposal::assetId.equal(assetId))
+                .and(
+                    QueryCriteria.VaultCustomQueryCriteria(
+                        NcrSchemaV1.PersistentAssetProposal::status.equal(
+                            AssetProposalStatus.Proposed
+                        )
+                    )
                 )
-            )
-
-        if (!customerId.isNullOrBlank()) {
-            criteria.and(
-                QueryCriteria.VaultCustomQueryCriteria(
-                    PersistentAssetProposal::customerId.equal(customerId)
-                )
-            )
-        }
 
         if (excludeProposalId != null) {
             criteria = criteria.and(
                 QueryCriteria.VaultCustomQueryCriteria(
-                    PersistentAssetProposal::id.notEqual(excludeProposalId)
+                    NcrSchemaV1.PersistentAssetProposal::id.notEqual(excludeProposalId)
                 )
             )
         }
 
         val states = serviceHub.vaultService.queryBy<AssetProposalState>(
-            criteria, paging = PageSpecification(1, 1)
+            criteria,
+            paging = PageSpecification(1, 1)
         ).states
         return states.isNotEmpty()
     }
@@ -91,16 +89,18 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
     }
 
     fun findContractStateAndRefByContractNbrAndModifier(
-        contractNbr: String, contractModifier: String
+        contractNbr: String,
+        contractModifier: String
     ): StateAndRef<com.r3.ncr.cordapp.states.contract.ContractState>? {
         return querySingle(
-            QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::contractNbr.equal(contractNbr)).and(
-                QueryCriteria.VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::contractModifier.equal(
-                        contractModifier
+            QueryCriteria.VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::contractNbr.equal(contractNbr))
+                .and(
+                    QueryCriteria.VaultCustomQueryCriteria(
+                        NcrSchemaV1.PersistentContract::contractModifier.equal(
+                            contractModifier
+                        )
                     )
                 )
-            )
         )
     }
 

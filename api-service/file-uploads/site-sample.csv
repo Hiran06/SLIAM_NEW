@@ -1,0 +1,12 @@
+NCR Site Id,Customer No,Site Name,Original Corp,Branch No,Site Status,Site Pulse,Site Duns,Address Line1,Address Line2,City,State,Province,Postal Code,County Name,Country,geotag,Service LocationCode,Site Usage,Channel OrgCode,Site Pref Lang
+String,String,String,String,String,String,Char,String,String,String,String,String,String,String,String,String,String,String,String,String,String
+10,36,50,10,20,10,1,15,80,80,40,40,20,10,20,5,100,10,30,10,5
+Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory,Mandatory
+Site Number to uniquely identify the Site,Customer Id to uniquely identify the Customer,Site Name,Original Corporation,Site/Branch Number,Site Status,Site Pulse - Yes(Y) & No(N),Site DUNS No.,Address Line 1,Address Line 2,City,State,Province,Postal Code,County Name,Country,"GeoTag of site location contains Latitude & longitude, altitude, place name etc.",Service Location Code,Site Usage,Channel Org Code,Site Preferred Language
+10006887,574,US BANK,NCR,NULL,LocationMismatch,No,,MINNEHAHA & 46TH STREET,,MINNEAPOLIS,MN,,55406,,US,"44.999901, -93.309073",143A,"BILL_TO,DELIVER_TO,SHIP_TO",201120801,EN
+10013844,574,US BANK,NCR,NULL,LocationMismatch,Yes,,472 FOUNDRY STREET,,EASTON,MA,,2356,,US,"44.999901, -93.309073",113J,"BILL_TO,DELIVER_TO,SHIP_TO",201120801,EN
+10013948,574,US BANK #SLT4V909 - IDS CENTER,NCR,SLT4V909,UnVerified,Yes,,80 SOUTH 8TH STREET,,MINNEAPOLIS,MN,,55402,,US,"44.999901, -93.309073",143A,"BILL_TO,DELIVER_TO,SHIP_TO",201120801,EN
+10014051,574,US BANK,NCR,NULL,Verified,Yes,,505 WATT DRIVE,,FAIRFIELD,CA,,94534,,US,"44.999901, -93.309073",153A,"BILL_TO,DELIVER_TO,SHIP_TO",201120801,EN
+10014055,574,US BANK #OS2S C/O VALUTECH,NCR,OS2S C/O VALUTECH,UnVerified,Yes,,14590 E FREMONT AVE,,CENTENNIAL,CO,,80112,,US,"44.999901, -93.309073",163J,"BILL_TO,DELIVER_TO,SHIP_TO",201120801,EN
+10014064,574,US BANK #OS2S C/O CENTENNIA,NCR,OS2S C/O CENTENNIA,LocationMismatch,Yes,,10400 HICKMAN RD,,CLIVE,IA,,50325,,US,"44.999901, -93.309073",143M,"BILL_TO,DELIVER_TO,SHIP_TO",201120801,EN
+10014069,574,US BANK,NCR,NULL,Verified,Yes,,4647 SW HUBER ST,,PORTLAND,OR,,97219,,US,"44.999901, -93.309073",153U,"BILL_TO,DELIVER_TO,SHIP_TO",201120801,EN

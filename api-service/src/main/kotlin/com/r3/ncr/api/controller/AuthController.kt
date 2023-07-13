@@ -1,6 +1,5 @@
 package com.r3.ncr.api.controller
 
-import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.service.LoginService
@@ -68,11 +67,9 @@ class AuthController(private val loginService: LoginService,
     }
 }
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
 data class UserInfo(
     val firstName: String?,
     val lastName: String?,
     val email: String?,
-    val customerId: String? = null,
-    val customerNbr: String? = null
+    val customerId: String? = null
 )

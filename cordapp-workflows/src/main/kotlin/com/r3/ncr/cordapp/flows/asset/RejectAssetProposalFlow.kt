@@ -63,7 +63,7 @@ object RejectAssetProposalFlow {
 
             //If No Open Proposal exist, then update the Status of Asset to either Updated or Initialized
             val isPendingAssetProposalExist =
-                ledgerRepository.isPendingAssetProposalExist(inputProposalState.assetId, inputProposalState.customerId!!, UUID.fromString(proposalId))
+                ledgerRepository.isPendingAssetProposalExist(inputProposalState.assetId, UUID.fromString(proposalId))
 
             //if Issuance Proposal got rejected, then Asset should no more on ledger
             if (inputProposalState.action == AssetProposalAction.ISSUE) {

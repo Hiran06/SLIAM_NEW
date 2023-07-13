@@ -141,11 +141,6 @@ class AssetInstallBaseExtractBulkImporter(
                                 } else {
                                     failedCount++
                                 }
-
-                                val totalCount = successCount + failedCount
-                                if(totalCount % 50 == 0){
-                                    logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
-                                }
                             } catch (e: Exception) {
                                 failedCount++
                                 executionSummary =
@@ -188,6 +183,11 @@ class AssetInstallBaseExtractBulkImporter(
                     mandatory = true,
                     maxLen = ProductIdValidation.maxLength,
                     minLen = ProductIdValidation.minLength
+                ), assetRecord.serialNbr.validate(
+                    fieldName = "SerialNbr",
+                    mandatory = true,
+                    maxLen = SerialNbrValidation.maxLength,
+                    minLen = SerialNbrValidation.minLength
                 ), assetRecord.assetDescription.validate(
                     fieldName = "Item Description", mandatory = true, maxLen = 180, minLen = 5
                 ), assetRecord.softwareKeyId.validate(

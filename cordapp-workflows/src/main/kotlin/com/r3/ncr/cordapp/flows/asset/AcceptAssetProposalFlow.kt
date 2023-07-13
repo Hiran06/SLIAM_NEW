@@ -61,7 +61,7 @@ object AcceptAssetProposalFlow {
             val requiredSigners = listOf(inputProposalState.proposer.owningKey, inputProposalState.proposee.owningKey)
 
             val isPendingAssetProposalExist =
-                ledgerRepository.isPendingAssetProposalExist(inputProposalState.assetId, inputProposalState.customerId!!, UUID.fromString(proposalId))
+                ledgerRepository.isPendingAssetProposalExist(inputProposalState.assetId, UUID.fromString(proposalId))
             logger.info("Asset ID: ${inputProposalState.assetId}. IsOpenProposal: $isPendingAssetProposalExist")
 
             if (isPendingAssetProposalExist && inputProposalState.action == AssetProposalAction.RETIRE) {

@@ -12,7 +12,7 @@ data class Asset(
 
     @Id
     @Column(name = "id")
-    val id: String? = null,
+    val id: String?,
 
     @Column(name = "asset_type")
     val assetType: AssetType? = AssetType.ATM,
@@ -58,14 +58,18 @@ data class Asset(
     val updatedAt: LocalDateTime?,
 
     @Column(name = "is_active")
-    val isactive: Boolean = true,
+    val isactive: Boolean? = true,
 
     @Column(name = "is_deleted")
-    val isdeleted: Boolean = false,
+    val isdeleted: Boolean? = false,
 
     @ManyToOne
     @JoinColumn(name = "customer_id", referencedColumnName = "id", nullable = true)
     val customer: Customer?,
+
+    @ManyToOne
+    @JoinColumn(name = "service_provider_id", referencedColumnName = "id", nullable = true)
+    val serviceProvider: ServiceProvider? = null,
 
     @ManyToOne
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)

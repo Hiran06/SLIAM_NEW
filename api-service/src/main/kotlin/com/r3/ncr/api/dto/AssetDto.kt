@@ -31,6 +31,7 @@ data class AssetDto(
     val updatedAt: LocalDateTime? = null,
     val active: Boolean? = null,
     val customer: CustomerDto? = null,
+    val serviceProvider: ServiceProviderDto? = null,
     val site: SiteDto? = null,
     val scanLatitude: String? = null,
     val scanLongitude: String? = null,
@@ -97,6 +98,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     scanLatitude = scanLatitude,
     scanLongitude = scanLongitude,
     customer = customer?.id?.let { Customer(id = customer.id) },
+    serviceProvider = serviceProvider?.id?.let { ServiceProvider(id = serviceProvider.id) },
     site = if (site?.id != null && customer?.id != null) {
         Site(id = site.id)
     } else {
@@ -129,6 +131,13 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
                 id = customer.id!!,
                 customerNbr = customer.customerNbr,
                 customerName = customer.customerName
+            )
+        },
+        serviceProvider = serviceProvider?.let {
+            ServiceProviderDto(
+                id = serviceProvider.id!!,
+                providerNbr = serviceProvider.providerNbr,
+                providerName = serviceProvider.providerName
             )
         },
         site = site?.let {

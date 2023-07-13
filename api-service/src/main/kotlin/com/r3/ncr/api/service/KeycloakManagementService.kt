@@ -6,7 +6,7 @@ import org.keycloak.representations.idm.UserRepresentation
 import javax.ws.rs.core.Response
 
 interface KeycloakManagementService {
-    fun createCustomerSubGroup(nbr: String, name: String, parentGroupName: String)
+    fun createSubGroup(id: String, code: String, name: String?, parentGroupName: String)
     fun findAllGroups(): List<GroupRepresentation>
     fun createKeycloakUser(userDto: UserDto): Response
     fun isUserExist(email: String): Boolean
@@ -14,7 +14,7 @@ interface KeycloakManagementService {
     fun listActiveUser(firstResult: Int, maxResult: Int): List<UserRepresentation>
     fun updateUser(userId: String, modifiedUserDto: UserDto): UserRepresentation
     fun deleteUser(userId: String)
-    fun getAuthenticCustomerNbr(): String?
+    fun getAuthenticCustomerId(): String?
 
     fun updateCredential(userId: String, modifiedUserDto: UserDto)
 }
