@@ -152,16 +152,15 @@ class AssetAuditServiceImpl(
         syncAssetByAssetClassServicesAndContract(
             contractAssets.assetId, contractAssets.contractId!!, assetClassServiceMapList
         )
-        syncContractServicesByAssetServices(contractAssets.contractId)
+        syncContractServicesByAssetClassServices(contractAssets.contractId)
     }
 
     private fun executeExpiredStatusRule(contractAssets: ContractAssets) {
         val asset = assetService.getAssetById(contractAssets.assetId!!)
         if(asset.lastScannedTimeStamp != null && contractAssets.endDate?.isBefore(asset.lastScannedTimeStamp) == true){
-            syncContractServicesByAssetServices(contractAssets.contractId!!)
-        }else {
             markAssetForNewContractRequirement(contractAssets.assetId)
         }
+        syncContractServicesByAssetClassServices(contractAssets.contractId!!)
     }
 
     private fun getAssetClassServiceMap(assetId: String): List<String> {
@@ -196,7 +195,7 @@ class AssetAuditServiceImpl(
     }
 
     // Sync up Contract Services with Assets service
-    private fun syncContractServicesByAssetServices(contractId: String) {
+    private fun syncContractServicesByAssetClassServices(contractId: String) {
         val contract = contractRepository.findByContractId(contractId)
         val serviceList = entitlementRepository.findServiceNbrByAssetIds(contract!!.assets.mapNotNull { it.assetId })
         contractService.onLedgerContractCreateUpdate(
