@@ -1,4 +1,6 @@
 parameters:
+  - name: AZURE_SUBSCRIPTION
+    type: string
   - name: BUILD_REASON
     type: string
   - name: TARGET_BRANCH
@@ -8,7 +10,7 @@ steps:
   - task: AzureCLI@2
     displayName: Prepare deployment plan
     inputs:
-      azureSubscription: Professional-Services-Shared-SP
+      azureSubscription: ${{ parameters.AZURE_SUBSCRIPTION }}
       scriptType: bash
       scriptLocation: inlineScript
       inlineScript: |
@@ -34,7 +36,7 @@ steps:
         ENABLE_CORDA_NODES_DEPLOYMENT=$(is_folder_changed cordapp-contracts cordapp-workflows)
         ENABLE_UI_DEPLOYMENT=$(is_folder_changed ui)
 
-        echo "Build reason = ${BUILD_REASON}"
+        echo "Build reason = ${{ parameters.BUILD_REASON }}"
         echo "git diff check = ${GIT_DIFF_CHECK[@]}"
         echo "API Service deployment enabled = $ENABLE_API_SERVICE_DEPLOYMENT"
         echo "Corda nodes deployment enabled = $ENABLE_CORDA_NODES_DEPLOYMENT"

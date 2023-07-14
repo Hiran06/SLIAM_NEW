@@ -1,0 +1,48 @@
+parameters:
+  - name: AZURE_SUBSCRIPTION
+    type: string
+  - name: CLIENT
+    type: string
+  - name: PROJECT
+    type: string
+  - name: WORKSPACE
+    type: string
+
+steps:
+  - task: AzureCLI@2
+    displayName: Remove network rules from ACR, Storage Account, Bastion
+    condition: always()
+    inputs:
+      azureSubscription: ${{ parameters.AZURE_SUBSCRIPTION }}
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: |
+        # Remove network rule from ACR
+        echo "Removing IP address: $(AGENT_IP_ADDRESS) from ACR"
+        az acr network-rule remove -n $(AZ_ACR) --ip-address $(AGENT_IP_ADDRESS)
+
+        # Remove network rule from Storage Account
+        echo "Removing IP address: $(AGENT_IP_ADDRESS) from Storage Account"
+        az storage account network-rule remove \
+          -g ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup \
+          --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
+          --ip-address $(AGENT_IP_ADDRESS)
+
+        # Remove network rule from Bastion
+        echo "Removing IP address: $(AGENT_IP_ADDRESS) from Bastion"
+        az network nsg rule delete \
+          -g ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup \
+          --nsg-name $(AZ_NETWORK_SECURITY_GROUP_BASTION) \
+          -n "AllowDeploymentPipelineInBound"
+
+  - task: Gradle@2
+    displayName: Gradle check status
+    condition: always()
+    inputs:
+      tasks: "--status"
+
+  - task: Gradle@2
+    displayName: Gradle stop all running daemons
+    condition: always()
+    inputs:
+      tasks: "--stop"
