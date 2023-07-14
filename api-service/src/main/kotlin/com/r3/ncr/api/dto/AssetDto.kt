@@ -131,18 +131,7 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
                 customerName = customer.customerName
             )
         },
-        site = site?.let {
-            SiteDto(
-                id = site.id,
-                name = site.name,
-                ncrSiteId = site.ncrSiteId,
-                siteStatus = site.siteStatus,
-                geotag = if (site.latitude != null && site.longitude != null) listOf(
-                    site.latitude,
-                    site.longitude
-                ) else null
-            )
-        },
+        site = site?.toSiteDto(),
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
         services = entitlements.map { EntitlementDto(serviceNbr = it.serviceNbr) },

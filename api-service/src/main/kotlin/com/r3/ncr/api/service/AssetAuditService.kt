@@ -20,7 +20,7 @@ import kotlin.math.*
 
 interface AssetAuditService {
     fun auditAssets(): List<String>?
-    fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String)
+    fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String)
 }
 
 @Service
@@ -272,7 +272,7 @@ class AssetAuditServiceImpl(
         }
     }
 
-    override fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String) {
+    override fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String) {
         val asset: Asset = assetRepository.findById(assetId).get()
 
         if (asset.site != null && (asset.site.latitude.isNullOrBlank() || asset.site.longitude.isNullOrBlank())) {
@@ -292,7 +292,7 @@ class AssetAuditServiceImpl(
                 asset.customer!!, scannedLatitude, scannedLongitude
             ) //Check if any matching site exist from existing Customer Site's
             if (site != null) {
-                assetService.autoMoveAsset(assetId, site) //Auto Moved to New Site
+                assetService.autoMoveAsset(assetId, site, modifiedBy) //Auto Moved to New Site
             } else {
                 validateUpdateNewScannedLocation(asset, scannedLatitude, scannedLongitude)
             }

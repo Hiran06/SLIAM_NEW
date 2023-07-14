@@ -77,7 +77,7 @@ interface AssetService {
         assetId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<AssetHistoryDto>
 
-    fun autoMoveAsset(assetId: String, newSite: Site)
+    fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String)
     fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean)
 
 }
@@ -451,7 +451,12 @@ class AssetServiceImpl(
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
-            val results = flowResult.result?.states?.map { it.state.data.toAssetHistoryDto() } ?: emptyList()
+            val results = flowResult.result?.states?.map {
+                val siteDto = if(!it.state.data.siteId.isNullOrBlank()){
+                    siteRepository.findByNcrSiteId(it.state.data.siteId!!)?.toSiteDto()
+                }else null
+                it.state.data.toAssetHistoryDto(siteDto)
+            } ?: emptyList()
             PageImpl<AssetHistoryDto>(results, pageable, flowResult.result?.totalStatesAvailable ?: 0L)
         } else {
             throw DataIntegrityViolationException(
@@ -460,10 +465,10 @@ class AssetServiceImpl(
         }
     }
 
-    override fun autoMoveAsset(assetId: String, newSite: Site) {
+    override fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String) {
         val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
         if (assetOptional.isPresent) {
-            val modifiedAsset = assetOptional.get().copy(site = newSite, autoMoved = true)
+            val modifiedAsset = assetOptional.get().copy(site = newSite, autoMoved = true, updatedBy = modifiedBy)
             onLedgerAssetCreateUpdate(
                 modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
                 modifiedAsset
@@ -1008,12 +1013,12 @@ class StubAssetService(
         return PageImpl<AssetHistoryDto>(pageElements, pageable, pageElements.count().toLong())
     }
 
-    override fun autoMoveAsset(assetId: String, newSite: Site) {
+    override fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String) {
         val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
         if (assetOptional.isPresent) {
             siteRepository.setSiteStatus(newSite.id!!, SiteStatus.Verified)
             val modifiedAsset = assetOptional.get()
-                .copy(site = newSite, autoMoved = true)
+                .copy(site = newSite, autoMoved = true, updatedBy = modifiedBy)
             onLedgerAssetCreateUpdate(
                 modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
                 modifiedAsset

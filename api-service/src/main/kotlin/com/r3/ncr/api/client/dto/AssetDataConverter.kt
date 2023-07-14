@@ -81,15 +81,15 @@ fun AssetState.toAssetDto(): AssetDto =
         updatedBy = evolvedBy
     )
 
-fun AssetState.toAssetHistoryDto(): AssetHistoryDto =
+fun AssetState.toAssetHistoryDto(siteDto: SiteDto? = null): AssetHistoryDto =
     AssetHistoryDto(
         assetId = assetId.toString(),
         softwareKeyId = softwareKeyId,
         retired = retired,
         status = status,
         atDestination = atDestination,
-        site = siteId?.map { SiteDto(ncrSiteId = siteId) }?.firstOrNull(),
-        customer = customerId?.map { CustomerDto(customerNbr = customerId) }?.firstOrNull(),
+        site = siteDto ?: siteId?.let { SiteDto(ncrSiteId = siteId) },
+        customer = customerId?.let { CustomerDto(customerNbr = customerId) },
         services = services,
         addedServices = addedServices,
         removedServices = removedServices,

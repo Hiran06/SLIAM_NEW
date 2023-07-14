@@ -69,7 +69,7 @@ class AssetAuditServiceTest : BaseService() {
         //When
         val scanLatitude = "13.552667"
         val scanLongitude = "-80.462257"
-        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude)
+        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system")
         val asset = assetRepository.findById(assetId).get()
         //Then
         assertNotNull(asset)
@@ -155,7 +155,7 @@ class AssetAuditServiceTest : BaseService() {
         //When
         val scanLatitude = "13.552667"
         val scanLongitude = "-80.463257"
-        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude)
+        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system")
         val asset = assetRepository.findById(assetId).get()
         //Then
         assertNotNull(asset)
@@ -241,8 +241,8 @@ class AssetAuditServiceTest : BaseService() {
         //When
         val scanLatitude = "35.552667"
         val scanLongitude = "-70.463257"
-        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude) //First Scan of Unknown Location
-        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude) //2nd Scan of Unknown Location
+        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system") //First Scan of Unknown Location
+        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system") //2nd Scan of Unknown Location
         val asset = assetRepository.findById(assetId).get()
         //Then
         assertNotNull(asset)

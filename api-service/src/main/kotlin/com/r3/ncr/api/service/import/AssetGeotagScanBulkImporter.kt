@@ -99,7 +99,8 @@ class AssetGeotagScanBulkImporter(
                                     assetAuditService.performScannedLocationAudit(
                                         asset.id!!,
                                         assetRecord.scanLatitude!!,
-                                        assetRecord.scanLongitude!!
+                                        assetRecord.scanLongitude!!,
+                                        modifiedBy
                                     )
                                     assetRepository.updateLastScannedTimeStamp(asset.id, scanTimeStamp.toLocalDate())
                                     assetRepository.markScanProcessRequire(listOf(asset.id))
