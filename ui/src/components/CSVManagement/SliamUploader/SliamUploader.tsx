@@ -115,7 +115,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
   const searchFields = [
     { id: 'progressStatus', value: 'Progress Status' },
     { id: 'fileType', value: 'File Type' },
-    { id: 'srcFile', value: 'File' },
+    // { id: 'srcFile', value: 'File' },
   ];
 
   const [statusDropdowns, setStatusDropdowns] = useState([
