@@ -129,6 +129,7 @@ const Downloader: React.FC = () => {
     axiosPrivate({
       method: 'GET',
       url: `/impex/import/logs/${logId}/srcfile`,
+      responseType: 'blob',
     })
       .then((response) => {
         const downloadUrl = window.URL.createObjectURL(

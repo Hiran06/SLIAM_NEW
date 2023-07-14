@@ -72,7 +72,6 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [searchField, setSearchField] = useState('Select Field');
   const [openApprovalModal, setOpenApprovalModal] = useState(false);
   const { Option } = Select;
-  const [asset, setAsset] = useState({ ID: '', serial: '' });
   const [singleAsset, setSingleAsset] = useState<AssetType>({} as AssetType);
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
   const [isSubField, setIsSubField] = useState(false);
@@ -122,7 +121,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     serial: string,
     customerID: string
   ) => {
-    setAsset({ ID, serial });
     setOpenApprovalModal(true);
     setActionAssetID({ AssetId: ID, customerId: customerID });
   };
@@ -604,7 +602,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         </Card>
       </Col>
       <Modal
-        title={`Action Required: Serial Number ${asset?.serial}`}
+        title={`Action Required - Asset Item Instance Number: ${singleAsset?.itemInstance}`}
         open={openActionModal}
         onCancel={() => setOpenActionModal(false)}
         width="80%"
@@ -623,10 +621,10 @@ const AssetTable: React.FC<tableDataProps> = ({
           </>,
         ]}
       >
-        <AssetActions assetID={asset.ID!} singleAsset={singleAsset!} />
+        <AssetActions assetID={singleAsset.id!} singleAsset={singleAsset!} />
       </Modal>
       <Modal
-        title={`Asset: Serial Number ${asset?.serial}`}
+        title={`Asset: Item Instance Number ${singleAsset?.serialNbr}`}
         open={openApprovalModal}
         onCancel={() => setOpenApprovalModal(false)}
         width="80%"
@@ -646,7 +644,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           </>,
         ]}
       >
-        <AssetPendingTasks assetId={asset.ID!} />
+        <AssetPendingTasks assetId={singleAsset.id!} />
       </Modal>
       <Modal
         title="Asset Contracts"
