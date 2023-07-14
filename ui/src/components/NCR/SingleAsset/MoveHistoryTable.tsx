@@ -107,9 +107,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'addressLine1',
     },
     {
-      title: 'Site ID',
-      dataIndex: 'id',
-      key: 'id',
+      title: 'NCR Site ID',
+      dataIndex: 'ncrSiteId',
+      key: 'ncrSiteId',
     },
     {
       title: 'Site Coordinates',
