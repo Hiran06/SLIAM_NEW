@@ -59,7 +59,7 @@ const SingleAsset = () => {
 
   const [openRetireAssetModal, setOpenRetireAssetModal] = useState(false);
   const [openUpdateAssetModal, setOpenUpdateAssetModal] = useState(false);
-  const [pendingItems, setPendingItems] = useState<[]>([]);
+  // const [pendingItems, setPendingItems] = useState<[]>([]);
   const [loadingItems, setLoadingItems] = useState(false);
   const assetID: string = window.location.pathname.split('/').pop()!;
   const [loading, setLoading] = useState(false);
@@ -122,11 +122,12 @@ const SingleAsset = () => {
       key: 'action-required',
       children: <AssetActions singleAsset={singleAsset} />,
     },
-    {
-      label: 'Pending Tasks',
-      key: 'pending-tasks',
-      children: <AssetPendingTasks assetId={singleAsset?.id} />,
-    },
+    // Commenting out Pending Tasks in Master
+    // {
+    //   label: 'Pending Tasks',
+    //   key: 'pending-tasks',
+    //   children: <AssetPendingTasks assetId={singleAsset?.id} />,
+    // },
 
     {
       label: 'Asset History',
@@ -215,6 +216,7 @@ const SingleAsset = () => {
                 type="primary"
                 size="large"
                 onClick={() => setOpenUpdateAssetModal(true)}
+                hidden
               >
                 Update Asset
               </Button>
@@ -223,6 +225,7 @@ const SingleAsset = () => {
                 type="primary"
                 size="large"
                 onClick={() => setOpenRetireAssetModal(true)}
+                hidden
               >
                 Retire Asset
               </Button>
@@ -422,7 +425,7 @@ const SingleAsset = () => {
       <RetireAsset
         openRetireAssetModal={openRetireAssetModal}
         singleAsset={singleAsset}
-        pendingItems={pendingItems}
+        // pendingItems={pendingItems}
         setOpenRetireAssetModal={setOpenRetireAssetModal}
       />
       <Drawer

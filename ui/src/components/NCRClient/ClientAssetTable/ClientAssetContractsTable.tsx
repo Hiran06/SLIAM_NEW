@@ -127,10 +127,10 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
           color = 'green';
           text = 'Active';
         }
-        if (status === 'PendingApproval') {
-          color = 'yellow';
-          text = 'Pending Approval';
-        }
+        // if (status === 'PendingApproval') {
+        //   color = 'yellow';
+        //   text = 'Pending Approval';
+        // }
         return (
           <Tag color={color} key={status}>
             {text}

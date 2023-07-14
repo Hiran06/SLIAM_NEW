@@ -174,23 +174,23 @@ const ClientHome = () => {
           </p>
         </Card>
 
-        <Card
-          title="Assets Pending Approval"
-          onClick={() =>
-            setTableFilterByStatus({
-              value: 'Assets Pending Approval',
-              name: 'status=PendingApproval',
-            })
-          }
-          className="pending-card"
-          extra={
-            <Tag color="yellow" className="custom-tag">
-              <FileDoneOutlined />
-            </Tag>
-          }
-        >
-          <p className="status-title">{assetPending}</p>
-        </Card>
+        {/* <Card */}
+        {/*  title="Assets Pending Approval" */}
+        {/*  onClick={() => */}
+        {/*    setTableFilterByStatus({ */}
+        {/*      value: 'Assets Pending Approval', */}
+        {/*      name: 'status=PendingApproval', */}
+        {/*    }) */}
+        {/*  } */}
+        {/*  className="pending-card" */}
+        {/*  extra={ */}
+        {/*    <Tag color="yellow" className="custom-tag"> */}
+        {/*      <FileDoneOutlined /> */}
+        {/*    </Tag> */}
+        {/*  } */}
+        {/* > */}
+        {/*  <p className="status-title">{assetPending}</p> */}
+        {/* </Card> */}
 
         <Card
           title="Total Assets"

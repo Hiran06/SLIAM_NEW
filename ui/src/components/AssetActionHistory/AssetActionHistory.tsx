@@ -201,10 +201,10 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
         if (status === 'Rejected') {
           color = 'volcano';
         }
-        if (status === 'PendingApproval') {
-          color = 'yellow';
-          text = 'Pending Approval';
-        }
+        // if (status === 'PendingApproval') {
+        //   color = 'yellow';
+        //   text = 'Pending Approval';
+        // }
         if (status === 'serviceChange') {
           color = 'green';
         }
@@ -253,13 +253,13 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
         </Timeline.Item>
       );
     }
-    if (status === 'PendingApproval') {
-      return (
-        <Timeline.Item>
-          <strong>Status:</strong> <Tag color="yellow">Pending Approval</Tag>
-        </Timeline.Item>
-      );
-    }
+    // if (status === 'PendingApproval') {
+    //   return (
+    //     <Timeline.Item>
+    //       <strong>Status:</strong> <Tag color="yellow">Pending Approval</Tag>
+    //     </Timeline.Item>
+    //   );
+    // }
     if (status === 'Rejected') {
       return (
         <Timeline.Item>
