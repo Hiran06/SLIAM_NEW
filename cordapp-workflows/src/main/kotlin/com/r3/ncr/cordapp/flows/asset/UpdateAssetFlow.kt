@@ -69,8 +69,7 @@ object UpdateAssetFlow {
 
             var outputAssetState = inputAssetState.copy(
                 status = AssetStatus.Updated,
-                assetClass = inputAssetState.assetClass ?: assetData.assetClass
-                ?: inputAssetState.productId.split("-")[0],
+                assetClass = inputAssetState.assetClass ?: assetData.assetClass,
                 atDestination = assetData.atDestination,
                 retired = assetData.retired,
                 updatedAt = serviceHub.localDateTime(),
@@ -85,20 +84,13 @@ object UpdateAssetFlow {
                 evolvedBy = assetData.evolvedBy
             )
 
-            if(locationUpdated){
-                outputAssetState = outputAssetState.copy(
-                    autoMoved = assetData.autoMoved,
-                    previousSiteNbr = inputAssetState.siteId,
-                    siteId = assetData.siteId
-                )
-            }
-
             if (ownerUpdated) {
-                val updatedServices = if (serviceUpdated) assetData.services.distinct() else emptyList()
-                val contracts = if (contractUpdated) assetData.contracts.distinct() else emptyList()
+                val updatedServices = if (assetData.isServiceUpdate) assetData.services.distinct() else emptyList()
+                val contracts = if (assetData.isContractUpdate) assetData.contracts.distinct() else emptyList()
 
                 outputAssetState = outputAssetState.copy(
                     customerId = assetData.customerId,
+                    siteId = if (locationUpdated) assetData.siteId else null,
                     previousCustomerNbr = inputAssetState.customerId,
                     previousSiteNbr = inputAssetState.siteId,
                     services = updatedServices,
@@ -107,25 +99,27 @@ object UpdateAssetFlow {
                     contracts = contracts
                 )
             } else {
-                val updatedServices =
-                    if (serviceUpdated) assetData.services.distinct() else inputAssetState.services.distinct()
+                if (locationUpdated) {
+                    outputAssetState = outputAssetState.copy(
+                        autoMoved = assetData.autoMoved,
+                        previousSiteNbr = inputAssetState.siteId,
+                        siteId = assetData.siteId
+                    )
+                }
 
-                val addedServices = if (serviceUpdated) {
-                    assetData.services.distinct() - inputAssetState.services.toSet()
-                } else inputAssetState.addedServices
+                if (serviceUpdated) {
+                    outputAssetState = outputAssetState.copy(
+                        services = assetData.services.distinct(),
+                        addedServices = assetData.services.distinct() - inputAssetState.services.toSet(),
+                        removedServices = inputAssetState.services.distinct() - assetData.services.toSet()
+                    )
+                }
 
-                val removedServices =
-                    if (serviceUpdated) inputAssetState.services.distinct() - assetData.services.toSet() else inputAssetState.removedServices
-
-                val contracts =
-                    if (contractUpdated) assetData.contracts.distinct() else inputAssetState.contracts.distinct()
-
-                outputAssetState = outputAssetState.copy(
-                    services = updatedServices,
-                    addedServices = addedServices,
-                    removedServices = removedServices,
-                    contracts = contracts
-                )
+                if (contractUpdated) {
+                    outputAssetState = outputAssetState.copy(
+                        contracts = assetData.contracts.distinct()
+                    )
+                }
             }
 
             // Obtain a reference from a notary we wish to use.
