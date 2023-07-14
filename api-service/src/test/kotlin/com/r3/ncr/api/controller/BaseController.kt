@@ -102,27 +102,6 @@ abstract class BaseController {
         )
     }
 
-    fun sampleServiceProviderDto(providerNbr: String = Random().nextInt(9999).toString()): ServiceProviderDto {
-        return ServiceProviderDto(
-            providerNbr = providerNbr,
-            providerName = "Test Bank 1",
-            primaryEmail = "test@test.com",
-            primaryPhone = "+1 425 9525 42",
-            addressLine1 = "Test Address Line 1",
-            addressLine2 = "Test Address Line 2",
-            state = "California",
-            city = "",
-            province = "",
-            postalCode = "154125",
-            county = "TestCounty",
-            country = "US",
-            createdBy = "0",
-            createdAt = LocalDateTime.now(),
-            updatedAt = LocalDateTime.now(),
-            active = true
-        )
-    }
-
     fun sampleCustomerDto(customerNbr: String = Random().nextInt(999).toString()): CustomerDto {
         return CustomerDto(
             customerNbr = customerNbr,
@@ -170,7 +149,6 @@ abstract class BaseController {
             updatedAt = LocalDateTime.now(),
             active = true,
             customer = CustomerDto(id = customerId),
-            serviceProvider = null,
             site = SiteDto(id = siteId),
             scanLatitude = "13.24215",
             scanLongitude = "-80.523517",

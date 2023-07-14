@@ -34,18 +34,23 @@ open class KeycloakManagementServiceImpl(
         return keycloak.realm(realm).users().get(userId).toRepresentation()
     }
 
-    private fun customerGroupName(id: String, code: String): String = id + "_" + code
+    private fun customerGroupName(customerNbr: String, customerName: String): String = customerNbr + "_" + customerName
 
     override fun listActiveUser(firstResult: Int, maxResult: Int): List<UserRepresentation> {
         return keycloak.realm(realm).users().search(null, firstResult, maxResult, true, null)
     }
 
-    override fun createSubGroup(id: String, code: String, name: String?, parentGroupName: String) {
+    override fun createCustomerSubGroup(nbr: String, name: String, parentGroupName: String) {
+        val parentGroupId = keycloak
+            .realm(realm)
+            .groups()
+            .groups(parentGroupName, 0, 1).first().id
+
         val group = GroupRepresentation()
-        group.name = customerGroupName(id, code)
+        group.name = customerGroupName(nbr, name)
         group.singleAttribute("org-name", name)
-        group.singleAttribute("org-code", code)
-        val parentGroupId = findAllGroups().first { it.name.equals(parentGroupName) }.id
+        group.singleAttribute("org-code", nbr)
+
         keycloak
             .realm(realm)
             .groups()
@@ -83,8 +88,8 @@ open class KeycloakManagementServiceImpl(
             realmRoles.add(SecurityRole.NCR_CLIENT.roleName)
             groups.add(
                 "/" + UserGroup.NCR_CLIENT_GROUP.groupName + "/" + customerGroupName(
-                    customer.id!!,
-                    customer.customerNbr!!
+                    customer.customerNbr!!,
+                    customer.customerName!!
                 )
             )
         } else {
@@ -130,7 +135,7 @@ open class KeycloakManagementServiceImpl(
         userResource.get(userId).update(user)
     }
 
-    override fun getAuthenticCustomerId(): String? {
+    override fun getAuthenticCustomerNbr(): String? {
         val authentication = SecurityContextHolder.getContext().authentication
         val kPrincipal = authentication.principal
 

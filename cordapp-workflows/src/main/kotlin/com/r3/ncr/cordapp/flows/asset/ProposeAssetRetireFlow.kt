@@ -40,7 +40,7 @@ object ProposeAssetRetireFlow {
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
-            if (repository.isPendingAssetProposalExist(UUID.fromString(assetId))) {
+            if (repository.isPendingAssetProposalExist(UUID.fromString(assetId), inputAssetState.customerId!!)) {
                 return FlowResult.Error(
                     statusCode = StatusCode.OPEN_PROPOSAL_EXIST,
                     args = *arrayOf("Can not Retire. Open Proposal Exist for Asset ID: $assetId")

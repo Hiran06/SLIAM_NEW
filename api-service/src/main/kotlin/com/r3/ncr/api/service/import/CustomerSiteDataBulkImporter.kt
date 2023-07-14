@@ -4,7 +4,6 @@ import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.extensions.ValidationRule
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.enum.SiteStatus
@@ -118,11 +117,10 @@ class CustomerSiteDataBulkImporter(
                                         )
                                     } else {
                                         val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
-                                        savedCustomer.id.let {
-                                            userService.createSubGroup(
-                                                savedCustomer.id!!,
+                                        savedCustomer.id?.let {
+                                            userService.createCustomerSubGroup(
                                                 savedCustomer.customerNbr!!,
-                                                savedCustomer.customerName,
+                                                savedCustomer.customerName!!,
                                                 UserGroup.NCR_CLIENT_GROUP.groupName
                                             )
                                         }
@@ -140,6 +138,10 @@ class CustomerSiteDataBulkImporter(
                                         }
                                     executionStatus = true
                                     successCount++
+                                }
+                                val totalCount = successCount + failedCount
+                                if(totalCount % 200 == 0){
+                                    logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
                             } catch (e: Exception) {
                                 failedCount++
@@ -223,16 +225,16 @@ class CustomerSiteDataBulkImporter(
                         rules = SiteNbrValidation.rules
                     ), siteRecord.siteName.validate(
                         fieldName = "Site Name",
-                        maxLen = 50
+                        maxLen = 100
                     ), siteRecord.branchNo.validate(
                         fieldName = "Branch No",
-                        maxLen = 20
+                        maxLen = 50
                     ), siteRecord.addressLine1.validate(
                         fieldName = "Address Line 1",
-                        maxLen = 75
+                        maxLen = 150
                     ), siteRecord.addressLine2.validate(
                         fieldName = "Address Line 2",
-                        maxLen = 75
+                        maxLen = 150
                     ), siteRecord.city.validate(
                         fieldName = "City",
                         maxLen = 40

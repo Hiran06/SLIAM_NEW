@@ -11,44 +11,39 @@ import java.io.File
 
 interface ImportExportService {
 
-    fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse
+    fun performImport(
+        userId: String,
+        uploadType: FileType,
+        importFile: File,
+        summaryFile: File,
+        fileId: String
+    ): ImportExecutionResponse
+
     fun performExport(uploadType: FileType, baseFileLocation: String): File
 
 }
 
 @Service
-class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImporter,
-                              private val contractBulkImporter: ContractBulkImporter,
-                              private val assetBulkImporter: AssetBulkImporter,
-                              private val siteBulkImporter: SiteBulkImporter,
-                              private val customerSiteDataBulkImporter: CustomerSiteDataBulkImporter,
-                              private val assetInstallBaseExtractBulkImporter: AssetInstallBaseExtractBulkImporter,
-                              private val mcnExtractBulkImporter: McnExtractBulkImporter,
-                              private val assetGeotagScanBulkImporter: AssetGeotagScanBulkImporter,
-                              private val assetClassServiceMapBulkImporter: AssetClassServiceMapBulkImporter,
-                              private val completeBulkExporter: CompleteBulkExporter) : ImportExportService {
+class ImportExportServiceImpl(
+    private val customerSiteDataBulkImporter: CustomerSiteDataBulkImporter,
+    private val assetInstallBaseExtractBulkImporter: AssetInstallBaseExtractBulkImporter,
+    private val mcnExtractBulkImporter: McnExtractBulkImporter,
+    private val assetGeotagScanBulkImporter: AssetGeotagScanBulkImporter,
+    private val assetClassServiceMapBulkImporter: AssetClassServiceMapBulkImporter,
+    private val completeBulkExporter: CompleteBulkExporter
+) : ImportExportService {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
-    override fun performImport(userId: String, uploadType: FileType, importFile: File, summaryFile: File, fileId: String): ImportExecutionResponse {
+    override fun performImport(
+        userId: String,
+        uploadType: FileType,
+        importFile: File,
+        summaryFile: File,
+        fileId: String
+    ): ImportExecutionResponse {
 
         return when (uploadType) {
-            FileType.customer -> {
-                customerBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            FileType.site -> {
-                siteBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            FileType.asset -> {
-                assetBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            FileType.contract -> {
-                contractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
             FileType.customer_site -> {
                 customerSiteDataBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
@@ -84,6 +79,7 @@ class ImportExportServiceImpl(private val customerBulkImporter: CustomerBulkImpo
             FileType.complete_extract -> {
                 completeBulkExporter.processExportFile(baseFileLocation)
             }
+
             else -> {
                 logger.info("Unknown file type")
                 throw IllegalStateException("Unknown file type")
