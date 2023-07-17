@@ -86,7 +86,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [filters, setFilters] = useState('');
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Active' },
-    { id: 'PendingApproval', value: 'Pending Approval' },
+    // { id: 'PendingApproval', value: 'Pending Approval' },
     { id: 'Updated', value: 'Updated' },
   ]);
 
@@ -264,26 +264,26 @@ const AssetTable: React.FC<tableDataProps> = ({
           color = 'green';
           text = 'Active';
         }
-        if (record.status === 'PendingApproval') {
-          color = 'yellow';
-          text = 'Pending Approval';
-          return (
-            <Tag
-              color={color}
-              className="asset-approval-link"
-              key={record.status}
-              onClick={() =>
-                getAssetApproval(
-                  record.id!,
-                  record.serialNbr!,
-                  record.customer.id!
-                )
-              }
-            >
-              {text} <FileDoneOutlined />
-            </Tag>
-          );
-        }
+        // if (record.status === 'PendingApproval') {
+        //   color = 'yellow';
+        //   text = 'Pending Approval';
+        //   return (
+        //     <Tag
+        //       color={color}
+        //       className="asset-approval-link"
+        //       key={record.status}
+        //       onClick={() =>
+        //         getAssetApproval(
+        //           record.id!,
+        //           record.serialNbr!,
+        //           record.customer.id!
+        //         )
+        //       }
+        //     >
+        //       {text} <FileDoneOutlined />
+        //     </Tag>
+        //   );
+        // }
         return (
           <Tag color={color} key={record.status}>
             {text}
@@ -490,29 +490,29 @@ const AssetTable: React.FC<tableDataProps> = ({
         </Card>
       </Col>
 
-      <Modal
-        title={`Asset: Serial Number ${asset?.serial}`}
-        open={openApprovalModal}
-        onCancel={() => setOpenApprovalModal(false)}
-        width="80%"
-        footer={[
-          <>
-            <Button
-              key="back"
-              size="large"
-              onClick={() => setOpenApprovalModal(false)}
-            >
-              Close
-            </Button>
+      {/* <Modal */}
+      {/*  title={`Asset: Serial Number ${asset?.serial}`} */}
+      {/*  open={openApprovalModal} */}
+      {/*  onCancel={() => setOpenApprovalModal(false)} */}
+      {/*  width="80%" */}
+      {/*  footer={[ */}
+      {/*    <> */}
+      {/*      <Button */}
+      {/*        key="back" */}
+      {/*        size="large" */}
+      {/*        onClick={() => setOpenApprovalModal(false)} */}
+      {/*      > */}
+      {/*        Close */}
+      {/*      </Button> */}
 
-            <Button onClick={() => getAssetView()} size="large" type="primary">
-              View
-            </Button>
-          </>,
-        ]}
-      >
-        <AssetPendingTasks assetId={asset.ID!} />
-      </Modal>
+      {/*      <Button onClick={() => getAssetView()} size="large" type="primary"> */}
+      {/*        View */}
+      {/*      </Button> */}
+      {/*    </>, */}
+      {/*  ]} */}
+      {/* > */}
+      {/*  <AssetPendingTasks assetId={asset.ID!} /> */}
+      {/* </Modal> */}
       <Modal
         title="Asset Contracts"
         open={openContractsModal}

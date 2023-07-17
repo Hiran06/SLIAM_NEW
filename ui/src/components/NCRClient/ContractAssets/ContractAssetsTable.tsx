@@ -92,7 +92,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [filters, setFilters] = useState(tableFilter || '');
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Active' },
-    { id: 'PendingApproval', value: 'Pending Approval' },
+    // { id: 'PendingApproval', value: 'Pending Approval' },
     { id: 'Updated', value: 'Updated' },
   ]);
 
@@ -442,29 +442,29 @@ const AssetTable: React.FC<tableDataProps> = ({
       >
         <AssetActions assetID={asset.ID!} singleAsset={singleAsset!} />
       </Modal>
-      <Modal
-        title={`Asset: Serial Number ${asset?.serial}`}
-        open={openApprovalModal}
-        onCancel={() => setOpenApprovalModal(false)}
-        width="80%"
-        footer={[
-          <>
-            <Button
-              key="back"
-              size="large"
-              onClick={() => setOpenApprovalModal(false)}
-            >
-              Close
-            </Button>
+      {/* <Modal */}
+      {/*  title={`Asset: Serial Number ${asset?.serial}`} */}
+      {/*  open={openApprovalModal} */}
+      {/*  onCancel={() => setOpenApprovalModal(false)} */}
+      {/*  width="80%" */}
+      {/*  footer={[ */}
+      {/*    <> */}
+      {/*      <Button */}
+      {/*        key="back" */}
+      {/*        size="large" */}
+      {/*        onClick={() => setOpenApprovalModal(false)} */}
+      {/*      > */}
+      {/*        Close */}
+      {/*      </Button> */}
 
-            <Button onClick={() => getAssetView()} size="large" type="primary">
-              View
-            </Button>
-          </>,
-        ]}
-      >
-        <AssetPendingTasks assetId={asset.ID!} />
-      </Modal>
+      {/*      <Button onClick={() => getAssetView()} size="large" type="primary"> */}
+      {/*        View */}
+      {/*      </Button> */}
+      {/*    </>, */}
+      {/*  ]} */}
+      {/* > */}
+      {/*  <AssetPendingTasks assetId={asset.ID!} /> */}
+      {/* </Modal> */}
       <Modal
         title="Asset Contracts"
         open={openContractsModal}

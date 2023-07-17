@@ -186,6 +186,7 @@ const ClientSingleSite = () => {
               type="primary"
               size="large"
               onClick={() => setOpenUpdateSiteModal(true)}
+              hidden
             >
               Update Site
             </Button>
@@ -194,6 +195,7 @@ const ClientSingleSite = () => {
               type="primary"
               size="large"
               onClick={() => setOpenRetireSiteModal(true)}
+              hidden
             >
               Retire Site
             </Button>

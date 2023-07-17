@@ -28,7 +28,7 @@ import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 const NCRClientHome = () => {
   const { singleClient } = useClient();
   const { auth } = useAuth();
-  const [assetPending, setAssetPending] = useState('0');
+  // const [assetPending, setAssetPending] = useState('0');
   const [tableFilter, setTableFilter] = useState('autoUpdated=true');
   const navigate = useNavigate();
   const location = useLocation();
@@ -55,24 +55,24 @@ const NCRClientHome = () => {
     getCustomerById();
   }, []);
 
-  const fetchAssetByStatus = async (status: string) => {
-    axiosPrivate({
-      method: 'GET',
-      url: `assets?customerId=${id}&${status}`,
-    })
-      .then((response: any) => {
-        if (status === 'status=PendingApproval') {
-          setAssetPending(response.headers['x-total-count']);
-        }
-      })
-      .catch((error: any) => {
-        console.log(error);
-      });
-  };
-
-  useEffect(() => {
-    fetchAssetByStatus('status=PendingApproval');
-  }, []);
+  // const fetchAssetByStatus = async (status: string) => {
+  //   axiosPrivate({
+  //     method: 'GET',
+  //     url: `assets?customerId=${id}&${status}`,
+  //   })
+  //     .then((response: any) => {
+  //       if (status === 'status=PendingApproval') {
+  //         setAssetPending(response.headers['x-total-count']);
+  //       }
+  //     })
+  //     .catch((error: any) => {
+  //       console.log(error);
+  //     });
+  // };
+  //
+  // useEffect(() => {
+  //   fetchAssetByStatus('status=PendingApproval');
+  // }, []);
 
   const getSingleAssetView = (assetID: string) => {
     if (lastSegment === 'overview') {
@@ -155,23 +155,23 @@ const NCRClientHome = () => {
           </p>
         </Card>
 
-        <Card
-          title="Pending Approval"
-          onClick={() =>
-            setTableFilterByStatus({
-              value: 'Assets Pending Approval',
-              name: 'status=PendingApproval',
-            })
-          }
-          className="pending-card"
-          extra={
-            <Tag color="yellow" className="custom-tag">
-              <FileDoneOutlined />
-            </Tag>
-          }
-        >
-          <p className="status-title">{assetPending}</p>
-        </Card>
+        {/* <Card */}
+        {/*  title="Pending Approval" */}
+        {/*  onClick={() => */}
+        {/*    setTableFilterByStatus({ */}
+        {/*      value: 'Assets Pending Approval', */}
+        {/*      name: 'status=PendingApproval', */}
+        {/*    }) */}
+        {/*  } */}
+        {/*  className="pending-card" */}
+        {/*  extra={ */}
+        {/*    <Tag color="yellow" className="custom-tag"> */}
+        {/*      <FileDoneOutlined /> */}
+        {/*    </Tag> */}
+        {/*  } */}
+        {/* > */}
+        {/*  <p className="status-title">{assetPending}</p> */}
+        {/* </Card> */}
 
         <Card
           title="Total"

@@ -70,52 +70,21 @@ const RetireAsset: React.FC<RetireAssetProps> = ({
           danger
           loading={setRetireAsset.isLoading}
           onClick={() => setRetireAsset.mutate(singleAsset.id)}
-          disabled={!(pendingItems.length === 0)}
+          hidden
         >
           Retire Asset
         </Button>,
       ]}
     >
       <div>
-        {pendingItems.length === 0 ? (
-          <div>
-            <CheckCircleOutlined
-              style={{
-                fontSize: '40px',
-                color: 'green',
-                marginLeft: '215px',
-              }}
-            />
-            <h1 style={{ fontSize: '15px', textAlign: 'center' }}>
-              No pending tasks on this asset, able to safely retire
-            </h1>
-          </div>
-        ) : (
-          <AssetPendingTasks assetId={singleAsset.id!} />
-        )}
-        <br />
-        <br />
-        {pendingItems.length === 0 ? (
-          <div>
-            <h1 style={{ fontSize: '15px' }}>
-              <ExclamationCircleOutlined
-                style={{ marginRight: '10px', color: 'red' }}
-              />
-              Are you sure you want to Remove these ATM(s)? This action will
-              remove the selected ATMs and all associated information from the
-              ledger. This action cannot be undone!
-            </h1>
-          </div>
-        ) : (
-          <div>
-            <h1 style={{ fontSize: '15px' }}>
-              <ExclamationCircleOutlined
-                style={{ marginRight: '10px', color: 'red' }}
-              />
-              Cannot retire this asset, there are still remaining pending tasks.
-            </h1>
-          </div>
-        )}
+        <h1 style={{ fontSize: '15px' }}>
+          <ExclamationCircleOutlined
+            style={{ marginRight: '10px', color: 'red' }}
+          />
+          Are you sure you want to Remove these ATM(s)? This action will remove
+          the selected ATMs and all associated information from the ledger. This
+          action cannot be undone!
+        </h1>
       </div>
     </Modal>
   );
