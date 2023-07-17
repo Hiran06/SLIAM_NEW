@@ -23,6 +23,7 @@ import { CustomerType } from '../../../models/CustomerType';
 import { samplePinDataObj } from '../../../models/PinDataType';
 import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
+import { convertDate } from '../../../utils/ConvertDate';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -81,18 +82,12 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         if (siteStatus === 'Verified') {
           color = 'green';
           text = 'CURRENT';
-        }
-        if (siteStatus === 'LocationMismatch') {
+        } else if (siteStatus === 'LocationMismatch') {
           color = 'volcano';
           text = 'LOCATION MISMATCH';
-        }
-        if (siteStatus === 'UnVerified') {
+        } else if (siteStatus === 'UnVerified') {
           color = 'volcano';
           text = 'UNVERIFIED';
-        }
-        if (siteStatus === 'past') {
-          color = 'blue';
-          text = 'PAST LOCATION';
         }
         return (
           <Tag color={color} key={siteStatus}>
@@ -115,11 +110,20 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Site Coordinates',
       dataIndex: 'geotag',
       key: 'geotag',
+      render: (record) => {
+        if (record) {
+          return record[0]?.concat(', ', record[1]);
+        }
+        return 'no data';
+      },
     },
     {
       title: 'Move Date',
       dataIndex: 'updatedAt',
       key: 'updatedAt',
+      render: (text) => {
+        return convertDate(text);
+      },
     },
   ];
 

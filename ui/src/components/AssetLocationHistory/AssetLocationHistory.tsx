@@ -29,7 +29,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
         method: 'GET',
         url: `assets/${singleAsset.id!}/history?locationUpdated=true`,
       }).then((response) => {
-        setMoveHistory(response);
+        setMoveHistory(response.data);
       });
     } catch (error) {
       console.log(error);
@@ -37,9 +37,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
   };
 
   useEffect(() => {
-    if (tab === 'location-history') {
-      getAssetHistory();
-    }
+    getAssetHistory();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 

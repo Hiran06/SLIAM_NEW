@@ -347,6 +347,11 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       key: 'executionTime',
     },
     {
+      title: 'Uploaded By',
+      dataIndex: 'uploadedBy',
+      key: 'uploadedBy',
+    },
+    {
       title: 'File Type',
       dataIndex: 'fileType',
       key: 'fileType',

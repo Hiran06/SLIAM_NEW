@@ -2,7 +2,7 @@ import { type } from 'os';
 
 import React, { useState, useEffect } from 'react';
 
-import { ClockCircleOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined, FormOutlined } from '@ant-design/icons';
 import {
   Card,
   Col,
@@ -439,6 +439,13 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
                   <Tag color="default">
                     {convertDate(historyItem.updatedAt)}
                   </Tag>
+                </Timeline.Item>
+                <Timeline.Item
+                  color="#000000d9"
+                  dot={<FormOutlined style={{ fontSize: '16px' }} />}
+                >
+                  <strong>Updated By:</strong>{' '}
+                  <Tag color="default">{historyItem.evolvedBy}</Tag>
                 </Timeline.Item>
               </Timeline>
             ))}

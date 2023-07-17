@@ -1,4 +1,5 @@
 export type AssetHistoryType = {
+  evolvedBy: string;
   historyStateId: string;
   status: string;
   customer: {
