@@ -12,10 +12,10 @@ const ClientContracts: React.FC = () => {
         <ClientContractsTable
           isCustomer
           searchFields={[
-            { id: 'status', value: 'Status' },
-            { id: 'contractModifier', value: 'Contract Modifier' },
-            { id: 'customerNbr', value: 'Customer Number' },
             { id: 'contractNbr', value: 'Contract Number' },
+            { id: 'contractModifier', value: 'Contract Modifier' },
+            { id: 'status', value: 'Status' },
+            { id: 'customerNbr', value: 'Customer Number' },
           ]}
         />
       </Col>
