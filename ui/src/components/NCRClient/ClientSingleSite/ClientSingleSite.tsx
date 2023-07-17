@@ -211,12 +211,6 @@ const ClientSingleSite = () => {
             </li>
             <li>
               <p>
-                <span>Customer ID: </span>
-                {singleSite?.customerId}
-              </p>
-            </li>
-            <li>
-              <p>
                 <span>Name: </span>
                 {singleSite?.name}
               </p>
