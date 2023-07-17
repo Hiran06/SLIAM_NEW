@@ -29,11 +29,14 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         data: singleAsset?.missingAttributes,
       });
     }
-    if (singleAsset?.locationMismatched) {
+    if (
+      singleAsset?.locationMismatched &&
+      singleAsset?.newLocationScan === false
+    ) {
       data.push({
         id: '2',
         title: 'Location Mismatch',
-        description: 'The following assets address is missing.',
+        description: 'Issue in Geo-Coordinate.',
       });
     }
     if (singleAsset?.requireContract) {
@@ -43,14 +46,8 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         description: 'The following asset requires a new contract.',
       });
     }
-    // if (singleAsset?.serviceMismatched) {
-    //   data.push({
-    //     id: '3',
-    //     title: 'Entitlement Mismatch',
-    //     description: 'This Asset has a entitlement mismatch.',
-    //   });
-    // }
-    if (singleAsset?.newLocationScan) {
+
+    if (singleAsset?.newLocationScan && singleAsset?.locationMismatched) {
       data.push({
         id: '4',
         title: 'New Location Scanned',
