@@ -32,6 +32,7 @@ import { LogType } from '../../../models/LogType';
 
 interface Props {
   sliam?: boolean;
+  tab: string;
 }
 
 type recentUploadsType = {
@@ -41,7 +42,7 @@ type recentUploadsType = {
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
-const SliamUploader: React.FC<Props> = ({ sliam }) => {
+const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   const { auth } = useAuth();
   const [uploadFileType, setUploadFileType] = useState('customer-site-import');
   const [page, setPage] = useState(0);
@@ -253,10 +254,18 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
     },
   ];
 
-  const { data: recentUploads, isLoading } = useQuery(
-    ['recentUploads', page, pageSize, filters],
-    () => CSVService.getLogs(page, pageSize, filters)
+  const {
+    data: recentUploads,
+    isLoading,
+    refetch,
+  } = useQuery(['recentUploads', page, pageSize, filters], () =>
+    CSVService.getUploadLogs(page, pageSize, filters)
   );
+
+  useEffect(() => {
+    refetch();
+  }, [tab]);
+
   const convertDate = (d: string) => {
     const p = d.split('/');
     return +(p[2] + p[1] + p[0]);

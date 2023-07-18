@@ -12,22 +12,23 @@ import SliamUploader from '../CSVManagement/SliamUploader/SliamUploader';
 const { Dragger } = Upload;
 
 const DataManagement = () => {
+  const [current, setCurrent] = React.useState<string>('sliamUploader');
   const items: TabsProps['items'] = [
     {
       label: 'Uploader',
       key: 'sliamUploader',
-      children: <SliamUploader />,
+      children: <SliamUploader tab={current} />,
     },
 
     {
       label: 'Upload History',
       key: 'upload-history',
-      children: <CSVUploads />,
+      children: <CSVUploads tab={current} />,
     },
     {
       label: 'Downloads',
       key: 'downloader',
-      children: <Downloader />,
+      children: <Downloader tab={current} />,
     },
   ];
 
@@ -39,6 +40,7 @@ const DataManagement = () => {
         style={{ marginBottom: 32 }}
         items={items}
         type="line"
+        onChange={(key) => setCurrent(key)}
       />
     </Card>
   );

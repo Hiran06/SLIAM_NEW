@@ -8,7 +8,7 @@
       text-align: left;
     }
     .ant-card-body {
-      display: flex;
+      display: block;
       justify-content: center;
     }
     .download-item {
@@ -22,6 +22,7 @@
       border-radius: 5px;
       padding: 0;
       cursor: pointer;
+      margin: auto;
       &.ant-tooltip-disabled-compatible-wrapper {
         cursor: not-allowed;
         &:hover {

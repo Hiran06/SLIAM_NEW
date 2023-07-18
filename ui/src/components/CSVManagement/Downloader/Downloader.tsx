@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 
 import {
   DownloadOutlined,
@@ -29,15 +29,20 @@ type recentDownloadsType = {
   fileData: any;
 };
 
+interface DownloaderProps {
+  tab?: string;
+}
+
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
-const Downloader: React.FC = () => {
+const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   const axiosPrivate = useAxiosPrivate();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
   const [total, setTotal] = useState('0');
-  const [filters, setFilters] = useState<any>('fileType=complete_extract');
+  const [filters, setFilters] = useState<any>('');
   const [api, contextHolder] = notification.useNotification();
+  const [extractsCount, setExtractsCount] = useState(0);
 
   const [currentRequests, setCurrentRequests] = useState<any>([]);
   const [disableRequest, setDisableRequest] = useState(false);
@@ -59,33 +64,13 @@ const Downloader: React.FC = () => {
     });
   };
 
-  const blockRequest = () => {
-    const now = new Date();
-    const time = now.getTime();
-    const expireTime = time + 60000;
-    now.setTime(expireTime);
-    document.cookie = `cookie=ok;expires=${now.toUTCString()};path=/`;
-    setDisableRequestTime(`${now.toLocaleString()}`);
-  };
-  const checkCookieExists = (name: string) => {
-    const match = document.cookie.match(name);
-    if (match) {
-      setDisableRequest(true);
-      blockRequest();
-      setTimeout(() => {
-        setDisableRequest(false);
-      }, 60000);
-    }
-  };
-
   const {
     data: recentDownloads,
     isLoading,
-    refetch,
-  } = useQuery(['recentDownloads', page, pageSize, filters], () =>
-    CSVService.getLogs(page, pageSize, filters)
+    refetch: recallRecentDownloads,
+  } = useQuery(['recentDownloads', page, pageSize, filters, requestId], () =>
+    CSVService.getDownloadLogs(page, pageSize, filters)
       .then((response) => {
-        checkCookieExists('cookie');
         setTotal(response.headers['x-total-count']);
         return response.data.filter((log: LogType) => {
           return log.id !== requestId.logId;
@@ -96,6 +81,65 @@ const Downloader: React.FC = () => {
       })
   );
 
+  const pollingTimeoutRef = useRef<any>(null);
+  const initialPollingInterval = useRef(15 * 1000);
+  const maxPollingInterval = 20 * 60 * 1000;
+
+  const { data: extracts, refetch: recallExtracts } = useQuery(
+    ['extracts', page, pageSize, filters, requestId],
+    () =>
+      CSVService.getDownloadLogs(
+        page,
+        pageSize,
+        '&progressStatus=FilePersisted'
+      )
+        .then((response) => {
+          setExtractsCount(Number(response.headers['x-total-count']));
+          return response.data;
+        })
+        .catch((error) => {
+          console.log(error, 'error');
+        })
+  );
+
+  useEffect(() => {
+    setDisableRequest(true);
+    const poll = async () => {
+      await recallExtracts();
+      if (extractsCount === 0) {
+        setDisableRequest(false);
+        if (pollingTimeoutRef.current) {
+          clearTimeout(pollingTimeoutRef.current);
+        }
+      } else {
+        const newPollingInterval = Math.min(
+          (pollingTimeoutRef.current || initialPollingInterval.current) * 2,
+          maxPollingInterval
+        );
+        pollingTimeoutRef.current = setTimeout(poll, newPollingInterval);
+      }
+    };
+
+    pollingTimeoutRef.current = setTimeout(
+      poll,
+      initialPollingInterval.current
+    );
+
+    const initialPolling = async () => {
+      recallRecentDownloads();
+      await poll();
+    };
+
+    initialPolling();
+
+    return () => {
+      if (pollingTimeoutRef.current) {
+        clearTimeout(pollingTimeoutRef.current);
+        setDisableRequest(false);
+      }
+    };
+  }, [extracts, maxPollingInterval]);
+
   const requestExtract = () => {
     axiosPrivate({
       method: 'GET',
@@ -105,9 +149,6 @@ const Downloader: React.FC = () => {
         setCurrentRequests([response.data]);
         setRequestId(response.data.logId);
         setDisableRequest(true);
-        checkCookieExists('cookie');
-        blockRequest();
-        refetch();
         openNotificationWithIcon(
           'success',
           'Success',
@@ -152,14 +193,6 @@ const Downloader: React.FC = () => {
         console.log(error, 'error');
       });
   };
-
-  useEffect(() => {
-    refetch();
-  }, [sync]);
-
-  useEffect(() => {
-    checkCookieExists('cookie');
-  }, [page, pageSize, filters, currentRequests]);
 
   const columns: ColumnsType<LogType> = [
     {
@@ -275,25 +308,16 @@ const Downloader: React.FC = () => {
     setPageSize(pagination.pageSize);
   };
 
-  const recallDownloads = () => {
-    queryClient.clear();
-    setSync(!sync);
-  };
+  useEffect(() => {
+    recallRecentDownloads();
+  }, [tab]);
 
   return (
     <Row gutter={20}>
       {contextHolder}
       <Col lg={24} xl={7}>
-        <Card
-          title="Request Extract"
-          className="downloader-container"
-          extra={
-            <Button onClick={() => recallDownloads()} type="primary">
-              Sync
-            </Button>
-          }
-        >
-          {currentRequests.length !== 0 && (
+        <Card title="Request Extract" className="downloader-container">
+          {extractsCount !== 0 && (
             <div className="alert-download">
               <Alert
                 message="Request accepted, please check back for updates. Some requests may take a while to complete."
@@ -307,7 +331,7 @@ const Downloader: React.FC = () => {
             <Tooltip
               title={`${
                 disableRequest
-                  ? `'New requests disabled till ${disableRequestTime}'`
+                  ? `New requests disabled till current extract is completed.`
                   : 'Request extract'
               }`}
             >

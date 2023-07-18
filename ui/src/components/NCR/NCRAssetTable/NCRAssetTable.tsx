@@ -79,6 +79,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const clientId = sessionStorage.getItem('customer');
+  const [singleAssetLoading, setSingleAssetLoading] = useState(false);
   const [actionAssetID, setActionAssetID] = useState({
     AssetId: '',
     customerId: '',
@@ -130,12 +131,14 @@ const AssetTable: React.FC<tableDataProps> = ({
     serial: string,
     customerID: string
   ) => {
+    setSingleAssetLoading(true);
     axiosPrivate({
       method: 'GET',
       url: `/assets/${ID}`,
     })
       .then((response) => {
         setSingleAsset(response.data);
+        setSingleAssetLoading(false);
       })
       .catch((error) => {
         console.log(error);
@@ -621,7 +624,11 @@ const AssetTable: React.FC<tableDataProps> = ({
           </>,
         ]}
       >
-        <AssetActions assetID={singleAsset.id!} singleAsset={singleAsset!} />
+        <AssetActions
+          assetID={singleAsset.id!}
+          singleAsset={singleAsset!}
+          isLoading={singleAssetLoading}
+        />
       </Modal>
       {/* <Modal */}
       {/*  title={`Asset: Serial Number ${asset?.serial}`} */}

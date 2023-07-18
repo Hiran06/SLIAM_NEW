@@ -34,7 +34,11 @@ interface TableParams {
   filters?: Record<string, FilterValue>;
 }
 
-const CSVUploads = () => {
+interface UploaderProps {
+  tab?: string;
+}
+
+const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const [uploadFileType, setUploadFileType] = React.useState('Select Field');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -153,10 +157,17 @@ const CSVUploads = () => {
     },
   };
 
-  const { data: recentUploads, isLoading } = useQuery(
-    ['uploadHistory', page, pageSize, filters],
-    () => CSVService.getLogs(page, pageSize, filters)
+  const {
+    data: recentUploads,
+    isLoading,
+    refetch,
+  } = useQuery(['uploadHistory', page, pageSize, filters], () =>
+    CSVService.getUploadLogs(page, pageSize, filters)
   );
+
+  useEffect(() => {
+    refetch();
+  }, [tab]);
 
   const downloadSourceFile = (log: LogType, fileName: string) => {
     setUploadsourceFileButtonLoading(true);

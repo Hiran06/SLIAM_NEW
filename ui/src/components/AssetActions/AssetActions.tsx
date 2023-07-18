@@ -11,11 +11,13 @@ import { convertDate } from '../../utils/ConvertDate';
 interface AssetActionsProps {
   assetID?: string;
   singleAsset?: AssetType;
+  isLoading?: boolean;
 }
 
 const AssetActions: React.FC<AssetActionsProps> = ({
   assetID,
   singleAsset,
+  isLoading,
 }) => {
   const [actions, setAction] = React.useState<any>([]);
 
