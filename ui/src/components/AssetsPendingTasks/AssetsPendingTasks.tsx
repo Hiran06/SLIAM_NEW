@@ -231,6 +231,8 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetId }) => {
                     total: Number(pendingItems?.headers['x-total-count']),
                     pageSizeOptions: ['10', '20', '50', '100'],
                     showSizeChanger: true,
+                    hideOnSinglePage:
+                      Number(pendingItems?.headers['x-total-count']) <= size,
                   }}
                 />
               </>

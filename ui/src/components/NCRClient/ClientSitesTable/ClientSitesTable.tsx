@@ -327,6 +327,9 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
               total: tableParams.pagination?.total,
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
+              hideOnSinglePage:
+                Number(tableParams.pagination?.total) <=
+                tableParams.pagination?.pageSize!,
             }}
           />
         </Card>

@@ -292,6 +292,8 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
                 setPage(pageList - 1);
                 setPageSize(pageSizeList);
               },
+              hideOnSinglePage:
+                Number(assetHistory?.headers['x-total-count']) <= pageSize,
             }}
           >
             {assetHistory?.data.map((historyItem: AssetHistoryType) => (
