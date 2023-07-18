@@ -139,7 +139,7 @@ class AssetAuditServiceImpl(
         when (contractAsset.status) {
             AssetServiceStatus.ACTIVE -> executeActiveStatusRule(contractAsset)
             AssetServiceStatus.EXPIRED -> executeExpiredStatusRule(contractAsset)
-            AssetServiceStatus.TERMINATED -> TODO("executeTerminatedStatusRule")
+            AssetServiceStatus.TERMINATED -> executeTerminateStatusRule(contractAsset)
             AssetServiceStatus.HOLD -> TODO("executeHoldStatusRule")
             else -> {
                 logger.error("Not a Valid Status")
@@ -156,6 +156,14 @@ class AssetAuditServiceImpl(
     }
 
     private fun executeExpiredStatusRule(contractAssets: ContractAssets) {
+        val asset = assetService.getAssetById(contractAssets.assetId!!)
+        if(asset.lastScannedTimeStamp != null && contractAssets.endDate?.isBefore(asset.lastScannedTimeStamp) == true){
+            markAssetForNewContractRequirement(contractAssets.assetId)
+        }
+        syncContractServicesByAssetClassServices(contractAssets.contractId!!)
+    }
+
+    private fun executeTerminateStatusRule(contractAssets: ContractAssets) {
         val asset = assetService.getAssetById(contractAssets.assetId!!)
         if(asset.lastScannedTimeStamp != null && contractAssets.endDate?.isBefore(asset.lastScannedTimeStamp) == true){
             markAssetForNewContractRequirement(contractAssets.assetId)
