@@ -238,13 +238,9 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
         return (
           <>
             {' '}
-            <Tag color={color} key={record.id}>
-              {text}
-            </Tag>
+            <Tag color={color}>{text}</Tag>
             {record.failedCount > 0 && (
-              <Tag color="red" key={record.id}>
-                {text} with Errors
-              </Tag>
+              <Tag color="red">{text} with Errors</Tag>
             )}
           </>
         );
@@ -261,11 +257,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       dataIndex: 'successCount',
       key: 'successCount',
       render: (record) => {
-        return (
-          <Tag color="green" key={record}>
-            {record}
-          </Tag>
-        );
+        return <Tag color="green">{record}</Tag>;
       },
     },
     {
@@ -275,9 +267,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       render: (record) => {
         return (
           <Tooltip title="To view failed records download execution summary">
-            <Tag color="red" key={record}>
-              {record}
-            </Tag>
+            <Tag color="red">{record}</Tag>
           </Tooltip>
         );
       },
@@ -331,42 +321,41 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
     {
       title: 'Source File',
       key: 'action',
-      render: (_, record) => (
-        <>
-          <Space size="middle">
-            <Button
-              size="small"
-              type="primary"
-              loading={downloadSourceFileButtonLoading}
-              disabled={disableUploadSourceFileButton}
-              id={`download-source-file-${record.id}`}
-              onClick={() => downloadSourceFile(record!, record.srcFile)}
-            >
-              Download
-            </Button>
-          </Space>
-        </>
-      ),
+      render: (_, record) => {
+        if (record.progressStatus === 'Completed') {
+          <Button
+            size="small"
+            type="primary"
+            loading={downloadSourceFileButtonLoading}
+            disabled={disableUploadSourceFileButton}
+            id={`download-source-file-${record.id}`}
+            onClick={() => downloadSourceFile(record!, record.srcFile)}
+          >
+            Download
+          </Button>;
+        }
+        return <>Not Currently Available</>;
+      },
     },
     {
       title: 'Execution Summary',
       key: 'action',
-      render: (_, record) => (
-        <>
-          <Space size="middle">
+      render: (_, record) => {
+        if (record.progressStatus === 'Completed') {
+          return (
             <Button
               size="small"
               type="primary"
               loading={exeUploadButtonLoading}
               disabled={disableExeUploadButton}
-              id={`download-summary-file-${record.id}`}
               onClick={() => downloadSummaryFile(record!, record.summaryFile)}
             >
               Download
             </Button>
-          </Space>
-        </>
-      ),
+          );
+        }
+        return <>Not Currently Available</>;
+      },
     },
   ];
 
@@ -511,7 +500,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
             <Table
               columns={columns}
               id="recent-uploads"
-              rowKey={(record) => record.summaryCheckSum!}
+              rowKey={(record) => record.id!}
               dataSource={recentUploads?.data}
               loading={isLoading}
               onChange={handleChange}

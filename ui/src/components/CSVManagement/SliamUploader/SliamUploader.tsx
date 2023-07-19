@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 import { CloseCircleOutlined, InboxOutlined } from '@ant-design/icons';
 import {
@@ -19,6 +19,7 @@ import {
   Steps,
   notification,
   Divider,
+  Alert,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import Dragger from 'antd/lib/upload/Dragger';
@@ -68,8 +69,15 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   const [searchValue, setSearchValue] = useState('');
   const [currentStep, setCurrentStep] = useState<any>(0);
   const [enableSyncButton, setEnableSyncButton] = useState(true);
+  const [requestId, setRequestId] = useState<any>('');
   const [uploadFileTypeTitle, setUploadFileTypeTitle] =
     useState('Customer Site Data');
+
+  const pollingTimeoutRef = useRef<any>(null);
+  const initialPollingInterval = useRef(15 * 1000);
+  const maxPollingInterval = 20 * 60 * 1000;
+  const [uploadsCount, setUploadsCount] = useState(0);
+  const [inProgress, setInProgress] = useState(false);
   const { Search } = Input;
   const { Option } = Select;
 
@@ -136,6 +144,63 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     { id: 'AssetClassServiceMap', value: 'Asset Class Service Map' },
   ]);
 
+  const { data: uploads, refetch: recallUploads } = useQuery(
+    ['uploads', page, pageSize, filters, requestId],
+    () =>
+      CSVService.getUploadLogs(page, pageSize, '&progressStatus=FilePersisted')
+        .then((response) => {
+          if (response.data.length > 0) {
+            setUploadsCount(response.data.length);
+            setInProgress(true);
+          } else {
+            setUploadsCount(0);
+          }
+          return response.data;
+        })
+        .catch((error) => {
+          console.log(error, 'error');
+        })
+  );
+
+  const {
+    data: recentUploads,
+    isLoading,
+    refetch: refetchRecentUploads,
+    error,
+  } = useQuery(['recentUploads', page, pageSize, filters], () =>
+    CSVService.getUploadLogs(page, pageSize, filters)
+  );
+
+  useEffect(() => {
+    const poll = async () => {
+      await recallUploads();
+      if (uploads?.length === 0 || uploadsCount === 0) {
+        if (pollingTimeoutRef.current) {
+          clearTimeout(pollingTimeoutRef.current);
+          setInProgress(false);
+          refetchRecentUploads();
+        }
+      } else {
+        const newPollingInterval = Math.min(
+          (pollingTimeoutRef.current || initialPollingInterval.current) * 2,
+          maxPollingInterval
+        );
+        pollingTimeoutRef.current = setTimeout(poll, newPollingInterval);
+      }
+    };
+
+    pollingTimeoutRef.current = setTimeout(
+      poll,
+      initialPollingInterval.current
+    );
+
+    return () => {
+      if (pollingTimeoutRef.current) {
+        clearTimeout(pollingTimeoutRef.current);
+      }
+    };
+  }, [uploads, maxPollingInterval]);
+
   const props: UploadProps = {
     name: 'file',
     multiple: false,
@@ -145,6 +210,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     customRequest: (options: any) => {
       const formData = new FormData();
       formData.append('file', options.file);
+      setInProgress(true);
       axiosPrivate({
         method: 'POST',
         url: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
@@ -152,7 +218,8 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       })
         .then((res) => {
           options.onSuccess(res, options.file);
-          setCurrentStep(currentStep + 1);
+          setRequestId(res.data.logId);
+          queryClient.invalidateQueries('uploads');
         })
         .catch((err) => {
           options.onError(err, options.file);
@@ -165,11 +232,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       }
       if (status === 'done') {
         message.success(`${info.file.name} file uploaded successfully.`);
-        queryClient.clear();
-        setCurrentUploads([
-          ...currentUploads,
-          { name: info.file.name, fileData: info.file.response.data },
-        ]);
+        refetchRecentUploads();
       } else if (status === 'error') {
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -207,69 +270,10 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     }
   }, [currentStep]);
 
-  const columns: ColumnsType<recentUploadsType> = [
-    {
-      title: 'Status',
-      dataIndex: 'fileData',
-      key: 'fileData.status',
-      render: (record) => {
-        let color = 'green';
-        let text;
-
-        if (record.status === 'FilePersisted') {
-          color = 'slateBlue';
-          text = 'Accepted';
-        }
-        if (record.status === 'NonStarted') {
-          color = 'darkGray';
-          text = 'Active';
-        }
-        if (record.status === 'InProgress') {
-          color = 'gold';
-          text = 'Active';
-        }
-        if (record.status === 'Completed') {
-          color = 'green';
-          text = 'Active';
-        }
-        if (record.status === 'Aborted') {
-          color = 'red';
-          text = 'Pending Approval';
-        }
-        if (record.status === 'Paused') {
-          color = 'orange';
-          text = 'Pending Approval';
-        }
-        return (
-          <Tag color={color} key={record.logId}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'File Name',
-      dataIndex: 'name',
-      key: 'name',
-    },
-  ];
-
-  const {
-    data: recentUploads,
-    isLoading,
-    refetch,
-  } = useQuery(['recentUploads', page, pageSize, filters], () =>
-    CSVService.getUploadLogs(page, pageSize, filters)
-  );
-
   useEffect(() => {
-    refetch();
+    recallUploads();
+    refetchRecentUploads();
   }, [tab]);
-
-  const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
-  };
 
   const columnsUploads: ColumnsType<LogType> = [
     {
@@ -306,13 +310,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         return (
           <>
             {' '}
-            <Tag color={color} key={record.id}>
-              {text}
-            </Tag>
+            <Tag color={color}>{text}</Tag>
             {record.failedCount > 0 && (
-              <Tag color="red" key={record.id}>
-                {text} with Errors
-              </Tag>
+              <Tag color="red">{text} with Errors</Tag>
             )}
           </>
         );
@@ -329,11 +329,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       dataIndex: 'successCount',
       key: 'successCount',
       render: (record) => {
-        return (
-          <Tag color="green" key={record}>
-            {record}
-          </Tag>
-        );
+        return <Tag color="green">{record}</Tag>;
       },
     },
     {
@@ -343,9 +339,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       render: (record) => {
         return (
           <Tooltip title="To view failed records download execution summary">
-            <Tag color="red" key={record}>
-              {record}
-            </Tag>
+            <Tag color="red">{record}</Tag>
           </Tooltip>
         );
       },
@@ -393,26 +387,28 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
       },
-      sorter: (a, b) => convertDate(a.uploadedAt!) - convertDate(b.uploadedAt!),
     },
     {
       title: 'Execution Summary',
       key: 'action',
-      render: (_, record) => (
-        <>
-          <Space size="middle">
-            <Button
-              size="small"
-              type="primary"
-              loading={exeUploadButtonLoading}
-              disabled={disableExeUploadButton}
-              onClick={() => downloadSummaryFile(record!, record.summaryFile)}
-            >
-              Download
-            </Button>
-          </Space>
-        </>
-      ),
+      render: (_, record) => {
+        if (record.progressStatus === 'Completed') {
+          return (
+            <Space size="middle">
+              <Button
+                size="small"
+                type="primary"
+                loading={exeUploadButtonLoading}
+                disabled={disableExeUploadButton}
+                onClick={() => downloadSummaryFile(record!, record.summaryFile)}
+              >
+                Download
+              </Button>
+            </Space>
+          );
+        }
+        return <>Not Currently Available</>;
+      },
     },
   ];
 
@@ -570,6 +566,8 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               <Tooltip title="Click to perform data refresh">
                 <Button
                   type="primary"
+                  loading={inProgress}
+                  disabled={inProgress}
                   onClick={() => {
                     performAudit.mutate();
                   }}
@@ -580,6 +578,16 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             }
           >
             <>
+              {inProgress && (
+                <div className="alert-download">
+                  <Alert
+                    message="Upload accepted, please wait for file to complete processing before next upload."
+                    type="warning"
+                    showIcon
+                  />
+                  <br />
+                </div>
+              )}
               <Steps
                 current={currentStep}
                 size="small"
@@ -588,15 +596,19 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
                 items={[
                   {
                     title: 'Customer Site Data',
+                    disabled: inProgress,
                   },
                   {
                     title: 'Base Asset',
+                    disabled: inProgress,
                   },
                   {
                     title: 'Geo Tag Data',
+                    disabled: inProgress,
                   },
                   {
                     title: 'CFS/MCN Data Extract',
+                    disabled: inProgress,
                   },
                 ]}
               />
@@ -608,6 +620,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
                 {currentStep > 0 && (
                   <Button
                     type="default"
+                    loading={inProgress}
                     style={{ margin: '0 8px' }}
                     onClick={() => prev()}
                   >
@@ -615,7 +628,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
                   </Button>
                 )}
                 {currentStep >= 0 && currentStep < 3 ? (
-                  <Button type="primary" onClick={() => next()}>
+                  <Button
+                    type="primary"
+                    loading={inProgress}
+                    onClick={() => next()}
+                  >
                     Next
                   </Button>
                 ) : null}
@@ -633,7 +650,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               >
                 Upload {uploadFileTypeTitle}
               </h3>
-              <Dragger {...props} height={200}>
+              <Dragger {...props} height={200} disabled={inProgress}>
                 <p className="ant-upload-drag-icon">
                   <InboxOutlined />
                 </p>
@@ -647,14 +664,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           </Card>
         </Col>
         <Col md={24} lg={24} xl={17}>
-          <Card title="Current Uploads" style={{ marginBottom: 22 }}>
-            <Table
-              columns={columns}
-              rowKey={(record) => record.fileData.logId!}
-              dataSource={currentUploads}
-            />
-          </Card>
-          <Card title="Recent Uploads" style={{ marginBottom: 22 }}>
+          <Card title="Uploads" style={{ marginBottom: 22 }}>
             <div className="search-bar">
               <Search
                 addonBefore={selectBefore}
@@ -671,7 +681,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             <Table
               columns={columnsUploads}
               id="recent-uploads"
-              rowKey={(record) => record.summaryCheckSum!}
+              rowKey={(record) => record.id!}
               dataSource={recentUploads?.data}
               loading={isLoading}
               onChange={handleChange}
