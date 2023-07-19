@@ -233,6 +233,23 @@ open class ImportExportController(
         }
     }
 
+    @GetMapping("/export/unknown-site-geo-scan-report")
+    fun downloadNewScanSiteReport(principal: Principal): ResponseEntity<Any> {
+        logger.info("Downloading New scan Site Report")
+        return try {
+            executeExport(principal, FileType.new_scan_site_report)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.formatMessage()
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
     @GetMapping("/import/logs/{logId}/summaryfile")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun downloadSummaryFile(@PathVariable logId: String): ResponseEntity<Any?> {
@@ -353,9 +370,7 @@ open class ImportExportController(
         val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
                 fileLocation = fileStorageLocation.toString(),
-                srcCheckSum = "",
                 fileType = importType,
-                summaryCheckSum = "",
                 uploadedBy = principal.loginId(),
                 progressStatus = FileUploadStatus.FilePersisted,
                 action = FileImpexAction.DOWNLOAD
