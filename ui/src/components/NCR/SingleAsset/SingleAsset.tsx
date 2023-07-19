@@ -300,6 +300,18 @@ const SingleAsset = () => {
                 </p>
               </li>
             )}
+            {singleAsset?.newLocationScan && (
+              <li>
+                <p>
+                  <span>New Location: </span>
+                  <Tooltip
+                    title={`Last Scanned: ${singleAsset?.lastScannedTimeStamp}`}
+                  >
+                    <Tag color="blue">New Location</Tag>
+                  </Tooltip>
+                </p>
+              </li>
+            )}
             <li>
               <p>
                 <span>Contracts: </span>
