@@ -142,7 +142,7 @@ const SingleContract = () => {
             </li>
             <li>
               <p>
-                <span>NCR ID: </span> {singleContract?.ncrId}
+                <span>Contract ID: </span> {singleContract?.ncrId}
               </p>
             </li>
             <li className="view-customer">
@@ -172,13 +172,13 @@ const SingleContract = () => {
             <li>
               <p>
                 <span>Start Date: </span>
-
                 {convertDate(singleContract?.startDate)}
               </p>
             </li>
             <li>
               <p>
-                <span>End Date:</span> {convertDate(singleContract?.endDate)}
+                <span>End Date:</span> {}
+                {convertDate(singleContract?.endDate)}
               </p>
             </li>
 

@@ -25,6 +25,7 @@ import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
+import { convertDate } from '../../../utils/ConvertDate';
 import ContractEntitlements from '../../ContractEntitlements/ContractEntitlements';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 import ContractAssets from '../ContractAssets/ContractAssets';
@@ -92,15 +93,10 @@ const SingleClientContract = () => {
     refetch();
   }, [contractID]);
 
-  const convertDate = (date: any) => {
-    const datetime = new Date(date);
-    return datetime.toLocaleDateString();
-  };
   const viewSingleCustomer = (customer: string, contract: string) => {
     sessionStorage.setItem('customer', customer);
     navigate(`/ncr/customers/${customer}/contracts/${contract}`);
   };
-
   return (
     <Row
       gutter={20}
@@ -136,7 +132,7 @@ const SingleClientContract = () => {
             </li>
             <li>
               <p>
-                <span>NCR ID: </span> {singleContract?.ncrId}
+                <span>Contract ID: </span> {singleContract?.ncrId}
               </p>
             </li>
             <li className="view-customer">
@@ -163,23 +159,20 @@ const SingleClientContract = () => {
             </li>
             <li>
               <p>
-                <span>Start Date:</span> {singleContract?.startDate}
+                <span>Start Date:</span> {}
+                {convertDate(singleContract?.startDate!)}
               </p>
             </li>
             <li>
               <p>
-                <span>End Date:</span> {singleContract?.endDate}
+                <span>End Date:</span> {}
+                {convertDate(singleContract?.endDate!)}
               </p>
             </li>
             <li>
               <p>
-                <span>Created: </span>
-                {convertDate(singleContract?.createdAt)}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Updated:</span> {convertDate(singleContract?.updatedAt)}
+                <span>Last Updated:</span> {}
+                {convertDate(singleContract?.updatedAt!)}
               </p>
             </li>
             {/* <li>Active: {singleContract?.active}</li> */}

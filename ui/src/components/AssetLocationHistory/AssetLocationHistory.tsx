@@ -47,8 +47,8 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
       key: 'pending-tasks',
       children: (
         <>
-          {singleAsset.site.siteStatus === 'LocationMismatch' ||
-          singleAsset.site.siteStatus === 'UnVerified' ? (
+          {singleAsset.site?.siteStatus === 'LocationMismatch' ||
+          singleAsset.site?.siteStatus === 'UnVerified' ? (
             <AssetMap
               // eslint-disable-next-line
               redData={[singleAsset!]}
@@ -71,8 +71,8 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
       key: 'asset-services',
       children: (
         <>
-          {singleAsset.site.siteStatus === 'LocationMismatch' ||
-          singleAsset.site.siteStatus === 'UnVerified' ? (
+          {singleAsset.site?.siteStatus === 'LocationMismatch' ||
+          singleAsset.site?.siteStatus === 'UnVerified' ? (
             <MoveHistoryTable
               pastTableData={moveHistory}
               reconData={[singleAsset.site!]}
