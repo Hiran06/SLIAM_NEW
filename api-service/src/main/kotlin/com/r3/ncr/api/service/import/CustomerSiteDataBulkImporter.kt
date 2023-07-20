@@ -183,7 +183,9 @@ class CustomerSiteDataBulkImporter(
                         minLen = CustomerNbrValidation.minLength,
                         rules = CustomerNbrValidation.rules
                     ), customerRecord.customerName.validate(
-                        fieldName = "Customer Name", mandatory = true, maxLen = 60
+                        fieldName = "Customer Name",
+                        mandatory = true,
+                        maxLen = 60
                     ), customerRecord.operatingUnit.validate(
                         fieldName = "Operating Unit",
                         maxLen = 20
@@ -225,16 +227,16 @@ class CustomerSiteDataBulkImporter(
                         rules = SiteNbrValidation.rules
                     ), siteRecord.siteName.validate(
                         fieldName = "Site Name",
-                        maxLen = 100
+                        maxLen = 360
                     ), siteRecord.branchNo.validate(
                         fieldName = "Branch No",
-                        maxLen = 50
+                        maxLen = 150
                     ), siteRecord.addressLine1.validate(
                         fieldName = "Address Line 1",
-                        maxLen = 150
+                        maxLen = 240
                     ), siteRecord.addressLine2.validate(
                         fieldName = "Address Line 2",
-                        maxLen = 150
+                        maxLen = 240
                     ), siteRecord.city.validate(
                         fieldName = "City",
                         maxLen = 40
