@@ -7,6 +7,7 @@ import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -14,12 +15,12 @@ import javax.persistence.EntityManager
 
 
 @Component
-class UnknownSiteReportExporter(
+open class UnknownSiteReportExporter(
     private val entityManager: EntityManager
 ) : BaseBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
-
+    @Transactional
     override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
         val exportZipFile = File(baseFileLocation, "Unknown-Site-GeoScan-Report-$fileIdentifier.zip")
         exportZipFile.createNewFile()

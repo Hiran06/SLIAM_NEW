@@ -10,6 +10,7 @@ import org.hibernate.type.StringType
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -18,13 +19,13 @@ import javax.persistence.EntityManager
 
 
 @Component
-class MacAddBulkExporter(
+open class MacAddBulkExporter(
     private val entityManager: EntityManager
 ) : BaseBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
-
+    @Transactional
     override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
