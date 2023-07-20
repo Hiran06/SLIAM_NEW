@@ -32,7 +32,8 @@ data class AssetRecord(
     val atDestination: Boolean = false,
     val services: List<String> = emptyList(),
     val scanLatitude: String? = null,
-    val scanLongitude: String? = null
+    val scanLongitude: String? = null,
+    val scanTimeStamp: String? = null
 
 )
 

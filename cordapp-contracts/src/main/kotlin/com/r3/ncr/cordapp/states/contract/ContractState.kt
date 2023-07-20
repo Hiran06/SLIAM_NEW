@@ -108,7 +108,9 @@ enum class ContractStatus {
     ACTIVE,
     EXPIRED,
     TERMINATED,
-    HOLD
+    HOLD,
+    QA_HOLD,
+    OTHER
 }
 
 @CordaSerializable

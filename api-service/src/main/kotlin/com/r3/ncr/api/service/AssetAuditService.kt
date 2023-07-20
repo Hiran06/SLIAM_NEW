@@ -1,6 +1,8 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.toAssetData
+import com.r3.ncr.api.extensions.ValidationRule
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.readInstanceProperty
 import com.r3.ncr.api.model.*
@@ -20,7 +22,14 @@ import kotlin.math.*
 
 interface AssetAuditService {
     fun auditAssets(): List<String>?
-    fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String)
+    fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String): GeoTagScanProcessingStatus?
+}
+
+enum class GeoTagScanProcessingStatus {
+    SiteGeoTagMissing,
+    GeotagVerifiedSite,
+    AutoMoved,
+    UnknownLocationScanned
 }
 
 @Service
@@ -50,12 +59,17 @@ class AssetAuditServiceImpl(
         logger.info("Audit Asset Scheduler started")
         val t = System.currentTimeMillis()
         val assetIds = assetRepository.listAllScanProcessingPending()
-        val assetIdStatsList = mutableListOf<String>()
-        assetIds.forEach {
-            assetIdStatsList.add(auditAsset(it))
+        val assetProcessStatsList = mutableListOf<String>()
+        assetIds.forEach { assetId ->
+            val processingMessage = try {
+                auditAsset(assetId)
+            }catch (e: Exception) {
+                e.formatMessage()
+            }
+            assetProcessStatsList.add(processingMessage)
         }
         logger.info("Audit Asset Scheduler completed for Asset Count: ${assetIds.size} in " + (System.currentTimeMillis() - t) + " ms")
-        return assetIdStatsList
+        return assetProcessStatsList
     }
 
     private fun auditAsset(assetId: String): String {
@@ -279,13 +293,14 @@ class AssetAuditServiceImpl(
         }
     }
 
-    override fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String) {
+    override fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String): GeoTagScanProcessingStatus? {
         val asset: Asset = assetRepository.findById(assetId).get()
-
+        var processingStatus: GeoTagScanProcessingStatus? = null
         if (asset.site != null && (asset.site.latitude.isNullOrBlank() || asset.site.longitude.isNullOrBlank())) {
             assetRepository.setLocationMismatchAndActionRequired(
                 assetId, locationMismatched = true, actionRequired = true
             )
+            processingStatus = GeoTagScanProcessingStatus.SiteGeoTagMissing
         }
 
         if (asset.site != null && isScanGeotagMatchesSiteGeotag(
@@ -294,16 +309,20 @@ class AssetAuditServiceImpl(
         ) {
             assetRepository.markScannedLocationValidness(assetId)
             siteRepository.setSiteStatus(asset.site.id!!, SiteStatus.Verified)
+            processingStatus = GeoTagScanProcessingStatus.GeotagVerifiedSite
         } else {
             val site = findCustomerSiteInScannedRange(
                 asset.customer!!, scannedLatitude, scannedLongitude
             ) //Check if any matching site exist from existing Customer Site's
-            if (site != null) {
+            processingStatus = if (site != null) {
                 assetService.autoMoveAsset(assetId, site, modifiedBy) //Auto Moved to New Site
+                GeoTagScanProcessingStatus.AutoMoved
             } else {
                 validateUpdateNewScannedLocation(asset, scannedLatitude, scannedLongitude)
+                GeoTagScanProcessingStatus.UnknownLocationScanned
             }
         }
+        return processingStatus
     }
 
     private fun isScanGeotagMatchesSiteGeotag(
@@ -358,7 +377,7 @@ class AssetAuditServiceImpl(
     }
 
     private fun performMissingDataAudit(assetId: String) {
-        val asset: Asset = assetRepository.findById(assetId).get()
+        val asset = assetRepository.findById(assetId).get()
         val missingAttribute: MutableList<String> = mutableListOf()
         for (attribute in MandatoryAssetAttribute.values().toList()) {
             val propertyValue: Any? = readInstanceProperty(asset, attribute.entityProperty)

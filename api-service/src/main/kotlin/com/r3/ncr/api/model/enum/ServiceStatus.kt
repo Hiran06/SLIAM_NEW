@@ -4,5 +4,6 @@ enum class ServiceStatus {
     ACTIVE,
     EXPIRED,
     TERMINATED,
-    HOLD
+    HOLD,
+    OTHER
 }

@@ -33,8 +33,7 @@ import java.time.LocalDateTime
 class AssetGeotagScanBulkImporter(
     private val assetRepository: AssetRepository,
     private val siteRepository: SiteRepository,
-    private val assetAuditService: AssetAuditService,
-    private val cachingService: CachingService
+    private val assetAuditService: AssetAuditService
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -82,7 +81,8 @@ class AssetGeotagScanBulkImporter(
                                     scanLatitude = scanLatitude,
                                     scanLongitude = scanLongitude,
                                     siteNbr = siteNbr,
-                                    customerNbr = customerNbr
+                                    customerNbr = customerNbr,
+                                    scanTimeStamp = csvRecord.get(ActualEndDate)
                                 )
 
                                 if (validateRecord(assetRecord)) {
@@ -96,7 +96,7 @@ class AssetGeotagScanBulkImporter(
                                         throw DataIntegrityViolationException("Asset[Last Scanned TimeStamp (${asset.lastScannedTimeStamp}) > Current Scan TimeStamp($scanTimeStamp)]")
                                     }
 
-                                    assetAuditService.performScannedLocationAudit(
+                                    val processingStatus = assetAuditService.performScannedLocationAudit(
                                         asset.id!!,
                                         assetRecord.scanLatitude!!,
                                         assetRecord.scanLongitude!!,
@@ -104,6 +104,7 @@ class AssetGeotagScanBulkImporter(
                                     )
                                     assetRepository.updateLastScannedTimeStamp(asset.id, scanTimeStamp.toLocalDate())
                                     assetRepository.markScanProcessRequire(listOf(asset.id))
+                                    executionSummary += processingStatus
                                     executionStatus = true
                                     successCount++
                                 } else {
@@ -159,9 +160,12 @@ class AssetGeotagScanBulkImporter(
         try {
             errorMessage.append(
                 listOf(
-                    assetRecord.siteNbr.validate(
-                        fieldName = "Site Nbr",
+                    assetRecord.scanTimeStamp.validate(
+                        fieldName = "Actual End Date",
                         mandatory = true,
+                        rules = listOf(ValidationRule.Date)
+                    ), assetRecord.siteNbr.validate(
+                        fieldName = "Site Nbr",
                         maxLen = SiteNbrValidation.maxLength,
                         minLen = SiteNbrValidation.minLength
                     ), assetRecord.productId.validate(
@@ -171,7 +175,6 @@ class AssetGeotagScanBulkImporter(
                         minLen = ProductIdValidation.minLength
                     ), assetRecord.serialNbr.validate(
                         fieldName = "Serial Nbr",
-                        mandatory = true,
                         maxLen = SerialNbrValidation.maxLength,
                         minLen = SerialNbrValidation.minLength
                     ), assetRecord.customerNbr.validate(
@@ -182,12 +185,10 @@ class AssetGeotagScanBulkImporter(
                         rules = CustomerNbrValidation.rules
                     ), assetRecord.scanLatitude.validate(
                         fieldName = "Scan Latitude",
-                        mandatory = true,
                         maxLen = LatitudeValidation.maxLength,
                         rules = LatitudeValidation.rules
                     ), assetRecord.scanLongitude.validate(
                         fieldName = "Scan Longitude",
-                        mandatory = true,
                         maxLen = LongitudeValidation.maxLength,
                         rules = LongitudeValidation.rules
                     )

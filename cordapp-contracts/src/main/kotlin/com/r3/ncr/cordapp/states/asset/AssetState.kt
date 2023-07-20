@@ -135,7 +135,9 @@ enum class AssetServiceStatus {
     ACTIVE,
     EXPIRED,
     TERMINATED,
-    HOLD
+    HOLD,
+    QA_HOLD,
+    OTHER
 }
 
 @CordaSerializable

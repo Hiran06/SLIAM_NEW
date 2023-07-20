@@ -180,15 +180,22 @@ class AssetInstallBaseExtractBulkImporter(
                     minLen = ItemInstanceNbrValidation.minLength
                 ), assetRecord.productId.validate(
                     fieldName = "Item",
-                    mandatory = true,
                     maxLen = ProductIdValidation.maxLength,
                     minLen = ProductIdValidation.minLength
+                ),assetRecord.serialNbr.validate(
+                    fieldName = "Serial Nbr",
+                    maxLen = SerialNbrValidation.maxLength,
+                    minLen = SerialNbrValidation.minLength
                 ), assetRecord.assetDescription.validate(
-                    fieldName = "Item Description", mandatory = true, maxLen = 180, minLen = 5
+                    fieldName = "Item Description",
+                    maxLen = 180,
+                    minLen = 5
                 ), assetRecord.softwareKeyId.validate(
-                    fieldName = "SoftwareKey", maxLen = 15
+                    fieldName = "SoftwareKey",
+                    maxLen = 15
                 ), assetRecord.externalRefNbr.validate(
-                    fieldName = "ExternalRefNbr", maxLen = 30, minLen = 5
+                    fieldName = "ExternalRefNbr",
+                    maxLen = 30
                 ), assetRecord.customerNbr.validate(
                     fieldName = "Customer Nbr",
                     maxLen = CustomerNbrValidation.maxLength,
@@ -201,11 +208,13 @@ class AssetInstallBaseExtractBulkImporter(
                 ), assetRecord.serviceTag.validate(
                     fieldName = "ServiceTag", maxLen = 40
                 ), assetRecord.previousCustomerNbr.validate(
-                    fieldName = "Previous Customer Number", maxLen = CustomerNbrValidation.maxLength,
+                    fieldName = "Previous Customer Number",
+                    maxLen = CustomerNbrValidation.maxLength,
                     minLen = CustomerNbrValidation.minLength,
                     rules = CustomerNbrValidation.rules
                 ), assetRecord.previousSiteNbr.validate(
-                    fieldName = "PreviousSiteNbr", maxLen = SiteNbrValidation.maxLength,
+                    fieldName = "PreviousSiteNbr",
+                    maxLen = SiteNbrValidation.maxLength,
                     minLen = SiteNbrValidation.minLength,
                     rules = SiteNbrValidation.rules
                 ), assetRecord.installedTs.validate(

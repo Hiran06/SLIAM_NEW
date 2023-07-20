@@ -4,10 +4,7 @@ import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.extensions.ValidationRule
-import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.toLocalDateTime
-import com.r3.ncr.api.extensions.validate
+import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.repository.*
@@ -76,7 +73,7 @@ class McnExtractBulkImporter(
 
                         for (csvRecord in csvParser) {
                             var executionStatus = false
-                            var executionSummary = StringBuilder()
+                            val executionSummary = StringBuilder()
                             try {
                                 val headerAgreementId = csvRecord.get(HeaderAgreementID)
                                 val contractNbr = csvRecord.get(HeaderContractNumber)
@@ -150,7 +147,7 @@ class McnExtractBulkImporter(
                                         contract = contractRepository.findByContractNbrAndContractModifier(
                                             contractRecord.contractNbr!!, contractRecord.contractModifier!!
                                         )?.copy(
-                                            status = ContractStatus.valueOf(contractRecord.contractStatus!!),
+                                            status = enumValueOfOrNull(contractRecord.contractStatus, ContractStatus.OTHER),
                                             fileId = fileId,
                                             recent = true,
                                             updatedBy = modifiedBy,
@@ -178,7 +175,7 @@ class McnExtractBulkImporter(
 
                                     val entitlement = Entitlement(
                                         serviceNbr = contractRecord.serviceNbr,
-                                        serviceStatus = com.r3.ncr.api.model.enum.ServiceStatus.valueOf(contractRecord.serviceStatus!!),
+                                        serviceStatus = enumValueOfOrNull(contractRecord.serviceStatus, com.r3.ncr.api.model.enum.ServiceStatus.OTHER),
                                         createdBy = modifiedBy,
                                         updatedBy = modifiedBy,
                                         terminationDate = if (!serviceTerminationDate.isNullOrBlank()) serviceTerminationDate.toLocalDateTime()
@@ -202,7 +199,7 @@ class McnExtractBulkImporter(
                                         ContractAssets(
                                             assetId = asset.id!!,
                                             itemInstanceNbr = asset.itemInstance,
-                                            status = AssetServiceStatus.valueOf(subLineStatus),
+                                            status = enumValueOfOrNull(subLineStatus, AssetServiceStatus.OTHER),
                                             endDate = subLineEndDate?.toLocalDateTime()?.toLocalDate(),
                                             fileId = fileId,
                                             recent = true
@@ -256,7 +253,7 @@ class McnExtractBulkImporter(
         )
     }
 
-    private fun resolveContractCategory(contractCategory: String): ContractCategory{
+    private fun resolveContractCategory(contractCategory: String): ContractCategory {
         return when {
             contractCategory.contains(
                 ContractCategory.SERVICE.name, true
@@ -269,6 +266,7 @@ class McnExtractBulkImporter(
             else -> ContractCategory.OTHER
         }
     }
+
     private fun findOrCreateAsset(
         contractRecord: ContractRecord, customer: Customer, modifiedBy: String, fileId: String
     ): Asset {
@@ -311,54 +309,64 @@ class McnExtractBulkImporter(
     private fun validateRecord(contractRecord: ContractRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
-            errorMessage.append(listOf(contractRecord.contractNbr.validate(
-                fieldName = "Contract Nbr",
-                mandatory = true,
-                maxLen = ContractNbrValidation.maxLength,
-                minLen = ContractNbrValidation.minLength,
-                rules = listOf(ValidationRule.Digit)
-            ), contractRecord.contractModifier.validate(
-                fieldName = "Contract Modifier",
-                mandatory = true,
-                maxLen = 5,
-                minLen = 3,
-                rules = listOf(ValidationRule.AlphaNum)
-            ), contractRecord.customerNbr.validate(
-                fieldName = "Customer Nbr",
-                mandatory = true,
-                maxLen = CustomerNbrValidation.maxLength,
-                minLen = CustomerNbrValidation.minLength,
-                rules = CustomerNbrValidation.rules
-            ), contractRecord.subLineInstalledSiteNbr.validate(
-                fieldName = "Sub-line Installed at in IB",
-                mandatory = true,
-                maxLen = SiteNbrValidation.maxLength,
-                minLen = SiteNbrValidation.minLength
-            ), contractRecord.contractStatus.validate(fieldName = "Header Status",
-                mandatory = true,
-                maxLen = 15,
-                valSet = ContractStatus.values().map { it.toString() }), contractRecord.serviceNbr.validate(
-                fieldName = "Service Name",
-                mandatory = true,
-                maxLen = ServiceNbrValidation.maxLength,
-                minLen = ServiceNbrValidation.minLength
-            ), contractRecord.subLineItemInstanceNbr.validate(
-                fieldName = "SubLine ItemInstance Nbr",
-                mandatory = true,
-                maxLen = ItemInstanceNbrValidation.maxLength,
-                minLen = ItemInstanceNbrValidation.minLength
-            ), contractRecord.subLineStatus.validate(fieldName = "SubLine Status",
-                mandatory = true,
-                maxLen = 15,
-                valSet = AssetServiceStatus.values().map { it.toString() }), contractRecord.contractStartDate.validate(
-                fieldName = "Header Start Date", mandatory = true, rules = listOf(ValidationRule.Date)
-            ), contractRecord.contractEndDate.validate(
-                fieldName = "Header End Date", mandatory = true, rules = listOf(ValidationRule.Date)
-            ), contractRecord.subLineStartDate.validate(
-                fieldName = "SubLine StartDate", mandatory = true, rules = listOf(ValidationRule.Date)
-            ), contractRecord.subLineEndDate.validate(
-                fieldName = "SubLine EndDate", mandatory = true, rules = listOf(ValidationRule.Date)
-            )).filter { it.message.isNotEmpty() }.joinToString { it.message })
+            errorMessage.append(listOf(
+                contractRecord.contractNbr.validate(
+                    fieldName = "Contract Nbr",
+                    mandatory = true,
+                    maxLen = ContractNbrValidation.maxLength,
+                    minLen = ContractNbrValidation.minLength,
+                    rules = listOf(ValidationRule.Digit)
+                ), contractRecord.contractModifier.validate(
+                    fieldName = "Contract Modifier",
+                    mandatory = true,
+                    maxLen = 5,
+                    minLen = 3,
+                    rules = listOf(ValidationRule.AlphaNum)
+                ), contractRecord.customerNbr.validate(
+                    fieldName = "Customer Nbr",
+                    mandatory = true,
+                    maxLen = CustomerNbrValidation.maxLength,
+                    minLen = CustomerNbrValidation.minLength,
+                    rules = CustomerNbrValidation.rules
+                ), contractRecord.subLineInstalledSiteNbr.validate(
+                    fieldName = "Sub-line Installed at in IB",
+                    mandatory = true,
+                    maxLen = SiteNbrValidation.maxLength,
+                    minLen = SiteNbrValidation.minLength
+                ), contractRecord.contractStatus.validate(
+                    fieldName = "Header Status",
+                    mandatory = true,
+                    maxLen = 15
+                ), contractRecord.serviceNbr.validate(
+                    fieldName = "Service Name",
+                    mandatory = true,
+                    maxLen = ServiceNbrValidation.maxLength,
+                    minLen = ServiceNbrValidation.minLength
+                ), contractRecord.subLineItemInstanceNbr.validate(
+                    fieldName = "SubLine ItemInstance Nbr",
+                    mandatory = true,
+                    maxLen = ItemInstanceNbrValidation.maxLength,
+                    minLen = ItemInstanceNbrValidation.minLength
+                ), contractRecord.subLineStatus.validate(
+                    fieldName = "SubLine Status",
+                    mandatory = true,
+                    maxLen = 15
+                ), contractRecord.contractStartDate.validate(
+                    fieldName = "Header Start Date",
+                    rules = listOf(
+                        ValidationRule.Date
+                    )
+                ), contractRecord.contractEndDate.validate(
+                    fieldName = "Header End Date",
+                    rules = listOf(
+                        ValidationRule.Date
+                    )
+                ), contractRecord.subLineStartDate.validate(
+                    fieldName = "SubLine StartDate", rules = listOf(ValidationRule.Date)
+                ), contractRecord.subLineEndDate.validate(
+                    fieldName = "SubLine EndDate", mandatory = true, rules = listOf(ValidationRule.Date)
+                )
+            ).filter { it.message.isNotEmpty() }.joinToString { it.message })
 
             if (cachingService.getCustomerCache(contractRecord.customerNbr!!) == null) {
                 errorMessage.append(" # CustomerNbr doesn't exist. Try creating Customer first.")
