@@ -323,16 +323,18 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       key: 'action',
       render: (_, record) => {
         if (record.progressStatus === 'Completed') {
-          <Button
-            size="small"
-            type="primary"
-            loading={downloadSourceFileButtonLoading}
-            disabled={disableUploadSourceFileButton}
-            id={`download-source-file-${record.id}`}
-            onClick={() => downloadSourceFile(record!, record.srcFile)}
-          >
-            Download
-          </Button>;
+          return (
+            <Button
+              size="small"
+              type="primary"
+              loading={downloadSourceFileButtonLoading}
+              disabled={disableUploadSourceFileButton}
+              id={`download-source-file-${record.id}`}
+              onClick={() => downloadSourceFile(record!, record.srcFile)}
+            >
+              Download
+            </Button>
+          );
         }
         return <>Not Currently Available</>;
       },

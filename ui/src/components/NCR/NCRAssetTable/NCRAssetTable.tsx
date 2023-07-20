@@ -497,7 +497,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const getAssetView = () => {
-    if (viewCustomer) {
+    if (isCustomer) {
       sessionStorage.setItem('customer', actionAssetID.customerId);
       navigate(
         `/ncr/customers/${actionAssetID.customerId}/assets/${actionAssetID.AssetId}`
