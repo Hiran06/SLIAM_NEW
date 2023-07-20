@@ -84,13 +84,14 @@ const AssetActions: React.FC<AssetActionsProps> = ({
               <div className="action-atts">
                 {typeof item.data !== 'boolean'
                   ? item?.data?.map((action: any) => (
-                      <Alert
-                        className="action-missing"
-                        key={`${item.title}-${action}`}
-                        message={action}
-                        type="error"
-                        showIcon
-                      />
+                      <div className="col" key={`${item.title}-${action}`}>
+                        <Alert
+                          key={`${item.title}-${action}`}
+                          message={action}
+                          type="error"
+                          showIcon
+                        />
+                      </div>
                     ))
                   : // <Alert
                     //   className="action-missing"
