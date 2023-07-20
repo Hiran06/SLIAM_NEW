@@ -24,9 +24,10 @@ open class DevelopmentConfig {
     @Bean
     open fun assetService(
         @Autowired assetRepository: AssetRepository,
-        @Autowired siteRepository: SiteRepository
+        @Autowired siteRepository: SiteRepository,
+        @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository
     ): AssetService {
-        return StubAssetService(assetRepository, siteRepository)
+        return StubAssetService(assetRepository, siteRepository, assetClassServiceMapRepository)
     }
 
     @Bean

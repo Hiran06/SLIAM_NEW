@@ -17,13 +17,15 @@ open class CordaConfig {
         @Autowired assetRepository: AssetRepository,
         @Autowired customerRepository: CustomerRepository,
         @Autowired siteRepository: SiteRepository,
-        @Autowired contractRepository: ContractRepository
+        @Autowired contractRepository: ContractRepository,
+        @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository
     ): AssetService {
         return AssetServiceImpl(
             assetRepository = assetRepository,
             customerRepository = customerRepository,
             contractRepository = contractRepository,
             siteRepository = siteRepository,
+            assetClassServiceMapRepository = assetClassServiceMapRepository,
             ncrRpcConnection = nodeRPCConnection.ncrRpcConnection,
             customerRpcConnection = nodeRPCConnection.customerRpcConnection
         )

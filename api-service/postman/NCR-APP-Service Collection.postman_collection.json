@@ -1142,6 +1142,42 @@
 					"response": []
 				},
 				{
+					"name": "Get AssetClass-Services Mapping",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/asset-class-services-map?page=0&size=50&customerNbr=&assetClass=",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"asset-class-services-map"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "50"
+								},
+								{
+									"key": "customerNbr",
+									"value": ""
+								},
+								{
+									"key": "assetClass",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Propose Update Asset",
 					"event": [
 						{

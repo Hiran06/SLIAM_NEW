@@ -5,13 +5,11 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
-import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.ContractRepository
-import com.r3.ncr.api.repository.CustomerRepository
-import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
@@ -80,6 +78,8 @@ interface AssetService {
     fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String)
     fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean)
 
+    fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap>
+
 }
 
 class AssetServiceImpl(
@@ -87,6 +87,7 @@ class AssetServiceImpl(
     private val customerRepository: CustomerRepository,
     private val contractRepository: ContractRepository,
     private val siteRepository: SiteRepository,
+    private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
     private val ncrRpcConnection: CordaRPCConnection,
     private val customerRpcConnection: CordaRPCConnection
 ) : AssetService {
@@ -482,6 +483,10 @@ class AssetServiceImpl(
         assetRepository.updateFrozenStatus(assetId, frozenStatus)
     }
 
+    override fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap> {
+        return assetClassServiceMapRepository.findAll(CriteriaSpecBuilderUtil.buildAssetClassServiceSpecification(paramMap), pageable)
+    }
+
     private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
         val flow: FlowHandle<FlowResult<ContractState?>> = ncrRpcConnection.proxy.startFlowDynamic(
             ContractQueryFlows.GetContractByContractNbrAndModifier::class.java, contractNbr, contractModifier
@@ -503,7 +508,8 @@ class AssetServiceImpl(
 
 class StubAssetService(
     private val assetRepository: AssetRepository,
-    private val siteRepository: SiteRepository
+    private val siteRepository: SiteRepository,
+    private val assetClassServiceMapRepository: AssetClassServiceMapRepository
 ) : AssetService {
 
     companion object {
@@ -1030,6 +1036,10 @@ class StubAssetService(
 
     override fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean) {
         assetRepository.updateFrozenStatus(assetId, frozenStatus)
+    }
+
+    override fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap> {
+        return assetClassServiceMapRepository.findAll(CriteriaSpecBuilderUtil.buildAssetClassServiceSpecification(paramMap), pageable)
     }
 
 }

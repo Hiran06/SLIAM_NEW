@@ -300,4 +300,31 @@ class AssetController(
         }
     }
 
+    @GetMapping("/asset-class-services-map")
+    fun getAssetClassServices(
+        @RequestParam paramMap: MutableMap<String, String>,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "100") size: Int
+    ): ResponseEntity<Any?> {
+        logger.info("getting active asset list")
+        return try {
+            val pageable: Pageable = PageRequest.of(page, size)
+
+            if (isCustomerUser()) {
+                paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
+            }
+            val assetClassServicePage = assetService.listAssetClassServices(paramMap, pageable)
+
+            val headers = HttpHeaders()
+            headers.add("X-Total-Count", assetClassServicePage.totalElements.toString())
+            headers.add("X-PAGE-Count", assetClassServicePage.totalPages.toString())
+            ResponseEntity(assetClassServicePage.content, headers, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
 }
