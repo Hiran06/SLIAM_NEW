@@ -1488,6 +1488,25 @@
 					"response": []
 				},
 				{
+					"name": "Process All Persisted File",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/impex/import/process-import",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"process-import"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Get Upload Log Detail by Id",
 					"request": {
 						"method": "GET",

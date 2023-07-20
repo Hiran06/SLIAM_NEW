@@ -10,6 +10,7 @@ import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.loginId
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
+import com.r3.ncr.api.service.ImportExportService
 import com.r3.ncr.api.service.support.CachingService
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
@@ -138,6 +139,26 @@ open class ImportExportController(
         logger.info("AssetClass-Service Mapping import endpoint called. User has requested to upload file: $file.name")
         return try {
             executeImport(principal, FileType.AssetClassServiceMap, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.formatMessage()
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @GetMapping("/import/process-import")
+    open fun processAllPersistedImportBatchFile(
+        principal: Principal
+    ): ResponseEntity<Any> {
+        logger.info("Processing for all the imported & persisted files started")
+        return try {
+            publisher.publishProcessPersistedImportEvent()
+            ResponseEntity(FileUploadStatus.InProgress, HttpStatus.OK)
         } catch (e: Exception) {
             e.printStackTrace()
             return ResponseEntity(
@@ -344,8 +365,8 @@ open class ImportExportController(
                 action = FileImpexAction.UPLOAD
             )
         )
-        publisher.publishImportEvent(saveFile.id.toString(), importType)
-        cachingService.purgeAllCache()
+        logger.info("File[$importType] persisted successfully. LogId: " + saveFile.id)
+
         return ResponseEntity(
             ImportExecutionResponse(
                 status = FileUploadStatus.FilePersisted,

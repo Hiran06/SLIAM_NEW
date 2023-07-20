@@ -35,7 +35,7 @@ class BulkImportEventListener(
             summaryFile,
             event.fileLogId
         )
-        logger.info("File Import Execution Response: $executionResponse")
+        logger.info("File Import[${event.importFileType}] Execution Response: $executionResponse")
         fileUploadLogService.updateProgressStatus(
             event.fileLogId,
             FileUploadStatus.Completed,
