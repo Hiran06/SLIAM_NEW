@@ -264,7 +264,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
             </Button>
           );
         }
-        return <>Not Available</>;
+        return <>Not Currently Available</>;
       },
     },
   ];
@@ -323,6 +323,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
             columns={columns}
             loading={isLoading}
             dataSource={recentDownloads}
+            rowKey={(record) => record.id!}
             onChange={handleChange}
             pagination={{
               defaultPageSize: 5,

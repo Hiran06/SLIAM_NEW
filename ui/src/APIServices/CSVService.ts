@@ -16,7 +16,7 @@ export default class CSVService {
 
   static async getUploadLogs(page: number, size: number, filters?: string) {
     return axiosPrivate({
-      url: `/impex/import/logs?action=UPLOAD${filters ? `${filters}` : ''}`,
+      url: `/impex/import/logs?action=UPLOAD&${filters ? `${filters}` : ''}`,
       method: 'GET',
       params: {
         page,
@@ -27,7 +27,7 @@ export default class CSVService {
 
   static async getDownloadLogs(page: number, size: number, filters?: string) {
     return axiosPrivate({
-      url: `/impex/import/logs?action=DOWNLOAD${filters ? `${filters}` : ''}`,
+      url: `/impex/import/logs?action=DOWNLOAD&${filters ? `${filters}` : ''}`,
       method: 'GET',
       params: {
         page,
@@ -46,6 +46,13 @@ export default class CSVService {
   static async downloadExecutionSummary(jobId: string) {
     return axiosPrivate({
       url: `/impex/import/logs/${jobId}/summaryfile`,
+      method: 'GET',
+    });
+  }
+
+  static async processUploads() {
+    return axiosPrivate({
+      url: `/impex/import/process-import`,
       method: 'GET',
     });
   }
