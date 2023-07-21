@@ -140,7 +140,8 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
                 ContractDto(
                     id = it.id,
                     contractNbr = it.contractNbr,
-                    contractModifier = it.contractModifier
+                    contractModifier = it.contractModifier,
+                    status = it.status
                 )
             )
         } ?: emptyList(),
