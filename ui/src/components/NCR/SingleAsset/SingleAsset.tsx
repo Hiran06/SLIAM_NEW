@@ -201,11 +201,7 @@ const SingleAsset = () => {
   };
 
   return (
-    <Row
-      gutter={20}
-      className="h-full"
-      style={{ display: 'flex', flexWrap: 'wrap' }}
-    >
+    <Row gutter={20} className="h-full">
       {contextHolder}
       <Col xs={24} xl={24}>
         <div className="asset-cta-toolbar">

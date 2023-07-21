@@ -75,175 +75,9 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
     () => AssetService.getAssetHistory(singleAsset.id, page, pageSize)
   );
 
-  const tableChange = (pagination: any) => {
-    setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
-  };
-
   const onChange = (key: string | string[]) => {
     console.log(key);
   };
-
-  function formatDateTime(dateTimeString: any) {
-    const dateTime = new Date(dateTimeString);
-
-    const month = String(dateTime.getMonth() + 1).padStart(2, '0');
-    const day = String(dateTime.getDate()).padStart(2, '0');
-    const year = dateTime.getFullYear();
-    const time = dateTime.toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
-
-    const formattedDate = `${month}/${day}/${year}`;
-    const sortableTime = dateTime.getTime();
-
-    return { date: formattedDate, sortableTime, time };
-  }
-
-  const columns: ColumnsType<ActionType> = [
-    {
-      title: 'Action Owner',
-      dataIndex: 'actionOwner',
-      key: 'actionOwner',
-    },
-    {
-      title: 'Contract Update',
-      dataIndex: 'contractUpdated',
-      key: 'contractUpdated',
-      render: (text, { contractUpdated }) => {
-        let color = 'green';
-        if (contractUpdated === true) {
-          color = 'purple';
-          text = 'Contract Updated';
-        } else {
-          color = 'default';
-          text = '-';
-        }
-
-        return (
-          <Tag color={color} key={text} style={{ textTransform: 'capitalize' }}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Location Update',
-      dataIndex: 'locationUpdated',
-      key: 'locationUpdated',
-      render: (text, { locationUpdated }) => {
-        let color = 'green';
-        if (locationUpdated === true) {
-          color = 'purple';
-          text = 'Auto Moved';
-        } else {
-          color = 'default';
-          text = '-';
-        }
-
-        return (
-          <Tag color={color} key={text} style={{ textTransform: 'capitalize' }}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Owner Update',
-      dataIndex: 'ownerUpdated',
-      key: 'ownerUpdated',
-      render: (text, { ownerUpdated }) => {
-        let color = 'green';
-        if (ownerUpdated === true) {
-          color = 'purple';
-          text = 'Owner Updated';
-        } else {
-          color = 'default';
-          text = '-';
-        }
-
-        return (
-          <Tag color={color} key={text} style={{ textTransform: 'capitalize' }}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Entitlement Update',
-      dataIndex: 'serviceUpdated',
-      key: 'serviceUpdated',
-      render: (text, { serviceUpdated }) => {
-        let color = 'green';
-        if (serviceUpdated) {
-          color = 'purple';
-          text = 'Entitlement Updated';
-        } else {
-          color = 'default';
-          text = '-';
-        }
-
-        return (
-          <Tag color={color} key={text} style={{ textTransform: 'capitalize' }}>
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Status',
-      dataIndex: 'status',
-      key: 'status',
-      render: (text, { status }) => {
-        let color = 'green';
-        if (status === 'Rejected') {
-          color = 'volcano';
-        }
-        // if (status === 'PendingApproval') {
-        //   color = 'yellow';
-        //   text = 'Pending Approval';
-        // }
-        if (status === 'serviceChange') {
-          color = 'green';
-        }
-        if (status === 'Initialized') {
-          color = 'blue';
-        }
-        return (
-          <Tag
-            color={color}
-            key={status}
-            style={{ textTransform: 'capitalize' }}
-          >
-            {text}
-          </Tag>
-        );
-      },
-    },
-    {
-      title: 'Updated At',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
-      sortDirections: ['descend', 'ascend'],
-      render: (time: any) => {
-        const formattedDateTime = formatDateTime(time);
-        return formattedDateTime.date;
-      },
-      sorter: (a: any, b: any) => a.updatedAt! - b.updatedAt!,
-    },
-  ];
-
-  // const historyChanges = (historyChangesObject: any) => {
-  //   // search through object and return the key that has a value of true and return list item
-  //   const historyChangesArray = Object.keys(historyChangesObject).map((key) => {
-  //     if (historyChangesObject[key] === false) {
-  //       return <li key={key}>{key}</li>;
-  //     }
-  //   });
-  //   return historyChangesArray;
-  // };
 
   const historyStatus = (status: any) => {
     if (status === 'Initialized') {
@@ -437,34 +271,16 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
                   color="#000000d9"
                   dot={<ClockCircleOutlined style={{ fontSize: '16px' }} />}
                 >
-                  <strong>Date:</strong>{' '}
-                  <Tag color="default">
-                    {convertDate(historyItem.updatedAt)}
-                  </Tag>
-                </Timeline.Item>
-                <Timeline.Item
-                  color="#000000d9"
-                  dot={<FormOutlined style={{ fontSize: '16px' }} />}
-                >
                   <strong>Updated By:</strong>{' '}
                   <Tag color="default">{historyItem.evolvedBy}</Tag>
+                  <strong>Date:</strong>{' '}
+                  <Tag color="default">
+                    {convertDate(historyItem.updatedAt)} -{' '}
+                  </Tag>
                 </Timeline.Item>
               </Timeline>
             ))}
           </List>
-          {/* <Table
-            columns={columns}
-            rowKey={(record) => record.historyStateId!}
-            dataSource={assetHistory?.data}
-            onChange={handleChange}
-            loading={isLoading}
-            pagination={{
-              defaultPageSize: 10,
-              total: Number(assetHistory?.headers['x-total-count']),
-              pageSizeOptions: ['10', '20', '50', '100'],
-              showSizeChanger: true,
-            }}
-          /> */}
         </Card>
       </Col>
     </Row>

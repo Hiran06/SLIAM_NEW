@@ -39,16 +39,9 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
   const [total, setTotal] = useState('0');
-  const [filters, setFilters] = useState<any>('fileType=complete_extract');
   const [api, contextHolder] = notification.useNotification();
-
   const [currentRequests, setCurrentRequests] = useState<any>([]);
-  const [disableRequest, setDisableRequest] = useState(false);
   const [requestId, setRequestId] = useState<any>('');
-  const [disableRequestTime, setDisableRequestTime] = useState('');
-  const [sync, setSync] = useState(false);
-
-  const queryClient = useQueryClient();
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -62,33 +55,13 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
     });
   };
 
-  const blockRequest = () => {
-    const now = new Date();
-    const time = now.getTime();
-    const expireTime = time + 3600000;
-    now.setTime(expireTime);
-    document.cookie = `cookie=ok;expires=${now.toUTCString()};path=/`;
-    setDisableRequestTime(`${now.toLocaleString()}`);
-  };
-  const checkCookieExists = (name: string) => {
-    const match = document.cookie.match(name);
-    if (match) {
-      setDisableRequest(true);
-      blockRequest();
-      setTimeout(() => {
-        setDisableRequest(false);
-      }, 60000);
-    }
-  };
-
   const {
     data: recentDownloads,
     isLoading,
     refetch: recallRecentDownloads,
-  } = useQuery(['recentDownloads', page, pageSize, filters], () =>
-    CSVService.getDownloadLogs(page, pageSize, filters)
+  } = useQuery(['recentDownloads', page, pageSize], () =>
+    CSVService.getDownloadLogs(page, pageSize, '&fileType=complete_extract')
       .then((response) => {
-        checkCookieExists('cookie');
         setTotal(response.headers['x-total-count']);
         return response.data.filter((log: LogType) => {
           return log.id !== requestId.logId;
@@ -107,9 +80,6 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
       .then((response) => {
         setCurrentRequests([response.data]);
         setRequestId(response.data.logId);
-        setDisableRequest(true);
-        checkCookieExists('cookie');
-        blockRequest();
         recallRecentDownloads();
         openNotificationWithIcon(
           'success',
@@ -159,10 +129,6 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   useEffect(() => {
     recallRecentDownloads();
   }, [tab]);
-
-  useEffect(() => {
-    checkCookieExists('cookie');
-  }, [page, pageSize, filters, currentRequests]);
 
   const columns: ColumnsType<LogType> = [
     {
@@ -290,30 +256,21 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
             </div>
           )}
           <div>
-            <Tooltip
-              title={`${
-                disableRequest
-                  ? `'New requests disabled till ${disableRequestTime}'`
-                  : 'Request extract'
-              }`}
+            <Button
+              onClick={() => requestExtract()}
+              className="download-item"
+              type="link"
             >
-              <Button
-                onClick={() => requestExtract()}
-                className="download-item"
-                type="link"
-                disabled={disableRequest}
-              >
-                <div className="icon-box">
-                  <FileTextOutlined />
-                </div>
-                <div className="icon-data">
-                  <h3>SLiAM Data Extract</h3>
-                </div>
-                <div className="icon-download">
-                  <SwapOutlined />
-                </div>
-              </Button>
-            </Tooltip>
+              <div className="icon-box">
+                <FileTextOutlined />
+              </div>
+              <div className="icon-data">
+                <h3>SLiAM Data Extract</h3>
+              </div>
+              <div className="icon-download">
+                <SwapOutlined />
+              </div>
+            </Button>
           </div>
         </Card>
       </Col>

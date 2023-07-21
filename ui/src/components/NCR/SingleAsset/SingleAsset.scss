@@ -4,6 +4,10 @@
   background: #ffffff;
   border: none;
   flex-wrap: wrap;
+  @media (max-width: 1200px) {
+    display: flex;
+    column-gap: 1rem;
+  }
   span {
     font-weight: bold;
   }
@@ -15,11 +19,6 @@
 .asset-cta-toolbar {
   margin-bottom: 1rem;
   flex-wrap: wrap;
-  // background-color: #fff;
-  // padding: 0.5rem;
-  // border: 1px solid #2c9912;
-  // border-radius: 5px;
-  // box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
   .asset-action-buttons {
     display: flex;
     justify-content: flex-end;
