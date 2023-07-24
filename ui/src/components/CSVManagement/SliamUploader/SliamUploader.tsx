@@ -528,7 +528,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             <>
               <div className="alert-download">
                 <Alert
-                  message="Files will be processed in the background once 'Data Sync' button has been clicked. You can view the status updates in the uploads table."
+                  message="Files will be processed in the background once 'Sync Data' button has been clicked. You can view the status updates in the uploads table."
                   type="info"
                   showIcon
                 />

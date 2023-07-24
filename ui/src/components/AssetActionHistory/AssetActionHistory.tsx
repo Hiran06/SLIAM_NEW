@@ -161,12 +161,12 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
                         <Tag color="purple">Manual</Tag>
                       )}
                     </span>
-                    {historyItem.site?.ncrSiteId !== undefined ? (
+                    {historyItem.previousSite?.ncrSiteId !== undefined ? (
                       <p>
                         {' '}
                         <span>
                           <strong>NCR Id: </strong>
-                          {historyItem.site?.ncrSiteId}
+                          {historyItem.previousSite?.ncrSiteId}
                         </span>
                         <br />
                       </p>

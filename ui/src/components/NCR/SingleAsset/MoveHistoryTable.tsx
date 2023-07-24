@@ -65,6 +65,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
     }
     if (pastTableData) {
       for (let i = 0; i < pastTableData?.length; i += 1) {
+        newTableData.push(pastTableData[i].previousSite!);
         newTableData.push(pastTableData[i].site!);
       }
     }
@@ -118,11 +119,14 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Move Date',
-      dataIndex: 'updatedAt',
-      key: 'updatedAt',
+      title: 'Scan Date',
+      dataIndex: 'lastScannedTimeStamp',
+      key: 'lastScannedTimeStamp',
       render: (text) => {
-        return convertDate(text);
+        if (text !== undefined) {
+          return convertDate(text);
+        }
+        return 'No data';
       },
     },
   ];
