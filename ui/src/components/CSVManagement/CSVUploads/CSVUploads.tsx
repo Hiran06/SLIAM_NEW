@@ -198,7 +198,6 @@ const CSVUploads = () => {
       dataIndex: 'progressStatus',
       key: 'progressStatus',
       render: (_, record) => {
-        console.log(record, 'record');
         let color = 'green';
         let text;
         if (record.progressStatus === 'FilePersisted') {
@@ -292,8 +291,7 @@ const CSVUploads = () => {
       dataIndex: 'uploadedAt',
       key: 'uploadedAt',
       render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
+        return convertDate(time);
       },
     },
 

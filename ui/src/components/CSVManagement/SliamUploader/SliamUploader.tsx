@@ -29,6 +29,7 @@ import CSVService from '../../../APIServices/CSVService';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
+import { convertDate } from '../../../utils/ConvertDate';
 
 interface Props {
   sliam?: boolean;
@@ -256,7 +257,7 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
     ['recentUploads', page, pageSize, filters],
     () => CSVService.getUploadList(page, pageSize, filters)
   );
-  const convertDate = (d: string) => {
+  const convertDateHere = (d: string) => {
     const p = d.split('/');
     return +(p[2] + p[1] + p[0]);
   };
@@ -267,7 +268,6 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       dataIndex: 'progressStatus',
       key: 'progressStatus',
       render: (_, record) => {
-        console.log(record, 'record');
         let color = 'green';
         let text;
         if (record.progressStatus === 'FilePersisted') {
@@ -376,10 +376,10 @@ const SliamUploader: React.FC<Props> = ({ sliam }) => {
       responsive: ['xxl'],
       sortDirections: ['descend', 'ascend'],
       render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
+        return convertDate(time);
       },
-      sorter: (a, b) => convertDate(a.uploadedAt!) - convertDate(b.uploadedAt!),
+      sorter: (a, b) =>
+        convertDateHere(a.uploadedAt!) - convertDateHere(b.uploadedAt!),
     },
     {
       title: 'Execution Summary',
