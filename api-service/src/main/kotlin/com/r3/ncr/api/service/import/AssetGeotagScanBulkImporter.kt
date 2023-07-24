@@ -11,6 +11,7 @@ import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.import.AssetGeotagScanBulkImporter.AssetGeoTagScanHeader.*
@@ -31,6 +32,7 @@ import java.time.LocalDateTime
 
 @Component
 class AssetGeotagScanBulkImporter(
+    private val fileUploadLogRepository: FileUploadLogRepository,
     private val assetRepository: AssetRepository,
     private val siteRepository: SiteRepository,
     private val assetAuditService: AssetAuditService
@@ -112,7 +114,13 @@ class AssetGeotagScanBulkImporter(
                                 }
 
                                 val totalCount = successCount + failedCount
-                                if(totalCount % 200 == 0){
+                                if (totalCount % 200 == 0) {
+                                    fileUploadLogRepository.updateProgressStatus(
+                                        fileId = fileId,
+                                        progressStatus = FileUploadStatus.InProgress,
+                                        successCount = successCount,
+                                        failedCount = failedCount
+                                    )
                                     logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
                             } catch (e: Exception) {

@@ -10,6 +10,7 @@ import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.AssetInstallBaseExtractBulkImporter.AssetInstallBaseHeader.*
@@ -32,6 +33,7 @@ import java.util.*
 
 @Component
 class AssetInstallBaseExtractBulkImporter(
+    private val fileUploadLogRepository: FileUploadLogRepository,
     private val assetService: AssetService,
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
@@ -138,7 +140,13 @@ class AssetInstallBaseExtractBulkImporter(
                                 }
 
                                 val totalCount = successCount + failedCount
-                                if(totalCount % 50 == 0){
+                                if (totalCount % 50 == 0) {
+                                    fileUploadLogRepository.updateProgressStatus(
+                                        fileId = fileId,
+                                        progressStatus = FileUploadStatus.InProgress,
+                                        successCount = successCount,
+                                        failedCount = failedCount
+                                    )
                                     logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
                             } catch (e: Exception) {
@@ -182,7 +190,7 @@ class AssetInstallBaseExtractBulkImporter(
                     fieldName = "Item",
                     maxLen = ProductIdValidation.maxLength,
                     minLen = ProductIdValidation.minLength
-                ),assetRecord.serialNbr.validate(
+                ), assetRecord.serialNbr.validate(
                     fieldName = "Serial Nbr",
                     maxLen = SerialNbrValidation.maxLength,
                     minLen = SerialNbrValidation.minLength

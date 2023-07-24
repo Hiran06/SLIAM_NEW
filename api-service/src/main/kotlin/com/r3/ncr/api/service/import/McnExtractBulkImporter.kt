@@ -32,6 +32,7 @@ import java.util.*
 
 @Component
 class McnExtractBulkImporter(
+    private val fileUploadLogRepository: FileUploadLogRepository,
     private val contractService: ContractService,
     private val contractRepository: ContractRepository,
     private val customerRepository: CustomerRepository,
@@ -147,7 +148,10 @@ class McnExtractBulkImporter(
                                         contract = contractRepository.findByContractNbrAndContractModifier(
                                             contractRecord.contractNbr!!, contractRecord.contractModifier!!
                                         )?.copy(
-                                            status = enumValueOfOrNull(contractRecord.contractStatus, ContractStatus.OTHER),
+                                            status = enumValueOfOrNull(
+                                                contractRecord.contractStatus,
+                                                ContractStatus.OTHER
+                                            ),
                                             fileId = fileId,
                                             recent = true,
                                             updatedBy = modifiedBy,
@@ -175,7 +179,10 @@ class McnExtractBulkImporter(
 
                                     val entitlement = Entitlement(
                                         serviceNbr = contractRecord.serviceNbr,
-                                        serviceStatus = enumValueOfOrNull(contractRecord.serviceStatus, com.r3.ncr.api.model.enum.ServiceStatus.OTHER),
+                                        serviceStatus = enumValueOfOrNull(
+                                            contractRecord.serviceStatus,
+                                            com.r3.ncr.api.model.enum.ServiceStatus.OTHER
+                                        ),
                                         createdBy = modifiedBy,
                                         updatedBy = modifiedBy,
                                         terminationDate = if (!serviceTerminationDate.isNullOrBlank()) serviceTerminationDate.toLocalDateTime()
@@ -215,6 +222,12 @@ class McnExtractBulkImporter(
                                 }
                                 val totalCount = successCount + failedCount
                                 if (totalCount % 500 == 0) {
+                                    fileUploadLogRepository.updateProgressStatus(
+                                        fileId = fileId,
+                                        progressStatus = FileUploadStatus.InProgress,
+                                        successCount = successCount,
+                                        failedCount = failedCount
+                                    )
                                     logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
                             } catch (e: Exception) {
