@@ -20,7 +20,6 @@ interface FileUploadLogService {
     fun listFile(paramMap: Map<String, String>, pageable: Pageable): Page<FileUploadLog>
     fun loadFileAsResource(fileId: String):Resource?
     fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long, summaryChecksum: String)
-    fun findPersistedImportFiles(fileType: FileType): List<FileUploadLog>
 
 }
 
@@ -48,10 +47,6 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
 
     override fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long, summaryChecksum: String) {
         fileUploadLogRepository.updateProgressStatus(fileId, progressStatus, successCount, failedCount, executionTime, summaryChecksum)
-    }
-
-    override fun findPersistedImportFiles(fileType: FileType): List<FileUploadLog> {
-        return fileUploadLogRepository.findByFileTypeAndProgressStatus(fileType, FileUploadStatus.FilePersisted)
     }
 
 }
