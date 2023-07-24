@@ -223,6 +223,10 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
           color = 'gold';
           text = 'In Progress';
         }
+        if (record.progressStatus === 'InProcessQueue') {
+          color = 'blue';
+          text = 'In Queue';
+        }
         if (record.progressStatus === 'Completed') {
           color = 'green';
           text = 'Completed';

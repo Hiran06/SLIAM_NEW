@@ -118,6 +118,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     { id: 'FilePersisted', value: 'Accepted' },
     { id: 'NonStarted', value: 'Non Started' },
     { id: 'InProgress', value: 'In Progress' },
+    { id: 'InProcessQueue', value: 'In Queue' },
     { id: 'Completed', value: 'Completed' },
     { id: 'Aborted', value: 'Aborted' },
     { id: 'Paused', value: 'Paused' },
@@ -175,6 +176,8 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         refetchRecentUploads();
         setInProgress(false);
       } else if (status === 'error') {
+        refetchRecentUploads();
+        setInProgress(false);
         message.error(`${info.file.name} file upload failed.`);
       }
     },
@@ -231,9 +234,10 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           color = 'darkGray';
           text = 'Not Started';
         }
-        if (record.progressStatus === 'InProgress') {
-          color = 'gold';
-          text = 'In Progress';
+
+        if (record.progressStatus === 'InProcessQueue') {
+          color = 'blue';
+          text = 'In Queue';
         }
         if (record.progressStatus === 'Completed') {
           color = 'green';
