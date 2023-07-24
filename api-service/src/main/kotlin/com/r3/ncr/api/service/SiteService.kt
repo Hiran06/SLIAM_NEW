@@ -106,7 +106,7 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
     override fun verifySiteAddress(site: Site){
         try {
             if(site.latitude.isNullOrBlank() || site.longitude.isNullOrBlank()) {
-                AssetAuditServiceImpl.logger.info("Site [${site.ncrSiteId}] Latitude or Longitude is empty")
+                logger.info("Site [${site.ncrSiteId}] Latitude or Longitude is empty")
                 siteRepository.setSiteStatus(site.id!!, SiteStatus.NoGeoTag)
             }
 

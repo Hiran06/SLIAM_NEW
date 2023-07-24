@@ -102,6 +102,7 @@ object UpdateAssetFlow {
                 if (locationUpdated) {
                     outputAssetState = outputAssetState.copy(
                         autoMoved = assetData.autoMoved,
+                        lastScannedTimeStamp = assetData.lastScannedTimeStamp,
                         previousSiteNbr = inputAssetState.siteId,
                         siteId = assetData.siteId
                     )

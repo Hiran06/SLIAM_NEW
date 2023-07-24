@@ -317,7 +317,7 @@ class StubContractService(
         )
 
         addToHistory(UUID.fromString(contractId), contractHistoryDto)
-        contractRepository.saveAndFlush(contract.copy(id = contractId, ledgerId = contractId))
+        contractRepository.save(contract.copy(id = contractId, ledgerId = contractId))
         updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
         return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), contract.status!!)
     }

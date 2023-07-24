@@ -21,18 +21,21 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         val inputCriteria = VaultCustomQueryCriteria(
             NcrSchemaV1.PersistentContract::id.equal(UUID.fromString(contractId))
         )
-
-        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria).states.map { it.state.data }.singleOrNull()
+        val unConsumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
+        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria and unConsumedCriteria).states.map { it.state.data }
+            .singleOrNull()
     }
 
     fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractState? {
         val inputCriteria = VaultCustomQueryCriteria(
             NcrSchemaV1.PersistentContract::contractNbr.equal(contractNbr)
-        ).and(VaultCustomQueryCriteria(
-            NcrSchemaV1.PersistentContract::contractModifier.equal(contractModifier)
-        ))
-
-        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria).states.map { it.state.data }.singleOrNull()
+        ).and(
+            VaultCustomQueryCriteria(
+                NcrSchemaV1.PersistentContract::contractModifier.equal(contractModifier)
+            )
+        )
+        val unConsumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
+        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria and unConsumedCriteria).states.map { it.state.data }.singleOrNull()
     }
 
     fun findAllByFilter(
@@ -114,7 +117,8 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         filterMap: Map<String, String>,
         pageSpecification: PageSpecification
     ): Vault.Page<ContractState> {
-        var criteria: QueryCriteria = VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::id.equal(UUID.fromString(contractId)))
+        var criteria: QueryCriteria =
+            VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::id.equal(UUID.fromString(contractId)))
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {

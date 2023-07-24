@@ -11,13 +11,10 @@ import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
-import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.*
 import com.r3.ncr.cordapp.flows.asset.*
-import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
 import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
-import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.util.Parties
@@ -32,6 +29,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -75,7 +73,7 @@ interface AssetService {
         assetId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<AssetHistoryDto>
 
-    fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String)
+    fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String, scanTimeStamp: LocalDate)
     fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean)
 
     fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap>
@@ -452,11 +450,15 @@ class AssetServiceImpl(
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code) {
-            val results = flowResult.result?.states?.map {
-                val siteDto = if(!it.state.data.siteId.isNullOrBlank()){
-                    siteRepository.findByNcrSiteId(it.state.data.siteId!!)?.toSiteDto()
-                }else null
-                it.state.data.toAssetHistoryDto(siteDto)
+            val results = flowResult.result?.states?.map { assetState ->
+                val siteDto = if (!assetState.state.data.siteId.isNullOrBlank()) {
+                    siteRepository.findByNcrSiteId(assetState.state.data.siteId!!)?.toSiteDto()
+                } else null
+
+                val prevSiteDto = if (!assetState.state.data.previousSiteNbr.isNullOrBlank()) {
+                    siteRepository.findByNcrSiteId(assetState.state.data.previousSiteNbr!!)?.toSiteDto()
+                } else null
+                assetState.state.data.toAssetHistoryDto(assetState.ref.let{it.txhash.toString()+"-"+it.index}, siteDto, prevSiteDto)
             } ?: emptyList()
             PageImpl<AssetHistoryDto>(results, pageable, flowResult.result?.totalStatesAvailable ?: 0L)
         } else {
@@ -466,10 +468,11 @@ class AssetServiceImpl(
         }
     }
 
-    override fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String) {
+    override fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String, scanTimeStamp: LocalDate) {
         val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
         if (assetOptional.isPresent) {
-            val modifiedAsset = assetOptional.get().copy(site = newSite, autoMoved = true, updatedBy = modifiedBy)
+            val modifiedAsset = assetOptional.get()
+                .copy(site = newSite, autoMoved = true, updatedBy = modifiedBy, lastScannedTimeStamp = scanTimeStamp)
             onLedgerAssetCreateUpdate(
                 modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
                 modifiedAsset
@@ -484,7 +487,11 @@ class AssetServiceImpl(
     }
 
     override fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap> {
-        return assetClassServiceMapRepository.findAll(CriteriaSpecBuilderUtil.buildAssetClassServiceSpecification(paramMap), pageable)
+        return assetClassServiceMapRepository.findAll(
+            CriteriaSpecBuilderUtil.buildAssetClassServiceSpecification(
+                paramMap
+            ), pageable
+        )
     }
 
     private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
@@ -562,7 +569,7 @@ class StubAssetService(
             actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name(),
             atDestination = assetDto.atDestination,
             updatedAt = LocalDateTime.now(),
-            evolvedBy = assetDto.updatedBy!!,
+            evolvedBy = assetDto.updatedBy,
             assetId = assetId.toString(),
             createdAt = LocalDateTime.now(),
             retired = assetDto.retired,
@@ -581,6 +588,10 @@ class StubAssetService(
         val historyList = assetHistoryMap[assetId] ?: mutableListOf()
         historyList.add(assetHistoryDto)
         assetHistoryMap[assetId] = historyList
+    }
+
+    private fun getLastHistory(assetId: UUID): AssetHistoryDto? {
+        return assetHistoryMap[assetId]?.last()
     }
 
     private fun isValidCustomerSite(siteId: String, customerId: String): Boolean {
@@ -808,7 +819,7 @@ class StubAssetService(
                 val assetUpdated = assetRepository.getOne(assetId)
                 val assetHistoryDto = AssetHistoryDto(
                     historyStateId = UUID.randomUUID().toString(),
-                    services = if (serviceUpdated) proposal.services else null,
+                    services = if (serviceUpdated) proposal.services else emptyList(),
                     actionOwner = (if (isCustomerInitiated) Parties.CLIENT else Parties.NCR).getX500Name().toString(),
                     status = assetUpdated.status!!,
                     updatedAt = LocalDateTime.now(),
@@ -874,64 +885,108 @@ class StubAssetService(
                 AssetStatus.Initialized
             }
 
-        var locationUpdated = false
-        var contractUpdated = false
-        var serviceUpdated = false
-        var ownerUpdated = false
-        var atDestination = false
-        var site: SiteDto? = modifiedAsset.site?.toSiteDto()
-        var softwareKeyId: String? = null
-        var customer: CustomerDto? = modifiedAsset.customer?.toCustomerDto()
+        val site = assetData.siteId?.let { siteRepository.findByNcrSiteId(assetData.siteId!!)?.toSiteDto() }
+        val customer = modifiedAsset.customer?.toCustomerDto()
 
         val assetId = modifiedAsset.id ?: UUID.randomUUID().toString()
+        val oldAssetHistoryDto = getLastHistory(UUID.fromString(assetId))
 
-        val oldAssetOptional: Optional<Asset> = assetRepository.findById(assetId)
-        if (oldAssetOptional.isPresent) {
-            val oldAsset = oldAssetOptional.get()
-            locationUpdated = oldAsset.site?.id != modifiedAsset.site?.id
+        val assetHistoryDto = if (oldAssetHistoryDto != null) {
+            val locationUpdated = oldAssetHistoryDto.site?.id != assetData.siteId
 
-            contractUpdated =
-                modifiedAsset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier } != oldAsset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier }
+            val contractUpdated = assetData.isContractUpdate && (
+                    modifiedAsset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier } != oldAssetHistoryDto.contracts?.firstOrNull()
+                        .let { contractUniqueId ->
+                            contractUniqueId?.contractNbr + "-" + contractUniqueId?.contractModifier
+                        }
+                    )
 
-            serviceUpdated = !(modifiedAsset.entitlements.map { it.serviceNbr }
-                .toList() equalsIgnoreOrder oldAsset.entitlements.map { it.serviceNbr }.toList())
+            val serviceUpdated = assetData.isServiceUpdate && !(modifiedAsset.entitlements.map { it.serviceNbr!! }
+                .toList().distinct() equalsIgnoreOrder oldAssetHistoryDto.services.distinct())
 
-            ownerUpdated = modifiedAsset.customer?.id != oldAsset.customer?.id
+            val ownerUpdated = assetData.customerId != oldAssetHistoryDto.customer?.id
+            val otherUpdated = assetData.softwareKeyId != oldAssetHistoryDto.softwareKeyId
 
-            atDestination =
-                if (modifiedAsset.atDestination != oldAsset.atDestination) modifiedAsset.atDestination else oldAsset.atDestination
-            site = if (locationUpdated) modifiedAsset.site?.toSiteDto() else oldAsset.site?.toSiteDto()
+            var assetHistoryDto = oldAssetHistoryDto.copy(
+                historyStateId = UUID.randomUUID().toString(),
+                services = if (serviceUpdated) modifiedAsset.entitlements.map { it.serviceNbr!! } else emptyList(),
+                actionOwner = Parties.NCR.getX500Name().toString(),
+                status = status,
+                updatedAt = LocalDateTime.now(),
+                atDestination = assetData.atDestination,
+                softwareKeyId = assetData.softwareKeyId,
+                ownerUpdated = ownerUpdated,
+                otherUpdated = otherUpdated,
+                evolvedBy = assetData.evolvedBy
+            )
 
-            softwareKeyId =
-                if (modifiedAsset.softwareKeyId != oldAsset.softwareKeyId) modifiedAsset.softwareKeyId else null
+            if (ownerUpdated) {
+                val updatedServices = if (assetData.isServiceUpdate) assetData.services.distinct() else emptyList()
+                val contracts = if (assetData.isContractUpdate) assetData.contracts.distinct() else emptyList()
 
-            customer = if (ownerUpdated) modifiedAsset.customer?.toCustomerDto() else oldAsset.customer?.toCustomerDto()
-        }
-
-        val assetHistoryDto = AssetHistoryDto(
-            historyStateId = UUID.randomUUID().toString(),
-            services = if (serviceUpdated) modifiedAsset.entitlements.map { it.serviceNbr!! } else null,
-            actionOwner = Parties.NCR.getX500Name().toString(),
-            status = status,
-            updatedAt = LocalDateTime.now(),
-            contracts = if (contractUpdated) modifiedAsset.latestActiveContract?.let {
-                ContractUniqueId(
-                    it.contractNbr!!,
-                    it.contractModifier!!
+                assetHistoryDto = assetHistoryDto.copy(
+                    customer = CustomerDto(customerNbr = assetData.customerId),
+                    site = site,
+                    previousCustomerNbr = assetHistoryDto.customer?.customerNbr,
+                    previousSite = assetHistoryDto.site,
+                    services = updatedServices,
+                    addedServices = emptyList(),
+                    removedServices = emptyList(),
+                    contracts = contracts
                 )
+            } else {
+
+                if (locationUpdated) {
+                    assetHistoryDto = assetHistoryDto.copy(
+                        autoMoved = assetData.autoMoved,
+                        site = Site(ncrSiteId = assetData.siteId).toSiteDto(),
+                        lastScannedTimeStamp = assetData.lastScannedTimeStamp,
+                        previousSite = oldAssetHistoryDto.site
+                    )
+                }
+
+                if (serviceUpdated) {
+                    assetHistoryDto = assetHistoryDto.copy(
+                        services = assetData.services.distinct(),
+                        addedServices = assetData.services.distinct() - oldAssetHistoryDto.services.toSet(),
+                        removedServices = oldAssetHistoryDto.services.distinct() - assetData.services.toSet()
+                    )
+                }
+
+                if (contractUpdated) {
+                    assetHistoryDto = assetHistoryDto.copy(
+                        contracts = assetData.contracts.distinct()
+                    )
+                }
             }
-                ?.let { listOf(it) } else null,
-            atDestination = atDestination,
-            site = site,
-            customer = customer,
-            softwareKeyId = softwareKeyId,
-            locationUpdated = locationUpdated,
-            contractUpdated = contractUpdated,
-            serviceUpdated = serviceUpdated,
-            ownerUpdated = ownerUpdated,
-            autoMoved = assetData.autoMoved,
-            evolvedBy = modifiedAsset.updatedBy
-        )
+
+            assetHistoryDto
+        } else {
+            val previousSiteDto = modifiedAsset.previousSiteNbr?.let { siteNbr ->
+                siteRepository.findByNcrSiteId(siteNbr)?.toSiteDto()
+            }
+
+            AssetHistoryDto(
+                historyStateId = UUID.randomUUID().toString(),
+                services = assetData.services,
+                actionOwner = Parties.NCR.getX500Name().toString(),
+                status = status,
+                updatedAt = LocalDateTime.now(),
+                contracts = assetData.contracts,
+                atDestination = assetData.atDestination,
+                site = site,
+                previousSite = previousSiteDto,
+                customer = customer,
+                softwareKeyId = assetData.softwareKeyId,
+                locationUpdated = false,
+                contractUpdated = false,
+                serviceUpdated = false,
+                ownerUpdated = false,
+                autoMoved = assetData.autoMoved,
+                evolvedBy = assetData.evolvedBy,
+                lastScannedTimeStamp = assetData.lastScannedTimeStamp
+            )
+        }
 
         addToHistory(UUID.fromString(assetId), assetHistoryDto)
         assetRepository.save(modifiedAsset.copy(id = assetId, status = status))
@@ -1019,12 +1074,12 @@ class StubAssetService(
         return PageImpl<AssetHistoryDto>(pageElements, pageable, pageElements.count().toLong())
     }
 
-    override fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String) {
+    override fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String, scanTimeStamp: LocalDate) {
         val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
         if (assetOptional.isPresent) {
             siteRepository.setSiteStatus(newSite.id!!, SiteStatus.Verified)
             val modifiedAsset = assetOptional.get()
-                .copy(site = newSite, autoMoved = true, updatedBy = modifiedBy)
+                .copy(site = newSite, autoMoved = true, updatedBy = modifiedBy, lastScannedTimeStamp = scanTimeStamp)
             onLedgerAssetCreateUpdate(
                 modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
                 modifiedAsset
@@ -1039,7 +1094,11 @@ class StubAssetService(
     }
 
     override fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap> {
-        return assetClassServiceMapRepository.findAll(CriteriaSpecBuilderUtil.buildAssetClassServiceSpecification(paramMap), pageable)
+        return assetClassServiceMapRepository.findAll(
+            CriteriaSpecBuilderUtil.buildAssetClassServiceSpecification(
+                paramMap
+            ), pageable
+        )
     }
 
 }

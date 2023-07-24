@@ -24,7 +24,9 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
             NcrSchemaV1.PersistentAsset::id.equal(UUID.fromString(assetId))
         )
 
-        return serviceHub.vaultService.queryBy<AssetState>(inputCriteria).states.map { it.state.data }.singleOrNull()
+        val unConsumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
+
+        return serviceHub.vaultService.queryBy<AssetState>(inputCriteria and unConsumedCriteria).states.map { it.state.data }.singleOrNull()
     }
 
     fun getAssetProposalByAssetId(assetId: String): List<AssetProposalState> {
@@ -182,7 +184,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
             )
         }
 
-        var consumedCriteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
+        val consumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
 
         return serviceHub.vaultService.queryBy(
             criteria = criteria and consumedCriteria, paging = pageSpecification, sorting = Sort(

@@ -4,8 +4,6 @@ import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.ValidationRule
-import com.r3.ncr.api.extensions.ValidationRule.Latitude
-import com.r3.ncr.api.extensions.ValidationRule.Longitude
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.extensions.validate
@@ -17,7 +15,6 @@ import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.import.AssetGeotagScanBulkImporter.AssetGeoTagScanHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.AssetRecord
-import com.r3.ncr.api.service.support.CachingService
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -102,11 +99,12 @@ class AssetGeotagScanBulkImporter(
                                         asset.id!!,
                                         assetRecord.scanLatitude!!,
                                         assetRecord.scanLongitude!!,
-                                        modifiedBy
+                                        modifiedBy,
+                                        scanTimeStamp.toLocalDate()
                                     )
                                     assetRepository.updateLastScannedTimeStamp(asset.id, scanTimeStamp.toLocalDate())
                                     assetRepository.markScanProcessRequire(listOf(asset.id))
-                                    executionSummary += processingStatus
+                                    executionSummary = processingStatus.toString()
                                     executionStatus = true
                                     successCount++
                                 } else {
@@ -114,7 +112,7 @@ class AssetGeotagScanBulkImporter(
                                 }
 
                                 val totalCount = successCount + failedCount
-                                if (totalCount % 200 == 0) {
+                                if (totalCount % 20 == 0) {
                                     fileUploadLogRepository.updateProgressStatus(
                                         fileId = fileId,
                                         progressStatus = FileUploadStatus.InProgress,

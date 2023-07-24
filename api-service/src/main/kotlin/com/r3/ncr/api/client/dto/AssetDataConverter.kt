@@ -23,12 +23,13 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         autoMoved = autoMoved,
         isServiceUpdate = isServiceUpdate,
         isContractUpdate = isContractUpdate,
+        lastScannedTimeStamp = lastScannedTimeStamp,
         services = entitlements.mapNotNull { it.serviceNbr },
-        contracts = latestActiveContract?.let {
+        contracts = latestActiveContract?.let { contract ->
             listOf(
                 ContractUniqueId(
-                    contractNbr = latestActiveContract.contractNbr!!,
-                    contractModifier = latestActiveContract.contractModifier!!
+                    contractNbr = contract.contractNbr!!,
+                    contractModifier = contract.contractModifier!!
                 )
             )
         } ?: emptyList(),
@@ -78,11 +79,13 @@ fun AssetState.toAssetDto(): AssetDto =
         contractUpdated = contractUpdated,
         ownerUpdated = ownerUpdated,
         updatedAt = updatedAt,
+        lastScannedTimeStamp = lastScannedTimeStamp,
         updatedBy = evolvedBy
     )
 
-fun AssetState.toAssetHistoryDto(siteDto: SiteDto? = null): AssetHistoryDto =
+fun AssetState.toAssetHistoryDto(historyStateId: String? = null, siteDto: SiteDto? = null, previousSite: SiteDto? = null): AssetHistoryDto =
     AssetHistoryDto(
+        historyStateId = historyStateId,
         assetId = assetId.toString(),
         softwareKeyId = softwareKeyId,
         retired = retired,
@@ -90,24 +93,23 @@ fun AssetState.toAssetHistoryDto(siteDto: SiteDto? = null): AssetHistoryDto =
         atDestination = atDestination,
         site = siteDto ?: siteId?.let { SiteDto(ncrSiteId = siteId) },
         customer = customerId?.let { CustomerDto(customerNbr = customerId) },
+        previousSite = previousSite ?: previousSiteNbr?.let { SiteDto(ncrSiteId = previousSiteNbr) },
         services = services,
         addedServices = addedServices,
         removedServices = removedServices,
         contracts = contracts,
         actionOwner = actionOwner.nameOrNull().toString(),
         updatedAt = updatedAt,
+        lastScannedTimeStamp = lastScannedTimeStamp,
         evolvedBy = evolvedBy,
         locationUpdated = locationUpdated,
         contractUpdated = contractUpdated,
         serviceUpdated = serviceUpdated,
         ownerUpdated = ownerUpdated,
         autoUpdated = autoUpdated,
-        autoMoved = autoMoved
+        autoMoved = autoMoved,
+        otherUpdated = otherUpdated
     )
-
-fun StateAndRef<AssetState>.toAssetDto(): AssetDto = with(state.data) { this.toAssetDto() }
-
-fun StateAndRef<AssetState>.toAssetHistoryDto(): AssetHistoryDto = with(state.data) { this.toAssetHistoryDto() }
 
 fun AssetDto.toAssetUpdateData(assetId: String): AssetUpdateData =
     AssetUpdateData(
