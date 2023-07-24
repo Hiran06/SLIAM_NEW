@@ -317,8 +317,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       dataIndex: 'uploadedAt',
       key: 'uploadedAt',
       render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
+        return convertDate(time);
       },
     },
 

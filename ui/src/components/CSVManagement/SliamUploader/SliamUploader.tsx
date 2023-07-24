@@ -28,6 +28,7 @@ import CSVService from '../../../APIServices/CSVService';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
+import { convertDate } from '../../../utils/ConvertDate';
 
 interface Props {
   sliam?: boolean;
@@ -218,6 +219,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     refetchRecentUploads();
   }, [tab]);
 
+  const convertDateToNumber = (d: string) => {
+    const p = d.split('/');
+    return +(p[2] + p[1] + p[0]);
+  };
+
   const columnsUploads: ColumnsType<LogType> = [
     {
       title: 'Status',
@@ -328,9 +334,10 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       responsive: ['xxl'],
       sortDirections: ['descend', 'ascend'],
       render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
+        return convertDate(time);
       },
+      sorter: (a, b) =>
+        convertDateToNumber(a.uploadedAt!) - convertDateToNumber(b.uploadedAt!),
     },
     {
       title: 'Execution Summary',
