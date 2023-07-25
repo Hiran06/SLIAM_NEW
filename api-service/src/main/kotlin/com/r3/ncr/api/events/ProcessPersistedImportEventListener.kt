@@ -1,7 +1,6 @@
 package com.r3.ncr.api.events
 
 import com.r3.ncr.api.enums.FileType
-import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.enums.FileUploadStatus.*
 import com.r3.ncr.api.enums.FileUploadStatus.InProcessQueue
 import com.r3.ncr.api.extensions.checkSum
@@ -17,6 +16,7 @@ import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Component
 import java.io.File
 import java.nio.file.Paths
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 
 @Component
@@ -27,37 +27,43 @@ open class ProcessPersistedImportEventListener(
     private val cachingService: CachingService
 ) : ApplicationListener<ProcessPersistedImportEvent> {
     val logger: Logger = LoggerFactory.getLogger(ProcessPersistedImportEventListener::class.java)
-    private var lock: ReentrantLock = ReentrantLock()
+    private var importLock: ReentrantLock = ReentrantLock()
 
     @Async
     override fun onApplicationEvent(event: ProcessPersistedImportEvent) {
-        val isLockAcquired = lock.tryLock()
-
+        val isLockAcquired = importLock.tryLock(60, TimeUnit.MINUTES)
+        System.gc()
         if (isLockAcquired) {
             try {
                 val persistedFileUploadLogList = fileUploadLogRepository.findByProgressStatus(FilePersisted)
-                fileUploadLogRepository.updateProgressStatusByLogIds(
-                    persistedFileUploadLogList.map { it.id!! }, InProcessQueue
-                )
+                if (persistedFileUploadLogList.isNotEmpty()){
+                    fileUploadLogRepository.updateProgressStatusByLogIds(
+                        persistedFileUploadLogList.map { it.id!! }, InProcessQueue
+                    )
 
-                listOf(
-                    FileType.customer_site,
-                    FileType.asset_ib_extract,
-                    FileType.asset_geotag_scan,
-                    FileType.service_contract
-                ).forEach { fileType ->
-                    persistedFileUploadLogList.filter { it.fileType == fileType }.forEach { fileUploadLog ->
-                        processPersistedFileUpload(fileUploadLog)
-                        cachingService.purgeAllCache()
+                    listOf(
+                        FileType.customer_site,
+                        FileType.asset_ib_extract,
+                        FileType.asset_geotag_scan,
+                        FileType.service_contract
+                    ).forEach { fileType ->
+                        persistedFileUploadLogList.filter { it.fileType == fileType }.forEach { fileUploadLog ->
+                            processPersistedFileUpload(fileUploadLog)
+                            cachingService.purgeAllCache()
+                            System.gc()
+                        }
                     }
+                } else {
+                    logger.info("No pending file for processing")
                 }
-
-                assetAuditService.auditAssets()
+            }catch (e: Exception) {
+                logger.error("Error while processing file upload", e)
             } finally {
-                lock.unlock()
+                importLock.unlock()
+                assetAuditService.auditAssets()
             }
         } else {
-            logger.info("Another Thread already performing the Auditing Job for Asset")
+            logger.info("Another Thread already performing the upload processing")
         }
     }
 

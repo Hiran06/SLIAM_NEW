@@ -1,7 +1,6 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.toAssetData
-import com.r3.ncr.api.extensions.ValidationRule
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.readInstanceProperty
@@ -55,6 +54,7 @@ class AssetAuditServiceImpl(
     @Value("\${valid-address-radius}") val validAddressRadius: String
 ) : AssetAuditService {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
+    private var auditingLock: ReentrantLock = ReentrantLock()
 
     /**
      * Scheduled Job to Audit the Asset for cases such as missing data, geocode mismatch, entitlements mismatch
@@ -62,20 +62,43 @@ class AssetAuditServiceImpl(
      */
     @Scheduled(cron = "0 0 2 * * *")
     override fun auditAssets(): List<String> {
-        logger.info("Audit Asset Scheduler started")
+        val isLockAcquired = auditingLock.tryLock(2, TimeUnit.HOURS)
         val t = System.currentTimeMillis()
-        val assetIds = assetRepository.listAllScanProcessingPending()
-        val assetProcessStatsList = mutableListOf<String>()
-        assetIds.forEach { assetId ->
-            val processingMessage = try {
-                auditAsset(assetId)
-            }catch (e: Exception) {
-                e.formatMessage()
+        if (isLockAcquired) {
+            try {
+                val assetIds = assetRepository.listAllScanProcessingPending()
+                logger.info("Audit Asset Scheduler started Asset Count: " + assetIds.size)
+                val tAssetIds = mutableListOf<String>()
+                assetIds.forEachIndexed { i, assetId ->
+                    try {
+                        if (i > 0 && i % 20 == 0) {
+                            assetRepository.markScanProcessed(tAssetIds)
+                            tAssetIds.clear()
+                            logger.info("Avg Time(s) taken to audit a Asset. " + ((System.currentTimeMillis() - t) / (1000 * i)))
+                            System.gc()
+                        }
+                        auditAsset(assetId)
+                        tAssetIds.add(assetId)
+                    } catch (e: Exception) {
+                        logger.error("Failed to audit asset "+e.formatMessage())
+                    } finally {
+                        if (tAssetIds.isNotEmpty()) {
+                            assetRepository.markScanProcessed(tAssetIds)
+                            tAssetIds.clear()
+                        }
+                        System.gc()
+                    }
+                }
+                logger.info("Audit Asset Scheduler completed for Asset Count: ${assetIds.size} in " + (System.currentTimeMillis() - t) + " ms")
+            } catch (e: Exception) {
+                logger.error("Error while auditing assets", e)
+            } finally {
+                auditingLock.unlock()
             }
-            assetProcessStatsList.add(processingMessage)
+        } else {
+            logger.info("Another Thread already performing the Auditing Job for Asset")
         }
-        logger.info("Audit Asset Scheduler completed for Asset Count: ${assetIds.size} in " + (System.currentTimeMillis() - t) + " ms")
-        return assetProcessStatsList
+        return emptyList()
     }
 
     private fun auditAsset(assetId: String): String {
@@ -85,7 +108,7 @@ class AssetAuditServiceImpl(
             if (!activeContractId.isNullOrBlank()) {
                 val contractAssets = contractAssetsRepository.findByAssetAndContractAndStatus(
                     activeContractId!!, ContractStatus.ACTIVE, assetId
-                ).first()
+                ).firstOrNull()
                 if (contractAssets?.status != null) {
                     executeRule(contractAssets)
                 } else {
@@ -94,7 +117,6 @@ class AssetAuditServiceImpl(
             } else {
                 markAssetForNewContractRequirement(assetId)
             }
-            assetRepository.markScanProcessed(listOf(assetId))
             performActionRequiredAudit(assetId)
         } catch (e: Exception) {
             logger.error("Something went wrong with Asset Id: $assetId", e)
@@ -165,7 +187,6 @@ class AssetAuditServiceImpl(
             AssetServiceStatus.ACTIVE -> executeActiveStatusRule(contractAsset)
             AssetServiceStatus.EXPIRED -> executeExpiredStatusRule(contractAsset)
             AssetServiceStatus.TERMINATED -> executeTerminateStatusRule(contractAsset)
-            AssetServiceStatus.HOLD -> TODO("executeHoldStatusRule")
             else -> {
                 logger.error("Not a Valid Status")
             }
