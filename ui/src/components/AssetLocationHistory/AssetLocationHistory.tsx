@@ -43,6 +43,27 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
 
   const moveHistoryItems: TabsProps['items'] = [
     {
+      label: 'Table View',
+      key: 'asset-services',
+      children: (
+        <>
+          {singleAsset.site?.siteStatus === 'LocationMismatch' ||
+          singleAsset.site?.siteStatus === 'UnVerified' ? (
+            <MoveHistoryTable
+              pastTableData={moveHistory}
+              reconData={[singleAsset.site!]}
+              currentTableData={singleAsset!}
+            />
+          ) : (
+            <MoveHistoryTable
+              pastTableData={moveHistory}
+              currentTableData={singleAsset!}
+            />
+          )}
+        </>
+      ),
+    },
+    {
       label: 'Map View',
       key: 'pending-tasks',
       children: (
@@ -61,26 +82,6 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
               greenData={[singleAsset!]}
               blueData={moveHistory}
               height={721}
-            />
-          )}
-        </>
-      ),
-    },
-    {
-      label: 'Table View',
-      key: 'asset-services',
-      children: (
-        <>
-          {singleAsset.site?.siteStatus === 'LocationMismatch' ||
-          singleAsset.site?.siteStatus === 'UnVerified' ? (
-            <MoveHistoryTable
-              pastTableData={moveHistory}
-              reconData={[singleAsset.site!]}
-            />
-          ) : (
-            <MoveHistoryTable
-              pastTableData={moveHistory}
-              currentTableData={singleAsset!}
             />
           )}
         </>

@@ -240,7 +240,10 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           color = 'darkGray';
           text = 'Not Started';
         }
-
+        if (record.progressStatus === 'InProgress') {
+          color = 'gold';
+          text = 'In Progress';
+        }
         if (record.progressStatus === 'InProcessQueue') {
           color = 'blue';
           text = 'In Queue';

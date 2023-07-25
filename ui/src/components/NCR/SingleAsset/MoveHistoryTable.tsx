@@ -55,18 +55,13 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
 
   const getTableData = () => {
     const newTableData: SiteType[] = [];
-    if (currentTableData) {
-      newTableData.push(currentTableData?.site!);
-    }
-    if (reconData) {
-      for (let i = 0; i < reconData?.length!; i += 1) {
-        newTableData.push(reconData![i]);
-      }
-    }
     if (pastTableData) {
       for (let i = 0; i < pastTableData?.length; i += 1) {
-        newTableData.push(pastTableData[i].previousSite!);
-        newTableData.push(pastTableData[i].site!);
+        newTableData.push(pastTableData[i]?.site!);
+        // if last item in array add previous site
+        if (i === pastTableData.length - 1) {
+          newTableData.push(pastTableData[i]?.previousSite!);
+        }
       }
     }
     return newTableData;
@@ -82,7 +77,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         text = 'NO STATUS';
         if (siteStatus === 'Verified') {
           color = 'green';
-          text = 'CURRENT';
+          text = 'Verified';
         } else if (siteStatus === 'LocationMismatch') {
           color = 'volcano';
           text = 'LOCATION MISMATCH';
@@ -134,13 +129,26 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   return (
     <Row>
       <Col span={24}>
-        <Table
-          columns={columnParams || columns}
-          rowKey={(record) => record.id!}
-          dataSource={getTableData()}
-          pagination={tableParams.pagination}
-          loading={loading}
-        />
+        <Card title="Current Location">
+          <Table
+            columns={columnParams || columns}
+            rowKey={(record) => record?.ncrSiteId}
+            dataSource={[currentTableData?.site!]}
+            pagination={false}
+            loading={loading}
+          />
+        </Card>
+      </Col>
+      <Col span={24}>
+        <Card title="Location History" style={{ marginTop: '20px' }}>
+          <Table
+            columns={columnParams || columns}
+            rowKey={(record) => record?.id}
+            dataSource={getTableData()}
+            pagination={tableParams.pagination}
+            loading={loading}
+          />
+        </Card>
       </Col>
     </Row>
   );

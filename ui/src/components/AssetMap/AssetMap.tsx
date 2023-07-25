@@ -52,20 +52,20 @@ const AssetMap: React.FC<Props> = ({
     for (let i = 0; i < assetsList?.length; i += 1) {
       newAssetsList.push({
         address: ''.concat(
-          assetsList[i].site?.addressLine1!,
+          assetsList[i]?.site?.addressLine1!,
           ', ',
-          assetsList[i].site?.city!,
+          assetsList[i]?.site?.city!,
           ', ',
-          assetsList[i].site?.state!,
+          assetsList[i]?.site?.state!,
           ' ',
-          assetsList[i].site?.postalCode!,
+          assetsList[i]?.site?.postalCode!,
           ', ',
-          assetsList[i].site?.country!
+          assetsList[i]?.site?.country!
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
         coords: convertGeotagData(
-          assetsList[i].site?.geotag ? assetsList[i].site?.geotag : ['0', '0']
+          assetsList[i].site?.geotag ? assetsList[i]?.site?.geotag : ['0', '0']
         ),
         siteId: '',
         moveDate: '',
@@ -80,36 +80,36 @@ const AssetMap: React.FC<Props> = ({
     for (let i = 0; i < assetsList?.length; i += 1) {
       newAssetsList.push({
         address: ''.concat(
-          assetsList[i].site?.addressLine1!,
+          assetsList[i]?.site?.addressLine1!,
           ', ',
-          assetsList[i].site?.city!,
+          assetsList[i]?.site?.city!,
           ', ',
-          assetsList[i].site?.state!,
+          assetsList[i]?.site?.state!,
           ' ',
-          assetsList[i].site?.postalCode!,
+          assetsList[i]?.site?.postalCode!,
           ', ',
-          assetsList[i].site?.country!
+          assetsList[i]?.site?.country!
         ),
         serial: assetsList[i].serialNbr!,
         id: assetsList[i].id!,
         coords: convertGeotagData(
-          assetsList[i].site?.geotag ? assetsList[i].site?.geotag : ['0', '0']
+          assetsList[i]?.site?.geotag ? assetsList[i]?.site?.geotag : ['0', '0']
         ),
         siteId: '',
         moveDate: '',
       });
-      if (assetsList[i].site?.siteStatus === 'LocationMismatch') {
+      if (assetsList[i]?.site?.siteStatus === 'LocationMismatch') {
         newAssetsList.push({
           address: ''.concat(
-            assetsList[i].site?.addressLine1!,
+            assetsList[i]?.site?.addressLine1!,
             ', ',
-            assetsList[i].site?.city!,
+            assetsList[i]?.site?.city!,
             ', ',
-            assetsList[i].site?.state!,
+            assetsList[i]?.site?.state!,
             ' ',
-            assetsList[i].site?.postalCode!,
+            assetsList[i]?.site?.postalCode!,
             ', ',
-            assetsList[i].site?.country!
+            assetsList[i]?.site?.country!
           ),
           serial: assetsList[i].serialNbr!,
           id: assetsList[i].id!,
