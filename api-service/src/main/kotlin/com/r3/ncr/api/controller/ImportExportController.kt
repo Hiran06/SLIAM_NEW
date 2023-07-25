@@ -393,7 +393,7 @@ open class ImportExportController(
                 fileLocation = fileStorageLocation.toString(),
                 fileType = importType,
                 uploadedBy = principal.loginId(),
-                progressStatus = FileUploadStatus.FilePersisted,
+                progressStatus = FileUploadStatus.InProgress,
                 action = FileImpexAction.DOWNLOAD
             )
         )
@@ -402,7 +402,7 @@ open class ImportExportController(
 
         return ResponseEntity(
             ImportExecutionResponse(
-                status = FileUploadStatus.FilePersisted,
+                status = saveFile.progressStatus!!,
                 logId = saveFile.id,
                 description = "Under-Process"
             ), HttpStatus.OK
