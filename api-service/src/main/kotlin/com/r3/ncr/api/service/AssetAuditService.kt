@@ -325,7 +325,9 @@ class AssetAuditServiceImpl(
             )
         ) {
             assetRepository.markScannedLocationValidness(assetId)
-            siteRepository.setSiteStatus(asset.site.id!!, SiteStatus.Verified)
+            if(asset.site.siteStatus != SiteStatus.Verified){
+                siteRepository.setSiteStatus(asset.site.id!!, SiteStatus.Verified)
+            }
             processingStatus = GeoTagScanProcessingStatus.GeotagVerifiedSite
         } else {
             val site = findCustomerSiteInScannedRange(
@@ -333,6 +335,9 @@ class AssetAuditServiceImpl(
             ) //Check if any matching site exist from existing Customer Site's
             processingStatus = if (site != null) {
                 assetService.autoMoveAsset(assetId, site, modifiedBy, scanTimeStamp) //Auto Moved to New Site
+                if(site.siteStatus != SiteStatus.Verified){
+                    siteRepository.setSiteStatus(site.id!!, SiteStatus.Verified)
+                }
                 GeoTagScanProcessingStatus.AutoMoved
             } else {
                 validateUpdateNewScannedLocation(asset, scannedLatitude, scannedLongitude)

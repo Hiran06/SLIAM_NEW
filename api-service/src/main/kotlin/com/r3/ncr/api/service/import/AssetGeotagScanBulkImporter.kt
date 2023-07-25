@@ -66,7 +66,8 @@ class AssetGeotagScanBulkImporter(
                             var executionStatus = false
                             var executionSummary = "N/A"
                             try {
-                                val scanTimeStamp = csvRecord.get(ActualEndDate).toLocalDateTime(arrayOf("dd/MM/yy"))
+                                val scanTimeStamp = csvRecord.get(ActualEndDate)
+                                    .toLocalDateTime(arrayOf("dd/MM/yy", "dd/MM/yyyy", "dd-MMM-yy", "dd-MMM-yyyy"))
                                 val siteNbr = csvRecord.get(CustomerSiteNbr)
                                 val serialNbr = csvRecord.get(AssetSerialNbr)
                                 val productId = csvRecord.get(AssetProductId)

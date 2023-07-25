@@ -43,10 +43,10 @@ fun <R> readInstanceProperty(instance: Any, propertyName: String): R {
 fun String.toLocalDateTime(
     dateFormats: Array<String> = arrayOf(
         "yyyy-MM-dd HH:mm:ss",
-        "yyyy-MM-dd",
         "yy/MM/dd",
-        "dd-MMM-yyyy",
-        "dd-MMM-yy"
+        "yyyy-MM-dd",
+        "dd-MMM-yy",
+        "dd-MMM-yyyy"
     )
 ): LocalDateTime {
     val date: Date = DateUtils.parseDate(this, *dateFormats)
