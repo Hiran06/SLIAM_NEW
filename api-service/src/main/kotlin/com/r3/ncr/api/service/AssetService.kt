@@ -1001,7 +1001,7 @@ class StubAssetService(
     override fun listHistoryByAssetIdAndFilter(
         assetId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<AssetHistoryDto> {
-        var historicalStates = assetHistoryMap[UUID.fromString(assetId)] ?: listOf<AssetHistoryDto>()
+        var historicalStates = (assetHistoryMap[UUID.fromString(assetId)] ?: listOf<AssetHistoryDto>()).reversed()
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {

@@ -355,7 +355,7 @@ class StubContractService(
     override fun listActivityHistoryByContract(
         contractId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<ContractHistoryDto> {
-        var history = contractHistoryMap[UUID.fromString(contractId)] ?: listOf<ContractHistoryDto>()
+        var history = (contractHistoryMap[UUID.fromString(contractId)] ?: listOf<ContractHistoryDto>()).reversed()
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {
