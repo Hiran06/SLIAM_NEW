@@ -26,7 +26,8 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
 
         val unConsumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
 
-        return serviceHub.vaultService.queryBy<AssetState>(inputCriteria and unConsumedCriteria).states.map { it.state.data }.singleOrNull()
+        return serviceHub.vaultService.queryBy<AssetState>(inputCriteria and unConsumedCriteria).states.map { it.state.data }
+            .singleOrNull()
     }
 
     fun getAssetProposalByAssetId(assetId: String): List<AssetProposalState> {
@@ -103,15 +104,6 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
             )
         }
 
-        val serviceProviderId = filterMap["serviceProviderId"]
-        if (!serviceProviderId.isNullOrBlank()) {
-            criteria = criteria.and(
-                VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::serviceProviderId.equal(UUID.fromString(serviceProviderId))
-                )
-            )
-        }
-
         val softwareKeyId = filterMap["softwareKeyId"]
         if (!softwareKeyId.isNullOrBlank()) {
             criteria = criteria.and(
@@ -184,7 +176,12 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
             )
         }
 
-        val consumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
+        val includedStatus = filterMap["include"]
+        val consumedCriteria = if (includedStatus == "all") {
+            QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.ALL)
+        } else {
+            QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
+        }
 
         return serviceHub.vaultService.queryBy(
             criteria = criteria and consumedCriteria, paging = pageSpecification, sorting = Sort(

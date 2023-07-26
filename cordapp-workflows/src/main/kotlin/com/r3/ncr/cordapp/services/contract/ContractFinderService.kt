@@ -35,7 +35,8 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
             )
         )
         val unConsumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
-        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria and unConsumedCriteria).states.map { it.state.data }.singleOrNull()
+        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria and unConsumedCriteria).states.map { it.state.data }
+            .singleOrNull()
     }
 
     fun findAllByFilter(
@@ -165,7 +166,12 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
             )
         }
 
-        val consumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
+        val includedStatus = filterMap["include"]
+        val consumedCriteria = if (includedStatus == "all") {
+            QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.ALL)
+        } else {
+            QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
+        }
 
         return serviceHub.vaultService.queryBy(
             criteria = criteria and consumedCriteria, paging = pageSpecification, sorting = Sort(

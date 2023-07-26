@@ -145,7 +145,8 @@ class AssetInstallBaseExtractBulkImporter(
                                         fileId = fileId,
                                         progressStatus = FileUploadStatus.InProgress,
                                         successCount = successCount,
-                                        failedCount = failedCount
+                                        failedCount = failedCount,
+                                        executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
                                     )
                                     logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
