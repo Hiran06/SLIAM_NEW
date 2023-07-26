@@ -24,6 +24,7 @@ import { AssetMoveHistoryType } from '../../models/AssetMoveHistoryType';
 import { AssetType } from '../../models/AssetType';
 import { ServiceType } from '../../models/ServiceType';
 import { convertDate } from '../../utils/ConvertDate';
+import ServiceMappingModal from '../ServiceMappingModal/ServiceMappingModal';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -43,6 +44,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
   const [dateId, setDateId] = useState('');
   const [filters, setFilters] = useState('serviceUpdated=true');
   const [api, contextHolder] = notification.useNotification();
+  const [serviceMappingModal, setServiceMappingModal] = useState(false);
   const queryClient = useQueryClient();
 
   const openNotificationWithIcon = (
@@ -56,12 +58,17 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
     });
   };
 
+  const openServiceMapping = () => {
+    setServiceMappingModal(true);
+  };
+
   const columns: ColumnsType<ServiceType> = [
     {
       title: 'Entitlements Number',
       dataIndex: 'serviceNbr',
       key: 'serviceNbr',
     },
+
     {
       title: 'Active',
       dataIndex: 'autoUpdate',
@@ -71,7 +78,15 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
           (record.active === true && record.autoUpdate && !record.removed) ||
           (record.added && record.autoUpdate)
         ) {
-          return <Tag color="green">Active</Tag>;
+          return (
+            <Tag
+              color="green"
+              className="tag-link"
+              onClick={() => openServiceMapping()}
+            >
+              Active
+            </Tag>
+          );
         }
         return <Tag color="default">-</Tag>;
       },
@@ -82,7 +97,15 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       key: 'autoUpdate',
       render: (_, record) => {
         if (record.autoUpdate && record.added === true) {
-          return <Tag color="blue">Auto Added</Tag>;
+          return (
+            <Tag
+              color="blue"
+              className="tag-link"
+              onClick={() => openServiceMapping()}
+            >
+              Auto Added
+            </Tag>
+          );
         }
         if (!record.autoUpdate && record.added === true) {
           return <Tag color="purple">Manually Added</Tag>;
@@ -147,23 +170,32 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       openNotificationWithIcon('error', 'Failed', 'Contract revert failed');
     },
   });
+
   return (
     <Row>
       <Col span={24}>
-        <Card title="Entitlements" className="h-full snaps">
-          <h3>Entitlement Updates</h3>
+        <Card
+          title="Entitlements Status"
+          className=" snaps"
+          extra={
+            <Button type="primary" onClick={() => openServiceMapping()}>
+              Entitlement Mapping
+            </Button>
+          }
+        >
           <Table
             columns={columns}
-            rowKey={(record) => record.id!}
+            rowKey={(record) => record.serviceNbr!}
             dataSource={singleAsset?.services}
             pagination={false}
             loading={isLoadingEntitlements}
           />
           <br />
+        </Card>
+        <br />
+        <Card title="Entitlements History" className="snaps">
           {entitlementsHistory?.data.length >= 1 ? (
             <>
-              <Divider />
-              <h3>Entitlements History</h3>
               <List
                 className="added-services"
                 loading={isLoadingEntitlements}
@@ -191,7 +223,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                         header={`Snapshot - ${convertDate(
                           entitlements.updatedAt
                         )}`}
-                        key={entitlements.updatedAt}
+                        key={entitlements.historyStateId}
                       >
                         <Row>
                           <Col span={24}>
@@ -273,6 +305,12 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
           ) : null}
         </Card>
       </Col>
+      <ServiceMappingModal
+        setMappingModal={setServiceMappingModal}
+        mappingModal={serviceMappingModal}
+        assetClass={singleAsset?.assetClass}
+        customerNbr={singleAsset?.customer?.customerNbr}
+      />
       <Modal
         title={`Revert Contract to Snapshot: ${dateId}`}
         open={revertModal}

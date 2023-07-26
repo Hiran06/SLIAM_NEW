@@ -102,6 +102,9 @@ section.ant-layout {
 }
 
 .ant-modal-content {
+  border: 1px solid #2c9912;
+  border-radius: 10px;
+  overflow: hidden;
   .ant-modal-title {
     font-size: 1.5rem;
   }
@@ -272,6 +275,13 @@ tr.ant-table-row.ant-table-row-level-0 {
     color: #2c9912;
     background: #feffe6;
     border-color: #2c9912;
+  }
+}
+
+.tag-link {
+  cursor: pointer;
+  &:hover {
+    opacity: 0.6;
   }
 }
 

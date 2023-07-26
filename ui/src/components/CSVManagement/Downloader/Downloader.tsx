@@ -23,6 +23,10 @@ import { useQuery, useQueryClient } from 'react-query';
 import CSVService from '../../../APIServices/CSVService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
+import {
+  convertDate,
+  convertMillisecondsToDHMS,
+} from '../../../utils/ConvertDate';
 
 type recentDownloadsType = {
   name: string;
@@ -188,6 +192,13 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
       title: 'Execution Time',
       dataIndex: 'executionTime',
       key: 'executionTime',
+      render: (time) => {
+        return (
+          <Tag color="default">
+            {time ? convertMillisecondsToDHMS(time) : 'Not Available'}
+          </Tag>
+        );
+      },
     },
     {
       title: 'File Type',
@@ -207,12 +218,11 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
       key: 'uploadedBy',
     },
     {
-      title: 'Uploaded',
+      title: 'Requested At',
       dataIndex: 'uploadedAt',
       key: 'uploadedAt',
       render: (time) => {
-        const datetime = new Date(time);
-        return datetime.toLocaleDateString();
+        return convertDate(time);
       },
     },
     {
@@ -243,7 +253,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   return (
     <Row gutter={20}>
       {contextHolder}
-      <Col lg={24} xl={7}>
+      <Col lg={24} xl={6}>
         <Card title="Request Extract" className="downloader-container">
           {currentRequests.length !== 0 && (
             <div className="alert-download">
@@ -274,7 +284,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
           </div>
         </Card>
       </Col>
-      <Col lg={24} xl={17}>
+      <Col lg={24} xl={18}>
         <Card title="Extracts" style={{ marginBottom: 22 }}>
           <Table
             columns={columns}

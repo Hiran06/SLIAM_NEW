@@ -114,14 +114,14 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       },
     },
     {
-      title: 'Scan Date',
+      title: 'Scan / Update Date',
       dataIndex: 'lastScannedTimeStamp',
       key: 'lastScannedTimeStamp',
-      render: (text) => {
-        if (text !== undefined) {
-          return convertDate(text);
+      render: (text, { updatedAt }) => {
+        if (text === undefined) {
+          return <span>Updated At: {convertDate(updatedAt)}</span>;
         }
-        return 'No data';
+        return <span>Scan Date: {convertDate(text)}</span>;
       },
     },
   ];

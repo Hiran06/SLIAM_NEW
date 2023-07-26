@@ -8,9 +8,7 @@ import {
   Card,
   Space,
   Table,
-  TablePaginationConfig,
   Tag,
-  Drawer,
   Tooltip,
   Input,
   Select,
@@ -18,21 +16,15 @@ import {
   message,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useQueryClient, useQuery } from 'react-query';
-import { useNavigate } from 'react-router-dom';
 
 import CSVService from '../../../APIServices/CSVService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
-import { convertDate } from '../../../utils/ConvertDate';
-
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
-}
+import {
+  convertDate,
+  convertMillisecondsToDHMS,
+} from '../../../utils/ConvertDate';
 
 interface UploaderProps {
   tab?: string;
@@ -280,6 +272,13 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       title: 'Execution Time',
       dataIndex: 'executionTime',
       key: 'executionTime',
+      render: (time) => {
+        return (
+          <Tag color="default">
+            {time ? convertMillisecondsToDHMS(time) : 'Not Available'}
+          </Tag>
+        );
+      },
     },
     {
       title: 'File Type',

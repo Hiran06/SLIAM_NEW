@@ -28,7 +28,10 @@ import CSVService from '../../../APIServices/CSVService';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
-import { convertDate } from '../../../utils/ConvertDate';
+import {
+  convertDate,
+  convertMillisecondsToDHMS,
+} from '../../../utils/ConvertDate';
 
 interface Props {
   sliam?: boolean;
@@ -301,6 +304,13 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       title: 'Execution Time',
       dataIndex: 'executionTime',
       key: 'executionTime',
+      render: (time) => {
+        return (
+          <Tag color="default">
+            {time ? convertMillisecondsToDHMS(time) : 'Not Available'}
+          </Tag>
+        );
+      },
     },
     {
       title: 'Uploaded By',
