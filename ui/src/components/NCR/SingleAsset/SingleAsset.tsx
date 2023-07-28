@@ -23,6 +23,7 @@ import {
   TablePaginationConfig,
   Tooltip,
   Spin,
+  Skeleton,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -40,7 +41,6 @@ import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
-import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import AssetEntitlements from '../../AsssetEntitlements/AssetEntitlements';
 import ClientSitesTable from '../../NCRClient/ClientSitesTable/ClientSitesTable';
 import RetireAsset from '../../RetireAsset/RetireAsset';
@@ -89,6 +89,16 @@ const SingleAsset = () => {
     reset();
     setOpenUpdateAssetModal(false);
   };
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
 
   const { data: singleAsset, isLoading } = useQuery(
     ['singleAsset', assetID],
@@ -101,6 +111,11 @@ const SingleAsset = () => {
           return res.data;
         })
         .catch((error) => {
+          openNotificationWithIcon(
+            'error',
+            'Failed to get single asset',
+            'Something went wrong please try again later or contact support'
+          );
           console.log(error);
         })
   );
@@ -140,17 +155,6 @@ const SingleAsset = () => {
       children: <AssetLocationHistory singleAsset={singleAsset!} />,
     },
   ];
-
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
 
   const onChange = (tabID: any) => {
     setCurrent(tabID);
@@ -231,192 +235,196 @@ const SingleAsset = () => {
       </Col>
       <Col xs={24} xl={4}>
         <Card title="Asset Information">
-          <ul className="AssetPropsList">
-            <li>
-              <p>
-                <span>Active: </span>
-                {singleAsset?.active ? (
-                  <Tag color="green">Active</Tag>
-                ) : (
-                  <Tag color="red">Inactive</Tag>
-                )}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Status: </span>
-                {statusUtil(singleAsset?.status!)}
-              </p>
-            </li>
-            {singleAsset?.autoUpdated && (
+          {isLoading ? (
+            <Skeleton />
+          ) : (
+            <ul className="AssetPropsList">
               <li>
                 <p>
-                  <span>Auto Updated: </span>
-                  <Tag color="blue">Auto Updated</Tag>
+                  <span>Active: </span>
+                  {singleAsset?.active ? (
+                    <Tag color="green">Active</Tag>
+                  ) : (
+                    <Tag color="red">Inactive</Tag>
+                  )}
                 </p>
               </li>
-            )}
-            {singleAsset?.autoMoved && (
               <li>
                 <p>
-                  <span>Auto Moved: </span>
-                  <Tag color="blue">Auto Moved</Tag>
+                  <span>Status: </span>
+                  {statusUtil(singleAsset?.status!)}
                 </p>
               </li>
-            )}
-            {singleAsset?.contractUpdate && (
+              {singleAsset?.autoUpdated && (
+                <li>
+                  <p>
+                    <span>Auto Updated: </span>
+                    <Tag color="blue">Auto Updated</Tag>
+                  </p>
+                </li>
+              )}
+              {singleAsset?.autoMoved && (
+                <li>
+                  <p>
+                    <span>Auto Moved: </span>
+                    <Tag color="blue">Auto Moved</Tag>
+                  </p>
+                </li>
+              )}
+              {singleAsset?.contractUpdate && (
+                <li>
+                  <p>
+                    <span>Contract Update: </span>
+                    <Tag color="blue">Contract Update</Tag>
+                  </p>
+                </li>
+              )}
+              {singleAsset?.locationUpdated && (
+                <li>
+                  <p>
+                    <span>Location Updated: </span>
+                    <Tag color="blue">Location Updated</Tag>
+                  </p>
+                </li>
+              )}
+              {singleAsset?.serviceUpdated && (
+                <li>
+                  <p>
+                    <span>Entitlement: </span>
+                    <Tag color="blue">Updated</Tag>
+                  </p>
+                </li>
+              )}
+              {singleAsset?.updateFrozen && (
+                <li>
+                  <p>
+                    <span>Asset Frozen: </span>
+                    <Tag color="red">Asset Frozen</Tag>
+                  </p>
+                </li>
+              )}
+              {singleAsset?.newLocationScan && (
+                <li>
+                  <p>
+                    <span>New Location: </span>
+                    <Tooltip
+                      title={`Last Scanned: ${singleAsset?.lastScannedTimeStamp}`}
+                    >
+                      <Tag color="blue">New Location</Tag>
+                    </Tooltip>
+                  </p>
+                </li>
+              )}
               <li>
                 <p>
-                  <span>Contract Update: </span>
-                  <Tag color="blue">Contract Update</Tag>
+                  <span>Contracts: </span>
+                  {singleAsset?.requireContract === true ? (
+                    <Tag color="volcano" key={1}>
+                      Require New Contract
+                    </Tag>
+                  ) : (
+                    contractsAction(singleAsset?.contracts)
+                  )}
                 </p>
               </li>
-            )}
-            {singleAsset?.locationUpdated && (
-              <li>
+              {singleAsset?.serviceTag !== '' && (
+                <li>
+                  <p>
+                    <span>Service Tag: </span>
+                    {singleAsset?.serviceTag}
+                  </p>
+                </li>
+              )}
+              <li className="view-customer">
                 <p>
-                  <span>Location Updated: </span>
-                  <Tag color="blue">Location Updated</Tag>
-                </p>
-              </li>
-            )}
-            {singleAsset?.serviceUpdated && (
-              <li>
-                <p>
-                  <span>Entitlement: </span>
-                  <Tag color="blue">Updated</Tag>
-                </p>
-              </li>
-            )}
-            {singleAsset?.updateFrozen && (
-              <li>
-                <p>
-                  <span>Asset Frozen: </span>
-                  <Tag color="red">Asset Frozen</Tag>
-                </p>
-              </li>
-            )}
-            {singleAsset?.newLocationScan && (
-              <li>
-                <p>
-                  <span>New Location: </span>
-                  <Tooltip
-                    title={`Last Scanned: ${singleAsset?.lastScannedTimeStamp}`}
-                  >
-                    <Tag color="blue">New Location</Tag>
+                  <span>Customer Number: </span>
+                  <Tooltip title={singleAsset?.customer?.customerName}>
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() =>
+                        viewSingleCustomer(
+                          singleAsset?.customer?.id!,
+                          singleAsset?.id!
+                        )
+                      }
+                    >
+                      {singleAsset?.customer?.customerNbr}
+                    </Button>
                   </Tooltip>
                 </p>
               </li>
-            )}
-            <li>
-              <p>
-                <span>Contracts: </span>
-                {singleAsset?.requireContract === true ? (
-                  <Tag color="volcano" key={1}>
-                    Require New Contract
-                  </Tag>
-                ) : (
-                  contractsAction(singleAsset?.contracts)
-                )}
-              </p>
-            </li>
-            {singleAsset?.serviceTag !== '' && (
+
               <li>
                 <p>
-                  <span>Service Tag: </span>
-                  {singleAsset?.serviceTag}
+                  <span>Asset Description: </span>
+                  {singleAsset?.assetDescription}
                 </p>
               </li>
-            )}
-            <li className="view-customer">
-              <p>
-                <span>Customer Number: </span>
-                <Tooltip title={singleAsset?.customer?.customerName}>
-                  <Button
-                    type="link"
-                    size="small"
-                    onClick={() =>
-                      viewSingleCustomer(
-                        singleAsset?.customer?.id!,
-                        singleAsset?.id!
-                      )
-                    }
-                  >
-                    {singleAsset?.customer?.customerNbr}
-                  </Button>
-                </Tooltip>
-              </p>
-            </li>
 
-            <li>
-              <p>
-                <span>Asset Description: </span>
-                {singleAsset?.assetDescription}
-              </p>
-            </li>
+              <li>
+                <p>
+                  <span>NCR Site ID: </span>
+                  {singleAsset?.site?.ncrSiteId}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Site Name: </span>
+                  {singleAsset?.site?.name}
+                </p>
+              </li>
 
-            <li>
-              <p>
-                <span>NCR Site ID: </span>
-                {singleAsset?.site?.ncrSiteId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Site Name: </span>
-                {singleAsset?.site?.name}
-              </p>
-            </li>
-
-            <li>
-              <p>
-                <span>Item Instance: </span>
-                {singleAsset?.itemInstance}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Product ID: </span>
-                {singleAsset?.productId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Product Class: </span>
-                {singleAsset?.assetClass}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Serial Number: </span>
-                {singleAsset?.serialNbr}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Software Key ID: </span>
-                {singleAsset?.softwareKeyId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Location: </span>
-                {singleAsset?.site?.name}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Retired: </span>
-                {singleAsset?.retired ? 'True' : 'False'}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Last Updated: </span>
-                {convertDate(singleAsset?.updatedAt)}
-              </p>
-            </li>
-          </ul>
+              <li>
+                <p>
+                  <span>Item Instance: </span>
+                  {singleAsset?.itemInstance}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Product ID: </span>
+                  {singleAsset?.productId}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Product Class: </span>
+                  {singleAsset?.assetClass}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Serial Number: </span>
+                  {singleAsset?.serialNbr}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Software Key ID: </span>
+                  {singleAsset?.softwareKeyId}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Location: </span>
+                  {singleAsset?.site?.name}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Retired: </span>
+                  {singleAsset?.retired ? 'True' : 'False'}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Last Updated: </span>
+                  {convertDate(singleAsset?.updatedAt)}
+                </p>
+              </li>
+            </ul>
+          )}
         </Card>
       </Col>
       <Col xs={24} xl={20}>

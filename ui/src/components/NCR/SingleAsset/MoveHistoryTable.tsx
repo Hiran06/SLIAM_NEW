@@ -12,6 +12,7 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -37,6 +38,7 @@ interface tableDataProps {
   pastTableData: AssetMoveHistoryType[];
   reconData?: SiteType[];
   columnParams?: ColumnsType<SiteType>;
+  isLoading?: boolean;
 }
 
 const MoveHistoryTable: React.FC<tableDataProps> = ({
@@ -44,8 +46,8 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
   pastTableData,
   reconData,
   columnParams,
+  isLoading,
 }) => {
-  const [loading, setLoading] = useState(false);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
       current: 1,
@@ -60,7 +62,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         newTableData.push(pastTableData[i]?.site!);
         // if last item in array add previous site
         if (i === pastTableData.length - 1) {
-          newTableData.push(pastTableData[i]?.previousSite!);
+          if (pastTableData[i]?.previousSite?.ncrSiteId !== '') {
+            newTableData.push(pastTableData[i]?.previousSite!);
+          }
         }
       }
     }
@@ -72,24 +76,20 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Location Status',
       dataIndex: 'siteStatus',
       key: 'siteStatus',
-      render: (text, { siteStatus }) => {
+      render: (text, record) => {
         let color = 'gray';
         text = 'NO STATUS';
-        if (siteStatus === 'Verified') {
+        if (record?.siteStatus === 'Verified') {
           color = 'green';
           text = 'Verified';
-        } else if (siteStatus === 'LocationMismatch') {
+        } else if (record?.siteStatus === 'LocationMismatch') {
           color = 'volcano';
           text = 'LOCATION MISMATCH';
-        } else if (siteStatus === 'UnVerified') {
+        } else if (record?.siteStatus === 'UnVerified') {
           color = 'volcano';
           text = 'UNVERIFIED';
         }
-        return (
-          <Tag color={color} key={siteStatus}>
-            {text}
-          </Tag>
-        );
+        return <Tag color={color}>{text}</Tag>;
       },
     },
     {
@@ -117,9 +117,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Scan / Update Date',
       dataIndex: 'lastScannedTimeStamp',
       key: 'lastScannedTimeStamp',
-      render: (text, { updatedAt }) => {
+      render: (text, record) => {
         if (text === undefined) {
-          return <span>Updated At: {convertDate(updatedAt)}</span>;
+          return <span>Updated At: {convertDate(record?.updatedAt)}</span>;
         }
         return <span>Scan Date: {convertDate(text)}</span>;
       },
@@ -135,7 +135,10 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
             rowKey={(record) => record?.ncrSiteId}
             dataSource={[currentTableData?.site!]}
             pagination={false}
-            loading={loading}
+            loading={isLoading}
+            locale={{
+              emptyText: <Empty description="No location data" />,
+            }}
           />
         </Card>
       </Col>
@@ -146,7 +149,12 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
             rowKey={(record) => record?.id}
             dataSource={getTableData()}
             pagination={tableParams.pagination}
-            loading={loading}
+            loading={isLoading}
+            locale={{
+              emptyText: (
+                <Empty description="No history associated with this asset" />
+              ),
+            }}
           />
         </Card>
       </Col>

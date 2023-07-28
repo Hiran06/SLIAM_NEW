@@ -13,6 +13,7 @@ import {
   Tag,
   Select,
   Input,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -213,6 +214,9 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
             rowKey={(record) => record.id!}
             dataSource={data}
             loading={loading}
+            locale={{
+              emptyText: <Empty description="No assets" />,
+            }}
           />
         </Card>
       </Col>

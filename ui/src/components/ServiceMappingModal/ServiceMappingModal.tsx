@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Modal, Button, Table, Tag, Card, Result } from 'antd';
+import { Modal, Button, Table, Tag, Card, Empty } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { useQuery } from 'react-query';
 
@@ -87,20 +87,21 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
       ]}
     >
       <Card>
-        {serviceMapping?.data.length > 0 ? (
-          <Table
-            columns={columns}
-            id="recent-uploads"
-            rowKey={(record) => record.id!}
-            dataSource={serviceMapping?.data}
-            loading={isLoadingServiceMapping}
-            pagination={false}
-          />
-        ) : (
-          <Result
-            title={`No entitlements available for this asset class: ${assetClass} with a customer number: ${customerNbr}`}
-          />
-        )}
+        <Table
+          columns={columns}
+          id="recent-uploads"
+          rowKey={(record) => record.id!}
+          dataSource={serviceMapping?.data}
+          loading={isLoadingServiceMapping}
+          pagination={false}
+          locale={{
+            emptyText: (
+              <Empty
+                description={`No entitlements available for this asset class: ${assetClass} with a customer number: ${customerNbr}`}
+              />
+            ),
+          }}
+        />
       </Card>
     </Modal>
   );

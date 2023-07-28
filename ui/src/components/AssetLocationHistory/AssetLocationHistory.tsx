@@ -4,12 +4,17 @@
 
 import React, { useEffect, useState } from 'react';
 
-import { Card, Col, Tabs, Row, TabsProps } from 'antd';
+import { Card, Col, Tabs, Row, TabsProps, notification } from 'antd';
+import { useQuery } from 'react-query';
 
+import AssetService from '../../APIServices/AssetService';
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import AssetMap from '../AssetMap/AssetMap';
 import MoveHistoryTable from '../NCR/SingleAsset/MoveHistoryTable';
+
 import './AssetLocationHistory.scss';
+
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 interface AssetHistoryProps {
   singleAsset?: any;
@@ -20,24 +25,41 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
   singleAsset,
   tab,
 }) => {
-  const [moveHistory, setMoveHistory] = useState<any>([]);
   const [showReconciliation, setShowReconciliation] = useState<boolean>(false);
+  const [page, setPage] = useState<number>(0);
+  const [pageSize, setPageSize] = useState<number>(10);
   const axiosPrivate = useAxiosPrivate();
-  const getAssetHistory = async () => {
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `assets/${singleAsset.id!}/history?locationUpdated=true`,
-      }).then((response) => {
-        setMoveHistory(response.data);
-      });
-    } catch (error) {
-      console.log(error);
-    }
+  const [api, contextHolder] = notification.useNotification();
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
   };
+  const {
+    data: moveHistory,
+    isLoading,
+    refetch,
+  } = useQuery(['assetHistory', page, pageSize, singleAsset], () =>
+    AssetService.getAssetHistory(
+      singleAsset?.id,
+      page,
+      pageSize,
+      'locationUpdated=true'
+    )
+      .then((res) => res.data)
+      .catch((err) => {
+        openNotificationWithIcon('error', 'Failed', 'Contract revert failed');
+      })
+  );
 
   useEffect(() => {
-    getAssetHistory();
+    refetch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
@@ -46,21 +68,12 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
       label: 'Table View',
       key: 'asset-services',
       children: (
-        <>
-          {singleAsset.site?.siteStatus === 'LocationMismatch' ||
-          singleAsset.site?.siteStatus === 'UnVerified' ? (
-            <MoveHistoryTable
-              pastTableData={moveHistory}
-              reconData={[singleAsset.site!]}
-              currentTableData={singleAsset!}
-            />
-          ) : (
-            <MoveHistoryTable
-              pastTableData={moveHistory}
-              currentTableData={singleAsset!}
-            />
-          )}
-        </>
+        <MoveHistoryTable
+          isLoading={isLoading}
+          pastTableData={moveHistory?.data}
+          reconData={[singleAsset?.site!]}
+          currentTableData={singleAsset!}
+        />
       ),
     },
     {
@@ -68,22 +81,13 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
       key: 'pending-tasks',
       children: (
         <>
-          {singleAsset.site?.siteStatus === 'LocationMismatch' ||
-          singleAsset.site?.siteStatus === 'UnVerified' ? (
-            <AssetMap
-              // eslint-disable-next-line
-              redData={[singleAsset!]}
-              blueData={moveHistory}
-              height={721}
-            />
-          ) : (
-            <AssetMap
-              // eslint-disable-next-line
-              greenData={[singleAsset!]}
-              blueData={moveHistory}
-              height={721}
-            />
-          )}
+          <AssetMap
+            // eslint-disable-next-line
+            redData={[singleAsset!]}
+            blueData={moveHistory?.data}
+            height={721}
+            isLoading={isLoading}
+          />
         </>
       ),
     },
@@ -93,7 +97,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
       <Row gutter={20} className="h-full">
         <Col span={24}>
           <Tabs
-            defaultActiveKey="1"
+            defaultActiveKey="0"
             items={moveHistoryItems}
             className="inner-tabs"
           />

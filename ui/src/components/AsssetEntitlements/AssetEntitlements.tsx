@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 
+import { ClockCircleOutlined } from '@ant-design/icons';
 import {
   Button,
   Card,
   Col,
   Collapse,
   Divider,
+  Empty,
   List,
   Modal,
+  Result,
   Row,
   Spin,
   Table,
@@ -74,10 +77,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
       render: (_, record) => {
-        if (
-          (record.active === true && record.autoUpdate && !record.removed) ||
-          (record.added && record.autoUpdate)
-        ) {
+        if (record.added || record.autoUpdate || record.active) {
           return (
             <Tag
               color="green"
@@ -114,33 +114,13 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         return <Tag color="default">-</Tag>;
       },
     },
-    {
-      title: 'Removed',
-      dataIndex: 'autoUpdate',
-      key: 'autoUpdate',
-      render: (_, record) => {
-        if (record.autoUpdate && record.removed === true) {
-          return (
-            <Tag color="red">
-              <Tooltip title="Removed">Auto Removed</Tooltip>
-            </Tag>
-          );
-        }
-
-        if (!record.autoUpdate && record.removed === true) {
-          return <Tag color="orange">Manually Removed</Tag>;
-        }
-
-        return <Tag color="default">-</Tag>;
-      },
-    },
   ];
 
   // serviceUpdated flag
 
   const { data: entitlementsHistory, isLoading: isLoadingEntitlements } =
     useQuery(
-      ['currentEntitlements', singleAsset?.id, page, pageSize, filters],
+      ['entitlementHistory', singleAsset?.id, page, pageSize, filters],
       () =>
         AssetService.getAssetHistory(singleAsset?.id, page, pageSize, filters)
     );
@@ -153,6 +133,14 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
     setSnapshotId(id);
     setDateId(time);
     setRevertModal(true);
+  };
+
+  const filterRemovedServices = (services: [ServiceType]) => {
+    const activeItems = services?.filter(
+      (item: ServiceType) =>
+        (item.added || item.autoUpdate || item.active) && !item.removed
+    );
+    return activeItems;
   };
 
   const setRevertSnapshot = useMutation({
@@ -175,10 +163,15 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
     <Row>
       <Col span={24}>
         <Card
-          title="Entitlements Status"
+          title="Current Entitlements"
           className=" snaps"
+          loading={isLoadingEntitlements}
           extra={
-            <Button type="primary" onClick={() => openServiceMapping()}>
+            <Button
+              type="primary"
+              onClick={() => openServiceMapping()}
+              disabled={isLoadingEntitlements}
+            >
               Entitlement Mapping
             </Button>
           }
@@ -186,10 +179,15 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
           <Table
             columns={columns}
             rowKey={(record) => record.serviceNbr!}
-            dataSource={singleAsset?.services}
+            dataSource={filterRemovedServices(singleAsset?.services)}
             pagination={false}
-            loading={isLoadingEntitlements}
+            locale={{
+              emptyText: (
+                <Empty description="No entitlements associated with this asset" />
+              ),
+            }}
           />
+
           <br />
         </Card>
         <br />
@@ -302,7 +300,9 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                 )}
               </List>
             </>
-          ) : null}
+          ) : (
+            <Empty description="No entitlements history associated with this asset" />
+          )}
         </Card>
       </Col>
       <ServiceMappingModal

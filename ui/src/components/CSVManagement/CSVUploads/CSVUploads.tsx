@@ -14,6 +14,7 @@ import {
   Select,
   UploadProps,
   message,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useQueryClient, useQuery } from 'react-query';
@@ -508,6 +509,9 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
               dataSource={recentUploads?.data}
               loading={isLoading}
               onChange={handleChange}
+              locale={{
+                emptyText: <Empty description="No Uploads" />,
+              }}
               pagination={{
                 defaultPageSize: 10,
                 total: Number(recentUploads?.headers['x-total-count']),

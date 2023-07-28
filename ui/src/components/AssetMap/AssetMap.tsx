@@ -24,6 +24,7 @@ type Props = {
   greenData?: AssetType[];
   siteData?: SiteType[];
   height: number;
+  isLoading?: boolean;
 };
 
 const AssetMap: React.FC<Props> = ({
@@ -32,6 +33,7 @@ const AssetMap: React.FC<Props> = ({
   blueData = [],
   siteData = [],
   height,
+  isLoading,
 }) => {
   const navigate = useNavigate();
   const { singleClient } = useClient();
@@ -62,14 +64,15 @@ const AssetMap: React.FC<Props> = ({
           ', ',
           assetsList[i]?.site?.country!
         ),
-        serial: assetsList[i].serialNbr!,
-        id: assetsList[i].id!,
+        serial: assetsList[i]?.serialNbr!,
+        id: assetsList[i]?.id!,
         coords: convertGeotagData(
-          assetsList[i].site?.geotag ? assetsList[i]?.site?.geotag : ['0', '0']
+          assetsList[i]?.site?.geotag ? assetsList[i]?.site?.geotag : ['0', '0']
         ),
         siteId: '',
         moveDate: '',
       });
+      console.log(assetsList[i], 'assetList');
     }
     return newAssetsList;
   };
@@ -90,8 +93,8 @@ const AssetMap: React.FC<Props> = ({
           ', ',
           assetsList[i]?.site?.country!
         ),
-        serial: assetsList[i].serialNbr!,
-        id: assetsList[i].id!,
+        serial: assetsList[i]?.serialNbr!,
+        id: assetsList[i]?.id!,
         coords: convertGeotagData(
           assetsList[i]?.site?.geotag ? assetsList[i]?.site?.geotag : ['0', '0']
         ),
@@ -111,8 +114,8 @@ const AssetMap: React.FC<Props> = ({
             ', ',
             assetsList[i]?.site?.country!
           ),
-          serial: assetsList[i].serialNbr!,
-          id: assetsList[i].id!,
+          serial: assetsList[i]?.serialNbr!,
+          id: assetsList[i]?.id!,
           coords: [
             Number(assetsList[i].scanLatitude!),
             Number(assetsList[i].scanLongitude!),

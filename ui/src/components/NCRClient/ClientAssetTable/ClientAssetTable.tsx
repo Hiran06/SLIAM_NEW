@@ -18,6 +18,7 @@ import {
   Modal,
   Input,
   Select,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
@@ -480,6 +481,9 @@ const AssetTable: React.FC<tableDataProps> = ({
             dataSource={assets?.data}
             loading={isLoading}
             onChange={handleChange}
+            locale={{
+              emptyText: <Empty description="No assets" />,
+            }}
             pagination={{
               defaultPageSize: 10,
               total: Number(assets?.headers['x-total-count']),

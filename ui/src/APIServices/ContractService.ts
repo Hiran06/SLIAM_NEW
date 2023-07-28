@@ -37,7 +37,9 @@ export default class ContractService {
     filters?: string
   ) {
     return axiosPrivate({
-      url: `/contracts/${id}/history${filters ? `?${filters}` : ''}`,
+      url: `/contracts/${id}/history?include=all${
+        filters ? `&${filters}` : ''
+      }`,
       method: 'GET',
       params: {
         page,

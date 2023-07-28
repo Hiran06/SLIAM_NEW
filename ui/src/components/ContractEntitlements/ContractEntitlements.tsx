@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 
+import { ClockCircleOutlined } from '@ant-design/icons';
 import {
   Button,
   Card,
   Col,
   Collapse,
   Divider,
+  Empty,
   List,
   Modal,
+  Result,
   Row,
   Spin,
   Table,
@@ -64,10 +67,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
       render: (_, record) => {
-        if (
-          (record.active === true && record.autoUpdate && !record.removed) ||
-          (!record.added && !record.autoUpdate && record.active)
-        ) {
+        if (record.added || record.autoUpdate || record.active) {
           return <Tag color="green">Active</Tag>;
         }
         return <Tag color="default">-</Tag>;
@@ -83,26 +83,6 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
         }
         if (!record.autoUpdate && record.added === true) {
           return <Tag color="purple">Manually Added</Tag>;
-        }
-
-        return <Tag color="default">-</Tag>;
-      },
-    },
-    {
-      title: 'Removed',
-      dataIndex: 'autoUpdate',
-      key: 'autoUpdate',
-      render: (_, record) => {
-        if (record.autoUpdate && record.removed === true) {
-          return (
-            <Tag color="red">
-              <Tooltip title="Removed">Auto Removed</Tooltip>
-            </Tag>
-          );
-        }
-
-        if (!record.autoUpdate && record.removed === true) {
-          return <Tag color="orange">Manually Removed</Tag>;
         }
 
         return <Tag color="default">-</Tag>;
@@ -140,18 +120,35 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
       openNotificationWithIcon('error', 'Failed', 'Contract revert failed');
     },
   });
+
+  const filterRemovedServices = (services: [ServiceType]) => {
+    const activeItems = services?.filter(
+      (item: ServiceType) =>
+        (item.added || item.autoUpdate || item.active) && !item.removed
+    );
+    return activeItems;
+  };
+
   return (
     <Row>
       <Col span={24}>
-        <Card title="Entitlements" className="h-full snaps">
-          <h3>Current Entitlements</h3>
+        <Card title="Current Entitlements" className=" snaps">
           <Table
             columns={columns}
             rowKey={(record) => record.id!}
-            dataSource={contractServices}
+            dataSource={filterRemovedServices(contractServices)}
+            loading={isLoadingEntitlements}
             pagination={false}
+            locale={{
+              emptyText: (
+                <Empty description="No entitlements associated with this contract" />
+              ),
+            }}
           />
           <br />
+        </Card>
+        <br />
+        <Card title="Entitlements History" className="snaps">
           {entitlementsHistory?.data.length >= 1 ? (
             <>
               <Divider />
@@ -260,7 +257,9 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                 ))}
               </List>
             </>
-          ) : null}
+          ) : (
+            <Empty description="No entitlements history associated with this contract" />
+          )}
         </Card>
       </Col>
       <Modal

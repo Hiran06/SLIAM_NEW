@@ -12,6 +12,7 @@ import {
   Tag,
   Select,
   Input,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
@@ -344,6 +345,9 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
             dataSource={contracts?.data}
             loading={isLoading}
             onChange={handleChange}
+            locale={{
+              emptyText: <Empty description="No contracts" />,
+            }}
             pagination={{
               defaultPageSize: 10,
               total: Number(contracts?.headers['x-total-count']),

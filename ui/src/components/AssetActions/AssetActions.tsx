@@ -106,10 +106,7 @@ const AssetActions: React.FC<AssetActionsProps> = ({
           )}
         />
       ) : (
-        <Result
-          icon={false}
-          title="Great, no pending actions for this asset!"
-        />
+        <Result title="No actions required" />
       )}
     </Card>
   );

@@ -15,6 +15,7 @@ import {
   Tooltip,
   notification,
   Alert,
+  Empty,
 } from 'antd';
 import './Downloader.scss';
 import { ColumnsType } from 'antd/lib/table';
@@ -292,6 +293,9 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
             dataSource={recentDownloads}
             rowKey={(record) => record.id!}
             onChange={handleChange}
+            locale={{
+              emptyText: <Empty description="No Downloads" />,
+            }}
             pagination={{
               defaultPageSize: 5,
               total: Number(total),

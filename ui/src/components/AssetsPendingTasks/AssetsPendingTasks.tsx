@@ -13,6 +13,7 @@ import {
   notification,
   Result,
   Alert,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -217,26 +218,27 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetId }) => {
       <Col span={24}>
         <Card title="Pending Tasks">
           <>
-            {pendingItems?.data?.length === 0 ? (
-              <Result icon={false} title="No actions pending" />
-            ) : (
-              <>
-                <Table
-                  columns={columns}
-                  rowKey={(record) => record.proposalId}
-                  dataSource={pendingItems?.data}
-                  loading={isLoading}
-                  pagination={{
-                    defaultPageSize: 10,
-                    total: Number(pendingItems?.headers['x-total-count']),
-                    pageSizeOptions: ['10', '20', '50', '100'],
-                    showSizeChanger: true,
-                    hideOnSinglePage:
-                      Number(pendingItems?.headers['x-total-count']) <= size,
-                  }}
-                />
-              </>
-            )}
+            <>
+              <Table
+                columns={columns}
+                rowKey={(record) => record.proposalId}
+                dataSource={pendingItems?.data}
+                loading={isLoading}
+                locale={{
+                  emptyText: (
+                    <Empty description="No pending tasks associated with this asset" />
+                  ),
+                }}
+                pagination={{
+                  defaultPageSize: 10,
+                  total: Number(pendingItems?.headers['x-total-count']),
+                  pageSizeOptions: ['10', '20', '50', '100'],
+                  showSizeChanger: true,
+                  hideOnSinglePage:
+                    Number(pendingItems?.headers['x-total-count']) <= size,
+                }}
+              />
+            </>
           </>
         </Card>
       </Col>

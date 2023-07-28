@@ -20,6 +20,7 @@ import {
   Tag,
   Input,
   Select,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
@@ -249,6 +250,9 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
             dataSource={customers?.data}
             loading={isLoading}
             onChange={handleChange}
+            locale={{
+              emptyText: <Empty description="No customers" />,
+            }}
             className="customer-table"
             pagination={{
               defaultPageSize: 10,

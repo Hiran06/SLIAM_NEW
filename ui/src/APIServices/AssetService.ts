@@ -76,7 +76,7 @@ export default class AssetService {
     filters?: string
   ) {
     return axiosPrivate({
-      url: `/assets/${id}/history${filters ? `?${filters}` : ''}`,
+      url: `/assets/${id}/history?include=all${filters ? `&${filters}` : ''}`,
       method: 'GET',
       params: {
         page,

@@ -16,6 +16,7 @@ import {
   TableProps,
   Select,
   Input,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -316,12 +317,14 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
           </div>
           <br />
           <Table
-            // scroll={{ x: 1300 }}
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={data}
             loading={loadingTable}
             onChange={handleTableChange}
+            locale={{
+              emptyText: <Empty description="No sites" />,
+            }}
             pagination={{
               defaultPageSize: 10,
               total: tableParams.pagination?.total,

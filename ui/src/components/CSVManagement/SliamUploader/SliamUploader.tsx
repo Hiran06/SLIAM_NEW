@@ -19,6 +19,7 @@ import {
   notification,
   Divider,
   Alert,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import Dragger from 'antd/lib/upload/Dragger';
@@ -655,6 +656,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               rowKey={(record) => record.id!}
               dataSource={recentUploads?.data}
               loading={isLoading}
+              locale={{
+                emptyText: <Empty description="No uploads" />,
+              }}
               onChange={handleChange}
               pagination={{
                 defaultPageSize: 5,
