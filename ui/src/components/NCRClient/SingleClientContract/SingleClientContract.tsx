@@ -132,7 +132,7 @@ const SingleClientContract = () => {
             <ul className="AssetPropsList">
               <li>
                 <p>
-                  <span>Status:</span>{' '}
+                  <span>Contract Status:</span>{' '}
                   {singleContract?.status === 'ACTIVE' ? (
                     <Tag color="green">Active</Tag>
                   ) : (

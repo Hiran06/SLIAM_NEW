@@ -5,6 +5,10 @@ export const convertDate = (d: string) => {
   const localDate = date.toLocaleDateString();
   const localTime = date.toLocaleTimeString([], { hour12: false });
 
+  if (localDate === 'Invalid Date' || localTime === 'Invalid Date') {
+    return 'Invalid Date';
+  }
+
   // Return the formatted date and time
   return `${localDate}-${localTime}`;
 };

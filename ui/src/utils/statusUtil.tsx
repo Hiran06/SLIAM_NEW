@@ -13,7 +13,7 @@ const setStatusStyle = (status: string) => {
     case 'Initialized' || 'Initialised':
       return <Tag color="blue">{status}</Tag>;
     default:
-      return 'secondary';
+      return '';
   }
 };
 

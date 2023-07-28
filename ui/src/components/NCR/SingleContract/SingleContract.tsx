@@ -145,7 +145,7 @@ const SingleContract = () => {
             <ul className="AssetPropsList">
               <li>
                 <p>
-                  <span>Status: </span>
+                  <span>Contract Status: </span>
                   {contractStatus(singleContract?.status!)}
                 </p>
               </li>

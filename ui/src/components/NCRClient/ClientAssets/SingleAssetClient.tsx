@@ -29,6 +29,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import './SingleAssetClient.scss';
 import AssetService from '../../../APIServices/AssetService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { useTagsWithColors } from '../../../hooks/useFlags';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
@@ -116,17 +117,18 @@ const SingleAssetClient = () => {
           console.log(error);
         })
   );
+  const tags = useTagsWithColors(singleAsset);
   const items: TabsProps['items'] = [
     {
       label: 'Action Required',
       key: 'action-required',
       children: <AssetActions singleAsset={singleAsset} />,
     },
-    {
-      label: 'Pending Tasks',
-      key: 'pending-tasks',
-      children: <AssetPendingTasks assetId={singleAsset?.id!} />,
-    },
+    // {
+    //   label: 'Pending Tasks',
+    //   key: 'pending-tasks',
+    //   children: <AssetPendingTasks assetId={singleAsset?.id!} />,
+    // },
     {
       label: 'Entitlements',
       key: 'asset-services',
@@ -247,19 +249,19 @@ const SingleAssetClient = () => {
             <ul className="AssetPropsList">
               <li>
                 <p>
-                  <span>Active: </span>
-                  {singleAsset?.active ? (
-                    <Tag color="green">Active</Tag>
-                  ) : (
-                    <Tag color="red">Inactive</Tag>
-                  )}
+                  {' '}
+                  <span>Asset Status: </span>
+                  {statusUtil(singleAsset?.status!)}
                 </p>
               </li>
-              <li>
+              <li className="flag-tags">
                 <p>
-                  {' '}
-                  <span>Status: </span>
-                  {statusUtil(singleAsset?.status!)}
+                  <span>Asset Flags: </span>
+                  {tags.map((tag) => (
+                    <Tag color={tag.color} key={tag.tag}>
+                      {tag.text}
+                    </Tag>
+                  ))}
                 </p>
               </li>
               <li>

@@ -34,6 +34,7 @@ import { useNavigate } from 'react-router-dom';
 import './SingleAsset.scss';
 import AssetService from '../../../APIServices/AssetService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { useTagsWithColors } from '../../../hooks/useFlags';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
 import { convertDate } from '../../../utils/ConvertDate';
@@ -74,7 +75,6 @@ const SingleAsset = () => {
   const [selectedSite, setSelectedSite] = useState<string>();
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
-
   const queryClient = useQueryClient();
 
   const {
@@ -119,6 +119,8 @@ const SingleAsset = () => {
           console.log(error);
         })
   );
+
+  const tags = useTagsWithColors(singleAsset);
 
   const selectSiteForForm = (id: string) => {
     setSelectedSite(id);
@@ -192,6 +194,9 @@ const SingleAsset = () => {
         </Button>
       );
     }
+    if (data === undefined) {
+      return '';
+    }
     return (
       <Tag color="volcano" key={1}>
         No Contract
@@ -233,88 +238,34 @@ const SingleAsset = () => {
           </div>
         </div>
       </Col>
-      <Col xs={24} xl={4}>
+      <Col xs={24} xl={5}>
         <Card title="Asset Information">
           {isLoading ? (
-            <Skeleton />
+            <Skeleton loading={isLoading} />
           ) : (
             <ul className="AssetPropsList">
               <li>
                 <p>
-                  <span>Active: </span>
-                  {singleAsset?.active ? (
-                    <Tag color="green">Active</Tag>
-                  ) : (
-                    <Tag color="red">Inactive</Tag>
-                  )}
+                  <span>Last Updated: </span>
+                  {convertDate(singleAsset?.updatedAt)}
                 </p>
               </li>
               <li>
                 <p>
-                  <span>Status: </span>
+                  <span>Asset Status: </span>
                   {statusUtil(singleAsset?.status!)}
                 </p>
               </li>
-              {singleAsset?.autoUpdated && (
-                <li>
-                  <p>
-                    <span>Auto Updated: </span>
-                    <Tag color="blue">Auto Updated</Tag>
-                  </p>
-                </li>
-              )}
-              {singleAsset?.autoMoved && (
-                <li>
-                  <p>
-                    <span>Auto Moved: </span>
-                    <Tag color="blue">Auto Moved</Tag>
-                  </p>
-                </li>
-              )}
-              {singleAsset?.contractUpdate && (
-                <li>
-                  <p>
-                    <span>Contract Update: </span>
-                    <Tag color="blue">Contract Update</Tag>
-                  </p>
-                </li>
-              )}
-              {singleAsset?.locationUpdated && (
-                <li>
-                  <p>
-                    <span>Location Updated: </span>
-                    <Tag color="blue">Location Updated</Tag>
-                  </p>
-                </li>
-              )}
-              {singleAsset?.serviceUpdated && (
-                <li>
-                  <p>
-                    <span>Entitlement: </span>
-                    <Tag color="blue">Updated</Tag>
-                  </p>
-                </li>
-              )}
-              {singleAsset?.updateFrozen && (
-                <li>
-                  <p>
-                    <span>Asset Frozen: </span>
-                    <Tag color="red">Asset Frozen</Tag>
-                  </p>
-                </li>
-              )}
-              {singleAsset?.newLocationScan && (
-                <li>
-                  <p>
-                    <span>New Location: </span>
-                    <Tooltip
-                      title={`Last Scanned: ${singleAsset?.lastScannedTimeStamp}`}
-                    >
-                      <Tag color="blue">New Location</Tag>
-                    </Tooltip>
-                  </p>
-                </li>
-              )}
+              <li className="flag-tags">
+                <p>
+                  <span>Asset Flags: </span>
+                  {tags.map((tag) => (
+                    <Tag color={tag.color} key={tag.tag}>
+                      {tag.text}
+                    </Tag>
+                  ))}
+                </p>
+              </li>
               <li>
                 <p>
                   <span>Contracts: </span>
@@ -411,23 +362,17 @@ const SingleAsset = () => {
                   {singleAsset?.site?.name}
                 </p>
               </li>
-              <li>
+              {/* <li>
                 <p>
                   <span>Retired: </span>
                   {singleAsset?.retired ? 'True' : 'False'}
                 </p>
-              </li>
-              <li>
-                <p>
-                  <span>Last Updated: </span>
-                  {convertDate(singleAsset?.updatedAt)}
-                </p>
-              </li>
+              </li> */}
             </ul>
           )}
         </Card>
       </Col>
-      <Col xs={24} xl={20}>
+      <Col xs={24} xl={19}>
         <Tabs
           defaultActiveKey="action-required"
           className="custom-tabs"

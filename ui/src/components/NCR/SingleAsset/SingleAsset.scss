@@ -16,6 +16,18 @@
   }
 }
 
+.flag-tags {
+  display: flex;
+  flex-wrap: wrap;
+  p {
+    margin: 0;
+  }
+  .ant-tag {
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+}
+
 .asset-cta-toolbar {
   margin-bottom: 1rem;
   flex-wrap: wrap;
