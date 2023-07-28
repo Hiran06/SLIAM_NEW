@@ -3,10 +3,9 @@ import React from 'react';
 
 import { Card, Tabs, TabsProps, Upload } from 'antd';
 
-import CSVManagement from '../CSVManagement/CSVManagement';
-import CSVUploader from '../CSVManagement/CSVUploader/CSVUploader';
 import CSVUploads from '../CSVManagement/CSVUploads/CSVUploads';
 import Downloader from '../CSVManagement/Downloader/Downloader';
+import Reporting from '../CSVManagement/Reporting/Reporting';
 import SliamUploader from '../CSVManagement/SliamUploader/SliamUploader';
 
 const { Dragger } = Upload;
@@ -29,6 +28,11 @@ const DataManagement = () => {
       label: 'Downloads',
       key: 'downloader',
       children: <Downloader tab={current} />,
+    },
+    {
+      label: 'Reports',
+      key: 'reports',
+      children: <Reporting tab={current} />,
     },
   ];
 
