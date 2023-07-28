@@ -5,9 +5,7 @@ import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.events.EventPublisher
-import com.r3.ncr.api.extensions.checkSum
-import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.loginId
+import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.ImportExportService
@@ -184,8 +182,8 @@ open class ImportExportController(
             val logPage = fileUploadLogService.listFile(paramMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add("X-Total-Count", logPage.totalElements.toString())
-            headers.add("X-PAGE-Count", logPage.totalPages.toString())
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, logPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, logPage.totalPages.toString())
             ResponseEntity(logPage.content.map { it.toFileUploadLogDto() }.toMutableList(), headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(

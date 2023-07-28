@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.*
+import com.r3.ncr.api.config.SYSTEM_USER
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.Contract
@@ -137,7 +138,8 @@ class ContractServiceImpl(
                 val updatedContract = contractRepository.saveAndFlush(
                     contract.copy(
                         id = contractIdentifier.contractId.toString(),
-                        ledgerId = contractIdentifier.ledgerId.toString()
+                        ledgerId = contractIdentifier.ledgerId.toString(),
+                        updatedAt = LocalDateTime.now()
                     )
                 )
                 updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)
@@ -149,7 +151,8 @@ class ContractServiceImpl(
                 val updatedContract = contractRepository.saveAndFlush(
                     contract.copy(
                         id = contractIdentifier.contractId.toString(),
-                        ledgerId = contractIdentifier.ledgerId.toString()
+                        ledgerId = contractIdentifier.ledgerId.toString(),
+                        updatedAt = LocalDateTime.now()
                     )
                 )
                 updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)

@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.toAssetData
+import com.r3.ncr.api.config.SYSTEM_USER
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.readInstanceProperty
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.math.*
@@ -80,7 +82,7 @@ class AssetAuditServiceImpl(
                         auditAsset(assetId)
                         tAssetIds.add(assetId)
                     } catch (e: Exception) {
-                        logger.error("Failed to audit asset "+e.formatMessage())
+                        logger.error("Failed to audit asset " + e.formatMessage())
                     } finally {
                         if (tAssetIds.isNotEmpty()) {
                             assetRepository.markScanProcessed(tAssetIds)
@@ -188,7 +190,7 @@ class AssetAuditServiceImpl(
             AssetServiceStatus.EXPIRED -> executeExpiredStatusRule(contractAsset)
             AssetServiceStatus.TERMINATED -> executeTerminateStatusRule(contractAsset)
             else -> {
-                logger.error("Not a Valid Status")
+                logger.error("Not a Valid Status: "+contractAsset.status)
             }
         }
     }
@@ -238,13 +240,25 @@ class AssetAuditServiceImpl(
                 .orElseThrow { error("Contract doesn't exist. ContractId: $contractId") }
         } else asset.latestActiveContract
 
-        val modifiedAsset = asset.copy(
-            entitlements = assetClassServiceMapList.map { serviceNbr ->
-                Entitlement(
-                    serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true
-                )
-            }.toMutableSet(), latestActiveContract = contract, autoUpdated = true, requireContract = false
+        var modifiedAsset = asset.copy(
+            updatedBy = SYSTEM_USER,
+            updatedAt = LocalDateTime.now(),
+            latestActiveContract = contract,
+            autoUpdated = true,
+            requireContract = false
         )
+
+        if (!assetClassServiceMapList.isNullOrEmpty()) {
+            modifiedAsset = modifiedAsset.copy(
+                entitlements = assetClassServiceMapList.map { serviceNbr ->
+                    Entitlement(
+                        serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true
+                    )
+                }.toMutableSet()
+            )
+        } else {
+            logger.warn("No Services found for Asset Class: " + asset.assetClass)
+        }
         assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(isContractUpdate = true), modifiedAsset)
     }
 
@@ -331,7 +345,7 @@ class AssetAuditServiceImpl(
         scannedLongitude: String,
         modifiedBy: String,
         scanTimeStamp: LocalDate
-    ): GeoTagScanProcessingStatus? {
+    ): GeoTagScanProcessingStatus {
         val asset: Asset = assetRepository.findById(assetId).get()
         val processingStatus: GeoTagScanProcessingStatus
         if (asset.site != null && (asset.site.latitude.isNullOrBlank() || asset.site.longitude.isNullOrBlank())) {
@@ -346,7 +360,7 @@ class AssetAuditServiceImpl(
             )
         ) {
             assetRepository.markScannedLocationValidness(assetId)
-            if(asset.site.siteStatus != SiteStatus.Verified){
+            if (asset.site.siteStatus != SiteStatus.Verified) {
                 siteRepository.setSiteStatus(asset.site.id!!, SiteStatus.Verified)
             }
             processingStatus = GeoTagScanProcessingStatus.GeotagVerifiedSite
@@ -356,7 +370,7 @@ class AssetAuditServiceImpl(
             ) //Check if any matching site exist from existing Customer Site's
             processingStatus = if (site != null) {
                 assetService.autoMoveAsset(assetId, site, modifiedBy, scanTimeStamp) //Auto Moved to New Site
-                if(site.siteStatus != SiteStatus.Verified){
+                if (site.siteStatus != SiteStatus.Verified) {
                     siteRepository.setSiteStatus(site.id!!, SiteStatus.Verified)
                 }
                 GeoTagScanProcessingStatus.AutoMoved
@@ -431,6 +445,17 @@ class AssetAuditServiceImpl(
                 if (propertyValue.isBlank()) missingAttribute.add(attribute.name)
             }
         }
+
+        if (!asset.customer?.customerNbr.isNullOrBlank()) {
+            val serviceCount = assetClassServiceMapRepository.countByCustomerNbrAndAssetClass(
+                asset.customer!!.customerNbr!!,
+                asset.assetClass!!
+            )
+            if (serviceCount == 0) {
+                missingAttribute.add("NoServicesInAssetClassMapping")
+            }
+        }
+
 
         if (missingAttribute.isNotEmpty()) {
             assetRepository.setMissingAttributeAndActionRequired(

@@ -407,7 +407,8 @@ class AssetServiceImpl(
                 status = assetState.status,
                 latestActiveContract = latestActiveContract,
                 previousSiteNbr = assetState.previousSiteNbr,
-                previousCustomerNbr = assetState.previousCustomerNbr
+                previousCustomerNbr = assetState.previousCustomerNbr,
+                updatedAt = LocalDateTime.now()
             )
         }
             ?: throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: No AssetState returned from on-ledger. " + flowResult.msg + " " + flowResult.e?.formatMessage())

@@ -3,6 +3,8 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
+import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
+import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.loginId
 import com.r3.ncr.api.service.CustomerService
@@ -82,8 +84,8 @@ class CustomerController(
                     customerService.listCustomerResourcesStats(customerPage.content.mapNotNull { it.id })
 
                 val headers = HttpHeaders()
-                headers.add("X-Total-Count", customerPage.totalElements.toString())
-                headers.add("X-PAGE-Count", customerPage.totalPages.toString())
+                headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerPage.totalElements.toString())
+                headers.add(HEADER_PAGINATION_PAGE_COUNT, customerPage.totalPages.toString())
                 ResponseEntity(customerPage.content.map { customer ->
                     val customerProjStats = customerProjStatsMap[customer.id]
                     if (customerProjStats == null) {

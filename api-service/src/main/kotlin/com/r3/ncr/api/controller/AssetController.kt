@@ -2,9 +2,7 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.exception.SiteNotExistException
-import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.isCustomerUser
-import com.r3.ncr.api.extensions.loginId
+import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.KeycloakManagementService
@@ -79,8 +77,8 @@ class AssetController(
             val assetPage = assetService.listAsset(paramMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add("X-Total-Count", assetPage.totalElements.toString())
-            headers.add("X-PAGE-Count", assetPage.totalPages.toString())
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, assetPage.totalPages.toString())
             ResponseEntity(assetPage.content.map { it.toAssetDto() }, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -107,7 +105,7 @@ class AssetController(
     @GetMapping("/{assetId}/history")
     fun listAssetActivityHistory(
         @PathVariable assetId: String,
-        @RequestParam filterMap: Map<String, String>,
+        @RequestParam filterMap: MutableMap<String, String>,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "10") size: Int
     ): ResponseEntity<Any?> {
@@ -117,8 +115,8 @@ class AssetController(
             val assetHistoryPage = assetService.listHistoryByAssetIdAndFilter(assetId, filterMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add("X-Total-Count", assetHistoryPage.totalElements.toString())
-            headers.add("X-PAGE-Count", assetHistoryPage.totalPages.toString())
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetHistoryPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, assetHistoryPage.totalPages.toString())
             ResponseEntity(assetHistoryPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -316,8 +314,8 @@ class AssetController(
             val assetClassServicePage = assetService.listAssetClassServices(paramMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add("X-Total-Count", assetClassServicePage.totalElements.toString())
-            headers.add("X-PAGE-Count", assetClassServicePage.totalPages.toString())
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetClassServicePage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, assetClassServicePage.totalPages.toString())
             ResponseEntity(assetClassServicePage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(

@@ -13,7 +13,9 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.*
 import kotlin.reflect.KProperty1
-import org.keycloak.KeycloakSecurityContext as KeycloakSecurityContext1
+
+const val HEADER_PAGINATION_TOTAL_COUNT = "X-Total-Count"
+const val HEADER_PAGINATION_PAGE_COUNT = "X-PAGE-Count"
 
 fun Principal.getOrganisation(): String {
     return (((this as KeycloakAuthenticationToken).principal as KeycloakPrincipal<*>).keycloakSecurityContext.token.otherClaims["organisation"]

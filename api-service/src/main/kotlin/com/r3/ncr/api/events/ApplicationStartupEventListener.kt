@@ -1,5 +1,6 @@
 package com.r3.ncr.api.events
 
+import com.r3.ncr.api.config.SYSTEM_USER
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
@@ -33,7 +34,8 @@ class ApplicationStartupEventListener(
     private val fileUploadLogService: FileUploadLogService,
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val importExportService: ImportExportService,
-    private val resourceLoader: ResourceLoader
+    private val resourceLoader: ResourceLoader,
+    private val publisher: EventPublisher
 ) : ApplicationListener<ContextRefreshedEvent> {
 
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -44,6 +46,7 @@ class ApplicationStartupEventListener(
     @Async
     override fun onApplicationEvent(event: ContextRefreshedEvent) {
         processServiceClassMappingImport()
+        processHaltedJobDueToAppRestart()
     }
 
     private fun processServiceClassMappingImport() {
@@ -95,13 +98,13 @@ class ApplicationStartupEventListener(
                 srcCheckSum = persistImportFile.inputStream().checkSum(),
                 fileType = FileType.AssetClassServiceMap,
                 summaryFile = summaryFileName,
-                uploadedBy = "system",
+                uploadedBy = SYSTEM_USER,
                 progressStatus = FileUploadStatus.FilePersisted
             )
         )
 
         val executionResponse: ImportExecutionResponse = importExportService.performImport(
-            "system",
+            SYSTEM_USER,
             FileType.AssetClassServiceMap,
             persistImportFile,
             summaryFile,
@@ -121,6 +124,20 @@ class ApplicationStartupEventListener(
     @Throws(IOException::class)
     private fun loadResources(pattern: String): Array<Resource>? {
         return ResourcePatternUtils.getResourcePatternResolver(resourceLoader).getResources(pattern)
+    }
+
+    private fun processHaltedJobDueToAppRestart(){
+        logger.info("Processing halted import files(if any) due to last Application restart")
+        val inQueuedFileLogs = fileUploadLogRepository.findByProgressStatus(FileUploadStatus.InProcessQueue)
+        if(inQueuedFileLogs.isNotEmpty()){
+            fileUploadLogRepository.updateProgressStatusByLogIds(inQueuedFileLogs.map { it.id!! }, FileUploadStatus.FilePersisted)
+            publisher.publishProcessPersistedImportEvent()
+        }
+
+        val inProgressFileLogs = fileUploadLogRepository.findByProgressStatus(FileUploadStatus.InProgress)
+        if(inQueuedFileLogs.isNotEmpty()){
+            fileUploadLogRepository.updateProgressStatusByLogIds(inProgressFileLogs.map { it.id!! }, FileUploadStatus.Aborted)
+        }
     }
 
 }

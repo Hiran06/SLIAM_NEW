@@ -1,9 +1,7 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
-import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.isCustomerUser
-import com.r3.ncr.api.extensions.loginId
+import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.SiteService
 import org.slf4j.Logger
@@ -64,8 +62,8 @@ class SiteController(private var siteService: SiteService,
             val sitePage = siteService.listActiveSite(paramMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add("X-Total-Count", sitePage.totalElements.toString())
-            headers.add("X-PAGE-Count", sitePage.totalPages.toString())
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, sitePage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, sitePage.totalPages.toString())
             ResponseEntity(sitePage.content.map { it.toSiteDto() }.toMutableList(), headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
