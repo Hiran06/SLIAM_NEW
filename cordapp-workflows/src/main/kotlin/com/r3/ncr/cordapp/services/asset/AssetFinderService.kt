@@ -83,14 +83,25 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
     fun findAssetHistoryByAssetIdAndFilter(
         assetId: String, filterMap: Map<String, String>, pageSpecification: PageSpecification
     ): Vault.Page<AssetState> {
+        val includedStatus = filterMap["include"]
+        val stateStatus = if (!includedStatus.isNullOrBlank()) {
+            when (includedStatus) {
+                "all" -> Vault.StateStatus.ALL
+                "consumed" -> Vault.StateStatus.CONSUMED
+                else -> Vault.StateStatus.UNCONSUMED
+            }
+        } else {
+            Vault.StateStatus.UNCONSUMED
+        }
+
         var customQueryCriteria: QueryCriteria =
-            VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::id.equal(UUID.fromString(assetId)))
+            VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::id.equal(UUID.fromString(assetId)), stateStatus)
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::customerId.equal(customerId)
+                    NcrSchemaV1.PersistentAsset::customerId.equal(customerId), stateStatus
                 )
             )
         }
@@ -99,7 +110,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!status.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::status.equal(AssetStatus.valueOf(status!!))
+                    NcrSchemaV1.PersistentAsset::status.equal(AssetStatus.valueOf(status!!)), stateStatus
                 )
             )
         }
@@ -108,7 +119,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!softwareKeyId.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::softwareKeyId.equal(UUID.fromString(softwareKeyId))
+                    NcrSchemaV1.PersistentAsset::softwareKeyId.equal(UUID.fromString(softwareKeyId)), stateStatus
                 )
             )
         }
@@ -117,7 +128,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!siteId.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::siteId.equal(UUID.fromString(siteId))
+                    NcrSchemaV1.PersistentAsset::siteId.equal(UUID.fromString(siteId)), stateStatus
                 )
             )
         }
@@ -126,7 +137,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!atDestination.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::atDestination.equal(atDestination!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::atDestination.equal(atDestination!!.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -135,7 +146,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!retired.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::retired.equal(retired!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::retired.equal(retired!!.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -144,7 +155,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!contractUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::contractUpdated.equal(contractUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::contractUpdated.equal(contractUpdated!!.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -153,7 +164,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!serviceUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::serviceUpdated.equal(serviceUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::serviceUpdated.equal(serviceUpdated!!.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -162,7 +173,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!ownerUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::ownerUpdated.equal(ownerUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::ownerUpdated.equal(ownerUpdated!!.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -171,24 +182,15 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!locationUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::locationUpdated.equal(locationUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::locationUpdated.equal(locationUpdated!!.toBooleanVal()), stateStatus
                 )
             )
         }
 
-        val includedStatus = filterMap["include"]
-        val stateStatusCriteria = if (!includedStatus.isNullOrBlank()) {
-            when (includedStatus) {
-                "all" -> QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.ALL)
-                "consumed" -> QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
-                else -> QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
-            }
-        } else {
-            QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
-        }
-
         return serviceHub.vaultService.queryBy(
-            criteria = customQueryCriteria.and(stateStatusCriteria), paging = pageSpecification, sorting = Sort(
+            criteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.ALL).and(customQueryCriteria),
+            paging = pageSpecification,
+            sorting = Sort(
                 listOf(
                     Sort.SortColumn(
                         sortAttribute = SortAttribute.Standard(Sort.VaultStateAttribute.RECORDED_TIME),
