@@ -1,9 +1,11 @@
 package com.r3.ncr.api.events
 
+import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus.*
 import com.r3.ncr.api.enums.FileUploadStatus.InProcessQueue
 import com.r3.ncr.api.extensions.checkSum
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.service.AssetAuditService
@@ -16,6 +18,7 @@ import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Component
 import java.io.File
 import java.nio.file.Paths
+import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 
@@ -36,7 +39,7 @@ open class ProcessPersistedImportEventListener(
         if (isLockAcquired) {
             try {
                 val persistedFileUploadLogList = fileUploadLogRepository.findByProgressStatus(FilePersisted)
-                if (persistedFileUploadLogList.isNotEmpty()){
+                if (persistedFileUploadLogList.isNotEmpty()) {
                     fileUploadLogRepository.updateProgressStatusByLogIds(
                         persistedFileUploadLogList.map { it.id!! }, InProcessQueue
                     )
@@ -56,7 +59,7 @@ open class ProcessPersistedImportEventListener(
                 } else {
                     logger.info("No pending file for processing")
                 }
-            }catch (e: Exception) {
+            } catch (e: Exception) {
                 logger.error("Error while processing file upload", e)
             } finally {
                 importLock.unlock()
@@ -74,17 +77,37 @@ open class ProcessPersistedImportEventListener(
         val persistImportFile = File(Paths.get(uploadFileLog.fileLocation!!, uploadFileLog.srcFile).toUri())
         val summaryFile = File(Paths.get(uploadFileLog.fileLocation, uploadFileLog.summaryFile).toUri())
 
-        val executionResponse = importExportService.performImport(
-            uploadFileLog.uploadedBy, uploadFileLog.fileType!!, persistImportFile, summaryFile, uploadFileLog.id!!
-        )
+        val executionResponse =
+            try {
+                importExportService.performImport(
+                    uploadFileLog.uploadedBy,
+                    uploadFileLog.fileType!!,
+                    persistImportFile,
+                    summaryFile,
+                    uploadFileLog.id
+                )
+            } catch (e: Exception) {
+                logger.error("Error importing ")
+                ImportExecutionResponse(
+                    Failed,
+                    0,
+                    0,
+                    LocalDateTime.now(),
+                    0,
+                    "Failed to upload. Error - " + e.formatMessage()
+                )
+            }
+
+
         logger.info("File Import[${uploadFileLog.fileType}] Execution Response: $executionResponse")
         fileUploadLogRepository.saveAndFlush(
             uploadFileLog.copy(
-                progressStatus = Completed,
+                progressStatus = executionResponse.status,
                 successCount = executionResponse.successCount,
                 failedCount = executionResponse.failedCount,
                 executionTime = executionResponse.executionTime,
-                summaryCheckSum = summaryFile.inputStream().checkSum()
+                summaryCheckSum = summaryFile.inputStream().checkSum(),
+                remark = executionResponse.description
             )
         )
     }

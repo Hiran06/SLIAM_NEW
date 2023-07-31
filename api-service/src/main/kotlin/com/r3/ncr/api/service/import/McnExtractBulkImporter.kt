@@ -221,7 +221,7 @@ class McnExtractBulkImporter(
                                     failedCount++
                                 }
                                 val totalCount = successCount + failedCount
-                                if (totalCount % 500 == 0) {
+                                if (totalCount % 200 == 0) {
                                     fileUploadLogRepository.updateProgressStatus(
                                         fileId = fileId,
                                         progressStatus = FileUploadStatus.InProgress,

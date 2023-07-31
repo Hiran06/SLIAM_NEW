@@ -23,7 +23,8 @@ data class FileUploadLogDto (
     val uploadedBy: String? = null,
     val uploadedAt: LocalDateTime,
     val progressStatus: FileUploadStatus?,
-    val action: FileImpexAction? = null
+    val action: FileImpexAction? = null,
+    val remark: String? = null
 
 )
 
@@ -42,6 +43,7 @@ fun FileUploadLog.toFileUploadLogDto(): FileUploadLogDto {
         uploadedBy = uploadedBy,
         uploadedAt = uploadedAt,
         progressStatus = progressStatus,
-        action = action
+        action = action,
+        remark = remark
     )
 }

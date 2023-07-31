@@ -5,6 +5,7 @@ import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.extensions.checkSum
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
@@ -25,7 +26,9 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 
@@ -103,21 +106,45 @@ class ApplicationStartupEventListener(
             )
         )
 
-        val executionResponse: ImportExecutionResponse = importExportService.performImport(
-            SYSTEM_USER,
-            FileType.AssetClassServiceMap,
-            persistImportFile,
-            summaryFile,
-            saveFile.id!!
-        )
+        val executionResponse: ImportExecutionResponse =
+            try {
+                importExportService.performImport(
+                    SYSTEM_USER,
+                    FileType.AssetClassServiceMap,
+                    persistImportFile,
+                    summaryFile,
+                    saveFile.id!!
+                )
+            } catch (e: Exception){
+              logger.error("Error importing ")
+                ImportExecutionResponse(
+                    FileUploadStatus.Failed,
+                    0,
+                    0,
+                    LocalDateTime.now(),
+                    0,
+                    "Failed to upload. Error - "+e.formatMessage()
+                )
+            }
+
         logger.info("ServiceClassMapping File Import Execution Response: $executionResponse")
         fileUploadLogService.updateProgressStatus(
-            saveFile.id,
-            FileUploadStatus.Completed,
+            saveFile.id!!,
+            executionResponse.status,
             executionResponse.successCount,
             executionResponse.failedCount,
             executionResponse.executionTime,
             summaryFile.inputStream().checkSum()
+        )
+        fileUploadLogRepository.saveAndFlush(
+            saveFile.copy(
+                progressStatus = executionResponse.status,
+                successCount = executionResponse.successCount,
+                failedCount = executionResponse.failedCount,
+                executionTime = executionResponse.executionTime,
+                summaryCheckSum = summaryFile.inputStream().checkSum(),
+                remark = executionResponse.description
+            )
         )
     }
 

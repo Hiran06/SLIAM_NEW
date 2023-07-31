@@ -29,4 +29,5 @@
     <include file="db/013-unused-table-idx-drop.xml"/>
     <include file="db/009-file_upload_logs-v1.xml"/>
     <include file="db/003-sites-v2.xml" />
+    <include file="db/009-file_upload_logs-v2.xml" />
 </databaseChangeLog>

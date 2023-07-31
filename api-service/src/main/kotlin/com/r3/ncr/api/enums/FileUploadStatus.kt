@@ -7,7 +7,8 @@ enum class FileUploadStatus {
     InProgress,
     Completed,
     Aborted,
-    Paused
+    Paused,
+    Failed
 }
 
 enum class FileImpexAction {

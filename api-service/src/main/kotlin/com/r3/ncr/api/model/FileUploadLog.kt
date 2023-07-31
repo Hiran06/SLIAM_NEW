@@ -58,6 +58,9 @@ data class FileUploadLog(
 
     @Column(name = "action")
     @Convert(converter = ImpexActionAttributeConverter::class)
-    val action: FileImpexAction = FileImpexAction.UPLOAD
+    val action: FileImpexAction = FileImpexAction.UPLOAD,
+
+    @Column(name = "remark")
+    val remark: String? = null
 
 )
