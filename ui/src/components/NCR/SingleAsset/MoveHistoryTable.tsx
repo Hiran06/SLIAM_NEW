@@ -36,7 +36,7 @@ interface TableParams {
 interface tableDataProps {
   currentTableData?: AssetType;
   pastTableData: AssetMoveHistoryType[];
-  reconData?: SiteType[];
+  reconData: SiteType[];
   columnParams?: ColumnsType<SiteType>;
   isLoading?: boolean;
 }
@@ -59,7 +59,11 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
     const newTableData: SiteType[] = [];
     if (pastTableData) {
       for (let i = 0; i < pastTableData?.length; i += 1) {
-        newTableData.push(pastTableData[i]?.site!);
+        reconData.filter((item) => {
+          return item?.ncrSiteId !== pastTableData[i]?.site?.ncrSiteId
+            ? newTableData.push(item)
+            : null;
+        });
         // if last item in array add previous site
         if (i === pastTableData.length - 1) {
           if (pastTableData[i]?.previousSite?.ncrSiteId !== '') {

@@ -421,3 +421,9 @@ tr.ant-table-row.ant-table-row-level-0 {
 .ant-card-head-title {
   white-space: pre-wrap;
 }
+
+.ant-select-dropdown {
+  * {
+    text-align: left;
+  }
+}

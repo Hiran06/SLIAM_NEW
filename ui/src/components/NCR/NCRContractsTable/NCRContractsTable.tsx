@@ -222,7 +222,8 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
 
   const handleSearch = (e: any) => {
     const encodedValue = encodeURIComponent(e.trim());
-    console.log(encodedValue);
+    setPage(0);
+    setSize(10);
     setFilters(`${searchField}=${encodedValue}`);
   };
 
@@ -260,13 +261,14 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   };
 
   const selectBefore = (
-    <>
+    <div>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
           return (
@@ -284,6 +286,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {dropdownItems?.map((item) => {
               return (
@@ -310,7 +313,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
           </Button>
         </>
       )}
-    </>
+    </div>
   );
   return (
     <Row className="h-full">

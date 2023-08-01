@@ -171,21 +171,24 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   };
 
   const selectBefore = (
-    <Select
-      defaultValue="Select Field"
-      placeholder="Select Field"
-      value={searchField}
-      onChange={(e) => setSearchField(e)}
-      style={{ width: 200 }}
-    >
-      {searchFields?.map((item) => {
-        return (
-          <Option key={item.id} value={item.id}>
-            {item.value}
-          </Option>
-        );
-      })}
-    </Select>
+    <div>
+      <Select
+        defaultValue="Select Field"
+        placeholder="Select Field"
+        value={searchField}
+        onChange={(e) => setSearchField(e)}
+        style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
+      >
+        {searchFields?.map((item) => {
+          return (
+            <Option key={item.id} value={item.id}>
+              {item.value}
+            </Option>
+          );
+        })}
+      </Select>
+    </div>
   );
   return (
     <Row className="h-full">

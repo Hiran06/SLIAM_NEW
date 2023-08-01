@@ -244,21 +244,24 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   };
 
   const selectBefore = (
-    <Select
-      defaultValue="Select Field"
-      placeholder="Select Field"
-      value={searchField}
-      onChange={(e) => setSearchField(e)}
-      style={{ width: 200 }}
-    >
-      {dropdownItems?.map((item: any) => {
-        return (
-          <Option key={item.id} value={item.id}>
-            {item.value}
-          </Option>
-        );
-      })}
-    </Select>
+    <div>
+      <Select
+        defaultValue="Select Field"
+        placeholder="Select Field"
+        value={searchField}
+        onChange={(e) => setSearchField(e)}
+        style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
+      >
+        {dropdownItems?.map((item: any) => {
+          return (
+            <Option key={item.id} value={item.id}>
+              {item.value}
+            </Option>
+          );
+        })}
+      </Select>
+    </div>
   );
 
   const fetchSiteTableData = async (pageParams: any, filters?: any) => {

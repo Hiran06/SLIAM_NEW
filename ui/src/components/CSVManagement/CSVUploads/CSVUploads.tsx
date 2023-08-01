@@ -404,13 +404,14 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   }, [searchField]);
 
   const selectBefore = (
-    <>
+    <div>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
           return (
@@ -428,6 +429,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {statusDropdowns?.map((item) => {
               return (
@@ -447,6 +449,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {typeDropdowns?.map((item) => {
               return (
@@ -475,10 +478,12 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
           <CloseCircleOutlined />
         </Button>
       ) : null}
-    </>
+    </div>
   );
 
   const handleSearch = (e: any) => {
+    setPage(0);
+    setPageSize(10);
     queryClient.invalidateQueries('uploadHistory');
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);

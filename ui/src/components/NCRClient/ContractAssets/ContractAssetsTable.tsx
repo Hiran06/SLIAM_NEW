@@ -329,13 +329,14 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const selectBefore = (
-    <>
+    <div>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
           return (
@@ -353,6 +354,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {dropdownItems?.map((item) => {
               return (
@@ -381,7 +383,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           <CloseCircleOutlined />
         </Button>
       ) : null}
-    </>
+    </div>
   );
 
   return (

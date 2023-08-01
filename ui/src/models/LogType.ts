@@ -13,4 +13,5 @@ export type LogType = {
   uploadedBy: string;
   uploadedAt: string;
   progressStatus: string;
+  remark: string;
 };

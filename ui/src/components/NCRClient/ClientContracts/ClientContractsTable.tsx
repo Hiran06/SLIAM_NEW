@@ -231,6 +231,8 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
   // );
 
   const handleSearch = (e: any) => {
+    setPage(0);
+    setSize(10);
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
@@ -269,13 +271,14 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
   };
 
   const selectBefore = (
-    <>
+    <div>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
           return (
@@ -293,6 +296,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {dropdownItems?.map((item) => {
               return (
@@ -319,7 +323,7 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
           </Button>
         </>
       )}
-    </>
+    </div>
   );
   return (
     <Row className="h-full">

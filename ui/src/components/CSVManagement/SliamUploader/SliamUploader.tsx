@@ -260,6 +260,21 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           color = 'red';
           text = 'Aborted';
         }
+        if (record.progressStatus === 'Failed') {
+          return (
+            <>
+              {' '}
+              <Tooltip title={record?.remark}>
+                <Tag color="red" icon={<CloseCircleOutlined />}>
+                  Failed
+                </Tag>
+                {record.failedCount > 0 && (
+                  <Tag color="red">Failed with Errors</Tag>
+                )}
+              </Tooltip>
+            </>
+          );
+        }
         if (record.progressStatus === 'Paused') {
           color = 'orange';
           text = 'Paused';
@@ -425,13 +440,14 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   };
 
   const selectBefore = (
-    <>
+    <div>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
           return (
@@ -449,6 +465,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {statusDropdowns?.map((item) => {
               return (
@@ -496,11 +513,13 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           <CloseCircleOutlined />
         </Button>
       ) : null}
-    </>
+    </div>
   );
 
   const handleSearch = (e: any) => {
     const encodedValue = encodeURIComponent(e.trim());
+    setPage(0);
+    setPageSize(10);
     setFilters(`${searchField}=${encodedValue}`);
     queryClient.invalidateQueries('recentUploads');
   };
