@@ -72,15 +72,15 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   const [pageSize, setPageSize] = useState(5);
 
   const { data: assetHistory, isLoading } = useQuery(
-    ['assetHistory', page, pageSize, singleAsset],
-    () => AssetService.getAssetHistory(singleAsset.id, page, pageSize)
+    ['assetHistory', page, pageSize, singleAsset?.id],
+    () => AssetService.getAssetHistory(singleAsset.id!, page, pageSize)
   );
 
   const onChange = (key: string | string[]) => {
     console.log(key);
   };
 
-  const historyStatus = (status: any) => {
+  const historyStatus = (status: string) => {
     if (status === 'Initialized') {
       return (
         <Timeline.Item>

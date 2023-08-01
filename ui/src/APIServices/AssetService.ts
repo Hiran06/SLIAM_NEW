@@ -94,7 +94,7 @@ export default class AssetService {
 
   static async getAssetServiceMapping(assetClass?: string, id?: string) {
     return axiosPrivate({
-      url: `assets/asset-class-services-map?customerNbr=${id}&assetClass=${assetClass}`,
+      url: `/assets/asset-class-services-map?customerNbr=${id}&assetClass=${assetClass}`,
       method: 'GET',
     });
   }

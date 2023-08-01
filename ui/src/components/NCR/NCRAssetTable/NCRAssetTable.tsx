@@ -178,19 +178,13 @@ const AssetTable: React.FC<tableDataProps> = ({
               >
                 Action Required <ExclamationCircleOutlined />
               </Tag>
-              <Tag color="blue" key={record.id}>
-                Auto Updates
-              </Tag>
+              <Tag color="blue">Auto Updates</Tag>
             </>
           );
         }
 
         if (autoUpdated) {
-          return (
-            <Tag color="blue" key={record.id}>
-              Auto Updates
-            </Tag>
-          );
+          return <Tag color="blue">Auto Updates</Tag>;
         }
 
         if (actionRequired) {
@@ -214,11 +208,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           );
         }
 
-        return (
-          <Tag color="default" key={record.id}>
-            -
-          </Tag>
-        );
+        return <Tag color="default">-</Tag>;
       },
     },
     {
@@ -242,11 +232,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       key: 'customerNbr',
       render: (_, { customer }) => {
         if (customer.customerNbr === undefined) {
-          return (
-            <Tag color="default" key={customer.customerNbr}>
-              No Site ID
-            </Tag>
-          );
+          return <Tag color="default">No Site ID</Tag>;
         }
         return <span>{customer.customerNbr}</span>;
       },
@@ -258,11 +244,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       responsive: ['xl'],
       render: (text, record) => {
         if (record.requireContract) {
-          return (
-            <Tag color="volcano" key={record.id}>
-              Require New Contract
-            </Tag>
-          );
+          return <Tag color="volcano">Require New Contract</Tag>;
         }
         if (record.contracts?.length >= 1) {
           return (
@@ -275,11 +257,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             </Button>
           );
         }
-        return (
-          <Tag color="volcano" key={record.id}>
-            No Contract
-          </Tag>
-        );
+        return <Tag color="volcano">No Contract</Tag>;
       },
     },
     isCustomer
@@ -289,11 +267,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           key: 'name',
           render: (_, record: AssetType) => {
             if (record?.site === undefined) {
-              return (
-                <Tag color="default" key={record.id}>
-                  No Site Available
-                </Tag>
-              );
+              return <Tag color="default">No Site Available</Tag>;
             }
             if (record.site && record?.site?.name === undefined) {
               return (
@@ -328,11 +302,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           key: 'ncrSiteId',
           render: (_, record: AssetType) => {
             if (record?.site?.ncrSiteId === undefined) {
-              return (
-                <Tag color="default" key={record.id}>
-                  No Site ID
-                </Tag>
-              );
+              return <Tag color="default">No Site ID</Tag>;
             }
             return <span>{record.site?.ncrSiteId}</span>;
           },
@@ -372,11 +342,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         //     </Tag>
         //   );
         // }
-        return (
-          <Tag color={color} key={record.status}>
-            {text}
-          </Tag>
-        );
+        return <Tag color={color}>{text}</Tag>;
       },
     },
     {

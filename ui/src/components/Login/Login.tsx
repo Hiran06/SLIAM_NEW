@@ -89,14 +89,25 @@ const Login = () => {
       sessionStorage.setItem('accessToken', refreshToken);
       sessionStorage.setItem('refreshToken', refreshToken);
       sessionStorage.setItem('customer', customerId);
+      sessionStorage.getItem('lastLocation');
 
       notification.close('token-expired');
       setUsername('');
       setPassword('');
       if (roles.includes('ncr-admin')) {
-        navigate('/ncr');
+        if (sessionStorage.getItem('lastLocation') !== '') {
+          navigate(sessionStorage.getItem('lastLocation') || '/ncr');
+          getClientById(customerId);
+        } else {
+          navigate('/ncr');
+        }
       } else {
-        navigate('/dashboard');
+        if (sessionStorage.getItem('lastLocation') !== '') {
+          navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
+          getClientById(customerId);
+        } else {
+          navigate('/dashboard');
+        }
         getClientById(customerId);
       }
     } catch (err: any) {
