@@ -220,6 +220,9 @@ const AssetTable: React.FC<tableDataProps> = ({
         if (text === 'HOLD') {
           return <Tag color="orange">{text}</Tag>;
         }
+        if (text === 'OTHER') {
+          return <Tag color="default">{text}</Tag>;
+        }
         if (text === 'EXPIRED') {
           return <Tag color="red">{text}</Tag>;
         }
