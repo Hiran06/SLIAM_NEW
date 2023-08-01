@@ -231,10 +231,10 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'customerNbr',
       key: 'customerNbr',
       render: (_, { customer }) => {
-        if (customer.customerNbr === undefined) {
-          return <Tag color="default">No Site ID</Tag>;
+        if (customer?.customerNbr === undefined) {
+          return <Tag color="default">No Customer ID</Tag>;
         }
-        return <span>{customer.customerNbr}</span>;
+        return <span>{customer?.customerNbr}</span>;
       },
     },
     {
@@ -243,15 +243,15 @@ const AssetTable: React.FC<tableDataProps> = ({
       key: 'contract',
       responsive: ['xl'],
       render: (text, record) => {
-        if (record.requireContract) {
+        if (record?.requireContract) {
           return <Tag color="volcano">Require New Contract</Tag>;
         }
-        if (record.contracts?.length >= 1) {
+        if (record?.contracts?.length >= 1) {
           return (
             <Button
               type="primary"
               size="small"
-              onClick={() => openViewContracts(record.contracts!, record.id!)}
+              onClick={() => openViewContracts(record?.contracts!, record.id!)}
             >
               View Contracts
             </Button>
@@ -269,7 +269,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             if (record?.site === undefined) {
               return <Tag color="default">No Site Available</Tag>;
             }
-            if (record.site && record?.site?.name === undefined) {
+            if (record?.site && record?.site?.name === undefined) {
               return (
                 <Button
                   color="default"

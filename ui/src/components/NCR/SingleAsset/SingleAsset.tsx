@@ -195,7 +195,9 @@ const SingleAsset = () => {
       );
     }
     if (data === undefined) {
-      return '';
+      <Tag color="volcano" key={1}>
+        No Contract
+      </Tag>;
     }
     return (
       <Tag color="volcano" key={1}>
@@ -289,20 +291,26 @@ const SingleAsset = () => {
               <li className="view-customer">
                 <p>
                   <span>Customer Number: </span>
-                  <Tooltip title={singleAsset?.customer?.customerName}>
-                    <Button
-                      type="link"
-                      size="small"
-                      onClick={() =>
-                        viewSingleCustomer(
-                          singleAsset?.customer?.id!,
-                          singleAsset?.id!
-                        )
-                      }
-                    >
-                      {singleAsset?.customer?.customerNbr}
-                    </Button>
-                  </Tooltip>
+                  {singleAsset?.customer !== undefined ? (
+                    <Tooltip title={singleAsset?.customer?.customerName}>
+                      <Button
+                        type="link"
+                        size="small"
+                        onClick={() =>
+                          viewSingleCustomer(
+                            singleAsset?.customer?.id!,
+                            singleAsset?.id!
+                          )
+                        }
+                      >
+                        {singleAsset?.customer?.customerNbr}
+                      </Button>
+                    </Tooltip>
+                  ) : (
+                    <Tag color="volcano" key={1}>
+                      No Customer
+                    </Tag>
+                  )}
                 </p>
               </li>
 
@@ -316,13 +324,21 @@ const SingleAsset = () => {
               <li>
                 <p>
                   <span>NCR Site ID: </span>
-                  {singleAsset?.site?.ncrSiteId}
+                  {singleAsset?.site?.ncrSiteId !== undefined ? (
+                    singleAsset?.site?.ncrSiteId
+                  ) : (
+                    <Tag color="volcano">No Site ID</Tag>
+                  )}
                 </p>
               </li>
               <li>
                 <p>
                   <span>Site Name: </span>
-                  {singleAsset?.site?.name}
+                  {singleAsset?.site?.name !== undefined ? (
+                    singleAsset?.site?.name
+                  ) : (
+                    <Tag color="volcano">No Site Name</Tag>
+                  )}
                 </p>
               </li>
 
