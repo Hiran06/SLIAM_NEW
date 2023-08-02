@@ -38,6 +38,9 @@ export const useTagsWithColors = (obj: {
       if (obj.updateFrozen === true) {
         addTag('updateFrozen', 'Frozen Update', 'blue');
       }
+      if (obj.actionRequired === true) {
+        addTag('actionRequired', 'Action Required', 'red');
+      }
       if (obj.newLocationScan === true) {
         addTag('newLocationScan', 'New Location Scan', 'blue');
       }

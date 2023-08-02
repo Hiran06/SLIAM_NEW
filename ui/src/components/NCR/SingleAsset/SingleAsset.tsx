@@ -258,16 +258,18 @@ const SingleAsset = () => {
                   {statusUtil(singleAsset?.status!)}
                 </p>
               </li>
-              <li className="flag-tags">
-                <p>
-                  <span>Asset Flags: </span>
-                  {tags.map((tag) => (
-                    <Tag color={tag.color} key={tag.tag}>
-                      {tag.text}
-                    </Tag>
-                  ))}
-                </p>
-              </li>
+              {tags.length > 0 && (
+                <li className="flag-tags">
+                  <p>
+                    <span>Asset Flags: </span>
+                    {tags.map((tag) => (
+                      <Tag color={tag.color} key={tag.tag}>
+                        {tag.text}
+                      </Tag>
+                    ))}
+                  </p>
+                </li>
+              )}
               <li>
                 <p>
                   <span>Contracts: </span>
