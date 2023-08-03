@@ -507,6 +507,8 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             setSearchField('Select Field');
             setSearchFieldSub('Select Field');
             setDisableSearch(false);
+            setPage(0);
+            setPageSize(5);
           }}
         >
           Clear Filter
@@ -681,6 +683,8 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               onChange={handleChange}
               pagination={{
                 defaultPageSize: 5,
+                current: page + 1,
+                pageSize,
                 total: Number(recentUploads?.headers['x-total-count']),
                 pageSizeOptions: ['5', '10', '20', '50', '100'],
                 showSizeChanger: true,

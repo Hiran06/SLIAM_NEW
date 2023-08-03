@@ -316,6 +316,8 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
               setSearchField('Select Field');
               setSearchFieldSub('Select Field');
               setDisableSearch(false);
+              setPage(0);
+              setSize(10);
             }}
           >
             Clear Filter
@@ -354,6 +356,8 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
             }}
             pagination={{
               defaultPageSize: 10,
+              current: page + 1,
+              pageSize: size,
               total: Number(contracts?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,

@@ -261,6 +261,8 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
             className="customer-table"
             pagination={{
               defaultPageSize: 10,
+              current: page + 1,
+              pageSize,
               total: Number(customers?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,

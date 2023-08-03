@@ -377,6 +377,8 @@ const AssetTable: React.FC<tableDataProps> = ({
             setSearchField('Select Field');
             setSearchFieldSub('Select Field');
             setDisableSearch(false);
+            setPage(0);
+            setSize(10);
           }}
         >
           Clear Filter

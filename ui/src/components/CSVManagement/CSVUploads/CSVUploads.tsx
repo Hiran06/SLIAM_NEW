@@ -519,6 +519,8 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
               }}
               pagination={{
                 defaultPageSize: 10,
+                pageSize,
+                current: page + 1,
                 total: Number(recentUploads?.headers['x-total-count']),
                 pageSizeOptions: ['10', '20', '50', '100'],
                 showSizeChanger: true,

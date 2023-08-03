@@ -71,7 +71,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
         <MoveHistoryTable
           isLoading={isLoading}
           pastTableData={moveHistory}
-          reconData={[singleAsset?.site!]}
+          reconData={[singleAsset!]}
           currentTableData={singleAsset!}
         />
       ),
@@ -84,6 +84,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
           <AssetMap
             // eslint-disable-next-line
             redData={[singleAsset!]}
+            currentSite={singleAsset?.site?.ncrSiteId}
             blueData={moveHistory}
             height={721}
             isLoading={isLoading}
