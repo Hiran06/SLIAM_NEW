@@ -1067,7 +1067,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/history?customerId&status&locationUpdated=&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
+							"raw": "{{url}}/assets/{{assetId}}/history?include=all&customerId&status&locationUpdated=true&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
 							"host": [
 								"{{url}}"
 							],
@@ -1078,6 +1078,10 @@
 							],
 							"query": [
 								{
+									"key": "include",
+									"value": "all"
+								},
+								{
 									"key": "customerId",
 									"value": null
 								},
@@ -1087,7 +1091,7 @@
 								},
 								{
 									"key": "locationUpdated",
-									"value": ""
+									"value": "true"
 								},
 								{
 									"key": "softwareKeyId",
@@ -1390,7 +1394,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/history?page=0&size=10&status=&customerId=&serviceUpdated=&assetUpdated=&autoUpdated=",
+							"raw": "{{url}}/contracts/{{contractId}}/history?page=0&size=10&include=all&status=&customerId=&serviceUpdated=&assetUpdated=&autoUpdated=",
 							"host": [
 								"{{url}}"
 							],
@@ -1407,6 +1411,10 @@
 								{
 									"key": "size",
 									"value": "10"
+								},
+								{
+									"key": "include",
+									"value": "all"
 								},
 								{
 									"key": "status",
@@ -1831,57 +1839,6 @@
 								"impex",
 								"import",
 								"asset-class-service-mapping"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "External Service",
-			"item": [
-				{
-					"name": "Google Address validation",
-					"protocolProfileBehavior": {
-						"disabledSystemHeaders": {
-							"user-agent": true
-						}
-					},
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "x-referer",
-								"value": "",
-								"type": "default"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"address\": {\n        \"regionCode\": \"US\",\n        \"addressLines\": [\n            \"10 SV Road, AB Avenue, CA, 1451256, US\"\n        ]\n    }\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "https://addressvalidation.googleapis.com/v1:validateAddress?key=",
-							"protocol": "https",
-							"host": [
-								"addressvalidation",
-								"googleapis",
-								"com"
-							],
-							"path": [
-								"v1:validateAddress"
-							],
-							"query": [
-								{
-									"key": "key",
-									"value": ""
-								}
 							]
 						}
 					},

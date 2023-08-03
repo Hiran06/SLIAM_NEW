@@ -1,23 +1,18 @@
-openapi: 3.0.3
+openapi: 3.0.0
 info:
-  title: NCR API specification
-  description: This API Specification to provide interface to manage data object.
+  title: NCR-APP-Service Collection
+  description: API Collection for NCR APP
   version: 1.0.0
-
 servers:
-  - url: 'http://localhost:8080'
-    description: "Local server"
-
+  - url: http://localhost:8080
 components:
-
-  #
-  # Security scheme - sets up OAuth for use in some endpoints
-  #
   securitySchemes:
+    noauthAuth:
+      type: http
+      scheme: noauth
     bearerAuth:
       type: http
       scheme: bearer
-
 
   #
   # API models
@@ -170,50 +165,6 @@ components:
         siteCount:
           type: integer
 
-    ServiceProvider:
-      type: object
-      required:
-        - providerNbr
-      properties:
-        id:
-          type: string
-        providerNbr:
-          type: string
-        providerName:
-          type: string
-        primaryEmail:
-          type: string
-        primaryPhone:
-          type: string
-        addressLine1:
-          type: string
-        addressLine2:
-          type: string
-        state:
-          type: string
-        city:
-          type: string
-        province:
-          type: string
-        postalCode:
-          type: string
-        county:
-          type: string
-        country:
-          type: string
-        createdBy:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        active:
-          type: boolean
-        assetCount:
-          type: integer
-
     Asset :
       type: object
       required:
@@ -310,7 +261,7 @@ components:
         country:
           type: string
         geotag:
-         type: string
+          type: string
         serviceLocationCode:
           type: string
         siteUsage:
@@ -429,8 +380,6 @@ components:
         createdAt:
           type: string
           format: date-time
-        serviceProviderId:
-          type: string
         atDestination:
           type: boolean
         retired:
@@ -518,28 +467,36 @@ components:
 security:
   - bearerAuth: []
 
-#
-# API endpoints
-#
 
-# login & token refresh related endpoints
+
+tags:
+  - name: Auth-Login
+  - name: User
+  - name: Customer
+  - name: Sites
+  - name: Asset
+  - name: Contract
+  - name: Bulk Import Export
+  - name: External Service
+  - name: KeyCloak
 paths:
-
   /login:
     post:
       summary: Logs in a user
       operationId: login
       tags:
-        - Login
-      description: Logs in a user
+        - Auth-Login
       requestBody:
-        description: 'The login to process'
-        required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/Login'
-
+              type: object
+              example:
+                username: geoffrey85@yahoo.com
+                password: password
+      security:
+        - noauthAuth: []
       responses:
         '200':
           description: Access and Refresh tokens
@@ -568,253 +525,207 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /logout:
+    post:
+      tags:
+        - Auth-Login
+      summary: Logout session
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                refreshToken: '{{refresh_token}}'
+      security:
+        - noauthAuth: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
   /refreshAccessToken:
     post:
-      summary: Refreshes an access token for a logged in user
-      operationId: refreshToken
       tags:
-        - Login
-      description: Refreshes an access token for a logged in user
+        - Auth-Login
+      summary: RefreshAccessToken
       requestBody:
-        description: 'The login to process'
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LoginRefresh'
-
+              type: object
+              example:
+                refreshToken: '{{refresh_token}}'
+      security:
+        - noauthAuth: []
       responses:
         '200':
-          description: Access and Refresh tokens
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LoginResponse'
-        '400':
-          description: There was an error with the refresh data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  # Endpoints related to User management
+            application/json: {}
   /users:
+    post:
+      tags:
+        - User
+      summary: Create user
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                email: '{{userEmail}}'
+                firstName: '{{userFName}}'
+                lastName: '{{userLName}}'
+                password: '{{userPassword}}'
+                phone: '{{userPhone}}'
+                customerId: ''
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
     get:
       tags:
-        - Users
-      summary: List all users
-      description: Returns a list of users
-      operationId: listUsers
+        - User
+      summary: List All Users
       parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
         - name: Content-Type
           in: header
-          description: Content-Type of request Payload
-          required: false
           schema:
             type: string
+          example: application/json
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-
-    post:
-      summary: Creates an user
-      operationId: createUser
-      tags:
-        - Users
-      description: Creates a new user
-      requestBody:
-        description: 'The user to add'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/User'
-
-      responses:
-        '201':
-          description: user created successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '400':
-          description: There was an error with the user data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /users/{user-id}:
+            application/json: {}
+  /users/{userId}:
     get:
-      summary: Get an user by id
-      operationId: findUserById
       tags:
-        - Users
-      description: Look up a specific user by id
+        - User
+      summary: Get User By UserId
       parameters:
-        - name: user-id
-          in: path
-          description: The PK of the user to find
-          required: true
+        - name: Accept
+          in: header
           schema:
             type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
-        '404':
-          description: Cannot find the specified user
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
+            application/json: {}
     put:
-      summary: update existing User
-      operationId: updateUser
-      parameters:
-        - name: user-id
-          in: path
-          description: The PK of the user to update
-          required: true
-          schema:
-            type: string
       tags:
-        - Users
-      description: Update user
+        - User
+      summary: Update User
       requestBody:
-        description: 'The user to add'
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/User'
-
+              type: object
+              example:
+                email: '{{userEmail}}'
+                firstName: '{{userFName}}'
+                lastName: '{{userLName}}'
+                phone: '{{userPhone}}'
+                isactive: true
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
       responses:
         '200':
-          description: user updated successfully.
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '400':
-          description: There was an error with the user data provided
+            application/json: {}
+    delete:
+      tags:
+        - User
+      summary: Delete/Disable User By UserId
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/plain
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
+            application/json: {}
+  /users/profile:
+    get:
+      tags:
+        - User
+      summary: Get User Profile
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            type: string
+          example: application/json
+        - name: Content-Type
+          in: header
+          schema:
+            type: string
+          example: application/json
+      responses:
+        '200':
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /users/{user-id}/reset-credential:
+            application/json: {}
+  /users/{userId}/reset-credential:
     patch:
-      summary: Reset credential by user id
-      operationId: resetCredentialById
       tags:
-        - ResetCredentials
-      description: Reset credentials by id
-      parameters:
-        - name: user-id
-          in: path
-          description: The PK of the user to find
-          required: true
-          schema:
-            type: string
+        - User
+      summary: Update User Credential
       requestBody:
-        description: 'update password'
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/UserCredential'
+              type: object
+              example:
+                password: P@$$w0rD
+      parameters:
+        - name: userId
+          in: path
+          schema:
+            type: string
+          required: true
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            text/plain:
-              schema:
-                type: string
-        '404':
-          description: Cannot find the specified user
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
+            application/json: {}
   /users/reset-credential:
     patch:
       summary: Reset credential for logged in User
@@ -828,15 +739,15 @@ paths:
         content:
           application/json:
             schema:
+              type: object
               $ref: '#/components/schemas/UserCredential'
+              example:
+                password: password123
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            text/plain:
-              schema:
-                type: string
-
+            application/json: {}
         '404':
           description: Cannot find the specified user
           content:
@@ -860,1482 +771,1023 @@ paths:
 
   # Customer-related endpoints
   /customers:
-    get:
-      tags:
-        - Customers
-      summary: List all Customers
-      description: Returns a list of customers
-      operationId: listCustomers
-      parameters:
-        - name: Content-Type
-          in: header
-          description: Content-Type of request Payload
-          required: false
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Customer'
-
     post:
-      summary: Creates an customer
-      operationId: createCustomer
       tags:
-        - Customers
-      description: Creates a new customer
+        - Customer
+      summary: Create Customer
       requestBody:
-        description: 'The customer to add'
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Customer'
-
+              type: object
+              example:
+                customerNbr: '{{customerNbr}}'
+                customerName: '{{customerName}}'
+                contactPerson: '{{contactPerson}}'
+                primaryEmail: '{{primaryEmail}}'
+                primaryPhone: '{{primaryPhone}}'
+                hqAddressline1: '{{hqAddressline1}}'
+                hqAddressline2: '{{hqAddressline2}}'
+                hqState: '{{hqState}}'
+                hqCity: '{{hqCity}}'
+                hqProvince: '{{hqCity}}'
+                hqPostalcode: '{{hqPostalcode}}'
+                hqCounty: '{{hqCity}}'
+                hqCountry: US
       responses:
         '200':
-          description: customer created successfully.
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Customer'
-        '400':
-          description: There was an error with the customer data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /customers/{customer-id}:
-    get:
-      summary: Get an customer by id
-      operationId: findCustomer
-      tags:
-        - Customers
-      description: Look up a specific customer by id
-      parameters:
-        - name: customer-id
-          in: path
-          description: The PK of the customer to find
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Customer'
-        '404':
-          description: Cannot find the specified customer
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-    put:
-      summary: update existing Customer
-      operationId: updateCustomer
-      parameters:
-        - name: customer-id
-          in: path
-          description: The PK of the customer to update
-          required: true
-          schema:
-            type: string
-      tags:
-        - Customers
-      description: Update customer
-      requestBody:
-        description: 'The customer to add'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Customer'
-
-      responses:
-        '200':
-          description: customer updated successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Customer'
-        '400':
-          description: There was an error with the customer data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  # Site-related endpoints
-  /sites:
+            application/json: {}
     get:
       tags:
-        - Sites
-      summary: List all Sites
-      description: Returns a list of Sites
-      operationId: listSites
+        - Customer
+      summary: List Customer
       parameters:
-        - name: Content-Type
-          in: header
-          description: Content-Type of request Payload
-          required: false
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Site'
-
-    post:
-      summary: Creates a site
-      operationId: createSite
-      tags:
-        - Sites
-      description: Creates a new site
-      requestBody:
-        description: 'The site to add'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Site'
-      responses:
-        '200':
-          description: site created successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Site'
-        '400':
-          description: There was an error with the sites data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /sites/findByCustomer:
-    get:
-      summary: returns sites belongs to Customer
-      operationId: findSitesByCustomer
-      description: Returns all sites belongs to particular Customer
-      parameters:
-        - name: Content-Type
-          in: header
-          description: Content-Type of request Payload
-          required: false
-          schema:
-            type: string
-        - name: customer-id
-          in: query
-          description: Customer Id
-          required: true
-          schema:
-            type: string
-
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Site'
-
-  /sites/{id}:
-    get:
-      summary: Get an site by id
-      operationId: findSite
-      tags:
-        - Sites
-      description: Look up a specific site by id
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the site to find
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Site'
-        '404':
-          description: Cannot find the specified site
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-    put:
-      summary: update existing Site
-      operationId: updateSite
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the site to update
-          required: true
-          schema:
-            type: string
-      tags:
-        - Sites
-      description: Update site
-      requestBody:
-        description: 'The site to add'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Site'
-
-      responses:
-        '200':
-          description: site updated successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Site'
-        '400':
-          description: There was an error with the site data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-
-  # ServiceProvider-related endpoints
-  /service-providers:
-    get:
-      tags:
-        - ServiceProviders
-      summary: List all ServiceProviders
-      description: Returns a list of ServiceProviders
-      operationId: listServiceProviders
-      parameters:
-        - name: Content-Type
-          in: header
-          description: Content-Type of request Payload
-          required: false
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Customer'
-
-    post:
-      summary: Creates an ServiceProvider
-      operationId: createServiceProvider
-      tags:
-        - ServiceProvider
-      description: Creates a new ServiceProvider
-      requestBody:
-        description: 'The ServiceProvider to add'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ServiceProvider'
-
-      responses:
-        '200':
-          description: ServiceProvider created successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ServiceProvider'
-        '400':
-          description: There was an error with the ServiceProvider data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /service-providers/{provider-id}:
-    get:
-      summary: Get an ServiceProvider by id
-      operationId: findServiceProvider
-      tags:
-        - ServiceProvider
-      description: Look up a specific ServiceProvider by id
-      parameters:
-        - name: provider-id
-          in: path
-          description: The PK of the ServiceProvider to find
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ServiceProvider'
-        '404':
-          description: Cannot find the specified ServiceProvider
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-    put:
-      summary: update existing ServiceProvider
-      operationId: updateServiceProvider
-      parameters:
-        - name: provider-id
-          in: path
-          description: The PK of the ServiceProvider to update
-          required: true
-          schema:
-            type: string
-      tags:
-        - ServiceProvider
-      description: Update ServiceProvider
-      requestBody:
-        description: 'The ServiceProvider to update'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ServiceProvider'
-
-      responses:
-        '200':
-          description: ServiceProvider updated successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ServiceProvider'
-        '400':
-          description: There was an error with the ServiceProvider data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  # Assets-related endpoints
-  /assets:
-    get:
-      tags:
-        - Assets
-      summary: List all Assets
-      description: Returns a list of assets
-      operationId: listAssets
-      parameters:
-        - name: Content-Type
-          in: header
-          description: Content-Type of request Payload
-          required: false
-          schema:
-            type: string
         - name: page
           in: query
-          description: Pagination parameter indicates Page No
-          required: false
-          example: 0
           schema:
             type: integer
+          example: '0'
         - name: size
           in: query
-          description: Pagination parameter indicates per page size
-          required: false
-          example: 10
           schema:
             type: integer
-        - name: customerId
-          in: query
-          description: customerId parameter to filter out the result based on customerId
-          required: false
-          example: "2345-7462562-3cba-326adc"
-          schema:
-            type: string
-        - name: status
-          in: query
-          description: filter based on status
-          required: false
-          example: "PendingApproval"
-          schema:
-            type: string
-        - name: contractId
-          in: query
-          description: filter based on contractId
-          required: false
-          example: "32556-c35b-6cab-bca565"
-          schema:
-            type: string
-        - name: productId
-          in: query
-          description: filter based on productId
-          required: false
-          example: "32556-c35b-6cab-bca565"
-          schema:
-            type: string
+          example: '10'
         - name: customerNbr
           in: query
-          description: filter based on customerNbr
-          required: false
-          example: "CR-105285192-124"
           schema:
             type: string
-        - name: siteStatus
+        - name: customerName
           in: query
-          description: filter based on siteStatus
-          required: false
-          example:
           schema:
             type: string
-            enum:
-              - UnVerified
-              - LocationMismatch
-              - Verified
-        - name: actionRequired
+        - name: searchKeyword
           in: query
-          description: filter based on actionRequired
-          required: false
-          example: true
-          schema:
-            type: boolean
-        - name: serviceMismatched
-          in: query
-          description: filter based on serviceMismatched
-          required: false
-          example: true
-          schema:
-            type: boolean
-        - name: retired
-          in: query
-          description: filter based on retired
-          required: false
-          example: true
-          schema:
-            type: boolean
-        - name: contractNbr
-          in: query
-          description: filter based on contractNbr
-          required: false
-          example: "TH-12512216-25"
           schema:
             type: string
-        - name: siteId
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /customers/{customerId}:
+    get:
+      tags:
+        - Customer
+      summary: get Customer by Id
+      parameters:
+        - name: customerId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Customer
+      summary: Update Customer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                customerNbr: '{{customerNbr}}'
+                customerName: '{{customerName}}'
+                contactPerson: '{{contactPerson}}'
+                primaryEmail: '{{primaryEmail}}'
+                primaryPhone: '{{primaryPhone}}'
+                hqAddressline1: '{{hqAddressline1}}'
+                hqAddressline2: '{{hqAddressline2}}'
+                hqState: '{{hqState}}'
+                hqCity: '{{hqCity}}'
+                hqPostalcode: '{{hqPostalcode}}'
+                hqCountry: US
+                active: true
+      parameters:
+        - name: customerId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    delete:
+      tags:
+        - Customer
+      summary: Delete Customer by Id
+      parameters:
+        - name: customerId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /sites:
+    post:
+      tags:
+        - Sites
+      summary: Create Site
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example: |-
+                {
+                    "ncrSiteId": "{{$randomInt}}{{$randomInt}}",
+                    "customer": {
+                        "id": "{{customerId}}"
+                    },
+                    "name": "{{siteName}}",
+                    "originalCorp": "Test Corp",
+                    "branchNo": "{{branchNo}}",
+                    "siteStatus": "Verified",
+                    "sitePulse": "",
+                    "siteDuns": "",
+                    "addressLine1": "{{siteAddressline1}}",
+                    "addressLine2": "{{siteAddressline2}}",
+                    "city": "{{siteCity}}",
+                    "state": "{{siteState}}",
+                    "province": "{{siteState}}",
+                    "postalCode": "{{sitePostalcode}}",
+                    "country": "US",
+                    "geotag": [{{$randomLatitude}}, {{$randomLongitude}}],
+                    "serviceLocationCode": "{{serviceLocationCode}}",
+                    "siteUsage": "",
+                    "channelOrgCode": "CH-32593",
+                    "sitePrefLang": "EN"
+                 }
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    get:
+      tags:
+        - Sites
+      summary: List Site
+      parameters:
+        - name: page
           in: query
-          description: filter based on siteId
-          required: false
-          example:
+          schema:
+            type: integer
+          example: '0'
+        - name: size
+          in: query
+          schema:
+            type: integer
+          example: '10'
+        - name: status
+          in: query
           schema:
             type: string
         - name: ncrSiteId
           in: query
-          description: filter based on ncrSiteId
-          required: false
-          example: true
-          schema:
-            type: string
-        - name: atDestination
-          in: query
-          description: filter based on atDestination
-          required: false
-          example: false
-          schema:
-            type: boolean
-        - name: isMissingData
-          in: query
-          description: filter based on siteId
-          required: false
-          example: true
-          schema:
-            type: boolean
-        - name: locationMismatched
-          in: query
-          description: filter based on ncrSiteId
-          required: false
-          example: true
-          schema:
-            type: boolean
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Asset'
-          headers:
-            X-Total-Count:
-              schema:
-                type: integer
-              description: Total no of records for applied filters
-
-            X-PAGE-Count:
-              schema:
-                type:
-                  integer
-                description: per page record count
-
-    post:
-      summary: propose an asset creation/issuance
-      operationId: proposeCreateAsset
-      tags:
-        - Assets
-      description: Creates a new asset
-      requestBody:
-        description: 'The asset to add'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Asset'
-      responses:
-        '200':
-          description: asset created successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Asset'
-        '400':
-          description: There was an error with the asset data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /assets/{id}:
-    get:
-      summary: Get an asset by id
-      operationId: findAsset
-      tags:
-        - Assets
-      description: Look up a specific asset by id
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the asset to find
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Asset'
-        '404':
-          description: Cannot find the specified asset
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /assets/{id}/pending-action:
-    get:
-      summary: Get asset proposals of an asset by id
-      operationId: findAssetProposals
-      tags:
-        - AssetProposals
-      description: Look up a specific asset proposal by Asset id
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the asset to find proposals
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/AssetProposal'
-        '404':
-          description: Cannot find the specified asset
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-    put:
-      summary: update existing Asset
-      operationId: updateAsset
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the asset to update
-          required: true
-          schema:
-            type: string
-      tags:
-        - Assets
-      description: Update asset
-      requestBody:
-        description: 'The asset to add'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Asset'
-
-      responses:
-        '200':
-          description: asset updated successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Asset'
-        '400':
-          description: There was an error with the asset data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /assets/{id}/accept:
-    patch:
-      summary: accept asset
-      operationId: acceptAsset
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the asset to accept
-          required: true
-          schema:
-            type: string
-      tags:
-        - Assets
-      description: accept asset
-      responses:
-        '200':
-          description: asset accepted.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Asset'
-        '400':
-          description: There was an error with the asset data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /assets/{id}/reject:
-    patch:
-      summary: reject asset
-      operationId: rejectAsset
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the asset to reject
-          required: true
-          schema:
-            type: string
-      tags:
-        - Assets
-      description: reject asset
-      responses:
-        '200':
-          description: asset rejected.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Asset'
-        '400':
-          description: There was an error with the asset data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  # Contract-related endpoints
-  /contracts:
-    get:
-      tags:
-        - Contracts
-      summary: List all Contracts
-      description: Returns a list of contracts
-      operationId: listContracts
-      parameters:
-        - name: Content-Type
-          in: header
-          description: Content-Type of request Payload
-          required: false
-          schema:
-            type: string
-        - name: page
-          in: query
-          description: page Index
-          required: false
-          schema:
-            type: integer
-        - name: size
-          in: query
-          description: no of records per page
-          required: false
-          schema:
-            type: integer
-        - name: status
-          in: query
-          description: Contract status
-          required: false
           schema:
             type: string
         - name: customerId
           in: query
-          description: Customer Id
-          required: false
+          schema:
+            type: string
+        - name: customerNbr
+          in: query
+          schema:
+            type: string
+        - name: branchNo
+          in: query
           schema:
             type: string
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Contract'
-          headers:
-            X-Total-Count:
-              schema:
-                type: integer
-              description: Total no of records for applied filters
-
-            X-PAGE-Count:
-              schema:
-                type:
-                  integer
-                description: per page record count
-
-    post:
-      summary: Creates an contract
-      operationId: createContract
-      tags:
-        - Contracts
-      description: Creates a new contract
-      requestBody:
-        description: 'The contract to add'
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Contract'
-
-      responses:
-        '200':
-          description: contract created successfully.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Contract'
-        '400':
-          description: There was an error with the contract data provided
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /contracts/{id}:
+            application/json: {}
+  /sites/{siteId}:
     get:
-      summary: Get an contract by id
-      operationId: findContractById
       tags:
-        - Contracts
-      description: Look up a specific contract by id
+        - Sites
+      summary: get Site by Id
       parameters:
-        - name: id
+        - name: siteId
           in: path
-          description: The PK of the contract to find
-          required: true
           schema:
             type: string
+          required: true
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Contract'
-        '404':
-          description: Cannot find the specified contract
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
+                type: object
+                $ref: '#/components/schemas/Site'
     put:
-      summary: update existing Contract
-      operationId: updateContract
-      parameters:
-        - name: id
-          in: path
-          description: The PK of the contract to update
-          required: true
-          schema:
-            type: string
       tags:
-        - Contracts
-      description: Update contract
+        - Sites
+      summary: Update Site
       requestBody:
-        description: 'The contract to add'
-        required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Contract'
+              type: object
+              $ref: '#/components/schemas/Site'
+              example: |-
+                {
+                    "ncrSiteId": "SITE-{{$randomInt}}",
+                    "customerId": "{{customerId}}",
+                    "name": "{{siteName}}",
+                    "originalCorp": "Test Corporation",
+                    "branchNo": "{{branchNo}}",
+                    "sitePulse": "",
+                    "siteDuns": "",
+                    "addressLine1": "{{siteAddressline1}}",
+                    "addressLine2": "{{siteAddressline2}}",
+                    "city": "{{siteCity}}",
+                    "state": "{{siteState}}",
+                    "province": "{{siteState}}",
+                    "postalCode": "{{sitePostalcode}}",
+                    "country": "US",
+                    "geotag": [{{$randomLatitude}}, {{$randomLongitude}}],
+                    "serviceLocationCode": "{{serviceLocationCode}}",
+                    "siteUsage": "",
+                    "channelOrgCode": "CH-32593",
+                    "sitePrefLang": "EN"
+                 }
+      parameters:
+        - name: siteId
+          in: path
+          schema:
+            type: string
+          required: true
       responses:
         '200':
-          description: contract updated successfully.
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Contract'
-        '400':
-          description: There was an error with the contract data provided
+            application/json: {}
+    delete:
+      tags:
+        - Sites
+      summary: Delete Site by Id
+      parameters:
+        - name: siteId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
+  /assets:
+    post:
+      tags:
+        - Asset
+      summary: Propose Create Asset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                assetType: ATM
+                serialNbr: '{{serialNbr}}'
+                itemInstance: '{{itemInstance}}'
+                productId: '{{productId}}'
+                manufacturer: Test manufacturer
+                softwareKeyId: v1.23
+                owner: Test Corp
+                scanLatitude: '16.903257'
+                scanLongitude: '-80.578154'
+                retired: false
+                active: true
+                customer:
+                  id: '{{customerId}}'
+                site:
+                  id: '{{siteId}}'
+                services:
+                  - serviceNbr: '45985804'
+                  - serviceNbr: '6824350'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    get:
+      tags:
+        - Asset
+      summary: List All Asset
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: '0'
+        - name: size
+          in: query
+          schema:
+            type: integer
+          example: '10'
+        - name: itemInstance
+          in: query
+          schema:
+            type: string
+        - name: customerId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: contractId
+          in: query
+          schema:
+            type: string
+        - name: productId
+          in: query
+          schema:
+            type: string
+        - name: customerNbr
+          in: query
+          schema:
+            type: string
+        - name: siteStatus
+          in: query
+          schema:
+            type: string
+        - name: actionRequired
+          in: query
+          schema:
+            type: string
+        - name: serviceMismatched
+          in: query
+          schema:
+            type: string
+        - name: contractNbr
+          in: query
+          schema:
+            type: string
+        - name: siteId
+          in: query
+          schema:
+            type: string
+        - name: ncrSiteId
+          in: query
+          schema:
+            type: string
+        - name: atDestination
+          in: query
+          schema:
+            type: string
+        - name: isMissingData
+          in: query
+          schema:
+            type: string
+        - name: locationMismatched
+          in: query
+          schema:
+            type: string
+        - name: autoMoved
+          in: query
+          schema:
+            type: string
+        - name: autoUpdated
+          in: query
+          schema:
+            type: string
+        - name: updateFrozen
+          in: query
+          schema:
+            type: string
+        - name: requireContract
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /assets/{assetId}:
+    get:
+      tags:
+        - Asset
+      summary: get Asset by Id
+      parameters:
+        - name: assetId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+    put:
+      tags:
+        - Asset
+      summary: Propose Update Asset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                assetType: ATM
+                itemInstance: '110505648'
+                productId: 5285-0300-7190
+                serialNbr: 38-57700525
+                manufacturer: NCR Corporation
+                softwareKeyId: v1.23.1
+                owner: NCR Corporation
+                retired: false
+                status: Updated
+                active: true
+                customer:
+                  id: 43921b17-f72f-4cec-8073-8c90fe930e13
+                site:
+                  id: e8c3c679-6022-4d4c-8170-5853bb0bfdbb
+                contract: null
+                services:
+                  - serviceNbr: '325323632'
+                  - serviceNbr: '6903225636'
+                  - serviceNbr: '8464232359'
+      parameters:
+        - name: assetId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /assets/{assetId}/pending-action:
+    get:
+      tags:
+        - Asset
+      summary: List User's Pending ActionTask by Asset Id
+      parameters:
+        - name: assetId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /assets/{assetId}/history:
+    get:
+      tags:
+        - Asset
+      summary: List Asset history
+      parameters:
+        - name: include
+          in: query
+          schema:
+            type: string
+          example: all
+        - name: customerId
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: locationUpdated
+          in: query
+          schema:
+            type: boolean
+          example: 'true'
+        - name: softwareKeyId
+          in: query
+          schema:
+            type: string
+        - name: siteId
+          in: query
+          schema:
+            type: string
+        - name: atDestination
+          in: query
+          schema:
+            type: string
+        - name: retired
+          in: query
+          schema:
+            type: string
+        - name: ownerUpdated
+          in: query
+          schema:
+            type: string
+        - name: serviceUpdated
+          in: query
+          schema:
+            type: string
+        - name: contractUpdated
+          in: query
+          schema:
+            type: string
+        - name: assetId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /assets/perform-audit/:
+    get:
+      tags:
+        - Asset
+      summary: Perform Asset Audit
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /assets/asset-class-services-map:
+    get:
+      tags:
+        - Asset
+      summary: Get AssetClass-Services Mapping
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: '0'
+        - name: size
+          in: query
+          schema:
+            type: integer
+          example: '50'
+        - name: customerNbr
+          in: query
+          schema:
+            type: string
+        - name: assetClass
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
 
-        '401':
-          description: Unauthorised
+  /assets/{assetId}/proposal/{proposalId}/accept:
+    patch:
+      tags:
+        - Asset
+      summary: Accept Proposal
+      requestBody:
+        content: {}
+      parameters:
+        - name: assetId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: proposalId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
-        default:
-          description: unexpected error
+  /assets/{assetId}/proposal/{proposalId}/reject:
+    patch:
+      tags:
+        - Asset
+      summary: Reject Proposal
+      requestBody:
+        content: {}
+      parameters:
+        - name: rejectionReason
+          in: query
+          schema:
+            type: string
+          example: Incorrect Value
+        - name: assetId
+          in: path
+          schema:
+            type: string
+          required: true
+        - name: proposalId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
-  # Bulk-Import related endpoints
+  /assets/{assetId}/retire:
+    patch:
+      tags:
+        - Asset
+      summary: Propose Asset Retirement
+      requestBody:
+        content: {}
+      parameters:
+        - name: assetId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+  /assets/{assetId}/manage-update-frozen/true:
+    patch:
+      tags:
+        - Asset
+      summary: Manage Update Frozen
+      requestBody:
+        content: {}
+      parameters:
+        - name: assetId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+
+  /contracts/{contractId}:
+    get:
+      tags:
+        - Contract
+      summary: get Contract by Id
+      parameters:
+        - name: contractId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+
+  /contracts:
+    get:
+      tags:
+        - Contract
+      summary: List All Contract
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: '0'
+        - name: size
+          in: query
+          schema:
+            type: integer
+          example: '10'
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: customerNbr
+          in: query
+          schema:
+            type: string
+        - name: contractNbr
+          in: query
+          schema:
+            type: string
+        - name: contractModifier
+          in: query
+          schema:
+            type: string
+        - name: serviceUpdated
+          in: query
+          schema:
+            type: string
+        - name: assetUpdated
+          in: query
+          schema:
+            type: string
+        - name: autoUpdated
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+
+  /contracts/{contractId}/history:
+    get:
+      tags:
+        - Contract
+      summary: List Contract History
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: '0'
+        - name: size
+          in: query
+          schema:
+            type: integer
+          example: '10'
+        - name: include
+          in: query
+          schema:
+            type: string
+          example: all
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: customerId
+          in: query
+          schema:
+            type: string
+        - name: serviceUpdated
+          in: query
+          schema:
+            type: string
+        - name: assetUpdated
+          in: query
+          schema:
+            type: string
+        - name: autoUpdated
+          in: query
+          schema:
+            type: string
+        - name: contractId
+          in: path
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+
   /impex/import/logs:
     get:
       tags:
-        - Import logs
-      summary: List all Import logs
-      description: Returns a list of imported file logs
-      operationId: listImportedFileLogs
+        - Bulk Import Export
+      summary: List Upload Request
       parameters:
-        - name: Accept-Encoding
-          in: header
-          description: Accept-Encoding of request Payload
-          required: false
+        - name: page
+          in: query
+          schema:
+            type: integer
+          example: '0'
+        - name: size
+          in: query
+          schema:
+            type: integer
+          example: '50'
+        - name: progressStatus
+          in: query
           schema:
             type: string
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/FileUploadLog'
-
-
-  /impex/import/logs/{id}/srcfile:
-    get:
-      summary: To download imported source file
-      operationId: downloadImportedSourceFile
-      tags:
-        - DownloadImportedSourceFile
-      description: download source file of specific past imported instance
-      parameters:
+        - name: fileType
+          in: query
+          schema:
+            type: string
+        - name: srcFile
+          in: query
+          schema:
+            type: string
         - name: id
-          in: path
-          description: The PK of the logged import instance logged-in
-          required: true
+          in: query
           schema:
             type: string
+        - name: action
+          in: query
+          schema:
+            type: string
+          example: UPLOAD
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            text/csv: {}
-        '404':
-          description: Cannot find the specified contract
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /impex/import/logs/{id}/summaryfile:
+  /impex/import/process-import:
     get:
-      summary: To download generated summary file
-      operationId: downloadSummaryFile
       tags:
-        - DownloadSummaryFile
-      description: download summary in the csv file of specific past imported instance
+        - Bulk Import Export
+      summary: Process All Persisted File
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json: {}
+
+  /impex/import/logs/{logId}:
+    get:
+      tags:
+        - Bulk Import Export
+      summary: Get Upload Log Detail by Id
       parameters:
-        - name: id
+        - name: logId
           in: path
-          description: The PK of the logged import instance logged-in
-          required: true
           schema:
             type: string
+          required: true
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            text/csv: { }
-        '404':
-          description: Cannot find the specified log id
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /impex/import/customers:
-    post:
-      summary: ingest customer file
-      operationId: importCustomerFile
+  /impex/import/logs/{logId}/srcfile:
+    get:
       tags:
-        - ImportCustomerFile
-      description: import customer file
+        - Bulk Import Export
+      summary: Download Ingested Source File of Import Job
+      parameters:
+        - name: logId
+          in: path
+          schema:
+            type: string
+          required: true
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportExecutionResponse'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /impex/import/sites:
-    post:
-      summary: ingest Customer site file
-      operationId: importCustomerSiteFile
+  /impex/import/logs/{logId}/summaryfile:
+    get:
       tags:
-        - ImportCustomerSiteFile
-      description: import customer site file
+        - Bulk Import Export
+      summary: Download execution summary file of Import Job
+      parameters:
+        - name: logId
+          in: path
+          schema:
+            type: string
+          required: true
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportExecutionResponse'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /impex/import/assets:
-    post:
-      summary: ingest Asset file
-      operationId: importAssetFile
+  /impex/export/complete-extract:
+    get:
       tags:
-        - ImportAssetFile
-      description: import asset file
+        - Bulk Import Export
+      summary: Download SLiAM complete extract
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportExecutionResponse'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /impex/import/contracts:
-    post:
-      summary: ingest contract file
-      operationId: importContractFile
+  /impex/export/unknown-site-geo-scan-report:
+    get:
       tags:
-        - ImportContractFile
-      description: import contract file
+        - Bulk Import Export
+      summary: Download Unknown Site GeoScan Report
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportExecutionResponse'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
   /impex/import/customer-site-import:
     post:
-      summary: ingest customer-site-import csv file
-      operationId: importCustomerSiteImportFile
       tags:
-        - importCustomerSiteImportFile
-      description: import customer site import extract csv file
+        - Bulk Import Export
+      summary: v2.Customer-Site-Date Bulk Import
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportExecutionResponse'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
   /impex/import/asset-install-base:
     post:
-      summary: ingest asset-install-base csv file
-      operationId: importAssetInstallBaseFile
       tags:
-        - importAssetInstallBaseFile
-      description: import Asset install base csv file
+        - Bulk Import Export
+      summary: v2.Install-Base-Asset Import
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportExecutionResponse'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /impex/import/mcn-data-extract:
-    post:
-      summary: ingest mcn data extract csv file
-      operationId: importMCNDataExtractFile
-      tags:
-        - importMCNDataExtractFile
-      description: import mcn data extract csv file
-      responses:
-        '200':
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportExecutionResponse'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
   /impex/import/asset-geotag-scan:
     post:
-      summary: ingest Geotag service scan file
-      operationId: importGeotagServiceScanFile
       tags:
-        - ImportGeotagFile
-      description: import geotag file
+        - Bulk Import Export
+      summary: v2.GeoTag-Extract Bulk Import
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ImportExecutionResponse'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /impex/export/complete-extract:
+  /impex/import/mcn-data-extract:
     post:
-      summary: Export Complete extract
-      operationId: exportCompleteExtract
       tags:
-        - ExportCompleteExtract
-      description: download complete extract
+        - Bulk Import Export
+      summary: v2.MCN/CFS-Data-Extract-Upload
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
       responses:
         '200':
-          description: OK
+          description: Successful response
           content:
-            text/csv: { }
-        '404':
-          description: Cannot find the specified log id
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '401':
-          description: Unauthorised
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
 
-        default:
-          description: unexpected error
+  /impex/import/asset-class-service-mapping:
+    post:
+      tags:
+        - Bulk Import Export
+      summary: v2.AssetClass-Service-Map
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Successful response
           content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
+            application/json: {}
