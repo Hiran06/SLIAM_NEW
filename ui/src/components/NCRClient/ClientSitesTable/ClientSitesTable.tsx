@@ -63,12 +63,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'ncrSiteId', value: 'NCR Site ID' },
     { id: 'name', value: 'Name' },
-    { id: 'siteStatus', value: 'Site Status' },
-  ]);
-  const [siteStatusDropdown, setSiteStatusDropdown] = useState([
-    { id: 'Verified', value: 'Verified' },
-    { id: 'UnVerified', value: 'UnVerified' },
-    { id: 'Location Mismatch', value: 'LocationMismatch' },
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {
@@ -103,41 +97,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       dataIndex: 'branchNo',
       key: 'branchNo',
       responsive: ['lg'],
-    },
-    {
-      title: 'Site Status',
-      key: 'siteStatus',
-      dataIndex: 'siteStatus',
-      filters: [
-        ...siteStatusDropdown.map((item: any) => ({
-          text: item.id,
-          value: item.value,
-        })),
-      ],
-      filterMode: 'menu',
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      onFilter: (value: string, record) => record.siteStatus.startsWith(value),
-      render: (text, { siteStatus }) => {
-        let color = 'green';
-        if (siteStatus === 'LocationMismatch') {
-          color = 'volcano';
-          text = 'LOCATION MISMATCH';
-        }
-        if (siteStatus === 'UnVerified') {
-          color = 'volcano';
-          text = 'UNVERIFIED';
-        }
-        if (siteStatus === 'Verified') {
-          color = 'green';
-          text = 'VERIFIED';
-        }
-        return (
-          <Tag color={color} key={siteStatus}>
-            {text}
-          </Tag>
-        );
-      },
     },
 
     {
