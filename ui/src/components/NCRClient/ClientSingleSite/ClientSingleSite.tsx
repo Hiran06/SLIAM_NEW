@@ -275,13 +275,6 @@ const ClientSingleSite = () => {
             </li>
             <li>
               <p>
-                {' '}
-                <span>Status: </span>
-                {singleSite?.siteStatus}
-              </p>
-            </li>
-            <li>
-              <p>
                 <span>Created: </span>
                 {convertDate(singleSite?.createdAt)}
               </p>
