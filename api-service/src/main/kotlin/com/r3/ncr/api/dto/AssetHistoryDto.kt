@@ -1,6 +1,7 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.asset.ContractUniqueId
 import net.corda.core.identity.CordaX500Name
@@ -20,7 +21,6 @@ data class AssetHistoryDto (
     val softwareKeyId: String?,
     val actionOwner: String? = null,
     val updatedAt: LocalDateTime? = null,
-    val lastScannedTimeStamp: LocalDate? = null,
     val evolvedBy: String? = null,
     val previousCustomerNbr: String? = null,
     val previousSite: SiteDto? = null,
@@ -37,6 +37,9 @@ data class AssetHistoryDto (
     val contractUpdated: Boolean = false,
     val serviceUpdated: Boolean = false,
     val ownerUpdated: Boolean = false,
-    val otherUpdated: Boolean = false
-
+    val otherUpdated: Boolean = false,
+    val locationVerificationStatus: AssetLocationVerificationStatus? = null,
+    val lastScannedTimeStamp: LocalDate? = null,
+    val scanLatitude: String? = null,
+    val scanLongitude: String? = null
 )

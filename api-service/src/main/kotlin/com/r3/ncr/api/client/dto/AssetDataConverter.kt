@@ -24,6 +24,9 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         isServiceUpdate = isServiceUpdate,
         isContractUpdate = isContractUpdate,
         lastScannedTimeStamp = lastScannedTimeStamp,
+        locationVerificationStatus = locationVerificationStatus,
+        scanLatitude = scanLatitude,
+        scanLongitude = scanLongitude,
         services = entitlements.mapNotNull { it.serviceNbr },
         contracts = latestActiveContract?.let { contract ->
             listOf(
@@ -80,6 +83,9 @@ fun AssetState.toAssetDto(): AssetDto =
         ownerUpdated = ownerUpdated,
         updatedAt = updatedAt,
         lastScannedTimeStamp = lastScannedTimeStamp,
+        locationVerificationStatus = locationVerificationStatus,
+        scanLatitude = scanLatitude,
+        scanLongitude = scanLongitude,
         updatedBy = evolvedBy
     )
 
@@ -101,6 +107,9 @@ fun AssetState.toAssetHistoryDto(historyStateId: String? = null, siteDto: SiteDt
         actionOwner = actionOwner.nameOrNull().toString(),
         updatedAt = updatedAt,
         lastScannedTimeStamp = lastScannedTimeStamp,
+        locationVerificationStatus = locationVerificationStatus,
+        scanLatitude = scanLatitude,
+        scanLongitude = scanLongitude,
         evolvedBy = evolvedBy,
         locationUpdated = locationUpdated,
         contractUpdated = contractUpdated,

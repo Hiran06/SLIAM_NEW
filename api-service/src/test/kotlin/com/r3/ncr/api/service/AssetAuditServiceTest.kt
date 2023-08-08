@@ -74,8 +74,6 @@ class AssetAuditServiceTest : BaseService() {
         val asset = assetRepository.findById(assetId).get()
         //Then
         assertNotNull(asset)
-        assertNull(asset.scanLatitude)
-        assertNull(asset.scanLongitude)
         assertFalse(asset.newLocationScan)
     }
 

@@ -11,6 +11,7 @@ import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
+import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.slf4j.Logger
@@ -119,10 +120,11 @@ class AssetAuditServiceImpl(
             } else {
                 markAssetForNewContractRequirement(assetId)
             }
-            performActionRequiredAudit(assetId)
         } catch (e: Exception) {
             logger.error("Something went wrong with Asset Id: $assetId", e)
             return "ERROR: ASSET_ID: $assetId"
+        } finally {
+            performActionRequiredAudit(assetId)
         }
         return "SUCCESS AUDIT: ASSET_ID: $assetId"
     }
@@ -190,7 +192,7 @@ class AssetAuditServiceImpl(
             AssetServiceStatus.EXPIRED -> executeExpiredStatusRule(contractAsset)
             AssetServiceStatus.TERMINATED -> executeTerminateStatusRule(contractAsset)
             else -> {
-                logger.error("Not a Valid Status: "+contractAsset.status)
+                logger.error("Not a Valid Status: " + contractAsset.status)
             }
         }
     }
@@ -309,12 +311,16 @@ class AssetAuditServiceImpl(
     }
 
     private fun performActionRequiredAudit(assetId: String) {
-        performMissingDataAudit(assetId)
-        val asset: Asset = assetRepository.findById(assetId).get()
-        //ActionRequired cases: missing Attribute, location Mismatched, new location scanned, require Contract
-        val actionRequired =
-            !(asset.missingAttributes.isNullOrBlank() && !asset.locationMismatched && !asset.newLocationScan && !asset.requireContract)
-        assetRepository.updateActionRequired(assetId, actionRequired)
+        try {
+            performMissingDataAudit(assetId)
+            val asset: Asset = assetRepository.findById(assetId).get()
+            //ActionRequired cases: missing Attribute, new location scanned, require Contract
+            val actionRequired =
+                !(asset.missingAttributes.isNullOrBlank() && !asset.newLocationScan && !asset.requireContract)
+            assetRepository.updateActionRequired(assetId, actionRequired)
+        } catch (e: Exception) {
+            logger.error("something went wrong for performActionRequiredAudit. AssetId: $assetId")
+        }
     }
 
     private fun performServiceMismatchCheck(asset: Asset) {
@@ -349,19 +355,29 @@ class AssetAuditServiceImpl(
         val asset: Asset = assetRepository.findById(assetId).get()
         val processingStatus: GeoTagScanProcessingStatus
         if (asset.site != null && (asset.site.latitude.isNullOrBlank() || asset.site.longitude.isNullOrBlank())) {
-            assetRepository.setLocationMismatchAndActionRequired(
-                assetId, locationMismatched = true, actionRequired = true
-            )
+            logger.info("Site Geotag Missing. Site Id: " + asset.site.ncrSiteId)
             GeoTagScanProcessingStatus.SiteGeoTagMissing
         }
 
-        if (asset.site != null && isScanGeotagMatchesSiteGeotag(
+        if (asset.site != null && isScanGeotagWithinPrescribedGeotag(
                 asset.site.latitude!!, asset.site.longitude!!, scannedLatitude, scannedLongitude
             )
         ) {
-            assetRepository.markScannedLocationValidness(assetId)
-            if (asset.site.siteStatus != SiteStatus.Verified) {
-                siteRepository.setSiteStatus(asset.site.id!!, SiteStatus.Verified)
+            if (asset.scanLatitude != null && asset.scanLongitude != null && isScanGeotagWithinPrescribedGeotag(
+                    asset.scanLatitude, asset.scanLongitude, scannedLatitude, scannedLongitude
+                )
+            ) {
+                assetService.updateLocation(
+                    assetId, LocationUpdateData(
+                        autoMoved = false,
+                        newSite = asset.site,
+                        modifiedBy = modifiedBy,
+                        scanLatitude = scannedLatitude,
+                        scanLongitude = scannedLongitude,
+                        scanTimeStamp = scanTimeStamp,
+                        locationVerificationStatus = AssetLocationVerificationStatus.Verified
+                    )
+                ) //Verify Location on same Consecutive scan of LocationGeotag
             }
             processingStatus = GeoTagScanProcessingStatus.GeotagVerifiedSite
         } else {
@@ -369,10 +385,16 @@ class AssetAuditServiceImpl(
                 asset.customer!!, scannedLatitude, scannedLongitude
             ) //Check if any matching site exist from existing Customer Site's
             processingStatus = if (site != null) {
-                assetService.autoMoveAsset(assetId, site, modifiedBy, scanTimeStamp) //Auto Moved to New Site
-                if (site.siteStatus != SiteStatus.Verified) {
-                    siteRepository.setSiteStatus(site.id!!, SiteStatus.Verified)
-                }
+                assetService.updateLocation(
+                    assetId, LocationUpdateData(
+                        autoMoved = true,
+                        newSite = site,
+                        modifiedBy = modifiedBy,
+                        scanLatitude = scannedLatitude,
+                        scanLongitude = scannedLongitude,
+                        scanTimeStamp = scanTimeStamp
+                    )
+                ) //Auto Moved to New Site
                 GeoTagScanProcessingStatus.AutoMoved
             } else {
                 validateUpdateNewScannedLocation(asset, scannedLatitude, scannedLongitude)
@@ -382,7 +404,7 @@ class AssetAuditServiceImpl(
         return processingStatus
     }
 
-    private fun isScanGeotagMatchesSiteGeotag(
+    private fun isScanGeotagWithinPrescribedGeotag(
         siteLatitude: String, siteLongitude: String, scannedLatitude: String, scannedLongitude: String
     ): Boolean {
         val diffDistance = haversineDistance(
@@ -425,7 +447,7 @@ class AssetAuditServiceImpl(
         val customerSiteList = cachingService.getCustomerSiteCache(customer.customerNbr!!)
         return customerSiteList?.filter { !it.latitude.isNullOrBlank() && !it.longitude.isNullOrBlank() }
             ?.firstOrNull { siteRecord ->
-                isScanGeotagMatchesSiteGeotag(
+                isScanGeotagWithinPrescribedGeotag(
                     siteRecord.latitude!!, siteRecord.longitude!!, scannedLatitude, scannedLongitude
                 )
             }?.let { siteRecord ->
@@ -456,6 +478,9 @@ class AssetAuditServiceImpl(
             }
         }
 
+        if (asset.site != null && (asset.site.latitude.isNullOrBlank() || asset.site.longitude.isNullOrBlank())) {
+            missingAttribute.add("SiteLatitudeOrLongitudeMissing")
+        }
 
         if (missingAttribute.isNotEmpty()) {
             assetRepository.setMissingAttributeAndActionRequired(

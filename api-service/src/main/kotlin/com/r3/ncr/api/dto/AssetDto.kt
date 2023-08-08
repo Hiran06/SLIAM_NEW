@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonInclude.Include
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
@@ -73,7 +74,9 @@ data class AssetDto(
     val assetDescription: String? = null,
     val externalRefNbr: String? = null,
     val updateFrozen: Boolean = false,
-    val requireContract: Boolean = false
+    val requireContract: Boolean = false,
+    val locationVerificationStatus: AssetLocationVerificationStatus? = null
+
 )
 
 fun AssetDto.toModel(createdBy: String) = Asset(
@@ -159,6 +162,7 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         installedTs = installedTs,
         requireContract = requireContract,
         lastScannedTimeStamp = lastScannedTimeStamp,
-        updateFrozen = updateFrozen
+        updateFrozen = updateFrozen,
+        locationVerificationStatus = locationVerificationStatus
     )
 }

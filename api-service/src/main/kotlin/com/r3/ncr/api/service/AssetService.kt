@@ -73,12 +73,22 @@ interface AssetService {
         assetId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<AssetHistoryDto>
 
-    fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String, scanTimeStamp: LocalDate)
+    fun updateLocation(assetId: String, locationUpdateData: LocationUpdateData)
     fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean)
 
     fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap>
 
 }
+
+data class LocationUpdateData(
+    val autoMoved: Boolean? = null,
+    val newSite: Site,
+    val modifiedBy: String,
+    val scanTimeStamp: LocalDate,
+    val scanLatitude: String,
+    val scanLongitude: String,
+    val locationVerificationStatus: AssetLocationVerificationStatus = AssetLocationVerificationStatus.UnVerified
+)
 
 class AssetServiceImpl(
     private val assetRepository: AssetRepository,
@@ -183,7 +193,6 @@ class AssetServiceImpl(
                     missingAttributes = asset.missingAttributes?.split(","),
                     newLocationScan = asset.newLocationScan,
                     lastScannedTimeStamp = asset.lastScannedTimeStamp,
-                    locationMismatched = asset.locationMismatched,
                     serviceMismatched = asset.serviceMismatched,
                     scanLatitude = asset.scanLatitude,
                     scanLongitude = asset.scanLongitude,
@@ -303,7 +312,6 @@ class AssetServiceImpl(
                             atDestination = updatedAsset.atDestination,
                             updatedBy = updatedBy,
                             updatedAt = LocalDateTime.now(),
-                            locationMismatched = if (updatedAsset.siteId != null) false else asset.locationMismatched,
                             scanLatitude = if (updatedAsset.siteId != null) null else asset.scanLatitude,
                             scanLongitude = if (updatedAsset.siteId != null) null else asset.scanLongitude
                         )
@@ -408,7 +416,11 @@ class AssetServiceImpl(
                 latestActiveContract = latestActiveContract,
                 previousSiteNbr = assetState.previousSiteNbr,
                 previousCustomerNbr = assetState.previousCustomerNbr,
-                updatedAt = LocalDateTime.now()
+                updatedAt = LocalDateTime.now(),
+                lastScannedTimeStamp = assetState.lastScannedTimeStamp,
+                scanLatitude = assetState.scanLatitude,
+                scanLongitude = assetState.scanLongitude,
+                locationVerificationStatus = assetState.locationVerificationStatus
             )
         }
             ?: throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: No AssetState returned from on-ledger. " + flowResult.msg + " " + flowResult.e?.formatMessage())
@@ -459,7 +471,11 @@ class AssetServiceImpl(
                 val prevSiteDto = if (!assetState.state.data.previousSiteNbr.isNullOrBlank()) {
                     siteRepository.findByNcrSiteId(assetState.state.data.previousSiteNbr!!)?.toSiteDto()
                 } else null
-                assetState.state.data.toAssetHistoryDto(assetState.ref.let{it.txhash.toString()+"-"+it.index}, siteDto, prevSiteDto)
+                assetState.state.data.toAssetHistoryDto(
+                    assetState.ref.let { it.txhash.toString() + "-" + it.index },
+                    siteDto,
+                    prevSiteDto
+                )
             } ?: emptyList()
             PageImpl<AssetHistoryDto>(results, pageable, flowResult.result?.totalStatesAvailable ?: 0L)
         } else {
@@ -469,11 +485,20 @@ class AssetServiceImpl(
         }
     }
 
-    override fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String, scanTimeStamp: LocalDate) {
+    override fun updateLocation(assetId: String, locationUpdateData: LocationUpdateData) {
         val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
         if (assetOptional.isPresent) {
             val modifiedAsset = assetOptional.get()
-                .copy(site = newSite, autoMoved = true, updatedBy = modifiedBy, lastScannedTimeStamp = scanTimeStamp)
+                .copy(
+                    site = locationUpdateData.newSite,
+                    autoMoved = locationUpdateData.autoMoved ?: assetOptional.get().autoMoved,
+                    updatedBy = locationUpdateData.modifiedBy,
+                    lastScannedTimeStamp = locationUpdateData.scanTimeStamp,
+                    locationVerificationStatus = locationUpdateData.locationVerificationStatus,
+                    scanLatitude = locationUpdateData.scanLatitude,
+                    scanLongitude = locationUpdateData.scanLongitude,
+                    newLocationScan = false
+                )
             onLedgerAssetCreateUpdate(
                 modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
                 modifiedAsset
@@ -791,8 +816,7 @@ class StubAssetService(
                             updatedBy = updatedBy,
                             updatedAt = LocalDateTime.now(),
                             scanLatitude = null,
-                            scanLongitude = null,
-                            locationMismatched = if (locationUpdated) false else asset.locationMismatched
+                            scanLongitude = null
                         )
                     )
 
@@ -893,7 +917,8 @@ class StubAssetService(
         val oldAssetHistoryDto = getLastHistory(UUID.fromString(assetId))
 
         val assetHistoryDto = if (oldAssetHistoryDto != null) {
-            val locationUpdated = oldAssetHistoryDto.site?.id != assetData.siteId
+            val locationUpdated =
+                oldAssetHistoryDto.site?.id != assetData.siteId || oldAssetHistoryDto.locationVerificationStatus != assetData.locationVerificationStatus
 
             val contractUpdated = assetData.isContractUpdate && (
                     modifiedAsset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier } != oldAssetHistoryDto.contracts?.firstOrNull()
@@ -936,14 +961,25 @@ class StubAssetService(
                     contracts = contracts
                 )
             } else {
-
                 if (locationUpdated) {
                     assetHistoryDto = assetHistoryDto.copy(
-                        autoMoved = assetData.autoMoved,
-                        site = Site(ncrSiteId = assetData.siteId).toSiteDto(),
                         lastScannedTimeStamp = assetData.lastScannedTimeStamp,
-                        previousSite = oldAssetHistoryDto.site
+                        scanLatitude = assetData.scanLatitude,
+                        scanLongitude = assetData.scanLongitude,
+                        locationVerificationStatus = assetData.locationVerificationStatus
                     )
+
+                    assetHistoryDto = if (assetData.autoMoved) {
+                        assetHistoryDto.copy(
+                            autoMoved = true,
+                            previousSite = oldAssetHistoryDto.site,
+                            site = Site(ncrSiteId = assetData.siteId).toSiteDto()
+                        )
+                    } else {
+                        assetHistoryDto.copy(
+                            autoMoved = false
+                        )
+                    }
                 }
 
                 if (serviceUpdated) {
@@ -1075,12 +1111,21 @@ class StubAssetService(
         return PageImpl<AssetHistoryDto>(pageElements, pageable, pageElements.count().toLong())
     }
 
-    override fun autoMoveAsset(assetId: String, newSite: Site, modifiedBy: String, scanTimeStamp: LocalDate) {
+    override fun updateLocation(assetId: String, locationUpdateData: LocationUpdateData) {
         val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
         if (assetOptional.isPresent) {
-            siteRepository.setSiteStatus(newSite.id!!, SiteStatus.Verified)
+            siteRepository.setSiteStatus(locationUpdateData.newSite.id!!, SiteStatus.Verified)
             val modifiedAsset = assetOptional.get()
-                .copy(site = newSite, autoMoved = true, updatedBy = modifiedBy, lastScannedTimeStamp = scanTimeStamp)
+                .copy(
+                    site = locationUpdateData.newSite,
+                    autoMoved = locationUpdateData.autoMoved ?: assetOptional.get().autoMoved,
+                    updatedBy = locationUpdateData.modifiedBy,
+                    lastScannedTimeStamp = locationUpdateData.scanTimeStamp,
+                    scanLatitude = locationUpdateData.scanLatitude,
+                    scanLongitude = locationUpdateData.scanLongitude,
+                    locationVerificationStatus = locationUpdateData.locationVerificationStatus,
+                    newLocationScan = false
+                )
             onLedgerAssetCreateUpdate(
                 modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
                 modifiedAsset

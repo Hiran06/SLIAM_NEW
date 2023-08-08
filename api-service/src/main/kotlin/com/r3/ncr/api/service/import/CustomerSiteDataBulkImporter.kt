@@ -83,7 +83,7 @@ class CustomerSiteDataBulkImporter(
                                 val country = csvRecord.get(Country)
                                 val latitude = csvRecord.get(Latitude)
                                 val longitude = csvRecord.get(Longitude)
-                                val siteStatus = SiteStatus.UnVerified
+                                val siteStatus = SiteStatus.Verified
 
                                 val customerRecord = CustomerRecord(
                                     customerNbr = customerNbr,

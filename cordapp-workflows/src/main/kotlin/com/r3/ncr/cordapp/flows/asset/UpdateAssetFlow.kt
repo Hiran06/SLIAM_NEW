@@ -42,7 +42,8 @@ object UpdateAssetFlow {
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             // Creating the output.
-            val locationUpdated = inputAssetState.siteId != assetData.siteId
+            val locationUpdated =
+                inputAssetState.siteId != assetData.siteId || inputAssetState.locationVerificationStatus != assetData.locationVerificationStatus
 
             val contractUpdated = assetData.isContractUpdate
                     && !(inputAssetState.contracts.distinct() equalsIgnoreOrder assetData.contracts.distinct())
@@ -96,16 +97,34 @@ object UpdateAssetFlow {
                     services = updatedServices,
                     addedServices = emptyList(),
                     removedServices = emptyList(),
-                    contracts = contracts
+                    contracts = contracts,
+                    locationVerificationStatus = AssetLocationVerificationStatus.UnVerified,
+                    scanLatitude = null,
+                    scanLongitude = null,
+                    lastScannedTimeStamp = assetData.lastScannedTimeStamp,
+                    autoMoved = false
                 )
             } else {
                 if (locationUpdated) {
                     outputAssetState = outputAssetState.copy(
-                        autoMoved = assetData.autoMoved,
                         lastScannedTimeStamp = assetData.lastScannedTimeStamp,
-                        previousSiteNbr = inputAssetState.siteId,
-                        siteId = assetData.siteId
+                        scanLatitude = assetData.scanLatitude,
+                        scanLongitude = assetData.scanLongitude,
+                        locationVerificationStatus = assetData.locationVerificationStatus
                     )
+
+                    outputAssetState = if (assetData.autoMoved) {
+                        outputAssetState.copy(
+                            autoMoved = true,
+                            previousSiteNbr = inputAssetState.siteId,
+                            siteId = assetData.siteId
+                        )
+                    } else {
+                        outputAssetState.copy(
+                            autoMoved = false
+                        )
+                    }
+
                 }
 
                 if (serviceUpdated) {
