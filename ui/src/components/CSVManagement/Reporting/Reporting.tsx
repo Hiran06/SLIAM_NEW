@@ -288,7 +288,15 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
         </Card>
       </Col>
       <Col lg={24} xl={18}>
-        <Card title="Reports" style={{ marginBottom: 22 }}>
+        <Card
+          title="Reports"
+          style={{ marginBottom: 22 }}
+          extra={
+            <Button type="primary" onClick={() => recallRecentReports()}>
+              Refresh
+            </Button>
+          }
+        >
           <Table
             columns={columns}
             loading={isLoading}

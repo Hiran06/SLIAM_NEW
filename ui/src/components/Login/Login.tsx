@@ -97,18 +97,14 @@ const Login = () => {
       if (roles.includes('ncr-admin')) {
         if (sessionStorage.getItem('lastLocation') !== '') {
           navigate(sessionStorage.getItem('lastLocation') || '/ncr');
-          getClientById(customerId);
         } else {
           navigate('/ncr');
         }
-      } else {
-        if (sessionStorage.getItem('lastLocation') !== '') {
-          navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
-          getClientById(customerId);
-        } else {
-          navigate('/dashboard');
-        }
+      } else if (sessionStorage.getItem('lastLocation') !== '') {
+        navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
         getClientById(customerId);
+      } else {
+        navigate('/dashboard');
       }
     } catch (err: any) {
       console.error(err);

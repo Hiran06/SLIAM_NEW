@@ -657,7 +657,15 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           </Card>
         </Col>
         <Col md={24} lg={24} xl={17}>
-          <Card title="Uploads" style={{ marginBottom: 22 }}>
+          <Card
+            title="Uploads"
+            style={{ marginBottom: 22 }}
+            extra={
+              <Button type="primary" onClick={() => refetchRecentUploads()}>
+                Refresh
+              </Button>
+            }
+          >
             <div className="search-bar">
               <Search
                 addonBefore={selectBefore}

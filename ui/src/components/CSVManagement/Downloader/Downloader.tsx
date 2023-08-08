@@ -286,7 +286,15 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
         </Card>
       </Col>
       <Col lg={24} xl={18}>
-        <Card title="Extracts" style={{ marginBottom: 22 }}>
+        <Card
+          title="Extracts"
+          style={{ marginBottom: 22 }}
+          extra={
+            <Button type="primary" onClick={() => recallRecentDownloads()}>
+              Refresh
+            </Button>
+          }
+        >
           <Table
             columns={columns}
             loading={isLoading}

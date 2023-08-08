@@ -153,13 +153,13 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const {
     data: recentUploads,
     isLoading,
-    refetch,
+    refetch: recallRecentUploads,
   } = useQuery(['uploadHistory', page, pageSize, filters], () =>
     CSVService.getUploadLogs(page, pageSize, filters)
   );
 
   useEffect(() => {
-    refetch();
+    recallRecentUploads();
   }, [tab]);
 
   const downloadSourceFile = (log: LogType, fileName: string) => {
@@ -353,6 +353,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
               type="primary"
               loading={exeUploadButtonLoading}
               disabled={disableExeUploadButton}
+              id={`download-summary-file-${record.id}`}
               onClick={() => downloadSummaryFile(record!, record.summaryFile)}
             >
               Download
@@ -493,7 +494,15 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
     <>
       <Row gutter={20}>
         <Col xl={24}>
-          <Card title="Uploads History" style={{ marginBottom: 22 }}>
+          <Card
+            title="Uploads History"
+            style={{ marginBottom: 22 }}
+            extra={
+              <Button type="primary" onClick={() => recallRecentUploads()}>
+                Refresh
+              </Button>
+            }
+          >
             <div className="search-bar">
               <Search
                 addonBefore={selectBefore}
