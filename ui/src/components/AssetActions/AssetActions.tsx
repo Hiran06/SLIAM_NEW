@@ -2,11 +2,13 @@ import React, { useEffect } from 'react';
 
 import { SmileOutlined } from '@ant-design/icons';
 import { ExclamationCircleOutlined } from '@ant-design/icons/lib/icons';
-import { Card, Collapse, List, Alert, Tag, Button, Result } from 'antd';
+import { Card, Collapse, List, Alert, Tag, Button, Result, Spin } from 'antd';
 
 import './AssetActions.scss';
+
 import { AssetType } from '../../models/AssetType';
 import { convertDate } from '../../utils/ConvertDate';
+import Loader from '../Loader/Loader';
 
 interface AssetActionsProps {
   assetID?: string;
@@ -69,6 +71,7 @@ const AssetActions: React.FC<AssetActionsProps> = ({
 
   return (
     <Card title="Asset Actions" className="asset-actions">
+      {isLoading && <Loader location="inside" />}
       {actions.length !== 0 ? (
         <List
           dataSource={actions}

@@ -62,7 +62,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const axiosPrivate = useAxiosPrivate();
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'ncrSiteId', value: 'NCR Site ID' },
-    { id: 'name', value: 'Name' },
+    { id: 'branchNo', value: 'Branch Number' },
   ]);
   const [tableParams, setTableParams] = useState<TableParams>({
     pagination: {

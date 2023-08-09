@@ -125,15 +125,11 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
         openNotificationWithIcon(
           'error',
           'Error',
-          'Download failed, please try again or contact support.'
+          'Download failed, some files may be archived and not available for download anymore.'
         );
         console.log(error, 'error');
       });
   };
-
-  useEffect(() => {
-    recallRecentDownloads();
-  }, [tab]);
 
   const columns: ColumnsType<LogType> = [
     {

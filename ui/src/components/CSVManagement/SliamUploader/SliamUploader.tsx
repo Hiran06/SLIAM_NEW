@@ -108,6 +108,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       setDisableUploadSourceFileButton(false);
     } catch (error: any) {
       console.log(error);
+      openNotificationWithIcon(
+        'error',
+        'Error',
+        'Download failed, some files may be archived and not available for download anymore.'
+      );
       setExeUploadButtonLoading(false);
       setDisableUploadSourceFileButton(false);
     }
@@ -218,10 +223,6 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         break;
     }
   }, [currentStep]);
-
-  useEffect(() => {
-    refetchRecentUploads();
-  }, [tab]);
 
   const convertDateToNumber = (d: string) => {
     const p = d.split('/');

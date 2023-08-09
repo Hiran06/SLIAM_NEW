@@ -3,23 +3,12 @@ import React from 'react';
 
 import { Card, Tabs, TabsProps, Upload } from 'antd';
 
-import CSVUploader from './CSVUploader/CSVUploader';
 import CSVUploads from './CSVUploads/CSVUploads';
 
 const { Dragger } = Upload;
 
 const CSVManagement = () => {
   const items: TabsProps['items'] = [
-    {
-      label: 'SLiAM',
-      key: 'sliam',
-      children: <CSVUploader />,
-    },
-    {
-      label: 'Uploader',
-      key: 'uploader',
-      children: <CSVUploader />,
-    },
     {
       label: 'Uploads History',
       key: 'upload-history',

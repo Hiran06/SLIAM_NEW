@@ -18,17 +18,18 @@
         .action-description {
         }
         .action-atts {
-          flex-direction: column;
+          flex-direction: row;
           align-items: flex-start;
           justify-content: flex-start;
+          flex-wrap: wrap;
           margin: 0 0.5rem;
-          text-align: center;
+
           .ant-upload-list-item {
             margin: 0;
           }
           .col {
             display: inline-block;
-            margin: 0 0.5rem;
+            margin: 0.5rem;
           }
         }
         .action-missing {

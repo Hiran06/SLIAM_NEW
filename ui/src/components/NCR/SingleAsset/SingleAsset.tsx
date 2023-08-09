@@ -322,7 +322,6 @@ const SingleAsset = () => {
                   {singleAsset?.assetDescription}
                 </p>
               </li>
-
               <li>
                 <p>
                   <span>NCR Site ID: </span>

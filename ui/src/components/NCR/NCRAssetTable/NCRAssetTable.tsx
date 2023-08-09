@@ -170,9 +170,9 @@ const AssetTable: React.FC<tableDataProps> = ({
                 className="asset-approval-link"
                 onClick={() =>
                   getAssetActions(
-                    record.id!,
-                    record.serialNbr!,
-                    record.customer.id!
+                    record?.id!,
+                    record?.serialNbr!,
+                    record?.customer?.id!
                   )
                 }
               >
@@ -196,9 +196,9 @@ const AssetTable: React.FC<tableDataProps> = ({
                 className="asset-approval-link"
                 onClick={() =>
                   getAssetActions(
-                    record.id!,
-                    record.serialNbr!,
-                    record.customer.id!
+                    record?.id!,
+                    record?.serialNbr!,
+                    record?.customer?.id!
                   )
                 }
               >
@@ -598,7 +598,12 @@ const AssetTable: React.FC<tableDataProps> = ({
             >
               Close
             </Button>
-            <Button onClick={() => getAssetView()} size="large" type="primary">
+            <Button
+              onClick={() => getAssetView()}
+              size="large"
+              type="primary"
+              disabled={isLoading}
+            >
               View
             </Button>
           </>,

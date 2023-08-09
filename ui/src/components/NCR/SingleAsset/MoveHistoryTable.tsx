@@ -81,15 +81,15 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       render: (text, record) => {
         let color = 'gray';
         text = 'NO STATUS';
-        if (record?.site?.siteStatus === 'Verified') {
+        if (
+          record?.locationVerificationStatus === 'Verified' ||
+          record?.locationVerificationStatus !== undefined
+        ) {
           color = 'green';
           text = 'Verified';
-        } else if (record?.site?.siteStatus === 'LocationMismatch') {
+        } else {
           color = 'volcano';
-          text = 'LOCATION MISMATCH';
-        } else if (record?.site?.siteStatus === 'UnVerified') {
-          color = 'volcano';
-          text = 'UNVERIFIED';
+          text = 'UnVerified';
         }
         return <Tag color={color}>{text}</Tag>;
       },

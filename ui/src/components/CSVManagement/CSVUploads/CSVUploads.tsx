@@ -15,6 +15,7 @@ import {
   UploadProps,
   message,
   Empty,
+  notification,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useQueryClient, useQuery } from 'react-query';
@@ -30,6 +31,8 @@ import {
 interface UploaderProps {
   tab?: string;
 }
+
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const [uploadFileType, setUploadFileType] = React.useState('Select Field');
@@ -48,13 +51,25 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const [filters, setFilters] = useState<any>('');
   const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
-
+  const [api, contextHolder] = notification.useNotification();
   const [isSubField, setIsSubField] = useState(false);
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const { Search } = Input;
   const { Option } = Select;
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+      duration: 20,
+    });
+  };
 
   const downloadSummaryFile = (log: LogType, fileName: string) => {
     setExeUploadButtonLoading(true);
@@ -82,6 +97,11 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       console.log(error);
       setExeUploadButtonLoading(false);
       setDisableUploadSourceFileButton(false);
+      openNotificationWithIcon(
+        'error',
+        'Error',
+        'Download failed, some files may be archived and not available for download anymore.'
+      );
     }
   };
 
@@ -158,10 +178,6 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
     CSVService.getUploadLogs(page, pageSize, filters)
   );
 
-  useEffect(() => {
-    recallRecentUploads();
-  }, [tab]);
-
   const downloadSourceFile = (log: LogType, fileName: string) => {
     setUploadsourceFileButtonLoading(true);
     setDisableExeUploadButton(true);
@@ -193,6 +209,11 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       console.log(error);
       setUploadsourceFileButtonLoading(false);
       setDisableExeUploadButton(false);
+      openNotificationWithIcon(
+        'error',
+        'Error',
+        'Download failed, some files may be archived and not available for download anymore.'
+      );
     }
   };
 
