@@ -20,11 +20,14 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
+import SiteService from '../../../APIServices/SiteService';
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { SiteType } from '../../../models/SiteType';
+import { convertDate } from '../../../utils/ConvertDate';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -52,7 +55,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   tableAction,
   customerId,
 }) => {
-  const [data, setData] = useState<SiteType[]>(tableData!);
   const [loadingTable, setLoadingTable] = useState(false);
   const { singleClient } = useClient();
   const [searchField, setSearchField] = useState('Select Field');
@@ -64,21 +66,13 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     { id: 'ncrSiteId', value: 'NCR Site ID' },
     { id: 'branchNo', value: 'Branch Number' },
   ]);
-  const [tableParams, setTableParams] = useState<TableParams>({
-    pagination: {
-      current: 1,
-      pageSize: 10,
-    },
-  });
+  const [page, setPage] = useState(0);
+  const [size, setSize] = useState(10);
+  const [filters, setFilters] = useState('');
   const navigate = useNavigate();
-
+  const [searchValue, setSearchValue] = useState('');
   const getSingleSiteView = (siteID: string) => {
     navigate(`${siteID}`);
-  };
-
-  const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
   };
 
   const columns: ColumnsType<SiteType> = [
@@ -133,7 +127,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
         const datetime = new Date(time);
         return datetime.toLocaleDateString();
       },
-      sorter: (a, b) => convertDate(a.updatedAt!) - convertDate(b.updatedAt!),
     },
     {
       title: 'View',
@@ -167,39 +160,28 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
       },
     },
   ];
-  const onSearch = async (value: string, pageParams: TablePaginationConfig) => {
-    setLoadingTable(true);
-    let apiPath: string;
-    const encodedValue = encodeURIComponent(value.trim());
-    if (!siteSelector) {
-      apiPath = `customerId=${client}&${searchField}=${encodedValue}`;
-    } else {
-      apiPath = `${searchField}=${encodedValue}`;
-    }
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `sites?${apiPath}`,
-        params: {
-          page: pageParams.current! - 1,
-          size: pageParams.pageSize,
-        },
-      }).then((response) => {
-        setData(response.data);
-        setLoadingTable(false);
-        setTableParams({
-          pagination: {
-            current: pageParams.current,
-            pageSize: pageParams.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      });
-    } catch (error: any) {
-      console.log(error);
-      setData([]);
-      setLoadingTable(false);
-    }
+
+  const handleSearch = (e: any) => {
+    const encodedValue = encodeURIComponent(e.trim());
+    setPage(0);
+    setSize(10);
+    setFilters(`${searchField}=${encodedValue}`);
+  };
+
+  const { data: clientSites, isLoading } = useQuery(
+    ['client-sites', page, size, filters],
+    () =>
+      SiteService.getSites(
+        page,
+        size,
+        filters,
+        sessionStorage.getItem('customer')!
+      )
+  );
+
+  const handleChange = (pagination: any) => {
+    setPage(pagination.current - 1);
+    setSize(pagination.pageSize);
   };
 
   const selectBefore = (
@@ -223,46 +205,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     </div>
   );
 
-  const fetchSiteTableData = async (pageParams: any, filters?: any) => {
-    setLoadingTable(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `sites?customerId=${customerId}`,
-        params: {
-          filters,
-          page: pageParams.current - 1,
-          size: pageParams.pageSize,
-        },
-      }).then((response) => {
-        setData(response.data);
-        setLoadingTable(false);
-        setTableParams({
-          pagination: {
-            current: pageParams.current,
-            pageSize: pageParams.pageSize,
-            total: Number(response.headers['x-total-count']),
-          },
-        });
-      });
-    } catch (error: any) {
-      setLoadingTable(false);
-      console.log(error);
-    }
-  };
-
-  useEffect(() => {
-    fetchSiteTableData(tableParams.pagination);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleTableChange = (pagination: any) => {
-    fetchSiteTableData({
-      current: pagination.current,
-      pageSize: pagination.pageSize,
-    });
-  };
-
   return (
     <Row>
       <Col span={24}>
@@ -272,29 +214,32 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
               addonBefore={selectBefore}
               placeholder="Search"
               enterButton="Search"
+              value={searchValue}
               size="large"
               allowClear
-              onSearch={(e) => onSearch(e, tableParams.pagination!)}
+              onChange={(e) => setSearchValue(e.target.value)}
+              onSearch={(e) => handleSearch(e)}
             />
           </div>
           <br />
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
-            dataSource={data}
+            dataSource={clientSites?.data}
             loading={loadingTable}
-            onChange={handleTableChange}
+            onChange={handleChange}
             locale={{
               emptyText: <Empty description="No sites" />,
             }}
             pagination={{
               defaultPageSize: 10,
-              total: tableParams.pagination?.total,
+              current: page + 1,
+              pageSize: size,
+              total: Number(clientSites?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
               hideOnSinglePage:
-                Number(tableParams.pagination?.total) <=
-                tableParams.pagination?.pageSize!,
+                Number(clientSites?.headers['x-total-count']) <= size,
             }}
           />
         </Card>

@@ -2,9 +2,14 @@ import { axiosPrivate } from '../api/axios';
 import { SiteType } from '../models/SiteType';
 
 export default class SiteService {
-  static async getSites(page: number, size: number, filters?: string) {
+  static async getSites(
+    page: number,
+    size: number,
+    filters?: string,
+    customerId?: string
+  ) {
     return axiosPrivate({
-      url: `/sites${filters ? `?${filters}` : ''}`,
+      url: `/sites?customerId=${customerId}${filters ? `&${filters}` : ''}`,
       method: 'GET',
       params: {
         page,

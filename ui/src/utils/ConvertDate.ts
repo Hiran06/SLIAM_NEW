@@ -1,4 +1,4 @@
-export const convertDate = (d: string) => {
+export const convertDate = (d: any) => {
   const date = new Date(d);
 
   // Get the local date and time based on the user's device time zone

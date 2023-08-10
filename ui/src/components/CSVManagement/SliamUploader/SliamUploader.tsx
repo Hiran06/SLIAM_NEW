@@ -85,37 +85,31 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   };
 
   const downloadSummaryFile = (log: LogType, fileName: string) => {
-    setExeUploadButtonLoading(true);
-    setDisableUploadSourceFileButton(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/impex/import/logs/${log.id}/summaryfile`,
-      }).then((response) => {
+    axiosPrivate({
+      method: 'GET',
+      url: `/impex/import/logs/${log.id}/srcfile`,
+      responseType: 'blob',
+    })
+      .then((response) => {
         const downloadUrl = window.URL.createObjectURL(
           new Blob([response.data])
         );
-
         const link = document.createElement('a');
         link.href = downloadUrl;
         link.setAttribute('download', fileName); // any other extension
         document.body.appendChild(link);
         link.click();
         link.remove();
+        openNotificationWithIcon('success', 'Success', 'Download successful.');
+      })
+      .catch((error) => {
+        openNotificationWithIcon(
+          'error',
+          'Error',
+          'Download failed, some files may be archived and not available for download anymore.'
+        );
+        console.log(error, 'error');
       });
-
-      setExeUploadButtonLoading(false);
-      setDisableUploadSourceFileButton(false);
-    } catch (error: any) {
-      console.log(error);
-      openNotificationWithIcon(
-        'error',
-        'Error',
-        'Download failed, some files may be archived and not available for download anymore.'
-      );
-      setExeUploadButtonLoading(false);
-      setDisableUploadSourceFileButton(false);
-    }
   };
 
   const searchFields = [
@@ -551,9 +545,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   };
   return (
     <>
+      {contextHolder}
       <Row gutter={20}>
         <Col md={24} lg={24} xl={7}>
-          {contextHolder}
           <Card
             title="Uploader"
             style={{ marginBottom: 32 }}

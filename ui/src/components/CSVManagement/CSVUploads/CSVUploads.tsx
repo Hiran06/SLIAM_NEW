@@ -41,12 +41,6 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
 
-  const [exeUploadButtonLoading, setExeUploadButtonLoading] = useState(false);
-  const [downloadSourceFileButtonLoading, setUploadsourceFileButtonLoading] =
-    useState(false);
-  const [disableExeUploadButton, setDisableExeUploadButton] = useState(false);
-  const [disableUploadSourceFileButton, setDisableUploadSourceFileButton] =
-    useState(false);
   const [currentUploads, setCurrentUploads] = useState<any>([]);
   const [filters, setFilters] = useState<any>('');
   const [searchField, setSearchField] = useState('Select Field');
@@ -72,37 +66,31 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   };
 
   const downloadSummaryFile = (log: LogType, fileName: string) => {
-    setExeUploadButtonLoading(true);
-    setDisableUploadSourceFileButton(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/impex/import/logs/${log.id}/summaryfile`,
-      }).then((response) => {
+    axiosPrivate({
+      method: 'GET',
+      url: `/impex/import/logs/${log.id}/srcfile`,
+      responseType: 'blob',
+    })
+      .then((response) => {
         const downloadUrl = window.URL.createObjectURL(
           new Blob([response.data])
         );
-
         const link = document.createElement('a');
         link.href = downloadUrl;
         link.setAttribute('download', fileName); // any other extension
         document.body.appendChild(link);
         link.click();
         link.remove();
+        openNotificationWithIcon('success', 'Success', 'Download successful.');
+      })
+      .catch((error) => {
+        openNotificationWithIcon(
+          'error',
+          'Error',
+          'Download failed, some files may be archived and not available for download anymore.'
+        );
+        console.log(error, 'error');
       });
-
-      setExeUploadButtonLoading(false);
-      setDisableUploadSourceFileButton(false);
-    } catch (error: any) {
-      console.log(error);
-      setExeUploadButtonLoading(false);
-      setDisableUploadSourceFileButton(false);
-      openNotificationWithIcon(
-        'error',
-        'Error',
-        'Download failed, some files may be archived and not available for download anymore.'
-      );
-    }
   };
 
   const searchFields = [
@@ -179,42 +167,31 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   );
 
   const downloadSourceFile = (log: LogType, fileName: string) => {
-    setUploadsourceFileButtonLoading(true);
-    setDisableExeUploadButton(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/impex/import/logs/${log.id}/srcfile`,
-      }).then((response) => {
+    axiosPrivate({
+      method: 'GET',
+      url: `/impex/import/logs/${log.id}/srcfile`,
+      responseType: 'blob',
+    })
+      .then((response) => {
         const downloadUrl = window.URL.createObjectURL(
           new Blob([response.data])
         );
-
         const link = document.createElement('a');
-
         link.href = downloadUrl;
-
         link.setAttribute('download', fileName); // any other extension
-
         document.body.appendChild(link);
-
         link.click();
-
         link.remove();
-
-        setUploadsourceFileButtonLoading(false);
-        setDisableExeUploadButton(false);
+        openNotificationWithIcon('success', 'Success', 'Download successful.');
+      })
+      .catch((error) => {
+        openNotificationWithIcon(
+          'error',
+          'Error',
+          'Download failed, some files may be archived and not available for download anymore.'
+        );
+        console.log(error, 'error');
       });
-    } catch (error: any) {
-      console.log(error);
-      setUploadsourceFileButtonLoading(false);
-      setDisableExeUploadButton(false);
-      openNotificationWithIcon(
-        'error',
-        'Error',
-        'Download failed, some files may be archived and not available for download anymore.'
-      );
-    }
   };
 
   const columns: ColumnsType<LogType> = [
@@ -351,8 +328,6 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
             <Button
               size="small"
               type="primary"
-              loading={downloadSourceFileButtonLoading}
-              disabled={disableUploadSourceFileButton}
               id={`download-source-file-${record.id}`}
               onClick={() => downloadSourceFile(record!, record.srcFile)}
             >
@@ -372,8 +347,6 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
             <Button
               size="small"
               type="primary"
-              loading={exeUploadButtonLoading}
-              disabled={disableExeUploadButton}
               id={`download-summary-file-${record.id}`}
               onClick={() => downloadSummaryFile(record!, record.summaryFile)}
             >
@@ -513,6 +486,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
 
   return (
     <>
+      {contextHolder}
       <Row gutter={20}>
         <Col xl={24}>
           <Card
