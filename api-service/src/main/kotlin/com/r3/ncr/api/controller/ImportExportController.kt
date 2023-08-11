@@ -5,10 +5,10 @@ import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.events.EventPublisher
+import com.r3.ncr.api.exception.DataIntegrityException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
-import com.r3.ncr.api.service.ImportExportService
 import com.r3.ncr.api.service.support.CachingService
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileNotFoundException
 import java.nio.file.Files
 import java.nio.file.Paths
 import java.security.Principal
@@ -217,14 +218,34 @@ open class ImportExportController(
         logger.info("Downloading Ingested Source File for LogId: $logId")
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
-            val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
-            val targetLocation = fileStorageLocation.resolve(fileUploadLog.srcFile)
-            val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
+            if(!fileUploadLog.fileLocation.isNullOrEmpty()){
+                val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
+                val targetLocation = fileStorageLocation.resolve(fileUploadLog.srcFile)
+                val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
 
-            ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.srcFile}")
-                .contentType(MediaType.parseMediaType("application/csv"))
-                .body(resource)
+                if(!targetLocation.toFile().exists()){
+                    throw FileNotFoundException("File doesn't exist")
+                }
+
+                ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.srcFile}")
+                    .contentType(MediaType.parseMediaType("application/csv"))
+                    .body(resource)
+            } else throw DataIntegrityException("File location not found")
+        } catch (e: DataIntegrityException) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.FILE_LOCATION_NOT_FOUND, e.message,
+                    e.formatMessage()
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (e: FileNotFoundException) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.FILE_DOES_NOT_EXIST, e.message,
+                    e.formatMessage()
+                ), HttpStatus.BAD_REQUEST
+            )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -275,15 +296,34 @@ open class ImportExportController(
         logger.info("Downloading Summary File for LogId: $logId")
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
-            val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
-            val targetLocation = fileStorageLocation.resolve(fileUploadLog.summaryFile)
-            val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
+            if(!fileUploadLog.fileLocation.isNullOrEmpty()){
+                val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
+                val targetLocation = fileStorageLocation.resolve(fileUploadLog.summaryFile)
+                val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
 
-            ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.summaryFile}")
-                .contentType(MediaType.parseMediaType("application/csv"))
-                .body(resource)
+                if(!targetLocation.toFile().exists()){
+                    throw FileNotFoundException("File doesn't exist")
+                }
 
+                ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.summaryFile}")
+                    .contentType(MediaType.parseMediaType("application/csv"))
+                    .body(resource)
+            } else throw DataIntegrityException("File location not found")
+        } catch (e: DataIntegrityException) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.FILE_LOCATION_NOT_FOUND, e.message,
+                    e.formatMessage()
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (e: FileNotFoundException) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.FILE_DOES_NOT_EXIST, e.message,
+                    e.formatMessage()
+                ), HttpStatus.BAD_REQUEST
+            )
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
