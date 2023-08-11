@@ -12,8 +12,6 @@ data class ImportExecutionResponse(
     val description: String? = null,
     val logId: String? = null
 ) {
-    constructor() : this(FileUploadStatus.NonStarted,0,  0, LocalDateTime.now(), 0L, "", "")
-
     override fun toString(): String {
         return "ImportExecutionResponse(status=$status, successCount=$successCount, failedCount=$failedCount, startTimestamp=$startTimestamp, executionTime=$executionTime, description=$description, logId=$logId)"
     }

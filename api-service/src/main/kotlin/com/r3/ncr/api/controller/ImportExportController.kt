@@ -4,10 +4,12 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.enums.ImportEngineProcessingStatus
 import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.exception.DataIntegrityException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.FileUploadLog
+import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.support.CachingService
 import org.apache.commons.io.FilenameUtils
@@ -41,6 +43,7 @@ import java.util.*
 @RequestMapping("/impex")
 open class ImportExportController(
     private val fileUploadLogService: FileUploadLogService,
+    private val fileUploadLogRepository: FileUploadLogRepository,
     private val publisher: EventPublisher,
     private val cachingService: CachingService
 ) {
@@ -157,7 +160,15 @@ open class ImportExportController(
         logger.info("Processing for all the imported & persisted files started")
         return try {
             publisher.publishProcessPersistedImportEvent()
-            ResponseEntity(FileUploadStatus.InProgress, HttpStatus.OK)
+            Thread.sleep(1000)
+            val persistedCount = fileUploadLogRepository.countByProgressStatus(FileUploadStatus.FilePersisted)
+            val engineProcessingStatus = if (persistedCount == 0) {
+                val inProcessCount = fileUploadLogRepository.countByProgressStatus(FileUploadStatus.InProgress)
+                if (inProcessCount == 0) {
+                    ImportEngineProcessingStatus.NoBatchJobToProcess
+                } else ImportEngineProcessingStatus.BatchJobInProcess
+            } else ImportEngineProcessingStatus.BatchJobInPipeline
+            ResponseEntity(engineProcessingStatus, HttpStatus.OK)
         } catch (e: Exception) {
             e.printStackTrace()
             return ResponseEntity(

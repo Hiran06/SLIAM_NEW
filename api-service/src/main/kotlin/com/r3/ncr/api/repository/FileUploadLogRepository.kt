@@ -29,4 +29,5 @@ interface FileUploadLogRepository : JpaRepository<FileUploadLog, String?>, JpaSp
     @Query("update FileUploadLog set progressStatus = :progressStatus where id in (:fileIds)")
     fun updateProgressStatusByLogIds(fileIds: List<String>, progressStatus: FileUploadStatus)
 
+    fun countByProgressStatus(progressStatus: FileUploadStatus): Int
 }
