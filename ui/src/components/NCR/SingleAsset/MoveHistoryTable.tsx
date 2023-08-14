@@ -144,28 +144,29 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         let color = 'gray';
         text = 'NO STATUS';
         if (record.hasOwnProperty('isPreviousSite')) {
-          if (record.isPreviousSite?.siteStatus === 'Verified') {
+          if (
+            record?.locationVerificationStatus === 'Verified' ||
+            record?.locationVerificationStatus !== undefined
+          ) {
             color = 'green';
             text = 'Verified';
-          } else if (record.isPreviousSite?.siteStatus === 'LocationMismatch') {
+          } else {
             color = 'volcano';
-            text = 'LOCATION MISMATCH';
-          } else if (record.isPreviousSite?.siteStatus === 'UnVerified') {
-            color = 'volcano';
-            text = 'UNVERIFIED';
+            text = 'UnVerified';
           }
         }
 
-        if (record?.site?.siteStatus === 'Verified') {
+        if (
+          record?.locationVerificationStatus === 'Verified' ||
+          record?.locationVerificationStatus !== undefined
+        ) {
           color = 'green';
           text = 'Verified';
-        } else if (record?.site?.siteStatus === 'LocationMismatch') {
+        } else {
           color = 'volcano';
-          text = 'LOCATION MISMATCH';
-        } else if (record?.site?.siteStatus === 'UnVerified') {
-          color = 'volcano';
-          text = 'UNVERIFIED';
+          text = 'UnVerified';
         }
+
         return <Tag color={color}>{text}</Tag>;
       },
     },

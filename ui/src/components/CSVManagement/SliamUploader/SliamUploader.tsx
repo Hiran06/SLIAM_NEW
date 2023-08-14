@@ -523,12 +523,38 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
 
   const processUploads = useMutation({
     mutationFn: () => CSVService.processUploads(),
-    onSuccess: () => {
-      openNotificationWithIcon(
-        'success',
-        'Success',
-        'Sync in progress, please check the uploads table for updates.'
-      );
+    onSuccess: (res) => {
+      switch (res.data) {
+        case 'NoBatchJobToProcess':
+          openNotificationWithIcon(
+            'warning',
+            'No files to process',
+            'Please upload files to begin processing.'
+          );
+          break;
+        case 'BatchJobInProcess':
+          openNotificationWithIcon(
+            'info',
+            'Sync in progress',
+            'Please wait for the current sync to finish.'
+          );
+          break;
+        case 'BatchJobInPipeline':
+          openNotificationWithIcon(
+            'info',
+            'Batch added to pipeline',
+            'Another Batch in Process and this batch is pushed in the waiting pipeline.'
+          );
+          break;
+        default:
+          openNotificationWithIcon(
+            'success',
+            'Success',
+            'Sync in progress, please check the uploads table for updates.'
+          );
+          break;
+      }
+
       queryClient.clear();
     },
     onError: () => {
