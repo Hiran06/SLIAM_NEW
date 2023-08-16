@@ -43,6 +43,7 @@ import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
 import AssetEntitlements from '../../AsssetEntitlements/AssetEntitlements';
+import Loader from '../../Loader/Loader';
 import ClientSitesTable from '../../NCRClient/ClientSitesTable/ClientSitesTable';
 import RetireAsset from '../../RetireAsset/RetireAsset';
 import NCRAssetContractsTable from '../NCRAssetTable/NCRAssetContractsTable';
@@ -390,13 +391,17 @@ const SingleAsset = () => {
         </Card>
       </Col>
       <Col xs={24} xl={19}>
-        <Tabs
-          defaultActiveKey="action-required"
-          className="custom-tabs"
-          onTabClick={(key) => onChange(key)}
-          items={items}
-          activeKey={current}
-        />
+        {isLoading ? (
+          <Skeleton loading={isLoading} />
+        ) : (
+          <Tabs
+            defaultActiveKey="action-required"
+            className="custom-tabs"
+            onTabClick={(key) => onChange(key)}
+            items={items}
+            activeKey={current}
+          />
+        )}
         <br />
       </Col>
 

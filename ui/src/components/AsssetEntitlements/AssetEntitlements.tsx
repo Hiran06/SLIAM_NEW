@@ -27,6 +27,7 @@ import { AssetMoveHistoryType } from '../../models/AssetMoveHistoryType';
 import { AssetType } from '../../models/AssetType';
 import { ServiceType } from '../../models/ServiceType';
 import { convertDate } from '../../utils/ConvertDate';
+import Loader from '../Loader/Loader';
 import ServiceMappingModal from '../ServiceMappingModal/ServiceMappingModal';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';

@@ -427,3 +427,8 @@ tr.ant-table-row.ant-table-row-level-0 {
     text-align: left;
   }
 }
+
+.ant-table-content {
+  overflow-x: auto;
+  overflow-y: hidden;
+}

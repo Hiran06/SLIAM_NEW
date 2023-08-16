@@ -94,6 +94,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [filters, setFilters] = useState('');
+  const [contractCustomer, setContractCustomer] = useState('');
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Initialized' },
     // { id: 'PendingApproval', value: 'Pending Approval' },
@@ -112,9 +113,14 @@ const AssetTable: React.FC<tableDataProps> = ({
     { id: 'status', value: 'Status' },
   ];
 
-  const openViewContracts = (contractData: [ContractType], id: string) => {
+  const openViewContracts = (
+    contractData: [ContractType],
+    id: string,
+    customerId: string
+  ) => {
     setAssetContracts(contractData);
     setAssetId(id);
+    setContractCustomer(customerId);
     setOpenContractsModal(true);
   };
 
@@ -251,7 +257,13 @@ const AssetTable: React.FC<tableDataProps> = ({
             <Button
               type="primary"
               size="small"
-              onClick={() => openViewContracts(record?.contracts!, record.id!)}
+              onClick={() =>
+                openViewContracts(
+                  record?.contracts!,
+                  record.id!,
+                  record.customer?.id!
+                )
+              }
             >
               View Contracts
             </Button>
@@ -322,26 +334,6 @@ const AssetTable: React.FC<tableDataProps> = ({
           color = 'blue';
           text = 'Updated';
         }
-        // if (record.status === 'PendingApproval') {
-        //   color = 'yellow';
-        //   text = 'Pending Approval';
-        //   return (
-        //     <Tag
-        //       color={color}
-        //       className="asset-approval-link"
-        //       key={record.status}
-        //       onClick={() =>
-        //         getAssetApproval(
-        //           record.id!,
-        //           record.serialNbr!,
-        //           record.customer.id!
-        //         )
-        //       }
-        //     >
-        //       {text} <FileDoneOutlined />
-        //     </Tag>
-        //   );
-        // }
         return <Tag color={color}>{text}</Tag>;
       },
     },
@@ -657,6 +649,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           assetId={assetId}
           tableData={assetContracts}
           isCustomer={isCustomer}
+          customerId={contractCustomer}
           searchFields={[
             { id: 'status', value: 'Status' },
             { id: 'customerNbr', value: 'Customer Number' },

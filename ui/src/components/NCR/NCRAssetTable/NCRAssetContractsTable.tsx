@@ -37,6 +37,7 @@ interface tableDataProps {
   searchFields?: { id: string; value: string }[];
   isCustomer?: boolean;
   assetId?: string;
+  customerId?: string;
 }
 
 const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
@@ -44,6 +45,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   searchFields,
   isCustomer,
   assetId,
+  customerId,
 }) => {
   const [data, setData] = useState<ContractType[]>(tableData!);
   const { auth } = useAuth();
@@ -73,19 +75,15 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
 
   const navigate = useNavigate();
 
-  const getSingleContractView = (contractID: string, customerID: string) => {
+  const getSingleContractView = (contractID: string) => {
     if (isCustomer && auth.roles.includes('ncr-admin')) {
-      navigate(`/ncr/customers/${clientID}/contracts/${contractID}`);
+      sessionStorage.setItem('customer', customerId!);
+      navigate(`/ncr/customers/${customerId}/contracts/${contractID}`);
     } else if (auth.roles.includes('ncr-admin')) {
       navigate(`/ncr/contracts/${contractID}`);
     } else if (auth.roles.includes('ncr-client')) {
       navigate(`/dashboard/contracts/${contractID}`);
     }
-  };
-
-  const convertDate = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
   };
 
   const columns: ColumnsType<ContractType> = [
@@ -138,7 +136,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
       render: (_, record: ContractType) => (
         <Button
           type="primary"
-          onClick={() => getSingleContractView(record.id!, clientID!)}
+          onClick={() => getSingleContractView(record.id!)}
           size="small"
         >
           View
