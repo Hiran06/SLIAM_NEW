@@ -81,12 +81,12 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       render: (text, record) => {
         let color = 'gray';
         text = 'NO STATUS';
-        if (
-          record?.locationVerificationStatus === 'Verified' ||
-          record?.locationVerificationStatus !== undefined
-        ) {
+        if (record?.locationVerificationStatus === 'Verified') {
           color = 'green';
           text = 'Verified';
+        } else if (record?.locationVerificationStatus === 'UnVerified') {
+          color = 'volcano';
+          text = 'UnVerified';
         } else {
           color = 'volcano';
           text = 'UnVerified';
@@ -143,25 +143,26 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       render: (text, record) => {
         let color = 'gray';
         text = 'NO STATUS';
+        console.log(record, 'record 2');
         if (record.hasOwnProperty('isPreviousSite')) {
-          if (
-            record?.locationVerificationStatus === 'Verified' ||
-            record?.locationVerificationStatus !== undefined
-          ) {
+          if (record?.locationVerificationStatus === 'Verified') {
             color = 'green';
             text = 'Verified';
+          } else if (record?.locationVerificationStatus === 'UnVerified') {
+            color = 'volcano';
+            text = 'UnVerified';
           } else {
             color = 'volcano';
             text = 'UnVerified';
           }
         }
 
-        if (
-          record?.locationVerificationStatus === 'Verified' ||
-          record?.locationVerificationStatus !== undefined
-        ) {
+        if (record?.locationVerificationStatus === 'Verified') {
           color = 'green';
           text = 'Verified';
+        } else if (record?.locationVerificationStatus === 'UnVerified') {
+          color = 'volcano';
+          text = 'UnVerified';
         } else {
           color = 'volcano';
           text = 'UnVerified';
