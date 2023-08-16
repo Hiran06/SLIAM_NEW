@@ -7,7 +7,8 @@ import useRefreshToken from './useRefreshToken';
 import { axiosPrivate } from '../api/axios';
 
 const useAxiosPrivate = () => {
-  const { auth } = useAuth();
+  const authData = useAuth();
+  const { auth } = authData || {}; // Handle null authData
   const refresh = useRefreshToken();
   const navigate = useNavigate();
 

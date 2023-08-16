@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import useAuth from './useAuth';
 
 const useLogout = () => {
-  const { setAuth } = useAuth();
+  const authData = useAuth();
+  const { setAuth } = authData || {}; // Handle null authData
   const navigate = useNavigate();
 
   const logout = async () => {

@@ -13,7 +13,8 @@ import { axiosDefault } from '../api/axios';
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const useRefreshToken = () => {
-  const { setAuth } = useAuth();
+  const authData = useAuth();
+  const { setAuth } = authData || {}; // Handle null authData
   const location = useLocation();
   const logout = useLogout();
   const refresh = async () => {
