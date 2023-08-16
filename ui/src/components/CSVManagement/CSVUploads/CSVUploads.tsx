@@ -68,7 +68,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const downloadSummaryFile = (log: LogType, fileName: string) => {
     axiosPrivate({
       method: 'GET',
-      url: `/impex/import/logs/${log.id}/srcfile`,
+      url: `/impex/import/logs/${log.id}/summaryfile`,
       responseType: 'blob',
     })
       .then((response) => {
