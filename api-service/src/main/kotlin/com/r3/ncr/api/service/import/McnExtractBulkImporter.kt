@@ -280,7 +280,7 @@ class McnExtractBulkImporter(
             else -> ContractCategory.OTHER
         }
     }
-
+    
     private fun findOrCreateAsset(
         contractRecord: ContractRecord, customer: Customer, modifiedBy: String, fileId: String
     ): Asset {
