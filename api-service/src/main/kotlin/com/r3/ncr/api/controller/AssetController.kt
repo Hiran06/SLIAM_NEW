@@ -2,9 +2,7 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.exception.SiteNotExistException
-import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.getName
-import com.r3.ncr.api.extensions.isCustomerUser
+import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.KeycloakManagementService
@@ -36,7 +34,7 @@ class AssetController(
     private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
 
     @PostMapping
-    public fun proposeCreateAsset(principal: Principal?, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
+    public fun proposeCreateAsset(principal: Principal, @RequestBody assetDto: AssetDto): ResponseEntity<Any?> {
         return try {
             if (assetDto.site != null && assetDto.customer != null && assetDto.site.id != null
                 && !siteService.isValidCustomerSite(assetDto.site.id, assetDto.customer.id!!)
@@ -45,7 +43,7 @@ class AssetController(
             }
 
             val assetResult: AssetIdentifier? =
-                assetService.proposeAssetIssuance(assetDto, principal.getName(), isCustomerUser())
+                assetService.proposeAssetIssuance(assetDto, principal.loginId(), isCustomerUser())
             ResponseEntity(
                 assetService.getAssetById(assetResult?.assetId.toString())
                     .copy(proposalId = assetResult?.proposalId.toString()), HttpStatus.OK
@@ -79,8 +77,8 @@ class AssetController(
             val assetPage = assetService.listAsset(paramMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add("X-Total-Count", assetPage.totalElements.toString())
-            headers.add("X-PAGE-Count", assetPage.totalPages.toString())
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, assetPage.totalPages.toString())
             ResponseEntity(assetPage.content.map { it.toAssetDto() }, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -107,7 +105,7 @@ class AssetController(
     @GetMapping("/{assetId}/history")
     fun listAssetActivityHistory(
         @PathVariable assetId: String,
-        @RequestParam filterMap: Map<String, String>,
+        @RequestParam filterMap: MutableMap<String, String>,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "10") size: Int
     ): ResponseEntity<Any?> {
@@ -117,8 +115,8 @@ class AssetController(
             val assetHistoryPage = assetService.listHistoryByAssetIdAndFilter(assetId, filterMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add("X-Total-Count", assetHistoryPage.totalElements.toString())
-            headers.add("X-PAGE-Count", assetHistoryPage.totalPages.toString())
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetHistoryPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, assetHistoryPage.totalPages.toString())
             ResponseEntity(assetHistoryPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -130,7 +128,7 @@ class AssetController(
 
     @PatchMapping("/{assetId}/proposal/{proposalId}")
     fun getProposalDetail(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String,
         @PathVariable proposalId: String
     ): ResponseEntity<Any?> {
@@ -148,7 +146,7 @@ class AssetController(
 
     @GetMapping("/{assetId}/pending-action")
     fun listPendingActionItems(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String,
         @RequestParam paramCustomerId: String?,
         @RequestParam action: AssetProposalAction?,
@@ -181,13 +179,13 @@ class AssetController(
 
     @PatchMapping("/{assetId}/proposal/{proposalId}/accept")
     fun approveProposal(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String,
         @PathVariable proposalId: String
     ): ResponseEntity<Any?> {
         logger.info("Accept asset proposal by id $proposalId")
         return try {
-            assetService.acceptAssetProposal(assetId, proposalId, principal.getName(), isCustomerUser())
+            assetService.acceptAssetProposal(assetId, proposalId, principal.loginId(), isCustomerUser())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -199,7 +197,7 @@ class AssetController(
 
     @PatchMapping("/{assetId}/proposal/{proposalId}/reject")
     fun rejectProposal(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String,
         @PathVariable proposalId: String,
         @RequestParam rejectionReason: String?
@@ -209,7 +207,7 @@ class AssetController(
             assetService.rejectAssetProposal(
                 assetId,
                 proposalId,
-                principal.getName(),
+                principal.loginId(),
                 rejectionReason,
                 isCustomerUser()
             )
@@ -223,12 +221,12 @@ class AssetController(
 
     @PatchMapping("/{assetId}/retire")
     fun retireAssetProposal(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String
     ): ResponseEntity<Any?> {
         logger.info("Retire asset by id $assetId")
         return try {
-            val proposalId = assetService.proposeAssetRetirement(assetId, principal.getName(), isCustomerUser())
+            val proposalId = assetService.proposeAssetRetirement(assetId, principal.loginId(), isCustomerUser())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -241,13 +239,13 @@ class AssetController(
 
     @PutMapping("/{assetId}")
     fun proposeAssetUpdate(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable assetId: String,
         @RequestBody assetDto: AssetDto
     ): ResponseEntity<Any?> {
         logger.info("Updating asset by id $assetId")
         return try {
-            val proposalId = assetService.proposeAssetUpdate(assetId, assetDto, principal.getName(), isCustomerUser())
+            val proposalId = assetService.proposeAssetUpdate(assetId, assetDto, principal.loginId(), isCustomerUser())
             ResponseEntity(proposalId, HttpStatus.OK)
         } catch (ex: Exception) {
             val stackTrace = ex.stackTrace[0]
@@ -296,6 +294,33 @@ class AssetController(
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()), HttpStatus.NOT_FOUND
+            )
+        }
+    }
+
+    @GetMapping("/asset-class-services-map")
+    fun getAssetClassServices(
+        @RequestParam paramMap: MutableMap<String, String>,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "100") size: Int
+    ): ResponseEntity<Any?> {
+        logger.info("getting active asset list")
+        return try {
+            val pageable: Pageable = PageRequest.of(page, size)
+
+            if (isCustomerUser()) {
+                paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
+            }
+            val assetClassServicePage = assetService.listAssetClassServices(paramMap, pageable)
+
+            val headers = HttpHeaders()
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetClassServicePage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, assetClassServicePage.totalPages.toString())
+            ResponseEntity(assetClassServicePage.content, headers, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()),
+                HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
     }

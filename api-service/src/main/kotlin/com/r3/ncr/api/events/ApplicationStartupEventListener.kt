@@ -1,14 +1,16 @@
 package com.r3.ncr.api.events
 
+import com.r3.ncr.api.config.SYSTEM_USER
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.extensions.checkSum
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.ImportExportService
-import com.r3.ncr.api.utils.ImpexUtil
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -24,7 +26,9 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 
@@ -33,7 +37,8 @@ class ApplicationStartupEventListener(
     private val fileUploadLogService: FileUploadLogService,
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val importExportService: ImportExportService,
-    private val resourceLoader: ResourceLoader
+    private val resourceLoader: ResourceLoader,
+    private val publisher: EventPublisher
 ) : ApplicationListener<ContextRefreshedEvent> {
 
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -44,6 +49,7 @@ class ApplicationStartupEventListener(
     @Async
     override fun onApplicationEvent(event: ContextRefreshedEvent) {
         processServiceClassMappingImport()
+        processHaltedJobDueToAppRestart()
     }
 
     private fun processServiceClassMappingImport() {
@@ -56,7 +62,7 @@ class ApplicationStartupEventListener(
 
         val resources = loadResources("classpath*:class-service-map/*.csv")
         resources?.map { serviceClassResources ->
-            val checkSum = ImpexUtil.getCheckSum(serviceClassResources.inputStream)
+            val checkSum = serviceClassResources.inputStream.checkSum()
             val fileUploadLogList =
                 fileUploadLogRepository.findBySrcCheckSumAndFileType(checkSum, FileType.AssetClassServiceMap)
             if (fileUploadLogList.isNullOrEmpty()) {
@@ -92,35 +98,73 @@ class ApplicationStartupEventListener(
             FileUploadLog(
                 fileLocation = baseStorageLocation.toString(),
                 srcFile = sourceFileName,
-                srcCheckSum = ImpexUtil.getCheckSum(persistImportFile.inputStream()),
+                srcCheckSum = persistImportFile.inputStream().checkSum(),
                 fileType = FileType.AssetClassServiceMap,
                 summaryFile = summaryFileName,
-                uploadedBy = "system",
+                uploadedBy = SYSTEM_USER,
                 progressStatus = FileUploadStatus.FilePersisted
             )
         )
 
-        val executionResponse: ImportExecutionResponse = importExportService.performImport(
-            "system",
-            FileType.AssetClassServiceMap,
-            persistImportFile,
-            summaryFile,
-            saveFile.id!!
-        )
+        val executionResponse: ImportExecutionResponse =
+            try {
+                importExportService.performImport(
+                    SYSTEM_USER,
+                    FileType.AssetClassServiceMap,
+                    persistImportFile,
+                    summaryFile,
+                    saveFile.id!!
+                )
+            } catch (e: Exception){
+              logger.error("Error importing ")
+                ImportExecutionResponse(
+                    FileUploadStatus.Failed,
+                    0,
+                    0,
+                    LocalDateTime.now(),
+                    0,
+                    "Failed to upload. Error - "+e.formatMessage()
+                )
+            }
+
         logger.info("ServiceClassMapping File Import Execution Response: $executionResponse")
         fileUploadLogService.updateProgressStatus(
-            saveFile.id,
-            FileUploadStatus.Completed,
+            saveFile.id!!,
+            executionResponse.status,
             executionResponse.successCount,
             executionResponse.failedCount,
             executionResponse.executionTime,
-            ImpexUtil.getCheckSum(summaryFile.inputStream())
+            summaryFile.inputStream().checkSum()
+        )
+        fileUploadLogRepository.saveAndFlush(
+            saveFile.copy(
+                progressStatus = executionResponse.status,
+                successCount = executionResponse.successCount,
+                failedCount = executionResponse.failedCount,
+                executionTime = executionResponse.executionTime,
+                summaryCheckSum = summaryFile.inputStream().checkSum(),
+                remark = executionResponse.description
+            )
         )
     }
 
     @Throws(IOException::class)
     private fun loadResources(pattern: String): Array<Resource>? {
         return ResourcePatternUtils.getResourcePatternResolver(resourceLoader).getResources(pattern)
+    }
+
+    private fun processHaltedJobDueToAppRestart(){
+        logger.info("Processing halted import files(if any) due to last Application restart")
+        val inQueuedFileLogs = fileUploadLogRepository.findByProgressStatus(FileUploadStatus.InProcessQueue)
+        if(inQueuedFileLogs.isNotEmpty()){
+            fileUploadLogRepository.updateProgressStatusByLogIds(inQueuedFileLogs.map { it.id!! }, FileUploadStatus.FilePersisted)
+            publisher.publishProcessPersistedImportEvent()
+        }
+
+        val inProgressFileLogs = fileUploadLogRepository.findByProgressStatus(FileUploadStatus.InProgress)
+        if(inQueuedFileLogs.isNotEmpty()){
+            fileUploadLogRepository.updateProgressStatusByLogIds(inProgressFileLogs.map { it.id!! }, FileUploadStatus.Aborted)
+        }
     }
 
 }

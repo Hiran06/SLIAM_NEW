@@ -63,22 +63,12 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
-    @Query("update Asset set locationMismatched = :locationMismatched, actionRequired = :actionRequired where id = :assetId")
-    fun setLocationMismatchAndActionRequired(assetId: String, locationMismatched: Boolean, actionRequired: Boolean)
-
-    @Modifying
-    @Transactional
-    @Query("update Asset set locationMismatched = false, newLocationScan = false, scanLatitude = null, scanLongitude = null where id = :assetId")
-    fun markScannedLocationValidness(assetId: String)
-
-    @Modifying
-    @Transactional
     @Query("update Asset set scanLatitude = :scanLatitude, scanLongitude = :scanLongitude where id = :assetId")
     fun updateScannedLatitudeLongitude(assetId: String, scanLatitude: String, scanLongitude: String)
 
     @Modifying
     @Transactional
-    @Query("update Asset set scanLatitude = :scanLatitude, scanLongitude = :scanLongitude, newLocationScan = :newLocationScan, locationMismatched = :newLocationScan, actionRequired = :actionRequired where id = :assetId")
+    @Query("update Asset set scanLatitude = :scanLatitude, scanLongitude = :scanLongitude, newLocationScan = :newLocationScan, actionRequired = :actionRequired where id = :assetId")
     fun setUnknownLocationScannedAndActionRequired(
         assetId: String, scanLatitude: String, scanLongitude: String, newLocationScan: Boolean, actionRequired: Boolean
     )

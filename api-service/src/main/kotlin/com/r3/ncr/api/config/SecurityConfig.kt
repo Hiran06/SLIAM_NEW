@@ -28,6 +28,7 @@ enum class UserGroup(val groupName: String) {
     NCR_CLIENT_GROUP("ncr-clients")
 }
 
+const val SYSTEM_USER = "system"
 
 @KeycloakConfiguration
 @EnableWebSecurity

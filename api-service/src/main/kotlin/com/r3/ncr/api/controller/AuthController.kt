@@ -31,10 +31,10 @@ class AuthController(private val loginService: LoginService,
             val response: AccessTokenResponse = loginService.login(loginDto)
             ResponseEntity(response, HttpStatus.OK)
         } catch (e: HttpResponseException) {
-            logger.warn("Cannot authenticate user", e)
+            logger.warn("Cannot authenticate user " + e.formatMessage())
             ResponseEntity(ErrorResponse(ErrorCodes.AUTHENTICATION_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
         } catch (e: Exception) {
-            logger.warn("Cannot authenticate user", e)
+            logger.warn("Cannot authenticate user " + e.formatMessage())
             ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
         }
 
@@ -44,10 +44,10 @@ class AuthController(private val loginService: LoginService,
             logger.debug("Refreshing accessToken: $refreshToken")
             ResponseEntity(loginService.refreshAccessToken(refreshToken.refreshToken), HttpStatus.OK)
         } catch (e: HttpResponseException) {
-            logger.warn("Cannot authenticate user", e)
+            logger.warn("Cannot authenticate user " + e.formatMessage())
             ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
         } catch (e: Exception) {
-            logger.warn("Cannot authenticate user", e)
+            logger.warn("Cannot authenticate user " + e.formatMessage())
             ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
         }
 

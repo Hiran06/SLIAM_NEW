@@ -1,6 +1,8 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
+import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
@@ -18,8 +20,7 @@ import java.util.*
 @RestController
 @RequestMapping("/contracts")
 class ContractController(
-    private val contractService: ContractService,
-    private val assetService: AssetService
+    private val contractService: ContractService
 ) {
 
     private val logger: Logger = LoggerFactory.getLogger(ContractController::class.java)
@@ -36,8 +37,8 @@ class ContractController(
             val contractPage = contractService.listContract(paramMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add("X-Total-Count", contractPage.totalElements.toString())
-            headers.add("X-PAGE-Count", contractPage.totalPages.toString())
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, contractPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, contractPage.totalPages.toString())
             ResponseEntity(contractPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -77,8 +78,8 @@ class ContractController(
             val contractHistoryPage = contractService.listActivityHistoryByContract(contractId, filterMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add("X-Total-Count", contractHistoryPage.totalElements.toString())
-            headers.add("X-PAGE-Count", contractHistoryPage.totalPages.toString())
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, contractHistoryPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, contractHistoryPage.totalPages.toString())
             ResponseEntity(contractHistoryPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(

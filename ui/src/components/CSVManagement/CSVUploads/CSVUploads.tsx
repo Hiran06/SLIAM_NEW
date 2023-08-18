@@ -8,50 +8,44 @@ import {
   Card,
   Space,
   Table,
-  TablePaginationConfig,
   Tag,
-  Drawer,
   Tooltip,
   Input,
   Select,
   UploadProps,
   message,
+  Empty,
+  notification,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue, SorterResult } from 'antd/lib/table/interface';
 import { useQueryClient, useQuery } from 'react-query';
-import { useNavigate } from 'react-router-dom';
 
 import CSVService from '../../../APIServices/CSVService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
-import { convertDate } from '../../../utils/ConvertDate';
+import {
+  convertDate,
+  convertMillisecondsToDHMS,
+} from '../../../utils/ConvertDate';
 
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
+interface UploaderProps {
+  tab?: string;
 }
 
-const CSVUploads = () => {
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
+const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const [uploadFileType, setUploadFileType] = React.useState('Select Field');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
 
-  const [exeUploadButtonLoading, setExeUploadButtonLoading] = useState(false);
-  const [downloadSourceFileButtonLoading, setUploadsourceFileButtonLoading] =
-    useState(false);
-  const [disableExeUploadButton, setDisableExeUploadButton] = useState(false);
-  const [disableUploadSourceFileButton, setDisableUploadSourceFileButton] =
-    useState(false);
   const [currentUploads, setCurrentUploads] = useState<any>([]);
   const [filters, setFilters] = useState<any>('');
   const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
-
+  const [api, contextHolder] = notification.useNotification();
   const [isSubField, setIsSubField] = useState(false);
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
@@ -59,39 +53,50 @@ const CSVUploads = () => {
   const { Search } = Input;
   const { Option } = Select;
 
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+      duration: 20,
+    });
+  };
+
   const downloadSummaryFile = (log: LogType, fileName: string) => {
-    setExeUploadButtonLoading(true);
-    setDisableUploadSourceFileButton(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/impex/import/logs/${log.id}/summaryfile`,
-      }).then((response) => {
+    axiosPrivate({
+      method: 'GET',
+      url: `/impex/import/logs/${log.id}/summaryfile`,
+      responseType: 'blob',
+    })
+      .then((response) => {
         const downloadUrl = window.URL.createObjectURL(
           new Blob([response.data])
         );
-
         const link = document.createElement('a');
         link.href = downloadUrl;
         link.setAttribute('download', fileName); // any other extension
         document.body.appendChild(link);
         link.click();
         link.remove();
+        openNotificationWithIcon('success', 'Success', 'Download successful.');
+      })
+      .catch((error) => {
+        openNotificationWithIcon(
+          'error',
+          'Error',
+          'Download failed, some files may be archived and not available for download anymore.'
+        );
+        console.log(error, 'error');
       });
-
-      setExeUploadButtonLoading(false);
-      setDisableUploadSourceFileButton(false);
-    } catch (error: any) {
-      console.log(error);
-      setExeUploadButtonLoading(false);
-      setDisableUploadSourceFileButton(false);
-    }
   };
 
   const searchFields = [
     { id: 'progressStatus', value: 'Progress Status' },
     { id: 'fileType', value: 'File Type' },
-    { id: 'srcFile', value: 'File' },
+    // { id: 'srcFile', value: 'File' },
   ];
 
   const [statusDropdowns, setStatusDropdowns] = useState([
@@ -153,43 +158,40 @@ const CSVUploads = () => {
     },
   };
 
-  const { data: recentUploads, isLoading } = useQuery(
-    ['uploadHistory', page, pageSize, filters],
-    () => CSVService.getUploadList(page, pageSize, filters)
+  const {
+    data: recentUploads,
+    isLoading,
+    refetch: recallRecentUploads,
+  } = useQuery(['uploadHistory', page, pageSize, filters], () =>
+    CSVService.getUploadLogs(page, pageSize, filters)
   );
 
   const downloadSourceFile = (log: LogType, fileName: string) => {
-    setUploadsourceFileButtonLoading(true);
-    setDisableExeUploadButton(true);
-    try {
-      axiosPrivate({
-        method: 'GET',
-        url: `/impex/import/logs/${log.id}/srcfile`,
-      }).then((response) => {
+    axiosPrivate({
+      method: 'GET',
+      url: `/impex/import/logs/${log.id}/srcfile`,
+      responseType: 'blob',
+    })
+      .then((response) => {
         const downloadUrl = window.URL.createObjectURL(
           new Blob([response.data])
         );
-
         const link = document.createElement('a');
-
         link.href = downloadUrl;
-
         link.setAttribute('download', fileName); // any other extension
-
         document.body.appendChild(link);
-
         link.click();
-
         link.remove();
-
-        setUploadsourceFileButtonLoading(false);
-        setDisableExeUploadButton(false);
+        openNotificationWithIcon('success', 'Success', 'Download successful.');
+      })
+      .catch((error) => {
+        openNotificationWithIcon(
+          'error',
+          'Error',
+          'Download failed, some files may be archived and not available for download anymore.'
+        );
+        console.log(error, 'error');
       });
-    } catch (error: any) {
-      console.log(error);
-      setUploadsourceFileButtonLoading(false);
-      setDisableExeUploadButton(false);
-    }
   };
 
   const columns: ColumnsType<LogType> = [
@@ -212,6 +214,10 @@ const CSVUploads = () => {
           color = 'gold';
           text = 'In Progress';
         }
+        if (record.progressStatus === 'InProcessQueue') {
+          color = 'blue';
+          text = 'In Queue';
+        }
         if (record.progressStatus === 'Completed') {
           color = 'green';
           text = 'Completed';
@@ -227,13 +233,9 @@ const CSVUploads = () => {
         return (
           <>
             {' '}
-            <Tag color={color} key={record.id}>
-              {text}
-            </Tag>
+            <Tag color={color}>{text}</Tag>
             {record.failedCount > 0 && (
-              <Tag color="red" key={record.id}>
-                {text} with Errors
-              </Tag>
+              <Tag color="red">{text} with Errors</Tag>
             )}
           </>
         );
@@ -250,11 +252,7 @@ const CSVUploads = () => {
       dataIndex: 'successCount',
       key: 'successCount',
       render: (record) => {
-        return (
-          <Tag color="green" key={record}>
-            {record}
-          </Tag>
-        );
+        return <Tag color="green">{record}</Tag>;
       },
     },
     {
@@ -264,9 +262,7 @@ const CSVUploads = () => {
       render: (record) => {
         return (
           <Tooltip title="To view failed records download execution summary">
-            <Tag color="red" key={record}>
-              {record}
-            </Tag>
+            <Tag color="red">{record}</Tag>
           </Tooltip>
         );
       },
@@ -275,11 +271,39 @@ const CSVUploads = () => {
       title: 'Execution Time',
       dataIndex: 'executionTime',
       key: 'executionTime',
+      render: (time) => {
+        return (
+          <Tag color="default">
+            {time ? convertMillisecondsToDHMS(time) : 'Not Available'}
+          </Tag>
+        );
+      },
     },
     {
       title: 'File Type',
       dataIndex: 'fileType',
       key: 'fileType',
+      render: (fileType) => {
+        if (fileType === 'service_contract') {
+          return 'Service Contract';
+        }
+        if (fileType === 'asset_geotag_scan') {
+          return 'Asset Geotag Scan';
+        }
+        if (fileType === 'asset_ib_extract') {
+          return 'Asset IB Extract';
+        }
+        if (fileType === 'asset_ib_scan') {
+          return 'Asset IB Scan';
+        }
+        if (fileType === 'AssetClassServiceMap') {
+          return 'Asset Class Service Map';
+        }
+        if (fileType === 'customer_site') {
+          return 'Customer Site';
+        }
+        return fileType;
+      },
     },
     {
       title: 'Uploaded By',
@@ -298,40 +322,40 @@ const CSVUploads = () => {
     {
       title: 'Source File',
       key: 'action',
-      render: (_, record) => (
-        <>
-          <Space size="middle">
+      render: (_, record) => {
+        if (record.progressStatus === 'Completed') {
+          return (
             <Button
               size="small"
               type="primary"
-              loading={downloadSourceFileButtonLoading}
-              disabled={disableUploadSourceFileButton}
+              id={`download-source-file-${record.id}`}
               onClick={() => downloadSourceFile(record!, record.srcFile)}
             >
               Download
             </Button>
-          </Space>
-        </>
-      ),
+          );
+        }
+        return <>Not Currently Available</>;
+      },
     },
     {
       title: 'Execution Summary',
       key: 'action',
-      render: (_, record) => (
-        <>
-          <Space size="middle">
+      render: (_, record) => {
+        if (record.progressStatus === 'Completed') {
+          return (
             <Button
               size="small"
               type="primary"
-              loading={exeUploadButtonLoading}
-              disabled={disableExeUploadButton}
+              id={`download-summary-file-${record.id}`}
               onClick={() => downloadSummaryFile(record!, record.summaryFile)}
             >
               Download
             </Button>
-          </Space>
-        </>
-      ),
+          );
+        }
+        return <>Not Currently Available</>;
+      },
     },
   ];
 
@@ -375,13 +399,14 @@ const CSVUploads = () => {
   }, [searchField]);
 
   const selectBefore = (
-    <>
+    <div>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
           return (
@@ -399,6 +424,7 @@ const CSVUploads = () => {
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {statusDropdowns?.map((item) => {
               return (
@@ -418,6 +444,7 @@ const CSVUploads = () => {
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {typeDropdowns?.map((item) => {
               return (
@@ -446,10 +473,12 @@ const CSVUploads = () => {
           <CloseCircleOutlined />
         </Button>
       ) : null}
-    </>
+    </div>
   );
 
   const handleSearch = (e: any) => {
+    setPage(0);
+    setPageSize(10);
     queryClient.invalidateQueries('uploadHistory');
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
@@ -457,9 +486,18 @@ const CSVUploads = () => {
 
   return (
     <>
+      {contextHolder}
       <Row gutter={20}>
         <Col xl={24}>
-          <Card title="Uploads History" style={{ marginBottom: 22 }}>
+          <Card
+            title="Uploads History"
+            style={{ marginBottom: 22 }}
+            extra={
+              <Button type="primary" onClick={() => recallRecentUploads()}>
+                Refresh
+              </Button>
+            }
+          >
             <div className="search-bar">
               <Search
                 addonBefore={selectBefore}
@@ -476,15 +514,22 @@ const CSVUploads = () => {
             <Table
               columns={columns}
               id="recent-uploads"
-              rowKey={(record) => record.summaryCheckSum!}
+              rowKey={(record) => record.id!}
               dataSource={recentUploads?.data}
               loading={isLoading}
               onChange={handleChange}
+              locale={{
+                emptyText: <Empty description="No Uploads" />,
+              }}
               pagination={{
                 defaultPageSize: 10,
+                pageSize,
+                current: page + 1,
                 total: Number(recentUploads?.headers['x-total-count']),
                 pageSizeOptions: ['10', '20', '50', '100'],
                 showSizeChanger: true,
+                hideOnSinglePage:
+                  Number(recentUploads?.headers['x-total-count']) <= pageSize,
               }}
             />
           </Card>

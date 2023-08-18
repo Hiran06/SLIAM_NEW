@@ -60,7 +60,7 @@ allprojects { //Properties that you need to compile your project (The applicatio
     apply plugin: "kotlin-allopen"
 
     group = "com.r3.ncr"
-    version = "0.1.0"
+    version = "0.1.1"
 
     tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile) {
         kotlinOptions {

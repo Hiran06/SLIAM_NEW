@@ -5,6 +5,13 @@
   height: 100%;
   z-index: 99999;
   display: block;
+  &.inside {
+    z-index: 1;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+  }
   .ant-spin-nested-loading {
     position: absolute;
     left: 0;

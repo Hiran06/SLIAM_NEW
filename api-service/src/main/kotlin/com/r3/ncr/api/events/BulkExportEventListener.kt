@@ -1,10 +1,10 @@
 package com.r3.ncr.api.events
 
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.extensions.checkSum
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.service.FileUploadLogService
 import com.r3.ncr.api.service.ImportExportService
-import com.r3.ncr.api.utils.ImpexUtil
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.context.ApplicationListener
@@ -27,7 +27,8 @@ class BulkExportEventListener(
 
         val persistExportFile = importExportService.performExport(
             event.importFileType,
-            fileUploadLog.fileLocation!!
+            fileUploadLog.fileLocation!!,
+            event.fileLogId
         )
         val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
         logger.info("Total time taken for importing of (fileType,LogId,outputFile,millis) : (${event.importFileType.name}, ${event.fileLogId},  $persistExportFile, $totalTimeTaken)")
@@ -37,7 +38,7 @@ class BulkExportEventListener(
                 summaryFile = persistExportFile.name,
                 progressStatus = FileUploadStatus.Completed,
                 executionTime = totalTimeTaken,
-                srcCheckSum = ImpexUtil.getCheckSum(persistExportFile.inputStream())
+                srcCheckSum = persistExportFile.inputStream().checkSum()
             )
         )
     }

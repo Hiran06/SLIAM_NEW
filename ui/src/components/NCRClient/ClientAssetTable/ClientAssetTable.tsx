@@ -18,6 +18,7 @@ import {
   Modal,
   Input,
   Select,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
@@ -382,6 +383,8 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const handleSearch = (e: any) => {
+    setPage(0);
+    setSize(10);
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
@@ -398,13 +401,14 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const selectBefore = (
-    <>
+    <div>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
           return (
@@ -422,6 +426,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {dropdownItems?.map((item) => {
               return (
@@ -446,13 +451,15 @@ const AssetTable: React.FC<tableDataProps> = ({
             setSearchField('Select Field');
             setSearchFieldSub('Select Field');
             setDisableSearch(false);
+            setPage(0);
+            setSize(10);
           }}
         >
           Clear Filter
           <CloseCircleOutlined />
         </Button>
       ) : null}
-    </>
+    </div>
   );
 
   return (
@@ -480,11 +487,18 @@ const AssetTable: React.FC<tableDataProps> = ({
             dataSource={assets?.data}
             loading={isLoading}
             onChange={handleChange}
+            locale={{
+              emptyText: <Empty description="No assets" />,
+            }}
             pagination={{
               defaultPageSize: 10,
+              current: page + 1,
+              pageSize: size,
               total: Number(assets?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
+              hideOnSinglePage:
+                Number(assets?.headers['x-total-count']) <= size,
             }}
           />
         </Card>

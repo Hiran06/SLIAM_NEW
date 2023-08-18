@@ -6,11 +6,16 @@ export enum UserRole {
   client = 'ncr-client',
 }
 
+type AuthContextType = {
+  auth: any;
+  setAuth: (value: any) => void;
+};
+
 const AuthContext = createContext<any | null>(null);
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore next-line
 export const AuthProvider: React.FC = ({ children }): JSX.Element => {
-  const [auth, setAuth] = useState({});
+  const [auth, setAuth] = useState<AuthContextType>();
 
   const value = useMemo(() => {
     return { auth, setAuth };

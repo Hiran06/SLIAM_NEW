@@ -23,15 +23,20 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         autoMoved = autoMoved,
         isServiceUpdate = isServiceUpdate,
         isContractUpdate = isContractUpdate,
+        lastScannedTimeStamp = lastScannedTimeStamp,
+        locationVerificationStatus = locationVerificationStatus,
+        scanLatitude = scanLatitude,
+        scanLongitude = scanLongitude,
         services = entitlements.mapNotNull { it.serviceNbr },
-        contracts = latestActiveContract?.let {
+        contracts = latestActiveContract?.let { contract ->
             listOf(
                 ContractUniqueId(
-                    contractNbr = latestActiveContract.contractNbr!!,
-                    contractModifier = latestActiveContract.contractModifier!!
+                    contractNbr = contract.contractNbr!!,
+                    contractModifier = contract.contractModifier!!
                 )
             )
-        } ?: emptyList()
+        } ?: emptyList(),
+        evolvedBy = updatedBy
     )
 
 fun AssetState.toAssetDto(): AssetDto =
@@ -76,35 +81,44 @@ fun AssetState.toAssetDto(): AssetDto =
         serviceUpdated = serviceUpdated,
         contractUpdated = contractUpdated,
         ownerUpdated = ownerUpdated,
-        updatedAt = updatedAt
+        updatedAt = updatedAt,
+        lastScannedTimeStamp = lastScannedTimeStamp,
+        locationVerificationStatus = locationVerificationStatus,
+        scanLatitude = scanLatitude,
+        scanLongitude = scanLongitude,
+        updatedBy = evolvedBy
     )
 
-fun AssetState.toAssetHistoryDto(): AssetHistoryDto =
+fun AssetState.toAssetHistoryDto(historyStateId: String? = null, siteDto: SiteDto? = null, previousSite: SiteDto? = null): AssetHistoryDto =
     AssetHistoryDto(
+        historyStateId = historyStateId,
         assetId = assetId.toString(),
         softwareKeyId = softwareKeyId,
         retired = retired,
         status = status,
         atDestination = atDestination,
-        site = siteId?.map { SiteDto(ncrSiteId = siteId) }?.firstOrNull(),
-        customer = customerId?.map { CustomerDto(customerNbr = customerId) }?.firstOrNull(),
+        site = siteDto ?: siteId?.let { SiteDto(ncrSiteId = siteId) },
+        customer = customerId?.let { CustomerDto(customerNbr = customerId) },
+        previousSite = previousSite ?: previousSiteNbr?.let { SiteDto(ncrSiteId = previousSiteNbr) },
         services = services,
         addedServices = addedServices,
         removedServices = removedServices,
         contracts = contracts,
         actionOwner = actionOwner.nameOrNull().toString(),
         updatedAt = updatedAt,
+        lastScannedTimeStamp = lastScannedTimeStamp,
+        locationVerificationStatus = locationVerificationStatus,
+        scanLatitude = scanLatitude,
+        scanLongitude = scanLongitude,
+        evolvedBy = evolvedBy,
         locationUpdated = locationUpdated,
         contractUpdated = contractUpdated,
         serviceUpdated = serviceUpdated,
         ownerUpdated = ownerUpdated,
         autoUpdated = autoUpdated,
-        autoMoved = autoMoved
+        autoMoved = autoMoved,
+        otherUpdated = otherUpdated
     )
-
-fun StateAndRef<AssetState>.toAssetDto(): AssetDto = with(state.data) { this.toAssetDto() }
-
-fun StateAndRef<AssetState>.toAssetHistoryDto(): AssetHistoryDto = with(state.data) { this.toAssetHistoryDto() }
 
 fun AssetDto.toAssetUpdateData(assetId: String): AssetUpdateData =
     AssetUpdateData(
@@ -117,7 +131,8 @@ fun AssetDto.toAssetUpdateData(assetId: String): AssetUpdateData =
         retired = retired,
         services = services.map { it.serviceNbr!! },
         contracts = contracts.map { ContractUniqueId(it.contractNbr!!, it.contractModifier!!) },
-        rejectionReason = proposalRejectionReason
+        rejectionReason = proposalRejectionReason,
+        evolvedBy = updatedBy!!
     )
 
 fun AssetProposalState.toDto(): AssetProposalDto =
@@ -130,6 +145,7 @@ fun AssetProposalState.toDto(): AssetProposalDto =
         actionOwner = actionOwner.nameOrNull(),
         atDestination = atDestination,
         updatedAt = updatedAt,
+        evolvedBy = evolvedBy,
         assetId = assetId.toString(),
         createdAt = createdAt,
         retired = retired,

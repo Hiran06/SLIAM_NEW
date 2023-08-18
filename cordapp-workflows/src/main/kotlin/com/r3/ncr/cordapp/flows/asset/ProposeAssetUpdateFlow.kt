@@ -77,6 +77,7 @@ object ProposeAssetUpdateFlow {
                 actionOwner = ourIdentity,
                 createdAt = serviceHub.localDateTime(),
                 updatedAt = serviceHub.localDateTime(),
+                evolvedBy = assetUpdateData.evolvedBy,
                 action = AssetProposalAction.UPDATE
             )
 

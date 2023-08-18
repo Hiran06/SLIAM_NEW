@@ -3,9 +3,13 @@ import React from 'react';
 import { Alert, Space, Spin } from 'antd';
 import './Loader.scss';
 
-const Loader = () => {
+interface LoaderProps {
+  location?: string;
+}
+
+const Loader: React.FC<LoaderProps> = ({ location }) => {
   return (
-    <div className="loader">
+    <div className={`loader ${location}`}>
       <Spin tip="Loading" size="large" className="spinner">
         <div className="content" />
       </Spin>

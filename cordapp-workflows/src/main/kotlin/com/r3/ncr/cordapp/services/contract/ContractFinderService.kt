@@ -21,23 +21,26 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         val inputCriteria = VaultCustomQueryCriteria(
             NcrSchemaV1.PersistentContract::id.equal(UUID.fromString(contractId))
         )
-
-        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria).states.map { it.state.data }.singleOrNull()
+        val unConsumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
+        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria and unConsumedCriteria).states.map { it.state.data }
+            .singleOrNull()
     }
 
     fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractState? {
         val inputCriteria = VaultCustomQueryCriteria(
             NcrSchemaV1.PersistentContract::contractNbr.equal(contractNbr)
-        ).and(VaultCustomQueryCriteria(
-            NcrSchemaV1.PersistentContract::contractModifier.equal(contractModifier)
-        ))
-
-        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria).states.map { it.state.data }.singleOrNull()
+        ).and(
+            VaultCustomQueryCriteria(
+                NcrSchemaV1.PersistentContract::contractModifier.equal(contractModifier)
+            )
+        )
+        val unConsumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
+        return serviceHub.vaultService.queryBy<ContractState>(inputCriteria and unConsumedCriteria).states.map { it.state.data }
+            .singleOrNull()
     }
 
     fun findAllByFilter(
-        filterMap: Map<String, String>,
-        pageSpecification: PageSpecification
+        filterMap: Map<String, String>, pageSpecification: PageSpecification
     ): Vault.Page<ContractState> {
         var criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria()
 
@@ -110,61 +113,71 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
     }
 
     fun findHistoryByContractIdAndFilter(
-        contractId: String,
-        filterMap: Map<String, String>,
-        pageSpecification: PageSpecification
+        contractId: String, filterMap: Map<String, String>, pageSpecification: PageSpecification
     ): Vault.Page<ContractState> {
-        var criteria: QueryCriteria = VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::id.equal(UUID.fromString(contractId)))
+        val includedStatus = filterMap["include"]
+        val stateStatus = if (!includedStatus.isNullOrBlank()) {
+            when (includedStatus) {
+                "all" -> Vault.StateStatus.ALL
+                "consumed" -> Vault.StateStatus.CONSUMED
+                else -> Vault.StateStatus.UNCONSUMED
+            }
+        } else {
+            Vault.StateStatus.UNCONSUMED
+        }
+
+        var customQueryCriteria: QueryCriteria =
+            VaultCustomQueryCriteria(NcrSchemaV1.PersistentContract::id.equal(UUID.fromString(contractId)), stateStatus)
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {
-            criteria = criteria.and(
+            customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::customerId.equal(customerId)
+                    NcrSchemaV1.PersistentContract::customerId.equal(customerId), stateStatus
                 )
             )
         }
 
         val status = filterMap["status"]
         if (!status.isNullOrBlank()) {
-            criteria = criteria.and(
+            customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::status.equal(ContractStatus.valueOf(status!!))
+                    NcrSchemaV1.PersistentContract::status.equal(ContractStatus.valueOf(status!!)), stateStatus
                 )
             )
         }
 
         val serviceUpdated = filterMap["serviceUpdated"]
         if (!serviceUpdated.isNullOrBlank()) {
-            criteria = criteria.and(
+            customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::serviceUpdated.equal(serviceUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentContract::serviceUpdated.equal(serviceUpdated!!.toBooleanVal()), stateStatus
                 )
             )
         }
 
         val assetUpdated = filterMap["assetUpdated"]
         if (!assetUpdated.isNullOrBlank()) {
-            criteria = criteria.and(
+            customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::assetUpdated.equal(assetUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentContract::assetUpdated.equal(assetUpdated!!.toBooleanVal()), stateStatus
                 )
             )
         }
 
         val autoUpdated = filterMap["autoUpdated"]
         if (!autoUpdated.isNullOrBlank()) {
-            criteria = criteria.and(
+            customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::autoUpdated.equal(autoUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentContract::autoUpdated.equal(autoUpdated!!.toBooleanVal()), stateStatus
                 )
             )
         }
 
-        val consumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.CONSUMED)
-
         return serviceHub.vaultService.queryBy(
-            criteria = criteria and consumedCriteria, paging = pageSpecification, sorting = Sort(
+            criteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.ALL).and(customQueryCriteria),
+            paging = pageSpecification,
+            sorting = Sort(
                 listOf(
                     Sort.SortColumn(
                         sortAttribute = SortAttribute.Standard(Sort.VaultStateAttribute.RECORDED_TIME),

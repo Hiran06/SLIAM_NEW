@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.mock.mockito.MockBean
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -69,12 +70,10 @@ class AssetAuditServiceTest : BaseService() {
         //When
         val scanLatitude = "13.552667"
         val scanLongitude = "-80.462257"
-        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude)
+        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system", LocalDate.now())
         val asset = assetRepository.findById(assetId).get()
         //Then
         assertNotNull(asset)
-        assertNull(asset.scanLatitude)
-        assertNull(asset.scanLongitude)
         assertFalse(asset.newLocationScan)
     }
 
@@ -155,7 +154,7 @@ class AssetAuditServiceTest : BaseService() {
         //When
         val scanLatitude = "13.552667"
         val scanLongitude = "-80.463257"
-        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude)
+        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system", LocalDate.now())
         val asset = assetRepository.findById(assetId).get()
         //Then
         assertNotNull(asset)
@@ -241,8 +240,8 @@ class AssetAuditServiceTest : BaseService() {
         //When
         val scanLatitude = "35.552667"
         val scanLongitude = "-70.463257"
-        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude) //First Scan of Unknown Location
-        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude) //2nd Scan of Unknown Location
+        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system", LocalDate.now()) //First Scan of Unknown Location
+        assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system", LocalDate.now()) //2nd Scan of Unknown Location
         val asset = assetRepository.findById(assetId).get()
         //Then
         assertNotNull(asset)

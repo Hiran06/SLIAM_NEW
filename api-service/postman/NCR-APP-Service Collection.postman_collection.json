@@ -1067,7 +1067,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/assets/{{assetId}}/history?customerId&status&locationUpdated=&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
+							"raw": "{{url}}/assets/{{assetId}}/history?include=all&customerId&status&locationUpdated=true&softwareKeyId&siteId&atDestination&retired&ownerUpdated&serviceUpdated&contractUpdated",
 							"host": [
 								"{{url}}"
 							],
@@ -1078,6 +1078,10 @@
 							],
 							"query": [
 								{
+									"key": "include",
+									"value": "all"
+								},
+								{
 									"key": "customerId",
 									"value": null
 								},
@@ -1087,7 +1091,7 @@
 								},
 								{
 									"key": "locationUpdated",
-									"value": ""
+									"value": "true"
 								},
 								{
 									"key": "softwareKeyId",
@@ -1142,6 +1146,42 @@
 					"response": []
 				},
 				{
+					"name": "Get AssetClass-Services Mapping",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/assets/asset-class-services-map?page=0&size=50&customerNbr=&assetClass=",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"assets",
+								"asset-class-services-map"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "0"
+								},
+								{
+									"key": "size",
+									"value": "50"
+								},
+								{
+									"key": "customerNbr",
+									"value": ""
+								},
+								{
+									"key": "assetClass",
+									"value": ""
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Propose Update Asset",
 					"event": [
 						{
@@ -1163,7 +1203,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"assetType\": \"ATM\",\n    \"serialNbr\": \"{{serialNbr}}\",\n    \"itemInstance\": \"{{itemInstance}}\",\n    \"productId\": \"{{productId}}\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23.1\",\n    \"owner\": \"NCR Corporation\",\n    \"retired\": false,\n    \"status\": \"Updated\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"{{customerId}}\"\n    },\n    \"site\": {\n        \"id\": \"7ee7fcb8-bd86-415a-84b1-a9da5866475d\"\n    },\n    \"contract\": [\n        { \"id\": \"{{contractId}}\" }\n    ],\n    \"services\": [\n        {\"serviceNbr\": \"325323632\"},\n        {\"serviceNbr\": \"6903225636\"},\n        {\"serviceNbr\": \"8464232359\"}\n    ]\n}",
+							"raw": "{\n    \"assetType\": \"ATM\",\n    \"itemInstance\": \"110505648\",\n    \"productId\": \"5285-0300-7190\",\n    \"serialNbr\": \"38-57700525\",\n    \"manufacturer\": \"NCR Corporation\",\n    \"softwareKeyId\": \"v1.23.1\",\n    \"owner\": \"NCR Corporation\",\n    \"retired\": false,\n    \"status\": \"Updated\",\n    \"active\": true,\n    \"customer\": {\n        \"id\": \"43921b17-f72f-4cec-8073-8c90fe930e13\"\n    },\n    \"site\": {\n        \"id\": \"e8c3c679-6022-4d4c-8170-5853bb0bfdbb\"\n    },\n    \"contract\": null,\n    \"services\": [\n        {\"serviceNbr\": \"325323632\"},\n        {\"serviceNbr\": \"6903225636\"},\n        {\"serviceNbr\": \"8464232359\"}\n    ]\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1354,7 +1394,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/contracts/{{contractId}}/history?page=0&size=10&status=&customerId=&serviceUpdated=&assetUpdated=&autoUpdated=",
+							"raw": "{{url}}/contracts/{{contractId}}/history?page=0&size=10&include=all&status=&customerId=&serviceUpdated=&assetUpdated=&autoUpdated=",
 							"host": [
 								"{{url}}"
 							],
@@ -1371,6 +1411,10 @@
 								{
 									"key": "size",
 									"value": "10"
+								},
+								{
+									"key": "include",
+									"value": "all"
 								},
 								{
 									"key": "status",
@@ -1408,7 +1452,7 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{url}}/impex/import/logs?page=0&size=50&progressStatus=&fileType=&srcFile=&id=",
+							"raw": "{{url}}/impex/import/logs?page=0&size=50&progressStatus=&fileType=&srcFile=&id=&action=UPLOAD",
 							"host": [
 								"{{url}}"
 							],
@@ -1441,7 +1485,30 @@
 								{
 									"key": "id",
 									"value": ""
+								},
+								{
+									"key": "action",
+									"value": "UPLOAD"
 								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Process All Persisted File",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/impex/import/process-import",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"import",
+								"process-import"
 							]
 						}
 					},
@@ -1529,6 +1596,25 @@
 					"response": []
 				},
 				{
+					"name": "Download Unknown Site GeoScan Report",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{url}}/impex/export/unknown-site-geo-scan-report",
+							"host": [
+								"{{url}}"
+							],
+							"path": [
+								"impex",
+								"export",
+								"unknown-site-geo-scan-report"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "v2.Customer-Site-Date Bulk Import",
 					"event": [
 						{
@@ -1560,7 +1646,7 @@
 									"key": "file",
 									"contentType": "",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/v3.0/Import/CDM Sample Data.csv"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/Test Data/US-Bank-574/574_csv/CDM_20230615_574_CDM Sample Data.csv"
 								}
 							]
 						},
@@ -1610,7 +1696,7 @@
 									"key": "file",
 									"contentType": "",
 									"type": "file",
-									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/v3.0/Import/IB Extract/IB-extract-sample.csv"
+									"src": "/Users/pramod.yadav/Documents/Projects/NCR/DataSheet/Test Data/US-Bank-574/574_csv/IB_US BANK_574_061323_W9S1 - IB Data Extract.csv"
 								}
 							]
 						},
@@ -1753,57 +1839,6 @@
 								"impex",
 								"import",
 								"asset-class-service-mapping"
-							]
-						}
-					},
-					"response": []
-				}
-			]
-		},
-		{
-			"name": "External Service",
-			"item": [
-				{
-					"name": "Google Address validation",
-					"protocolProfileBehavior": {
-						"disabledSystemHeaders": {
-							"user-agent": true
-						}
-					},
-					"request": {
-						"method": "POST",
-						"header": [
-							{
-								"key": "x-referer",
-								"value": "",
-								"type": "default"
-							}
-						],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"address\": {\n        \"regionCode\": \"US\",\n        \"addressLines\": [\n            \"10 SV Road, AB Avenue, CA, 1451256, US\"\n        ]\n    }\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "https://addressvalidation.googleapis.com/v1:validateAddress?key=",
-							"protocol": "https",
-							"host": [
-								"addressvalidation",
-								"googleapis",
-								"com"
-							],
-							"path": [
-								"v1:validateAddress"
-							],
-							"query": [
-								{
-									"key": "key",
-									"value": ""
-								}
 							]
 						}
 					},

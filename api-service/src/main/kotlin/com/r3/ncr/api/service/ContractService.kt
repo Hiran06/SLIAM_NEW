@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.*
+import com.r3.ncr.api.config.SYSTEM_USER
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.Contract
@@ -137,7 +138,8 @@ class ContractServiceImpl(
                 val updatedContract = contractRepository.saveAndFlush(
                     contract.copy(
                         id = contractIdentifier.contractId.toString(),
-                        ledgerId = contractIdentifier.ledgerId.toString()
+                        ledgerId = contractIdentifier.ledgerId.toString(),
+                        updatedAt = LocalDateTime.now()
                     )
                 )
                 updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)
@@ -149,7 +151,8 @@ class ContractServiceImpl(
                 val updatedContract = contractRepository.saveAndFlush(
                     contract.copy(
                         id = contractIdentifier.contractId.toString(),
-                        ledgerId = contractIdentifier.ledgerId.toString()
+                        ledgerId = contractIdentifier.ledgerId.toString(),
+                        updatedAt = LocalDateTime.now()
                     )
                 )
                 updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)
@@ -308,6 +311,7 @@ class StubContractService(
             actionOwner = Parties.NCR.getX500Name().toString(),
             status = contract.status,
             updatedAt = LocalDateTime.now(),
+            evolvedBy = contract.updatedBy,
             customer = customer,
             autoUpdated = contract.autoUpdated,
             statusUpdated = statusUpdated,
@@ -316,7 +320,7 @@ class StubContractService(
         )
 
         addToHistory(UUID.fromString(contractId), contractHistoryDto)
-        contractRepository.saveAndFlush(contract.copy(ledgerId = UUID.randomUUID().toString()))
+        contractRepository.save(contract.copy(id = contractId, ledgerId = contractId))
         updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
         return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), contract.status!!)
     }
@@ -347,13 +351,14 @@ class StubContractService(
             assetService.onLedgerAssetCreateUpdate(
                 asset.toAssetData(), asset
             )
+
         }
     }
 
     override fun listActivityHistoryByContract(
         contractId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<ContractHistoryDto> {
-        var history = contractHistoryMap[UUID.fromString(contractId)] ?: listOf<ContractHistoryDto>()
+        var history = (contractHistoryMap[UUID.fromString(contractId)] ?: listOf<ContractHistoryDto>()).reversed()
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {

@@ -13,7 +13,7 @@ class ProposeAssetIssuanceFlowTests : NetworkSetup() {
     fun propose_asset_issuance_succeed() {
         val assetData = AssetDataBuilder().build()
 
-        val future: Future<FlowResult<AssetIdentifier>> = ncr.startFlow(ProposeAssetIssuanceFlow.Initiator(assetData))
+        val future: Future<FlowResult<AssetIdentifier>> = ncrNode.startFlow(ProposeAssetIssuanceFlow.Initiator(assetData))
         network.runNetwork()
 
         assertEquals(StatusCode.SUCCESS.code, future.get().code)

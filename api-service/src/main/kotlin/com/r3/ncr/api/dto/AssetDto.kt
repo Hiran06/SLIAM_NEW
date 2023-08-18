@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonInclude.Include
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
@@ -73,7 +74,9 @@ data class AssetDto(
     val assetDescription: String? = null,
     val externalRefNbr: String? = null,
     val updateFrozen: Boolean = false,
-    val requireContract: Boolean = false
+    val requireContract: Boolean = false,
+    val locationVerificationStatus: AssetLocationVerificationStatus? = null
+
 )
 
 fun AssetDto.toModel(createdBy: String) = Asset(
@@ -131,18 +134,7 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
                 customerName = customer.customerName
             )
         },
-        site = site?.let {
-            SiteDto(
-                id = site.id,
-                name = site.name,
-                ncrSiteId = site.ncrSiteId,
-                siteStatus = site.siteStatus,
-                geotag = if (site.latitude != null && site.longitude != null) listOf(
-                    site.latitude,
-                    site.longitude
-                ) else null
-            )
-        },
+        site = site?.toSiteDto(),
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
         services = entitlements.map { EntitlementDto(serviceNbr = it.serviceNbr) },
@@ -151,7 +143,8 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
                 ContractDto(
                     id = it.id,
                     contractNbr = it.contractNbr,
-                    contractModifier = it.contractModifier
+                    contractModifier = it.contractModifier,
+                    status = it.status
                 )
             )
         } ?: emptyList(),
@@ -169,6 +162,7 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         installedTs = installedTs,
         requireContract = requireContract,
         lastScannedTimeStamp = lastScannedTimeStamp,
-        updateFrozen = updateFrozen
+        updateFrozen = updateFrozen,
+        locationVerificationStatus = locationVerificationStatus
     )
 }

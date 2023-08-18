@@ -23,6 +23,7 @@ import {
   TablePaginationConfig,
   Tooltip,
   Spin,
+  Skeleton,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -33,6 +34,7 @@ import { useNavigate } from 'react-router-dom';
 import './SingleAsset.scss';
 import AssetService from '../../../APIServices/AssetService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { useTagsWithColors } from '../../../hooks/useFlags';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
 import { convertDate } from '../../../utils/ConvertDate';
@@ -40,8 +42,8 @@ import statusUtil from '../../../utils/statusUtil';
 import AssetActionHistory from '../../AssetActionHistory/AssetActionHistory';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetLocationHistory from '../../AssetLocationHistory/AssetLocationHistory';
-import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import AssetEntitlements from '../../AsssetEntitlements/AssetEntitlements';
+import Loader from '../../Loader/Loader';
 import ClientSitesTable from '../../NCRClient/ClientSitesTable/ClientSitesTable';
 import RetireAsset from '../../RetireAsset/RetireAsset';
 import NCRAssetContractsTable from '../NCRAssetTable/NCRAssetContractsTable';
@@ -74,7 +76,6 @@ const SingleAsset = () => {
   const [selectedSite, setSelectedSite] = useState<string>();
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
-
   const queryClient = useQueryClient();
 
   const {
@@ -89,6 +90,16 @@ const SingleAsset = () => {
     reset();
     setOpenUpdateAssetModal(false);
   };
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
 
   const { data: singleAsset, isLoading } = useQuery(
     ['singleAsset', assetID],
@@ -101,9 +112,16 @@ const SingleAsset = () => {
           return res.data;
         })
         .catch((error) => {
+          openNotificationWithIcon(
+            'error',
+            'Failed to get single asset',
+            'Something went wrong please try again later or contact support'
+          );
           console.log(error);
         })
   );
+
+  const tags = useTagsWithColors(singleAsset);
 
   const selectSiteForForm = (id: string) => {
     setSelectedSite(id);
@@ -141,17 +159,6 @@ const SingleAsset = () => {
     },
   ];
 
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
-
   const onChange = (tabID: any) => {
     setCurrent(tabID);
   };
@@ -188,6 +195,11 @@ const SingleAsset = () => {
         </Button>
       );
     }
+    if (data === undefined) {
+      <Tag color="volcano" key={1}>
+        No Contract
+      </Tag>;
+    }
     return (
       <Tag color="volcano" key={1}>
         No Contract
@@ -201,11 +213,7 @@ const SingleAsset = () => {
   };
 
   return (
-    <Row
-      gutter={20}
-      className="h-full"
-      style={{ display: 'flex', flexWrap: 'wrap' }}
-    >
+    <Row gutter={20} className="h-full">
       {contextHolder}
       <Col xs={24} xl={24}>
         <div className="asset-cta-toolbar">
@@ -233,192 +241,167 @@ const SingleAsset = () => {
           </div>
         </div>
       </Col>
-      <Col xs={24} xl={4}>
+      <Col xs={24} xl={5}>
         <Card title="Asset Information">
-          <ul className="AssetPropsList">
-            <li>
-              <p>
-                <span>Active: </span>
-                {singleAsset?.active ? (
-                  <Tag color="green">Active</Tag>
-                ) : (
-                  <Tag color="red">Inactive</Tag>
-                )}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Status: </span>
-                {statusUtil(singleAsset?.status!)}
-              </p>
-            </li>
-            {singleAsset?.autoUpdated && (
+          {isLoading ? (
+            <Skeleton loading={isLoading} />
+          ) : (
+            <ul className="AssetPropsList">
               <li>
                 <p>
-                  <span>Auto Updated: </span>
-                  <Tag color="blue">Auto Updated</Tag>
+                  <span>Last Updated: </span>
+                  {convertDate(singleAsset?.updatedAt)}
                 </p>
               </li>
-            )}
-            {singleAsset?.autoMoved && (
               <li>
                 <p>
-                  <span>Auto Moved: </span>
-                  <Tag color="blue">Auto Moved</Tag>
+                  <span>Asset Status: </span>
+                  {statusUtil(singleAsset?.status!)}
                 </p>
               </li>
-            )}
-            {singleAsset?.contractUpdate && (
+              {tags.length > 0 && (
+                <li className="flag-tags">
+                  <p>
+                    <span>Asset Flags: </span>
+                    {tags.map((tag) => (
+                      <Tag color={tag.color} key={tag.tag}>
+                        {tag.text}
+                      </Tag>
+                    ))}
+                  </p>
+                </li>
+              )}
               <li>
                 <p>
-                  <span>Contract Update: </span>
-                  <Tag color="blue">Contract Update</Tag>
+                  <span>Contracts: </span>
+                  {singleAsset?.requireContract === true ? (
+                    <Tag color="volcano" key={1}>
+                      Require New Contract
+                    </Tag>
+                  ) : (
+                    contractsAction(singleAsset?.contracts)
+                  )}
                 </p>
               </li>
-            )}
-            {singleAsset?.locationUpdated && (
-              <li>
+              {singleAsset?.serviceTag !== '' && (
+                <li>
+                  <p>
+                    <span>Service Tag: </span>
+                    {singleAsset?.serviceTag}
+                  </p>
+                </li>
+              )}
+              <li className="view-customer">
                 <p>
-                  <span>Location Updated: </span>
-                  <Tag color="blue">Location Updated</Tag>
+                  <span>Customer Number: </span>
+                  {singleAsset?.customer !== undefined ? (
+                    <Tooltip title={singleAsset?.customer?.customerName}>
+                      <Button
+                        type="link"
+                        size="small"
+                        onClick={() =>
+                          viewSingleCustomer(
+                            singleAsset?.customer?.id!,
+                            singleAsset?.id!
+                          )
+                        }
+                      >
+                        {singleAsset?.customer?.customerNbr}
+                      </Button>
+                    </Tooltip>
+                  ) : (
+                    <Tag color="volcano" key={1}>
+                      No Customer
+                    </Tag>
+                  )}
                 </p>
               </li>
-            )}
-            {singleAsset?.serviceUpdated && (
-              <li>
-                <p>
-                  <span>Entitlement: </span>
-                  <Tag color="blue">Updated</Tag>
-                </p>
-              </li>
-            )}
-            {singleAsset?.updateFrozen && (
-              <li>
-                <p>
-                  <span>Asset Frozen: </span>
-                  <Tag color="red">Asset Frozen</Tag>
-                </p>
-              </li>
-            )}
-            <li>
-              <p>
-                <span>Contracts: </span>
-                {singleAsset?.requireContract === true ? (
-                  <Tag color="volcano" key={1}>
-                    Require New Contract
-                  </Tag>
-                ) : (
-                  contractsAction(singleAsset?.contracts)
-                )}
-              </p>
-            </li>
-            {singleAsset?.serviceTag !== '' && (
-              <li>
-                <p>
-                  <span>Service Tag: </span>
-                  {singleAsset?.serviceTag}
-                </p>
-              </li>
-            )}
-            <li className="view-customer">
-              <p>
-                <span>Customer Number: </span>
-                <Tooltip title={singleAsset?.customer?.customerName}>
-                  <Button
-                    type="link"
-                    size="small"
-                    onClick={() =>
-                      viewSingleCustomer(
-                        singleAsset?.customer?.id!,
-                        singleAsset?.id!
-                      )
-                    }
-                  >
-                    {singleAsset?.customer?.customerNbr}
-                  </Button>
-                </Tooltip>
-              </p>
-            </li>
 
-            <li>
-              <p>
-                <span>Asset Description: </span>
-                {singleAsset?.assetDescription}
-              </p>
-            </li>
+              <li>
+                <p>
+                  <span>Asset Description: </span>
+                  {singleAsset?.assetDescription}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>NCR Site ID: </span>
+                  {singleAsset?.site?.ncrSiteId !== undefined ? (
+                    singleAsset?.site?.ncrSiteId
+                  ) : (
+                    <Tag color="volcano">No Site ID</Tag>
+                  )}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Site Name: </span>
+                  {singleAsset?.site?.name !== undefined ? (
+                    singleAsset?.site?.name
+                  ) : (
+                    <Tag color="volcano">No Site Name</Tag>
+                  )}
+                </p>
+              </li>
 
-            <li>
-              <p>
-                <span>NCR Site ID: </span>
-                {singleAsset?.site?.ncrSiteId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Site Name: </span>
-                {singleAsset?.site?.name}
-              </p>
-            </li>
-
-            <li>
-              <p>
-                <span>Item Instance: </span>
-                {singleAsset?.itemInstance}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Product ID: </span>
-                {singleAsset?.productId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Product Class: </span>
-                {singleAsset?.assetClass}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Serial Number: </span>
-                {singleAsset?.serialNbr}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Software Key ID: </span>
-                {singleAsset?.softwareKeyId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Location: </span>
-                {singleAsset?.site?.name}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Retired: </span>
-                {singleAsset?.retired ? 'True' : 'False'}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Last Updated: </span>
-                {convertDate(singleAsset?.updatedAt)}
-              </p>
-            </li>
-          </ul>
+              <li>
+                <p>
+                  <span>Item Instance: </span>
+                  {singleAsset?.itemInstance}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Product ID: </span>
+                  {singleAsset?.productId}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Product Class: </span>
+                  {singleAsset?.assetClass}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Serial Number: </span>
+                  {singleAsset?.serialNbr}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Software Key ID: </span>
+                  {singleAsset?.softwareKeyId}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Location: </span>
+                  {singleAsset?.site?.name}
+                </p>
+              </li>
+              {/* <li>
+                <p>
+                  <span>Retired: </span>
+                  {singleAsset?.retired ? 'True' : 'False'}
+                </p>
+              </li> */}
+            </ul>
+          )}
         </Card>
       </Col>
-      <Col xs={24} xl={20}>
-        <Tabs
-          defaultActiveKey="action-required"
-          className="custom-tabs"
-          onTabClick={(key) => onChange(key)}
-          items={items}
-          activeKey={current}
-        />
+      <Col xs={24} xl={19}>
+        {isLoading ? (
+          <Skeleton loading={isLoading} />
+        ) : (
+          <Tabs
+            defaultActiveKey="action-required"
+            className="custom-tabs"
+            onTabClick={(key) => onChange(key)}
+            items={items}
+            activeKey={current}
+          />
+        )}
         <br />
       </Col>
 

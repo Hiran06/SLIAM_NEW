@@ -1,0 +1,108 @@
+package com.r3.ncr.api.service.export
+
+import com.r3.ncr.api.extensions.ZipManager
+import com.r3.ncr.api.model.Asset
+import org.apache.commons.csv.CSVFormat
+import org.apache.commons.csv.CSVPrinter
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+import java.io.File
+import java.time.LocalDate
+import java.time.LocalDateTime
+import javax.persistence.EntityManager
+
+
+@Component
+open class UnknownSiteReportExporter(
+    private val entityManager: EntityManager
+) : BaseBulkExporter() {
+
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+    @Transactional
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+        val exportZipFile = File(baseFileLocation, "Unknown-Site-GeoScan-Report-$fileIdentifier.zip")
+        exportZipFile.createNewFile()
+        val exportFiles = processUnknownGeoScanReportExportFile(baseFileLocation, fileIdentifier)
+        try {
+            ZipManager.zip(listOf(exportFiles), exportZipFile)
+        } finally {
+            exportFiles.delete()
+        }
+        return exportZipFile
+    }
+
+    private fun processUnknownGeoScanReportExportFile(baseFileLocation: String, fileIdentifier: String): File {
+        logger.info("Processing Unknown GeoScanned Site Report Exporter")
+        val startTimeStamp = System.currentTimeMillis()
+        val unknownSiteReportFile = File(baseFileLocation, "Unknown-Site-Report-$fileIdentifier.csv")
+        unknownSiteReportFile.createNewFile()
+        var recordCounter = 0
+        unknownSiteReportFile.bufferedWriter().use { outBufferedWriter ->
+            CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+                csvPrinter.printRecord("Unknown Site Report", "Date", LocalDateTime.now())
+                csvPrinter.printRecord((1..unknownSiteHeaderArray.size).toList())
+                csvPrinter.printRecord(*unknownSiteHeaderArray)
+
+                val q = entityManager.createQuery(
+                    StringBuilder()
+                        .append("select itemInstance, productId, serialNbr, scanLatitude, scanLongitude, ")
+                        .append("customer.customerName, customer.customerNbr, lastScannedTimeStamp, assetDescription, site.ncrSiteId ")
+                        .append("from Asset where newLocationScan = true")
+                        .toString()
+                )
+                scrollableResults(q).use { results ->
+                    while (results.next()) {
+                        val itemInstance = results.getString(0)
+                        val productId = results.getString(1)
+                        val serialNbr = results.getString(2)
+                        val scanLatitude = results.getString(3)
+                        val scanLongitude = results.getString(4)
+                        val customerName = results.getString(5)
+                        val customerNbr = results.getString(6)
+                        val lastScannedTimeStamp = results.get(7) as LocalDate
+                        val assetDescription = results.getString(8)
+                        val ncrSiteId = results.getString(9)
+
+                        csvPrinter.printRecord(
+                            *arrayOf(
+                                ++recordCounter,
+                                itemInstance, //ItemInstance Number
+                                productId, //Product Id
+                                serialNbr ?: "", //Serial Nbr
+                                scanLatitude, //Scan Latitude
+                                scanLongitude, //Scan Longitude
+                                customerName, //Customer Name
+                                customerNbr, //Customer Nbr
+                                lastScannedTimeStamp, //LastScanned TimeStamp
+                                assetDescription, //Asset Description
+                                ncrSiteId //Current Ncr Site Id
+                            )
+                        )
+                        if (results.rowNumber % 50 == 0) {
+                            csvPrinter.flush()
+                        }
+                    }
+                }
+            }
+        }
+        logger.info("GeoScanned Unknown Site Report file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp)+", $recordCounter]")
+        return unknownSiteReportFile
+    }
+
+    private val unknownSiteHeaderArray = arrayOf(
+        "#Row",
+        "Item Instance Nbr",
+        "Asset Product ID",
+        "Asset Serial Nbr",
+        "Unknown Location Scanned Latitude",
+        "Unknown Location Scanned Longitude",
+        "Customer Name",
+        "CustomerNbr/MCN",
+        "Item Description",
+        "Last Scanned Timestamp",
+        "Current Site"
+    )
+
+}

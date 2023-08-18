@@ -66,6 +66,7 @@ object UpdateContractFlow {
                 removedServices = inputContractState.services.distinct() - contractData.services.toSet(),
                 actionOwner = ourIdentity,
                 updatedAt = serviceHub.localDateTime(),
+                evolvedBy = contractData.evolvedBy,
                 serviceUpdated = serviceUpdated,
                 assetUpdated = assetUpdated,
                 autoUpdated = contractData.autoUpdated,

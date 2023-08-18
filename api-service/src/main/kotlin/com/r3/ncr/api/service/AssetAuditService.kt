@@ -1,6 +1,8 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.toAssetData
+import com.r3.ncr.api.config.SYSTEM_USER
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.readInstanceProperty
 import com.r3.ncr.api.model.*
@@ -9,6 +11,7 @@ import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
+import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.slf4j.Logger
@@ -16,11 +19,28 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
 import kotlin.math.*
 
 interface AssetAuditService {
     fun auditAssets(): List<String>?
-    fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String)
+    fun performScannedLocationAudit(
+        assetId: String,
+        scannedLatitude: String,
+        scannedLongitude: String,
+        modifiedBy: String,
+        scanTimeStamp: LocalDate
+    ): GeoTagScanProcessingStatus?
+}
+
+enum class GeoTagScanProcessingStatus {
+    SiteGeoTagMissing,
+    GeotagVerifiedSite,
+    AutoMoved,
+    UnknownLocationScanned
 }
 
 @Service
@@ -36,10 +56,8 @@ class AssetAuditServiceImpl(
     private val entitlementRepository: EntitlementRepository,
     @Value("\${valid-address-radius}") val validAddressRadius: String
 ) : AssetAuditService {
-
-    companion object {
-        val logger: Logger = LoggerFactory.getLogger(this::class.java)
-    }
+    val logger: Logger = LoggerFactory.getLogger(this::class.java)
+    private var auditingLock: ReentrantLock = ReentrantLock()
 
     /**
      * Scheduled Job to Audit the Asset for cases such as missing data, geocode mismatch, entitlements mismatch
@@ -47,33 +65,66 @@ class AssetAuditServiceImpl(
      */
     @Scheduled(cron = "0 0 2 * * *")
     override fun auditAssets(): List<String> {
-        logger.info("Audit Asset Scheduler started")
+        val isLockAcquired = auditingLock.tryLock(2, TimeUnit.HOURS)
         val t = System.currentTimeMillis()
-        val assetIds = assetRepository.listAllScanProcessingPending()
-        val assetIdStatsList = mutableListOf<String>()
-        assetIds.forEach {
-            assetIdStatsList.add(auditAsset(it))
+        if (isLockAcquired) {
+            try {
+                val assetIds = assetRepository.listAllScanProcessingPending()
+                logger.info("Audit Asset Scheduler started Asset Count: " + assetIds.size)
+                val tAssetIds = mutableListOf<String>()
+                assetIds.forEachIndexed { i, assetId ->
+                    try {
+                        if (i > 0 && i % 20 == 0) {
+                            assetRepository.markScanProcessed(tAssetIds)
+                            tAssetIds.clear()
+                            logger.info("Avg Time(s) taken to audit a Asset. " + ((System.currentTimeMillis() - t) / (1000 * i)))
+                            System.gc()
+                        }
+                        auditAsset(assetId)
+                        tAssetIds.add(assetId)
+                    } catch (e: Exception) {
+                        logger.error("Failed to audit asset " + e.formatMessage())
+                    } finally {
+                        if (tAssetIds.isNotEmpty()) {
+                            assetRepository.markScanProcessed(tAssetIds)
+                            tAssetIds.clear()
+                        }
+                        System.gc()
+                    }
+                }
+                logger.info("Audit Asset Scheduler completed for Asset Count: ${assetIds.size} in " + (System.currentTimeMillis() - t) + " ms")
+            } catch (e: Exception) {
+                logger.error("Error while auditing assets", e)
+            } finally {
+                auditingLock.unlock()
+            }
+        } else {
+            logger.info("Another Thread already performing the Auditing Job for Asset")
         }
-        logger.info("Audit Asset Scheduler completed for Asset Count: ${assetIds.size} in " + (System.currentTimeMillis() - t) + " ms")
-        return assetIdStatsList
+        return emptyList()
     }
 
     private fun auditAsset(assetId: String): String {
         try {
+            logger.info("Asset Auditing started. Asset Id: $assetId")
             val activeContractId = findOrResolveActiveContract(assetId)
             if (!activeContractId.isNullOrBlank()) {
                 val contractAssets = contractAssetsRepository.findByAssetAndContractAndStatus(
                     activeContractId!!, ContractStatus.ACTIVE, assetId
-                ).first()
-                executeRule(contractAssets)
+                ).firstOrNull()
+                if (contractAssets?.status != null) {
+                    executeRule(contractAssets)
+                } else {
+                    logger.warn("No ContractAsset detected(AssetId, ContractId) : ($assetId, $activeContractId)")
+                }
             } else {
                 markAssetForNewContractRequirement(assetId)
             }
-            assetRepository.markScanProcessed(listOf(assetId))
-            performActionRequiredAudit(assetId)
         } catch (e: Exception) {
             logger.error("Something went wrong with Asset Id: $assetId", e)
             return "ERROR: ASSET_ID: $assetId"
+        } finally {
+            performActionRequiredAudit(assetId)
         }
         return "SUCCESS AUDIT: ASSET_ID: $assetId"
     }
@@ -85,13 +136,13 @@ class AssetAuditServiceImpl(
         if (!asset.customer?.id.isNullOrBlank() && !asset.assetClass.isNullOrBlank()) {
             val activeContract = asset.contracts.firstOrNull { it.status == ContractStatus.ACTIVE }
 
-            if (activeContract == null || activeContract.id.isNullOrBlank()) {
+            if (activeContract == null || activeContract.id.isNullOrBlank()) { //If No direct active contract exist then find Any Active Contract under same asset class
                 logger.info("No direct Active Contract AssetId: $assetId")
                 var contractAssets = contractAssetsRepository.findContractByAssetClassAndStatus(
                     asset.assetClass!!, asset.customer!!.id!!, ContractStatus.ACTIVE
                 ).firstOrNull()
 
-                if (contractAssets == null) {
+                if (contractAssets == null) { // If No Contract exist for the asset class, then Find Any of the Active Contract available to this Customer
                     contractAssets = contractAssetsRepository.findFirstByCustomerIdAndStatus(
                         asset.customer.id!!, ContractStatus.ACTIVE
                     ).firstOrNull()
@@ -135,14 +186,13 @@ class AssetAuditServiceImpl(
         assetRepository.updateContractRequirement(assetId, true)
     }
 
-    private fun executeRule(contractAssets: ContractAssets) {
-        when (contractAssets.status) {
-            AssetServiceStatus.ACTIVE -> executeActiveStatusRule(contractAssets)
-            AssetServiceStatus.EXPIRED -> TODO("")
-            AssetServiceStatus.TERMINATED -> TODO("executeTerminatedStatusRule")
-            AssetServiceStatus.HOLD -> TODO("executeHoldStatusRule")
+    private fun executeRule(contractAsset: ContractAssets) {
+        when (contractAsset.status) {
+            AssetServiceStatus.ACTIVE -> executeActiveStatusRule(contractAsset)
+            AssetServiceStatus.EXPIRED -> executeExpiredStatusRule(contractAsset)
+            AssetServiceStatus.TERMINATED -> executeTerminateStatusRule(contractAsset)
             else -> {
-                logger.error("Not a Valid Status")
+                logger.error("Not a Valid Status: " + contractAsset.status)
             }
         }
     }
@@ -152,7 +202,23 @@ class AssetAuditServiceImpl(
         syncAssetByAssetClassServicesAndContract(
             contractAssets.assetId, contractAssets.contractId!!, assetClassServiceMapList
         )
-        syncContractServicesByAssetServices(contractAssets.contractId)
+        syncContractServicesByAssetClassServices(contractAssets.contractId)
+    }
+
+    private fun executeExpiredStatusRule(contractAssets: ContractAssets) {
+        val asset = assetService.getAssetById(contractAssets.assetId!!)
+        if (asset.lastScannedTimeStamp != null && contractAssets.endDate?.isBefore(asset.lastScannedTimeStamp) == true) {
+            markAssetForNewContractRequirement(contractAssets.assetId)
+        }
+        syncContractServicesByAssetClassServices(contractAssets.contractId!!)
+    }
+
+    private fun executeTerminateStatusRule(contractAssets: ContractAssets) {
+        val asset = assetService.getAssetById(contractAssets.assetId!!)
+        if (asset.lastScannedTimeStamp != null && contractAssets.endDate?.isBefore(asset.lastScannedTimeStamp) == true) {
+            markAssetForNewContractRequirement(contractAssets.assetId)
+        }
+        syncContractServicesByAssetClassServices(contractAssets.contractId!!)
     }
 
     private fun getAssetClassServiceMap(assetId: String): List<String> {
@@ -176,18 +242,30 @@ class AssetAuditServiceImpl(
                 .orElseThrow { error("Contract doesn't exist. ContractId: $contractId") }
         } else asset.latestActiveContract
 
-        val modifiedAsset = asset.copy(
-            entitlements = assetClassServiceMapList.map { serviceNbr ->
-                Entitlement(
-                    serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true
-                )
-            }.toMutableSet(), latestActiveContract = contract, autoUpdated = true, requireContract = false
+        var modifiedAsset = asset.copy(
+            updatedBy = SYSTEM_USER,
+            updatedAt = LocalDateTime.now(),
+            latestActiveContract = contract,
+            autoUpdated = true,
+            requireContract = false
         )
-        assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(), modifiedAsset)
+
+        if (!assetClassServiceMapList.isNullOrEmpty()) {
+            modifiedAsset = modifiedAsset.copy(
+                entitlements = assetClassServiceMapList.map { serviceNbr ->
+                    Entitlement(
+                        serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true
+                    )
+                }.toMutableSet()
+            )
+        } else {
+            logger.warn("No Services found for Asset Class: " + asset.assetClass)
+        }
+        assetService.onLedgerAssetCreateUpdate(modifiedAsset.toAssetData(isContractUpdate = true), modifiedAsset)
     }
 
     // Sync up Contract Services with Assets service
-    private fun syncContractServicesByAssetServices(contractId: String) {
+    private fun syncContractServicesByAssetClassServices(contractId: String) {
         val contract = contractRepository.findByContractId(contractId)
         val serviceList = entitlementRepository.findServiceNbrByAssetIds(contract!!.assets.mapNotNull { it.assetId })
         contractService.onLedgerContractCreateUpdate(
@@ -233,15 +311,19 @@ class AssetAuditServiceImpl(
     }
 
     private fun performActionRequiredAudit(assetId: String) {
-        performMissingDataAudit(assetId)
-        val asset: Asset = assetRepository.findById(assetId).get()
-        //ActionRequired cases: missing Attribute, location Mismatched, new location scanned, require Contract
-        val actionRequired =
-            !(asset.missingAttributes.isNullOrBlank() && !asset.locationMismatched && !asset.newLocationScan && !asset.requireContract)
-        assetRepository.updateActionRequired(assetId, actionRequired)
+        try {
+            performMissingDataAudit(assetId)
+            val asset: Asset = assetRepository.findById(assetId).get()
+            //ActionRequired cases: missing Attribute, new location scanned, require Contract
+            val actionRequired =
+                !(asset.missingAttributes.isNullOrBlank() && !asset.newLocationScan && !asset.requireContract)
+            assetRepository.updateActionRequired(assetId, actionRequired)
+        } catch (e: Exception) {
+            logger.error("something went wrong for performActionRequiredAudit. AssetId: $assetId")
+        }
     }
 
-    private fun performServiceMismatchCheck(asset: Asset){
+    private fun performServiceMismatchCheck(asset: Asset) {
         if (asset.latestActiveContract != null) {
             val assetServices = asset.entitlements.map { it.serviceNbr }.toList().distinct()
             val mismatchedContract: MutableList<String> = mutableListOf()
@@ -263,34 +345,66 @@ class AssetAuditServiceImpl(
         }
     }
 
-    override fun performScannedLocationAudit(assetId: String, scannedLatitude: String, scannedLongitude: String) {
+    override fun performScannedLocationAudit(
+        assetId: String,
+        scannedLatitude: String,
+        scannedLongitude: String,
+        modifiedBy: String,
+        scanTimeStamp: LocalDate
+    ): GeoTagScanProcessingStatus {
         val asset: Asset = assetRepository.findById(assetId).get()
-
+        val processingStatus: GeoTagScanProcessingStatus
         if (asset.site != null && (asset.site.latitude.isNullOrBlank() || asset.site.longitude.isNullOrBlank())) {
-            assetRepository.setLocationMismatchAndActionRequired(
-                assetId, locationMismatched = true, actionRequired = true
-            )
+            logger.info("Site Geotag Missing. Site Id: " + asset.site.ncrSiteId)
+            GeoTagScanProcessingStatus.SiteGeoTagMissing
         }
 
-        if (asset.site != null && isScanGeotagMatchesSiteGeotag(
+        if (asset.site != null && isScanGeotagWithinPrescribedGeotag(
                 asset.site.latitude!!, asset.site.longitude!!, scannedLatitude, scannedLongitude
             )
         ) {
-            assetRepository.markScannedLocationValidness(assetId)
-            siteRepository.setSiteStatus(asset.site.id!!, SiteStatus.Verified)
+            if (asset.scanLatitude != null && asset.scanLongitude != null && isScanGeotagWithinPrescribedGeotag(
+                    asset.scanLatitude, asset.scanLongitude, scannedLatitude, scannedLongitude
+                )
+            ) {
+                assetService.updateLocation(
+                    assetId, LocationUpdateData(
+                        autoMoved = false,
+                        newSite = asset.site,
+                        modifiedBy = modifiedBy,
+                        scanLatitude = scannedLatitude,
+                        scanLongitude = scannedLongitude,
+                        scanTimeStamp = scanTimeStamp,
+                        locationVerificationStatus = AssetLocationVerificationStatus.Verified
+                    )
+                ) //Verify Location on same Consecutive scan of LocationGeotag
+            }
+            processingStatus = GeoTagScanProcessingStatus.GeotagVerifiedSite
         } else {
             val site = findCustomerSiteInScannedRange(
                 asset.customer!!, scannedLatitude, scannedLongitude
             ) //Check if any matching site exist from existing Customer Site's
-            if (site != null) {
-                assetService.autoMoveAsset(assetId, site) //Auto Moved to New Site
+            processingStatus = if (site != null) {
+                assetService.updateLocation(
+                    assetId, LocationUpdateData(
+                        autoMoved = true,
+                        newSite = site,
+                        modifiedBy = modifiedBy,
+                        scanLatitude = scannedLatitude,
+                        scanLongitude = scannedLongitude,
+                        scanTimeStamp = scanTimeStamp
+                    )
+                ) //Auto Moved to New Site
+                GeoTagScanProcessingStatus.AutoMoved
             } else {
                 validateUpdateNewScannedLocation(asset, scannedLatitude, scannedLongitude)
+                GeoTagScanProcessingStatus.UnknownLocationScanned
             }
         }
+        return processingStatus
     }
 
-    private fun isScanGeotagMatchesSiteGeotag(
+    private fun isScanGeotagWithinPrescribedGeotag(
         siteLatitude: String, siteLongitude: String, scannedLatitude: String, scannedLongitude: String
     ): Boolean {
         val diffDistance = haversineDistance(
@@ -333,7 +447,7 @@ class AssetAuditServiceImpl(
         val customerSiteList = cachingService.getCustomerSiteCache(customer.customerNbr!!)
         return customerSiteList?.filter { !it.latitude.isNullOrBlank() && !it.longitude.isNullOrBlank() }
             ?.firstOrNull { siteRecord ->
-                isScanGeotagMatchesSiteGeotag(
+                isScanGeotagWithinPrescribedGeotag(
                     siteRecord.latitude!!, siteRecord.longitude!!, scannedLatitude, scannedLongitude
                 )
             }?.let { siteRecord ->
@@ -342,7 +456,7 @@ class AssetAuditServiceImpl(
     }
 
     private fun performMissingDataAudit(assetId: String) {
-        val asset: Asset = assetRepository.findById(assetId).get()
+        val asset = assetRepository.findById(assetId).get()
         val missingAttribute: MutableList<String> = mutableListOf()
         for (attribute in MandatoryAssetAttribute.values().toList()) {
             val propertyValue: Any? = readInstanceProperty(asset, attribute.entityProperty)
@@ -352,6 +466,20 @@ class AssetAuditServiceImpl(
             } else if (propertyValue is String) {
                 if (propertyValue.isBlank()) missingAttribute.add(attribute.name)
             }
+        }
+
+        if (!asset.customer?.customerNbr.isNullOrBlank()) {
+            val serviceCount = assetClassServiceMapRepository.countByCustomerNbrAndAssetClass(
+                asset.customer!!.customerNbr!!,
+                asset.assetClass!!
+            )
+            if (serviceCount == 0) {
+                missingAttribute.add("NoServicesInAssetClassMapping")
+            }
+        }
+
+        if (asset.site != null && (asset.site.latitude.isNullOrBlank() || asset.site.longitude.isNullOrBlank())) {
+            missingAttribute.add("SiteLatitudeOrLongitudeMissing")
         }
 
         if (missingAttribute.isNotEmpty()) {

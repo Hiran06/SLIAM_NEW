@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -20,6 +21,7 @@ import {
   Modal,
   Input,
   Select,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
@@ -71,7 +73,6 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [searchField, setSearchField] = useState('Select Field');
   const [openApprovalModal, setOpenApprovalModal] = useState(false);
   const { Option } = Select;
-  const [asset, setAsset] = useState({ ID: '', serial: '' });
   const [singleAsset, setSingleAsset] = useState<AssetType>({} as AssetType);
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
   const [isSubField, setIsSubField] = useState(false);
@@ -79,6 +80,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const clientId = sessionStorage.getItem('customer');
+  const [singleAssetLoading, setSingleAssetLoading] = useState(false);
   const [actionAssetID, setActionAssetID] = useState({
     AssetId: '',
     customerId: '',
@@ -92,6 +94,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [filters, setFilters] = useState('');
+  const [contractCustomer, setContractCustomer] = useState('');
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Initialized' },
     // { id: 'PendingApproval', value: 'Pending Approval' },
@@ -110,9 +113,14 @@ const AssetTable: React.FC<tableDataProps> = ({
     { id: 'status', value: 'Status' },
   ];
 
-  const openViewContracts = (contractData: [ContractType], id: string) => {
+  const openViewContracts = (
+    contractData: [ContractType],
+    id: string,
+    customerId: string
+  ) => {
     setAssetContracts(contractData);
     setAssetId(id);
+    setContractCustomer(customerId);
     setOpenContractsModal(true);
   };
 
@@ -121,7 +129,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     serial: string,
     customerID: string
   ) => {
-    setAsset({ ID, serial });
     setOpenApprovalModal(true);
     setActionAssetID({ AssetId: ID, customerId: customerID });
   };
@@ -131,18 +138,25 @@ const AssetTable: React.FC<tableDataProps> = ({
     serial: string,
     customerID: string
   ) => {
+    setSingleAssetLoading(true);
     axiosPrivate({
       method: 'GET',
       url: `/assets/${ID}`,
     })
       .then((response) => {
         setSingleAsset(response.data);
+        setSingleAssetLoading(false);
       })
       .catch((error) => {
         console.log(error);
       });
     setActionAssetID({ AssetId: ID, customerId: customerID });
     setOpenActionModal(true);
+  };
+
+  const viewSingleSite = (customer: string, site: string) => {
+    sessionStorage.setItem('customer', customer);
+    navigate(`/ncr/customers/${customer}/sites/${site}`);
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -162,27 +176,21 @@ const AssetTable: React.FC<tableDataProps> = ({
                 className="asset-approval-link"
                 onClick={() =>
                   getAssetActions(
-                    record.id!,
-                    record.serialNbr!,
-                    record.customer.id!
+                    record?.id!,
+                    record?.serialNbr!,
+                    record?.customer?.id!
                   )
                 }
               >
                 Action Required <ExclamationCircleOutlined />
               </Tag>
-              <Tag color="blue" key={record.id}>
-                Auto Updates
-              </Tag>
+              <Tag color="blue">Auto Updates</Tag>
             </>
           );
         }
 
         if (autoUpdated) {
-          return (
-            <Tag color="blue" key={record.id}>
-              Auto Updates
-            </Tag>
-          );
+          return <Tag color="blue">Auto Updates</Tag>;
         }
 
         if (actionRequired) {
@@ -194,9 +202,9 @@ const AssetTable: React.FC<tableDataProps> = ({
                 className="asset-approval-link"
                 onClick={() =>
                   getAssetActions(
-                    record.id!,
-                    record.serialNbr!,
-                    record.customer.id!
+                    record?.id!,
+                    record?.serialNbr!,
+                    record?.customer?.id!
                   )
                 }
               >
@@ -206,11 +214,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           );
         }
 
-        return (
-          <Tag color="default" key={record.id}>
-            -
-          </Tag>
-        );
+        return <Tag color="default">-</Tag>;
       },
     },
     {
@@ -233,14 +237,10 @@ const AssetTable: React.FC<tableDataProps> = ({
       dataIndex: 'customerNbr',
       key: 'customerNbr',
       render: (_, { customer }) => {
-        if (customer.customerNbr === undefined) {
-          return (
-            <Tag color="default" key={customer.customerNbr}>
-              No Site ID
-            </Tag>
-          );
+        if (customer?.customerNbr === undefined) {
+          return <Tag color="default">No Customer ID</Tag>;
         }
-        return <span>{customer.customerNbr}</span>;
+        return <span>{customer?.customerNbr}</span>;
       },
     },
     {
@@ -249,46 +249,76 @@ const AssetTable: React.FC<tableDataProps> = ({
       key: 'contract',
       responsive: ['xl'],
       render: (text, record) => {
-        if (record.requireContract) {
-          return (
-            <Tag color="volcano" key={record.id}>
-              Require New Contract
-            </Tag>
-          );
+        if (record?.requireContract) {
+          return <Tag color="volcano">Require New Contract</Tag>;
         }
-        if (record.contracts?.length >= 1) {
+        if (record?.contracts?.length >= 1) {
           return (
             <Button
               type="primary"
               size="small"
-              onClick={() => openViewContracts(record.contracts!, record.id!)}
+              onClick={() =>
+                openViewContracts(
+                  record?.contracts!,
+                  record.id!,
+                  record.customer?.id!
+                )
+              }
             >
               View Contracts
             </Button>
           );
         }
-        return (
-          <Tag color="volcano" key={record.id}>
-            No Contract
-          </Tag>
-        );
+        return <Tag color="volcano">No Contract</Tag>;
       },
     },
-    {
-      title: 'NCR Site ID',
-      dataIndex: 'ncrSiteId',
-      key: 'ncrSiteId',
-      render: (_, record: AssetType) => {
-        if (record?.site?.ncrSiteId === undefined) {
-          return (
-            <Tag color="default" key={record.id}>
-              No Site ID
-            </Tag>
-          );
+    isCustomer
+      ? {
+          title: 'NCR Site',
+          dataIndex: 'name',
+          key: 'name',
+          render: (_, record: AssetType) => {
+            if (record?.site === undefined) {
+              return <Tag color="default">No Site Available</Tag>;
+            }
+            if (record?.site && record?.site?.name === undefined) {
+              return (
+                <Button
+                  color="default"
+                  type="link"
+                  size="small"
+                  onClick={() =>
+                    viewSingleSite(record?.customer?.id!, record?.site?.id!)
+                  }
+                >
+                  {'SITE ID '.concat(record.site?.ncrSiteId)}
+                </Button>
+              );
+            }
+            return (
+              <Button
+                type="link"
+                size="small"
+                onClick={() =>
+                  viewSingleSite(record?.customer?.id!, record?.site?.id!)
+                }
+              >
+                {record.site?.name}
+              </Button>
+            );
+          },
         }
-        return <span>{record.site?.ncrSiteId}</span>;
-      },
-    },
+      : {
+          title: 'NCR Site ID',
+          dataIndex: 'ncrSiteId',
+          key: 'ncrSiteId',
+          render: (_, record: AssetType) => {
+            if (record?.site?.ncrSiteId === undefined) {
+              return <Tag color="default">No Site ID</Tag>;
+            }
+            return <span>{record.site?.ncrSiteId}</span>;
+          },
+        },
     {
       title: 'Status',
       key: 'status',
@@ -304,31 +334,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           color = 'blue';
           text = 'Updated';
         }
-        // if (record.status === 'PendingApproval') {
-        //   color = 'yellow';
-        //   text = 'Pending Approval';
-        //   return (
-        //     <Tag
-        //       color={color}
-        //       className="asset-approval-link"
-        //       key={record.status}
-        //       onClick={() =>
-        //         getAssetApproval(
-        //           record.id!,
-        //           record.serialNbr!,
-        //           record.customer.id!
-        //         )
-        //       }
-        //     >
-        //       {text} <FileDoneOutlined />
-        //     </Tag>
-        //   );
-        // }
-        return (
-          <Tag color={color} key={record.status}>
-            {text}
-          </Tag>
-        );
+        return <Tag color={color}>{text}</Tag>;
       },
     },
     {
@@ -445,12 +451,14 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const handleSearch = (e: any) => {
+    setPage(0);
+    setPageSize(10);
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
 
   const getAssetView = () => {
-    if (viewCustomer) {
+    if (isCustomer) {
       sessionStorage.setItem('customer', actionAssetID.customerId);
       navigate(
         `/ncr/customers/${actionAssetID.customerId}/assets/${actionAssetID.AssetId}`
@@ -461,13 +469,14 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const selectBefore = (
-    <>
+    <div>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
           return (
@@ -485,6 +494,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {dropdownItems?.map((item) => {
               return (
@@ -510,13 +520,15 @@ const AssetTable: React.FC<tableDataProps> = ({
             setSearchField('Select Field');
             setSearchFieldSub('Select Field');
             setDisableSearch(false);
+            setPage(0);
+            setPageSize(10);
           }}
         >
           Clear Filter
           <CloseCircleOutlined />
         </Button>
       ) : null}
-    </>
+    </div>
   );
 
   return (
@@ -548,17 +560,24 @@ const AssetTable: React.FC<tableDataProps> = ({
             dataSource={assets?.data}
             loading={isLoading}
             onChange={handleChange}
+            locale={{
+              emptyText: <Empty description="No assets" />,
+            }}
             pagination={{
               defaultPageSize: 10,
+              current: page + 1,
+              pageSize,
               total: Number(assets?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
+              hideOnSinglePage:
+                Number(assets?.headers['x-total-count']) <= pageSize,
             }}
           />
         </Card>
       </Col>
       <Modal
-        title={`Action Required: Serial Number ${asset?.serial}`}
+        title={`Action Required - Asset Item Instance Number: ${singleAsset?.itemInstance}`}
         open={openActionModal}
         onCancel={() => setOpenActionModal(false)}
         width="80%"
@@ -571,13 +590,22 @@ const AssetTable: React.FC<tableDataProps> = ({
             >
               Close
             </Button>
-            <Button onClick={() => getAssetView()} size="large" type="primary">
+            <Button
+              onClick={() => getAssetView()}
+              size="large"
+              type="primary"
+              disabled={isLoading}
+            >
               View
             </Button>
           </>,
         ]}
       >
-        <AssetActions assetID={asset.ID!} singleAsset={singleAsset!} />
+        <AssetActions
+          assetID={singleAsset.id!}
+          singleAsset={singleAsset!}
+          isLoading={singleAssetLoading}
+        />
       </Modal>
       {/* <Modal */}
       {/*  title={`Asset: Serial Number ${asset?.serial}`} */}
@@ -621,6 +649,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           assetId={assetId}
           tableData={assetContracts}
           isCustomer={isCustomer}
+          customerId={contractCustomer}
           searchFields={[
             { id: 'status', value: 'Status' },
             { id: 'customerNbr', value: 'Customer Number' },

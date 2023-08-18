@@ -3,8 +3,10 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
+import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
+import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.getName
+import com.r3.ncr.api.extensions.loginId
 import com.r3.ncr.api.service.CustomerService
 import com.r3.ncr.api.service.KeycloakManagementService
 import org.slf4j.Logger
@@ -29,10 +31,10 @@ class CustomerController(
     private val logger: Logger = LoggerFactory.getLogger(CustomerController::class.java)
 
     @PostMapping
-    fun createCustomer(principal: Principal?, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
+    fun createCustomer(principal: Principal, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         logger.info("inside create customer()")
         return try {
-            val customerId = customerService.createCustomer(customerDto.toModel(principal.getName()))
+            val customerId = customerService.createCustomer(customerDto.toModel(principal.loginId()))
             customerId.let {
                 userService.createCustomerSubGroup(
                     customerDto.customerNbr!!,
@@ -82,8 +84,8 @@ class CustomerController(
                     customerService.listCustomerResourcesStats(customerPage.content.mapNotNull { it.id })
 
                 val headers = HttpHeaders()
-                headers.add("X-Total-Count", customerPage.totalElements.toString())
-                headers.add("X-PAGE-Count", customerPage.totalPages.toString())
+                headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerPage.totalElements.toString())
+                headers.add(HEADER_PAGINATION_PAGE_COUNT, customerPage.totalPages.toString())
                 ResponseEntity(customerPage.content.map { customer ->
                     val customerProjStats = customerProjStatsMap[customer.id]
                     if (customerProjStats == null) {
@@ -126,37 +128,11 @@ class CustomerController(
     }
 
     @PutMapping("/{customerId}")
-    fun updateCustomer(@PathVariable customerId: String, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
+    fun updateCustomer(principal: Principal, @PathVariable customerId: String, @RequestBody customerDto: CustomerDto): ResponseEntity<Any?> {
         logger.info("Updating customer by id $customerId")
         return try {
-            val customer = customerService.updateCustomer(customerId, customerDto.toModel("0"))
+            val customer = customerService.updateCustomer(customerId, customerDto.toModel(principal.loginId()))
             ResponseEntity(customer.toCustomerDto(), HttpStatus.OK)
-        } catch (ex: Exception) {
-            when (ex) {
-                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
-                    ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
-                        HttpStatus.NOT_FOUND
-                    )
-                }
-
-                else -> ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.INVALID_REQUEST_ERROR,
-                        ex.message,
-                        ex.formatMessage()
-                    ), HttpStatus.BAD_REQUEST
-                )
-            }
-        }
-    }
-
-    @DeleteMapping("/{customerId}")
-    fun deleteCustomerById(@PathVariable customerId: String): ResponseEntity<Any> {
-        logger.info("Deleting customer by id $customerId")
-        return try {
-            customerService.deleteCustomer(customerId)
-            ResponseEntity("Customer deleted by id $customerId", HttpStatus.OK)
         } catch (ex: Exception) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {

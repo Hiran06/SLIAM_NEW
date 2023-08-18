@@ -2,8 +2,11 @@ package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.service.export.CompleteBulkExporter
+import com.r3.ncr.api.service.export.UnknownSiteReportExporter
 import com.r3.ncr.api.service.import.*
+import com.r3.ncr.api.service.support.CachingService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -19,8 +22,7 @@ interface ImportExportService {
         fileId: String
     ): ImportExecutionResponse
 
-    fun performExport(uploadType: FileType, baseFileLocation: String): File
-
+    fun performExport(uploadType: FileType, baseFileLocation: String, fileIdentifier: String): File
 }
 
 @Service
@@ -30,7 +32,8 @@ class ImportExportServiceImpl(
     private val mcnExtractBulkImporter: McnExtractBulkImporter,
     private val assetGeotagScanBulkImporter: AssetGeotagScanBulkImporter,
     private val assetClassServiceMapBulkImporter: AssetClassServiceMapBulkImporter,
-    private val completeBulkExporter: CompleteBulkExporter
+    private val completeBulkExporter: CompleteBulkExporter,
+    private val unknownSiteReportExporter: UnknownSiteReportExporter
 ) : ImportExportService {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -73,11 +76,16 @@ class ImportExportServiceImpl(
 
     override fun performExport(
         uploadType: FileType,
-        baseFileLocation: String
+        baseFileLocation: String,
+        fileIdentifier: String
     ): File {
         return when (uploadType) {
             FileType.complete_extract -> {
-                completeBulkExporter.processExportFile(baseFileLocation)
+                completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier)
+            }
+
+            FileType.new_scan_site_report -> {
+                unknownSiteReportExporter.processExportFile(baseFileLocation, fileIdentifier)
             }
 
             else -> {

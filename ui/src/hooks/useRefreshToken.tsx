@@ -4,6 +4,7 @@ import { notification } from 'antd';
 import Cookies from 'js-cookie';
 import jwt from 'jwt-decode';
 import { useQueryClient } from 'react-query';
+import { useLocation } from 'react-router-dom';
 
 import useAuth from './useAuth';
 import useLogout from './useLogout';
@@ -12,10 +13,10 @@ import { axiosDefault } from '../api/axios';
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const useRefreshToken = () => {
-  const { setAuth } = useAuth();
-
+  const authData = useAuth();
+  const { setAuth } = authData || {}; // Handle null authData
+  const location = useLocation();
   const logout = useLogout();
-
   const refresh = async () => {
     try {
       const response = await axiosDefault({
@@ -32,8 +33,10 @@ const useRefreshToken = () => {
         refreshToken,
         roles,
       });
+
       return response.data.access_token;
     } catch (error) {
+      sessionStorage.setItem('lastLocation', location.pathname);
       logout();
       notification.open({
         message: 'Session Expired',

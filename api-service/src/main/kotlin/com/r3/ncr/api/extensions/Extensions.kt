@@ -6,19 +6,25 @@ import org.keycloak.KeycloakPrincipal
 import org.keycloak.adapters.springsecurity.token.KeycloakAuthenticationToken
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.util.DigestUtils
+import java.io.InputStream
 import java.security.Principal
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.*
 import kotlin.reflect.KProperty1
 
-fun Principal?.getName() = this?.let { (it as KeycloakAuthenticationToken).name } ?: "unknown"
+const val HEADER_PAGINATION_TOTAL_COUNT = "X-Total-Count"
+const val HEADER_PAGINATION_PAGE_COUNT = "X-PAGE-Count"
 
-fun getOrganisation(principal: Principal?): String {
-    val keyCloakAuthToken = principal as KeycloakAuthenticationToken
-    val keyCloakPrincipal = keyCloakAuthToken.principal as KeycloakPrincipal<*>
-    val claims: MutableMap<String, Any> = keyCloakPrincipal.keycloakSecurityContext.token.otherClaims
-    return (claims["organisation"] ?: "unknown") as String
+fun Principal.getOrganisation(): String {
+    return (((this as KeycloakAuthenticationToken).principal as KeycloakPrincipal<*>).keycloakSecurityContext.token.otherClaims["organisation"]
+        ?: "unknown") as String
+}
+
+fun Principal.loginId(): String {
+    return ((this as KeycloakAuthenticationToken).principal as KeycloakPrincipal<*>).keycloakSecurityContext.token?.preferredUsername
+        ?: this.name
 }
 
 fun isCustomerUser(): Boolean {
@@ -39,10 +45,10 @@ fun <R> readInstanceProperty(instance: Any, propertyName: String): R {
 fun String.toLocalDateTime(
     dateFormats: Array<String> = arrayOf(
         "yyyy-MM-dd HH:mm:ss",
-        "yyyy-MM-dd",
         "yy/MM/dd",
-        "dd-MMM-yyyy",
-        "dd-MMM-yy"
+        "yyyy-MM-dd",
+        "dd-MMM-yy",
+        "dd-MMM-yyyy"
     )
 ): LocalDateTime {
     val date: Date = DateUtils.parseDate(this, *dateFormats)
@@ -63,6 +69,14 @@ fun <E> List<E>?.isNullOrEmpty(): Boolean {
 /**
  * Returns an enum entry with the specified name or `null` if no such entry was found.
  */
-inline fun <reified T : Enum<T>> enumValueOfOrNull(name: String?): T? {
-    return enumValues<T>().find { it.name == name }
+inline fun <reified T : Enum<T>> enumValueOfOrNull(name: String?, default: T? = null): T? {
+    return enumValues<T>().find { it.name == name } ?: default
 }
+
+fun InputStream.checkSum(): String {
+    return DigestUtils.md5DigestAsHex(this)
+}
+
+fun String.splitToArray(delimiter: String = ","): Array<String> = this.split(delimiter).toTypedArray()
+
+fun String.splitToList(delimiter: String = ","): List<String> = this.split(delimiter)

@@ -23,6 +23,7 @@ data class AssetProposalDto (
     val atDestination: Boolean = false,
     val retired: Boolean = false,
     val updatedAt: LocalDateTime = LocalDateTime.now(),
+    val evolvedBy: String? = null,
     val services: List<String> = emptyList(),
     val contracts: List<ContractUniqueId> = emptyList(),
     val rejectionReason: String? = null,

@@ -20,6 +20,7 @@ import {
   Tag,
   Input,
   Select,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
@@ -200,6 +201,8 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   );
 
   const handleSearch = (e: any) => {
+    setPage(0);
+    setPageSize(10);
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };
@@ -210,21 +213,24 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   };
 
   const selectBefore = (
-    <Select
-      defaultValue="Select Field"
-      placeholder="Select Field"
-      value={searchField}
-      onChange={(e) => setSearchField(e)}
-      style={{ width: 200 }}
-    >
-      {searchFields?.map((item: { id: string; value: string }) => {
-        return (
-          <Option key={item.id} value={item.id}>
-            {item.value}
-          </Option>
-        );
-      })}
-    </Select>
+    <div>
+      <Select
+        defaultValue="Select Field"
+        placeholder="Select Field"
+        value={searchField}
+        onChange={(e) => setSearchField(e)}
+        style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
+      >
+        {searchFields?.map((item: { id: string; value: string }) => {
+          return (
+            <Option key={item.id} value={item.id}>
+              {item.value}
+            </Option>
+          );
+        })}
+      </Select>
+    </div>
   );
 
   return (
@@ -249,12 +255,19 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
             dataSource={customers?.data}
             loading={isLoading}
             onChange={handleChange}
+            locale={{
+              emptyText: <Empty description="No customers" />,
+            }}
             className="customer-table"
             pagination={{
               defaultPageSize: 10,
+              current: page + 1,
+              pageSize,
               total: Number(customers?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
+              hideOnSinglePage:
+                Number(customers?.headers['x-total-count']) <= pageSize,
             }}
           />
         </Card>

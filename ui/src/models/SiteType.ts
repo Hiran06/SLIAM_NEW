@@ -1,4 +1,5 @@
 export type SiteType = {
+  locationMismatched: boolean;
   id: string;
   ncrSiteId: string;
   customerId: string;
@@ -22,4 +23,5 @@ export type SiteType = {
   sitePrefLang: string;
   createdAt: string;
   updatedAt: string;
+  lastScannedTimeStamp: string;
 };

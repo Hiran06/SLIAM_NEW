@@ -8,6 +8,7 @@ import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.SiteService
@@ -30,7 +31,7 @@ import java.time.LocalDateTime
 
 @Component
 class CustomerSiteDataBulkImporter(
-    private val siteService: SiteService,
+    private val fileUploadLogRepository: FileUploadLogRepository,
     private val siteRepository: SiteRepository,
     private val customerRepository: CustomerRepository,
     private val userService: KeycloakManagementService
@@ -82,7 +83,7 @@ class CustomerSiteDataBulkImporter(
                                 val country = csvRecord.get(Country)
                                 val latitude = csvRecord.get(Latitude)
                                 val longitude = csvRecord.get(Longitude)
-                                val siteStatus = SiteStatus.UnVerified
+                                val siteStatus = SiteStatus.Verified
 
                                 val customerRecord = CustomerRecord(
                                     customerNbr = customerNbr,
@@ -140,7 +141,14 @@ class CustomerSiteDataBulkImporter(
                                     successCount++
                                 }
                                 val totalCount = successCount + failedCount
-                                if(totalCount % 200 == 0){
+                                if (totalCount % 200 == 0) {
+                                    fileUploadLogRepository.updateProgressStatus(
+                                        fileId = fileId,
+                                        progressStatus = FileUploadStatus.InProgress,
+                                        successCount = successCount,
+                                        failedCount = failedCount,
+                                        executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+                                    )
                                     logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
                             } catch (e: Exception) {
@@ -183,7 +191,9 @@ class CustomerSiteDataBulkImporter(
                         minLen = CustomerNbrValidation.minLength,
                         rules = CustomerNbrValidation.rules
                     ), customerRecord.customerName.validate(
-                        fieldName = "Customer Name", mandatory = true, maxLen = 60
+                        fieldName = "Customer Name",
+                        mandatory = true,
+                        maxLen = 60
                     ), customerRecord.operatingUnit.validate(
                         fieldName = "Operating Unit",
                         maxLen = 20
@@ -225,16 +235,16 @@ class CustomerSiteDataBulkImporter(
                         rules = SiteNbrValidation.rules
                     ), siteRecord.siteName.validate(
                         fieldName = "Site Name",
-                        maxLen = 100
+                        maxLen = 360
                     ), siteRecord.branchNo.validate(
                         fieldName = "Branch No",
-                        maxLen = 50
+                        maxLen = 150
                     ), siteRecord.addressLine1.validate(
                         fieldName = "Address Line 1",
-                        maxLen = 150
+                        maxLen = 240
                     ), siteRecord.addressLine2.validate(
                         fieldName = "Address Line 2",
-                        maxLen = 150
+                        maxLen = 240
                     ), siteRecord.city.validate(
                         fieldName = "City",
                         maxLen = 40

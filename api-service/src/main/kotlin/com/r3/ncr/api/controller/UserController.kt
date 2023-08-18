@@ -42,7 +42,7 @@ class UserController(
 
     @PostMapping
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun createUser(principal: Principal?, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
+    fun createUser(principal: Principal, @RequestBody userDto: UserDto): ResponseEntity<Any?> {
         return try {
             if (userService.isUserExist(userDto.email!!)) {
                 throw UserAlreadyExistException("User already exists with email ${userDto.email}")
@@ -107,7 +107,7 @@ class UserController(
 
     @GetMapping("/profile")
     //@PreAuthorize("hasAuthority('ncr_admin') or hasAuthority('customer_user')")
-    fun getUserProfile(principal: Principal?): ResponseEntity<Any> =
+    fun getUserProfile(principal: Principal): ResponseEntity<Any> =
         try {
             val authentication = SecurityContextHolder.getContext().authentication
             val kPrincipal = authentication.principal
@@ -161,7 +161,7 @@ class UserController(
     @PutMapping("/{userId}")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun updateUser(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable userId: String,
         @RequestBody userDto: UserDto
     ): ResponseEntity<Any?> {
@@ -191,7 +191,7 @@ class UserController(
 
     @DeleteMapping("/{userId}")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun deleteUserById(principal: Principal?, @PathVariable userId: String): ResponseEntity<Any> {
+    fun deleteUserById(principal: Principal, @PathVariable userId: String): ResponseEntity<Any> {
         logger.info("Deleting user by id $userId")
         return try {
             userService.deleteUser(userId)
@@ -218,7 +218,7 @@ class UserController(
 
     @PatchMapping("/{userId}/reset-credential")
     fun resetCredential(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable userId: String,
         @RequestBody userDto: UserDto
     ): ResponseEntity<Any?> {
@@ -248,10 +248,10 @@ class UserController(
 
     @PatchMapping("/reset-credential")
     fun resetLoggedInUserCredential(
-        principal: Principal?,
+        principal: Principal,
         @RequestBody userDto: UserDto
     ): ResponseEntity<Any?> {
-        val userId = principal?.name!!
+        val userId = principal.name!!
         logger.info("Updating credentials of user by id $userId")
         return try {
             userService.updateCredential(userId, userDto)

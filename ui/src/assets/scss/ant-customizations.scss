@@ -102,6 +102,9 @@ section.ant-layout {
 }
 
 .ant-modal-content {
+  border: 1px solid #2c9912;
+  border-radius: 10px;
+  overflow: hidden;
   .ant-modal-title {
     font-size: 1.5rem;
   }
@@ -275,6 +278,13 @@ tr.ant-table-row.ant-table-row-level-0 {
   }
 }
 
+.tag-link {
+  cursor: pointer;
+  &:hover {
+    opacity: 0.6;
+  }
+}
+
 .search-bar {
   .ant-input-group-wrapper {
     &.disabled {
@@ -400,6 +410,7 @@ tr.ant-table-row.ant-table-row-level-0 {
     text-align: center;
     width: auto;
     margin-bottom: 0.25rem;
+    white-space: normal;
   }
 }
 
@@ -409,4 +420,15 @@ tr.ant-table-row.ant-table-row-level-0 {
 
 .ant-card-head-title {
   white-space: pre-wrap;
+}
+
+.ant-select-dropdown {
+  * {
+    text-align: left;
+  }
+}
+
+.ant-table-content {
+  overflow-x: auto;
+  overflow-y: hidden;
 }

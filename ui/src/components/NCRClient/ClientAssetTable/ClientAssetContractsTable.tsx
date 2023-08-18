@@ -13,6 +13,7 @@ import {
   Tag,
   Select,
   Input,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -177,21 +178,24 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   };
 
   const selectBefore = (
-    <Select
-      defaultValue="Select Field"
-      placeholder="Select Field"
-      value={searchField}
-      onChange={(e) => setSearchField(e)}
-      style={{ width: 200 }}
-    >
-      {searchFields?.map((item) => {
-        return (
-          <Option key={item.id} value={item.id}>
-            {item.value}
-          </Option>
-        );
-      })}
-    </Select>
+    <div>
+      <Select
+        defaultValue="Select Field"
+        placeholder="Select Field"
+        value={searchField}
+        onChange={(e) => setSearchField(e)}
+        style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
+      >
+        {searchFields?.map((item) => {
+          return (
+            <Option key={item.id} value={item.id}>
+              {item.value}
+            </Option>
+          );
+        })}
+      </Select>
+    </div>
   );
   return (
     <Row className="h-full">
@@ -213,6 +217,9 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
             rowKey={(record) => record.id!}
             dataSource={data}
             loading={loading}
+            locale={{
+              emptyText: <Empty description="No assets" />,
+            }}
           />
         </Card>
       </Col>

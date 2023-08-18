@@ -16,6 +16,7 @@ import {
   Tag,
   Tooltip,
   Spin,
+  Skeleton,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 import './SingleContract.scss';
@@ -32,6 +33,8 @@ import ContractEntitlements from '../../ContractEntitlements/ContractEntitlement
 import ContractAssets from '../../NCRClient/ContractAssets/ContractAssets';
 import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
 interface TableParams {
   pagination?: TablePaginationConfig;
   sortField?: string;
@@ -42,6 +45,7 @@ interface TableParams {
 const SingleContract = () => {
   // const [singleContract, setSingleContract] = useState<ContractType>()!;
   const contractID: string = window.location.pathname.split('/').pop()!;
+  const [api, contextHolder] = notification.useNotification();
 
   const [current, setCurrent] = useState('');
   const axiosPrivate = useAxiosPrivate();
@@ -49,6 +53,17 @@ const SingleContract = () => {
 
   const onChange = (e: any) => {
     setCurrent(e.key);
+  };
+
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
   };
 
   const {
@@ -64,6 +79,11 @@ const SingleContract = () => {
         return res.data;
       })
       .catch((error) => {
+        openNotificationWithIcon(
+          'error',
+          'Failed to get single contract',
+          'Something  went wrong please try again later or contact support'
+        );
         console.log(error);
       })
   );
@@ -118,78 +138,78 @@ const SingleContract = () => {
       style={{ display: 'flex', flexWrap: 'wrap' }}
     >
       <Col xs={24} xl={4}>
-        <Card id="ContractProps">
-          <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
-            <b>Contract Information</b>
-          </h1>
-          <ul className="AssetPropsList">
-            <li>
-              <p>
-                <span>Status: </span>
-                {contractStatus(singleContract?.status!)}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Contract Number: </span> {singleContract?.contractNbr}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Contract Modifier: </span>{' '}
-                {singleContract?.contractModifier}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>NCR ID: </span> {singleContract?.ncrId}
-              </p>
-            </li>
-            <li className="view-customer">
-              <p>
-                <span>Customer Number: </span>
-                <Tooltip title={singleContract?.customer?.customerName}>
-                  <Button
-                    type="link"
-                    size="small"
-                    onClick={() =>
-                      viewSingleCustomer(
-                        singleContract?.customer?.id!,
-                        singleContract?.id!
-                      )
-                    }
-                  >
-                    {singleContract?.customer?.customerNbr}
-                  </Button>
-                </Tooltip>
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Category:</span> {singleContract?.category}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Start Date: </span>
+        <Card id="ContractProps" title="Contract Information">
+          {isLoading ? (
+            <Skeleton />
+          ) : (
+            <ul className="AssetPropsList">
+              <li>
+                <p>
+                  <span>Contract Status: </span>
+                  {contractStatus(singleContract?.status!)}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Contract Number: </span> {singleContract?.contractNbr}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Contract Modifier: </span>{' '}
+                  {singleContract?.contractModifier}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Contract ID: </span> {singleContract?.ncrId}
+                </p>
+              </li>
+              <li className="view-customer">
+                <p>
+                  <span>Customer Number: </span>
+                  <Tooltip title={singleContract?.customer?.customerName}>
+                    <Button
+                      type="link"
+                      size="small"
+                      onClick={() =>
+                        viewSingleCustomer(
+                          singleContract?.customer?.id!,
+                          singleContract?.id!
+                        )
+                      }
+                    >
+                      {singleContract?.customer?.customerNbr}
+                    </Button>
+                  </Tooltip>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Category:</span> {singleContract?.category}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Start Date: </span>
+                  {convertDate(singleContract?.startDate)}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>End Date:</span> {}
+                  {convertDate(singleContract?.endDate)}
+                </p>
+              </li>
 
-                {convertDate(singleContract?.startDate)}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>End Date:</span> {convertDate(singleContract?.endDate)}
-              </p>
-            </li>
-
-            <li>
-              <p>
-                <span>Last Updated:</span>{' '}
-                {convertDate(singleContract?.updatedAt)}
-              </p>
-            </li>
-            {/* <li>Active: {singleContract?.active}</li> */}
-          </ul>
+              <li>
+                <p>
+                  <span>Last Updated:</span>{' '}
+                  {convertDate(singleContract?.updatedAt)}
+                </p>
+              </li>
+            </ul>
+          )}
         </Card>
       </Col>
       <Col xs={24} xl={20}>

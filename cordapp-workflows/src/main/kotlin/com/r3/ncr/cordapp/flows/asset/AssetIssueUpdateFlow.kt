@@ -18,17 +18,17 @@ import net.corda.core.utilities.ProgressTracker
 object AssetIssueUpdateFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<AssetIdentifier>>() {
+    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<AssetState>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<AssetIdentifier> {
+        override fun call(): FlowResult<AssetState> {
             logger.info("Running AssetIssueUpdate Flow")
             val ledgerRepository: LedgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
             val assetStateRef: StateAndRef<AssetState>? =
                 ledgerRepository.findAssetStateAndRefByItemInstanceNbr(assetData.itemInstanceNbr)
-            val flowResult: FlowResult<AssetIdentifier> = if (assetStateRef != null) {
+            val flowResult: FlowResult<AssetState> = if (assetStateRef != null) {
                 subFlow(UpdateAssetFlow.Initiator(assetStateRef.state.data.assetId.toString(), assetData))
             } else {
                 subFlow(IssueAssetFlow.Initiator(assetData))

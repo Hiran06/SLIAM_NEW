@@ -4,24 +4,6 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.cordapp.states.contract.*
 import net.corda.core.contracts.StateAndRef
-import java.util.*
-
-fun ContractDto.toContractData(contractId: UUID): ContractData =
-    ContractData(
-        contractNbr = contractNbr!!,
-        contractModifier = contractModifier!!,
-        status = status!!,
-        customerId = customer?.customerNbr!!,
-        assets = assets.map {
-            ContractAssetRecord(
-                assetId = it.id!!,
-                itemInstanceNbr = it.itemInstance,
-                endDate = it.endDate,
-                status = it.assetServiceStatus
-            )
-        },
-        services = services.map { it.serviceNbr!! }
-    )
 
 fun Contract.toContractData(): ContractData =
     ContractData(
@@ -37,7 +19,8 @@ fun Contract.toContractData(): ContractData =
                 status = it.status
             )
         },
-        services = entitlements.map { it.serviceNbr!! }
+        services = entitlements.map { it.serviceNbr!! },
+        evolvedBy = updatedBy
     )
 
 fun ContractState.toContractDto(): ContractDto =
@@ -59,6 +42,7 @@ fun ContractState.toContractDto(): ContractDto =
         addedServices = addedServices,
         removedServices = removedServices,
         updatedAt = updatedAt,
+        updatedBy = evolvedBy,
         autoUpdated = autoUpdated,
         assetUpdated = assetUpdated,
         serviceUpdated = serviceUpdated
@@ -79,6 +63,7 @@ fun ContractState.toContractHistoryDto(): ContractHistoryDto =
         removedServices = removedServices,
         actionOwner = actionOwner.name.toString(),
         updatedAt = updatedAt,
+        evolvedBy = evolvedBy,
         autoUpdated = autoUpdated,
         statusUpdated = statusUpdated,
         serviceUpdated = serviceUpdated,

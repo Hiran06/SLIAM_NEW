@@ -19,6 +19,7 @@ import {
   TabsProps,
   notification,
   Tag,
+  Skeleton,
 } from 'antd';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { Controller, useForm } from 'react-hook-form';
@@ -28,6 +29,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import './SingleAssetClient.scss';
 import AssetService from '../../../APIServices/AssetService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { useTagsWithColors } from '../../../hooks/useFlags';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { samplePinDataObj } from '../../../models/PinDataType';
@@ -81,6 +83,17 @@ const SingleAssetClient = () => {
     setOpenContractsModal(true);
   };
 
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
+
   const onChange = (e: any) => {
     setCurrent(e.key);
   };
@@ -96,20 +109,26 @@ const SingleAssetClient = () => {
           return res.data;
         })
         .catch((error) => {
+          openNotificationWithIcon(
+            'error',
+            'Failed to get single asset',
+            'Something went wrong please try again later or contact support'
+          );
           console.log(error);
         })
   );
+  const tags = useTagsWithColors(singleAsset);
   const items: TabsProps['items'] = [
     {
       label: 'Action Required',
       key: 'action-required',
       children: <AssetActions singleAsset={singleAsset} />,
     },
-    {
-      label: 'Pending Tasks',
-      key: 'pending-tasks',
-      children: <AssetPendingTasks assetId={singleAsset?.id!} />,
-    },
+    // {
+    //   label: 'Pending Tasks',
+    //   key: 'pending-tasks',
+    //   children: <AssetPendingTasks assetId={singleAsset?.id!} />,
+    // },
     {
       label: 'Entitlements',
       key: 'asset-services',
@@ -128,16 +147,6 @@ const SingleAssetClient = () => {
       ),
     },
   ];
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
 
   const deleteAsset = async () => {
     setLoadingDelete(true);
@@ -234,95 +243,99 @@ const SingleAssetClient = () => {
       </Col>
       <Col span={4}>
         <Card title="Asset Information">
-          <ul className="AssetPropsList">
-            <li>
-              <p>
-                <span>Active: </span>
-                {singleAsset?.active ? (
-                  <Tag color="green">Active</Tag>
-                ) : (
-                  <Tag color="red">Inactive</Tag>
-                )}
-              </p>
-            </li>
-            <li>
-              <p>
-                {' '}
-                <span>Status: </span>
-                {statusUtil(singleAsset?.status!)}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Contracts: </span>
-                {singleAsset?.requireContract! ? (
-                  <Tag color="volcano" key={1}>
-                    Require New Contract
-                  </Tag>
-                ) : (
-                  contractsAction(singleAsset?.contracts)
-                )}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>ID: </span>
-                {singleAsset?.id}
-              </p>
-            </li>
+          {isLoading ? (
+            <Skeleton />
+          ) : (
+            <ul className="AssetPropsList">
+              <li>
+                <p>
+                  {' '}
+                  <span>Asset Status: </span>
+                  {statusUtil(singleAsset?.status!)}
+                </p>
+              </li>
+              <li className="flag-tags">
+                <p>
+                  <span>Asset Flags: </span>
+                  {tags.map((tag) => (
+                    <Tag color={tag.color} key={tag.tag}>
+                      {tag.text}
+                    </Tag>
+                  ))}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Contracts: </span>
+                  {singleAsset?.requireContract! ? (
+                    <Tag color="volcano" key={1}>
+                      Require New Contract
+                    </Tag>
+                  ) : (
+                    contractsAction(singleAsset?.contracts)
+                  )}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>ID: </span>
+                  {singleAsset?.id}
+                </p>
+              </li>
 
-            <li>
-              <p>
-                <span>Item Instance: </span>
-                {singleAsset?.itemInstance}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Product ID: </span>
-                {singleAsset?.productId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Serial Number: </span>
-                {singleAsset?.serialNbr}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Software Key ID: </span>
-                {singleAsset?.softwareKeyId}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Address: </span>
-                {singleAsset?.site?.addressLine1}, {singleAsset?.site?.city},{' '}
-                {singleAsset?.site?.state},{singleAsset?.site?.postalCode},{' '}
-                {singleAsset?.site?.country}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Retired: </span>
-                {singleAsset?.retired ? 'True' : 'False'}
-              </p>
-            </li>
+              <li>
+                <p>
+                  <span>Item Instance: </span>
+                  {singleAsset?.itemInstance}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Product ID: </span>
+                  {singleAsset?.productId}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Serial Number: </span>
+                  {singleAsset?.serialNbr}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Software Key ID: </span>
+                  {singleAsset?.softwareKeyId}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Address: </span>
+                  {singleAsset?.site?.addressLine1}, {singleAsset?.site?.city},{' '}
+                  {singleAsset?.site?.state},{singleAsset?.site?.postalCode},{' '}
+                  {singleAsset?.site?.country}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Retired: </span>
+                  {singleAsset?.retired ? 'True' : 'False'}
+                </p>
+              </li>
 
-            <li>
-              <p>
-                <span>Created: </span>
-                {convertDate(singleAsset?.createdAt!)}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Last Updated: </span>
-                {convertDate(singleAsset?.updatedAt!)}
-              </p>
-            </li>
-          </ul>
+              <li>
+                <p>
+                  <span>Created: </span>
+                  {convertDate(singleAsset?.createdAt!)}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Last Updated: </span>
+                  {convertDate(singleAsset?.updatedAt!)}
+                </p>
+              </li>
+            </ul>
+          )}
         </Card>
       </Col>
       <Col span={20}>

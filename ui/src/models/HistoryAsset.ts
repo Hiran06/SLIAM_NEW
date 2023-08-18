@@ -1,4 +1,8 @@
+import { SiteType } from './SiteType';
+
 export type AssetHistoryType = {
+  previousSite: SiteType;
+  evolvedBy: string;
   historyStateId: string;
   status: string;
   customer: {

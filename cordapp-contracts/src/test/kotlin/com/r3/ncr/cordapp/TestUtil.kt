@@ -37,7 +37,8 @@ data class AssetBuilder(
     val ownerUpdated: Boolean = false,
 
     var actionOwner: Party,
-    val updatedAt: LocalDateTime = LocalDateTime.now()
+    val updatedAt: LocalDateTime = LocalDateTime.now(),
+    val evolvedBy: String = "0"
 
 ) {
 
@@ -110,7 +111,8 @@ data class AssetBuilder(
             actionOwner = actionOwner,
             updatedAt = updatedAt,
             ncr = ncr,
-            client = client
+            client = client,
+            evolvedBy = evolvedBy
         )
     }
 }
@@ -127,7 +129,8 @@ data class AssetDataBuilder(
     val retired: Boolean = false,
     var services: List<String> = listOf("3462351","7544527"),
     var contracts: List<ContractUniqueId> = emptyList(),
-    val atDestination: Boolean = false
+    val atDestination: Boolean = false,
+    val evolvedBy: String = "0"
 ) {
 
     fun withAssetId(assetId: UUID): AssetDataBuilder {
@@ -167,13 +170,13 @@ data class AssetDataBuilder(
             serialNbr = serialNbr,
             customerId = customerId,
             assetClass = productId.split("-")[0],
-            serviceProviderId = serviceProviderId,
             siteId = siteId,
             softwareKeyId = softwareKeyId,
             retired = retired,
             services= services,
             contracts = contracts,
-            atDestination = atDestination
+            atDestination = atDestination,
+            evolvedBy = evolvedBy
         )
     }
 }
@@ -195,6 +198,7 @@ data class AssetProposalStateBuilder(
     val retired: Boolean = false,
     val createdAt: LocalDateTime = LocalDateTime.now(),
     var updatedAt: LocalDateTime = LocalDateTime.now(),
+    val evolvedBy: String = "0",
     var services: List<String> = listOf("2351355", "5743644"),
     var contracts: List<ContractUniqueId> = emptyList(),
 
@@ -277,6 +281,7 @@ data class AssetProposalStateBuilder(
             action = action,
             createdAt = createdAt,
             updatedAt = updatedAt,
+            evolvedBy = evolvedBy,
             proposee = proposee,
             proposer = proposer
         )
@@ -294,6 +299,7 @@ data class ContractStateBuilder (
 
     var actionOwner: Party,
     val updatedAt: LocalDateTime = LocalDateTime.now(),
+    val evolvedBy: String = "0",
     val assetUpdated: Boolean = false,
     val serviceUpdated: Boolean = false,
 
@@ -344,7 +350,8 @@ data class ContractStateBuilder (
             client = client,
             contractId = contractId,
             contractNbr = contractNbr,
-            contractModifier = contractModifier
+            contractModifier = contractModifier,
+            evolvedBy = evolvedBy
         )
     }
 }

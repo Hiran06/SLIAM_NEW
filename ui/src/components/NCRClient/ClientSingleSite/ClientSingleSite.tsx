@@ -213,12 +213,6 @@ const ClientSingleSite = () => {
             </li>
             <li>
               <p>
-                <span>Customer ID: </span>
-                {singleSite?.customerId}
-              </p>
-            </li>
-            <li>
-              <p>
                 <span>Name: </span>
                 {singleSite?.name}
               </p>
@@ -257,6 +251,12 @@ const ClientSingleSite = () => {
             </li>
             <li>
               <p>
+                <span>Site Coordinates: </span>
+                {singleSite?.geotag[0].concat(', ', singleSite?.geotag[1])}
+              </p>
+            </li>
+            <li>
+              <p>
                 <span>Site Usage: </span>
                 {singleSite?.siteUsage}
               </p>
@@ -271,13 +271,6 @@ const ClientSingleSite = () => {
               <p>
                 <span>Site Preferred Language: </span>
                 {singleSite?.sitePrefLang}
-              </p>
-            </li>
-            <li>
-              <p>
-                {' '}
-                <span>Status: </span>
-                {singleSite?.siteStatus}
               </p>
             </li>
             <li>

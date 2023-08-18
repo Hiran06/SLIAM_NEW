@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
@@ -33,7 +34,7 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
         return fileUploadLogRepository.findAll(CriteriaSpecBuilderUtil.buildFileUploadLogSpecification(paramMap), pageable)
     }
 
-    override fun loadFileAsResource(fileId: String): Resource? =
+    override fun loadFileAsResource(fileId: String): Resource =
         try {
             val filePath: Path = get(getById(fileId).fileLocation)
             val resource: Resource = UrlResource(filePath.toUri())

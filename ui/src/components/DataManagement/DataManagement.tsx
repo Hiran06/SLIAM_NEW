@@ -3,30 +3,36 @@ import React from 'react';
 
 import { Card, Tabs, TabsProps, Upload } from 'antd';
 
-import CSVManagement from '../CSVManagement/CSVManagement';
-import CSVUploader from '../CSVManagement/CSVUploader/CSVUploader';
 import CSVUploads from '../CSVManagement/CSVUploads/CSVUploads';
 import Downloader from '../CSVManagement/Downloader/Downloader';
+import Reporting from '../CSVManagement/Reporting/Reporting';
 import SliamUploader from '../CSVManagement/SliamUploader/SliamUploader';
 
 const { Dragger } = Upload;
 
 const DataManagement = () => {
+  const [current, setCurrent] = React.useState<string>('sliamUploader');
   const items: TabsProps['items'] = [
     {
       label: 'Uploader',
       key: 'sliamUploader',
-      children: <SliamUploader />,
+      children: <SliamUploader tab={current} />,
     },
-    // {
-    //   label: 'Downloader',
-    //   key: 'downloader',
-    //   children: <Downloader />,
-    // },
+
     {
       label: 'Upload History',
       key: 'upload-history',
-      children: <CSVUploads />,
+      children: <CSVUploads tab={current} />,
+    },
+    {
+      label: 'Downloads',
+      key: 'downloader',
+      children: <Downloader tab={current} />,
+    },
+    {
+      label: 'Reports',
+      key: 'reports',
+      children: <Reporting tab={current} />,
     },
   ];
 
@@ -38,6 +44,7 @@ const DataManagement = () => {
         style={{ marginBottom: 32 }}
         items={items}
         type="line"
+        onChange={(key) => setCurrent(key)}
       />
     </Card>
   );

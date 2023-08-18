@@ -1,9 +1,7 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
-import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.getName
-import com.r3.ncr.api.extensions.isCustomerUser
+import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.SiteService
 import org.slf4j.Logger
@@ -28,7 +26,7 @@ class SiteController(private var siteService: SiteService,
 
     @PostMapping
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun createSite(principal: Principal?, @RequestBody siteDto: SiteDto): ResponseEntity<Any?> {
+    fun createSite(principal: Principal, @RequestBody siteDto: SiteDto): ResponseEntity<Any?> {
         return try {
             val customerId = if(isCustomerUser()){
                 userService.getAuthenticCustomerNbr()!!
@@ -36,7 +34,7 @@ class SiteController(private var siteService: SiteService,
                 siteDto.customer?.id
             }
 
-            val siteId = siteService.createSite(siteDto.toModel(principal.getName(), customerId!!))
+            val siteId = siteService.createSite(siteDto.toModel(principal.loginId(), customerId!!))
             ResponseEntity(siteService.getSiteById(siteId).toSiteDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             ResponseEntity(
@@ -64,8 +62,8 @@ class SiteController(private var siteService: SiteService,
             val sitePage = siteService.listActiveSite(paramMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add("X-Total-Count", sitePage.totalElements.toString())
-            headers.add("X-PAGE-Count", sitePage.totalPages.toString())
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, sitePage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, sitePage.totalPages.toString())
             ResponseEntity(sitePage.content.map { it.toSiteDto() }.toMutableList(), headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
@@ -97,7 +95,7 @@ class SiteController(private var siteService: SiteService,
     @PutMapping("/{siteId}")
     //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
     fun updateSite(
-        principal: Principal?,
+        principal: Principal,
         @PathVariable siteId: String,
         @RequestBody siteDto: SiteDto
     ): ResponseEntity<Any?> {
@@ -108,35 +106,8 @@ class SiteController(private var siteService: SiteService,
             }else{
                 siteDto.customer?.id
             }
-            val site = siteService.updateSite(siteId, siteDto.toModel(principal.getName(), customerId!!))
+            val site = siteService.updateSite(siteId, siteDto.toModel(principal.loginId(), customerId!!))
             ResponseEntity(site.toSiteDto(), HttpStatus.OK)
-        } catch (ex: Exception) {
-            when (ex) {
-                is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
-                    ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
-                        HttpStatus.NOT_FOUND
-                    )
-                }
-
-                else -> ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.INVALID_REQUEST_ERROR,
-                        ex.message,
-                        ex.formatMessage()
-                    ), HttpStatus.BAD_REQUEST
-                )
-            }
-        }
-    }
-
-    @DeleteMapping("/{siteId}")
-    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
-    fun deleteSiteById(principal: Principal?, @PathVariable siteId: String): ResponseEntity<Any> {
-        logger.info("Deleting site by id $siteId")
-        return try {
-            siteService.deleteSite(siteId)
-            ResponseEntity("Site deleted by id $siteId", HttpStatus.OK)
         } catch (ex: Exception) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {

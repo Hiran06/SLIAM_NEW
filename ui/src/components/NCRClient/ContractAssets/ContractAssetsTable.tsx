@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
 import {
-  DollarCircleOutlined,
-  FileDoneOutlined,
   CloseCircleOutlined,
   ExclamationCircleOutlined,
 } from '@ant-design/icons/lib/icons';
@@ -18,21 +16,18 @@ import {
   Modal,
   Input,
   Select,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
-import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
-import AssetService from '../../../APIServices/AssetService';
-import ContractService from '../../../APIServices/ContractService';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { convertDate } from '../../../utils/ConvertDate';
 import AssetActions from '../../AssetActions/AssetActions';
-import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import NCRAssetsContractsTable from '../../NCR/NCRAssetTable/NCRAssetContractsTable';
 
 interface TableParams {
@@ -88,7 +83,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const navigate = useNavigate();
 
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(4);
+  const [size, setSize] = useState(10);
   const [filters, setFilters] = useState(tableFilter || '');
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Active' },
@@ -225,6 +220,9 @@ const AssetTable: React.FC<tableDataProps> = ({
         if (text === 'HOLD') {
           return <Tag color="orange">{text}</Tag>;
         }
+        if (text === 'OTHER') {
+          return <Tag color="default">{text}</Tag>;
+        }
         if (text === 'EXPIRED') {
           return <Tag color="red">{text}</Tag>;
         }
@@ -311,7 +309,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
-    setPageSize(pagination.pageSize);
+    setSize(pagination.pageSize);
   };
 
   const handleSearch = (e: any) => {
@@ -331,13 +329,14 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const selectBefore = (
-    <>
+    <div>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
           return (
@@ -355,6 +354,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {dropdownItems?.map((item) => {
               return (
@@ -377,46 +377,38 @@ const AssetTable: React.FC<tableDataProps> = ({
             setSearchField('Select Field');
             setSearchFieldSub('Select Field');
             setDisableSearch(false);
+            setPage(0);
+            setSize(10);
           }}
         >
           Clear Filter
           <CloseCircleOutlined />
         </Button>
       ) : null}
-    </>
+    </div>
   );
 
   return (
     <Row>
       <Col span={24}>
         <Card title={tableTitle !== '' ? tableTitle : ''} className="h-full">
-          {/* <div className="search-bar">
-            <Search
-              addonBefore={selectBefore}
-              placeholder="Search"
-              enterButton="Search"
-              className={`${disableSearch ? 'disabled' : ''}`}
-              disabled={disableSearch}
-              size="large"
-              allowClear
-              onSearch={(e) => handleSearch(e)}
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-            />
-          </div> */}
           <br />
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={tableData}
             onChange={handleChange}
-            pagination={false}
-            // pagination={{
-            //   defaultPageSize: 4,
-            //   total: Number(assets?.headers['x-total-count']),
-            //   pageSizeOptions: ['4', '20', '50', '100'],
-            //   showSizeChanger: true,
-            // }}
+            pagination={{
+              defaultPageSize: 10,
+              total: tableData?.length,
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: true,
+              // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
+              hideOnSinglePage: tableData?.length! <= size,
+            }}
+            locale={{
+              emptyText: <Empty description="No assets" />,
+            }}
           />
         </Card>
       </Col>

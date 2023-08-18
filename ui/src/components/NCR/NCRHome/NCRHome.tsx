@@ -39,7 +39,7 @@ const NCRHome = () => {
             tableFilter="autoUpdated=true"
             tableAction={getSingleAssetView}
             viewCustomer
-            isCustomer={false}
+            isCustomer
           />
         </Col>
       </Row>

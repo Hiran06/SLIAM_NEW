@@ -12,6 +12,7 @@ import {
   Tag,
   Select,
   Input,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
@@ -221,7 +222,8 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
 
   const handleSearch = (e: any) => {
     const encodedValue = encodeURIComponent(e.trim());
-    console.log(encodedValue);
+    setPage(0);
+    setSize(10);
     setFilters(`${searchField}=${encodedValue}`);
   };
 
@@ -259,13 +261,14 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   };
 
   const selectBefore = (
-    <>
+    <div>
       <Select
         defaultValue="Select Field"
         placeholder="Select Field"
         value={searchField}
         onChange={(e) => setMainSearchTerms(e)}
         style={{ width: 200 }}
+        getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
           return (
@@ -283,6 +286,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {dropdownItems?.map((item) => {
               return (
@@ -302,6 +306,8 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
               setSearchField('Select Field');
               setSearchFieldSub('Select Field');
               setDisableSearch(false);
+              setPage(0);
+              setSize(10);
             }}
           >
             Clear Filter
@@ -309,7 +315,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
           </Button>
         </>
       )}
-    </>
+    </div>
   );
   return (
     <Row className="h-full">
@@ -335,11 +341,18 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
             dataSource={contracts?.data}
             loading={isLoading}
             onChange={handleChange}
+            locale={{
+              emptyText: <Empty description="No contracts" />,
+            }}
             pagination={{
               defaultPageSize: 10,
+              current: page + 1,
+              pageSize: size,
               total: Number(contracts?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
+              hideOnSinglePage:
+                Number(contracts?.headers['x-total-count']) <= size,
             }}
           />
         </Card>

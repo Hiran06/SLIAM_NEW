@@ -2,20 +2,24 @@ import React, { useEffect } from 'react';
 
 import { SmileOutlined } from '@ant-design/icons';
 import { ExclamationCircleOutlined } from '@ant-design/icons/lib/icons';
-import { Card, Collapse, List, Alert, Tag, Button, Result } from 'antd';
+import { Card, Collapse, List, Alert, Tag, Button, Result, Spin } from 'antd';
 
 import './AssetActions.scss';
+
 import { AssetType } from '../../models/AssetType';
 import { convertDate } from '../../utils/ConvertDate';
+import Loader from '../Loader/Loader';
 
 interface AssetActionsProps {
   assetID?: string;
   singleAsset?: AssetType;
+  isLoading?: boolean;
 }
 
 const AssetActions: React.FC<AssetActionsProps> = ({
   assetID,
   singleAsset,
+  isLoading,
 }) => {
   const [actions, setAction] = React.useState<any>([]);
 
@@ -29,11 +33,14 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         data: singleAsset?.missingAttributes,
       });
     }
-    if (singleAsset?.locationMismatched) {
+    if (
+      singleAsset?.locationMismatched &&
+      singleAsset?.newLocationScan === false
+    ) {
       data.push({
         id: '2',
         title: 'Location Mismatch',
-        description: 'The following assets address is missing.',
+        description: 'Issue in Geo-Coordinate.',
       });
     }
     if (singleAsset?.requireContract) {
@@ -43,14 +50,8 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         description: 'The following asset requires a new contract.',
       });
     }
-    // if (singleAsset?.serviceMismatched) {
-    //   data.push({
-    //     id: '3',
-    //     title: 'Entitlement Mismatch',
-    //     description: 'This Asset has a entitlement mismatch.',
-    //   });
-    // }
-    if (singleAsset?.newLocationScan) {
+
+    if (singleAsset?.newLocationScan && singleAsset?.locationMismatched) {
       data.push({
         id: '4',
         title: 'New Location Scanned',
@@ -70,6 +71,7 @@ const AssetActions: React.FC<AssetActionsProps> = ({
 
   return (
     <Card title="Asset Actions" className="asset-actions">
+      {isLoading && <Loader location="inside" />}
       {actions.length !== 0 ? (
         <List
           dataSource={actions}
@@ -85,13 +87,14 @@ const AssetActions: React.FC<AssetActionsProps> = ({
               <div className="action-atts">
                 {typeof item.data !== 'boolean'
                   ? item?.data?.map((action: any) => (
-                      <Alert
-                        className="action-missing"
-                        key={`${item.title}-${action}`}
-                        message={action}
-                        type="error"
-                        showIcon
-                      />
+                      <div className="col" key={`${item.title}-${action}`}>
+                        <Alert
+                          key={`${item.title}-${action}`}
+                          message={action}
+                          type="error"
+                          showIcon
+                        />
+                      </div>
                     ))
                   : // <Alert
                     //   className="action-missing"
@@ -106,10 +109,7 @@ const AssetActions: React.FC<AssetActionsProps> = ({
           )}
         />
       ) : (
-        <Result
-          icon={false}
-          title="Great, no pending actions for this asset!"
-        />
+        <Result title="No actions required" />
       )}
     </Card>
   );

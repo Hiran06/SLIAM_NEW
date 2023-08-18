@@ -76,7 +76,7 @@ export default class AssetService {
     filters?: string
   ) {
     return axiosPrivate({
-      url: `/assets/${id}/history${filters ? `?${filters}` : ''}`,
+      url: `/assets/${id}/history?include=all${filters ? `&${filters}` : ''}`,
       method: 'GET',
       params: {
         page,
@@ -88,6 +88,13 @@ export default class AssetService {
   static async performAudit() {
     return axiosPrivate({
       url: `/assets/perform-audit`,
+      method: 'GET',
+    });
+  }
+
+  static async getAssetServiceMapping(assetClass?: string, id?: string) {
+    return axiosPrivate({
+      url: `/assets/asset-class-services-map?customerNbr=${id}&assetClass=${assetClass}`,
       method: 'GET',
     });
   }

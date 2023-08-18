@@ -14,6 +14,7 @@ import {
   TablePaginationConfig,
   TabsProps,
   Tag,
+  Skeleton,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 import './SingleClientContract.scss';
@@ -25,9 +26,12 @@ import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
 import { ServiceType } from '../../../models/ServiceType';
+import { convertDate } from '../../../utils/ConvertDate';
 import ContractEntitlements from '../../ContractEntitlements/ContractEntitlements';
 import NCRServicesTable from '../../NCR/NCRServicesTable/NCRServicesTable';
 import ContractAssets from '../ContractAssets/ContractAssets';
+
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -60,6 +64,16 @@ const SingleClientContract = () => {
   const onChange = (e: any) => {
     setCurrent(e.key);
   };
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
 
   const items: TabsProps['items'] = [
     {
@@ -78,7 +92,7 @@ const SingleClientContract = () => {
     },
   ];
 
-  const { refetch } = useQuery(
+  const { refetch, isLoading, error } = useQuery(
     ['singleContract', contractID, singleContract],
     () => ContractService.getContractById(contractID),
     {
@@ -88,19 +102,22 @@ const SingleClientContract = () => {
     }
   );
 
+  if (error) {
+    openNotificationWithIcon(
+      'error',
+      'Failed to fetch single contract',
+      'Something went wrong please try again later or contact support'
+    );
+  }
+
   useEffect(() => {
     refetch();
   }, [contractID]);
 
-  const convertDate = (date: any) => {
-    const datetime = new Date(date);
-    return datetime.toLocaleDateString();
-  };
   const viewSingleCustomer = (customer: string, contract: string) => {
     sessionStorage.setItem('customer', customer);
     navigate(`/ncr/customers/${customer}/contracts/${contract}`);
   };
-
   return (
     <Row
       gutter={20}
@@ -108,82 +125,79 @@ const SingleClientContract = () => {
       style={{ display: 'flex', flexWrap: 'wrap' }}
     >
       <Col xs={24} xl={4}>
-        <Card id="ContractProps">
-          <h1 style={{ fontSize: 'x-large', color: '#5a5a5a' }}>
-            <b>Contract Information</b>
-          </h1>
-          <ul className="AssetPropsList">
-            <li>
-              <p>
-                <span>Status:</span>{' '}
-                {singleContract?.status === 'ACTIVE' ? (
-                  <Tag color="green">Active</Tag>
-                ) : (
-                  <Tag color="red">Inactive</Tag>
-                )}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Contract Number:</span> {singleContract?.contractNbr}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Contract Modifier: </span>{' '}
-                {singleContract?.contractModifier}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>NCR ID: </span> {singleContract?.ncrId}
-              </p>
-            </li>
-            <li className="view-customer">
-              <p>
-                <span>Customer: </span>
-                <Button
-                  type="primary"
-                  size="small"
-                  onClick={() =>
-                    viewSingleCustomer(
-                      singleContract?.customer?.id!,
-                      singleContract?.id!
-                    )
-                  }
-                >
-                  View Customer
-                </Button>
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Category:</span> {singleContract?.category}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Start Date:</span> {singleContract?.startDate}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>End Date:</span> {singleContract?.endDate}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Created: </span>
-                {convertDate(singleContract?.createdAt)}
-              </p>
-            </li>
-            <li>
-              <p>
-                <span>Updated:</span> {convertDate(singleContract?.updatedAt)}
-              </p>
-            </li>
-            {/* <li>Active: {singleContract?.active}</li> */}
-          </ul>
+        <Card id="ContractProps" title="Contract Information">
+          {isLoading ? (
+            <Skeleton />
+          ) : (
+            <ul className="AssetPropsList">
+              <li>
+                <p>
+                  <span>Contract Status:</span>{' '}
+                  {singleContract?.status === 'ACTIVE' ? (
+                    <Tag color="green">Active</Tag>
+                  ) : (
+                    <Tag color="red">Inactive</Tag>
+                  )}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Contract Number:</span> {singleContract?.contractNbr}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Contract Modifier: </span>{' '}
+                  {singleContract?.contractModifier}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Contract ID: </span> {singleContract?.ncrId}
+                </p>
+              </li>
+              <li className="view-customer">
+                <p>
+                  <span>Customer: </span>
+                  <Button
+                    type="primary"
+                    size="small"
+                    onClick={() =>
+                      viewSingleCustomer(
+                        singleContract?.customer?.id!,
+                        singleContract?.id!
+                      )
+                    }
+                  >
+                    View Customer
+                  </Button>
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Category:</span> {singleContract?.category}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Start Date:</span> {}
+                  {convertDate(singleContract?.startDate!)}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>End Date:</span> {}
+                  {convertDate(singleContract?.endDate!)}
+                </p>
+              </li>
+              <li>
+                <p>
+                  <span>Last Updated:</span> {}
+                  {convertDate(singleContract?.updatedAt!)}
+                </p>
+              </li>
+            </ul>
+          )}
         </Card>
       </Col>
       <Col xs={24} xl={20}>

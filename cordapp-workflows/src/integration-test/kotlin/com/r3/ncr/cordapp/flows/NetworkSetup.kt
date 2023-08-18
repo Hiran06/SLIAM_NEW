@@ -20,9 +20,9 @@ import org.junit.Before
 abstract class NetworkSetup() {
 
     lateinit var network: MockNetwork
-    lateinit var ncr: StartedMockNode
-    lateinit var client: StartedMockNode
-    val ledgerRepository get() = ncr.services.cordaService(LedgerRepository::class.java)
+    lateinit var ncrNode: StartedMockNode
+    lateinit var clientNode: StartedMockNode
+    val ledgerRepository get() = ncrNode.services.cordaService(LedgerRepository::class.java)
 
     @Before
     fun setup() {
@@ -35,8 +35,8 @@ abstract class NetworkSetup() {
             ).withNetworkParameters(testNetworkParameters(minimumPlatformVersion = 4))
         )
 
-        client = network.createPartyNode(CordaX500Name("Client", "NCR", "US"))
-        ncr = network.createPartyNode(CordaX500Name("NCR", "NCR", "US"))
+        clientNode = network.createPartyNode(CordaX500Name("Client", "London", "GB"))
+        ncrNode = network.createPartyNode(CordaX500Name("NCR", "London", "GB"))
         network.runNetwork()
     }
 

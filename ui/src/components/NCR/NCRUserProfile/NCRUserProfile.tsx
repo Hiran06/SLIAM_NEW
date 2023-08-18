@@ -41,7 +41,7 @@ const NCRUserProfile = () => {
         method: 'GET',
         url: `users/profile`,
       }).then((response) => {
-        console.log(response);
+        console.log('RESPONSE', response.data);
         setUser(response.data);
       });
     } catch (error) {
@@ -76,7 +76,6 @@ const NCRUserProfile = () => {
         },
       }).then((response) => {
         setUser(response.data);
-        console.log(response);
       });
       setItemDisabled(!itemDisabled);
     } catch (error) {
@@ -109,10 +108,13 @@ const NCRUserProfile = () => {
           <Avatar size={100} icon={<UserOutlined />} />
           <ul className="user-props-list">
             <li>
-              <b>Name: </b> {user?.firstName.concat(' ', user?.lastName)}
+              <b>First Name: </b> {user?.firstName ? user.firstName : ''}
             </li>
             <li>
-              <b>Username: </b> {user?.email}
+              <b>Last Name: </b> {user?.lastName ? user.lastName : ''}
+            </li>
+            <li>
+              <b>Username: </b> {user?.email ? user.email : ''}
             </li>
           </ul>
         </Card>
@@ -133,7 +135,7 @@ const NCRUserProfile = () => {
           }
           id="UpdateProps"
         >
-          <Form layout="vertical">
+          <Form layout="vertical" style={{ marginBottom: '50px' }}>
             <Form.Item label="First Name">
               <Input
                 placeholder={user?.firstName}

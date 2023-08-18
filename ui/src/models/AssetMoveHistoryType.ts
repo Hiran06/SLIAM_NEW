@@ -3,6 +3,7 @@ import { ServiceType } from './ServiceType';
 import { SiteType } from './SiteType';
 
 export type AssetMoveHistoryType = {
+  previousSite?: SiteType;
   historyStateId: string;
   status: string;
   customer?: CustomerType;

@@ -32,12 +32,12 @@ data class AssetRecord(
     val atDestination: Boolean = false,
     val services: List<String> = emptyList(),
     val scanLatitude: String? = null,
-    val scanLongitude: String? = null
+    val scanLongitude: String? = null,
+    val scanTimeStamp: String? = null
 
 )
 
 fun AssetRecord.toModel(
-    id: String,
     modifiedBy: String,
     status: AssetStatus,
     customer: Customer?,
@@ -45,7 +45,6 @@ fun AssetRecord.toModel(
     entitlements: MutableSet<Entitlement>? = null,
     fileId: String
 ) = Asset(
-    id = id,
     assetType = assetType,
     itemInstance = itemInstanceNbr!!,
     manufacturer = manufacturer,

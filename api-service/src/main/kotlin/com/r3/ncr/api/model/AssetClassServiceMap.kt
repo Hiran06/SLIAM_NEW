@@ -20,16 +20,16 @@ data class AssetClassServiceMap(
     @Column(name = "asset_class")
     val assetClass: String,
 
-    @Column(name = "SERVICE_ID")
+    @Column(name = "service_id")
     val serviceId: String?,
 
-    @Column(name = "SERVICE_DESC")
+    @Column(name = "service_desc")
     val serviceDescription: String?,
 
-    @Column(name = "ANNUAL_RATE")
+    @Column(name = "annual_rate")
     val annualRate: String?,
 
-    @Column(name = "COVERAGE")
+    @Column(name = "coverage")
     val coverage: String?,
 
     @Column(name = "created_by")

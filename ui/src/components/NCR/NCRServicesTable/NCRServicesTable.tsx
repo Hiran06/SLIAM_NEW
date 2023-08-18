@@ -9,6 +9,7 @@ import {
   Table,
   TablePaginationConfig,
   Tag,
+  Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
@@ -60,6 +61,9 @@ const ServicesTable: React.FC<tableDataProps> = ({ tableData }) => {
             rowKey={(record) => record.id!}
             dataSource={tableData}
             pagination={false}
+            locale={{
+              emptyText: <Empty description="No entitlements" />,
+            }}
           />
         </Card>
       </Col>

@@ -19,7 +19,8 @@ const Login = () => {
   const navigate = useNavigate();
   const { setSingleClient, getClientById } = useClient();
   const [showRegister, setShowRegister] = useState<boolean>(false);
-  const { setAuth } = useAuth();
+  const authData = useAuth();
+  const { setAuth } = authData || {}; // Handle null authData
   const [username, setUsername] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [errMsg, setErrMsg] = useState<string>('');
@@ -34,22 +35,6 @@ const Login = () => {
   useEffect(() => {
     setErrMsg('');
   }, [username, password]);
-
-  const formValidation = () => {
-    if (!username) {
-      setErrMsg('Please enter your username');
-      setIsError(true);
-      errRef.current?.focus();
-      return false;
-    }
-    if (!password) {
-      setErrMsg('Please enter your password');
-      setIsError(true);
-      errRef.current?.focus();
-      return false;
-    }
-    return true;
-  };
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -89,15 +74,22 @@ const Login = () => {
       sessionStorage.setItem('accessToken', refreshToken);
       sessionStorage.setItem('refreshToken', refreshToken);
       sessionStorage.setItem('customer', customerId);
+      sessionStorage.getItem('lastLocation');
 
       notification.close('token-expired');
       setUsername('');
       setPassword('');
       if (roles.includes('ncr-admin')) {
-        navigate('/ncr');
+        if (sessionStorage.getItem('lastLocation') !== '') {
+          navigate(sessionStorage.getItem('lastLocation') || '/ncr');
+        } else {
+          navigate('/ncr');
+        }
+      } else if (sessionStorage.getItem('lastLocation') !== '') {
+        navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
+        getClientById(customerId);
       } else {
         navigate('/dashboard');
-        getClientById(customerId);
       }
     } catch (err: any) {
       console.error(err);
@@ -118,7 +110,7 @@ const Login = () => {
   };
 
   return (
-    <div className="login-page">
+    <div className="login-page" data-testid="login-page">
       <div className="logo">
         <img src={Logo} alt="NCR Logo" className="w-[8rem]" />
       </div>
@@ -136,54 +128,36 @@ const Login = () => {
             {errMsg}
           </p>
           <Form name="basic" autoComplete="off" onFinish={handleSubmit}>
-            <Form.Item
-              rules={[
-                { required: true, message: 'Please input your username' },
-              ]}
+            <Input
+              placeholder="Your username"
+              prefix={<UserOutlined className="text-ncr-darker" />}
+              size="large"
+              status={isError ? 'error' : ''}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              ref={userRef}
+              style={{ marginBottom: '1rem' }}
+            />
+
+            <Input.Password
+              placeholder="Your password"
+              prefix={<LockOutlined className="text-ncr-darker" />}
+              size="large"
+              status={isError ? 'error' : ''}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              style={{ marginBottom: '1rem' }}
+            />
+
+            <Button
+              type="primary"
+              htmlType="submit"
+              size="large"
+              className="w-full"
+              loading={loading}
             >
-              <Input
-                placeholder="Your username"
-                prefix={<UserOutlined className="text-ncr-darker" />}
-                size="large"
-                status={isError ? 'error' : ''}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                ref={userRef}
-              />
-            </Form.Item>
-
-            <Form.Item
-              rules={[
-                { required: true, message: 'Please input your password' },
-              ]}
-            >
-              <Input.Password
-                placeholder="Your password"
-                prefix={<LockOutlined className="text-ncr-darker" />}
-                size="large"
-                status={isError ? 'error' : ''}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </Form.Item>
-
-            {/* <Form.Item>
-              <Button type="link" className="block ml-auto mb-4">
-                Forgot password?
-              </Button>
-            </Form.Item> */}
-
-            <Form.Item className="mb-0">
-              <Button
-                type="primary"
-                htmlType="submit"
-                size="large"
-                className="w-full"
-                loading={loading}
-              >
-                Login
-              </Button>
-            </Form.Item>
+              Login
+            </Button>
           </Form>
         </div>
       </div>

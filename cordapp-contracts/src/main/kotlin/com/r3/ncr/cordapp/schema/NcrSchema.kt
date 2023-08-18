@@ -82,7 +82,7 @@ object NcrSchemaV1 : MappedSchema(
         val productId: String,
 
         @Column(name = "serial_nbr")
-        val serialNbr: String,
+        val serialNbr: String? = null,
 
         @Column(name = "service_provider_id")
         val serviceProviderId: UUID? = null,

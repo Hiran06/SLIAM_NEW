@@ -10,6 +10,7 @@ import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.AssetInstallBaseExtractBulkImporter.AssetInstallBaseHeader.*
@@ -32,6 +33,7 @@ import java.util.*
 
 @Component
 class AssetInstallBaseExtractBulkImporter(
+    private val fileUploadLogRepository: FileUploadLogRepository,
     private val assetService: AssetService,
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
@@ -109,19 +111,15 @@ class AssetInstallBaseExtractBulkImporter(
                                     } else null
 
                                     val asset = assetRepository.findByItemInstance(itemInstanceNbr)
-                                    val assetModel = if (asset != null) {
-                                        asset.toUpdatedModel(
-                                            modifiedBy = modifiedBy,
-                                            status = AssetStatus.Updated,
-                                            assetRecord = assetRecord,
-                                            updatedCustomer = customer,
-                                            updatedSite = site,
-                                            fileId = fileId
-                                        )
-                                    } else {
-                                        val assetId = UUID.randomUUID().toString()
-                                        assetRecord.toModel(
-                                            assetId,
+                                    val assetModel = asset?.toUpdatedModel(
+                                        modifiedBy = modifiedBy,
+                                        status = AssetStatus.Updated,
+                                        assetRecord = assetRecord,
+                                        updatedCustomer = customer,
+                                        updatedSite = site,
+                                        fileId = fileId
+                                    )
+                                        ?: assetRecord.toModel(
                                             modifiedBy,
                                             AssetStatus.Initialized,
                                             customer,
@@ -129,7 +127,6 @@ class AssetInstallBaseExtractBulkImporter(
                                             mutableSetOf(),
                                             fileId
                                         )
-                                    }
                                     assetService.onLedgerAssetCreateUpdate(
                                         assetModel.toAssetData(
                                             isServiceUpdate = false,
@@ -143,7 +140,14 @@ class AssetInstallBaseExtractBulkImporter(
                                 }
 
                                 val totalCount = successCount + failedCount
-                                if(totalCount % 50 == 0){
+                                if (totalCount % 50 == 0) {
+                                    fileUploadLogRepository.updateProgressStatus(
+                                        fileId = fileId,
+                                        progressStatus = FileUploadStatus.InProgress,
+                                        successCount = successCount,
+                                        failedCount = failedCount,
+                                        executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+                                    )
                                     logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
                             } catch (e: Exception) {
@@ -181,19 +185,26 @@ class AssetInstallBaseExtractBulkImporter(
                 assetRecord.itemInstanceNbr.validate(
                     fieldName = "Item Instance Nbr",
                     mandatory = true,
-                    maxLen = ImportFieldValidation.ItemInstanceNbrValidation.maxLength,
-                    minLen = ImportFieldValidation.ItemInstanceNbrValidation.minLength
+                    maxLen = ItemInstanceNbrValidation.maxLength,
+                    minLen = ItemInstanceNbrValidation.minLength
                 ), assetRecord.productId.validate(
                     fieldName = "Item",
-                    mandatory = true,
                     maxLen = ProductIdValidation.maxLength,
                     minLen = ProductIdValidation.minLength
+                ), assetRecord.serialNbr.validate(
+                    fieldName = "Serial Nbr",
+                    maxLen = SerialNbrValidation.maxLength,
+                    minLen = SerialNbrValidation.minLength
                 ), assetRecord.assetDescription.validate(
-                    fieldName = "Item Description", mandatory = true, maxLen = 180, minLen = 5
+                    fieldName = "Item Description",
+                    maxLen = 180,
+                    minLen = 5
                 ), assetRecord.softwareKeyId.validate(
-                    fieldName = "SoftwareKey", maxLen = 15
+                    fieldName = "SoftwareKey",
+                    maxLen = 15
                 ), assetRecord.externalRefNbr.validate(
-                    fieldName = "ExternalRefNbr", maxLen = 30, minLen = 5
+                    fieldName = "ExternalRefNbr",
+                    maxLen = 30
                 ), assetRecord.customerNbr.validate(
                     fieldName = "Customer Nbr",
                     maxLen = CustomerNbrValidation.maxLength,
@@ -206,11 +217,13 @@ class AssetInstallBaseExtractBulkImporter(
                 ), assetRecord.serviceTag.validate(
                     fieldName = "ServiceTag", maxLen = 40
                 ), assetRecord.previousCustomerNbr.validate(
-                    fieldName = "Previous Customer Number", maxLen = CustomerNbrValidation.maxLength,
+                    fieldName = "Previous Customer Number",
+                    maxLen = CustomerNbrValidation.maxLength,
                     minLen = CustomerNbrValidation.minLength,
                     rules = CustomerNbrValidation.rules
                 ), assetRecord.previousSiteNbr.validate(
-                    fieldName = "PreviousSiteNbr", maxLen = SiteNbrValidation.maxLength,
+                    fieldName = "PreviousSiteNbr",
+                    maxLen = SiteNbrValidation.maxLength,
                     minLen = SiteNbrValidation.minLength,
                     rules = SiteNbrValidation.rules
                 ), assetRecord.installedTs.validate(
