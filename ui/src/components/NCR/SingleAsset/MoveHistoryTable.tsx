@@ -199,16 +199,18 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'postalCode',
       render: (text, record) => {
         if (record.hasOwnProperty('isPreviousSite')) {
-          return record?.isPreviousSite?.geotag[0]?.concat(
-            ', ',
-            record.isPreviousSite?.geotag[1]
-          );
+          if (record?.isPreviousSite?.geotag) {
+            return record?.isPreviousSite?.geotag[0]?.concat(
+              ', ',
+              record.isPreviousSite?.geotag[1]
+            );
+          }
         }
 
-        if (record) {
+        if (record?.site?.geotag) {
           return record?.site?.geotag[0]?.concat(', ', record?.site?.geotag[1]);
         }
-        return 'no data';
+        return 'No Site Coordinates';
       },
     },
     {
