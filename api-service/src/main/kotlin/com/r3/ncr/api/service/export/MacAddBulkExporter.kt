@@ -48,7 +48,8 @@ open class MacAddBulkExporter(
                         .append("where contract.id = coat.contract_id ")
                         .append("AND coat.asset_id = ast.id AND serv.contract_id = contract.id ")
                         .append("AND customer.id = ast.customer_id AND site.id = ast.site_id ")
-                        .append("ORDER BY contract.id, serv.service_nbr ")
+                        .append("GROUP BY contract.contract_nbr, contract.contract_modifier, customer.customer_nbr, ast.item_instance, ast.asset_class, ast.serial_nbr, ast.product_id,  serv.service_nbr, site.ncr_site_id, site.country, coat.end_date ")
+                        .append("ORDER BY contract.contract_nbr, contract.contract_modifier, ast.item_instance, serv.service_nbr")
                         .toString()
                 )
 
@@ -65,7 +66,7 @@ open class MacAddBulkExporter(
                     .addScalar("country", StringType.INSTANCE)
                     .addScalar("end_date", LocalDateType.INSTANCE)
 
-                scrollableResults(q).use { results ->
+                scrollableResults(q, 500).use { results ->
                     while (results.next()) {
                         val contractNbr = results.getString(0)
                         val contractModifier = results.getString(1)
