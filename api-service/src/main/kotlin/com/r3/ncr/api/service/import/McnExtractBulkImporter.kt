@@ -191,7 +191,7 @@ class McnExtractBulkImporter(
                                     )
 
                                     //Allow update to entitlements for an Asset of Active Contract provided asset is not marked as frozen OR Asset moved to any new Active Contract
-                                    if (ContractStatus.valueOf(contractRecord.contractStatus!!) == ContractStatus.ACTIVE && (!asset.updateFrozen || contract.id != asset.latestActiveContract?.id)) {
+                                    if (contract.status == ContractStatus.ACTIVE && (!asset.updateFrozen || contract.id != asset.latestActiveContract?.id)) {
                                         val entitlements = assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
                                             ?: mutableSetOf()
                                         entitlements.add(entitlement)
@@ -295,7 +295,7 @@ class McnExtractBulkImporter(
                     isServiceUpdate = false, isContractUpdate = false
                 ), tAsset, true
             )
-            assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr!!)
+            assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr)
                 ?: throw DataIntegrityViolationException("Couldn't finding Asset: Instance Nbr[${contractRecord.subLineItemInstanceNbr}]")
         }
     }
@@ -311,7 +311,7 @@ class McnExtractBulkImporter(
                 entitlements = contractEntitlements, assets = contractAssets
             ), assetEntitlementsMap
         )
-        if (contract.status == ContractStatus.ACTIVE) {
+        if (contract.status == ContractStatus.ACTIVE && contractAssets.isNotEmpty()) {
             assetRepository.markScanProcessRequire(contractAssets.mapNotNull { it.assetId })
         }
         //clean-up all the In-memory Details related to previous Contract
