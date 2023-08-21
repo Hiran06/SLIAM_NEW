@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.import.data
 
+import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ContractCategory
@@ -55,7 +56,10 @@ fun ContractRecord.toModel(
     contractModifier = contractModifier!!,
     category = category,
     ncrId = ncrId,
-    status = ContractStatus.valueOf(contractStatus!!),
+    status = enumValueOfOrNull(
+        contractStatus,
+        ContractStatus.OTHER
+    ),
     startDate = contractStartDate?.toLocalDateTime()?.toLocalDate(),
     endDate = contractEndDate?.toLocalDateTime()?.toLocalDate(),
     createdBy = createdBy,
