@@ -75,8 +75,8 @@ open class UnknownSiteReportExporter(
                                 scanLongitude, //Scan Longitude
                                 customerName, //Customer Name
                                 customerNbr, //Customer Nbr
-                                lastScannedTimeStamp, //LastScanned TimeStamp
                                 assetDescription, //Asset Description
+                                lastScannedTimeStamp, //LastScanned TimeStamp
                                 ncrSiteId //Current Ncr Site Id
                             )
                         )
