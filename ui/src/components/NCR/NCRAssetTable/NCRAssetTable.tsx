@@ -479,6 +479,9 @@ const AssetTable: React.FC<tableDataProps> = ({
         getPopupContainer={(trigger) => trigger.parentElement}
       >
         {searchFields?.map((item) => {
+          if (isCustomer && item.id === 'customerNbr') {
+            return null;
+          }
           return (
             <Option key={item.id} value={item.id}>
               {item.value}

@@ -60,6 +60,8 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     { id: 'EXPIRED', value: 'Expired' },
     { id: 'TERMINATED', value: 'Terminated' },
     { id: 'HOLD', value: 'Hold' },
+    { id: 'QA_HOLD', value: 'QA Hold' },
+    { id: 'OTHER', value: 'Other' },
   ]);
 
   const [page, setPage] = useState(0);
@@ -171,25 +173,23 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       key: 'status',
       dataIndex: 'status',
       render: (text, { status }) => {
-        let color = 'green';
-        text = 'Active';
-        if (status === 'EXPIRED') {
-          color = 'volcano';
-          text = 'Expired';
-        }
-        if (status === 'HOLD') {
-          color = 'yellow';
-          text = 'Hold';
+        if (status === 'ACTIVE') {
+          return <Tag color="green">Active</Tag>;
         }
         if (status === 'TERMINATED') {
-          color = 'red';
-          text = 'Terminated';
+          return <Tag color="default">Terminated</Tag>;
         }
-        return (
-          <Tag color={color} key={status}>
-            {text}
-          </Tag>
-        );
+        if (status === 'EXPIRED') {
+          return <Tag color="red">Expired</Tag>;
+        }
+        if (status === 'HOLD') {
+          return <Tag color="orange">Hold</Tag>;
+        }
+        if (status === 'QA_HOLD') {
+          return <Tag color="yellow">Pending</Tag>;
+        }
+
+        return <Tag color="default">Other</Tag>;
       },
     },
     {

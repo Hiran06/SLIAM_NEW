@@ -125,6 +125,11 @@ const SingleContract = () => {
     if (status === 'HOLD') {
       return <Tag color="orange">Hold</Tag>;
     }
+    if (status === 'QA_HOLD') {
+      return <Tag color="yellow">Pending</Tag>;
+    }
+
+    return <Tag color="default">Other</Tag>;
   };
 
   if (isLoading) {
