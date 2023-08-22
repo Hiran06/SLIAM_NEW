@@ -1,16 +1,15 @@
 package com.r3.ncr.api.repository
 
+import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.model.FileUploadLog
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
-import org.springframework.data.jpa.repository.Lock
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
-import javax.persistence.LockModeType
 
 @Repository
 interface FileUploadLogRepository : JpaRepository<FileUploadLog, String?>, JpaSpecificationExecutor<FileUploadLog> {
@@ -29,5 +28,5 @@ interface FileUploadLogRepository : JpaRepository<FileUploadLog, String?>, JpaSp
     @Query("update FileUploadLog set progressStatus = :progressStatus where id in (:fileIds)")
     fun updateProgressStatusByLogIds(fileIds: List<String>, progressStatus: FileUploadStatus)
 
-    fun countByProgressStatus(progressStatus: FileUploadStatus): Int
+    fun countByProgressStatusAndAction(progressStatus: FileUploadStatus, action: FileImpexAction): Int
 }

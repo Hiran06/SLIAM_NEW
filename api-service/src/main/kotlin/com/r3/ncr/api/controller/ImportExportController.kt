@@ -161,9 +161,9 @@ open class ImportExportController(
         return try {
             publisher.publishProcessPersistedImportEvent()
             Thread.sleep(1000)
-            val persistedCount = fileUploadLogRepository.countByProgressStatus(FileUploadStatus.FilePersisted)
+            val persistedCount = fileUploadLogRepository.countByProgressStatusAndAction(FileUploadStatus.FilePersisted, FileImpexAction.UPLOAD)
             val engineProcessingStatus = if (persistedCount == 0) {
-                val inProcessCount = fileUploadLogRepository.countByProgressStatus(FileUploadStatus.InProgress)
+                val inProcessCount = fileUploadLogRepository.countByProgressStatusAndAction(FileUploadStatus.InProgress, FileImpexAction.UPLOAD)
                 if (inProcessCount == 0) {
                     ImportEngineProcessingStatus.NoBatchJobToProcess
                 } else ImportEngineProcessingStatus.BatchJobInProcess

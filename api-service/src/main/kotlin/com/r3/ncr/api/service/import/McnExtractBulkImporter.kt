@@ -234,9 +234,7 @@ class McnExtractBulkImporter(
                             } catch (e: Exception) {
                                 currentInvalidContractId = currentContractIdentifier
                                 failedCount++
-                                executionSummary.append("Cause: " + e.message + " # " + (e.cause?.let {
-                                    it.toString() + (it.cause ?: "")
-                                } ?: ""))
+                                executionSummary.append(e.formatMessage())
                                 logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
