@@ -1,21 +1,119 @@
 package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
+import com.r3.ncr.cordapp.states.asset.AssetState
+import net.corda.client.rpc.CordaRPCConnection
+import net.corda.core.messaging.FlowHandle
+import net.corda.core.node.services.Vault
+import net.corda.core.node.services.vault.PageSpecification
+import net.corda.core.utilities.getOrThrow
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.stereotype.Component
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.transaction.annotation.Transactional
 import java.io.File
 import java.time.LocalDateTime
 import javax.persistence.EntityManager
 
+abstract class MacMoveBulkExporter : BaseBulkExporter() {
 
-@Component
-open class MacMoveBulkExporter(
+    protected val macMoveHeaderArray = arrayOf(
+        "Row #",
+        "Transaction Type",
+        "Country Code",
+        "Current Customer Number *",
+        "Current Site Number *",
+        "New Customer Number",
+        "New Site Number *",
+        "Move All Products at Site? *",
+        "Product ID",
+        "Serial Number",
+        "Item Instance Number",
+        "Service Tag",
+        "Move Effective Date",
+        "Cancel Future Move? *",
+        "Results",
+        "Transaction Status"
+    )
+
+}
+
+open class MacMoveBulkExporterImpl(
+    private val ncrRpcConnection: CordaRPCConnection
+) : MacMoveBulkExporter() {
+
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+        logger.info("Processing MacMoveBulkExport")
+        val startTimeStamp = System.currentTimeMillis()
+        val macMoveBulkFile = File(baseFileLocation, "MAC-Move-$fileIdentifier.csv")
+        macMoveBulkFile.createNewFile()
+        var recordCounter = 0
+        macMoveBulkFile.bufferedWriter().use { outBufferedWriter ->
+            CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+                csvPrinter.printRecord((1..macMoveHeaderArray.size).toList())
+                csvPrinter.printRecord("Move", "Date", LocalDateTime.now())
+                csvPrinter.printRecord(*macMoveHeaderArray)
+
+                var pageNumber = 1
+                val pageSize = 100
+                do {
+                    val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
+
+                    val flow: FlowHandle<FlowResult<Vault.Page<AssetState>>> = ncrRpcConnection.proxy.startFlowDynamic(
+                        AssetQueryFlows.ListAutoMovedAssets::class.java, pageSpec
+                    )
+                    val flowResult = flow.returnValue.getOrThrow()
+                    if (flowResult.code == StatusCode.SUCCESS.code) {
+                        flowResult.result?.states?.forEach { stateRef ->
+                            val assetState = stateRef.state.data
+                            ++recordCounter
+                            csvPrinter.printRecord(
+                                *arrayOf(
+                                    recordCounter, //Record Number
+                                    "M", //Transaction Type
+                                    "",// Country Code
+                                    assetState.previousCustomerNbr, //Old/Previous Customer Nbr
+                                    assetState.previousSiteNbr, //Old Site Nbr
+                                    assetState.customerId ?: "", //New Customer Nbr
+                                    assetState.siteId ?: "", //New Site Nbr
+                                    "N",  //Move All Products at Site? * Default N
+                                    assetState.productId, //Product Id
+                                    assetState.serialNbr, //Serial Nbr
+                                    assetState.itemInstanceNbr, //Item Instance Number (000000)
+                                    "", //Service Tag
+                                    "", // Move Effective Date,
+                                    "", // Cancel Future Move? *
+                                    "", // Results
+                                    ""  // Transaction Status
+                                )
+                            )
+                            csvPrinter.flush()
+                        }
+                    } else {
+                        throw DataIntegrityViolationException(
+                            "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
+                        )
+                    }
+                    pageNumber++
+                } while ((pageSpec.pageSize * (pageNumber - 1)) <= (flowResult.result?.totalStatesAvailable ?: 0L))
+            }
+        }
+        logger.info("MAC Move file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp) + ", $recordCounter]")
+        return macMoveBulkFile
+    }
+
+}
+
+open class StubMacMoveBulkExporterImpl(
     private val entityManager: EntityManager
-) : BaseBulkExporter() {
+) : MacMoveBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -32,7 +130,7 @@ open class MacMoveBulkExporter(
                 csvPrinter.printRecord("Move", "Date", LocalDateTime.now())
                 csvPrinter.printRecord(*macMoveHeaderArray)
 
-                val q = entityManager.createQuery("from Asset where previousCustomerNbr IS NOT NULL or previousSiteNbr IS NOT NULL")
+                val q = entityManager.createQuery("from Asset a where a.autoMoved = true ")
                 scrollableResults(q).use { results ->
                     while (results.next()) {
                         val asset = results.get(0) as Asset
@@ -64,27 +162,8 @@ open class MacMoveBulkExporter(
                 }
             }
         }
-        logger.info("MAC Move file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp)+", $recordCounter]")
+        logger.info("MAC Move file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp) + ", $recordCounter]")
         return macMoveBulkFile
     }
-
-    private val macMoveHeaderArray = arrayOf(
-        "Row #",
-        "Transaction Type",
-        "Country Code",
-        "Current Customer Number *",
-        "Current Site Number *",
-        "New Customer Number",
-        "New Site Number *",
-        "Move All Products at Site? *",
-        "Product ID",
-        "Serial Number",
-        "Item Instance Number",
-        "Service Tag",
-        "Move Effective Date",
-        "Cancel Future Move? *",
-        "Results",
-        "Transaction Status"
-    )
 
 }

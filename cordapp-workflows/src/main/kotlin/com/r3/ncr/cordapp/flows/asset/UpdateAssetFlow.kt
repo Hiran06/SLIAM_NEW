@@ -45,20 +45,16 @@ object UpdateAssetFlow {
             val locationUpdated =
                 inputAssetState.siteId != assetData.siteId || inputAssetState.locationVerificationStatus != assetData.locationVerificationStatus
 
-            val contractUpdated = assetData.isContractUpdate
-                    && !(inputAssetState.contracts.distinct() equalsIgnoreOrder assetData.contracts.distinct())
+            val contractUpdated =
+                assetData.isContractUpdate && !(inputAssetState.contracts.distinct() equalsIgnoreOrder assetData.contracts.distinct())
 
-            val serviceUpdated = assetData.isServiceUpdate
-                    && !(inputAssetState.services.distinct() equalsIgnoreOrder assetData.services.distinct())
-                    || (assetData.serviceReversalStateRef != null)
+            val serviceUpdated =
+                assetData.isServiceUpdate && !(inputAssetState.services.distinct() equalsIgnoreOrder assetData.services.distinct()) || (assetData.serviceReversalStateRef != null)
 
             val ownerUpdated = assetData.customerId != inputAssetState.customerId
 
-            val otherUpdated = assetData.softwareKeyId != inputAssetState.softwareKeyId
-                    || assetData.assetServiceStatus != inputAssetState.assetServiceStatus
-                    || assetData.assetClass != inputAssetState.assetClass
-                    || assetData.productId != inputAssetState.productId
-                    || assetData.serialNbr != inputAssetState.serialNbr
+            val otherUpdated =
+                assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus || assetData.assetClass != inputAssetState.assetClass || assetData.productId != inputAssetState.productId || assetData.serialNbr != inputAssetState.serialNbr
 
             if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated)) {
                 return FlowResult.Error(
@@ -78,8 +74,8 @@ object UpdateAssetFlow {
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
                 serviceUpdated = serviceUpdated,
-                otherUpdated = otherUpdated,
                 ownerUpdated = ownerUpdated,
+                otherUpdated = otherUpdated,
                 autoUpdated = assetData.autoUpdated,
                 assetServiceStatus = assetData.assetServiceStatus,
                 evolvedBy = assetData.evolvedBy
@@ -113,31 +109,40 @@ object UpdateAssetFlow {
                         locationVerificationStatus = assetData.locationVerificationStatus
                     )
 
-                    outputAssetState = if (assetData.autoMoved) {
+                    outputAssetState = if (inputAssetState.siteId != assetData.siteId) {
                         outputAssetState.copy(
-                            autoMoved = true,
+                            previousCustomerNbr = inputAssetState.customerId,
                             previousSiteNbr = inputAssetState.siteId,
-                            siteId = assetData.siteId
+                            siteId = assetData.siteId,
+                            autoMoved = assetData.autoMoved
+                        )
+                    } else outputAssetState
+                }
+
+                if (serviceUpdated) {
+                    outputAssetState = outputAssetState.copy(
+                        services = assetData.services.distinct()
+                    )
+
+                    outputAssetState = if (assetData.autoUpdated) {
+                        outputAssetState.copy(
+                            addedServices = assetData.services.distinct() - inputAssetState.services.toSet(),
+                            removedServices = inputAssetState.services.distinct() - assetData.services.toSet()
                         )
                     } else {
                         outputAssetState.copy(
-                            autoMoved = false
+                            addedServices = emptyList(), removedServices = emptyList()
                         )
                     }
 
                 }
 
-                if (serviceUpdated) {
-                    outputAssetState = outputAssetState.copy(
-                        services = assetData.services.distinct(),
-                        addedServices = assetData.services.distinct() - inputAssetState.services.toSet(),
-                        removedServices = inputAssetState.services.distinct() - assetData.services.toSet()
-                    )
-                }
-
                 if (contractUpdated) {
                     outputAssetState = outputAssetState.copy(
-                        contracts = assetData.contracts.distinct()
+                        contracts = assetData.contracts.distinct(),
+                        services = assetData.services.distinct(),
+                        addedServices = emptyList(),
+                        removedServices = emptyList()
                     )
                 }
             }

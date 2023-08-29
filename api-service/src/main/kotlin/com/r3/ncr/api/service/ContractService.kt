@@ -4,6 +4,7 @@ import com.r3.ncr.api.client.dto.*
 import com.r3.ncr.api.config.SYSTEM_USER
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.repository.AssetRepository
@@ -175,6 +176,13 @@ class ContractServiceImpl(
         contract: Contract,
         assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
     ) {
+        if(assetEntitlementsMap.keys.isNotEmpty()){
+            val assetIds = assetRepository.findIdByItemInstancesNotInAndContract(assetEntitlementsMap.keys, contract.id!!)
+            if(!assetIds.isNullOrEmpty()){
+                assetRepository.deAssociateAssetContract(assetIds)
+            }
+        }
+
         //Persist Asset entitlements and update the Active Contract if new active Contract discovered
         assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
             var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!

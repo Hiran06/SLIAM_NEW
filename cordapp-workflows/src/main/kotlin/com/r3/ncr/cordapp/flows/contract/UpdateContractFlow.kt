@@ -27,8 +27,8 @@ object UpdateContractFlow {
             logger.info("Initiated UpdateContract Flow")
             val repository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val inputContractStateAndRef = repository.findStateAndRefByContractId(UUID.fromString(contractId))
-                ?: return FlowResult.Error(
+            val inputContractStateAndRef =
+                repository.findStateAndRefByContractId(UUID.fromString(contractId)) ?: return FlowResult.Error(
                     statusCode = StatusCode.NO_SUCH_CONTRACT,
                     msg = StatusCode.NO_SUCH_CONTRACT.resolveMessage(contractId)
                 )
@@ -38,9 +38,8 @@ object UpdateContractFlow {
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             // Creating the output.
-            val assetUpdated =
-                !(inputContractState.assets.map { it.assetId + it.status }
-                    .distinct() equalsIgnoreOrder contractData.assets.map { it.assetId + it.status }.distinct())
+            val assetUpdated = !(inputContractState.assets.map { it.assetId + it.status }
+                .distinct() equalsIgnoreOrder contractData.assets.map { it.assetId + it.status }.distinct())
             val serviceUpdated =
                 !(inputContractState.services.distinct() equalsIgnoreOrder contractData.services.distinct())
 
@@ -51,34 +50,41 @@ object UpdateContractFlow {
                     statusCode = StatusCode.NOTHING_TO_UPDATE,
                     msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage("ContractNbr-Modifier: " + inputContractState.contractNbr + '-' + inputContractState.contractModifier),
                     result = ContractIdentifier(
-                        UUID.fromString(contractId),
-                        inputContractState.linearId.id,
-                        inputContractState.status
+                        UUID.fromString(contractId), inputContractState.linearId.id, inputContractState.status
                     )
                 )
             }
 
-            val outputContractState = inputContractState.copy(
+            var outputContractState = inputContractState.copy(
                 status = contractData.status,
-                assets = if (assetUpdated) contractData.assets.distinct() else inputContractState.assets.distinct(),
-                services = if (serviceUpdated) contractData.services.distinct() else inputContractState.services.distinct(),
-                addedServices = contractData.services.distinct() - inputContractState.services.toSet(),
-                removedServices = inputContractState.services.distinct() - contractData.services.toSet(),
                 actionOwner = ourIdentity,
                 updatedAt = serviceHub.localDateTime(),
                 evolvedBy = contractData.evolvedBy,
-                serviceUpdated = serviceUpdated,
-                assetUpdated = assetUpdated,
                 autoUpdated = contractData.autoUpdated,
                 statusUpdated = statusUpdated
             )
+
+            if (assetUpdated) {
+                outputContractState = outputContractState.copy(
+                    assetUpdated = true,
+                    assets = contractData.assets.distinct()
+                )
+            }
+
+            if (serviceUpdated) {
+                outputContractState = outputContractState.copy(
+                    serviceUpdated = true,
+                    services = contractData.services.distinct(),
+                    addedServices = contractData.services.distinct() - inputContractState.services.toSet(),
+                    removedServices = inputContractState.services.distinct() - contractData.services.toSet()
+                )
+            }
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
 
             lateinit var txBuilder: TransactionBuilder
             try {
-                txBuilder = TransactionBuilder(notary)
-                    .addInputState(inputContractStateAndRef)
+                txBuilder = TransactionBuilder(notary).addInputState(inputContractStateAndRef)
                     .addOutputState(outputContractState, ContractContract.ID)
                     .addCommand(Command(AssetContract.Commands.Update(), listOf(ncr.owningKey, client.owningKey)))
                 txBuilder.verify(serviceHub)
@@ -88,9 +94,7 @@ object UpdateContractFlow {
                     e = e,
                     args = *arrayOf("ContractContract", "Update"),
                     result = ContractIdentifier(
-                        UUID.fromString(contractId),
-                        inputContractState.linearId.id,
-                        outputContractState.status
+                        UUID.fromString(contractId), inputContractState.linearId.id, outputContractState.status
                     )
                 )
             }
@@ -107,9 +111,7 @@ object UpdateContractFlow {
             val ledgerId = finalisedTx.tx.outputsOfType<ContractState>().single().linearId.id
             return FlowResult.Success(
                 ContractIdentifier(
-                    UUID.fromString(contractId),
-                    ledgerId,
-                    outputContractState.status
+                    UUID.fromString(contractId), ledgerId, outputContractState.status
                 )
             )
         }

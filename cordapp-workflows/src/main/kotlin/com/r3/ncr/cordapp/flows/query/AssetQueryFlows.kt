@@ -11,7 +11,6 @@ import net.corda.core.flows.FlowLogic
 import net.corda.core.flows.StartableByRPC
 import net.corda.core.node.services.Vault
 import net.corda.core.node.services.vault.PageSpecification
-import java.awt.print.Pageable
 
 object AssetQueryFlows {
     @StartableByRPC
@@ -47,9 +46,7 @@ object AssetQueryFlows {
         override fun call(): FlowResult<List<AssetProposalState>?> {
             val finderService = serviceHub.cordaService(AssetFinderService::class.java)
             val assetProposalList: List<AssetProposalState> = finderService.getAssetProposalByAssetIdAndCustomerId(
-                assetId = assetId,
-                customerId = customerId,
-                action = action
+                assetId = assetId, customerId = customerId, action = action
             )
             return FlowResult.Success(assetProposalList)
         }
@@ -82,6 +79,47 @@ object AssetQueryFlows {
             val assetStateList: Vault.Page<AssetState> =
                 finderService.findAssetHistoryByAssetIdAndFilter(assetId, filterMap, pageSpecification)
             return FlowResult.Success(assetStateList)
+        }
+    }
+
+    @StartableByRPC
+    class ListAutoMovedAssets(
+        private val pageSpecification: PageSpecification
+    ) : FlowLogic<FlowResult<Vault.Page<AssetState>>>() {
+        @Suspendable
+        override fun call(): FlowResult<Vault.Page<AssetState>> {
+            val finderService = serviceHub.cordaService(AssetFinderService::class.java)
+            return FlowResult.Success(
+                finderService.findAllByFilter(
+                    mapOf("autoMoved" to "true"),
+                    pageSpecification
+                )
+            )
+        }
+    }
+
+    @StartableByRPC
+    class GetAssetByItemInstanceNbrList(private val itemInstanceNbrList: List<String>) : FlowLogic<FlowResult<List<AssetState>>>() {
+        @Suspendable
+        override fun call(): FlowResult<List<AssetState>> {
+            val finderService = serviceHub.cordaService(AssetFinderService::class.java)
+            val assets = finderService.findByItemInstances(itemInstanceNbrList)
+            return FlowResult.Success(assets)
+        }
+    }
+
+    @StartableByRPC
+    class ListAutoModifiedAssets(
+        private val pageSpecification: PageSpecification
+    ) : FlowLogic<FlowResult<Vault.Page<AssetState>>>() {
+        @Suspendable
+        override fun call(): FlowResult<Vault.Page<AssetState>> {
+            val finderService = serviceHub.cordaService(AssetFinderService::class.java)
+            return FlowResult.Success(
+                finderService.listAutoModifiedAssets(
+                    pageSpecification
+                )
+            )
         }
     }
 

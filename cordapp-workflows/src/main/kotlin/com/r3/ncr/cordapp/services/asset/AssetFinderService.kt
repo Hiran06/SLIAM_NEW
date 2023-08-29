@@ -3,18 +3,17 @@ package com.r3.ncr.cordapp.services.asset
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.*
-import java.util.UUID
 import net.corda.core.node.AppServiceHub
 import net.corda.core.node.services.CordaService
 import net.corda.core.node.services.Vault
 import net.corda.core.node.services.queryBy
+import net.corda.core.node.services.vault.*
 import net.corda.core.node.services.vault.Builder.equal
-import net.corda.core.node.services.vault.PageSpecification
-import net.corda.core.node.services.vault.QueryCriteria
+import net.corda.core.node.services.vault.Builder.`in`
 import net.corda.core.node.services.vault.QueryCriteria.VaultCustomQueryCriteria
-import net.corda.core.node.services.vault.Sort
-import net.corda.core.node.services.vault.SortAttribute
 import net.corda.core.serialization.SingletonSerializeAsToken
+import java.util.*
+
 
 @CordaService
 class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSerializeAsToken() {
@@ -198,6 +197,130 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
                     )
                 )
             )
+        )
+    }
+
+    fun findAllByFilter(
+        filterMap: Map<String, String>, pageSpecification: PageSpecification
+    ): Vault.Page<AssetState> {
+        var criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria()
+
+        val itemInstanceNbr = filterMap["itemInstanceNbr"]
+        if (!itemInstanceNbr.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAsset::itemInstanceNbr.equal(itemInstanceNbr)
+                )
+            )
+        }
+
+        val customerNbr = filterMap["customerNbr"]
+        if (!customerNbr.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAsset::customerId.equal(customerNbr)
+                )
+            )
+        }
+
+        val status = filterMap["status"]
+        if (!status.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAsset::status.equal(AssetStatus.valueOf(status!!))
+                )
+            )
+        }
+
+        val ownerUpdated = filterMap["ownerUpdated"]
+        if (!ownerUpdated.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAsset::ownerUpdated.equal(ownerUpdated!!.toBooleanVal())
+                )
+            )
+        }
+
+        val contractUpdated = filterMap["contractUpdated"]
+        if (!contractUpdated.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAsset::contractUpdated.equal(contractUpdated!!.toBooleanVal())
+                )
+            )
+        }
+
+        val serviceUpdated = filterMap["serviceUpdated"]
+        if (!serviceUpdated.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAsset::serviceUpdated.equal(serviceUpdated!!.toBooleanVal())
+                )
+            )
+        }
+
+        val locationUpdated = filterMap["locationUpdated"]
+        if (!locationUpdated.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAsset::locationUpdated.equal(locationUpdated!!.toBooleanVal())
+                )
+            )
+        }
+
+        val autoMoved = filterMap["autoMoved"]
+        if (!autoMoved.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAsset::autoMoved.equal(autoMoved!!.toBooleanVal())
+                )
+            )
+        }
+
+        val autoUpdated = filterMap["autoUpdated"]
+        if (!autoUpdated.isNullOrBlank()) {
+            criteria = criteria.and(
+                VaultCustomQueryCriteria(
+                    NcrSchemaV1.PersistentAsset::autoUpdated.equal(autoUpdated!!.toBooleanVal())
+                )
+            )
+        }
+
+        return serviceHub.vaultService.queryBy(
+            criteria = criteria, paging = pageSpecification
+        )
+    }
+
+    fun findByItemInstances(itemInstanceNbrList: List<String>): List<AssetState> {
+        var pageNumber = 1
+        val pageSize = 100
+        val states = mutableListOf<AssetState>()
+        do {
+            val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
+
+            val criteria = VaultCustomQueryCriteria(
+                NcrSchemaV1.PersistentAsset::itemInstanceNbr.`in`(itemInstanceNbrList)
+            )
+            val results = serviceHub.vaultService.queryBy<AssetState>(criteria = criteria, paging = pageSpec)
+            states.addAll(results.states.map{it.state.data})
+            pageNumber++
+        } while ((pageSpec.pageSize * (pageNumber - 1)) <= (results.totalStatesAvailable))
+        return states
+    }
+
+
+    fun listAutoModifiedAssets(pageSpecification: PageSpecification): Vault.Page<AssetState> {
+
+        val serviceUpdatedCriteria = VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentAsset::serviceUpdated.equal(true)
+        )
+
+        val autoMovedCriteria = VaultCustomQueryCriteria(
+            NcrSchemaV1.PersistentAsset::autoMoved.equal(true)
+        )
+
+        return serviceHub.vaultService.queryBy(
+            criteria = serviceUpdatedCriteria or autoMovedCriteria, paging = pageSpecification
         )
     }
 

@@ -2,6 +2,17 @@ package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.splitToList
+import com.r3.ncr.cordapp.flows.FlowResult
+import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
+import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
+import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.contract.ContractState
+import net.corda.client.rpc.CordaRPCConnection
+import net.corda.core.messaging.FlowHandle
+import net.corda.core.node.services.Vault
+import net.corda.core.node.services.vault.PageSpecification
+import net.corda.core.utilities.getOrThrow
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.hibernate.query.NativeQuery
@@ -9,7 +20,7 @@ import org.hibernate.type.LocalDateType
 import org.hibernate.type.StringType
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.stereotype.Component
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.transaction.annotation.Transactional
 import java.io.File
 import java.time.LocalDate
@@ -17,134 +28,9 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.persistence.EntityManager
 
+abstract class MacAddBulkExporter : BaseBulkExporter() {
 
-@Component
-open class MacAddBulkExporter(
-    private val entityManager: EntityManager
-) : BaseBulkExporter() {
-
-    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
-
-    @Transactional
-    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
-        logger.info("Processing MacAddBulkExport")
-        val startTimeStamp = System.currentTimeMillis()
-        val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
-        macAddBulkFile.createNewFile()
-        val customerAssetClassServicesCache = prepareCustomerAssetClassCache()
-        var recordCounter = 0
-        macAddBulkFile.bufferedWriter().use { outBufferedWriter ->
-            CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
-                csvPrinter.printRecord((1..macAddHeaderArray.size).toList())
-                csvPrinter.printRecord("Add", "Date", LocalDateTime.now())
-                csvPrinter.printRecord(*macAddHeaderArray)
-
-                val q = entityManager.createNativeQuery(
-                    StringBuilder()
-                        .append("select contract.contract_nbr, contract.contract_modifier, customer.customer_nbr, ")
-                        .append("ast.item_instance, ast.asset_class, ast.serial_nbr, ast.product_id, ")
-                        .append("serv.service_nbr, site.ncr_site_id, site.country, coat.end_date ")
-                        .append("from contracts contract, contract_assets coat, assets ast, services serv, sites site, customers customer ")
-                        .append("where contract.id = coat.contract_id ")
-                        .append("AND coat.asset_id = ast.id AND serv.contract_id = contract.id ")
-                        .append("AND customer.id = ast.customer_id AND site.id = ast.site_id ")
-                        .append("GROUP BY contract.contract_nbr, contract.contract_modifier, customer.customer_nbr, ast.item_instance, ast.asset_class, ast.serial_nbr, ast.product_id,  serv.service_nbr, site.ncr_site_id, site.country, coat.end_date ")
-                        .append("ORDER BY contract.contract_nbr, contract.contract_modifier, ast.item_instance, serv.service_nbr")
-                        .toString()
-                )
-
-                q.unwrap(NativeQuery::class.java)
-                    .addScalar("contract_nbr", StringType.INSTANCE)
-                    .addScalar("contract_modifier", StringType.INSTANCE)
-                    .addScalar("customer_nbr", StringType.INSTANCE)
-                    .addScalar("item_instance", StringType.INSTANCE)
-                    .addScalar("asset_class", StringType.INSTANCE)
-                    .addScalar("serial_nbr", StringType.INSTANCE)
-                    .addScalar("product_id", StringType.INSTANCE)
-                    .addScalar("service_nbr", StringType.INSTANCE)
-                    .addScalar("ncr_site_id", StringType.INSTANCE)
-                    .addScalar("country", StringType.INSTANCE)
-                    .addScalar("end_date", LocalDateType.INSTANCE)
-
-                scrollableResults(q, 500).use { results ->
-                    while (results.next()) {
-                        val contractNbr = results.getString(0)
-                        val contractModifier = results.getString(1)
-                        val customerNbr = results.getString(2)
-                        val itemInstance = results.getString(3)
-                        val assetClass = results.getString(4)
-                        val serialNbr = results.getString(5)
-                        val serviceNbr = results.getString(7)
-                        val ncrSiteId = results.getString(8)
-                        val endDate = results.get(10) as LocalDate
-
-                        val serviceList = customerAssetClassServicesCache[customerNbr]?.get(assetClass)
-                        if(serviceList.isNullOrEmpty() || serviceList!!.contains(serviceNbr)){
-                            val recordExportedArray = arrayOf<String>(
-                                (++recordCounter).toString(),  //Record counter
-                                "A", //Transaction Type - Add
-                                "", //Country
-                                "", //Add Level
-                                customerNbr,
-                                contractNbr,
-                                contractModifier,
-                                "", //Service Line Number
-                                serviceNbr, //Service Name *,
-                                "", // PO Number
-                                "", // Bill To Number
-                                ncrSiteId
-                            ).plus(Array(184) { "" })
-                                .plus(
-                                    arrayOf<String>(
-                                        serialNbr, //Serial Number
-                                        itemInstance, //Item Instance Number,
-                                        "", //PO Number
-                                        "", // Start Date
-                                        endDate?.let{
-                                            DateTimeFormatter.ofPattern("dd-MMM-yy").format(it)
-                                        }?: ""
-                                    )
-                                ).plus(Array(26) { "" })
-
-                            csvPrinter.printRecord(*recordExportedArray)
-                        }
-
-                        if (results.rowNumber % 50 == 0) {
-                            csvPrinter.flush()
-                        }
-                    }
-                }
-            }
-        }
-        logger.info("MAC Add file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp) + ", $recordCounter]")
-        return macAddBulkFile
-    }
-
-    private fun prepareCustomerAssetClassCache(): Map<String, Map<String, List<String>>> {
-        val cacheMap = mutableMapOf<String, MutableMap<String, List<String>>>()
-
-        val q = entityManager.createNativeQuery(
-            "select sm.customer_nbr, sm.asset_class, string_agg(sm.service_id, ',') services " + "from asset_class_service_map sm " + "GROUP BY sm.customer_nbr, sm.asset_class "
-        )
-        q.unwrap(NativeQuery::class.java)
-            .addScalar("customer_nbr", StringType.INSTANCE)
-            .addScalar("asset_class", StringType.INSTANCE)
-            .addScalar("services", StringType.INSTANCE)
-
-        scrollableResults(q).use { results ->
-            while (results.next()) {
-                val customerNbr = results.getString(0)
-                val assetClass = results.getString(1)
-                val services = results.getString(2).splitToList(",").distinct()
-                val assetClassServicesMap = cacheMap[customerNbr] ?: mutableMapOf()
-                assetClassServicesMap[assetClass] = services
-                cacheMap[customerNbr] = assetClassServicesMap
-            }
-        }
-        return cacheMap
-    }
-
-    private val macAddHeaderArray = arrayOf(
+    protected val macAddHeaderArray = arrayOf(
         "Row #",
         "Transaction Type",
         "Country Code",
@@ -373,5 +259,213 @@ open class MacAddBulkExporter(
         "Results",
         "Transaction Status"
     )
+}
+
+open class MacAddBulkExporterImpl(
+    private val ncrRpcConnection: CordaRPCConnection
+) : MacAddBulkExporter() {
+
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    @Transactional
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+        logger.info("Processing MacAddBulkExport")
+        val startTimeStamp = System.currentTimeMillis()
+        val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
+        macAddBulkFile.createNewFile()
+        var recordCounter = 0
+        macAddBulkFile.bufferedWriter().use { outBufferedWriter ->
+            CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+                csvPrinter.printRecord((1..macAddHeaderArray.size).toList())
+                csvPrinter.printRecord("Add", "Date", LocalDateTime.now())
+                csvPrinter.printRecord(*macAddHeaderArray)
+
+                var pageNumber = 1
+                val pageSize = 100
+                do {
+                    val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
+
+                    val flow: FlowHandle<FlowResult<Vault.Page<ContractState>>> =
+                        ncrRpcConnection.proxy.startFlowDynamic(
+                            ContractQueryFlows.ListContractsByFilters::class.java, emptyMap<String, String>(), pageSpec
+                        )
+
+                    val flowResult = flow.returnValue.getOrThrow()
+                    if (flowResult.code == StatusCode.SUCCESS.code) {
+                        flowResult.result?.states?.forEach { stateRef ->
+                            val contractState = stateRef.state.data
+                            val contractNbr = contractState.contractNbr
+                            val contractModifier = contractState.contractModifier
+                            val assets = contractState.assets
+                            val itemInstanceNbrList = assets.map { contractAsset ->
+                                contractAsset.itemInstanceNbr
+                            }
+
+                            val assetFlow: FlowHandle<FlowResult<List<AssetState>>> =
+                                ncrRpcConnection.proxy.startFlowDynamic(
+                                    AssetQueryFlows.GetAssetByItemInstanceNbrList::class.java, itemInstanceNbrList
+                                )
+
+                            val assetFlowResult = assetFlow.returnValue.getOrThrow()
+                            if (assetFlowResult.code == StatusCode.SUCCESS.code && assetFlowResult.result != null) {
+                                val assetStates = assetFlowResult.result
+                                assetStates?.forEach { assetState ->
+                                    if (assetState.addedServices.isNotEmpty()
+                                        && assetState.contracts.isNotEmpty()
+                                        && assetState.contracts.any {
+                                            it.contractNbr == contractNbr && it.contractModifier == contractModifier
+                                        }) {
+                                        assetState.addedServices.forEach { service ->
+                                            ++recordCounter
+                                            val recordExportedArray = arrayOf(
+                                                recordCounter.toString(),  //Record counter
+                                                "A", //Transaction Type - Add
+                                                "", //Country
+                                                "", //Add Level
+                                                contractState.customerId,
+                                                contractState.contractNbr,
+                                                contractState.contractModifier,
+                                                "", //Service Line Number
+                                                service, //Service Name *,
+                                                "", // PO Number
+                                                "", // Bill To Number
+                                                assetState.siteId.toString()
+                                            ).plus(Array(184) { "" })
+                                                .plus(arrayOf(assetState.serialNbr ?: "", //Serial Number
+                                                    assetState.itemInstanceNbr, //Item Instance Number,
+                                                    "", //PO Number
+                                                    "", // Start Date
+                                                    assetState.endDate?.let {
+                                                        DateTimeFormatter.ofPattern("dd-MMM-yy").format(it)
+                                                    } ?: "")).plus(Array(26) { "" })
+                                            csvPrinter.printRecord(*recordExportedArray)
+                                        }
+                                    }
+                                }
+                            }
+                            csvPrinter.flush()
+                        }
+                    } else {
+                        throw DataIntegrityViolationException(
+                            "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
+                        )
+                    }
+                    pageNumber++
+                } while ((pageSpec.pageSize * (pageNumber - 1)) <= (flowResult.result?.totalStatesAvailable ?: 0L))
+            }
+        }
+        logger.info("MAC Add file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp) + ", $recordCounter]")
+        return macAddBulkFile
+    }
+
+}
+
+open class StubMacAddBulkExporterImpl(
+    private val entityManager: EntityManager
+) : MacAddBulkExporter() {
+
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    @Transactional
+    override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
+        logger.info("Processing MacAddBulkExport")
+        val startTimeStamp = System.currentTimeMillis()
+        val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
+        macAddBulkFile.createNewFile()
+        val customerAssetClassServicesCache = prepareCustomerAssetClassCache()
+        var recordCounter = 0
+        macAddBulkFile.bufferedWriter().use { outBufferedWriter ->
+            CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+                csvPrinter.printRecord((1..macAddHeaderArray.size).toList())
+                csvPrinter.printRecord("Add", "Date", LocalDateTime.now())
+                csvPrinter.printRecord(*macAddHeaderArray)
+
+                val q = entityManager.createNativeQuery(
+                    StringBuilder().append("select contract.contract_nbr, contract.contract_modifier, customer.customer_nbr, ")
+                        .append("ast.item_instance, ast.asset_class, ast.serial_nbr, ast.product_id, ")
+                        .append("serv.service_nbr, site.ncr_site_id, site.country, coat.end_date ")
+                        .append("from contracts contract, contract_assets coat, assets ast, services serv, sites site, customers customer ")
+                        .append("where contract.id = coat.contract_id ")
+                        .append("AND coat.asset_id = ast.id AND serv.contract_id = contract.id ")
+                        .append("AND customer.id = ast.customer_id AND site.id = ast.site_id ")
+                        .append("GROUP BY contract.contract_nbr, contract.contract_modifier, customer.customer_nbr, ast.item_instance, ast.asset_class, ast.serial_nbr, ast.product_id,  serv.service_nbr, site.ncr_site_id, site.country, coat.end_date ")
+                        .append("ORDER BY contract.contract_nbr, contract.contract_modifier, ast.item_instance, serv.service_nbr")
+                        .toString()
+                )
+
+                q.unwrap(NativeQuery::class.java).addScalar("contract_nbr", StringType.INSTANCE)
+                    .addScalar("contract_modifier", StringType.INSTANCE).addScalar("customer_nbr", StringType.INSTANCE)
+                    .addScalar("item_instance", StringType.INSTANCE).addScalar("asset_class", StringType.INSTANCE)
+                    .addScalar("serial_nbr", StringType.INSTANCE).addScalar("product_id", StringType.INSTANCE)
+                    .addScalar("service_nbr", StringType.INSTANCE).addScalar("ncr_site_id", StringType.INSTANCE)
+                    .addScalar("country", StringType.INSTANCE).addScalar("end_date", LocalDateType.INSTANCE)
+
+                scrollableResults(q, 500).use { results ->
+                    while (results.next()) {
+                        val contractNbr = results.getString(0)
+                        val contractModifier = results.getString(1)
+                        val customerNbr = results.getString(2)
+                        val itemInstance = results.getString(3)
+                        val assetClass = results.getString(4)
+                        val serialNbr = results.getString(5)
+                        val serviceNbr = results.getString(7)
+                        val ncrSiteId = results.getString(8)
+                        val endDate = results.get(10) as LocalDate
+
+                        val serviceList = customerAssetClassServicesCache[customerNbr]?.get(assetClass)
+                        if (serviceList.isNullOrEmpty() || serviceList!!.contains(serviceNbr)) {
+                            val recordExportedArray = arrayOf<String>(
+                                (++recordCounter).toString(),  //Record counter
+                                "A", //Transaction Type - Add
+                                "", //Country
+                                "", //Add Level
+                                customerNbr, contractNbr, contractModifier, "", //Service Line Number
+                                serviceNbr, //Service Name *,
+                                "", // PO Number
+                                "", // Bill To Number
+                                ncrSiteId
+                            ).plus(Array(184) { "" }).plus(arrayOf<String>(serialNbr, //Serial Number
+                                itemInstance, //Item Instance Number,
+                                "", //PO Number
+                                "", // Start Date
+                                endDate?.let {
+                                    DateTimeFormatter.ofPattern("dd-MMM-yy").format(it)
+                                } ?: "")).plus(Array(26) { "" })
+
+                            csvPrinter.printRecord(*recordExportedArray)
+                        }
+
+                        if (results.rowNumber % 50 == 0) {
+                            csvPrinter.flush()
+                        }
+                    }
+                }
+            }
+        }
+        logger.info("MAC Add file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp) + ", $recordCounter]")
+        return macAddBulkFile
+    }
+
+    private fun prepareCustomerAssetClassCache(): Map<String, Map<String, List<String>>> {
+        val cacheMap = mutableMapOf<String, MutableMap<String, List<String>>>()
+
+        val q = entityManager.createNativeQuery(
+            "select sm.customer_nbr, sm.asset_class, string_agg(sm.service_id, ',') services " + "from asset_class_service_map sm " + "GROUP BY sm.customer_nbr, sm.asset_class "
+        )
+        q.unwrap(NativeQuery::class.java).addScalar("customer_nbr", StringType.INSTANCE)
+            .addScalar("asset_class", StringType.INSTANCE).addScalar("services", StringType.INSTANCE)
+
+        scrollableResults(q).use { results ->
+            while (results.next()) {
+                val customerNbr = results.getString(0)
+                val assetClass = results.getString(1)
+                val services = results.getString(2).splitToList(",").distinct()
+                val assetClassServicesMap = cacheMap[customerNbr] ?: mutableMapOf()
+                assetClassServicesMap[assetClass] = services
+                cacheMap[customerNbr] = assetClassServicesMap
+            }
+        }
+        return cacheMap
+    }
 
 }
