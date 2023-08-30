@@ -58,10 +58,10 @@ open class CordaConfig {
 
     @Bean
     open fun macAddBulkExporter(
-        @Autowired entityManager: EntityManager
-    ): StubMacAddBulkExporterImpl {
-        return StubMacAddBulkExporterImpl(
-            entityManager
+        @Autowired nodeRPCConnection: NodeRPCConnection
+    ): MacAddBulkExporterImpl {
+        return MacAddBulkExporterImpl(
+            nodeRPCConnection.ncrRpcConnection
         )
     }
 

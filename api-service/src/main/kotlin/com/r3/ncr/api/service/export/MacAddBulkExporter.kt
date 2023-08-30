@@ -2,17 +2,13 @@ package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.splitToList
-import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.StatusCode
-import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
-import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
+import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
-import com.r3.ncr.cordapp.states.contract.ContractState
 import net.corda.client.rpc.CordaRPCConnection
-import net.corda.core.messaging.FlowHandle
-import net.corda.core.node.services.Vault
 import net.corda.core.node.services.vault.PageSpecification
-import net.corda.core.utilities.getOrThrow
+import net.corda.core.node.services.vault.QueryCriteria
+import net.corda.core.node.services.vault.Sort
+import net.corda.core.node.services.vault.SortAttribute
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.hibernate.query.NativeQuery
@@ -285,73 +281,59 @@ open class MacAddBulkExporterImpl(
                 do {
                     val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
 
-                    val flow: FlowHandle<FlowResult<Vault.Page<ContractState>>> =
-                        ncrRpcConnection.proxy.startFlowDynamic(
-                            ContractQueryFlows.ListContractsByFilters::class.java, emptyMap<String, String>(), pageSpec
-                        )
-
-                    val flowResult = flow.returnValue.getOrThrow()
-                    if (flowResult.code == StatusCode.SUCCESS.code) {
-                        flowResult.result?.states?.forEach { stateRef ->
-                            val contractState = stateRef.state.data
-                            val contractNbr = contractState.contractNbr
-                            val contractModifier = contractState.contractModifier
-                            val assets = contractState.assets
-                            val itemInstanceNbrList = assets.map { contractAsset ->
-                                contractAsset.itemInstanceNbr
-                            }
-
-                            val assetFlow: FlowHandle<FlowResult<List<AssetState>>> =
-                                ncrRpcConnection.proxy.startFlowDynamic(
-                                    AssetQueryFlows.GetAssetByItemInstanceNbrList::class.java, itemInstanceNbrList
+                    val pageResult = ncrRpcConnection.proxy.vaultQueryBy(
+                        criteria = QueryCriteria.VaultQueryCriteria(),
+                        paging = pageSpec,
+                        contractStateType = AssetState::class.java,
+                        sorting = Sort(
+                            listOf(
+                                Sort.SortColumn(
+                                    sortAttribute = SortAttribute.Custom(
+                                        NcrSchemaV1.PersistentAsset::class.java,
+                                        NcrSchemaV1.PersistentAsset::contracts.name
+                                    ), direction = Sort.Direction.ASC
                                 )
+                            )
+                        )
+                    )
 
-                            val assetFlowResult = assetFlow.returnValue.getOrThrow()
-                            if (assetFlowResult.code == StatusCode.SUCCESS.code && assetFlowResult.result != null) {
-                                val assetStates = assetFlowResult.result
-                                assetStates?.forEach { assetState ->
-                                    if (assetState.addedServices.isNotEmpty()
-                                        && assetState.contracts.isNotEmpty()
-                                        && assetState.contracts.any {
-                                            it.contractNbr == contractNbr && it.contractModifier == contractModifier
-                                        }) {
-                                        assetState.addedServices.forEach { service ->
-                                            ++recordCounter
-                                            val recordExportedArray = arrayOf(
-                                                recordCounter.toString(),  //Record counter
-                                                "A", //Transaction Type - Add
-                                                "", //Country
-                                                "", //Add Level
-                                                contractState.customerId,
-                                                contractState.contractNbr,
-                                                contractState.contractModifier,
-                                                "", //Service Line Number
-                                                service, //Service Name *,
-                                                "", // PO Number
-                                                "", // Bill To Number
-                                                assetState.siteId.toString()
-                                            ).plus(Array(184) { "" })
-                                                .plus(arrayOf(assetState.serialNbr ?: "", //Serial Number
-                                                    assetState.itemInstanceNbr, //Item Instance Number,
-                                                    "", //PO Number
-                                                    "", // Start Date
-                                                    assetState.endDate?.let {
-                                                        DateTimeFormatter.ofPattern("dd-MMM-yy").format(it)
-                                                    } ?: "")).plus(Array(26) { "" })
-                                            csvPrinter.printRecord(*recordExportedArray)
-                                        }
-                                    }
+                    pageResult.states.forEach { stateRef ->
+                        val assetState = stateRef.state.data
+                        if (assetState.contracts.isNotEmpty()) {
+                            val contractUniqueId = assetState.contracts[0]
+                            assetState.addedServices.forEach { service ->
+                                val recordExportedArray = arrayOf(
+                                    (++recordCounter).toString(),  //Record counter
+                                    "A", //Transaction Type - Add
+                                    "", //Country
+                                    "", //Add Level
+                                    assetState.customerId,
+                                    contractUniqueId.contractNbr,
+                                    contractUniqueId.contractModifier,
+                                    "", //Service Line Number
+                                    service, //Service Name *,
+                                    "", // PO Number
+                                    "", // Bill To Number
+                                    assetState.siteId.toString()
+                                ).plus(Array(184) { "" }).plus(arrayOf(assetState.serialNbr ?: "", //Serial Number
+                                    assetState.itemInstanceNbr, //Item Instance Number,
+                                    "", //PO Number
+                                    "", // Start Date
+                                    assetState.endDate?.let {
+                                        DateTimeFormatter.ofPattern("dd-MMM-yy").format(it)
+                                    } ?: "")).plus(Array(26) { "" })
+
+                                csvPrinter.printRecord(*recordExportedArray)
+
+                                if (recordCounter % 50 == 0) {
+                                    csvPrinter.flush()
                                 }
                             }
-                            csvPrinter.flush()
                         }
-                    } else {
-                        throw DataIntegrityViolationException(
-                            "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
-                        )
+                        csvPrinter.flush()
                     }
                     pageNumber++
-                } while ((pageSpec.pageSize * (pageNumber - 1)) <= (flowResult.result?.totalStatesAvailable ?: 0L))
+                } while ((pageSpec.pageSize * (pageNumber - 1)) <= (pageResult.totalStatesAvailable))
             }
         }
         logger.info("MAC Add file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp) + ", $recordCounter]")

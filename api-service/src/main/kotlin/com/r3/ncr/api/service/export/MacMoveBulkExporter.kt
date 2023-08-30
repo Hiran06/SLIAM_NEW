@@ -94,7 +94,9 @@ open class MacMoveBulkExporterImpl(
                                     ""  // Transaction Status
                                 )
                             )
-                            csvPrinter.flush()
+                            if (recordCounter % 50 == 0) {
+                                csvPrinter.flush()
+                            }
                         }
                     } else {
                         throw DataIntegrityViolationException(
@@ -103,6 +105,8 @@ open class MacMoveBulkExporterImpl(
                     }
                     pageNumber++
                 } while ((pageSpec.pageSize * (pageNumber - 1)) <= (flowResult.result?.totalStatesAvailable ?: 0L))
+
+                csvPrinter.flush()
             }
         }
         logger.info("MAC Move file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp) + ", $recordCounter]")
