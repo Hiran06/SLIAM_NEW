@@ -62,12 +62,6 @@ fun AssetState.toAssetDto(): AssetDto =
                 added = addedServices.contains(it),
                 removed = removedServices.contains(it)
             )
-        } + removedServices.map {
-            EntitlementDto(
-                serviceNbr = it,
-                autoUpdate = autoUpdated,
-                removed = true
-            )
         },
         addedServices = addedServices,
         removedServices = removedServices,

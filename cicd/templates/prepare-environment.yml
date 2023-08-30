@@ -23,7 +23,7 @@ steps:
         AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE=fs-${{ parameters.PROJECT }}-cordapps
         AZ_STORAGE_ACCOUNT_UI_SHARE=fs-${{ parameters.PROJECT }}-ui
         VERSION=`./gradlew properties -q | grep ^version: | awk '{print $2}'` ;
-        AGENT_IP_ADDRESS=$(curl ipconfig.io -4)
+        AGENT_IP_ADDRESS=$(curl ipinfo.io/ip)
 
         echo "Container registry: $AZ_ACR"
         echo "Network Security Group Bastion: $AZ_NETWORK_SECURITY_GROUP_BASTION"

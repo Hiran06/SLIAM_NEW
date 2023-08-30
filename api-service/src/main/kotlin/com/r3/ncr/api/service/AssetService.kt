@@ -400,9 +400,9 @@ class AssetServiceImpl(
             ncrRpcConnection.proxy.startFlowDynamic(AssetIssueUpdateFlow.Initiator::class.java, assetData)
         val flowResult = flow.returnValue.get()
         val assetState = flowResult.result
-        val updatedAsset = assetState?.let {
-            val latestActiveContract = if (!assetState.contracts.isNullOrEmpty()) {
-                val contractUniqueId = assetState.contracts[0]
+        val updatedAsset = assetState?.let { state ->
+            val latestActiveContract = if (!state.contracts.isNullOrEmpty()) {
+                val contractUniqueId = state.contracts[0]
                 contractRepository.findByContractNbrAndContractModifier(
                     contractUniqueId.contractNbr,
                     contractUniqueId.contractModifier
@@ -410,17 +410,17 @@ class AssetServiceImpl(
             } else null
 
             modifiedAsset.copy(
-                id = assetState.assetId.toString(),
-                ledgerId = assetState.linearId.id.toString(),
-                status = assetState.status,
+                id = state.assetId.toString(),
+                ledgerId = state.linearId.id.toString(),
+                status = state.status,
                 latestActiveContract = latestActiveContract,
-                previousSiteNbr = assetState.previousSiteNbr,
-                previousCustomerNbr = assetState.previousCustomerNbr,
+                previousSiteNbr = state.previousSiteNbr,
+                previousCustomerNbr = state.previousCustomerNbr,
                 updatedAt = LocalDateTime.now(),
-                lastScannedTimeStamp = assetState.lastScannedTimeStamp,
-                scanLatitude = assetState.scanLatitude,
-                scanLongitude = assetState.scanLongitude,
-                locationVerificationStatus = assetState.locationVerificationStatus
+                lastScannedTimeStamp = state.lastScannedTimeStamp,
+                scanLatitude = state.scanLatitude,
+                scanLongitude = state.scanLongitude,
+                locationVerificationStatus = state.locationVerificationStatus
             )
         }
             ?: throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: No AssetState returned from on-ledger. " + flowResult.msg + " " + flowResult.e?.formatMessage())
@@ -497,7 +497,9 @@ class AssetServiceImpl(
                     locationVerificationStatus = locationUpdateData.locationVerificationStatus,
                     scanLatitude = locationUpdateData.scanLatitude,
                     scanLongitude = locationUpdateData.scanLongitude,
-                    newLocationScan = false
+                    newLocationScan = false,
+                    previousSiteNbr = assetOptional.get().site?.ncrSiteId,
+                    previousCustomerNbr = assetOptional.get().customer?.customerNbr
                 )
             onLedgerAssetCreateUpdate(
                 modifiedAsset.toAssetData(isServiceUpdate = false, isContractUpdate = false),
@@ -992,7 +994,10 @@ class StubAssetService(
 
                 if (contractUpdated) {
                     assetHistoryDto = assetHistoryDto.copy(
-                        contracts = assetData.contracts.distinct()
+                        contracts = assetData.contracts.distinct(),
+                        services = assetData.services.distinct(),
+                        addedServices = emptyList(),
+                        removedServices = emptyList()
                     )
                 }
             }
