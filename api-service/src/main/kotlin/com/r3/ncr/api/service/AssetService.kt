@@ -413,6 +413,7 @@ class AssetServiceImpl(
                 id = state.assetId.toString(),
                 ledgerId = state.linearId.id.toString(),
                 status = state.status,
+                requireContract = latestActiveContract == null,
                 latestActiveContract = latestActiveContract,
                 previousSiteNbr = state.previousSiteNbr,
                 previousCustomerNbr = state.previousCustomerNbr,

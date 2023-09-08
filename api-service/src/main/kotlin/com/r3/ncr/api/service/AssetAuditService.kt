@@ -120,8 +120,6 @@ class AssetAuditServiceImpl(
                 } else {
                     logger.warn("No ContractAsset detected(AssetId, ContractId) : ($assetId, $activeContractId)")
                 }
-            } else {
-                markAssetForNewContractRequirement(assetId)
             }
         } catch (e: Exception) {
             logger.error("Something went wrong with Asset Id: $assetId", e)
@@ -178,6 +176,8 @@ class AssetAuditServiceImpl(
                         )
                         activeContract = newActiveContract.toContractDto()
                     }
+                } else {
+                    markAssetForNewContractRequirement(assetId)
                 }
             }
             return activeContract?.id
@@ -434,7 +434,7 @@ class AssetAuditServiceImpl(
         for (attribute in MandatoryAssetAttribute.values().toList()) {
             val propertyValue: Any? = readInstanceProperty(asset, attribute.entityProperty)
 
-            if (propertyValue == null) {
+            if (propertyValue == null || (propertyValue is List<*> && propertyValue.isEmpty())) {
                 missingAttribute.add(attribute.name)
             } else if (propertyValue is String) {
                 if (propertyValue.isBlank()) missingAttribute.add(attribute.name)

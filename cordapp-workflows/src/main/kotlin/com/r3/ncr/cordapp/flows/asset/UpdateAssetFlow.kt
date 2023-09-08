@@ -119,6 +119,15 @@ object UpdateAssetFlow {
                     } else outputAssetState
                 }
 
+                if (contractUpdated) {
+                    outputAssetState = outputAssetState.copy(
+                        contracts = assetData.contracts.distinct(),
+                        services = assetData.services.distinct(),
+                        addedServices = emptyList(),
+                        removedServices = emptyList()
+                    )
+                }
+
                 if (serviceUpdated) {
                     outputAssetState = outputAssetState.copy(
                         services = assetData.services.distinct()
@@ -135,15 +144,6 @@ object UpdateAssetFlow {
                         )
                     }
 
-                }
-
-                if (contractUpdated) {
-                    outputAssetState = outputAssetState.copy(
-                        contracts = assetData.contracts.distinct(),
-                        services = assetData.services.distinct(),
-                        addedServices = emptyList(),
-                        removedServices = emptyList()
-                    )
                 }
             }
 
