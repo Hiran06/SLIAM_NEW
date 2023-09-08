@@ -11,7 +11,6 @@ import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.service.FileUploadLogService
-import com.r3.ncr.api.service.support.CachingService
 import org.apache.commons.io.FilenameUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -44,8 +43,7 @@ import java.util.*
 open class ImportExportController(
     private val fileUploadLogService: FileUploadLogService,
     private val fileUploadLogRepository: FileUploadLogRepository,
-    private val publisher: EventPublisher,
-    private val cachingService: CachingService
+    private val publisher: EventPublisher
 ) {
 
     val logger: Logger = LoggerFactory.getLogger(ImportExportController::class.java)
@@ -447,7 +445,6 @@ open class ImportExportController(
             )
         )
         publisher.publishExportEvent(saveFile.id.toString(), importType)
-        cachingService.purgeAllCache()
 
         return ResponseEntity(
             ImportExecutionResponse(

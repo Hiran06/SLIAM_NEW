@@ -2,6 +2,7 @@ package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.splitToList
+import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
 import net.corda.client.rpc.CordaRPCConnection
@@ -248,7 +249,7 @@ abstract class MacAddBulkExporter : BaseBulkExporter() {
         "SubLine DFF12",
         "SubLine Term/Reason Code",
         "Service Order ID *",
-        "",
+        "Column6",
         "Services OM Order/Line",
         "Invoice Text",
         "Annual Net Price *",
@@ -258,7 +259,8 @@ abstract class MacAddBulkExporter : BaseBulkExporter() {
 }
 
 open class MacAddBulkExporterImpl(
-    private val ncrRpcConnection: CordaRPCConnection
+    private val ncrRpcConnection: CordaRPCConnection,
+    private val cachingService: CachingService
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -299,29 +301,63 @@ open class MacAddBulkExporterImpl(
 
                     pageResult.states.forEach { stateRef ->
                         val assetState = stateRef.state.data
+                        val assetClassServiceMap =
+                            assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
                         if (assetState.contracts.isNotEmpty()) {
                             val contractUniqueId = assetState.contracts[0]
                             assetState.addedServices.forEach { service ->
+                                val assetClassServiceData =
+                                    assetClassServiceMap?.get(assetState.assetClass + "_" + service)
                                 val recordExportedArray = arrayOf(
                                     (++recordCounter).toString(),  //Record counter
                                     "A", //Transaction Type - Add
                                     "", //Country
-                                    "", //Add Level
-                                    assetState.customerId,
-                                    contractUniqueId.contractNbr,
-                                    contractUniqueId.contractModifier,
+                                    "L", //Add Level
+                                    assetState.customerId, //Customer nbr
+                                    contractUniqueId.contractNbr, //Contract Nbr
+                                    contractUniqueId.contractModifier, //Contract Modifier
                                     "", //Service Line Number
                                     service, //Service Name *,
                                     "", // PO Number
                                     "", // Bill To Number
-                                    assetState.siteId.toString()
-                                ).plus(Array(184) { "" }).plus(arrayOf(assetState.serialNbr ?: "", //Serial Number
-                                    assetState.itemInstanceNbr, //Item Instance Number,
-                                    "", //PO Number
-                                    "", // Start Date
-                                    assetState.endDate?.let {
-                                        DateTimeFormatter.ofPattern("dd-MMM-yy").format(it)
-                                    } ?: "")).plus(Array(26) { "" })
+                                    assetState.siteId.toString() //Ship To
+                                )
+                                    .plus(Array(30) { "" })
+                                    .plus(
+                                        arrayOf(
+                                            "N", //Default Coverage
+                                            assetClassServiceData?.coverage ?: "" //Coverage Name
+                                        )
+                                    )
+                                    .plus(Array(150) { "" })
+                                    .plus(arrayOf(
+                                        "Product", //Covered Level *
+                                        assetState.productId, //Covered Name *
+                                        assetState.serialNbr ?: "", //Serial Number
+                                        assetState.itemInstanceNbr, //Item Instance Number,
+                                        "", //PO Number
+                                        "", // Updated Date
+                                        "",
+                                        "Y", // Put Contract on QA Hold?
+                                        "Y", // Perform QA Check?
+                                        "N", // Put Contract on Hold?
+                                        "",  //Hold Reason
+                                        "", //Suspend Credits
+                                        "Full Duration" //Renewal Type5
+                                    )
+                                    )
+                                    .plus(Array(13) { "" })
+                                    .plus(
+                                        arrayOf(
+                                            "10001-1", //Service Order ID *
+                                            "", //Column6
+                                            "", //Services OM Order/Line
+                                            "", //Invoice Text7
+                                            assetClassServiceData?.annualRate ?: "", //Annual Net Price *
+                                            "", //Results
+                                            "" //Transaction Status
+                                        )
+                                    )
 
                                 csvPrinter.printRecord(*recordExportedArray)
 

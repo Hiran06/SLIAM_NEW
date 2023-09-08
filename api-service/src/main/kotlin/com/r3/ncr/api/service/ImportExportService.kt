@@ -27,6 +27,7 @@ interface ImportExportService {
 
 @Service
 class ImportExportServiceImpl(
+    private val cachingService: CachingService,
     private val customerSiteDataBulkImporter: CustomerSiteDataBulkImporter,
     private val assetInstallBaseExtractBulkImporter: AssetInstallBaseExtractBulkImporter,
     private val mcnExtractBulkImporter: McnExtractBulkImporter,
@@ -79,19 +80,23 @@ class ImportExportServiceImpl(
         baseFileLocation: String,
         fileIdentifier: String
     ): File {
-        return when (uploadType) {
-            FileType.complete_extract -> {
-                completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier)
-            }
+        return try {
+            when (uploadType) {
+                FileType.complete_extract -> {
+                    completeBulkExporter.processExportFile(baseFileLocation, fileIdentifier)
+                }
 
-            FileType.new_scan_site_report -> {
-                unknownSiteReportExporter.processExportFile(baseFileLocation, fileIdentifier)
-            }
+                FileType.new_scan_site_report -> {
+                    unknownSiteReportExporter.processExportFile(baseFileLocation, fileIdentifier)
+                }
 
-            else -> {
-                logger.info("Unknown file type")
-                throw IllegalStateException("Unknown file type")
+                else -> {
+                    logger.info("Unknown file type")
+                    throw IllegalStateException("Unknown file type")
+                }
             }
+        } finally {
+            cachingService.purgeAllCache()
         }
     }
 
