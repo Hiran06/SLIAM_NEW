@@ -140,7 +140,7 @@ steps:
       export PGPORT=$(PGPORT)
       export PGUSER=$(PGUSER)
       export PGPASSWORD=$(PGPASSWORD)
-      export PGDATABASE='${{ parameters.corda_env }}-api-service'
+      export PGDATABASE='${{ parameters.corda_env }}_api_service_db'
       export DB_SCHEMA_NAME=${{ parameters.db_schema_name }}
       export OUTPUT_SQL_FILE_NAME='clean_${PGDATABASE}_db.sql'
 

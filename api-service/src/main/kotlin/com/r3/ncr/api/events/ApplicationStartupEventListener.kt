@@ -162,7 +162,7 @@ class ApplicationStartupEventListener(
         }
 
         val inProgressFileLogs = fileUploadLogRepository.findByProgressStatus(FileUploadStatus.InProgress)
-        if(inQueuedFileLogs.isNotEmpty()){
+        if(inProgressFileLogs.isNotEmpty()){
             fileUploadLogRepository.updateProgressStatusByLogIds(inProgressFileLogs.map { it.id!! }, FileUploadStatus.Aborted)
         }
     }

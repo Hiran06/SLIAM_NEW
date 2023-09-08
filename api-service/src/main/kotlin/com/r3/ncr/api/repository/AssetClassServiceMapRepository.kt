@@ -15,5 +15,7 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
 
     fun countByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): Int
 
+    fun findByCustomerNbr(customerNbr: String): List<AssetClassServiceMap>
+
 }
 

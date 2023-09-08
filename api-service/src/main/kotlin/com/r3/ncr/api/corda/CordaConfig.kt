@@ -3,6 +3,7 @@ package com.r3.ncr.api.corda
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import com.r3.ncr.api.service.export.*
+import com.r3.ncr.api.service.support.CachingService
 import net.corda.client.rpc.CordaRPCConnection
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.context.annotation.Bean
@@ -58,10 +59,12 @@ open class CordaConfig {
 
     @Bean
     open fun macAddBulkExporter(
-        @Autowired nodeRPCConnection: NodeRPCConnection
+        @Autowired nodeRPCConnection: NodeRPCConnection,
+        @Autowired cachingService: CachingService
     ): MacAddBulkExporterImpl {
         return MacAddBulkExporterImpl(
-            nodeRPCConnection.ncrRpcConnection
+            nodeRPCConnection.ncrRpcConnection,
+            cachingService
         )
     }
 
