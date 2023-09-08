@@ -174,48 +174,51 @@ class ContractServiceImpl(
 
     private fun updateOnLedgerAssetServiceContract(
         contract: Contract,
-        assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
+        assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
     ) {
-        if(assetEntitlementsMap.keys.isNotEmpty()){
-            val assetIds = assetRepository.findIdByItemInstancesNotInAndContract(assetEntitlementsMap.keys, contract.id!!)
-            if(!assetIds.isNullOrEmpty()){
-                assetRepository.deAssociateAssetContract(assetIds)
+        if(assetEntitlementsMap.isNotEmpty()){
+            logger.info("Update onLedger Asset Service Contract: ${contract.contractNbr} - ${contract.contractModifier}")
+            if(assetEntitlementsMap.keys.isNotEmpty()){
+                val assetIds = assetRepository.findIdByItemInstancesNotInAndContract(assetEntitlementsMap.keys, contract.id!!)
+                if(!assetIds.isNullOrEmpty()){
+                    assetRepository.deAssociateAssetContract(assetIds)
+                }
             }
-        }
 
-        //Persist Asset entitlements and update the Active Contract if new active Contract discovered
-        assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
-            var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!
-            asset = asset.copy(
-                entitlements = entitlements,
-                updatedBy = contract.updatedBy,
-                updatedAt = contract.updatedAt,
-                fileId = contract.fileId
-            )
-
-            if (contract.status == ContractStatus.ACTIVE) {
-                logger.info("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
+            //Persist Asset entitlements and update the Active Contract if new active Contract discovered
+            assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
+                var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!
                 asset = asset.copy(
-                    latestActiveContract = contract,
-                    requireContract = false,
-                    contractUpdated = true,
-                    updateFrozen = false
+                    entitlements = entitlements,
+                    updatedBy = contract.updatedBy,
+                    updatedAt = contract.updatedAt,
+                    fileId = contract.fileId
                 )
-            } else {
-                asset = asset.copy(
-                    latestActiveContract = asset.latestActiveContract?.let {
-                        if (it.status == ContractStatus.ACTIVE) {
-                            it
-                        } else null
-                    },
-                    requireContract = false,
-                    contractUpdated = false,
-                    updateFrozen = false
+
+                if (contract.status == ContractStatus.ACTIVE) {
+                    logger.info("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
+                    asset = asset.copy(
+                        latestActiveContract = contract,
+                        requireContract = false,
+                        contractUpdated = true,
+                        updateFrozen = false
+                    )
+                } else {
+                    asset = asset.copy(
+                        latestActiveContract = asset.latestActiveContract?.let {
+                            if (it.status == ContractStatus.ACTIVE) {
+                                it
+                            } else null
+                        },
+                        requireContract = false,
+                        contractUpdated = false,
+                        updateFrozen = false
+                    )
+                }
+                assetService.onLedgerAssetCreateUpdate(
+                    asset.toAssetData(), asset
                 )
             }
-            assetService.onLedgerAssetCreateUpdate(
-                asset.toAssetData(), asset
-            )
         }
     }
 

@@ -117,6 +117,6 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("update Asset set latestActiveContract = null where id in (:assetIds)")
     fun deAssociateAssetContract(assetIds: List<String>)
 
-    @Query("select u.id from Asset u where u.requireContract = true")
+    @Query("select u.id from Asset u where u.requireContract = true and u.latestActiveContract is null")
     fun listAllContractRequiredAsset(): List<String>
 }

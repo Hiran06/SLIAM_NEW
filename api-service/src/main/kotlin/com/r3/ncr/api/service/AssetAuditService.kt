@@ -212,16 +212,26 @@ class AssetAuditServiceImpl(
     private fun executeExpiredStatusRule(contractAssets: ContractAssets) {
         val asset = assetService.getAssetById(contractAssets.assetId!!)
         if (asset.lastScannedTimeStamp != null && contractAssets.endDate?.isBefore(asset.lastScannedTimeStamp) == true) {
+            logger.info("marking asset for New contract requirement. SubLineEndDate(${contractAssets.endDate}) < ScanDate(${asset.lastScannedTimeStamp}) & Status: ${contractAssets.status} ItemInstance: ${asset.itemInstance}")
             markAssetForNewContractRequirement(contractAssets.assetId)
         }
+        val assetClassServiceMapList = getAssetClassServiceMap(contractAssets.assetId)
+        syncAssetByAssetClassServicesAndContract(
+            contractAssets.assetId, contractAssets.contractId!!, assetClassServiceMapList
+        )
         syncContractServicesByAssetClassServices(contractAssets.contractId!!)
     }
 
     private fun executeTerminateStatusRule(contractAssets: ContractAssets) {
         val asset = assetService.getAssetById(contractAssets.assetId!!)
         if (asset.lastScannedTimeStamp != null && contractAssets.endDate?.isBefore(asset.lastScannedTimeStamp) == true) {
+            logger.info("marking asset for New contract requirement. SubLineEndDate(${contractAssets.endDate}) < ScanDate(${asset.lastScannedTimeStamp}) & Status: ${contractAssets.status} ItemInstance: ${asset.itemInstance}")
             markAssetForNewContractRequirement(contractAssets.assetId)
         }
+        val assetClassServiceMapList = getAssetClassServiceMap(contractAssets.assetId)
+        syncAssetByAssetClassServicesAndContract(
+            contractAssets.assetId, contractAssets.contractId!!, assetClassServiceMapList
+        )
         syncContractServicesByAssetClassServices(contractAssets.contractId!!)
     }
 
@@ -241,6 +251,7 @@ class AssetAuditServiceImpl(
         assetId: String, contractId: String, assetClassServiceMapList: List<String>
     ) {
         val asset = assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
+        logger.info("Sync Asset Entitlements & Contract by Asset Class:(ProductId, SerialNbr) : (${asset.productId}, ${asset.serialNbr})")
         val contract = if (contractId != asset.latestActiveContract?.id) {
             contractRepository.findById(contractId)
                 .orElseThrow { error("Contract doesn't exist. ContractId: $contractId") }
