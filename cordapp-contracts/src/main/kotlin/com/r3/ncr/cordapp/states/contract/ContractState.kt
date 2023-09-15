@@ -85,21 +85,8 @@ data class ContractData(
     val contractModifier: String,
     val autoUpdated: Boolean = false,
     val customerId: String,
-    val assets: List<ContractAssetRecord> = listOf(
-        ContractAssetRecord(
-            UUID.randomUUID().toString(),
-            Random().nextInt(999999999).toString(),
-            AssetServiceStatus.ACTIVE,
-            LocalDate.now()
-        ),
-        ContractAssetRecord(
-            UUID.randomUUID().toString(),
-            Random().nextInt(999999999).toString(),
-            AssetServiceStatus.ACTIVE,
-            LocalDate.now()
-        )
-    ),
-    val services: List<String> = listOf("3144-SERV-4143", "2144-SERV-4143", "1144-SERV-4143"),
+    val assets: List<ContractAssetRecord> = emptyList(),
+    val services: List<String>,
     val evolvedBy: String
 )
 
@@ -129,5 +116,6 @@ data class ContractAssetRecord(
     val assetId: String? = null,
     val itemInstanceNbr: String? = null,
     val status: AssetServiceStatus? = null,
-    val endDate: LocalDate?
+    val startDate: LocalDate? = null,
+    val endDate: LocalDate? = null
 )

@@ -249,10 +249,7 @@ const AssetTable: React.FC<tableDataProps> = ({
       key: 'contract',
       responsive: ['xl'],
       render: (text, record) => {
-        if (record?.requireContract) {
-          return <Tag color="volcano">Require New Contract</Tag>;
-        }
-        if (record?.contracts?.length >= 1) {
+        if (record?.contracts?.length > 0) {
           return (
             <Button
               type="primary"

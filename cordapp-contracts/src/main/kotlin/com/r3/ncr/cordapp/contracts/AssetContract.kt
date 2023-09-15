@@ -24,28 +24,32 @@ class AssetContract : Contract {
             when (command.value) {
 
                 is Commands.Initialized -> {
-                    val assetState = tx.outputsOfType<AssetState>()[0]
                     requireThat {
-                        "Asset State status should be Initialized".using(assetState.status == AssetStatus.Initialized)
                         "This transaction should output at-least one state".using(tx.outputs.isNotEmpty())
-                        "This transaction should output one AssetState".using(tx.outputsOfType<AssetState>().size == 1)
+                    }
+
+                    tx.outputsOfType<AssetState>().forEach { assetOutputState ->
+                        requireThat {
+                            "Asset State status should be Initialized".using(assetOutputState.status == AssetStatus.Initialized)
+                        }
                     }
                 }
 
                 is Commands.Update -> {
-                    val assetInputState = tx.inputsOfType<AssetState>()[0]
-                    val assetOutputState = tx.outputsOfType<AssetState>()[0]
                     requireThat {
-                        "This transaction should have at-least one update".using(
-                            assetOutputState.locationUpdated || assetOutputState.serviceUpdated || assetOutputState.contractUpdated || assetOutputState.ownerUpdated || assetOutputState.otherUpdated
-                        )
-                        "Asset State status should be Updated".using(assetOutputState.status == AssetStatus.Updated)
-                        "This transaction should have one input AssetState".using(tx.inputsOfType<AssetState>().size == 1)
                         "This transaction should output at-least one AssetState".using(tx.outputs.isNotEmpty())
-                        "This transaction should output one AssetState".using(tx.outputsOfType<AssetState>().size == 1)
+                        "This transaction should have same input & output AssetState size ".using(tx.inputsOfType<AssetState>().size == tx.outputsOfType<AssetState>().size)
+                    }
+
+                    tx.outputsOfType<AssetState>().forEach { assetOutputState ->
+                        requireThat {
+                            "This transaction should have at-least one update".using(
+                                assetOutputState.locationUpdated || assetOutputState.serviceUpdated || assetOutputState.contractUpdated || assetOutputState.ownerUpdated || assetOutputState.otherUpdated
+                            )
+                            "Asset State status should be Updated".using(assetOutputState.status == AssetStatus.Updated)
+                        }
                     }
                 }
-
             }
         }
 

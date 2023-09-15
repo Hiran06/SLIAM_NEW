@@ -59,9 +59,9 @@ fun ContractRecord.toModel(
     status = enumValueOfOrNull(
         contractStatus,
         ContractStatus.OTHER
-    ),
-    startDate = contractStartDate?.toLocalDateTime()?.toLocalDate(),
-    endDate = contractEndDate?.toLocalDateTime()?.toLocalDate(),
+    )!!,
+    startDate = contractStartDate?.toLocalDateTime()?.toLocalDate()!!,
+    endDate = contractEndDate?.toLocalDateTime()?.toLocalDate()!!,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = LocalDateTime.now(),

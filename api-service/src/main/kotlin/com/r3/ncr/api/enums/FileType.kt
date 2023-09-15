@@ -7,5 +7,6 @@ enum class FileType {
     service_contract,
     AssetClassServiceMap,
     complete_extract,
-    new_scan_site_report
+    new_scan_site_report,
+    auto_rule_job
 }

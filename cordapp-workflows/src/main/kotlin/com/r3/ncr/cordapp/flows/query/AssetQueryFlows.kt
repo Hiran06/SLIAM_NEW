@@ -9,8 +9,11 @@ import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.asset.AssetState
 import net.corda.core.flows.FlowLogic
 import net.corda.core.flows.StartableByRPC
+import net.corda.core.messaging.FlowHandle
 import net.corda.core.node.services.Vault
 import net.corda.core.node.services.vault.PageSpecification
+import net.corda.core.utilities.getOrThrow
+import java.util.*
 
 object AssetQueryFlows {
     @StartableByRPC
@@ -99,7 +102,8 @@ object AssetQueryFlows {
     }
 
     @StartableByRPC
-    class GetAssetByItemInstanceNbrList(private val itemInstanceNbrList: List<String>) : FlowLogic<FlowResult<List<AssetState>>>() {
+    class GetAssetByItemInstanceNbrList(private val itemInstanceNbrList: List<String>) :
+        FlowLogic<FlowResult<List<AssetState>>>() {
         @Suspendable
         override fun call(): FlowResult<List<AssetState>> {
             val finderService = serviceHub.cordaService(AssetFinderService::class.java)
@@ -120,6 +124,28 @@ object AssetQueryFlows {
                     pageSpecification
                 )
             )
+        }
+    }
+
+    @StartableByRPC
+    class ConsolidateServiceByAssetIds(
+        private val assetsIds: List<String>
+    ) : FlowLogic<FlowResult<List<String>>>() {
+        @Suspendable
+        override fun call(): FlowResult<List<String>> {
+            val finderService = serviceHub.cordaService(AssetFinderService::class.java)
+            val services = mutableSetOf<String>()
+            var pageNumber = 1
+            val pageSize = 100
+            do {
+                val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
+                val page = finderService.consolidateServicesByAssetIds(assetsIds.map { UUID.fromString(it) }, pageSpec)
+                page.states.forEach { stateRef ->
+                    services.addAll(stateRef.state.data.services)
+                }
+                pageNumber++
+            } while ((pageSpec.pageSize * (pageNumber - 1)) <= (page.totalStatesAvailable))
+            return FlowResult.Success(services.toList())
         }
     }
 

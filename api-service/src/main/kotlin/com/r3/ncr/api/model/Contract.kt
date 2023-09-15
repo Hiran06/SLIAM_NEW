@@ -29,13 +29,13 @@ data class Contract(
 
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    val status: ContractStatus? = null,
+    val status: ContractStatus,
 
     @Column(name = "start_date")
-    val startDate: LocalDate? = null,
+    val startDate: LocalDate,
 
     @Column(name = "end_date")
-    val endDate: LocalDate? = null,
+    val endDate: LocalDate,
 
     @Column(name = "created_by")
     val createdBy: String = "0",

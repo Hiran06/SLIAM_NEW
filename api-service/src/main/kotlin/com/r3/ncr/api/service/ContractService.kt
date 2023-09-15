@@ -1,7 +1,6 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.*
-import com.r3.ncr.api.config.SYSTEM_USER
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isNullOrEmpty
@@ -29,6 +28,7 @@ import net.corda.core.node.services.vault.PageSpecification
 import net.corda.core.utilities.getOrThrow
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
@@ -41,8 +41,7 @@ interface ContractService {
     fun getContractById(contractId: String): ContractDto
     fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto>
     fun onLedgerContractCreateUpdate(
-        contract: Contract,
-        assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
+        contract: Contract, assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
     ): ContractIdentifier
 
     fun listActivityHistoryByContract(
@@ -56,7 +55,8 @@ class ContractServiceImpl(
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
     private val ncrRpcConnection: CordaRPCConnection,
-    private val assetService: AssetService
+    private val assetService: AssetService,
+    private val assetFlowBatchCount: Int
 ) : ContractService {
 
     companion object {
@@ -72,11 +72,12 @@ class ContractServiceImpl(
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
 
-            val contractDto = flowResult.result!!.customerId.let { customerNbr ->
-                val customer = customerRepository.findByCustomerNbr(customerNbr)
-                flowResult.result!!.toContractDto().copy(customer = customer?.toCustomerDto())
+            val customerDto = flowResult.result!!.customerId.let { customerNbr ->
+                customerRepository.findByCustomerNbr(customerNbr)?.toCustomerDto()
             }
 
+            val contractDto = flowResult.result!!.toContractDto().copy(customer = customerDto)
+            flowResult.result?.assets
             contractRepository.findByContractNbrAndContractModifier(
                 contractDto.contractNbr!!, contractDto.contractModifier!!
             )?.let { contract ->
@@ -111,23 +112,12 @@ class ContractServiceImpl(
     }
 
     override fun onLedgerContractCreateUpdate(
-        contract: Contract,
-        assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
+        contract: Contract, assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
     ): ContractIdentifier {
-        val updatedContractAssets = if (contract.assets.isNotEmpty()) {
-            val assetIdItemInstanceMap =
-                assetRepository.findIdAndItemInstanceByIds(contract.assets.mapNotNull { it.assetId })
-                    .associateBy({ it[0] as String }, { it[1] as String })
-            contract.assets.map { contractAssets ->
-                contractAssets.copy(
-                    itemInstanceNbr = assetIdItemInstanceMap[contractAssets.assetId]
-                )
-            }.toMutableSet()
-        } else contract.assets
+        logger.info("inside onLedgerContractCreateUpdate(): ${contract.contractNbr}-${contract.contractModifier} #AutoUpdated: ${contract.autoUpdated}")
 
         val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
-            ContractIssueUpdateFlow.Initiator::class.java,
-            contract.copy(assets = updatedContractAssets).toContractData()
+            ContractIssueUpdateFlow.Initiator::class.java, contract.toContractData()
         )
 
         val flowResult = flow.returnValue.getOrThrow()
@@ -135,7 +125,7 @@ class ContractServiceImpl(
         when (flowResult.code) {
             StatusCode.SUCCESS.code -> {
                 contractIdentifier = flowResult.result!!
-                logger.info("Flow succeeded for contract id ${contractIdentifier.contractId}")
+                logger.info("Flow succeeded for contract: ${contract.contractNbr}-${contract.contractModifier}")
                 val updatedContract = contractRepository.saveAndFlush(
                     contract.copy(
                         id = contractIdentifier.contractId.toString(),
@@ -147,7 +137,7 @@ class ContractServiceImpl(
             }
 
             StatusCode.NOTHING_TO_UPDATE.code -> {
-                logger.info("Flow aborted: ${flowResult.msg}")
+                logger.info("Flow response: ${flowResult.msg}")
                 contractIdentifier = flowResult.result!!
                 val updatedContract = contractRepository.saveAndFlush(
                     contract.copy(
@@ -173,18 +163,19 @@ class ContractServiceImpl(
     }
 
     private fun updateOnLedgerAssetServiceContract(
-        contract: Contract,
-        assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
+        contract: Contract, assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
     ) {
-        if(assetEntitlementsMap.isNotEmpty()){
+        if (assetEntitlementsMap.isNotEmpty()) {
             logger.info("Update onLedger Asset Service Contract: ${contract.contractNbr} - ${contract.contractModifier}")
-            if(assetEntitlementsMap.keys.isNotEmpty()){
-                val assetIds = assetRepository.findIdByItemInstancesNotInAndContract(assetEntitlementsMap.keys, contract.id!!)
-                if(!assetIds.isNullOrEmpty()){
+            if (assetEntitlementsMap.keys.isNotEmpty()) {
+                val assetIds =
+                    assetRepository.findIdByItemInstancesNotInAndContract(assetEntitlementsMap.keys, contract.id!!)
+                if (!assetIds.isNullOrEmpty()) {
                     assetRepository.deAssociateAssetContract(assetIds)
                 }
             }
 
+            val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
             //Persist Asset entitlements and update the Active Contract if new active Contract discovered
             assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
                 var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!
@@ -195,30 +186,34 @@ class ContractServiceImpl(
                     fileId = contract.fileId
                 )
 
-                if (contract.status == ContractStatus.ACTIVE) {
-                    logger.info("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
-                    asset = asset.copy(
+                asset = if (contract.status == ContractStatus.ACTIVE) {
+                    logger.debug("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
+                    asset.copy(
                         latestActiveContract = contract,
                         requireContract = false,
                         contractUpdated = true,
                         updateFrozen = false
                     )
                 } else {
-                    asset = asset.copy(
+                    asset.copy(
                         latestActiveContract = asset.latestActiveContract?.let {
                             if (it.status == ContractStatus.ACTIVE) {
                                 it
                             } else null
-                        },
-                        requireContract = false,
-                        contractUpdated = false,
-                        updateFrozen = false
+                        }, requireContract = false, contractUpdated = false, updateFrozen = false
                     )
                 }
-                assetService.onLedgerAssetCreateUpdate(
-                    asset.toAssetData(), asset
+
+                assetMap[asset.itemInstance!!] = AssetDataWrapper(
+                    asset = asset, isServiceUpdate = true, isContractUpdate = true
                 )
+
+                if (assetMap.size % assetFlowBatchCount == 0) {
+                    assetService.onLedgerAssetCreateUpdate(assetMap)
+                    assetMap.clear()
+                }
             }
+            assetService.onLedgerAssetCreateUpdate(assetMap)
         }
     }
 
@@ -276,8 +271,7 @@ class StubContractService(
     }
 
     override fun onLedgerContractCreateUpdate(
-        contract: Contract,
-        assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
+        contract: Contract, assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
     ): ContractIdentifier {
         var assetUpdated = false
         var serviceUpdated = false
@@ -293,8 +287,7 @@ class StubContractService(
             statusUpdated = contract.status != oldContract.status
             serviceUpdated =
                 !(contract.entitlements.map { it.serviceNbr } equalsIgnoreOrder oldContract.entitlements.map { it.serviceNbr })
-            assetUpdated =
-                !(contract.assets.map { it.assetId } equalsIgnoreOrder oldContract.assets.map { it.assetId })
+            assetUpdated = !(contract.assets.map { it.assetId } equalsIgnoreOrder oldContract.assets.map { it.assetId })
             addedServices =
                 contract.entitlements.mapNotNull { it.serviceNbr } - oldContract.entitlements.mapNotNull { it.serviceNbr }
                     .toSet()
@@ -313,10 +306,7 @@ class StubContractService(
             removedServices = removedServices,
             assets = contract.assets.map {
                 ContractAssetRecord(
-                    assetId = it.assetId,
-                    itemInstanceNbr = it.itemInstanceNbr,
-                    endDate = it.endDate,
-                    status = it.status
+                    assetId = it.assetId, itemInstanceNbr = it.itemInstanceNbr, endDate = it.endDate, status = it.status
                 )
             },
             actionOwner = Parties.NCR.getX500Name().toString(),
@@ -337,9 +327,9 @@ class StubContractService(
     }
 
     private fun updateOnLedgerAssetServiceContract(
-        contract: Contract,
-        assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
+        contract: Contract, assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
     ) {
+        val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
         //Persist Asset entitlements and update the Active Contract if new active Contract discovered
         assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
             var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!
@@ -359,11 +349,12 @@ class StubContractService(
                     updateFrozen = false
                 )
             }
-            assetService.onLedgerAssetCreateUpdate(
-                asset.toAssetData(), asset
-            )
 
+            assetMap[asset.itemInstance!!] = AssetDataWrapper(
+                asset = asset, isServiceUpdate = true, isContractUpdate = true
+            )
         }
+        assetService.onLedgerAssetCreateUpdate(assetMap)
     }
 
     override fun listActivityHistoryByContract(

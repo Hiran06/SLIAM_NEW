@@ -6,6 +6,7 @@ import com.r3.ncr.api.service.export.*
 import com.r3.ncr.api.service.support.CachingService
 import net.corda.client.rpc.CordaRPCConnection
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
@@ -41,10 +42,16 @@ open class CordaConfig {
         @Autowired assetRepository: AssetRepository,
         @Autowired contractRepository: ContractRepository,
         @Autowired customerRepository: CustomerRepository,
-        @Autowired assetService: AssetService
+        @Autowired assetService: AssetService,
+        @Value("\${asset-flow-batch-count}") assetFlowBatchCount: Int = 150
     ): ContractService {
         return ContractServiceImpl(
-            contractRepository, assetRepository, customerRepository, nodeRPCConnection.ncrRpcConnection, assetService
+            contractRepository,
+            assetRepository,
+            customerRepository,
+            nodeRPCConnection.ncrRpcConnection,
+            assetService,
+            assetFlowBatchCount
         )
     }
 
@@ -59,12 +66,10 @@ open class CordaConfig {
 
     @Bean
     open fun macAddBulkExporter(
-        @Autowired nodeRPCConnection: NodeRPCConnection,
-        @Autowired cachingService: CachingService
+        @Autowired nodeRPCConnection: NodeRPCConnection, @Autowired cachingService: CachingService
     ): MacAddBulkExporterImpl {
         return MacAddBulkExporterImpl(
-            nodeRPCConnection.ncrRpcConnection,
-            cachingService
+            nodeRPCConnection.ncrRpcConnection, cachingService
         )
     }
 
