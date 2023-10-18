@@ -1,0 +1,48 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="PRAMOD YADAV" id="service_coverage_weekdays-1">
+        <createTable tableName="SERVICE_COVERAGE_WEEKDAYS">
+            <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+
+            <column name="SERVICE_COVERAGE_ID" type="VARCHAR2(36)" />
+
+            <column name="WEEK_DAY" type="VARCHAR2(10)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="COVERAGE_START" type="VARCHAR2(10)" />
+            <column name="COVERAGE_END" type="VARCHAR2(10)" />
+            <column name="COVERAGE_BREAK_START" type="VARCHAR2(10)" />
+            <column name="COVERAGE_BREAK_END" type="VARCHAR2(10)" />
+            <column name="REACTION_TIME" type="VARCHAR2(10)" />
+            <column name="REACTION_TIME_CRITICAL" type="VARCHAR2(10)" />
+            <column name="REACTION_TIME_URGENT" type="VARCHAR2(10)" />
+            <column name="REACTION_TIME_NOT_URGENT" type="VARCHAR2(10)" />
+            <column name="REACTION_TIME_APPOINTMENT" type="VARCHAR2(10)" />
+            <column name="REACTION_TIME_EXCEPTION_A" type="VARCHAR2(10)" />
+            <column name="REACTION_TIME_EXCEPTION_B" type="VARCHAR2(10)" />
+            <column name="RESOLUTION_TIME" type="VARCHAR2(10)" />
+            <column name="RESOLUTION_TIME_CRITICAL" type="VARCHAR2(10)" />
+            <column name="RESOLUTION_TIME_URGENT" type="VARCHAR2(10)" />
+            <column name="RESOLUTION_TIME_NOT_URGENT" type="VARCHAR2(10)" />
+            <column name="RESOLUTION_TIME_APPOINTMENT" type="VARCHAR2(10)" />
+            <column name="RESOLUTION_TIME_EXCEPTION_A" type="VARCHAR2(10)" />
+            <column name="RESOLUTION_TIME_EXCEPTION_B" type="VARCHAR2(10)" />
+        </createTable>
+    </changeSet>
+
+    <changeSet author="PRAMOD YADAV" id="add-service-coverage-fk">
+        <addForeignKeyConstraint baseColumnNames="SERVICE_COVERAGE_ID"
+                                 baseTableName="SERVICE_COVERAGE_WEEKDAYS"
+                                 constraintName="fk_service_coverage"
+                                 onDelete="NO ACTION"
+                                 onUpdate="NO ACTION"
+                                 referencedColumnNames="ID"
+                                 referencedTableName="SERVICE_COVERAGES"/>
+    </changeSet>
+
+</databaseChangeLog>

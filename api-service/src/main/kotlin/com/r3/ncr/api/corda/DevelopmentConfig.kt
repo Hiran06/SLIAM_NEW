@@ -1,5 +1,6 @@
 package com.r3.ncr.api.corda
 
+import com.r3.ncr.api.model.ServiceCoverage
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.*
 import com.r3.ncr.api.service.export.*
@@ -52,10 +53,11 @@ open class DevelopmentConfig {
 
     @Bean
     open fun macAddBulkExporter(
-        @Autowired entityManager: EntityManager
+        @Autowired entityManager: EntityManager,
+        @Autowired serviceCoverageRepository: ServiceCoverageRepository
     ): StubMacAddBulkExporterImpl {
         return StubMacAddBulkExporterImpl(
-            entityManager
+            entityManager, serviceCoverageRepository
         )
     }
 

@@ -2,7 +2,6 @@ package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileType
-import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.service.export.CompleteBulkExporter
 import com.r3.ncr.api.service.export.UnknownSiteReportExporter
 import com.r3.ncr.api.service.import.*
@@ -33,6 +32,7 @@ class ImportExportServiceImpl(
     private val mcnExtractBulkImporter: McnExtractBulkImporter,
     private val assetGeotagScanBulkImporter: AssetGeotagScanBulkImporter,
     private val assetClassServiceMapBulkImporter: AssetClassServiceMapBulkImporter,
+    private val serviceCoverageBulkImporter: ServiceCoverageBulkImporter,
     private val completeBulkExporter: CompleteBulkExporter,
     private val unknownSiteReportExporter: UnknownSiteReportExporter
 ) : ImportExportService {
@@ -66,6 +66,10 @@ class ImportExportServiceImpl(
 
             FileType.AssetClassServiceMap -> {
                 assetClassServiceMapBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
+            }
+
+            FileType.ServiceCoverage -> {
+                serviceCoverageBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             else -> {
