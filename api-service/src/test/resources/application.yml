@@ -22,3 +22,4 @@ spring:
 uploads-dir: ./build/uploads
 validate-address-apikey:
 valid-address-radius: 0.01
+asset-flow-batch-count: 150

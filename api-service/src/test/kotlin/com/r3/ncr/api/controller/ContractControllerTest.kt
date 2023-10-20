@@ -60,7 +60,7 @@ class ContractControllerTest : BaseController() {
         assetRepository.save(asset)
         contractRepository.save(
             sampleContractDto(customer.id!!).toModel(
-                createdBy = "0",
+                updatedBy = "0",
                 assets = mutableSetOf(
                     ContractAssets(
                         assetId = assetId,
@@ -125,7 +125,7 @@ class ContractControllerTest : BaseController() {
 
         assetRepository.save(asset)
         val contract = sampleContractDto(customer.id!!).toModel(
-            createdBy = "0",
+            updatedBy = "0",
             assets = mutableSetOf(
                 ContractAssets(
                     assetId = assetId,

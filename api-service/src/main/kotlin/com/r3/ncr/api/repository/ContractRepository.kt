@@ -23,16 +23,4 @@ interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificatio
     @Query("from Contract u where u.isactive = true and isdeleted = false")
     fun listActiveContractWithPagination(pageable: Pageable): Page<Contract>
 
-    fun findByIdIn(ids: List<String>): List<Contract>?
-
-    @Modifying
-    @Transactional
-    @Query("update Contract set ledgerId = :ledgerId where id = :contractId")
-    fun setLedgerId(contractId: String, ledgerId: String)
-
-    @Modifying
-    @Transactional
-    @Query("update Contract set status = :status where id = :contractId")
-    fun updateStatus(contractId: String, status: ContractStatus)
-
 }

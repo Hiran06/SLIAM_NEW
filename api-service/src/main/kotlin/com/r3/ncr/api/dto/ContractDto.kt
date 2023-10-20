@@ -34,25 +34,25 @@ data class ContractDto(
 
 )
 
-fun ContractDto.toModel(createdBy: String, assets: MutableSet<ContractAssets>?) = Contract(
+fun ContractDto.toModel(updatedBy: String, assets: MutableSet<ContractAssets>) = Contract(
     id = id,
     contractNbr = contractNbr!!,
     contractModifier = contractModifier!!,
-    category = category!!,
+    category = category,
     ncrId = ncrId,
-    status = status,
+    status = status!!,
     startDate = startDate!!,
     endDate = endDate!!,
     autoUpdated = autoUpdated,
-    createdBy = createdBy,
-    updatedBy = createdBy,
+    createdBy = createdBy ?: updatedBy,
+    updatedBy = updatedBy,
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = updatedAt ?: LocalDateTime.now(),
     isactive = active ?: true,
     isdeleted = false,
     customer = if (customer?.id != null) Customer(id = customer.id) else null,
-    assets = assets?: mutableSetOf(),
-    entitlements = services.map{Entitlement(id = it.id, serviceNbr = it.serviceNbr, contractId = id)}.toMutableSet()
+    assets = assets,
+    entitlements = services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, contractId = id) }.toMutableSet()
 )
 
 fun Contract.toContractDto(): ContractDto {
@@ -61,7 +61,11 @@ fun Contract.toContractDto(): ContractDto {
         contractNbr = contractNbr,
         contractModifier = contractModifier,
         category = category,
-        customer = if (customer != null) CustomerDto(id = customer.id!!, customerNbr = customer.customerNbr, customerName = customer.customerName) else null,
+        customer = if (customer != null) CustomerDto(
+            id = customer.id!!,
+            customerNbr = customer.customerNbr,
+            customerName = customer.customerName
+        ) else null,
         ncrId = ncrId,
         status = status,
         startDate = startDate,

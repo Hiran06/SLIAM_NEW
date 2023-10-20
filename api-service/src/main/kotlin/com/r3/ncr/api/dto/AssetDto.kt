@@ -67,6 +67,7 @@ data class AssetDto(
     val proposalId: String? = null,
     val proposalStatus: AssetProposalStatus? = null,
     val proposalRejectionReason: String? = null,
+    val startDate: LocalDate? = null,
     val endDate: LocalDate? = null,
 
     val terminationDate: LocalDate? = null,

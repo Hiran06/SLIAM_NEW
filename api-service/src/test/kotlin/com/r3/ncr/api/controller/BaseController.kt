@@ -56,12 +56,6 @@ abstract class BaseController {
     lateinit var contractRepository: ContractRepository
 
     @Autowired
-    lateinit var contractAssetRepository: ContractAssetsRepository
-
-    @Autowired
-    lateinit var entitlementRepository: EntitlementRepository
-
-    @Autowired
     lateinit var cachingService: CachingService
 
     @LocalServerPort
@@ -98,7 +92,6 @@ abstract class BaseController {
             updatedAt = LocalDateTime.now(),
             updatedBy = "unknown",
             assets = assets
-            //services = listOf(ServiceCategory.repairs, ServiceCategory.atm_installation, ServiceCategory.software_upgrade)
         )
     }
 

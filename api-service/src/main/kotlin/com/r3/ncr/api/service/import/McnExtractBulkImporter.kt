@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.import
 
+import com.r3.ncr.api.client.dto.AssetDataWrapper
 import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
@@ -149,9 +150,8 @@ class McnExtractBulkImporter(
                                             contractRecord.contractNbr!!, contractRecord.contractModifier!!
                                         )?.copy(
                                             status = enumValueOfOrNull(
-                                                contractRecord.contractStatus,
-                                                ContractStatus.OTHER
-                                            ),
+                                                contractRecord.contractStatus, ContractStatus.OTHER
+                                            )!!,
                                             fileId = fileId,
                                             recent = true,
                                             updatedBy = modifiedBy,
@@ -180,8 +180,7 @@ class McnExtractBulkImporter(
                                     val entitlement = Entitlement(
                                         serviceNbr = contractRecord.serviceNbr,
                                         serviceStatus = enumValueOfOrNull(
-                                            contractRecord.serviceStatus,
-                                            com.r3.ncr.api.model.enum.ServiceStatus.OTHER
+                                            contractRecord.serviceStatus, com.r3.ncr.api.model.enum.ServiceStatus.OTHER
                                         ),
                                         createdBy = modifiedBy,
                                         updatedBy = modifiedBy,
@@ -278,7 +277,7 @@ class McnExtractBulkImporter(
             else -> ContractCategory.OTHER
         }
     }
-    
+
     private fun findOrCreateAsset(
         contractRecord: ContractRecord, customer: Customer, modifiedBy: String, fileId: String
     ): Asset {
@@ -289,9 +288,15 @@ class McnExtractBulkImporter(
             )
 
             assetService.onLedgerAssetCreateUpdate(
-                tAsset.toAssetData(
-                    isServiceUpdate = false, isContractUpdate = false
-                ), tAsset, true
+                mapOf(
+                    Pair(
+                        tAsset.itemInstance!!, AssetDataWrapper(
+                            asset = tAsset,
+                            isServiceUpdate = false,
+                            isContractUpdate = false
+                        )
+                    )
+                ), true
             )
             assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr)
                 ?: throw DataIntegrityViolationException("Couldn't finding Asset: Instance Nbr[${contractRecord.subLineItemInstanceNbr}]")
@@ -346,9 +351,7 @@ class McnExtractBulkImporter(
                     maxLen = SiteNbrValidation.maxLength,
                     minLen = SiteNbrValidation.minLength
                 ), contractRecord.contractStatus.validate(
-                    fieldName = "Header Status",
-                    mandatory = true,
-                    maxLen = 15
+                    fieldName = "Header Status", mandatory = true, maxLen = 15
                 ), contractRecord.serviceNbr.validate(
                     fieldName = "Service Name",
                     mandatory = true,
@@ -360,17 +363,13 @@ class McnExtractBulkImporter(
                     maxLen = ItemInstanceNbrValidation.maxLength,
                     minLen = ItemInstanceNbrValidation.minLength
                 ), contractRecord.subLineStatus.validate(
-                    fieldName = "SubLine Status",
-                    mandatory = true,
-                    maxLen = 15
+                    fieldName = "SubLine Status", mandatory = true, maxLen = 15
                 ), contractRecord.contractStartDate.validate(
-                    fieldName = "Header Start Date",
-                    rules = listOf(
+                    fieldName = "Header Start Date", rules = listOf(
                         ValidationRule.Date
                     )
                 ), contractRecord.contractEndDate.validate(
-                    fieldName = "Header End Date",
-                    rules = listOf(
+                    fieldName = "Header End Date", rules = listOf(
                         ValidationRule.Date
                     )
                 ), contractRecord.subLineStartDate.validate(

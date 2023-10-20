@@ -1,6 +1,6 @@
 package com.r3.ncr.api.service.import
 
-import com.r3.ncr.api.client.dto.toAssetData
+import com.r3.ncr.api.client.dto.AssetDataWrapper
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
@@ -24,11 +24,11 @@ import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
 import java.time.LocalDateTime
-import java.util.*
 
 
 @Component
@@ -37,7 +37,8 @@ class AssetInstallBaseExtractBulkImporter(
     private val assetService: AssetService,
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
-    private val siteRepository: SiteRepository
+    private val siteRepository: SiteRepository,
+    @Value("\${asset-flow-batch-count}") val assetFlowBatchCount: Int
 ) : BaseBulkImporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -62,6 +63,7 @@ class AssetInstallBaseExtractBulkImporter(
                     inBufferedReader, CSVFormat.Builder.create().setHeader(AssetInstallBaseHeader::class.java).build()
                 ).use { csvParser ->
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+                        val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
                         for (csvRecord in csvParser) {
                             var executionStatus = false
                             var executionSummary = "N/A"
@@ -118,20 +120,14 @@ class AssetInstallBaseExtractBulkImporter(
                                         updatedCustomer = customer,
                                         updatedSite = site,
                                         fileId = fileId
+                                    ) ?: assetRecord.toModel(
+                                        modifiedBy, AssetStatus.Initialized, customer, site, mutableSetOf(), fileId
                                     )
-                                        ?: assetRecord.toModel(
-                                            modifiedBy,
-                                            AssetStatus.Initialized,
-                                            customer,
-                                            site,
-                                            mutableSetOf(),
-                                            fileId
-                                        )
-                                    assetService.onLedgerAssetCreateUpdate(
-                                        assetModel.toAssetData(
-                                            isServiceUpdate = false,
-                                            isContractUpdate = false
-                                        ), assetModel, true
+
+                                    assetMap[itemInstanceNbr] = AssetDataWrapper(
+                                        asset = assetModel,
+                                        isServiceUpdate = false,
+                                        isContractUpdate = false
                                     )
                                     executionStatus = true
                                     successCount++
@@ -139,16 +135,8 @@ class AssetInstallBaseExtractBulkImporter(
                                     failedCount++
                                 }
 
-                                val totalCount = successCount + failedCount
-                                if (totalCount % 50 == 0) {
-                                    fileUploadLogRepository.updateProgressStatus(
-                                        fileId = fileId,
-                                        progressStatus = FileUploadStatus.InProgress,
-                                        successCount = successCount,
-                                        failedCount = failedCount,
-                                        executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-                                    )
-                                    logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
+                                if (assetMap.size == assetFlowBatchCount) {
+                                    processAssetAndUpdateStats(assetMap, fileId, startTimeStamp, successCount, failedCount)
                                 }
                             } catch (e: Exception) {
                                 failedCount++
@@ -159,9 +147,12 @@ class AssetInstallBaseExtractBulkImporter(
                             }
                             csvPrinter.printRecord(
                                 *csvRecord.toList().toTypedArray(),
-                                (if (executionStatus) "Success" else "Fail"),
+                                (if (executionStatus) "Accepted" else "Fail"),
                                 executionSummary
                             )
+                        }
+                        if (assetMap.isNotEmpty()) {
+                            processAssetAndUpdateStats(assetMap, fileId, startTimeStamp, successCount, failedCount)
                         }
                     }
                 }
@@ -176,6 +167,27 @@ class AssetInstallBaseExtractBulkImporter(
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             FileUploadStatus.Completed.name
         )
+    }
+
+    private fun processAssetAndUpdateStats(
+        assetMap: MutableMap<String, AssetDataWrapper>,
+        fileId: String,
+        startTimeStamp: LocalDateTime,
+        successCount: Int,
+        failedCount: Int
+    ) {
+        assetService.onLedgerAssetCreateUpdate(
+            assetMap, true
+        )
+        assetMap.clear()
+        fileUploadLogRepository.updateProgressStatus(
+            fileId = fileId,
+            progressStatus = FileUploadStatus.InProgress,
+            successCount = successCount,
+            failedCount = failedCount,
+            executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+        )
+        logger.info("${successCount + failedCount} Record processed successCount: $successCount failedCount: $failedCount")
     }
 
     private fun validateRecord(assetRecord: AssetRecord): Boolean {
@@ -196,15 +208,11 @@ class AssetInstallBaseExtractBulkImporter(
                     maxLen = SerialNbrValidation.maxLength,
                     minLen = SerialNbrValidation.minLength
                 ), assetRecord.assetDescription.validate(
-                    fieldName = "Item Description",
-                    maxLen = 180,
-                    minLen = 5
+                    fieldName = "Item Description", maxLen = 180, minLen = 5
                 ), assetRecord.softwareKeyId.validate(
-                    fieldName = "SoftwareKey",
-                    maxLen = 15
+                    fieldName = "SoftwareKey", maxLen = 15
                 ), assetRecord.externalRefNbr.validate(
-                    fieldName = "ExternalRefNbr",
-                    maxLen = 30
+                    fieldName = "ExternalRefNbr", maxLen = 30
                 ), assetRecord.customerNbr.validate(
                     fieldName = "Customer Nbr",
                     maxLen = CustomerNbrValidation.maxLength,

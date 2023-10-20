@@ -302,7 +302,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
                 NcrSchemaV1.PersistentAsset::itemInstanceNbr.`in`(itemInstanceNbrList)
             )
             val results = serviceHub.vaultService.queryBy<AssetState>(criteria = criteria, paging = pageSpec)
-            states.addAll(results.states.map{it.state.data})
+            states.addAll(results.states.map { it.state.data })
             pageNumber++
         } while ((pageSpec.pageSize * (pageNumber - 1)) <= (results.totalStatesAvailable))
         return states
@@ -321,6 +321,17 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
 
         return serviceHub.vaultService.queryBy(
             criteria = serviceUpdatedCriteria or autoMovedCriteria, paging = pageSpecification
+        )
+    }
+
+    fun consolidateServicesByAssetIds(
+        assetIds: List<UUID>, pageSpecification: PageSpecification
+    ): Vault.Page<AssetState> {
+
+        return serviceHub.vaultService.queryBy(
+            criteria = VaultCustomQueryCriteria(
+                NcrSchemaV1.PersistentAsset::id.`in`(assetIds)
+            ), paging = pageSpecification
         )
     }
 

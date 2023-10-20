@@ -5,8 +5,10 @@ import com.r3.ncr.cordapp.contracts.AssetContract
 import com.r3.ncr.cordapp.flows.*
 import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.util.NoStateUpdateException
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
+import net.corda.core.contracts.StateAndRef
 import net.corda.core.flows.*
 import net.corda.core.identity.Party
 import net.corda.core.transactions.SignedTransaction
@@ -16,30 +18,134 @@ import java.util.*
 
 object UpdateAssetFlow {
     @InitiatingFlow
-    class Initiator(val assetId: String, private val assetData: AssetData) : FlowLogic<FlowResult<AssetState>>() {
+    class Initiator(private val assetDataList: List<AssetData>) : FlowLogic<List<SingleAssetFlowResponse>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<AssetState> {
+        override fun call(): List<SingleAssetFlowResponse> {
             logger.info("Initiating UpdateAssetFlow")
-            val repository = serviceHub.cordaService(LedgerRepository::class.java)
-
-            val inputAssetStateAndRef =
-                repository.findStateAndRefByAssetId(UUID.fromString(assetId)) ?: return FlowResult.Error(
-                    statusCode = StatusCode.NO_SUCH_ASSET, msg = StatusCode.NO_SUCH_ASSET.resolveMessage(assetId)
-                )
-            val inputAssetState = inputAssetStateAndRef.state.data
-            val isOpenProposal = repository.isPendingAssetProposalExist(UUID.fromString(assetId))
-
-            if (isOpenProposal && assetData.retired) {
-                return FlowResult.Error(
-                    statusCode = StatusCode.OPEN_PROPOSAL_EXIST,
-                    msg = "Can not Retire. Open Proposal Exist for Asset ID: $assetId"
-                )
-            }
-
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
+
+            val repository = serviceHub.cordaService(LedgerRepository::class.java)
+
+            val inputAssetStateRefs = mutableListOf<StateAndRef<AssetState>>()
+            val outputAssetStates = mutableListOf<AssetState>()
+
+            val outAssetsResponseMap = mutableMapOf<String, SingleAssetFlowResponse>()
+            assetDataList.forEach { assetData ->
+                val inputAssetStateAndRef = repository.findStateAndRefByAssetId(assetData.assetId!!)
+
+                if (inputAssetStateAndRef != null) {
+                    val inputAssetState = inputAssetStateAndRef.state.data
+                    val isOpenProposal = repository.isPendingAssetProposalExist(assetData.assetId!!)
+
+                    var singleAssetResponse = SingleAssetFlowResponse(
+                        assetId = assetData.assetId!!,
+                        itemInstanceNbr = assetData.itemInstanceNbr,
+                        ledgerId = inputAssetState.linearId.id
+                    )
+
+                    if (isOpenProposal && assetData.retired) {
+                        singleAssetResponse = singleAssetResponse.copy(
+                            status = AssetProcessingStatus(
+                                code = StatusCode.OPEN_PROPOSAL_EXIST.code,
+                                msg = "Can not Retire. Open Proposal Exist for Asset ID: ${assetData.assetId}"
+                            )
+                        )
+                    } else {
+                        try {
+                            val outputAsset = prepareOutputAssetState(inputAssetState, assetData)
+                            outputAssetStates.add(outputAsset)
+                            inputAssetStateRefs.add(inputAssetStateAndRef)
+                        } catch (e: Exception) {
+                            singleAssetResponse = when (e) {
+                                is NoStateUpdateException -> singleAssetResponse.copy(
+                                    status = AssetProcessingStatus(
+                                        code = StatusCode.NOTHING_TO_UPDATE.code,
+                                        msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage(assetData.assetId.toString())
+                                    )
+                                )
+
+                                else -> singleAssetResponse.copy(
+                                    status = AssetProcessingStatus(
+                                        code = StatusCode.SOMETHING_WENT_WRONG.code,
+                                        msg = StatusCode.SOMETHING_WENT_WRONG.msg
+                                    )
+                                )
+                            }
+                        }
+                    }
+                    outAssetsResponseMap[inputAssetState.itemInstanceNbr] = singleAssetResponse
+                } else {
+                    outAssetsResponseMap[assetData.itemInstanceNbr] = SingleAssetFlowResponse(
+                        assetId = assetData.assetId!!,
+                        itemInstanceNbr = assetData.itemInstanceNbr,
+                        status = AssetProcessingStatus(
+                            code = StatusCode.NO_SUCH_ASSET.code,
+                            msg = StatusCode.NO_SUCH_ASSET.resolveMessage(assetData.assetId.toString())
+                        )
+                    )
+                }
+            }
+
+            if (outputAssetStates.isEmpty()) {
+                logger.info("No output assets found for an update")
+                return outAssetsResponseMap.values.toList()
+            }
+
+            logger.info("On the way to add execute Transaction. (inputStates, outputStates): (${inputAssetStateRefs.size}, ${outputAssetStates.size})")
+            // Obtain a reference from a notary we wish to use.
+            val notary: Party = serviceHub.networkMapCache.notaryIdentities[0]
+
+            lateinit var txBuilder: TransactionBuilder
+            try {
+                txBuilder =
+                    TransactionBuilder(notary).addInputStates(inputAssetStateRefs).addOutputStates(outputAssetStates)
+                        .addCommand(Command(AssetContract.Commands.Update(), listOf(ncr.owningKey, client.owningKey)))
+                txBuilder.verify(serviceHub)
+            } catch (e: Exception) {
+                outputAssetStates.forEach { assetState ->
+                    val singleAssetResponse = outAssetsResponseMap[assetState.itemInstanceNbr]
+                    if(singleAssetResponse != null){
+                        outAssetsResponseMap[assetState.itemInstanceNbr] = singleAssetResponse.copy(
+                            status = AssetProcessingStatus(
+                                code = StatusCode.CONTRACT_VERIFICATION_FAILURE.code,
+                                msg = "AssetContract verification failed",
+                                e = e
+                            )
+                        )
+                    }
+                }
+                return outAssetsResponseMap.values.toList()
+            }
+
+            // Signing the transaction ourselves.
+            val partStx = serviceHub.signInitialTransaction(txBuilder)
+
+            // Gathering the counter-party's signature.
+            val counterparty = ourIdentity.counterParty(ncr, client)
+            val counterpartySession = initiateFlow(counterparty)
+            val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
+
+            // Finalising the transaction.
+            val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
+            finalisedTx.tx.outputsOfType<AssetState>().forEach { assetState ->
+                val singleAssetResponse = outAssetsResponseMap[assetState.itemInstanceNbr]
+                if(singleAssetResponse != null){
+                    outAssetsResponseMap[assetState.itemInstanceNbr] = singleAssetResponse.copy(
+                        assetStatus = AssetStatus.Updated,
+                        status = AssetProcessingStatus(
+                            code = StatusCode.SUCCESS.code,
+                            msg = "Successfully finalized transaction"
+                        )
+                    )
+                }
+            }
+            return outAssetsResponseMap.values.toList()
+        }
+
+        private fun prepareOutputAssetState(inputAssetState: AssetState, assetData: AssetData): AssetState {
 
             // Creating the output.
             val locationUpdated =
@@ -57,10 +163,8 @@ object UpdateAssetFlow {
                 assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus || assetData.assetClass != inputAssetState.assetClass || assetData.productId != inputAssetState.productId || assetData.serialNbr != inputAssetState.serialNbr
 
             if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated)) {
-                return FlowResult.Error(
-                    statusCode = StatusCode.NOTHING_TO_UPDATE,
-                    result = inputAssetState,
-                    msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
+                throw NoStateUpdateException(
+                    message = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
                 )
             }
 
@@ -146,36 +250,7 @@ object UpdateAssetFlow {
 
                 }
             }
-
-            // Obtain a reference from a notary we wish to use.
-            val notary = serviceHub.networkMapCache.notaryIdentities[0]
-
-            lateinit var txBuilder: TransactionBuilder
-            try {
-                txBuilder = TransactionBuilder(notary).addInputState(inputAssetStateAndRef)
-                    .addOutputState(outputAssetState, AssetContract.ID)
-                    .addCommand(Command(AssetContract.Commands.Update(), listOf(ncr.owningKey, client.owningKey)))
-                txBuilder.verify(serviceHub)
-            } catch (e: Exception) {
-                return FlowResult.Error(
-                    statusCode = StatusCode.CONTRACT_VERIFICATION_FAILURE,
-                    e = e,
-                    result = inputAssetState,
-                    args = *arrayOf("AssetContract")
-                )
-            }
-
-            // Signing the transaction ourselves.
-            val partStx = serviceHub.signInitialTransaction(txBuilder)
-
-            // Gathering the counter-party's signature.
-            val counterparty = ourIdentity.counterParty(ncr, client)
-            val counterpartySession = initiateFlow(counterparty)
-            val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
-
-            // Finalising the transaction.
-            val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
-            return FlowResult.Success(finalisedTx.tx.outputsOfType<AssetState>().single())
+            return outputAssetState
         }
     }
 
@@ -193,4 +268,5 @@ object UpdateAssetFlow {
             subFlow(ReceiveFinalityFlow(counterpartySession, txId))
         }
     }
+
 }

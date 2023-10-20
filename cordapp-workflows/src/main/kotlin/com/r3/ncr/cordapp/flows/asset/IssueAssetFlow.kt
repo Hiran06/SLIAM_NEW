@@ -2,10 +2,7 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.StatusCode
-import com.r3.ncr.cordapp.flows.counterParty
-import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.flows.*
 import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.Parties
@@ -15,71 +12,94 @@ import net.corda.core.flows.*
 import net.corda.core.identity.Party
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
-import net.corda.core.utilities.ProgressTracker
 import java.util.*
 
 object IssueAssetFlow {
     @InitiatingFlow
-    class Initiator(private val assetData: AssetData) : FlowLogic<FlowResult<AssetState>>() {
+    class Initiator(private val assetDataList: List<AssetData>) : FlowLogic<List<SingleAssetFlowResponse>>() {
 
         @Suspendable
-        override fun call(): FlowResult<AssetState> {
+        override fun call(): List<SingleAssetFlowResponse> {
             logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
-
-            val assetStateRef: StateAndRef<AssetState>? =
-                ledgerRepository.findAssetStateAndRefByItemInstanceNbr(assetData.itemInstanceNbr)
-            if (assetStateRef != null) {
-                return FlowResult.Error(
-                    statusCode = StatusCode.DUPLICATE_ASSET,
-                    args = *arrayOf(assetStateRef.state.data.linearId.id.toString())
-                )
-            }
 
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
-            val assetId = UUID.randomUUID()
-            //Building the output Asset state based on AssetData
-            val outputAsset = AssetState(
-                status = AssetStatus.Initialized,
-                assetId = assetId,
-                itemInstanceNbr = assetData.itemInstanceNbr,
-                productId = assetData.productId,
-                assetClass = assetData.assetClass,
-                serialNbr = assetData.serialNbr,
-                customerId = assetData.customerId,
-                previousCustomerNbr = assetData.previousCustomerNbr,
-                previousSiteNbr = assetData.previousSiteNbr,
-                softwareKeyId = assetData.softwareKeyId,
-                siteId = assetData.siteId,
-                locationUpdated = false,
-                atDestination = false,
-                retired = assetData.retired,
-                contractUpdated = false,
-                serviceUpdated = false,
-                ownerUpdated = false,
-                actionOwner = ourIdentity,
-                updatedAt = serviceHub.localDateTime(),
-                services = assetData.services,
-                contracts = assetData.contracts,
-                ncr = ncr,
-                client = client,
-                evolvedBy = assetData.evolvedBy
-            )
+            val outAssetsResponseMap = mutableMapOf<String, SingleAssetFlowResponse>()
+            val outputAssets = mutableListOf<AssetState>()
+
+            assetDataList.forEach { assetData ->
+                val assetStateRef: StateAndRef<AssetState>? =
+                    ledgerRepository.findAssetStateAndRefByItemInstanceNbr(assetData.itemInstanceNbr)
+
+                var singleAssetResponse = SingleAssetFlowResponse(
+                    itemInstanceNbr = assetData.itemInstanceNbr
+                )
+
+                if (assetStateRef != null) {
+                    singleAssetResponse = singleAssetResponse.copy(
+                        status = AssetProcessingStatus(
+                            code = StatusCode.DUPLICATE_ASSET.code,
+                            msg = "Duplicate Asset for Asset ID: ${assetData.assetId} & ItemInstanceNbr: ${assetData.itemInstanceNbr}"
+                        )
+                    )
+                } else {
+                    val assetId = UUID.randomUUID()
+                    //Building the output Asset state based on AssetData
+                    outputAssets.add(
+                        AssetState(
+                            status = AssetStatus.Initialized,
+                            assetId = assetId,
+                            itemInstanceNbr = assetData.itemInstanceNbr,
+                            productId = assetData.productId,
+                            assetClass = assetData.assetClass,
+                            serialNbr = assetData.serialNbr,
+                            customerId = assetData.customerId,
+                            previousCustomerNbr = assetData.previousCustomerNbr,
+                            previousSiteNbr = assetData.previousSiteNbr,
+                            softwareKeyId = assetData.softwareKeyId,
+                            siteId = assetData.siteId,
+                            locationUpdated = false,
+                            atDestination = false,
+                            retired = assetData.retired,
+                            contractUpdated = false,
+                            serviceUpdated = false,
+                            ownerUpdated = false,
+                            actionOwner = ourIdentity,
+                            updatedAt = serviceHub.localDateTime(),
+                            services = assetData.services,
+                            contracts = assetData.contracts,
+                            ncr = ncr,
+                            client = client,
+                            evolvedBy = assetData.evolvedBy
+                        )
+                    )
+                }
+                outAssetsResponseMap[assetData.itemInstanceNbr] = singleAssetResponse
+            }
 
             lateinit var txBuilder: TransactionBuilder
             try {
-                txBuilder = TransactionBuilder(notary)
-                    .addCommand(AssetContract.Commands.Initialized(), listOf(ncr.owningKey, client.owningKey))
-                    .addOutputState(outputAsset)
+                txBuilder = TransactionBuilder(notary).addCommand(
+                    AssetContract.Commands.Initialized(), listOf(ncr.owningKey, client.owningKey)
+                ).addOutputStates(outputAssets)
                 txBuilder.verify(serviceHub)
             } catch (e: Exception) {
-                return FlowResult.Error(
-                    statusCode = StatusCode.CONTRACT_VERIFICATION_FAILURE, e = e,
-                    args = *arrayOf("AssetContract", "Match")
-                )
+                outputAssets.forEach { assetState ->
+                    val singleAssetResponse = outAssetsResponseMap[assetState.itemInstanceNbr]
+                    if (singleAssetResponse != null) {
+                        outAssetsResponseMap[assetState.itemInstanceNbr] = singleAssetResponse.copy(
+                            status = AssetProcessingStatus(
+                                code = StatusCode.CONTRACT_VERIFICATION_FAILURE.code,
+                                msg = "AssetContract verification failed",
+                                e = e
+                            )
+                        )
+                    }
+                }
+                return outAssetsResponseMap.values.toList()
             }
 
             // Sign the transaction.
@@ -92,10 +112,21 @@ object IssueAssetFlow {
 
             // Notarise and record the transaction in both parties' vaults.
             val finalisedTx = subFlow(FinalityFlow(fullySignedTx, listOf(otherPartySession)))
-            val outputAssetState = finalisedTx.tx.outputsOfType<AssetState>().single()
-            return FlowResult.Success(
-                outputAssetState
-            )
+            finalisedTx.tx.outputsOfType<AssetState>().forEach { assetState ->
+                val singleAssetResponse = outAssetsResponseMap[assetState.itemInstanceNbr]
+                if (singleAssetResponse != null) {
+                    outAssetsResponseMap[assetState.itemInstanceNbr] = singleAssetResponse.copy(
+                        assetId = assetState.assetId,
+                        ledgerId = assetState.linearId.id,
+                        assetStatus = assetState.status,
+                        status = AssetProcessingStatus(
+                            code = StatusCode.SUCCESS.code,
+                            msg = "Successfully finalized transaction"
+                        )
+                    )
+                }
+            }
+            return outAssetsResponseMap.values.toList()
         }
     }
 

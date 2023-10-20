@@ -152,3 +152,9 @@ fun AssetProposalState.toDto(): AssetProposalDto =
 
 fun StateAndRef<AssetProposalState>.toDto(): AssetProposalDto = with(state.data) { toDto() }
 
+data class AssetDataWrapper(
+    val asset: Asset,
+    val isServiceUpdate: Boolean,
+    val isContractUpdate: Boolean,
+    val isEndDateExpired: Boolean = false
+)

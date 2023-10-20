@@ -99,6 +99,7 @@ data class AssetState(
 
 @CordaSerializable
 data class AssetData(
+    val assetId: UUID? = null,
     val itemInstanceNbr: String,
     val productId: String,
     val serialNbr: String,
@@ -122,7 +123,8 @@ data class AssetData(
     val lastScannedTimeStamp: LocalDate? = null,
     val locationVerificationStatus: AssetLocationVerificationStatus? = null,
     val scanLatitude: String? = null,
-    val scanLongitude: String? = null
+    val scanLongitude: String? = null,
+    val endDate: LocalDate? = null
 ) {
     override fun toString(): String {
         return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts, evolvedBy=$evolvedBy, lastScannedTimeStamp=$lastScannedTimeStamp, locationVerificationStatus=$locationVerificationStatus, scanLatitude=$scanLatitude, scanLongitude=$scanLongitude)"
@@ -165,6 +167,22 @@ data class AssetIdentifier(
         return "AssetIdentifier(assetId=$assetId, ledgerId=$ledgerId, status=$status, proposalId=$proposalId)"
     }
 }
+
+@CordaSerializable
+data class SingleAssetFlowResponse(
+    val itemInstanceNbr: String,
+    val assetId: UUID? = null,
+    val assetStatus: AssetStatus? = null,
+    val ledgerId: UUID? = null,
+    val status: AssetProcessingStatus? = null
+)
+
+@CordaSerializable
+data class AssetProcessingStatus(
+    val code: Int,
+    val msg: String? = null,
+    val e: Exception? = null
+)
 
 @CordaSerializable
 data class ContractUniqueId(

@@ -134,6 +134,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     { id: 'service_contract', value: 'Service Contract' },
     { id: 'asset_geotag_scan', value: 'Asset GeoTag Scan' },
     { id: 'AssetClassServiceMap', value: 'Asset Class Service Map' },
+    { id: 'auto_rule_job', value: 'Auto Rule Job' },
   ]);
 
   const {
@@ -348,6 +349,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         if (fileType === 'AssetClassServiceMap') {
           return 'Asset Class Service Map';
         }
+        if (fileType === 'auto_rule_job') {
+          return 'Auto Rule Job';
+        }
         return fileType;
       },
     },
@@ -367,7 +371,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       title: 'Execution Summary',
       key: 'action',
       render: (_, record) => {
-        if (record.progressStatus === 'Completed') {
+        if (record.progressStatus === 'Completed' && record.summaryFile) {
           return (
             <Space size="middle">
               <Button

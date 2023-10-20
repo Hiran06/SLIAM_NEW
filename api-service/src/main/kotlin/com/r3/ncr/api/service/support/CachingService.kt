@@ -14,6 +14,7 @@ interface CachingService {
     fun getCustomerCache(customerNbr: String): CustomerCacheRecord?
     fun getCustomerSiteCache(customerNbr: String): List<CustomerSiteCacheRecord>?
     fun getCustomerAssetClassServiceCache(customerNbr: String): Map<String, AssetClassServiceCacheRecord>?
+    fun getCustomerAssetClassAllServiceCache(customerNbr: String): Map<String, List<AssetClassServiceCacheRecord>>?
     fun purgeCustomerCache()
     fun purgeCustomerSiteCache()
     fun purgeCustomerAssetClassServiceCache()
@@ -33,6 +34,9 @@ class CachingServiceImpl(
     private val customerAssetClassServiceCacheMap: MutableMap<String, Map<String, AssetClassServiceCacheRecord>?> =
         mutableMapOf()
 
+    private val customerAssetClassAllServiceCacheMap: MutableMap<String, Map<String, List<AssetClassServiceCacheRecord>>?> =
+        mutableMapOf()
+
     private var isCustomerCacheBuild = false
     private var isCustomerSiteCacheBuild = false
     private var isCustomerAssetClassServiceCacheBuild = false
@@ -41,6 +45,7 @@ class CachingServiceImpl(
         customerCacheMap.clear()
         customerCacheMap.putAll(customerList.associate {
             it.customerNbr!! to CustomerCacheRecord(
+                it.id!!,
                 it.customerName!!,
                 it.customerNbr
             )
@@ -60,8 +65,10 @@ class CachingServiceImpl(
     override fun refreshCustomerAssetClassServiceCache() {
         val customerList = customerRepository.findAll()
         customerAssetClassServiceCacheMap.clear()
+        customerAssetClassAllServiceCacheMap.clear()
         customerList.forEach { customer ->
-            customerAssetClassServiceCacheMap[customer.customerNbr!!] = null  //Initialize Lazily to reduce memory usage
+            customerAssetClassServiceCacheMap[customer.customerNbr!!] = null
+            customerAssetClassAllServiceCacheMap[customer.customerNbr] = null
         }
         isCustomerAssetClassServiceCacheBuild = true
     }
@@ -102,12 +109,37 @@ class CachingServiceImpl(
                     assetClassServiceMapRepository.findByCustomerNbr(customerNbr).associateBy(
                         { it.assetClass + "_" + it.serviceId },
                         {
-                            AssetClassServiceCacheRecord(annualRate = it.annualRate, coverage = it.coverage)
+                            AssetClassServiceCacheRecord(
+                                serviceNbr = it.serviceId!!,
+                                annualRate = it.annualRate,
+                                coverage = it.coverage
+                            )
                         }
                     )
+
+                customerAssetClassAllServiceCacheMap[customerNbr] =
+                    assetClassServiceMapRepository.findByCustomerNbr(customerNbr).groupBy(
+                        { it.assetClass },
+                        {
+                            AssetClassServiceCacheRecord(
+                                serviceNbr = it.serviceId!!,
+                                annualRate = it.annualRate,
+                                coverage = it.coverage
+                            )
+                        }
+                    )
+
             }
             customerAssetClassServiceCacheMap[customerNbr]
         } else null
+    }
+
+    override fun getCustomerAssetClassAllServiceCache(customerNbr: String): Map<String, List<AssetClassServiceCacheRecord>>? {
+        if (!isCustomerAssetClassServiceCacheBuild) {
+            refreshCustomerAssetClassServiceCache()
+        }
+        getCustomerAssetClassServiceCache(customerNbr)
+        return customerAssetClassAllServiceCacheMap[customerNbr]
     }
 
     override fun purgeCustomerCache() {
@@ -129,6 +161,7 @@ class CachingServiceImpl(
         customerCacheMap.clear()
         customerSiteCacheMap.clear()
         customerAssetClassServiceCacheMap.clear()
+        customerAssetClassAllServiceCacheMap.clear()
         isCustomerCacheBuild = false
         isCustomerSiteCacheBuild = false
         isCustomerAssetClassServiceCacheBuild = false
@@ -136,6 +169,7 @@ class CachingServiceImpl(
 }
 
 data class CustomerCacheRecord(
+    val id: String,
     val name: String,
     val customerNbr: String
 )
@@ -148,6 +182,7 @@ data class CustomerSiteCacheRecord(
 )
 
 data class AssetClassServiceCacheRecord(
+    val serviceNbr: String,
     val annualRate: String?,
     val coverage: String?
 )
