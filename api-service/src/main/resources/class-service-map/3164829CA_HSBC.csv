@@ -1,8 +1,4 @@
-﻿Class (first 4 digits of Prod ID),Service ID ,Service Description,Annual Rate,Coverage,CustomerNbr
-5285,5285-SERV-0001,Second Line Maintenance for NCR 5285 Business Depository,"1,746.60",7820CXES,3164829CA
-6632,6632-SERV-0001,Second Line Maintenance for NCR SelfServ 32,"1,746.60",7820CXES,3164829CA
-6632,9508-SERV-0034,"Second Line Maintenance for TMD Card Protection Kit, Model 1/2/3",295.06,7820CXES,3164829CA
-6632,9532-SERV-0859,SW Maintenance for APTRA XFS RTL,59.95,5817X1ES,3164829CA
-6634,6634-SERV-0001,Second Line Maintenance for NCR SelfServ 34,"1,746.60",7820CXES,3164829CA
-6634,9508-SERV-0034,"Second Line Maintenance for TMD Card Protection Kit, Model 1/2/3",295.06,7820CXES,3164829CA
-6634,9532-SERV-0859,SW Maintenance for APTRA XFS RTL,59.95,5817X1ES,3164829CA
+Class (first 4 digits of Prod ID),Service ID ,Service Description,Annual Rate,Coverage,CustomerNbr
+5285,5285-SERV-0001,Second Line Maintenance for NCR 5285 Business Depository,"2,463.00",7820CXES,3164829CA
+6632,6632-SERV-0001,Second Line Maintenance for NCR SelfServ 32,"2,463.00",7820CXES,3164829CA
+6634,6634-SERV-0001,Second Line Maintenance for NCR SelfServ 34,"2,463.00",7820CXES,3164829CA

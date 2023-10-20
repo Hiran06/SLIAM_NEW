@@ -26,7 +26,6 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
-import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -48,33 +47,37 @@ class ApplicationStartupEventListener(
 
     @Async
     override fun onApplicationEvent(event: ContextRefreshedEvent) {
-        processServiceClassMappingImport()
+        processStartUpFileImport(
+            classPathDirPattern = "class-service-map/*.csv",
+            fileType = FileType.AssetClassServiceMap
+        )
+        processStartUpFileImport(classPathDirPattern = "coverage/*.csv", fileType = FileType.ServiceCoverage)
         processHaltedJobDueToAppRestart()
     }
 
-    private fun processServiceClassMappingImport() {
+    private fun processStartUpFileImport(classPathDirPattern: String, fileType: FileType) {
         val fileStorageLocation = Paths.get(
-            "$downloadDir/${FileType.AssetClassServiceMap.name}/"
+            "$downloadDir/${fileType.name}/"
                     + LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM"))
         )
             .toAbsolutePath().normalize()
         Files.createDirectories(fileStorageLocation)
 
-        val resources = loadResources("classpath*:class-service-map/*.csv")
-        resources?.map { serviceClassResources ->
-            val checkSum = serviceClassResources.inputStream.checkSum()
+        val resources = loadResources("classpath*:$classPathDirPattern")
+        resources?.map { classPathResources ->
+            val checkSum = classPathResources.inputStream.checkSum()
             val fileUploadLogList =
-                fileUploadLogRepository.findBySrcCheckSumAndFileType(checkSum, FileType.AssetClassServiceMap)
+                fileUploadLogRepository.findBySrcCheckSumAndFileType(checkSum, fileType)
             if (fileUploadLogList.isNullOrEmpty()) {
-                uploadServiceClassFile(fileStorageLocation, serviceClassResources)
+                processSingleFileAtOnce(fileType, fileStorageLocation, classPathResources)
             } else {
-                logger.info("ServiceClassMapping File already uploaded: Skipping file " + serviceClassResources.filename)
+                logger.info("$fileType File already uploaded: Skipping file " + classPathResources.filename)
             }
         }
     }
 
-    private fun uploadServiceClassFile(baseStorageLocation: Path, sourcePath: Resource) {
-        logger.info("ServiceClassMapping File Import Started " + sourcePath.filename)
+    private fun processSingleFileAtOnce(fileType: FileType, baseStorageLocation: Path, sourcePath: Resource) {
+        logger.info("$fileType File Import Started " + sourcePath.filename)
         val sourceFileName =
             FilenameUtils.getBaseName(sourcePath.filename) + "-" + System.currentTimeMillis() + "." + FilenameUtils.getExtension(
                 sourcePath.filename
@@ -99,7 +102,7 @@ class ApplicationStartupEventListener(
                 fileLocation = baseStorageLocation.toString(),
                 srcFile = sourceFileName,
                 srcCheckSum = persistImportFile.inputStream().checkSum(),
-                fileType = FileType.AssetClassServiceMap,
+                fileType = fileType,
                 summaryFile = summaryFileName,
                 uploadedBy = SYSTEM_USER,
                 progressStatus = FileUploadStatus.FilePersisted
@@ -110,24 +113,24 @@ class ApplicationStartupEventListener(
             try {
                 importExportService.performImport(
                     SYSTEM_USER,
-                    FileType.AssetClassServiceMap,
+                    fileType,
                     persistImportFile,
                     summaryFile,
                     saveFile.id!!
                 )
-            } catch (e: Exception){
-              logger.error("Error importing ")
+            } catch (e: Exception) {
+                logger.error("Error importing ")
                 ImportExecutionResponse(
                     FileUploadStatus.Failed,
                     0,
                     0,
                     LocalDateTime.now(),
                     0,
-                    "Failed to upload. Error - "+e.formatMessage()
+                    "Failed to upload. Error - " + e.formatMessage()
                 )
             }
 
-        logger.info("ServiceClassMapping File Import Execution Response: $executionResponse")
+        logger.info("$fileType File Import Execution Response: $executionResponse")
         fileUploadLogService.updateProgressStatus(
             saveFile.id!!,
             executionResponse.status,
@@ -153,17 +156,23 @@ class ApplicationStartupEventListener(
         return ResourcePatternUtils.getResourcePatternResolver(resourceLoader).getResources(pattern)
     }
 
-    private fun processHaltedJobDueToAppRestart(){
+    private fun processHaltedJobDueToAppRestart() {
         logger.info("Processing halted import files(if any) due to last Application restart")
         val inQueuedFileLogs = fileUploadLogRepository.findByProgressStatus(FileUploadStatus.InProcessQueue)
-        if(inQueuedFileLogs.isNotEmpty()){
-            fileUploadLogRepository.updateProgressStatusByLogIds(inQueuedFileLogs.map { it.id!! }, FileUploadStatus.FilePersisted)
+        if (inQueuedFileLogs.isNotEmpty()) {
+            fileUploadLogRepository.updateProgressStatusByLogIds(
+                inQueuedFileLogs.map { it.id!! },
+                FileUploadStatus.FilePersisted
+            )
             publisher.publishProcessPersistedImportEvent()
         }
 
         val inProgressFileLogs = fileUploadLogRepository.findByProgressStatus(FileUploadStatus.InProgress)
-        if(inProgressFileLogs.isNotEmpty()){
-            fileUploadLogRepository.updateProgressStatusByLogIds(inProgressFileLogs.map { it.id!! }, FileUploadStatus.Aborted)
+        if (inProgressFileLogs.isNotEmpty()) {
+            fileUploadLogRepository.updateProgressStatusByLogIds(
+                inProgressFileLogs.map { it.id!! },
+                FileUploadStatus.Aborted
+            )
         }
     }
 

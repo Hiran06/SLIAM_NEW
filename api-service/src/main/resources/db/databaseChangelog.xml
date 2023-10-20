@@ -31,4 +31,6 @@
     <include file="db/003-sites-v2.xml" />
     <include file="db/009-file_upload_logs-v2.xml" />
     <include file="db/004-assets-v4.xml" />
+    <include file="db/014-service-coverages.xml" />
+    <include file="db/015-service_coverage_weekdays.xml" />
 </databaseChangeLog>

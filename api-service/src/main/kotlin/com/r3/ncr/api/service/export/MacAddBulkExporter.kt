@@ -2,6 +2,10 @@ package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.splitToList
+import com.r3.ncr.api.model.ServiceCoverage
+import com.r3.ncr.api.model.ServiceCoverageWeekDay
+import com.r3.ncr.api.model.enum.CoverageWeekDay
+import com.r3.ncr.api.repository.ServiceCoverageRepository
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
@@ -71,7 +75,7 @@ abstract class MacAddBulkExporter : BaseBulkExporter() {
         "Exempt",
         "Tax Code",
         "Default Coverage *",
-        "Coverage Name  ",
+        "Coverage Name",
         "Standardized Coverage Code",
         "Coverage Description ",
         "CE Meets",
@@ -88,7 +92,7 @@ abstract class MacAddBulkExporter : BaseBulkExporter() {
         "Resolution Time: 1Critical (Sunday) ",
         "Reaction Time: 2Urgent (Sunday) ",
         "Resolution Time: 2Urgent (Sunday) ",
-        " Reaction Time: 3Not Urgent (Sunday) ",
+        "Reaction Time: 3Not Urgent (Sunday) ",
         "Resolution Time: 3Not Urgent (Sunday) ",
         "Reaction Time: 4Appointment (Sunday) ",
         "Resolution Time: 4Appointment (Sunday) ",
@@ -260,7 +264,8 @@ abstract class MacAddBulkExporter : BaseBulkExporter() {
 
 open class MacAddBulkExporterImpl(
     private val ncrRpcConnection: CordaRPCConnection,
-    private val cachingService: CachingService
+    private val cachingService: CachingService,
+    private val serviceCoverageRepository: ServiceCoverageRepository
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -281,6 +286,7 @@ open class MacAddBulkExporterImpl(
                 var pageNumber = 1
                 val pageSize = 100
                 do {
+                    val serviceCoverageMap = populateServiceCoverageMap()
                     val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
 
                     val pageResult = ncrRpcConnection.proxy.vaultQueryBy(
@@ -308,6 +314,9 @@ open class MacAddBulkExporterImpl(
                             assetState.addedServices.forEach { service ->
                                 val assetClassServiceData =
                                     assetClassServiceMap?.get(assetState.assetClass + "_" + service)
+                                val coverageName = assetClassServiceData?.coverage ?: ""
+                                val serviceCoverage = serviceCoverageMap[coverageName]
+                                val weekDayCoverageMap = serviceCoverage?.serviceCoverageWeekDays?.associateBy({ it.weekDay}, { it })
                                 val recordExportedArray = arrayOf(
                                     (++recordCounter).toString(),  //Record counter
                                     "A", //Transaction Type - Add
@@ -326,10 +335,44 @@ open class MacAddBulkExporterImpl(
                                     .plus(
                                         arrayOf(
                                             "N", //Default Coverage
-                                            assetClassServiceData?.coverage ?: "" //Coverage Name
+                                            coverageName, //Coverage Name
+                                            "", //Standardized Coverage Code
+                                            serviceCoverage?.description ?: "", //Coverage description
+                                            serviceCoverage?.ceMeet ?: "",
+                                            "", //Coverage Type
+                                            "",
+                                            ""
                                         )
                                     )
-                                    .plus(Array(150) { "" })
+                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Sunday)))
+                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Monday)))
+                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Tuesday)))
+                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Wednesday)))
+                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Thursday)))
+                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Friday)))
+                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Saturday)))
+                                    .plus(
+                                        arrayOf(
+                                            serviceCoverage?.serviceSeverity?:"",
+                                            serviceCoverage?.serviceNbdFlag?:"",
+                                            serviceCoverage?.serviceNbdResponseCritical?:"",
+                                            serviceCoverage?.serviceNbdResponseUrgent?:"",
+                                            serviceCoverage?.serviceNbdResponseNonUrgent?:"",
+                                            serviceCoverage?.serviceNbdResponseAppointment?:"",
+                                            serviceCoverage?.serviceNbdResponseExceptionA?:"",
+                                            serviceCoverage?.serviceNbdResponseExceptionB?:"",
+                                            serviceCoverage?.serviceNbdResolveCritical?:"",
+                                            serviceCoverage?.serviceNbdResolveUrgent?:"",
+                                            serviceCoverage?.serviceNbdResolveNonUrgent?:"",
+                                            serviceCoverage?.serviceNbdResolveAppointment?:"",
+                                            serviceCoverage?.serviceNbdResolveExceptionA?:"",
+                                            serviceCoverage?.serviceNbdResolveExceptionB?:"",
+                                            serviceCoverage?.holidayCoverage?:"",
+                                            "",
+                                            "",
+                                            ""
+                                        )
+                                    )
                                     .plus(arrayOf(
                                         "Product", //Covered Level *
                                         assetState.productId, //Covered Name *
@@ -376,10 +419,39 @@ open class MacAddBulkExporterImpl(
         return macAddBulkFile
     }
 
+    private fun populateServiceCoverageMap(): Map<String, ServiceCoverage>{
+        val serviceCoverageList = serviceCoverageRepository.findAll()
+        return serviceCoverageList.associateBy( {it.coverage}, {it})
+    }
+
+    private fun prepareWeekDayServiceCoverageArray(coverageWeekDay: ServiceCoverageWeekDay?): Array<String> {
+        return arrayOf(
+            coverageWeekDay?.coverageStart ?: "",
+            coverageWeekDay?.coverageBreakStart ?: "",
+            coverageWeekDay?.coverageBreakEnd ?: "",
+            coverageWeekDay?.coverageEnd ?: "",
+            coverageWeekDay?.reactionTime ?: "",
+            coverageWeekDay?.resolutionTime ?: "",
+            coverageWeekDay?.reactionTimeCritical ?: "",
+            coverageWeekDay?.resolutionTimeCritical ?: "",
+            coverageWeekDay?.reactionTimeUrgent ?: "",
+            coverageWeekDay?.resolutionTimeUrgent ?: "",
+            coverageWeekDay?.reactionTimeNotUrgent ?: "",
+            coverageWeekDay?.resolutionTimeNotUrgent ?: "",
+            coverageWeekDay?.reactionTimeAppointment ?: "",
+            coverageWeekDay?.resolutionTimeAppointment ?: "",
+            coverageWeekDay?.reactionTimeExceptionA ?: "",
+            coverageWeekDay?.resolutionTimeExceptionA ?: "",
+            coverageWeekDay?.reactionTimeExceptionB ?: "",
+            coverageWeekDay?.resolutionTimeExceptionB ?: ""
+        )
+    }
+
 }
 
 open class StubMacAddBulkExporterImpl(
-    private val entityManager: EntityManager
+    private val entityManager: EntityManager,
+    private val serviceCoverageRepository: ServiceCoverageRepository
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -397,6 +469,8 @@ open class StubMacAddBulkExporterImpl(
                 csvPrinter.printRecord((1..macAddHeaderArray.size).toList())
                 csvPrinter.printRecord("Add", "Date", LocalDateTime.now())
                 csvPrinter.printRecord(*macAddHeaderArray)
+
+                val serviceCoverageMap = populateServiceCoverageMap()
 
                 val q = entityManager.createNativeQuery(
                     StringBuilder().append("select contract.contract_nbr, contract.contract_modifier, customer.customer_nbr, ")
@@ -484,6 +558,11 @@ open class StubMacAddBulkExporterImpl(
             }
         }
         return cacheMap
+    }
+
+    private fun populateServiceCoverageMap(): Map<String, ServiceCoverage>{
+        val serviceCoverageList = serviceCoverageRepository.findAll()
+        return serviceCoverageList.associateBy( {it.coverage}, {it})
     }
 
 }
