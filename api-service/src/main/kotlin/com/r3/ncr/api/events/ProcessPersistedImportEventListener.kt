@@ -106,7 +106,7 @@ open class ProcessPersistedImportEventListener(
                 successCount = executionResponse.successCount,
                 failedCount = executionResponse.failedCount,
                 executionTime = executionResponse.executionTime,
-                summaryCheckSum = summaryFile.inputStream().checkSum(),
+                summaryCheckSum = if(summaryFile.exists()) summaryFile.inputStream().checkSum() else null,
                 remark = executionResponse.description
             )
         )
