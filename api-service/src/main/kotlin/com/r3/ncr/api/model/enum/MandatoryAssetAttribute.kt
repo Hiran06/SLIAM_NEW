@@ -6,7 +6,6 @@ enum class MandatoryAssetAttribute(val entityProperty: String) {
     ItemInstance("itemInstance"),
     ProductId("productId"),
     SerialNbr("serialNbr"),
-    SoftwareKeyId("softwareKeyId"),
     AssetDescription("assetDescription"),
     Customer("customer"),
     Site("site"),
