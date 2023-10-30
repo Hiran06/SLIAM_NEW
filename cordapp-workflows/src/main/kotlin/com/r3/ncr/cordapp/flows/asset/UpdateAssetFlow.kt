@@ -205,6 +205,14 @@ object UpdateAssetFlow {
                     autoMoved = false
                 )
             } else {
+                //On manual CFS upload for service/entitlement update
+                if(!assetData.autoUpdated && assetData.isServiceUpdate) {
+                    outputAssetState = outputAssetState.copy(
+                        addedServices = emptyList(),
+                        removedServices = emptyList()
+                    )
+                }
+
                 if (locationUpdated) {
                     outputAssetState = outputAssetState.copy(
                         lastScannedTimeStamp = assetData.lastScannedTimeStamp,
@@ -227,7 +235,7 @@ object UpdateAssetFlow {
                     outputAssetState = outputAssetState.copy(
                         contracts = assetData.contracts.distinct(),
                         services = assetData.services.distinct(),
-                        addedServices = emptyList(),
+                        addedServices = if(assetData.autoUpdated) assetData.services.distinct() else emptyList(),
                         removedServices = emptyList()
                     )
                 }

@@ -81,10 +81,10 @@ management:
 uploads-dir: ./csv-files/
 validate-address-apikey: AIzaSyBSzVn91cuiBRLLwKFsattgSlJ3mmPd0Pw
 valid-address-radius: 0.3
-asset-flow-batch-count: 150
+asset-flow-batch-count: 100
 ---
 spring:
-  profiles: local
+  profiles:
 
   liquibase:
     contexts: postgres

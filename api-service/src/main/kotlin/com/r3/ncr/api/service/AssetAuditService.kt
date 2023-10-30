@@ -73,10 +73,11 @@ class AssetAuditServiceImpl(
                 val startTimeStamp = LocalDateTime.now()
                 val scanProcessPendingAssetIds = mutableListOf<String>()
                 scanProcessPendingAssetIds.addAll(assetRepository.listWithActiveContractAndPendingScanProcess())
-                scanProcessPendingAssetIds.addAll(assetRepository.listAllContractRequiredAsset())
+                val contractRequiredAssets = assetRepository.listAllContractRequiredAsset()
+                scanProcessPendingAssetIds.addAll(contractRequiredAssets)
 
                 if (scanProcessPendingAssetIds.isNotEmpty()) {
-                    val auditLogId = createAuditLogEntry(scanProcessPendingAssetIds.size)
+                    val auditLogId = createAuditLogEntry(scanProcessPendingAssetIds.size, contractRequiredAssets.size)
                     executeAssetsAutomationRule(scanProcessPendingAssetIds, auditLogId, startTimeStamp)
                     val durationTook = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
                     logger.info("Job completed. took $durationTook ms")
@@ -407,7 +408,7 @@ class AssetAuditServiceImpl(
 
                 assetMap[tAsset.itemInstance] = assetWrapper.copy(
                     asset = asset.copy(
-                        missingAttributes = missingAttribute.joinToString(separator = ","),
+                        missingAttributes = if(missingAttribute.isNotEmpty()) missingAttribute.joinToString(separator = ",") else null,
                         actionRequired = missingAttribute.isNotEmpty()
                     )
                 )
@@ -541,10 +542,10 @@ class AssetAuditServiceImpl(
         return earthRadiusKm * c;
     }
 
-    private fun createAuditLogEntry(totalAsset: Int): String {
+    private fun createAuditLogEntry(totalAsset: Int, contractRequiredAssetCount: Int): String {
         val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
-                srcFile = "Automation Rule Job[Assets to process: $totalAsset]",
+                srcFile = "Automation Rule Job[Processed Assets: $totalAsset (NoActiveContractAssetCount: $contractRequiredAssetCount)]",
                 fileType = FileType.auto_rule_job,
                 uploadedBy = SYSTEM_USER,
                 progressStatus = FileUploadStatus.InProgress,

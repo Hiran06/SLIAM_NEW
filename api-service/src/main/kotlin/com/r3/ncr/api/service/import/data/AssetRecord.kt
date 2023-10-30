@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.import.data
 
+import com.r3.ncr.api.extensions.toAssetClass
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Customer
@@ -50,7 +51,7 @@ fun AssetRecord.toModel(
     manufacturer = manufacturer,
     productId = productId!!,
     serialNbr = serialNbr,
-    assetClass = productId.split("-")[0],
+    assetClass = productId.toAssetClass(),
     externalRefNbr = externalRefNbr,
     assetDescription = assetDescription,
     softwareKeyId = softwareKeyId,

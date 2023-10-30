@@ -78,8 +78,8 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("select id, itemInstance from Asset where id in (:assetIds)")
     fun findIdAndItemInstanceByIds(assetIds: List<String>): List<Array<Any>>
 
-    @Query("select id from Asset a where a.latestActiveContract.id = :contractId and a.itemInstance not in (:itemInstances) ")
-    fun findIdByItemInstancesNotInAndContract(itemInstances: Set<String>, contractId: String): List<String>
+    @Query("from Asset a where a.latestActiveContract.id = :contractId and a.itemInstance not in (:itemInstances) ")
+    fun findIdByItemInstancesNotInAndContract(itemInstances: Set<String>, contractId: String): List<Asset>
 
     @Modifying
     @Transactional
