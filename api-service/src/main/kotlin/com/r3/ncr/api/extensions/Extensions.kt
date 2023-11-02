@@ -1,3 +1,4 @@
+
 package com.r3.ncr.api.extensions
 
 import com.r3.ncr.api.config.SecurityRole
@@ -80,3 +81,5 @@ fun InputStream.checkSum(): String {
 fun String.splitToArray(delimiter: String = ","): Array<String> = this.split(delimiter).toTypedArray()
 
 fun String.splitToList(delimiter: String = ","): List<String> = this.split(delimiter)
+
+fun String.toAssetClass(delimiter: String = "-"): String = this.split(delimiter)[0]

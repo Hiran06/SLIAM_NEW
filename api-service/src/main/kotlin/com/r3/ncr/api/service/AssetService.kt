@@ -78,6 +78,7 @@ interface AssetService {
 
     fun getConsolidatedServicesByAssetIds(assetIds: List<String>): List<String>
 
+    fun refreshContractAssetAndServices(contractId: String, itemInstances: Set<String>, updatedBy: String)
 }
 
 data class LocationUpdateData(
@@ -536,6 +537,34 @@ class AssetServiceImpl(
         return if (flowResult.code == StatusCode.SUCCESS.code) {
             flowResult.result ?: emptyList()
         } else emptyList()
+    }
+
+    override fun refreshContractAssetAndServices(contractId: String, itemInstances: Set<String>, updatedBy: String) {
+        val assets =
+            assetRepository.findIdByItemInstancesNotInAndContract(itemInstances, contractId)
+        if (!assets.isNullOrEmpty()) {
+            val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
+
+            assets.forEach { asset ->
+                assetMap[asset.itemInstance!!] = AssetDataWrapper(
+                    asset = asset.copy(
+                        autoUpdated = false,
+                        entitlements = mutableSetOf(),
+                        latestActiveContract = null,
+                        updatedBy = updatedBy,
+                        updatedAt = LocalDateTime.now()
+                    ),
+                    isServiceUpdate = true,
+                    isContractUpdate = true
+                )
+
+                if (assetMap.size % 100 == 0) {
+                    onLedgerAssetCreateUpdate(assetMap)
+                    assetMap.clear()
+                }
+            }
+            onLedgerAssetCreateUpdate(assetMap)
+        }
     }
 
     private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
@@ -1172,6 +1201,10 @@ class StubAssetService(
     }
 
     override fun getConsolidatedServicesByAssetIds(assetIds: List<String>): List<String> {
+        TODO("Not yet implemented")
+    }
+
+    override fun refreshContractAssetAndServices(contractId: String, itemInstances: Set<String>, updatedBy: String) {
         TODO("Not yet implemented")
     }
 

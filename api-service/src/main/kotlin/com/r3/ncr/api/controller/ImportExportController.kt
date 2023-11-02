@@ -366,15 +366,15 @@ open class ImportExportController(
         Files.createDirectories(fileStorageLocation)
 
         val fileName = StringUtils.cleanPath(file.originalFilename!!).let {
-            if (it.length > 55) {
-                it.substring(0, 55)
+            if (it.length > 40) {
+                it.substring(0, 40)
             } else it
         }
 
         val newFileName =
             FilenameUtils.getBaseName(fileName) + "-" + today.atZone(ZoneId.systemDefault()).toInstant()
                 .toEpochMilli() + "." + FilenameUtils.getExtension(
-                fileName
+                file.originalFilename
             )
 
         // Check if the file's name contains invalid characters

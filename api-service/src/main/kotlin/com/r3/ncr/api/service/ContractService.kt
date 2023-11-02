@@ -168,11 +168,7 @@ class ContractServiceImpl(
         if (assetEntitlementsMap.isNotEmpty()) {
             logger.info("Update onLedger Asset Service Contract: ${contract.contractNbr} - ${contract.contractModifier}")
             if (assetEntitlementsMap.keys.isNotEmpty()) {
-                val assetIds =
-                    assetRepository.findIdByItemInstancesNotInAndContract(assetEntitlementsMap.keys, contract.id!!)
-                if (!assetIds.isNullOrEmpty()) {
-                    assetRepository.deAssociateAssetContract(assetIds)
-                }
+                assetService.refreshContractAssetAndServices(contract.id!!, assetEntitlementsMap.keys, contract.updatedBy)
             }
 
             val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
