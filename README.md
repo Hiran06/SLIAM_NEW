@@ -24,6 +24,10 @@ in PostMan Collection to interact with CorDapp and ReactJS web-app UI interface 
 The API service runs as a SpringBoot application that exposes a REST API interface to manage data entity. 
 It has it's own DB schema in which in manages off-ledger data such as Customer, Asset, Contract, Service, Site.
 
+Maintain the Artifactory access credential in global gradle.properties file present in Home Directory (<Home-Dir>/.gradle/)
+cordaArtifactoryUser=<Your Email id>
+cordaArtifactoryPassword=<Generated API Key>
+
 How To Run the API Service
  `./gradlew :api-service:bootRun --args='--spring.profiles.active=dev'`
 

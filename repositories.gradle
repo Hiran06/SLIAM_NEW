@@ -5,11 +5,29 @@ repositories {
 
     // Gradle deps
     maven { url 'https://jitpack.io' }
-    maven { url 'https://repo.gradle.org/gradle/libs-releases' }
+    maven {
+        url 'https://repo.gradle.org/gradle/libs-releases'
+        credentials {
+            username "$cordaArtifactoryUser"
+            password "$cordaArtifactoryPassword"
+        }
+    }
 
     // Dependency on Corda open source
-    maven { url "https://software.r3.com/artifactory/corda" }
-    maven { url 'https://software.r3.com/artifactory/corda-lib' }
+    maven {
+        url "https://software.r3.com/artifactory/corda"
+        credentials {
+            username "$cordaArtifactoryUser"
+            password "$cordaArtifactoryPassword"
+        }
+    }
+    maven {
+        url 'https://software.r3.com/artifactory/corda-lib'
+        credentials {
+            username "$cordaArtifactoryUser"
+            password "$cordaArtifactoryPassword"
+        }
+    }
 
     // Corda dependencies for the patched Quasar version
     maven { url "https://software.r3.com/artifactory/corda-dependencies" } // access to the patched Quasar version
