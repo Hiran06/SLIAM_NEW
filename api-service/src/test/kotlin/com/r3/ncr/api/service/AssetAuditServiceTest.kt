@@ -153,7 +153,7 @@ class AssetAuditServiceTest : BaseService() {
 
         //When
         val scanLatitude = "13.552667"
-        val scanLongitude = "-80.463257"
+        val scanLongitude = "-80.462254"
         assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system", LocalDate.now())
         val asset = assetRepository.findById(assetId).get()
         //Then
@@ -249,4 +249,19 @@ class AssetAuditServiceTest : BaseService() {
         assertNotNull(asset.scanLongitude)
         assertTrue(asset.newLocationScan)
     }
+
+
+    @Test
+    fun test_geo_scan_outside_proximity() {
+        val sourceLat = "42.3711361"
+        val sourceLong = "-122.9191596"
+
+        val destLat = "42.37"
+        val destLong = "-87.938"
+
+        val dist = assetAuditService.haversineDistance(sourceLat.toDouble(), sourceLong.toDouble(), destLat.toDouble(), destLong.toDouble())
+        assertNotNull(dist)
+        assertTrue(dist > 0.3)
+    }
+
 }

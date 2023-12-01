@@ -33,11 +33,7 @@ buildscript { //properties that you need to build the project
         mavenLocal()
         mavenCentral()
         maven {
-            url 'https://software.r3.com/artifactory/corda-releases'
-            credentials {
-                username "$cordaArtifactoryUser"
-                password "$cordaArtifactoryPassword"
-            }
+            url 'https://download.corda.net/maven/corda-releases'
         }
         maven { url "https://plugins.gradle.org/m2/" }
     }

@@ -33,6 +33,9 @@ interface AssetAuditService {
     fun performScannedLocationAudit(
         assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String, scanTimeStamp: LocalDate
     ): GeoTagScanProcessingStatus?
+
+    fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double
+
 }
 
 enum class GeoTagScanProcessingStatus {
@@ -529,10 +532,10 @@ class AssetAuditServiceImpl(
      * Haversine formula used to get distances between two points on a sphere from their longitudes and latitudes.
      * @return Distance in kilometer s
      */
-    private fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double {
+    override fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double {
         val earthRadiusKm = 6372.8
         val dLat = Math.toRadians(destLat - sourceLat);
-        val dLon = Math.toRadians(destLong - destLong);
+        val dLon = Math.toRadians(destLong - sourceLong);
         val originLat = Math.toRadians(sourceLat);
         val destinationLat = Math.toRadians(destLat);
 
