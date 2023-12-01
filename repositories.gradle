@@ -8,9 +8,9 @@ repositories {
     maven { url 'https://repo.gradle.org/gradle/libs-releases' }
 
     // Dependency on Corda open source
-    maven { url "https://software.r3.com/artifactory/corda" }
-    maven { url 'https://software.r3.com/artifactory/corda-lib' }
+    maven { url "https://download.corda.net/maven/corda-releases" }
+    maven { url 'https://download.corda.net/maven/corda-lib' }
 
     // Corda dependencies for the patched Quasar version
-    maven { url "https://software.r3.com/artifactory/corda-dependencies" } // access to the patched Quasar version
+    maven { url "https://download.corda.net/maven/corda-dependencies" } // access to the patched Quasar version
 }
