@@ -32,9 +32,7 @@ buildscript { //properties that you need to build the project
     repositories {
         mavenLocal()
         mavenCentral()
-        maven {
-            url 'https://download.corda.net/maven/corda-releases'
-        }
+        maven { url 'https://download.corda.net/maven/corda-releases' }
         maven { url "https://plugins.gradle.org/m2/" }
     }
 

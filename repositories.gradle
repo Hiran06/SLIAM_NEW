@@ -10,12 +10,8 @@ repositories {
     }
 
     // Dependency on Corda open source
-    maven {
-        url "https://download.corda.net/maven/corda-releases"
-    }
-    maven {
-        url 'https://download.corda.net/maven/corda-lib'
-    }
+    maven { url "https://download.corda.net/maven/corda-releases" }
+    maven { url 'https://download.corda.net/maven/corda-lib' }
 
     // Corda dependencies for the patched Quasar version
     maven { url "https://download.corda.net/maven/corda-dependencies" } // access to the patched Quasar version
