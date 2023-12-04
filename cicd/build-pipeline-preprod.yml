@@ -1,4 +1,11 @@
 parameters:
+- name: enable_env_cleaning
+  displayName: Clean the environment (Optional)
+  type: boolean
+  default: false
+  values:
+  - false
+  - true
 - name: azure_subscription
   displayName: Azure Subscription
   type: string
