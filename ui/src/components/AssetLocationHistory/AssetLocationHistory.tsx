@@ -84,7 +84,7 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
           <AssetMap
             // eslint-disable-next-line
             redData={[singleAsset!]}
-            currentSite={singleAsset?.site?.ncrSiteId}
+            currentSite={singleAsset}
             blueData={moveHistory}
             height={721}
             isLoading={isLoading}
