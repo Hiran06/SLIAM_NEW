@@ -126,7 +126,6 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'lastScannedTimeStamp',
       key: 'lastScannedTimeStamp',
       render: (text, record) => {
-        console.log(record, 'record');
         if (record?.lastScannedTimeStamp === undefined) {
           return <span>Updated At: {convertDate(record?.updatedAt)}</span>;
         }
@@ -143,7 +142,6 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       render: (text, record) => {
         let color = 'gray';
         text = 'NO STATUS';
-        console.log(record, 'record 2');
         if (record.hasOwnProperty('isPreviousSite')) {
           if (record?.locationVerificationStatus === 'Verified') {
             color = 'green';

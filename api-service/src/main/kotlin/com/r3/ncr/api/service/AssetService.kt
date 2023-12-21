@@ -441,13 +441,18 @@ class AssetServiceImpl(
     private fun prepareOffLedgerAsset(
         assetResponse: SingleAssetFlowResponse, offLedgerAsset: Asset, isScanned: Boolean
     ): Asset {
-        val tAsset = offLedgerAsset.copy(
+        val asset = offLedgerAsset.copy(
             id = assetResponse.assetId.toString(),
             ledgerId = assetResponse.ledgerId!!.toString(),
             requireContract = offLedgerAsset.latestActiveContract == null,
             updatedAt = LocalDateTime.now(),
             scanProcessed = !isScanned
         )
+        val tAsset = if (offLedgerAsset.locationVerificationStatus == AssetLocationVerificationStatus.Verified) {
+            asset.copy(scanLatitude = null, scanLongitude = null)
+        } else {
+            asset
+        }
         return assetResponse.assetStatus?.let {
             tAsset.copy(
                 status = assetResponse.assetStatus
@@ -652,7 +657,7 @@ class StubAssetService(
         )
         assetProposalDto.activityHistory.add(assetProposalDto.toAssetProposalActivity())
         assetUpdateProposals[assetId] = mutableListOf(assetProposalDto)
-        val ledgerUUID = UUID.randomUUID();
+        val ledgerUUID = UUID.randomUUID()
         assetRepository.setLedgerId(assetId = assetId.toString(), ledgerId = ledgerUUID.toString())
         return AssetIdentifier(assetId, ledgerUUID, AssetStatus.PendingApproval, proposalId)
     }
@@ -947,7 +952,9 @@ class StubAssetService(
 
     override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
         assetMap.values.forEach { assetDateWrapper ->
-            val modifiedAsset = assetDateWrapper.asset
+            val modifiedAsset =
+                if (assetDateWrapper.asset.locationVerificationStatus == AssetLocationVerificationStatus.Verified)
+                    assetDateWrapper.asset.copy(scanLatitude = null, scanLongitude = null) else assetDateWrapper.asset
             val assetData = modifiedAsset.toAssetData(
                 isServiceUpdate = assetDateWrapper.isServiceUpdate, isContractUpdate = assetDateWrapper.isContractUpdate
             )

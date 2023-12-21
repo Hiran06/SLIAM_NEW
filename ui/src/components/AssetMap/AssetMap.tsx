@@ -25,7 +25,7 @@ type Props = {
   siteData?: any[];
   height: number;
   isLoading?: boolean;
-  currentSite?: string;
+  currentSite?: any;
 };
 
 const AssetMap: React.FC<Props> = ({
@@ -54,8 +54,7 @@ const AssetMap: React.FC<Props> = ({
     const newAssetsList: samplePinDataObj[] = [];
     const assetsList: any[] = sites!;
     for (let i = 0; i < assetsList?.length; i += 1) {
-      console.log(assetsList, 'assetsList');
-      if (currentSite !== assetsList[i]?.site?.ncrSiteId) {
+      if (currentSite?.site?.ncrSiteId !== assetsList[i]?.site?.ncrSiteId) {
         newAssetsList.push({
           address: ''.concat(
             assetsList[i]?.site?.addressLine1!,
@@ -502,6 +501,82 @@ const AssetMap: React.FC<Props> = ({
             </Popup>
           </Marker>
         ))}
+        {currentSite?.locationVerificationStatus === 'Verified' && (
+          <Marker
+            // eslint-disable-next-line react/no-array-index-key
+            key={`landmark-${currentSite?.site?.ncrSiteId}`}
+            position={currentSite?.site?.geotag}
+            icon={
+              currentSite?.locationVerificationStatus === 'Verified'
+                ? greenIcon
+                : redIcon
+            }
+            title={
+              currentSite?.locationVerificationStatus === 'Verified'
+                ? 'Site Id.: '.concat(
+                    currentSite?.site?.ncrSiteId!,
+                    '\n',
+                    'Address: ',
+                    currentSite?.site?.address!
+                  )
+                : currentSite?.site?.locationMismatched === true
+                ? 'LOCATION MISMATCH '.concat(
+                    'Site Id: ',
+                    currentSite?.site?.siteId!,
+                    '\n',
+                    ' Logged Address: ',
+                    currentSite?.site?.address!,
+                    '; Current Location: ',
+                    currentSite?.site?.coords!.toString()
+                  )
+                : 'UNVERIFIED ADDRESS '.concat(
+                    'Site Id: ',
+                    currentSite?.site?.siteId!,
+                    '\n',
+                    ' Address: ',
+                    currentSite?.site?.address!
+                  )
+            }
+            eventHandlers={{
+              click: (e) => {
+                navigate(getPath().concat('/sites/', currentSite?.site?.id!));
+              },
+              mouseover: (e) => {
+                e.target.openPopup();
+              },
+              mouseout: (e) => {
+                e.target.closePopup();
+              },
+            }}
+          >
+            <Popup>
+              {currentSite?.site?.siteStatus === 'Verified'
+                ? 'Site Id.: '.concat(
+                    currentSite?.site?.siteId!,
+                    '\n',
+                    'Address: ',
+                    currentSite?.site?.address!
+                  )
+                : currentSite?.site?.locationMismatched === true
+                ? 'LOCATION MISMATCH '.concat(
+                    'Site Id: ',
+                    currentSite?.site?.siteId!,
+                    '\n',
+                    ' Logged Address: ',
+                    currentSite?.site?.address!,
+                    '; Current Location: ',
+                    currentSite?.site?.coords!.toString()
+                  )
+                : 'UNVERIFIED ADDRESS '.concat(
+                    'Site Id: ',
+                    currentSite?.site?.siteId!,
+                    '\n',
+                    ' Address: ',
+                    currentSite?.site?.address!
+                  )}
+            </Popup>
+          </Marker>
+        )}
       </MapContainer>
     </div>
   );

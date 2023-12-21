@@ -425,23 +425,38 @@ class AssetAuditServiceImpl(
         assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String, scanTimeStamp: LocalDate
     ): GeoTagScanProcessingStatus {
         val asset: Asset = assetRepository.findById(assetId).get()
-        val processingStatus: GeoTagScanProcessingStatus
+        val processingStatus =
         if (asset.site != null && (asset.site.latitude.isNullOrBlank() || asset.site.longitude.isNullOrBlank())) {
             logger.info("Site Geotag Missing. Site Id: " + asset.site.ncrSiteId)
             GeoTagScanProcessingStatus.SiteGeoTagMissing
         }
 
-        if (asset.site != null && isScanGeotagWithinPrescribedGeotag(
+        else if (asset.site != null && isScanGeotagWithinPrescribedGeotag(
                 asset.site.latitude!!, asset.site.longitude!!, scannedLatitude, scannedLongitude
             )
         ) {
-            if (asset.scanLatitude != null && asset.scanLongitude != null && isScanGeotagWithinPrescribedGeotag(
+            if (asset.scanLatitude == null && asset.scanLongitude == null) {
+                logger.info("First Scan Within Range of the Asset's existing site")
+                assetService.updateLocation(
+                    assetId, LocationUpdateData(
+                        autoMoved = asset.autoMoved,
+                        newSite = asset.site,
+                        modifiedBy = modifiedBy,
+                        scanLatitude = scannedLatitude,
+                        scanLongitude = scannedLongitude,
+                        scanTimeStamp = scanTimeStamp,
+                        locationVerificationStatus = AssetLocationVerificationStatus.UnVerified
+                    )
+                )
+            }
+            else if (asset.scanLatitude != null && asset.scanLongitude != null && isScanGeotagWithinPrescribedGeotag(
                     asset.scanLatitude, asset.scanLongitude, scannedLatitude, scannedLongitude
                 )
             ) {
+                logger.info("Second Scan Within Range of the Asset's existing site. Asset's location verification status is being set to Verified")
                 assetService.updateLocation(
                     assetId, LocationUpdateData(
-                        autoMoved = false,
+                        autoMoved = asset.autoMoved,
                         newSite = asset.site,
                         modifiedBy = modifiedBy,
                         scanLatitude = scannedLatitude,
@@ -451,12 +466,12 @@ class AssetAuditServiceImpl(
                     )
                 ) //Verify Location on same Consecutive scan of LocationGeotag
             }
-            processingStatus = GeoTagScanProcessingStatus.GeotagVerifiedSite
+            GeoTagScanProcessingStatus.GeotagVerifiedSite
         } else {
             val site = findCustomerSiteInScannedRange(
                 asset.customer!!, scannedLatitude, scannedLongitude
             ) //Check if any matching site exist from existing Customer Site's
-            processingStatus = if (site != null) {
+            if (site != null) {
                 assetService.updateLocation(
                     assetId, LocationUpdateData(
                         autoMoved = true,
@@ -464,7 +479,8 @@ class AssetAuditServiceImpl(
                         modifiedBy = modifiedBy,
                         scanLatitude = scannedLatitude,
                         scanLongitude = scannedLongitude,
-                        scanTimeStamp = scanTimeStamp
+                        scanTimeStamp = scanTimeStamp,
+                        locationVerificationStatus = AssetLocationVerificationStatus.UnVerified
                     )
                 ) //Auto Moved to New Site
                 GeoTagScanProcessingStatus.AutoMoved
@@ -499,7 +515,9 @@ class AssetAuditServiceImpl(
                 asset.scanLatitude!!.toDouble(),
                 asset.scanLongitude!!.toDouble()
             )
-            if (diffDistance > validAddressRadius.toDouble()) { //2nd unknown scan is close to 1st known location
+            if (diffDistance > validAddressRadius.toDouble()) {
+                // Since the 2nd unknown scan is away by more than the prescribed limit from the first Unknown scan,
+                // it will be treated as a New Unknown Scan
                 assetRepository.updateScannedLatitudeLongitude(asset.id!!, scannedLatitude, scannedLongitude)
             } else {
                 assetRepository.setUnknownLocationScannedAndActionRequired(
@@ -534,15 +552,15 @@ class AssetAuditServiceImpl(
      */
     override fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double {
         val earthRadiusKm = 6372.8
-        val dLat = Math.toRadians(destLat - sourceLat);
-        val dLon = Math.toRadians(destLong - sourceLong);
-        val originLat = Math.toRadians(sourceLat);
-        val destinationLat = Math.toRadians(destLat);
+        val dLat = Math.toRadians(destLat - sourceLat)
+        val dLon = Math.toRadians(destLong - sourceLong)
+        val originLat = Math.toRadians(sourceLat)
+        val destinationLat = Math.toRadians(destLat)
 
         val a =
-            sin(dLat / 2).pow(2.toDouble()) + sin(dLon / 2).pow(2.toDouble()) * cos(originLat) * cos(destinationLat);
-        val c = 2 * asin(sqrt(a));
-        return earthRadiusKm * c;
+            sin(dLat / 2).pow(2.toDouble()) + sin(dLon / 2).pow(2.toDouble()) * cos(originLat) * cos(destinationLat)
+        val c = 2 * asin(sqrt(a))
+        return earthRadiusKm * c
     }
 
     private fun createAuditLogEntry(totalAsset: Int, contractRequiredAssetCount: Int): String {

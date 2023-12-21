@@ -11,7 +11,6 @@ import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.KeycloakManagementService
-import com.r3.ncr.api.service.SiteService
 import com.r3.ncr.api.service.import.CustomerSiteDataBulkImporter.CustomerSiteDataHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.CustomerRecord
