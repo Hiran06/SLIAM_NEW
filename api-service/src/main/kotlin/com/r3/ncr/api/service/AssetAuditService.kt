@@ -435,37 +435,18 @@ class AssetAuditServiceImpl(
                 asset.site.latitude!!, asset.site.longitude!!, scannedLatitude, scannedLongitude
             )
         ) {
-            if (asset.scanLatitude == null && asset.scanLongitude == null) {
-                logger.info("First Scan Within Range of the Asset's existing site")
-                assetService.updateLocation(
-                    assetId, LocationUpdateData(
-                        autoMoved = asset.autoMoved,
-                        newSite = asset.site,
-                        modifiedBy = modifiedBy,
-                        scanLatitude = scannedLatitude,
-                        scanLongitude = scannedLongitude,
-                        scanTimeStamp = scanTimeStamp,
-                        locationVerificationStatus = AssetLocationVerificationStatus.UnVerified
-                    )
+            logger.info("Scan Within Range of the Asset's existing site")
+            assetService.updateLocation(
+                assetId, LocationUpdateData(
+                    autoMoved = asset.autoMoved,
+                    newSite = asset.site,
+                    modifiedBy = modifiedBy,
+                    scanLatitude = scannedLatitude,
+                    scanLongitude = scannedLongitude,
+                    scanTimeStamp = scanTimeStamp,
+                    locationVerificationStatus = AssetLocationVerificationStatus.Verified
                 )
-            }
-            else if (asset.scanLatitude != null && asset.scanLongitude != null && isScanGeotagWithinPrescribedGeotag(
-                    asset.scanLatitude, asset.scanLongitude, scannedLatitude, scannedLongitude
-                )
-            ) {
-                logger.info("Second Scan Within Range of the Asset's existing site. Asset's location verification status is being set to Verified")
-                assetService.updateLocation(
-                    assetId, LocationUpdateData(
-                        autoMoved = asset.autoMoved,
-                        newSite = asset.site,
-                        modifiedBy = modifiedBy,
-                        scanLatitude = scannedLatitude,
-                        scanLongitude = scannedLongitude,
-                        scanTimeStamp = scanTimeStamp,
-                        locationVerificationStatus = AssetLocationVerificationStatus.Verified
-                    )
-                ) //Verify Location on same Consecutive scan of LocationGeotag
-            }
+            )
             GeoTagScanProcessingStatus.GeotagVerifiedSite
         } else {
             val site = findCustomerSiteInScannedRange(
