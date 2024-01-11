@@ -1,13 +1,11 @@
 package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.client.dto.AssetDataWrapper
-import com.r3.ncr.api.client.dto.toAssetData
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
-import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
@@ -19,6 +17,7 @@ import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
+import com.r3.ncr.cordapp.states.contract.ContractCategory
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter

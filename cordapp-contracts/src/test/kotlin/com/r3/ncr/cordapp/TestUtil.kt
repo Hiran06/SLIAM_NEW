@@ -2,6 +2,7 @@ package com.r3.ncr.cordapp
 
 import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.ContractAssetRecord
+import com.r3.ncr.cordapp.states.contract.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import net.corda.core.contracts.StateRef
@@ -351,7 +352,8 @@ data class ContractStateBuilder (
             contractId = contractId,
             contractNbr = contractNbr,
             contractModifier = contractModifier,
-            evolvedBy = evolvedBy
+            evolvedBy = evolvedBy,
+            category = ContractCategory.SERVICE
         )
     }
 }

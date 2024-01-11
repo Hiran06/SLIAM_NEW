@@ -49,6 +49,7 @@ object IssueContractFlow {
                 contractId = contractId,
                 contractNbr = contractData.contractNbr,
                 contractModifier = contractData.contractModifier,
+                category = contractData.category,
                 customerId = contractData.customerId,
                 updatedAt = serviceHub.localDateTime(),
                 evolvedBy = contractData.evolvedBy,

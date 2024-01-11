@@ -4,10 +4,8 @@ import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.extensions.toAssetClass
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.*
-import com.r3.ncr.api.model.enum.ContractCategory
-import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
-import java.time.LocalDate
+import com.r3.ncr.cordapp.states.contract.ContractCategory
 import java.time.LocalDateTime
 
 data class ContractRecord(

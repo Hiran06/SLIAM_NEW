@@ -1,9 +1,7 @@
 package com.r3.ncr.api.client.dto
 
 import com.r3.ncr.api.dto.*
-import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
-import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.contract.*
 import net.corda.core.contracts.StateAndRef
 
@@ -11,6 +9,7 @@ fun Contract.toContractData(): ContractData =
     ContractData(
         contractNbr = contractNbr!!,
         contractModifier = contractModifier!!,
+        category = category!!,
         status = status,
         customerId = customer!!.customerNbr!!,
         assets = assets.map {
