@@ -23,16 +23,20 @@ open class CordaConfig {
         @Autowired customerRepository: CustomerRepository,
         @Autowired siteRepository: SiteRepository,
         @Autowired contractRepository: ContractRepository,
-        @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository
+        @Autowired contractAssetsRepository: ContractAssetsRepository,
+        @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository,
+        @Autowired entitlementRepository: EntitlementRepository
     ): AssetService {
         return AssetServiceImpl(
             assetRepository = assetRepository,
             customerRepository = customerRepository,
             contractRepository = contractRepository,
+            contractAssetsRepository = contractAssetsRepository,
             siteRepository = siteRepository,
             assetClassServiceMapRepository = assetClassServiceMapRepository,
             ncrRpcConnection = nodeRPCConnection.ncrRpcConnection,
-            customerRpcConnection = nodeRPCConnection.customerRpcConnection
+            customerRpcConnection = nodeRPCConnection.customerRpcConnection,
+            entitlementRepository = entitlementRepository
         )
     }
 
@@ -43,12 +47,14 @@ open class CordaConfig {
         @Autowired contractRepository: ContractRepository,
         @Autowired customerRepository: CustomerRepository,
         @Autowired assetService: AssetService,
+        @Autowired entitlementRepository: EntitlementRepository,
         @Value("\${asset-flow-batch-count}") assetFlowBatchCount: Int = 150
     ): ContractService {
         return ContractServiceImpl(
             contractRepository,
             assetRepository,
             customerRepository,
+            entitlementRepository,
             nodeRPCConnection.ncrRpcConnection,
             assetService,
             assetFlowBatchCount

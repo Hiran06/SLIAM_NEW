@@ -63,7 +63,17 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
       key: 'serviceNbr',
     },
     {
-      title: 'Active',
+      title: 'Contracts Identifier',
+      dataIndex: 'contractIdentifier',
+      key: 'contractIdentifier',
+    },
+    {
+      title: 'Category',
+      dataIndex: 'serviceCategory',
+      key: 'serviceCategory',
+    },
+    {
+      title: 'Status',
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
       render: (_, record) => {

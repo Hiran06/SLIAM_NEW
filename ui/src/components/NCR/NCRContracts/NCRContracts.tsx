@@ -12,7 +12,6 @@ const ClientContracts: React.FC = () => {
       <Col span={24}>
         <NCRContractsTable
           searchFields={[
-            { id: 'contractNbr', value: 'Contract Number' },
             { id: 'contractModifier', value: 'Contract Modifier' },
             { id: 'status', value: 'Status' },
             { id: 'customerNbr', value: 'Customer Number' },

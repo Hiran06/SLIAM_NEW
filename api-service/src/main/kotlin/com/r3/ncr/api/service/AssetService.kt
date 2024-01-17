@@ -3,10 +3,7 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.client.dto.*
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.isNullOrEmpty
-import com.r3.ncr.api.model.Asset
-import com.r3.ncr.api.model.AssetClassServiceMap
-import com.r3.ncr.api.model.Entitlement
-import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
@@ -95,6 +92,8 @@ class AssetServiceImpl(
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
     private val contractRepository: ContractRepository,
+    private val contractAssetsRepository: ContractAssetsRepository,
+    private val entitlementRepository: EntitlementRepository,
     private val siteRepository: SiteRepository,
     private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
     private val ncrRpcConnection: CordaRPCConnection,
@@ -179,6 +178,7 @@ class AssetServiceImpl(
             }
             val endDate = contract?.assets?.firstOrNull { it.itemInstance == assetDto.itemInstance }?.endDate
             val assetOpt = assetRepository.findById(assetId)
+            val updatedServices = assetDto.services.map { getUpdatedEntitlement (it.serviceNbr!!, assetId, it) }
             if (assetOpt.isPresent) {
                 val asset = assetOpt.get()
 
@@ -199,14 +199,30 @@ class AssetServiceImpl(
                     scanLongitude = asset.scanLongitude,
                     assetServiceStatus = contract?.assets?.firstOrNull { it.itemInstance == asset.itemInstance }?.assetServiceStatus,
                     contracts = contract?.let { listOf(contract) } ?: emptyList(),
-                    endDate = endDate
+                    endDate = endDate,
+                    services = updatedServices
                 )
-            } else assetDto
+            } else assetDto.copy (services = updatedServices)
         } else {
             throw DataIntegrityViolationException(
                 "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
             )
         }
+    }
+
+    private fun getUpdatedEntitlement(serviceNbr: String, assetId: String, original: EntitlementDto): EntitlementDto {
+        val contractIds = contractAssetsRepository.findContractIdByAssetId(assetId)
+        val entitlement = contractIds.mapNotNull {
+            val opt = entitlementRepository.findOneByContractAndServiceNbr(it, serviceNbr)
+            if (opt.isPresent) opt.get() else null
+        }.firstOrNull()
+        val contract = if (entitlement != null) contractRepository.findByContractId(entitlement.contractId!!) else null
+        val category = entitlement?.serviceCategory
+        return if (contract != null) original.copy(
+            contractIdentifier = "${contract.contractNbr}-${contract.contractModifier}",
+            serviceCategory = category
+        )
+        else original.copy(serviceCategory = category)
     }
 
     override fun getAssetProposalByProposalId(
