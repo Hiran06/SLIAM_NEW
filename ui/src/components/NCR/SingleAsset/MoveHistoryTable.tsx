@@ -64,8 +64,10 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       for (let i = 0; i < pastTableData?.length; i += 1) {
         newTableData.push(pastTableData[i]);
         if (i === pastTableData.length - 1) {
-          isPreviousSite = { isPreviousSite: pastTableData[i]?.previousSite };
-          newTableData.push(isPreviousSite);
+          if (pastTableData[i]?.previousSite?.addressLine1) {
+            isPreviousSite = { isPreviousSite: pastTableData[i]?.previousSite };
+            newTableData.push(isPreviousSite);
+          }
         }
       }
     }
