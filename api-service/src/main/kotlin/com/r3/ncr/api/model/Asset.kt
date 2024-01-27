@@ -72,9 +72,9 @@ data class Asset(
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
     val site: Site? = null,
 
-    @ManyToOne
-    @JoinColumn(name = "active_contract_id", referencedColumnName = "id", nullable = true)
-    val latestActiveContract: Contract? = null,
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "ASSET_ID")
+    val contractAssets: MutableSet<ContractAssets> = mutableSetOf(),
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
@@ -172,9 +172,7 @@ data class Asset(
 
         if (assetType != other.assetType) return false
         if (productId != other.productId) return false
-        if (serialNbr != other.serialNbr) return false
-
-        return true
+        return serialNbr == other.serialNbr
     }
 
     override fun hashCode(): Int {

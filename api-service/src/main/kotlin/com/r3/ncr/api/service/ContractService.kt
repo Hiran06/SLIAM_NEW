@@ -38,6 +38,9 @@ import java.util.*
 interface ContractService {
 
     fun getContractById(contractId: String): ContractDto
+
+    fun getContractFromOffLedgerById(contractId: String): Contract?
+
     fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto>
     fun onLedgerContractCreateUpdate(
         contract: Contract, assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
@@ -62,6 +65,9 @@ class ContractServiceImpl(
     companion object {
         val logger: Logger = LoggerFactory.getLogger(this::class.java)
     }
+
+    override fun getContractFromOffLedgerById(contractId: String): Contract? =
+        contractRepository.findByContractId(contractId)
 
     override fun getContractById(contractId: String): ContractDto {
         val nodeRpcConnection = ncrRpcConnection
@@ -175,9 +181,9 @@ class ContractServiceImpl(
     ) {
         if (assetEntitlementsMap.isNotEmpty()) {
             logger.info("Update onLedger Asset Service Contract: ${contract.contractNbr} - ${contract.contractModifier}")
-            if (assetEntitlementsMap.keys.isNotEmpty()) {
-                assetService.refreshContractAssetAndServices(contract.id!!, assetEntitlementsMap.keys, contract.updatedBy)
-            }
+//            if (assetEntitlementsMap.keys.isNotEmpty()) {
+//                assetService.refreshContractAssetAndServices(contract.id!!, assetEntitlementsMap.keys, contract.updatedBy)
+//            }
 
             val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
             //Persist Asset entitlements and update the Active Contract if new active Contract discovered
@@ -191,20 +197,15 @@ class ContractServiceImpl(
                 )
 
                 asset = if (contract.status == ContractStatus.ACTIVE) {
-                    logger.debug("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
+//                    logger.debug("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
                     asset.copy(
-                        latestActiveContract = contract,
                         requireContract = false,
                         contractUpdated = true,
                         updateFrozen = false
                     )
                 } else {
                     asset.copy(
-                        latestActiveContract = asset.latestActiveContract?.let {
-                            if (it.status == ContractStatus.ACTIVE) {
-                                it
-                            } else null
-                        }, requireContract = false, contractUpdated = false, updateFrozen = false
+                        requireContract = false, contractUpdated = false, updateFrozen = false
                     )
                 }
 
@@ -265,6 +266,8 @@ class StubContractService(
         return contract.copy(assets = updatedContractAssets).toContractDto()
     }
 
+    override fun getContractFromOffLedgerById(contractId: String): Contract? =
+        contractRepository.findByContractId(contractId)
 
     override fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto> {
         val contractPage =
@@ -344,10 +347,10 @@ class StubContractService(
                 fileId = contract.fileId
             )
 
-            if (contract.id != asset.latestActiveContract?.id) {
-                logger.info("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
+//            if (contract.id != asset.latestActiveContract?.id) {
+            if (asset.contractAssets.firstOrNull { it.contractId ==  contract.id } == null) {
+//                logger.info("Asset[InstanceNbr: $itemInstanceNbr] Contract Updated from [${asset.latestActiveContract?.let { it.contractNbr + "-" + it.contractModifier + " Status: " + it.status }} to ${contract.let { it.contractNbr + "-" + it.contractModifier }}")
                 asset = asset.copy(
-                    latestActiveContract = contract,
                     requireContract = false,
                     contractUpdated = true,
                     updateFrozen = false

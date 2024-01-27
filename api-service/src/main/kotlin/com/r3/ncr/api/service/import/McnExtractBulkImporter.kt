@@ -15,6 +15,7 @@ import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toAssetModel
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
@@ -27,6 +28,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 
@@ -37,6 +39,7 @@ class McnExtractBulkImporter(
     private val contractRepository: ContractRepository,
     private val customerRepository: CustomerRepository,
     private val siteRepository: SiteRepository,
+    private val contractAssetsRepository: ContractAssetsRepository,
     private val assetService: AssetService,
     private val assetRepository: AssetRepository,
     private val cachingService: CachingService
@@ -145,18 +148,19 @@ class McnExtractBulkImporter(
                                         customer = customerRepository.findByCustomerNbr(contractRecord.customerNbr!!)
                                             ?: throw DataIntegrityViolationException("Customer ${contractRecord.customerNbr} either deleted or doesn't exists")
 
+                                        val uploadedContractStatus = determineContractStatus(contractRecord.contractStatus!!)
+
                                         contract = contractRepository.findByContractNbrAndContractModifier(
                                             contractRecord.contractNbr!!, contractRecord.contractModifier!!
                                         )?.copy(
-                                            status = enumValueOfOrNull(
-                                                contractRecord.contractStatus, ContractStatus.OTHER
-                                            )!!,
+                                            status = uploadedContractStatus,
                                             fileId = fileId,
                                             recent = true,
                                             updatedBy = modifiedBy,
                                             updatedAt = LocalDateTime.now()
                                         ) ?: contractRecord.toModel(
                                             id = UUID.randomUUID().toString(),
+                                            status = uploadedContractStatus,
                                             createdBy = modifiedBy,
                                             customer = customer,
                                             fileId = fileId
@@ -176,11 +180,13 @@ class McnExtractBulkImporter(
                                         }
                                     }
 
+                                    val entitlementStatus = determineServiceStatus(contractRecord.serviceStatus!!, contractRecord.subLineStartDate, contractRecord.subLineEndDate!!)
+
                                     val entitlement = Entitlement(
                                         serviceNbr = contractRecord.serviceNbr,
-                                        serviceStatus = enumValueOfOrNull(
-                                            contractRecord.serviceStatus, com.r3.ncr.api.model.enum.ServiceStatus.OTHER
-                                        ),
+                                        serviceCategory = if (contractRecord.category == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE,
+                                        serviceStatus = entitlementStatus,
+                                        isactive = entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE,
                                         createdBy = modifiedBy,
                                         updatedBy = modifiedBy,
                                         terminationDate = if (!serviceTerminationDate.isNullOrBlank()) serviceTerminationDate.toLocalDateTime()
@@ -189,9 +195,9 @@ class McnExtractBulkImporter(
                                     )
 
                                     //Allow update to entitlements for an Asset of Active Contract provided asset is not marked as frozen OR Asset moved to any new Active Contract
-                                    if (contract.status == ContractStatus.ACTIVE && (!asset.updateFrozen || contract.id != asset.latestActiveContract?.id)) {
+                                    if (contract.status == ContractStatus.ACTIVE && !asset.updateFrozen) {
                                         val entitlements = assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
-                                            ?: mutableSetOf()
+                                            ?: asset.entitlements
                                         entitlements.add(entitlement)
                                         assetEntitlementsMap[asset.itemInstance!!] = entitlements
                                     } else {
@@ -204,7 +210,7 @@ class McnExtractBulkImporter(
                                         ContractAssets(
                                             assetId = asset.id!!,
                                             itemInstanceNbr = asset.itemInstance,
-                                            status = enumValueOfOrNull(subLineStatus, AssetServiceStatus.OTHER),
+                                            status = enumValueOfOrNull(entitlementStatus.name, AssetServiceStatus.OTHER),
                                             endDate = subLineEndDate?.toLocalDateTime()?.toLocalDate(),
                                             fileId = fileId,
                                             recent = true
@@ -308,9 +314,37 @@ class McnExtractBulkImporter(
         contract: Contract,
         assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>>
     ) {
+        val ca = contractAssetsRepository.findContractAssetsByContractId(contract.id!!)
+        if (ca.isNotEmpty()) {
+            ca.forEach {
+                val a = assetRepository.getOne(it.assetId!!)
+                contractAssets.add(
+                    it.copy(itemInstanceNbr = a.itemInstance)
+                )
+            }
+        }
+        val existingEntitlements = contract.entitlements
+        if (existingEntitlements.isNotEmpty()) {
+            contractEntitlements.forEach {
+                val j = existingEntitlements.filter { ee ->
+                    ee.serviceNbr == it.serviceNbr
+                }
+                if (j.isEmpty()) {
+                    logger.debug("ADDING SERVICE : ${it.serviceNbr}")
+                    existingEntitlements.add(it)
+                } else {
+                    logger.debug("SKIPPING SERVICE : ${it.serviceNbr}")
+                }
+            }
+        }
+
+        val updatedEntitlements = if (existingEntitlements.isNotEmpty()) {
+            existingEntitlements
+        } else contractEntitlements
+
         contractService.onLedgerContractCreateUpdate(
             contract.copy(
-                entitlements = contractEntitlements, assets = contractAssets
+                entitlements = updatedEntitlements, assets = contractAssets
             ), assetEntitlementsMap
         )
         if (contract.status == ContractStatus.ACTIVE && contractAssets.isNotEmpty()) {
@@ -382,7 +416,7 @@ class McnExtractBulkImporter(
                 errorMessage.append(" # CustomerNbr doesn't exist. Try creating Customer first.")
             }
 
-            if (!contractRecord.customerNbr.isNullOrBlank() && cachingService.getCustomerSiteCache(contractRecord.customerNbr)
+            if (contractRecord.customerNbr.isNotBlank() && cachingService.getCustomerSiteCache(contractRecord.customerNbr)
                     ?.find { it.siteNbr == contractRecord.subLineInstalledSiteNbr } == null
             ) {
                 errorMessage.append(" # SubLine Installed SiteNbr (${contractRecord.subLineInstalledSiteNbr}) doesn't exist. Try creating Site first.")
@@ -397,4 +431,40 @@ class McnExtractBulkImporter(
         return true
     }
 
+    private fun determineServiceStatus(
+        serviceStatusString: String,
+        startDate: String?,
+        endDate: String
+    ): com.r3.ncr.api.model.enum.ServiceStatus {
+        val status = when (enumValueOfOrNull(serviceStatusString, com.r3.ncr.api.model.enum.ServiceStatus.OTHER)) {
+            com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE -> com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE
+            com.r3.ncr.api.model.enum.ServiceStatus.HOLD -> com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE
+            com.r3.ncr.api.model.enum.ServiceStatus.ENTERED -> com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE
+            else -> com.r3.ncr.api.model.enum.ServiceStatus.OTHER
+        }
+        val startDateValid = if (startDate.isNullOrEmpty()) true else startDate!!.toLocalDateTime().toLocalDate()
+            .isBefore(LocalDate.now())
+        val endDateValid = endDate.toLocalDateTime().toLocalDate().isAfter(LocalDate.now())
+        return if (status != com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE) {
+            status
+        } else if (!startDateValid) {
+            com.r3.ncr.api.model.enum.ServiceStatus.OTHER
+        } else if (!endDateValid) {
+            com.r3.ncr.api.model.enum.ServiceStatus.EXPIRED
+        } else {
+            status
+        }
+    }
+
+    private fun determineContractStatus(
+        contractStatusString: String
+    ): ContractStatus {
+        val status = when (enumValueOfOrNull(contractStatusString, ContractStatus.OTHER)) {
+            ContractStatus.ACTIVE -> ContractStatus.ACTIVE
+            ContractStatus.HOLD -> ContractStatus.ACTIVE
+            ContractStatus.QA_HOLD -> ContractStatus.ACTIVE
+            else -> enumValueOfOrNull(contractStatusString, ContractStatus.OTHER)
+        }
+        return status!!
+    }
 }

@@ -5,5 +5,6 @@ enum class ServiceStatus {
     EXPIRED,
     TERMINATED,
     HOLD,
+    ENTERED,
     OTHER
 }

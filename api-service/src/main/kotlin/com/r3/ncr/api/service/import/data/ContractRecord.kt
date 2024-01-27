@@ -1,6 +1,5 @@
 package com.r3.ncr.api.service.import.data
 
-import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.extensions.toAssetClass
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.*
@@ -44,6 +43,7 @@ data class ContractRecord(
 
 fun ContractRecord.toModel(
     id: String,
+    status: ContractStatus,
     createdBy: String,
     customer: Customer,
     contractAssets: MutableSet<ContractAssets>? = null,
@@ -55,17 +55,14 @@ fun ContractRecord.toModel(
     contractModifier = contractModifier!!,
     category = category,
     ncrId = ncrId,
-    status = enumValueOfOrNull(
-        contractStatus,
-        ContractStatus.OTHER
-    )!!,
+    status = status,
     startDate = contractStartDate?.toLocalDateTime()?.toLocalDate()!!,
     endDate = contractEndDate?.toLocalDateTime()?.toLocalDate()!!,
     createdBy = createdBy,
     updatedBy = createdBy,
     createdAt = LocalDateTime.now(),
     updatedAt = LocalDateTime.now(),
-    isactive = true,
+    isactive = (status == ContractStatus.ACTIVE),
     isdeleted = false,
     customer = customer,
     assets = contractAssets ?: mutableSetOf(),

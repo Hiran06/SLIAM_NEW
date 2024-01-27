@@ -8,6 +8,5 @@ enum class MandatoryAssetAttribute(val entityProperty: String) {
     SerialNbr("serialNbr"),
     AssetDescription("assetDescription"),
     Customer("customer"),
-    Site("site"),
-    LatestActiveContract("latestActiveContract")
+    Site("site")
 }

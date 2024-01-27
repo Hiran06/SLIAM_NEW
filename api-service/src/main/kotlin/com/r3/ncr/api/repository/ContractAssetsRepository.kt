@@ -24,4 +24,7 @@ interface ContractAssetsRepository : JpaRepository<ContractAssets, String?>, Jpa
 
     @Query("select contractId from ContractAssets ca where ca.assetId = :assetId")
     fun findContractIdByAssetId(assetId: String): List<String>
+
+    @Query("from ContractAssets ca where ca.contractId = :contractId")
+    fun findContractAssetsByContractId(contractId: String): List<ContractAssets>
 }

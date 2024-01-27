@@ -146,6 +146,7 @@ enum class AssetServiceStatus {
     TERMINATED,
     HOLD,
     QA_HOLD,
+    WARRANTY,
     OTHER
 }
 

@@ -3,10 +3,7 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.exception.SiteNotExistException
 import com.r3.ncr.api.extensions.*
-import com.r3.ncr.api.service.AssetAuditService
-import com.r3.ncr.api.service.AssetService
-import com.r3.ncr.api.service.KeycloakManagementService
-import com.r3.ncr.api.service.SiteService
+import com.r3.ncr.api.service.*
 import com.r3.ncr.cordapp.states.asset.AssetIdentifier
 import com.r3.ncr.cordapp.states.asset.AssetProposalAction
 import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
@@ -27,6 +24,7 @@ import java.security.Principal
 class AssetController(
     private val assetService: AssetService,
     private val siteService: SiteService,
+    private val contractService: ContractService,
     private val assetAuditService: AssetAuditService,
     private var userService: KeycloakManagementService
 ) {
@@ -79,7 +77,19 @@ class AssetController(
             val headers = HttpHeaders()
             headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetPage.totalElements.toString())
             headers.add(HEADER_PAGINATION_PAGE_COUNT, assetPage.totalPages.toString())
-            ResponseEntity(assetPage.content.map { it.toAssetDto() }, headers, HttpStatus.OK)
+            ResponseEntity(assetPage.content.map {
+                val contractDtos = it.contractAssets.map { ca ->
+                    val contract = contractService.getContractFromOffLedgerById(ca.contractId!!)
+                    ContractDto(
+                        id = contract!!.id,
+                        contractNbr = contract.contractNbr,
+                        contractModifier = contract.contractModifier,
+                        category = contract.category,
+                        status = contract.status
+                    )
+                }
+                it.toAssetDto().copy(contracts = contractDtos)
+            }, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()),

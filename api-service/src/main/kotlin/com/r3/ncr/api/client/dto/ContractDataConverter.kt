@@ -29,6 +29,7 @@ fun ContractState.toContractDto(): ContractDto =
         id = contractId.toString(),
         contractNbr = contractNbr,
         contractModifier = contractModifier,
+        category = category,
         customer = CustomerDto(customerNbr = customerId),
         services = services.map { EntitlementDto(serviceNbr = it) },
         assets = assets.map {

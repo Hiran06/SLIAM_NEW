@@ -139,16 +139,11 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
         services = entitlements.map { EntitlementDto(serviceNbr = it.serviceNbr) },
-        contracts = latestActiveContract?.let {
-            listOf(
-                ContractDto(
-                    id = it.id,
-                    contractNbr = it.contractNbr,
-                    contractModifier = it.contractModifier,
-                    status = it.status
-                )
+        contracts = contractAssets.map {
+            ContractDto(
+                id = it.contractId
             )
-        } ?: emptyList(),
+        },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
         locationMismatched = locationMismatched,
