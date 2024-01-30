@@ -180,7 +180,7 @@ class McnExtractBulkImporter(
                                         }
                                     }
 
-                                    val entitlementStatus = determineServiceStatus(contractRecord.serviceStatus!!, contractRecord.subLineStartDate, contractRecord.subLineEndDate!!)
+                                    val entitlementStatus = determineServiceStatus(contractRecord.subLineStatus!!, contractRecord.subLineStartDate, contractRecord.subLineEndDate!!)
 
                                     val entitlement = Entitlement(
                                         serviceNbr = contractRecord.serviceNbr,
