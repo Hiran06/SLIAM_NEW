@@ -181,6 +181,8 @@ class McnExtractBulkImporter(
                                     }
 
                                     val entitlementStatus = determineServiceStatus(contractRecord.subLineStatus!!, contractRecord.subLineStartDate, contractRecord.subLineEndDate!!)
+                                    logger.debug("subLineStatus: ${contractRecord.subLineStatus} subLineStartDate: ${contractRecord.subLineStartDate} subLineEndDate: ${contractRecord.subLineEndDate}")
+                                    logger.debug("determined entitlementStatus is: {}", entitlementStatus)
 
                                     val entitlement = Entitlement(
                                         serviceNbr = contractRecord.serviceNbr,
@@ -213,7 +215,8 @@ class McnExtractBulkImporter(
                                             status = enumValueOfOrNull(entitlementStatus.name, AssetServiceStatus.OTHER),
                                             endDate = subLineEndDate?.toLocalDateTime()?.toLocalDate(),
                                             fileId = fileId,
-                                            recent = true
+                                            recent = true,
+                                            isactive = (entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE)
                                         )
                                     )
 
@@ -436,17 +439,18 @@ class McnExtractBulkImporter(
         startDate: String?,
         endDate: String
     ): com.r3.ncr.api.model.enum.ServiceStatus {
-        val status = when (enumValueOfOrNull(serviceStatusString, com.r3.ncr.api.model.enum.ServiceStatus.OTHER)) {
+        val statusFromString = enumValueOfOrNull(serviceStatusString, com.r3.ncr.api.model.enum.ServiceStatus.OTHER)
+        val status = when (statusFromString) {
             com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE -> com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE
             com.r3.ncr.api.model.enum.ServiceStatus.HOLD -> com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE
             com.r3.ncr.api.model.enum.ServiceStatus.ENTERED -> com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE
-            else -> com.r3.ncr.api.model.enum.ServiceStatus.OTHER
+            else -> statusFromString
         }
         val startDateValid = if (startDate.isNullOrEmpty()) true else startDate!!.toLocalDateTime().toLocalDate()
             .isBefore(LocalDate.now())
         val endDateValid = endDate.toLocalDateTime().toLocalDate().isAfter(LocalDate.now())
         return if (status != com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE) {
-            status
+            status!!
         } else if (!startDateValid) {
             com.r3.ncr.api.model.enum.ServiceStatus.OTHER
         } else if (!endDateValid) {

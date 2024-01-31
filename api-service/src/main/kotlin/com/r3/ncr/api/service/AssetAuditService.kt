@@ -64,8 +64,8 @@ class AssetAuditServiceImpl(
     private val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
     private val contractMap: MutableMap<String, ContractDto> = mutableMapOf()
 
-    @Value("\${asset_scanned_in_the_last_number_of_days:30}")
-    private val assetScannedIntheLastNdays: Long = 20
+    @Value("\${asset_scanned_in_the_last_number_of_days:60}")
+    private val assetScannedIntheLastNdays: Long = 60
 
     /**
      * Scheduled Job to Audit the Asset for cases such as missing data, geocode mismatch, entitlements mismatch
@@ -226,9 +226,9 @@ class AssetAuditServiceImpl(
             val activeContracts = asset.contracts.filter { it.status == ContractStatus.ACTIVE }
 
             // DEBUG START
-            logger.info("BBBB: ACTIVE CONTRACTS ON ASSET ${asset.itemInstance} PRESENT: ${activeContracts.size}")
+            logger.info("BBBB: ${activeContracts.size} ACTIVE CONTRACTS PRESENT ON ASSET ${asset.itemInstance}")
             val tempActiveContractNumbers = activeContracts.map { it.contractNbr }
-            logger.info("BBBB: ACTIVE CONTRACTS NUMBERS : $tempActiveContractNumbers")
+            logger.info("BBBB: ACTIVE CONTRACT NUMBERS : $tempActiveContractNumbers")
             // DEBUG END
 
             val warrantyEntitlements = asset.services.filter { it.serviceCategory == ServiceCategory.WARRANTY && it.active }
@@ -245,7 +245,7 @@ class AssetAuditServiceImpl(
                         executeRule(asset, it)
                     }
                 } else {
-                    lookUpAndAssignActiveContract(asset)
+//                    lookUpAndAssignActiveContract(asset)
                 }
             }
         } catch (e: Exception) {
@@ -389,29 +389,41 @@ class AssetAuditServiceImpl(
 
         val currentEntitlements = asset.entitlements.filter { it.isactive }
         val currentAssetServiceNbrs = currentEntitlements.map { it.serviceNbr }
-        val allMapServicesExist = !assetClassServiceMapList.isNullOrEmpty() && currentAssetServiceNbrs.containsAll(assetClassServiceMapList)
-        logger.info ("DDDD: PROCESSING ASSET : ${asset.itemInstance}")
-        logger.info ("DDDD: STEP 0 EXPECTED MAP SERVICES : $assetClassServiceMapList")
-        logger.info ("DDDD: STEP 0 INCOMING MAP SERVICES : $currentAssetServiceNbrs")
-        if (currentAssetServiceNbrs.isNotEmpty()) {
-            val updatedEntitlements = if (allMapServicesExist) {
-                logger.info("DDDD: ALL MAP SERVICES PRESENT ON THE ASSET")
-                val additionalServicesInAsset = currentAssetServiceNbrs.minus(assetClassServiceMapList)
-                if (additionalServicesInAsset.isNotEmpty()) {
-                    logger.info("DDDD: ADDITIONAL MAP SERVICES PRESENT ON THE ASSET BEING REMOVED: $additionalServicesInAsset")
-                }
-                assetClassServiceMapList.map { serviceNbr ->
-                    Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true)
-                }.toMutableSet()
-            } else {
-                if (!assetClassServiceMapList.isNullOrEmpty()) {
+        logger.info("DDDD: PROCESSING ASSET : ${asset.itemInstance}")
+        logger.info("DDDD: HAS ENTITLEMENTS : ${asset.entitlements}")
+        logger.info("DDDD: HAS ACTIVE ENTITLEMENTS : $currentEntitlements")
+        logger.info("DDDD: STEP 0 EXPECTED MAP SERVICES : $assetClassServiceMapList")
+        logger.info("DDDD: STEP 0 INCOMING MAP SERVICES : $currentAssetServiceNbrs")
+        if (assetClassServiceMapList.isNullOrEmpty()) {
+            logger.info("No Mapping Services found for Asset Class: " + asset.assetClass)
+            asset = asset.copy(
+                requireContract = false,
+                updatedBy = SYSTEM_USER,
+                updatedAt = LocalDateTime.now(),
+                autoUpdated = true,
+                entitlements = mutableSetOf()
+            )
+        } else {
+            if (currentAssetServiceNbrs.isNotEmpty()) {
+                val allMapServicesExist = currentAssetServiceNbrs.containsAll(assetClassServiceMapList)
+                val updatedEntitlements = if (allMapServicesExist) {
+                    logger.info("DDDD: ALL MAP SERVICES PRESENT ON THE ASSET")
+                    val additionalServicesInAsset = currentAssetServiceNbrs.minus(assetClassServiceMapList)
+                    if (additionalServicesInAsset.isNotEmpty()) {
+                        logger.info("DDDD: ADDITIONAL MAP SERVICES PRESENT ON THE ASSET AND ARE BEING REMOVED: $additionalServicesInAsset")
+                    }
+                    assetClassServiceMapList.map { serviceNbr ->
+                        Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true)
+                    }.toMutableSet()
+                } else {
                     val mappedServices = assetClassServiceMapList.intersect(currentAssetServiceNbrs)
                     if (mappedServices.isNotEmpty()) {
                         logger.info("DDDD: AT LEAST ONE MAPPED SERVICE PRESENT IN THE ASSET'S SERVICES - MOVING TO BOX 5: $mappedServices")
                         null
                     } else {
                         logger.info("DDDD: NONE OF THE EXPECTED MAP SERVICES PRESENT ON THE ASSET")
-                        if (asset.lastScannedTimeStamp != null && asset.lastScannedTimeStamp!!.isAfter(
+                        if (asset.lastScannedTimeStamp != null
+                            && asset.lastScannedTimeStamp!!.isAfter(
                                 LocalDate.now().minusDays(assetScannedIntheLastNdays)
                             )
                         ) {
@@ -423,26 +435,30 @@ class AssetAuditServiceImpl(
                             mutableSetOf<Entitlement>()
                         }
                     }
-                } else {
-                    logger.debug("No Services found for Asset Class: " + asset.assetClass)
-                    null
                 }
-            }
-
-            if (updatedEntitlements != null) {
+                if (updatedEntitlements != null) {
+                    asset = asset.copy(
+                        requireContract = false,
+                        updatedBy = SYSTEM_USER,
+                        updatedAt = LocalDateTime.now(),
+                        autoUpdated = true,
+                        entitlements = updatedEntitlements
+                    )
+                }
+            } else {
+                logger.info("No Active Services found on the Asset")
                 asset = asset.copy(
                     requireContract = false,
                     updatedBy = SYSTEM_USER,
                     updatedAt = LocalDateTime.now(),
                     autoUpdated = true,
-                    entitlements = updatedEntitlements
+                    entitlements = mutableSetOf()
                 )
             }
-
-            assetMap[asset.itemInstance!!] = AssetDataWrapper(
-                asset = asset, isServiceUpdate = true, isContractUpdate = true
-            )
         }
+        assetMap[asset.itemInstance!!] = AssetDataWrapper(
+            asset = asset, isServiceUpdate = true, isContractUpdate = true
+        )
     }
 
     private fun prepareAssetForWarrantyContract(
