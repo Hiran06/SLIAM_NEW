@@ -39,6 +39,7 @@ export type AssetType = {
   endDate: string;
   autoUpdated: boolean;
   requireContract: boolean;
+  noAvailableContract: boolean;
   newLocationScan: boolean;
   scanLatitude: string;
   scanLongitude: string;

@@ -76,6 +76,7 @@ data class AssetDto(
     val externalRefNbr: String? = null,
     val updateFrozen: Boolean = false,
     val requireContract: Boolean = false,
+    val noAvailableContract: Boolean = false,
     val locationVerificationStatus: AssetLocationVerificationStatus? = null
 
 )
@@ -159,6 +160,7 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         requireContract = requireContract,
         lastScannedTimeStamp = lastScannedTimeStamp,
         updateFrozen = updateFrozen,
+        noAvailableContract = noAvailableContract,
         locationVerificationStatus = locationVerificationStatus
     )
 }

@@ -199,6 +199,7 @@ class AssetServiceImpl(
                     assetDescription = asset.assetDescription,
                     externalRefNbr = asset.externalRefNbr,
                     requireContract = contract == null,
+                    noAvailableContract = asset.noAvailableContract,
                     actionRequired = asset.actionRequired,
                     mismatchedContractNos = asset.mismatchedContractNbrs?.split(","),
                     missingAttributes = asset.missingAttributes?.split(","),

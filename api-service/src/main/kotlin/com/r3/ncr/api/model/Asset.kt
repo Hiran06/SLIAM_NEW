@@ -159,6 +159,9 @@ data class Asset(
     @Column(name = "scan_processed")
     val scanProcessed: Boolean = true,
 
+    @Column(name = "no_available_contract")
+    val noAvailableContract: Boolean = false,
+
     @Column(name = "loc_verification_status")
     @Enumerated(EnumType.ORDINAL)
     val locationVerificationStatus: AssetLocationVerificationStatus? = null
@@ -186,7 +189,7 @@ data class Asset(
     }
 
     override fun toString(): String {
-        return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, customer=$customer)"
+        return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, noAvailableContract=$noAvailableContract, customer=$customer)"
     }
 
 }
