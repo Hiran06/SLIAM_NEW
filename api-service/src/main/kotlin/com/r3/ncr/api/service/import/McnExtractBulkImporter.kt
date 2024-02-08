@@ -200,25 +200,32 @@ class McnExtractBulkImporter(
                                     if (contract.status == ContractStatus.ACTIVE && !asset.updateFrozen) {
                                         val entitlements = assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
                                             ?: asset.entitlements
-                                        entitlements.add(entitlement)
+                                        if (entitlementStatus ==  com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE) {
+                                            entitlements.add(entitlement)
+                                        }
                                         assetEntitlementsMap[asset.itemInstance!!] = entitlements
                                     } else {
                                         executionSummary.append(" Info: No update to Asset services for Contract in Non-Active[Hold/Expired/Terminate...] Status")
                                     }
 
-                                    contractEntitlements.add(entitlement)
+                                    if (entitlementStatus ==  com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE) {
+                                        contractEntitlements.add(entitlement)
 
-                                    contractAssets.add(
-                                        ContractAssets(
-                                            assetId = asset.id!!,
-                                            itemInstanceNbr = asset.itemInstance,
-                                            status = enumValueOfOrNull(entitlementStatus.name, AssetServiceStatus.OTHER),
-                                            endDate = subLineEndDate?.toLocalDateTime()?.toLocalDate(),
-                                            fileId = fileId,
-                                            recent = true,
-                                            isactive = (entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE)
+                                        contractAssets.add(
+                                            ContractAssets(
+                                                assetId = asset.id!!,
+                                                itemInstanceNbr = asset.itemInstance,
+                                                status = enumValueOfOrNull(
+                                                    entitlementStatus.name,
+                                                    AssetServiceStatus.OTHER
+                                                ),
+                                                endDate = subLineEndDate?.toLocalDateTime()?.toLocalDate(),
+                                                fileId = fileId,
+                                                recent = true,
+                                                isactive = (entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE)
+                                            )
                                         )
-                                    )
+                                    }
 
                                     executionStatus = true
                                     successCount++

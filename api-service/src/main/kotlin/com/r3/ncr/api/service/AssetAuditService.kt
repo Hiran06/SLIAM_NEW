@@ -513,19 +513,20 @@ class AssetAuditServiceImpl(
     ): MutableSet<Entitlement> {
         val entitlements = mutableSetOf<Entitlement>()
         assetClassServiceMapList.forEach { serviceNbr ->
+            logger.info("EEEE: BOX 5: EVALUATING SERVICE NBR $serviceNbr FOR ASSET CLASS $assetClass")
             val contracts =
                 findAlternativeContractsForAssetClassAndService(assetId, customerNbr, serviceNbr, assetClass)
             if (contracts.isEmpty()) {
                 entitlements.clear()
-                logger.info("EEEE: EXCEPTION - NO CONTRACTS AVAILABLE FOR ASSET CLASS $assetClass AND SERVICE NBR $serviceNbr")
+                logger.info("EEEE: EXCEPTION - NO CONTRACTS AVAILABLE")
             } else if (contracts.size == 1) {
                 val contract = contracts.elementAt(0)
                 val id = contract[0].toString()
                 val modifier = contract[1].toString()
                 val identifier = "$id-$modifier"
-                logger.info("EEEE: NEW CONTRACT MODIFIER : $identifier")
+                logger.info("EEEE: ONE CONTRACT FOUND. CONTRACT MODIFIER : $identifier")
                 val newContract =
-                    contractMap[identifier] ?: contractService.getContractById(id)
+                    contractMap[identifier] ?: contractService.getContractById(contract[2].toString())
 
                 val updatedAssetList = newContract.assets + listOf(
                     AssetDto(
@@ -540,7 +541,49 @@ class AssetAuditServiceImpl(
                 contractMap[identifier] = newContract.copy(assets = updatedAssetList, assetUpdated = true)
                 entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true))
             } else {
-                logger.info("EEEE: MULTIPLE CONTRACTS EXISTS FOR BOX 5 MOVING TO BOX 6")
+                val contractIdentifiers = contracts.map {
+                    "${it[0]}-${it[1]} NUMBER OF ASSETS: ${it[3]}"
+                }
+                logger.info("EEEE: MULTIPLE CONTRACTS FOUND ${contractIdentifiers} MOVING TO BOX 6")
+                val contractDtos = mutableListOf<ContractDto>()
+                contracts.forEach { it ->
+                    contractDtos.add(
+                        contractMap["${it[0]}-${it[1]}"] ?: contractService.getContractById(it[2].toString())
+                    )
+                }
+                val maxAssets = contracts.map {
+                    it[3].toString().toInt()
+                }.max()
+                logger.info("EEEE: MAX ASSETS SIZE IN THE CONTRACTS FOUND: $maxAssets")
+                val contractsWithMaxAssets = contracts.filter {
+                    it[3].toString().toInt() == maxAssets
+                }
+                val contractFound = if (contractsWithMaxAssets.size == 1) {
+                    logger.info("EEEE: BOX 6 PICKING THE CONTRACT WITH MAX ASSETS")
+                    contractMap["${contractsWithMaxAssets.first()[0]}-${contractsWithMaxAssets.first()[1]}"]
+                        ?: contractService.getContractById(contractsWithMaxAssets.first()[2].toString())
+                } else {
+                    logger.info("EEEE: BOX 6 PICKING THE HIGHEST CONTRACT NUMBER")
+                    val contractByHigherNumber = contractsWithMaxAssets.maxBy { it ->
+                        it[0].toString().toInt()
+                    }
+                    contractMap["${contractByHigherNumber!![0]}-${contractByHigherNumber[1]}"]
+                        ?: contractService.getContractById(contractByHigherNumber[2].toString())
+                }
+                val identifier = "${contractFound!!.contractNbr}-${contractFound.contractModifier}"
+                logger.info("EEEE: BOX 6 CONTRACT CHOSEN: $identifier")
+                val updatedAssetList = contractFound.assets + listOf(
+                    AssetDto(
+                        id = assetId,
+                        contracts = listOf(contractFound),
+                        itemInstance = assetItemInstance,
+                        assetServiceStatus = AssetServiceStatus.ACTIVE,
+                        startDate = LocalDate.now(),
+                        endDate = LocalDate.now().plusYears(1)
+                    )
+                )
+                contractMap[identifier] = contractFound.copy(assets = updatedAssetList, assetUpdated = true)
+                entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true))
             }
         }
         return entitlements
