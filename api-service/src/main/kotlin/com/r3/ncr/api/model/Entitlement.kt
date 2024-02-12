@@ -70,8 +70,8 @@ data class Entitlement(
 
         other as Entitlement
 
-        return if (serviceNbr == other.serviceNbr && serviceStatus == other.serviceStatus) true
-        else false
+        if (serviceNbr != other.serviceNbr) return false
+        return true
     }
 
     override fun hashCode(): Int {

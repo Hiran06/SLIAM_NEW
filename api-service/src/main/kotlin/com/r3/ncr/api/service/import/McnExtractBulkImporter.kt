@@ -65,6 +65,7 @@ class McnExtractBulkImporter(
         lateinit var customer: Customer
         lateinit var contract: Contract
         val assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>> = HashMap()
+        val assetsProcessed: MutableSet<String> = mutableSetOf()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -198,8 +199,19 @@ class McnExtractBulkImporter(
 
                                     //Allow update to entitlements for an Asset of Active Contract provided asset is not marked as frozen OR Asset moved to any new Active Contract
                                     if (contract.status == ContractStatus.ACTIVE && !asset.updateFrozen) {
-                                        val entitlements = assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
-                                            ?: asset.entitlements
+                                        val entitlements = if (assetsProcessed.contains(asset.id)) {
+                                            assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
+                                                ?: asset.entitlements
+                                        } else {
+                                            assetsProcessed.add(asset.id!!)
+                                            mutableSetOf()
+                                        }
+                                        val existing = entitlements.filter {
+                                            it.serviceNbr == entitlement.serviceNbr
+                                        }
+                                        if (existing.isNotEmpty()) {
+                                            entitlements.remove(existing.first())
+                                        }
                                         if (entitlementStatus ==  com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE) {
                                             entitlements.add(entitlement)
                                         }
@@ -268,6 +280,8 @@ class McnExtractBulkImporter(
                 contractAssets, contractEntitlements, contract, assetEntitlementsMap
             )
         }
+
+        assetsProcessed.clear()
 
         return ImportExecutionResponse(
             FileUploadStatus.Completed,
