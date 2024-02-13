@@ -67,6 +67,7 @@ object IssueAssetFlow {
                             contractUpdated = false,
                             serviceUpdated = false,
                             ownerUpdated = false,
+                            noAvailableContract = assetData.noAvailableContract,
                             actionOwner = ourIdentity,
                             updatedAt = serviceHub.localDateTime(),
                             services = assetData.services,

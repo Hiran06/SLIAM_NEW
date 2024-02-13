@@ -126,6 +126,9 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "owner_updated")
         val ownerUpdated: Boolean = false,
 
+        @Column(name = "no_available_contract")
+        val noAvailableContract: Boolean = false,
+
         @Column(name = "action_owner")
         val actionOwner: Party,
 

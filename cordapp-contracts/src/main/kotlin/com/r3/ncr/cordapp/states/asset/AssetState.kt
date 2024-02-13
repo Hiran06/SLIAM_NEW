@@ -44,6 +44,7 @@ data class AssetState(
     val serviceUpdated: Boolean = false,
     val ownerUpdated: Boolean = false,
     val otherUpdated: Boolean = false,
+    val noAvailableContract: Boolean = false,
 
     val actionOwner: Party,
     val evolvedBy: String? = null,
@@ -81,6 +82,7 @@ data class AssetState(
                 contracts = contracts,
                 locationUpdated = locationUpdated,
                 contractUpdated = contractUpdated,
+                noAvailableContract = noAvailableContract,
                 serviceUpdated = serviceUpdated,
                 ownerUpdated = ownerUpdated,
                 actionOwner = actionOwner,
@@ -116,6 +118,7 @@ data class AssetData(
     val autoMoved: Boolean = false,
     val isServiceUpdate: Boolean = true,
     val isContractUpdate: Boolean = true,
+    val noAvailableContract: Boolean = false,
     val services: List<String> = emptyList(),
     val serviceReversalStateRef: StateRef? = null,
     val contracts: List<ContractUniqueId> = emptyList(),
@@ -127,7 +130,7 @@ data class AssetData(
     val endDate: LocalDate? = null
 ) {
     override fun toString(): String {
-        return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts, evolvedBy=$evolvedBy, lastScannedTimeStamp=$lastScannedTimeStamp, locationVerificationStatus=$locationVerificationStatus, scanLatitude=$scanLatitude, scanLongitude=$scanLongitude)"
+        return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts, evolvedBy=$evolvedBy, lastScannedTimeStamp=$lastScannedTimeStamp, locationVerificationStatus=$locationVerificationStatus, scanLatitude=$scanLatitude, scanLongitude=$scanLongitude, noAvailableContract=$noAvailableContract)"
     }
 }
 
