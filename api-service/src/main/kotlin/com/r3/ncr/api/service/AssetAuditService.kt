@@ -766,36 +766,35 @@ class AssetAuditServiceImpl(
         return if (contracts.isEmpty()) {
             null
         } else if (contracts.size == 1) {
-            logger.info("FFFF: ONE CONTRACT FOUND. CONTRACT IDENTIFIER : ${contracts.first().contractNumber}-${contracts.first().contractModifier}")
+            logger.info("Determining potential contract: One Contract Found: ${contracts.first().contractNumber}-${contracts.first().contractModifier}")
             contracts.first()
         } else {
-            logger.info("FFFF: ${contracts.size} CONTRACTS FOUND MOVING TO BOX 6")
-            logger.info("FFFF: CONTRACTS FOUND $contracts")
+            logger.info("Determining potential contract: ${contracts.size} Contracts Found : $contracts")
             val maxAssets = contracts.map { it.assetCount }.max()
-            logger.info("FFFF: MAX ASSETS SIZE IN THE CONTRACTS FOUND: $maxAssets")
+            logger.info("Maximum Number of Assets found in the Contracts: $maxAssets")
             val contractsWithMaxAssets = contracts.filter { it.assetCount == maxAssets }
             if (contractsWithMaxAssets.size == 1) {
-                logger.info("FFFF: BOX 7 PICKING THE CONTRACT WITH MAX ASSETS")
+                logger.info("Picking the contract with Maximum Assets")
                 contractsWithMaxAssets.first()
             } else {
-                logger.info("FFFF: BOX 8 PICKING THE HIGHEST CONTRACT NUMBER")
+                logger.info("Looking for the highest Contract Number")
                 val highestContractNumber = contractsWithMaxAssets.map { it.contractNumber.toInt() }.max().toString()
                 val contractsWithHighestNumber = contractsWithMaxAssets.filter { it.contractNumber == highestContractNumber }
                 if (contractsWithHighestNumber.size == 1) {
-                    logger.info("FFFF: BOX 8 CHOOSING ${contractsWithHighestNumber.first()}")
+                    logger.info("Chosen Contract: ${contractsWithHighestNumber.first()}")
                     contractsWithHighestNumber.first()
                 } else {
-                    logger.info("FFFF: BOX 8 LOOKING AT CONTRACT MODIFIER SIZE MORE THAN ONE CONTRACT WITH HIGHEST CONTRACT NUMBER EXIST")
+                    logger.info("Looking at Contract Modifier")
                     try {
                         val contractsWithModifiers = contractsWithHighestNumber.map {
                             val m = it.contractModifier.substring(1).toInt()
                             it.copy(modifierValue = m)
                         }
                         val chosenOne = contractsWithModifiers.maxBy { it.modifierValue!! }
-                        logger.info("FFFF: BOX 8 CHOOSING $chosenOne")
+                        logger.info("Chosen Contract based on Contract Modifier: $chosenOne")
                         chosenOne
                     } catch (e: Exception) {
-                        logger.error("FFFF: EXCEPTION PROCESSING MODIFIER AS NUMBER {}", e.message)
+                        logger.error("Exception Processing Contract Modifier as Number {}", e.message)
                         null
                     }
                 }
@@ -809,12 +808,12 @@ class AssetAuditServiceImpl(
         customerNbr: String,
         assetClass: String
     ): Boolean {
-        var result: Boolean = true
+        var result = true
         assetClassServiceMapList.forEach { serviceNbr ->
             val contracts =
                 findAlternativeContractsForAssetClassAndService(assetId, customerNbr, serviceNbr, assetClass)
             if (contracts.isEmpty()) {
-                logger.info("EEEE: EXCEPTION - NO CONTRACTS AVAILABLE FOR SERVICE $serviceNbr")
+                logger.info("Exception - No contracts available for Service Number: $serviceNbr")
                 result = false
             }
         }
