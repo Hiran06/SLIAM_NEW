@@ -81,9 +81,9 @@ class AssetAuditServiceImpl(
                 val startTimeStamp = LocalDateTime.now()
                 val scanProcessPendingAssetIds = mutableSetOf<String>()
                 scanProcessPendingAssetIds.addAll(assetRepository.listWithActiveContractAndPendingScanProcess().toSet())
-                logger.info ("AAAA: FIRST QUERY: $scanProcessPendingAssetIds")
-                val contractRequiredAssets = assetRepository.listAllContractRequiredAsset().toSet()
-                logger.info ("AAAA: SECOND QUERY: $contractRequiredAssets")
+                logger.info ("Assets With Scan Process flag: $scanProcessPendingAssetIds")
+                val contractRequiredAssets = assetRepository.listAllAssetsWithContracts().toSet()
+                logger.info ("Assets With Contracts: $contractRequiredAssets")
                 scanProcessPendingAssetIds.addAll(contractRequiredAssets)
 
                 if (scanProcessPendingAssetIds.isNotEmpty()) {
@@ -155,11 +155,7 @@ class AssetAuditServiceImpl(
             if (contractMap.isNotEmpty() && (forceContractFlow || contractMap.size >= 10)) {
                 logger.info("No's of contract to process ${contractMap.size}")
                 contractMap.values.forEach { contractDto ->
-//                    logger.info("EEEE: PROCESSING CONTRACT ${contractDto.contractNbr}")
-//                    val tmp = contractDto.assets.map { it.itemInstance!! }
-//                    logger.info("EEEE: ASSETS ASSOCIATED WITH CONTRACT ${tmp}")
                     val services = assetService.getConsolidatedServicesByAssetIds(contractDto.assets.map { it.id!! })
-//                    logger.info("EEEE: CONSOLIDATED SERVICES FOR THESE ASSETS ${services}")
                     val updatedEntitlements = services.mapNotNull { serviceNbr ->
                         val e = entitlementRepository.findOneByContractAndServiceNbr(contractDto.id!!, serviceNbr)
                         if (e.isPresent) {
@@ -172,7 +168,6 @@ class AssetAuditServiceImpl(
                             null
                         }
                     }.toMutableSet()
-//                    logger.info("EEEE: UPDATED ENTITLEMENTS FOR CONTRACT ${updatedEntitlements}")
 
                     val updatedAssets = contractDto.assets.map { asset ->
                         ContractAssets(
@@ -213,23 +208,13 @@ class AssetAuditServiceImpl(
             val activeContract = asset.contracts.firstOrNull { it.status == ContractStatus.ACTIVE }
             val activeContracts = asset.contracts.filter { it.status == ContractStatus.ACTIVE }
 
-            // DEBUG START
-            logger.info("BBBB: ${activeContracts.size} ACTIVE CONTRACTS PRESENT ON ASSET ${asset.itemInstance}")
+            logger.info("${activeContracts.size} Active Contracts Present On Asset ${asset.itemInstance}")
             val tempActiveContractNumbers = activeContracts.map { it.contractNbr +  "-" + it.contractModifier  }
-            logger.info("BBBB: ACTIVE CONTRACT NUMBERS : $tempActiveContractNumbers")
-//            activeContracts.forEach {
-//                it.services.forEach { entitlement->
-//                    val tmp = entitlementRepository.findOneByContractAndServiceNbrAnyStatus(it.id!!, entitlement.serviceNbr!!)
-//                    if (tmp.isPresent()) {
-//                        logger.info("BBBB: Contract Number: ${it.contractNbr} Service Nbr: ${tmp.get().serviceNbr} Status: ${tmp.get().serviceStatus}")
-//                    }
-//                }
-//            }
-            // DEBUG END
+            logger.info("Active Contracts: $tempActiveContractNumbers")
 
             val warrantyEntitlements = asset.services.filter { it.serviceCategory == ServiceCategory.WARRANTY && it.active }
             if (warrantyEntitlements.isNotEmpty()) {
-                logger.info("BBBB: WARRANTY SERVICE FOUND : $warrantyEntitlements")
+                logger.info("Warranty Service Found: $warrantyEntitlements")
                 activeContracts.forEach {
                     populateContractMap(it)
                 }
@@ -385,11 +370,10 @@ class AssetAuditServiceImpl(
 
         val currentEntitlements = asset.entitlements.filter { it.isactive }
         val currentAssetServiceNbrs = currentEntitlements.map { it.serviceNbr }
-        logger.info("DDDD: PROCESSING ASSET : ${asset.itemInstance}")
-        logger.info("DDDD: HAS ENTITLEMENTS : ${asset.entitlements}")
-        logger.info("DDDD: HAS ACTIVE ENTITLEMENTS : $currentEntitlements")
-        logger.info("DDDD: STEP 0 EXPECTED MAP SERVICES : $assetClassServiceMapList")
-        logger.info("DDDD: STEP 0 INCOMING MAP SERVICES : $currentAssetServiceNbrs")
+        logger.info("Processing Asset: ${asset.itemInstance}")
+        logger.info("Active Entitlements: $currentEntitlements")
+        logger.info("Expected map services: $assetClassServiceMapList")
+        logger.info("Incoming map services: $currentAssetServiceNbrs")
         if (assetClassServiceMapList.isNullOrEmpty()) {
             logger.info("No Mapping Services found for Asset Class: " + asset.assetClass)
             asset = asset.copy(
@@ -403,10 +387,10 @@ class AssetAuditServiceImpl(
             var noAvailableContract = false
             val allMapServicesExist = currentAssetServiceNbrs.containsAll(assetClassServiceMapList)
             val updatedEntitlements = if (allMapServicesExist) {
-                logger.info("DDDD: ALL MAP SERVICES PRESENT ON THE ASSET")
+                logger.info("All map services present on the asset")
                 val additionalServicesInAsset = currentAssetServiceNbrs.minus(assetClassServiceMapList.toSet())
                 if (additionalServicesInAsset.isNotEmpty()) {
-                    logger.info("DDDD: ADDITIONAL MAP SERVICES PRESENT ON THE ASSET AND ARE BEING REMOVED: $additionalServicesInAsset")
+                    logger.info("Additional map services present on the asset and are being removed: $additionalServicesInAsset")
                 }
                 assetClassServiceMapList.map { serviceNbr ->
                     Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true)
@@ -415,7 +399,7 @@ class AssetAuditServiceImpl(
                 val mappedServices = assetClassServiceMapList.intersect(currentAssetServiceNbrs.toSet())
                 val assetClass = asset.assetClass ?: asset.productId!!.split("-")[0]
                 if (mappedServices.isNotEmpty()) {
-                    logger.info("DDDD: AT LEAST ONE MAPPED SERVICE PRESENT IN THE ASSET'S SERVICES - MOVING TO BOX 5: $mappedServices")
+                    logger.info("At least one mapped service present in the asset's services: $mappedServices")
                     val entitlements = processAlternativeContracts(
                         assetClassServiceMapList,
                         asset.id!!,
@@ -428,14 +412,13 @@ class AssetAuditServiceImpl(
                     }
                     entitlements
                 } else {
-                    logger.info("DDDD: NONE OF THE EXPECTED MAP SERVICES PRESENT ON THE ASSET")
+                    logger.info("None of the expected map services present on the asset")
                     if (asset.lastScannedTimeStamp != null
                         && asset.lastScannedTimeStamp!!.isAfter(
                             LocalDate.now().minusDays(assetScannedIntheLastNdays)
                         )
                     ) {
-                        logger.info("DDDD: ASSET LAST SCANNED ON : ${asset.lastScannedTimeStamp} : BEFORE DAYS: $assetScannedIntheLastNdays")
-                        logger.info("DDDD: MOVING TO BOX 5 LAST SCANNED TIMESTAMP EXISTS: $mappedServices")
+                        logger.info("Asset last scanned on: ${asset.lastScannedTimeStamp} : Before days: $assetScannedIntheLastNdays")
                         val entitlements = processAlternativeContracts(
                             assetClassServiceMapList,
                             asset.id!!,
@@ -448,7 +431,7 @@ class AssetAuditServiceImpl(
                         }
                         entitlements
                     } else {
-                        logger.info("DDDD: ASSET LAST TIME SCAN IS NOT QUALIFIED AS RECENT SCAN")
+                        logger.info("Asset last time scan is not qualified as recent scan")
                         mutableSetOf()
                     }
                 }
@@ -493,7 +476,7 @@ class AssetAuditServiceImpl(
             contractsExistForAllAssetClassMapServices(assetClassServiceMapList, assetId, customerNbr, assetClass)
         if (exist) {
             assetClassServiceMapList.forEach { serviceNbr ->
-                logger.info("EEEE: BOX 5: EVALUATING SERVICE NBR $serviceNbr FOR ASSET CLASS $assetClass")
+                logger.info("Evaluating service nbr $serviceNbr for asset class $assetClass")
                 val contracts =
                     findAlternativeContractsForAssetClassAndService(assetId, customerNbr, serviceNbr, assetClass).map {
                         PotentialContract(
@@ -531,7 +514,6 @@ class AssetAuditServiceImpl(
     ) {
         var asset = assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
         val entitlementNumbers = entitlementRepository.findServiceNbrByAssetIds(listOf(assetId))
-        logger.info("CCCC: PROCESSING WARRANTY CONTRACT: ENTITLEMENT NUMBERS: $entitlementNumbers")
         val entitlements = entitlementNumbers.mapNotNull {
             val e = entitlementRepository.findOneByAssetAndServiceNbr(assetId, it)
             if (e.isPresent)
@@ -542,7 +524,7 @@ class AssetAuditServiceImpl(
                 )
             else null
         }
-        logger.info("CCCC: PROCESSING WARRANTY CONTRACT: ENTITLEMENTS: $entitlements")
+        logger.info("Processing Warranty Contract: entitlements: $entitlements")
 
         asset = asset.copy(
             requireContract = false,
@@ -774,7 +756,7 @@ class AssetAuditServiceImpl(
             logger.info("Maximum Number of Assets found in the Contracts: $maxAssets")
             val contractsWithMaxAssets = contracts.filter { it.assetCount == maxAssets }
             if (contractsWithMaxAssets.size == 1) {
-                logger.info("Picking the contract with Maximum Assets")
+                logger.info("Picking the contract with Maximum Assets: ${contractsWithMaxAssets.first()}")
                 contractsWithMaxAssets.first()
             } else {
                 logger.info("Looking for the highest Contract Number")

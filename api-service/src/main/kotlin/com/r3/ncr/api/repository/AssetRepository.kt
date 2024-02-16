@@ -87,8 +87,8 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     fun deAssociateAssetContract(assetIds: List<String>)
 
     @Query(
-        value = "select u.id from Assets u left join Contract_Assets ca on u.id = ca.asset_id where ca.asset_id is null",
+        value = "select u.id from Assets u inner join Contract_Assets ca on u.id = ca.asset_id",
         nativeQuery = true
     )
-    fun listAllContractRequiredAsset(): List<String>
+    fun listAllAssetsWithContracts(): List<String>
 }
