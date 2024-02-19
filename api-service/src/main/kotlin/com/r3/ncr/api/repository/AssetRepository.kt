@@ -40,10 +40,9 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     fun updateStatus(assetId: String, status: AssetStatus)
 
     @Query(
-        value = "select u.id from Assets u " +
-                "where u.scan_processed = false and u.update_frozen = false " +
-                "and u.active_contract_id is not null " +
-                "order by u.active_contract_id",
+        value = "select u.id from Assets u, contract_assets ca " +
+                "where u.id = ca.asset_id and u.scan_processed = false and u.update_frozen = false " +
+                "order by ca.contract_id",
         nativeQuery = true
     )
     fun listWithActiveContractAndPendingScanProcess(): List<String>
@@ -78,7 +77,8 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Query("select id, itemInstance from Asset where id in (:assetIds)")
     fun findIdAndItemInstanceByIds(assetIds: List<String>): List<Array<Any>>
 
-    @Query("from Asset a where a.latestActiveContract.id = :contractId and a.itemInstance not in (:itemInstances) ")
+    @Query("select a.* from Assets a inner join Contract_Assets ca on a.id = ca.asset_id where ca.contract_Id = :contractId and a.item_Instance not in (:itemInstances)",
+        nativeQuery = true)
     fun findIdByItemInstancesNotInAndContract(itemInstances: Set<String>, contractId: String): List<Asset>
 
     @Modifying
@@ -87,8 +87,8 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     fun deAssociateAssetContract(assetIds: List<String>)
 
     @Query(
-        value = "select u.id from Assets u where u.active_contract_id is null",
+        value = "select u.id from Assets u inner join Contract_Assets ca on u.id = ca.asset_id",
         nativeQuery = true
     )
-    fun listAllContractRequiredAsset(): List<String>
+    fun listAllAssetsWithContracts(): List<String>
 }

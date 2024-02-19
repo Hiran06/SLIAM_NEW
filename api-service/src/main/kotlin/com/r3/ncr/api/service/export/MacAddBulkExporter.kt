@@ -9,6 +9,7 @@ import com.r3.ncr.api.repository.ServiceCoverageRepository
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.asset.ContractUniqueId
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.node.services.vault.PageSpecification
 import net.corda.core.node.services.vault.QueryCriteria
@@ -21,7 +22,6 @@ import org.hibernate.type.LocalDateType
 import org.hibernate.type.StringType
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.transaction.annotation.Transactional
 import java.io.File
 import java.time.LocalDate
@@ -277,6 +277,10 @@ open class MacAddBulkExporterImpl(
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
         macAddBulkFile.createNewFile()
         var recordCounter = 0
+        val invalidService = listOf("NOSERVICE")
+        val invalidContract = listOf(
+            ContractUniqueId(contractNbr = "-1", contractModifier = "-")
+        )
         macAddBulkFile.bufferedWriter().use { outBufferedWriter ->
             CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                 csvPrinter.printRecord((1..macAddHeaderArray.size).toList())
@@ -306,7 +310,9 @@ open class MacAddBulkExporterImpl(
                     )
 
                     pageResult.states.forEach { stateRef ->
-                        val assetState = stateRef.state.data
+                        val assetState = if (stateRef.state.data.noAvailableContract)
+                            stateRef.state.data.copy(addedServices = invalidService, contracts = invalidContract)
+                        else stateRef.state.data
                         val assetClassServiceMap =
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
                         if (assetState.contracts.isNotEmpty()) {

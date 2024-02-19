@@ -86,6 +86,10 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
     }
   };
 
+  useEffect(() => {
+    setData(tableData!);
+  }, [tableData, assetId]);
+
   const columns: ColumnsType<ContractType> = [
     {
       title: 'Contract Number',

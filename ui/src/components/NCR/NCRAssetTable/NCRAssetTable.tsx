@@ -124,6 +124,13 @@ const AssetTable: React.FC<tableDataProps> = ({
     setOpenContractsModal(true);
   };
 
+  const closeContractsModal = () => {
+    setAssetContracts([]);
+    setAssetId('');
+    setContractCustomer('');
+    setOpenContractsModal(false);
+  };
+
   const getAssetApproval = async (
     ID: string,
     serial: string,
@@ -633,14 +640,10 @@ const AssetTable: React.FC<tableDataProps> = ({
       <Modal
         title="Asset Contracts"
         open={openContractsModal}
-        onCancel={() => setOpenContractsModal(false)}
+        onCancel={() => closeContractsModal()}
         width="80%"
         footer={[
-          <Button
-            key="back"
-            size="large"
-            onClick={() => setOpenContractsModal(false)}
-          >
+          <Button key="back" size="large" onClick={() => closeContractsModal()}>
             Close
           </Button>,
         ]}

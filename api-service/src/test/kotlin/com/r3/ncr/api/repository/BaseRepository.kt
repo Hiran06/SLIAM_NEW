@@ -4,9 +4,9 @@ import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
+import com.r3.ncr.cordapp.states.contract.ContractCategory
 import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
 import org.springframework.boot.test.context.SpringBootTest

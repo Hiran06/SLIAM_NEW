@@ -1,10 +1,7 @@
 package com.r3.ncr.cordapp
 
 import com.r3.ncr.cordapp.states.asset.*
-import com.r3.ncr.cordapp.states.contract.ContractAssetRecord
-import com.r3.ncr.cordapp.states.contract.ContractData
-import com.r3.ncr.cordapp.states.contract.ContractState
-import com.r3.ncr.cordapp.states.contract.ContractStatus
+import com.r3.ncr.cordapp.states.contract.*
 import net.corda.core.contracts.StateRef
 import java.util.UUID
 import net.corda.core.identity.Party
@@ -102,7 +99,8 @@ data class ContractDataBuilder(
             customerId = customerId,
             autoUpdated = autoUpdated,
             services= services,
-            evolvedBy = evolvedBy
+            evolvedBy = evolvedBy,
+            category = ContractCategory.SERVICE
         )
     }
 }
@@ -373,7 +371,8 @@ data class ContractStateBuilder (
             contractId = contractId,
             contractNbr = contractNbr,
             contractModifier = contractModifier,
-            evolvedBy = evolvedBy
+            evolvedBy = evolvedBy,
+            category = ContractCategory.SERVICE
         )
     }
 }

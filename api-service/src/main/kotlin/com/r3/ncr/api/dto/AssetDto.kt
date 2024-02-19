@@ -76,6 +76,7 @@ data class AssetDto(
     val externalRefNbr: String? = null,
     val updateFrozen: Boolean = false,
     val requireContract: Boolean = false,
+    val noAvailableContract: Boolean = false,
     val locationVerificationStatus: AssetLocationVerificationStatus? = null
 
 )
@@ -139,16 +140,11 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
         services = entitlements.map { EntitlementDto(serviceNbr = it.serviceNbr) },
-        contracts = latestActiveContract?.let {
-            listOf(
-                ContractDto(
-                    id = it.id,
-                    contractNbr = it.contractNbr,
-                    contractModifier = it.contractModifier,
-                    status = it.status
-                )
+        contracts = contractAssets.map {
+            ContractDto(
+                id = it.contractId
             )
-        } ?: emptyList(),
+        },
         ledgerId = ledgerId,
         actionRequired = actionRequired,
         locationMismatched = locationMismatched,
@@ -164,6 +160,7 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         requireContract = requireContract,
         lastScannedTimeStamp = lastScannedTimeStamp,
         updateFrozen = updateFrozen,
+        noAvailableContract = noAvailableContract,
         locationVerificationStatus = locationVerificationStatus
     )
 }

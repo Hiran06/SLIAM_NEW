@@ -23,5 +23,10 @@
                        oldColumnName="ASSET_MCN_STATUS"
                        tableName="ASSET_STATES"/>
     </changeSet>
+    <changeSet author="NV" id="addColumn-no-available-contract">
+        <addColumn tableName="ASSET_STATES">
+            <column name="NO_AVAILABLE_CONTRACT" type="BOOLEAN" defaultValueBoolean="false" />
+        </addColumn>
+    </changeSet>
 
 </databaseChangeLog>

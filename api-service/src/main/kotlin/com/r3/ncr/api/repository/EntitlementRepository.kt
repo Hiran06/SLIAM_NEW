@@ -26,4 +26,18 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
     @Query("select distinct e.serviceNbr from Entitlement e where e.assetId in (:assetIds)")
     fun findServiceNbrByAssetIds(assetIds: List<String>): List<String>
 
+    @Query(
+        "select c.contract_nbr, c.contract_modifier, c.id, count(*) from services s, contracts c, contract_assets ca, assets a, customers cust" +
+                " where s.contract_id = c.id and c.id = ca.contract_id and ca.asset_id = a.id and c.category = 'SERVICE'" +
+                " and a.customer_id = cust.id and a.asset_class = :assetClass and s.service_nbr = :serviceNbr and s.is_active = true" +
+                " and a.id != :assetId and cust.customer_nbr = :customerNbr group by c.contract_nbr, c.contract_modifier, c.id",
+        nativeQuery = true
+    )
+    fun findAlternativeContractsForAssetClassAndService(
+        assetId: String,
+        customerNbr: String,
+        serviceNbr: String,
+        assetClass: String
+    ): List<Array<Any>>
+
 }

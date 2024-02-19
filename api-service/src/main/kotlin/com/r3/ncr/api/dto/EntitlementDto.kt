@@ -23,7 +23,8 @@ data class EntitlementDto(
     val updatedAt: LocalDateTime? = null,
     val active: Boolean = true,
     val assetId: String? = null,
-    val contractId: String? = null
+    val contractId: String? = null,
+    val contractIdentifier: String? = null
 
 )
 

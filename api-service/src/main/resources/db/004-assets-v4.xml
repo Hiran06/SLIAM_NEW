@@ -7,4 +7,14 @@
             <column name="LOC_VERIFICATION_STATUS" type="CHAR(1)" />
         </addColumn>
     </changeSet>
+    <changeSet author="NV" id="drop-col-active-contract-id">
+        <dropColumn tableName="ASSETS">
+            <column name="ACTIVE_CONTRACT_ID" />
+        </dropColumn>
+    </changeSet>
+    <changeSet author="NV" id="add-col-no-available-contract">
+        <addColumn tableName="ASSETS">
+            <column name="NO_AVAILABLE_CONTRACT" type="BOOLEAN" defaultValueBoolean="false" />
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

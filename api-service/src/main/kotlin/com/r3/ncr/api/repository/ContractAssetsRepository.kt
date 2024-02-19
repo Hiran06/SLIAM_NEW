@@ -22,4 +22,9 @@ interface ContractAssetsRepository : JpaRepository<ContractAssets, String?>, Jpa
     @Query("select min(ca) from ContractAssets ca, Contract c where c.customer.id = :customerId and c.status= :status")
     fun findFirstByCustomerIdAndStatus(customerId: String, status: ContractStatus): List<ContractAssets>
 
+    @Query("select contractId from ContractAssets ca where ca.assetId = :assetId")
+    fun findContractIdByAssetId(assetId: String): List<String>
+
+    @Query("from ContractAssets ca where ca.contractId = :contractId")
+    fun findContractAssetsByContractId(contractId: String): List<ContractAssets>
 }

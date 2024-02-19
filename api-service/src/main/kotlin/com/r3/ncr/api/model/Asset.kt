@@ -72,9 +72,9 @@ data class Asset(
     @JoinColumn(name = "site_id", referencedColumnName = "id", nullable = true)
     val site: Site? = null,
 
-    @ManyToOne
-    @JoinColumn(name = "active_contract_id", referencedColumnName = "id", nullable = true)
-    val latestActiveContract: Contract? = null,
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "ASSET_ID")
+    val contractAssets: MutableSet<ContractAssets> = mutableSetOf(),
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
@@ -159,6 +159,9 @@ data class Asset(
     @Column(name = "scan_processed")
     val scanProcessed: Boolean = true,
 
+    @Column(name = "no_available_contract")
+    val noAvailableContract: Boolean = false,
+
     @Column(name = "loc_verification_status")
     @Enumerated(EnumType.ORDINAL)
     val locationVerificationStatus: AssetLocationVerificationStatus? = null
@@ -172,9 +175,7 @@ data class Asset(
 
         if (assetType != other.assetType) return false
         if (productId != other.productId) return false
-        if (serialNbr != other.serialNbr) return false
-
-        return true
+        return serialNbr == other.serialNbr
     }
 
     override fun hashCode(): Int {
@@ -188,7 +189,7 @@ data class Asset(
     }
 
     override fun toString(): String {
-        return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, customer=$customer)"
+        return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, noAvailableContract=$noAvailableContract, customer=$customer)"
     }
 
 }

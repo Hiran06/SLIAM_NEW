@@ -50,6 +50,14 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         description: 'The following asset requires a new contract.',
       });
     }
+    if (singleAsset?.noAvailableContract) {
+      data.push({
+        id: '2',
+        title: 'No Available Contract',
+        description:
+          'No active contract for this PID class service combination.',
+      });
+    }
 
     if (singleAsset?.newLocationScan && singleAsset?.locationMismatched) {
       data.push({

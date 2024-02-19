@@ -66,9 +66,7 @@ data class ContractAssets(
 
         if (contractId != other.contractId) return false
         if (assetId != other.assetId) return false
-        if (itemInstanceNbr != other.itemInstanceNbr) return false
-
-        return true
+        return itemInstanceNbr == other.itemInstanceNbr
     }
 
     override fun hashCode(): Int {

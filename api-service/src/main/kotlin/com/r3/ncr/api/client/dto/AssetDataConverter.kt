@@ -23,19 +23,12 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         autoMoved = autoMoved,
         isServiceUpdate = isServiceUpdate,
         isContractUpdate = isContractUpdate,
+        noAvailableContract = noAvailableContract,
         lastScannedTimeStamp = lastScannedTimeStamp,
         locationVerificationStatus = locationVerificationStatus,
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
         services = entitlements.mapNotNull { it.serviceNbr },
-        contracts = latestActiveContract?.let { contract ->
-            listOf(
-                ContractUniqueId(
-                    contractNbr = contract.contractNbr!!,
-                    contractModifier = contract.contractModifier!!
-                )
-            )
-        } ?: emptyList(),
         evolvedBy = updatedBy
     )
 

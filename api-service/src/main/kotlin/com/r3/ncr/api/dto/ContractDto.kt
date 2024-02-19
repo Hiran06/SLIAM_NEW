@@ -2,8 +2,8 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.model.*
-import com.r3.ncr.api.model.enum.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
+import com.r3.ncr.cordapp.states.contract.ContractCategory
 import java.time.LocalDate
 import java.time.LocalDateTime
 

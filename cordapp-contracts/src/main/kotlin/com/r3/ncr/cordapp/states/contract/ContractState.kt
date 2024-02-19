@@ -21,6 +21,7 @@ data class ContractState(
     val contractId: UUID,
     val contractNbr: String,
     val contractModifier: String,
+    val category: ContractCategory,
     val customerId: String,
     val assets: List<ContractAssetRecord> = emptyList(),
     val services: List<String> = emptyList(),
@@ -83,6 +84,7 @@ data class ContractData(
     val status: ContractStatus,
     val contractNbr: String,
     val contractModifier: String,
+    val category: ContractCategory,
     val autoUpdated: Boolean = false,
     val customerId: String,
     val assets: List<ContractAssetRecord> = emptyList(),
@@ -97,6 +99,13 @@ enum class ContractStatus {
     TERMINATED,
     HOLD,
     QA_HOLD,
+    OTHER
+}
+
+@CordaSerializable
+enum class ContractCategory {
+    SERVICE,
+    WARRANTY,
     OTHER
 }
 

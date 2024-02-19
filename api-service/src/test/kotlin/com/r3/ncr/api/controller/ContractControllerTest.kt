@@ -6,10 +6,6 @@ import com.r3.ncr.api.dto.ContractHistoryDto
 import com.r3.ncr.api.dto.toModel
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.ContractAssets
-import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.model.enum.SiteStatus
-import com.r3.ncr.api.repository.ContractRepository
-import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus

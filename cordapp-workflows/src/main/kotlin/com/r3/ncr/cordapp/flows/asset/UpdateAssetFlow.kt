@@ -14,7 +14,6 @@ import net.corda.core.identity.Party
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
-import java.util.*
 
 object UpdateAssetFlow {
     @InitiatingFlow
@@ -182,7 +181,8 @@ object UpdateAssetFlow {
                 otherUpdated = otherUpdated,
                 autoUpdated = assetData.autoUpdated,
                 assetServiceStatus = assetData.assetServiceStatus,
-                evolvedBy = assetData.evolvedBy
+                evolvedBy = assetData.evolvedBy,
+                noAvailableContract = assetData.noAvailableContract
             )
 
             if (ownerUpdated) {

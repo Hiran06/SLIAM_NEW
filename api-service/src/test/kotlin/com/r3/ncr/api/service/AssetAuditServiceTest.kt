@@ -332,7 +332,7 @@ class AssetAuditServiceTest : BaseService() {
         Assertions.assertThat(firstScan).isNotNull
         Assertions.assertThat(firstScan.id).isEqualTo(assetId)
         Assertions.assertThat(firstScan.serialNbr).isNotEmpty()
-        Assertions.assertThat(firstScan.locationVerificationStatus == AssetLocationVerificationStatus.UnVerified)
+        Assertions.assertThat(firstScan.locationVerificationStatus == AssetLocationVerificationStatus.Verified)
         Assertions.assertThat(firstScan.scanLatitude.equals(scanLatitude))
         Assertions.assertThat(firstScan.scanLongitude.equals(scanLongitude))
 
