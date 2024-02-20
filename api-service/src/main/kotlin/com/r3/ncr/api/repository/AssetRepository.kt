@@ -40,12 +40,10 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     fun updateStatus(assetId: String, status: AssetStatus)
 
     @Query(
-        value = "select u.id from Assets u, contract_assets ca " +
-                "where u.id = ca.asset_id and u.scan_processed = false and u.update_frozen = false " +
-                "order by ca.contract_id",
+        value = "select u.id from Assets u where u.scan_processed = false and u.update_frozen = false order by id",
         nativeQuery = true
     )
-    fun listWithActiveContractAndPendingScanProcess(): List<String>
+    fun listAssetsPendingScanProcess(): List<String>
 
     @Modifying
     @Transactional

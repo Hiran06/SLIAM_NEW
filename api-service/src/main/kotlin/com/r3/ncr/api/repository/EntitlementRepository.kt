@@ -40,4 +40,10 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
         assetClass: String
     ): List<Array<Any>>
 
+    @Query(
+        "select case when exists (select s.id from services s, assets a, customers c where s.asset_id is not null and s.asset_id = a.id" +
+        " and s.is_active = true and a.customer_id = c.id and c.customer_nbr = :customerNbr) then true else false end",
+        nativeQuery = true
+    )
+    fun findAssetsWithServicesCount(customerNbr: String): Boolean
 }
