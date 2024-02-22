@@ -80,14 +80,11 @@ class AssetAuditServiceImpl(
             try {
                 val startTimeStamp = LocalDateTime.now()
                 val scanProcessPendingAssetIds = mutableSetOf<String>()
-                scanProcessPendingAssetIds.addAll(assetRepository.listWithActiveContractAndPendingScanProcess().toSet())
+                scanProcessPendingAssetIds.addAll(assetRepository.listAssetsPendingScanProcess())
                 logger.info ("Assets With Scan Process flag: $scanProcessPendingAssetIds")
-                val contractRequiredAssets = assetRepository.listAllAssetsWithContracts().toSet()
-                logger.info ("Assets With Contracts: $contractRequiredAssets")
-                scanProcessPendingAssetIds.addAll(contractRequiredAssets)
 
                 if (scanProcessPendingAssetIds.isNotEmpty()) {
-                    val auditLogId = createAuditLogEntry(scanProcessPendingAssetIds.size, contractRequiredAssets.size)
+                    val auditLogId = createAuditLogEntry(scanProcessPendingAssetIds.size, 0)
                     executeAssetsAutomationRule(scanProcessPendingAssetIds.toList(), auditLogId, startTimeStamp)
                     val durationTook = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
                     logger.info("Job completed. took $durationTook ms")
@@ -205,8 +202,12 @@ class AssetAuditServiceImpl(
         try {
             logger.debug("Asset Auditing started. Asset Id: $assetId")
             val asset = assetService.getAssetById(assetId)
-            val activeContract = asset.contracts.firstOrNull { it.status == ContractStatus.ACTIVE }
             val activeContracts = asset.contracts.filter { it.status == ContractStatus.ACTIVE }
+
+            val servicesExist = entitlementRepository.findAssetsWithServicesCount(asset.customer!!.customerNbr!!)
+            if (logger.isDebugEnabled) {
+                logger.debug("Services Exist: $servicesExist")
+            }
 
             logger.info("${activeContracts.size} Active Contracts Present On Asset ${asset.itemInstance}")
             val tempActiveContractNumbers = activeContracts.map { it.contractNbr +  "-" + it.contractModifier  }
@@ -220,14 +221,10 @@ class AssetAuditServiceImpl(
                 }
                 prepareAssetForWarrantyContract(asset.id!!)
             } else {
-                if (activeContracts.isNotEmpty()) {
-                    activeContracts.forEach {
-                        populateContractMap(it)
-                    }
-                    executeRule(asset, activeContracts.first())
-                } else {
+                executeRule(asset, activeContracts, if(servicesExist) AssetServiceStatus.ACTIVE else AssetServiceStatus.OTHER)
+//                } else {
 //                    lookUpAndAssignActiveContract(asset)
-                }
+//                }
             }
         } catch (e: Exception) {
             logger.error("Something went wrong with Asset Id: $assetId", e)
@@ -245,7 +242,7 @@ class AssetAuditServiceImpl(
             contractMap[contractNbrModifier] ?: contractService.getContractById(activeContract.id!!)
     }
 
-    private fun lookUpAndAssignActiveContract(asset: AssetDto) {
+    /*private fun lookUpAndAssignActiveContract(asset: AssetDto) {
         val assetId = asset.id!!
         logger.debug("No direct Active Contract AssetId: $assetId Trying to find any Active contract by AssetClass")
         val assetClass = asset.assetClass ?: asset.productId!!.split("-")[0]
@@ -299,7 +296,7 @@ class AssetAuditServiceImpl(
             markAssetForNewContractRequirement(assetId)
         }
     }
-
+*/
     private fun markAssetForNewContractRequirement(assetId: String) {
         val asset = assetRepository.findById(assetId).get()
         val assetWrapper = assetMap[asset.itemInstance]
@@ -316,26 +313,26 @@ class AssetAuditServiceImpl(
         }
     }
 
-    private fun executeRule(asset: AssetDto, contract: ContractDto) {
-        when (asset.assetServiceStatus) {
-            AssetServiceStatus.ACTIVE -> executeActiveStatusRule(asset, contract)
-            AssetServiceStatus.EXPIRED -> executeExpiredStatusRule(asset, contract)
-            AssetServiceStatus.TERMINATED -> executeTerminateStatusRule(asset, contract)
+    private fun executeRule(asset: AssetDto, contracts: List<ContractDto>, assetServiceStatus: AssetServiceStatus) {
+        when (assetServiceStatus) {
+            AssetServiceStatus.ACTIVE -> executeActiveStatusRule(asset, contracts)
+            AssetServiceStatus.EXPIRED -> executeExpiredStatusRule(asset, contracts)
+            AssetServiceStatus.TERMINATED -> executeTerminateStatusRule(asset, contracts)
             else -> {
-                logger.error("Not a Valid Status: " + asset.assetServiceStatus)
+                logger.error("Ignoring Status: $assetServiceStatus")
             }
         }
     }
 
-    private fun executeActiveStatusRule(asset: AssetDto, contract: ContractDto) {
+    private fun executeActiveStatusRule(asset: AssetDto, contracts: List<ContractDto>) {
         prepareAssetByAssetClassServicesAndContract(
-            asset.id!!, contract.id!!
+            asset.id!!, contracts
         )
     }
 
-    private fun executeExpiredStatusRule(asset: AssetDto, contract: ContractDto) {
+    private fun executeExpiredStatusRule(asset: AssetDto, contracts: List<ContractDto>) {
         prepareAssetByAssetClassServicesAndContract(
-            asset.id!!, contract.id!!
+            asset.id!!, contracts
         )
         if (asset.lastScannedTimeStamp != null && asset.endDate?.isBefore(asset.lastScannedTimeStamp) == true) {
             logger.debug("marking asset for New contract requirement. SubLineEndDate(${asset.endDate}) < ScanDate(${asset.lastScannedTimeStamp}) & Status: ${asset.assetServiceStatus} ItemInstance: ${asset.itemInstance}")
@@ -343,9 +340,9 @@ class AssetAuditServiceImpl(
         }
     }
 
-    private fun executeTerminateStatusRule(asset: AssetDto, contract: ContractDto) {
+    private fun executeTerminateStatusRule(asset: AssetDto, contracts: List<ContractDto>) {
         prepareAssetByAssetClassServicesAndContract(
-            asset.id!!, contract.id!!
+            asset.id!!, contracts
         )
         if (asset.lastScannedTimeStamp != null && asset.endDate?.isBefore(asset.lastScannedTimeStamp) == true) {
             logger.debug("marking asset for New contract requirement. SubLineEndDate(${asset.endDate}) < ScanDate(${asset.lastScannedTimeStamp}) & Status: ${asset.assetServiceStatus} ItemInstance: ${asset.itemInstance}")
@@ -361,7 +358,7 @@ class AssetAuditServiceImpl(
     }
 
     private fun prepareAssetByAssetClassServicesAndContract(
-        assetId: String, contractId: String
+        assetId: String, contracts: List<ContractDto>
     ) {
         var asset = assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
         val assetClassServiceMapList =
@@ -370,8 +367,7 @@ class AssetAuditServiceImpl(
 
         val currentEntitlements = asset.entitlements.filter { it.isactive }
         val currentAssetServiceNbrs = currentEntitlements.map { it.serviceNbr }
-        logger.info("Processing Asset: ${asset.itemInstance}")
-        logger.info("Active Entitlements: $currentEntitlements")
+        logger.debug("Active Entitlements: $currentEntitlements")
         logger.info("Expected map services: $assetClassServiceMapList")
         logger.info("Incoming map services: $currentAssetServiceNbrs")
         if (assetClassServiceMapList.isNullOrEmpty()) {
@@ -393,6 +389,15 @@ class AssetAuditServiceImpl(
                     logger.info("Additional map services present on the asset and are being removed: $additionalServicesInAsset")
                 }
                 assetClassServiceMapList.map { serviceNbr ->
+                    contracts.forEach {
+                        val contractServices = it.services
+                        val t = contractServices.filter { it.serviceNbr == serviceNbr }
+                        if (t.isNotEmpty()) {
+                            val contractNbrModifier = it.contractNbr + "-" + it.contractModifier
+                            contractMap[contractNbrModifier] =
+                                contractMap[contractNbrModifier] ?: contractService.getContractById(it.id!!)
+                        }
+                    }
                     Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true)
                 }.toMutableSet()
             } else {
@@ -400,15 +405,23 @@ class AssetAuditServiceImpl(
                 val assetClass = asset.assetClass ?: asset.productId!!.split("-")[0]
                 if (mappedServices.isNotEmpty()) {
                     logger.info("At least one mapped service present in the asset's services: $mappedServices")
-                    val entitlements = processAlternativeContracts(
+                    val result = processAlternativeContracts(
                         assetClassServiceMapList,
                         asset.id!!,
                         asset.customer!!.customerNbr!!,
                         asset.itemInstance!!,
                         assetClass
                     )
+                    val entitlements = result.first
                     if (entitlements.isEmpty()) {
                         noAvailableContract = true
+                    } else {
+                        val updatedContracts = result.second
+                        val updatedContractAssets = updatedContracts.map {
+                            val j = contractAssetsRepository.findContractAssetsByContractId(it).last()
+                            j.copy(id = null, assetId =null, itemInstanceNbr = null)
+                        }.toMutableSet()
+                        asset = asset.copy(contractAssets = updatedContractAssets)
                     }
                     entitlements
                 } else {
@@ -419,17 +432,25 @@ class AssetAuditServiceImpl(
                         )
                     ) {
                         logger.info("Asset last scanned on: ${asset.lastScannedTimeStamp} : Before days: $assetScannedIntheLastNdays")
-                        val entitlements = processAlternativeContracts(
+                        val result = processAlternativeContracts(
                             assetClassServiceMapList,
                             asset.id!!,
                             asset.customer!!.customerNbr!!,
                             asset.itemInstance!!,
                             assetClass
                         )
-                        if (entitlements.isEmpty()) {
+                        if (result.first.isEmpty()) {
                             noAvailableContract = true
+//                            asset = asset.copy(contractAssets = mutableSetOf())
+                        } else {
+                            val updatedContracts = result.second
+                            val updatedContractAssets = updatedContracts.map {
+                                val j = contractAssetsRepository.findContractAssetsByContractId(it).last()
+                                j.copy(id = null, assetId =null, itemInstanceNbr = null)
+                            }.toMutableSet()
+                            asset = asset.copy(contractAssets = updatedContractAssets)
                         }
-                        entitlements
+                        result.first
                     } else {
                         logger.info("Asset last time scan is not qualified as recent scan")
                         mutableSetOf()
@@ -470,8 +491,9 @@ class AssetAuditServiceImpl(
         customerNbr: String,
         assetItemInstance: String,
         assetClass: String
-    ): MutableSet<Entitlement> {
+    ): Pair<MutableSet<Entitlement>, MutableSet<String>> {
         val entitlements = mutableSetOf<Entitlement>()
+        val contractIds = mutableSetOf<String>()
         val exist =
             contractsExistForAllAssetClassMapServices(assetClassServiceMapList, assetId, customerNbr, assetClass)
         if (exist) {
@@ -488,6 +510,7 @@ class AssetAuditServiceImpl(
                     }
                 val contract = determinePotentialContract(contracts)
                 if (contract != null) {
+                    contractIds.add(contract.id)
                     val identifier = "${contract.contractNumber}-${contract.contractModifier}"
                     val newContract =
                         contractMap[identifier] ?: contractService.getContractById(contract.id)
@@ -506,7 +529,7 @@ class AssetAuditServiceImpl(
                 }
             }
         }
-        return entitlements
+        return Pair(first = entitlements, second = contractIds)
     }
 
     private fun prepareAssetForWarrantyContract(
