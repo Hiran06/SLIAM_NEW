@@ -5,6 +5,7 @@ import com.r3.ncr.api.extensions.splitToList
 import com.r3.ncr.api.model.ServiceCoverage
 import com.r3.ncr.api.model.ServiceCoverageWeekDay
 import com.r3.ncr.api.model.enum.CoverageWeekDay
+import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.repository.ServiceCoverageRepository
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
@@ -265,7 +266,8 @@ abstract class MacAddBulkExporter : BaseBulkExporter() {
 open class MacAddBulkExporterImpl(
     private val ncrRpcConnection: CordaRPCConnection,
     private val cachingService: CachingService,
-    private val serviceCoverageRepository: ServiceCoverageRepository
+    private val serviceCoverageRepository: ServiceCoverageRepository,
+    private val entitlementRepository: EntitlementRepository
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -277,7 +279,6 @@ open class MacAddBulkExporterImpl(
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
         macAddBulkFile.createNewFile()
         var recordCounter = 0
-        val invalidService = listOf("NOSERVICE")
         val invalidContract = listOf(
             ContractUniqueId(contractNbr = "-1", contractModifier = "-")
         )
@@ -311,13 +312,26 @@ open class MacAddBulkExporterImpl(
 
                     pageResult.states.forEach { stateRef ->
                         val assetState = if (stateRef.state.data.noAvailableContract)
-                            stateRef.state.data.copy(addedServices = invalidService, contracts = invalidContract)
+                            stateRef.state.data.copy(
+                                addedServices = getServicesForAssetClass(
+                                    stateRef.state.data.assetClass!!,
+                                    stateRef.state.data.customerId!!
+                                ),
+                                contracts = invalidContract
+                            )
                         else stateRef.state.data
                         val assetClassServiceMap =
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
                         if (assetState.contracts.isNotEmpty()) {
-                            val contractUniqueId = assetState.contracts[0]
                             assetState.addedServices.forEach { service ->
+                                val contractUniqueId = if (!assetState.noAvailableContract) {
+                                    val result = entitlementRepository.findContractForAssetAndService(assetState.assetId.toString(), service)
+                                    if (result.isNotEmpty()) {
+                                        ContractUniqueId(result.first()[0].toString(), result.first()[1].toString())
+                                    } else {
+                                        assetState.contracts.first()
+                                    }
+                                } else invalidContract.first()
                                 val assetClassServiceData =
                                     assetClassServiceMap?.get(assetState.assetClass + "_" + service)
                                 val coverageName = assetClassServiceData?.coverage ?: ""
@@ -451,6 +465,15 @@ open class MacAddBulkExporterImpl(
             coverageWeekDay?.reactionTimeExceptionB ?: "",
             coverageWeekDay?.resolutionTimeExceptionB ?: ""
         )
+    }
+
+    private fun getServicesForAssetClass (assetClass: String, customerNbr: String): List<String> {
+        val mappedServices = cachingService.getCustomerAssetClassServiceCache(customerNbr)?.filter {
+            it.key.startsWith (assetClass)
+        }?.map {
+            it.value.serviceNbr
+        }
+        return mappedServices?:emptyList()
     }
 
 }
