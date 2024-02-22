@@ -326,7 +326,11 @@ open class MacAddBulkExporterImpl(
                             assetState.addedServices.forEach { service ->
                                 val contractUniqueId = if (!assetState.noAvailableContract) {
                                     val result = entitlementRepository.findContractForAssetAndService(assetState.assetId.toString(), service)
-                                    ContractUniqueId(result.first()[0].toString(), result.first()[1].toString())
+                                    if (result.isNotEmpty()) {
+                                        ContractUniqueId(result.first()[0].toString(), result.first()[1].toString())
+                                    } else {
+                                        assetState.contracts.first()
+                                    }
                                 } else invalidContract.first()
                                 val assetClassServiceData =
                                     assetClassServiceMap?.get(assetState.assetClass + "_" + service)
