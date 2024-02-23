@@ -315,7 +315,8 @@ open class MacAddBulkExporterImpl(
                             stateRef.state.data.copy(
                                 addedServices = getServicesForAssetClass(
                                     stateRef.state.data.assetClass!!,
-                                    stateRef.state.data.customerId!!
+                                    stateRef.state.data.customerId!!,
+                                    stateRef.state.data.services
                                 ),
                                 contracts = invalidContract
                             )
@@ -467,13 +468,13 @@ open class MacAddBulkExporterImpl(
         )
     }
 
-    private fun getServicesForAssetClass (assetClass: String, customerNbr: String): List<String> {
+    private fun getServicesForAssetClass (assetClass: String, customerNbr: String, excludeServices: List<String>): List<String> {
         val mappedServices = cachingService.getCustomerAssetClassServiceCache(customerNbr)?.filter {
             it.key.startsWith (assetClass)
         }?.map {
             it.value.serviceNbr
         }
-        return mappedServices?:emptyList()
+        return mappedServices?.minus(excludeServices.toSet()) ?: emptyList()
     }
 
 }
