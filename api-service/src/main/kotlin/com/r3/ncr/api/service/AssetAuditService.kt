@@ -452,10 +452,8 @@ class AssetAuditServiceImpl(
                             asset.itemInstance!!,
                             assetClass
                         )
-                        if (result.first.isEmpty()) {
-                            noAvailableContract = true
-//                            asset = asset.copy(contractAssets = mutableSetOf())
-                        } else {
+                        noAvailableContract = assetClassServiceMapList.size != result.first.size
+                        if (result.first.isNotEmpty()) {
                             val updatedContracts = result.second
                             val updatedContractAssets = updatedContracts.map {
                                 val j = contractAssetsRepository.findContractAssetsByContractId(it).last()

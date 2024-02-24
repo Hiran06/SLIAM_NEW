@@ -279,9 +279,7 @@ open class MacAddBulkExporterImpl(
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
         macAddBulkFile.createNewFile()
         var recordCounter = 0
-        val invalidContract = listOf(
-            ContractUniqueId(contractNbr = "-1", contractModifier = "-")
-        )
+        val invalidContract = ContractUniqueId(contractNbr = "-1", contractModifier = "-")
         macAddBulkFile.bufferedWriter().use { outBufferedWriter ->
             CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                 csvPrinter.printRecord((1..macAddHeaderArray.size).toList())
@@ -311,28 +309,40 @@ open class MacAddBulkExporterImpl(
                     )
 
                     pageResult.states.forEach { stateRef ->
-                        val assetState = if (stateRef.state.data.noAvailableContract)
+                        val assetState = if (stateRef.state.data.noAvailableContract) {
+                            val addedServices = mutableListOf<String>()
+                            addedServices.addAll(stateRef.state.data.addedServices)
+                            addedServices.addAll(getServicesForAssetClass(
+                                stateRef.state.data.assetClass!!,
+                                stateRef.state.data.customerId!!,
+                                stateRef.state.data.services
+                            ))
                             stateRef.state.data.copy(
-                                addedServices = getServicesForAssetClass(
-                                    stateRef.state.data.assetClass!!,
-                                    stateRef.state.data.customerId!!,
-                                    stateRef.state.data.services
-                                ),
-                                contracts = invalidContract
+                                addedServices = addedServices,
+                                contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
                             )
+                        }
                         else stateRef.state.data
                         val assetClassServiceMap =
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
                         if (assetState.contracts.isNotEmpty()) {
                             assetState.addedServices.forEach { service ->
-                                val contractUniqueId = if (!assetState.noAvailableContract) {
-                                    val result = entitlementRepository.findContractForAssetAndService(assetState.assetId.toString(), service)
-                                    if (result.isNotEmpty()) {
-                                        ContractUniqueId(result.first()[0].toString(), result.first()[1].toString())
+                                val contractUniqueId = if (assetState.noAvailableContract) {
+                                    if (stateRef.state.data.addedServices.contains(service)) {
+                                        if (stateRef.state.data.addedServices.size == 1 && stateRef.state.data.contracts.size == 1) {
+                                            stateRef.state.data.contracts.first()
+                                        } else {
+                                            getContractForService(assetState.assetId.toString(), service)
+                                                ?: assetState.contracts.first()
+                                        }
                                     } else {
-                                        assetState.contracts.first()
+                                        invalidContract
                                     }
-                                } else invalidContract.first()
+                                } else {
+                                    getContractForService(assetState.assetId.toString(), service)
+                                        ?: assetState.contracts.first()
+                                }
+
                                 val assetClassServiceData =
                                     assetClassServiceMap?.get(assetState.assetClass + "_" + service)
                                 val coverageName = assetClassServiceData?.coverage ?: ""
@@ -477,6 +487,14 @@ open class MacAddBulkExporterImpl(
         return mappedServices?.minus(excludeServices.toSet()) ?: emptyList()
     }
 
+    private fun getContractForService (assetId: String, service: String): ContractUniqueId? {
+        val result = entitlementRepository.findContractForAssetAndService(assetId, service)
+        return if (result.isNotEmpty()) {
+            ContractUniqueId(result.first()[0].toString(), result.first()[1].toString())
+        } else {
+            null
+        }
+    }
 }
 
 open class StubMacAddBulkExporterImpl(

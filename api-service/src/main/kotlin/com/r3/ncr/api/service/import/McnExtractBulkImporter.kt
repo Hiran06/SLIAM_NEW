@@ -206,13 +206,14 @@ class McnExtractBulkImporter(
                                             assetsProcessed.add(asset.id!!)
                                             mutableSetOf()
                                         }
-                                        val existing = entitlements.filter {
-                                            it.serviceNbr == entitlement.serviceNbr
-                                        }
-                                        if (existing.isNotEmpty()) {
-                                            entitlements.remove(existing.first())
-                                        }
+
                                         if (entitlementStatus ==  com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE) {
+                                            val existing = entitlements.filter {
+                                                it.serviceNbr == entitlement.serviceNbr
+                                            }
+                                            if (existing.isNotEmpty()) {
+                                                entitlements.remove(existing.first())
+                                            }
                                             entitlements.add(entitlement)
                                         }
                                         assetEntitlementsMap[asset.itemInstance!!] = entitlements
