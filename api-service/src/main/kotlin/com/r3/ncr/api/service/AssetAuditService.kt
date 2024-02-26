@@ -391,11 +391,9 @@ class AssetAuditServiceImpl(
                 assetClassServiceMapList.map { serviceNbr ->
                     contracts.forEach {
                         val contractServices = it.services
-                        val t = contractServices.filter { it.serviceNbr == serviceNbr }
+                        val t = contractServices.filter { e -> e.serviceNbr == serviceNbr }
                         if (t.isNotEmpty()) {
-                            val contractNbrModifier = it.contractNbr + "-" + it.contractModifier
-                            contractMap[contractNbrModifier] =
-                                contractMap[contractNbrModifier] ?: contractService.getContractById(it.id!!)
+                            populateContractMap(it)
                         }
                     }
                     Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true)
@@ -405,8 +403,21 @@ class AssetAuditServiceImpl(
                 val assetClass = asset.assetClass ?: asset.productId!!.split("-")[0]
                 if (mappedServices.isNotEmpty()) {
                     logger.info("At least one mapped service present in the asset's services: $mappedServices")
+                    val existingContractAssets = mutableListOf<ContractAssets>()
+                    mappedServices.forEach { serviceNbr ->
+                        contracts.forEach {
+                            val contractServices = it.services
+                            val t = contractServices.filter { e -> e.serviceNbr == serviceNbr }
+                            if (t.isNotEmpty()) {
+                                populateContractMap(it)
+                                val ca = contractAssetsRepository.findContractAssetsByContractIdAndAssetId (it.id!!, assetId)
+                                existingContractAssets.addAll(ca)
+                            }
+                        }
+                    }
+                    val storeExisting = asset.entitlements.filter { mappedServices.contains (it.serviceNbr) }
                     val result = processAlternativeContracts(
-                        assetClassServiceMapList,
+                        assetClassServiceMapList.minus(mappedServices.mapNotNull { it }.toSet()),
                         asset.id!!,
                         asset.customer!!.customerNbr!!,
                         asset.itemInstance!!,
@@ -420,9 +431,11 @@ class AssetAuditServiceImpl(
                         val updatedContractAssets = updatedContracts.map {
                             val j = contractAssetsRepository.findContractAssetsByContractId(it).last()
                             j.copy(id = null, assetId =null, itemInstanceNbr = null)
-                        }.toMutableSet()
-                        asset = asset.copy(contractAssets = updatedContractAssets)
+                        }
+                        existingContractAssets.addAll(updatedContractAssets)
+                        asset = asset.copy(contractAssets = existingContractAssets.toMutableSet())
                     }
+                    entitlements.addAll(storeExisting)
                     entitlements
                 } else {
                     logger.info("None of the expected map services present on the asset")
@@ -439,10 +452,8 @@ class AssetAuditServiceImpl(
                             asset.itemInstance!!,
                             assetClass
                         )
-                        if (result.first.isEmpty()) {
-                            noAvailableContract = true
-//                            asset = asset.copy(contractAssets = mutableSetOf())
-                        } else {
+                        noAvailableContract = assetClassServiceMapList.size != result.first.size
+                        if (result.first.isNotEmpty()) {
                             val updatedContracts = result.second
                             val updatedContractAssets = updatedContracts.map {
                                 val j = contractAssetsRepository.findContractAssetsByContractId(it).last()
@@ -494,39 +505,35 @@ class AssetAuditServiceImpl(
     ): Pair<MutableSet<Entitlement>, MutableSet<String>> {
         val entitlements = mutableSetOf<Entitlement>()
         val contractIds = mutableSetOf<String>()
-        val exist =
-            contractsExistForAllAssetClassMapServices(assetClassServiceMapList, assetId, customerNbr, assetClass)
-        if (exist) {
-            assetClassServiceMapList.forEach { serviceNbr ->
-                logger.info("Evaluating service nbr $serviceNbr for asset class $assetClass")
-                val contracts =
-                    findAlternativeContractsForAssetClassAndService(assetId, customerNbr, serviceNbr, assetClass).map {
-                        PotentialContract(
-                            id = it[2].toString(),
-                            contractNumber = it[0].toString(),
-                            contractModifier = it[1].toString(),
-                            assetCount = it[3].toString().toInt()
-                        )
-                    }
-                val contract = determinePotentialContract(contracts)
-                if (contract != null) {
-                    contractIds.add(contract.id)
-                    val identifier = "${contract.contractNumber}-${contract.contractModifier}"
-                    val newContract =
-                        contractMap[identifier] ?: contractService.getContractById(contract.id)
-                    val updatedAssetList = newContract.assets + listOf(
-                        AssetDto(
-                            id = assetId,
-                            contracts = listOf(newContract),
-                            itemInstance = assetItemInstance,
-                            assetServiceStatus = AssetServiceStatus.ACTIVE,
-                            startDate = LocalDate.now(),
-                            endDate = LocalDate.now().plusYears(1)
-                        )
+        assetClassServiceMapList.forEach { serviceNbr ->
+            logger.info("Evaluating service nbr $serviceNbr for asset class $assetClass")
+            val contracts =
+                findAlternativeContractsForAssetClassAndService(assetId, customerNbr, serviceNbr, assetClass).map {
+                    PotentialContract(
+                        id = it[2].toString(),
+                        contractNumber = it[0].toString(),
+                        contractModifier = it[1].toString(),
+                        assetCount = it[3].toString().toInt()
                     )
-                    contractMap[identifier] = newContract.copy(assets = updatedAssetList, assetUpdated = true)
-                    entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true))
                 }
+            val contract = determinePotentialContract(contracts)
+            if (contract != null) {
+                contractIds.add(contract.id)
+                val identifier = "${contract.contractNumber}-${contract.contractModifier}"
+                val newContract =
+                    contractMap[identifier] ?: contractService.getContractById(contract.id)
+                val updatedAssetList = newContract.assets + listOf(
+                    AssetDto(
+                        id = assetId,
+                        contracts = listOf(newContract),
+                        itemInstance = assetItemInstance,
+                        assetServiceStatus = AssetServiceStatus.ACTIVE,
+                        startDate = LocalDate.now(),
+                        endDate = LocalDate.now().plusYears(1)
+                    )
+                )
+                contractMap[identifier] = newContract.copy(assets = updatedAssetList, assetUpdated = true)
+                entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true))
             }
         }
         return Pair(first = entitlements, second = contractIds)
@@ -806,25 +813,6 @@ class AssetAuditServiceImpl(
             }
         }
     }
-
-    private fun contractsExistForAllAssetClassMapServices(
-        assetClassServiceMapList: List<String>,
-        assetId: String,
-        customerNbr: String,
-        assetClass: String
-    ): Boolean {
-        var result = true
-        assetClassServiceMapList.forEach { serviceNbr ->
-            val contracts =
-                findAlternativeContractsForAssetClassAndService(assetId, customerNbr, serviceNbr, assetClass)
-            if (contracts.isEmpty()) {
-                logger.info("Exception - No contracts available for Service Number: $serviceNbr")
-                result = false
-            }
-        }
-        return result
-    }
-
 }
 
 data class PotentialContract(
