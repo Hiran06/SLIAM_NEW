@@ -321,6 +321,8 @@ open class MacAddBulkExporterImpl(
                                 addedServices = addedServices,
                                 contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
                             )
+                        } else if (stateRef.state.data.autoMoved) {
+                            stateRef.state.data.copy(addedServices = stateRef.state.data.services)
                         }
                         else stateRef.state.data
                         val assetClassServiceMap =
