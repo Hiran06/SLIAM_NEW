@@ -28,5 +28,10 @@
             <column name="NO_AVAILABLE_CONTRACT" type="BOOLEAN" defaultValueBoolean="false" />
         </addColumn>
     </changeSet>
+    <changeSet author="NV" id="addColumn-country">
+        <addColumn tableName="ASSET_STATES">
+            <column name="COUNTRY" type="VARCHAR2(64)" />
+        </addColumn>
+    </changeSet>
 
 </databaseChangeLog>

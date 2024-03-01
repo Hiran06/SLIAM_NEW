@@ -18,7 +18,8 @@ data class AssetDataBuilder(
     var services: List<String> = listOf("43734523","2235156"),
     var contracts: List<ContractUniqueId> = emptyList(),
     val atDestination: Boolean = false,
-    val evolvedBy: String = "0"
+    val evolvedBy: String = "0",
+    val country: String = "US"
 ) {
 
     fun withCustomerId(customerId: String): AssetDataBuilder {
@@ -54,7 +55,8 @@ data class AssetDataBuilder(
             services= services,
             contracts = contracts,
             atDestination = atDestination,
-            evolvedBy = evolvedBy
+            evolvedBy = evolvedBy,
+            country = country
         )
     }
 }

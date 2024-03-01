@@ -184,7 +184,8 @@ object UpdateAssetFlow {
                 autoUpdated = assetData.autoUpdated,
                 assetServiceStatus = assetData.assetServiceStatus,
                 evolvedBy = assetData.evolvedBy,
-                noAvailableContract = assetData.noAvailableContract
+                noAvailableContract = assetData.noAvailableContract,
+                country = assetData.country
             )
 
             if (ownerUpdated) {

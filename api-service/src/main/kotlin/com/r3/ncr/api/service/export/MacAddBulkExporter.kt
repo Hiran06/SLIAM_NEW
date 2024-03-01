@@ -5,6 +5,7 @@ import com.r3.ncr.api.extensions.splitToList
 import com.r3.ncr.api.model.ServiceCoverage
 import com.r3.ncr.api.model.ServiceCoverageWeekDay
 import com.r3.ncr.api.model.enum.CoverageWeekDay
+import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.repository.ServiceCoverageRepository
 import com.r3.ncr.api.service.support.CachingService
@@ -254,7 +255,6 @@ abstract class MacAddBulkExporter : BaseBulkExporter() {
         "SubLine DFF12",
         "SubLine Term/Reason Code",
         "Service Order ID *",
-        "Column6",
         "Services OM Order/Line",
         "Invoice Text",
         "Annual Net Price *",
@@ -267,7 +267,8 @@ open class MacAddBulkExporterImpl(
     private val ncrRpcConnection: CordaRPCConnection,
     private val cachingService: CachingService,
     private val serviceCoverageRepository: ServiceCoverageRepository,
-    private val entitlementRepository: EntitlementRepository
+    private val entitlementRepository: EntitlementRepository,
+    private val contractRepository: ContractRepository
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -276,6 +277,7 @@ open class MacAddBulkExporterImpl(
     override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
+        val startDate = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MMM-yyyy"))
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
         macAddBulkFile.createNewFile()
         var recordCounter = 0
@@ -344,6 +346,14 @@ open class MacAddBulkExporterImpl(
                                     getContractForService(assetState.assetId.toString(), service)
                                         ?: assetState.contracts.first()
                                 }
+                                val contractEndDate = if (contractUniqueId.contractNbr == "-1") {
+                                    ""
+                                } else {
+                                    contractRepository.findByContractNbrAndContractModifier(
+                                        contractUniqueId.contractNbr,
+                                        contractUniqueId.contractModifier
+                                    )?.endDate?.toString() ?: ""
+                                }
 
                                 val assetClassServiceData =
                                     assetClassServiceMap?.get(assetState.assetClass + "_" + service)
@@ -353,7 +363,7 @@ open class MacAddBulkExporterImpl(
                                 val recordExportedArray = arrayOf(
                                     (++recordCounter).toString(),  //Record counter
                                     "A", //Transaction Type - Add
-                                    "", //Country
+                                    assetState.country, //Country
                                     "L", //Add Level
                                     assetState.customerId, //Customer nbr
                                     contractUniqueId.contractNbr, //Contract Nbr
@@ -412,8 +422,8 @@ open class MacAddBulkExporterImpl(
                                         assetState.serialNbr ?: "", //Serial Number
                                         assetState.itemInstanceNbr, //Item Instance Number,
                                         "", //PO Number
-                                        "", // Updated Date
-                                        "",
+                                        startDate, // Updated Date
+                                        contractEndDate,
                                         "Y", // Put Contract on QA Hold?
                                         "Y", // Perform QA Check?
                                         "N", // Put Contract on Hold?
@@ -426,7 +436,6 @@ open class MacAddBulkExporterImpl(
                                     .plus(
                                         arrayOf(
                                             "10001-1", //Service Order ID *
-                                            "", //Column6
                                             "", //Services OM Order/Line
                                             "", //Invoice Text7
                                             assetClassServiceData?.annualRate ?: "", //Annual Net Price *

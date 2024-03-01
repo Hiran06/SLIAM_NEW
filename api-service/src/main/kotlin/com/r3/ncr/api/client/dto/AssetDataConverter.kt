@@ -15,6 +15,7 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         softwareKeyId = softwareKeyId,
         siteId = site?.ncrSiteId,
         customerId = customer?.customerNbr,
+        country = country,
         previousCustomerNbr = previousCustomerNbr,
         previousSiteNbr = previousSiteNbr,
         atDestination = atDestination,

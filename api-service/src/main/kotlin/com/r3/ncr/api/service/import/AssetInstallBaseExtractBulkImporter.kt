@@ -81,6 +81,7 @@ class AssetInstallBaseExtractBulkImporter(
                                 val softwareKeyNbr = csvRecord.get(SoftwareKeyNumber)
                                 val previousCustomerNbr = csvRecord.get(PreviousCustomerNumber)
                                 val previousSiteNbr = csvRecord.get(PreviousSiteNumber)
+                                val country = csvRecord.get(Country)
 
                                 val assetRecord = AssetRecord(
                                     assetType = AssetType.ATM,
@@ -96,7 +97,8 @@ class AssetInstallBaseExtractBulkImporter(
                                     installedAtAddress = installedAtAddress,
                                     installedTs = installedTs,
                                     previousCustomerNbr = previousCustomerNbr,
-                                    previousSiteNbr = previousSiteNbr
+                                    previousSiteNbr = previousSiteNbr,
+                                    country = country
                                 )
 
                                 if (validateRecord(assetRecord)) {
