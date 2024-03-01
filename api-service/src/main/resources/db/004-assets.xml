@@ -18,6 +18,8 @@
 
             <column name="MANUFACTURER" type="VARCHAR2(200)" />
 
+            <column name="COUNTRY" type="VARCHAR2(64)" />
+
             <column name="PRODUCT_ID" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>

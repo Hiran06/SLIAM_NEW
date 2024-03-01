@@ -143,7 +143,10 @@ object NcrSchemaV1 : MappedSchema(
         val assetServiceStatus: AssetServiceStatus? = null,
 
         @Column(name = "end_date")
-        val endDate: LocalDate? = null
+        val endDate: LocalDate? = null,
+
+        @Column(name = "country")
+        val country: String? = null
 
     ) : PersistentState(), Serializable
 

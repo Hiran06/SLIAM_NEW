@@ -26,6 +26,7 @@ data class AssetState(
     val customerId: String? = null,
     val serviceProviderId: UUID? = null,
     val siteId: String? = null,
+    val country: String? = null,
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,
     val softwareKeyId: String? = null,
@@ -88,7 +89,8 @@ data class AssetState(
                 actionOwner = actionOwner,
                 updatedAt = updatedAt,
                 assetServiceStatus = assetServiceStatus,
-                endDate = endDate
+                endDate = endDate,
+                country = country
             )
         } else
             throw IllegalArgumentException("Unsupported Schema")
@@ -107,6 +109,7 @@ data class AssetData(
     val serialNbr: String,
     val siteId: String?,
     val customerId: String?,
+    val country: String?,
     val assetServiceStatus: AssetServiceStatus? = null,
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,

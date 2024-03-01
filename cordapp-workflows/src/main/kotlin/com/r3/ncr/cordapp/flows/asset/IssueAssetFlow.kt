@@ -57,6 +57,7 @@ object IssueAssetFlow {
                             assetClass = assetData.assetClass,
                             serialNbr = assetData.serialNbr,
                             customerId = assetData.customerId,
+                            country = assetData.country,
                             previousCustomerNbr = assetData.previousCustomerNbr,
                             previousSiteNbr = assetData.previousSiteNbr,
                             softwareKeyId = assetData.softwareKeyId,

@@ -24,6 +24,9 @@ data class Asset(
     @Column(name = "manufacturer")
     val manufacturer: String? = null,
 
+    @Column(name = "country")
+    val country: String? = null,
+
     @Column(name = "product_id")
     val productId: String?,
 
@@ -189,7 +192,7 @@ data class Asset(
     }
 
     override fun toString(): String {
-        return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, noAvailableContract=$noAvailableContract, customer=$customer)"
+        return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', country='$country', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, noAvailableContract=$noAvailableContract, customer=$customer)"
     }
 
 }
