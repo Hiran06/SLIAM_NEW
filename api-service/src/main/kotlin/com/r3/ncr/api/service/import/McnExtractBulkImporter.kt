@@ -173,7 +173,8 @@ class McnExtractBulkImporter(
                                     }
 
                                     //Individual Record Processing Starts Here
-                                    val asset = findOrCreateAsset(contractRecord, customer, modifiedBy, fileId)
+                                    val asset = findOrCreateAsset(contractRecord, customer, modifiedBy, fileId).copy(autoUpdated = false)
+                                    assetRepository.resetAutoUpdated(asset.id!!)
                                     asset.site?.let { assetSite ->
                                         if (assetSite.ncrSiteId != subLineInstalledSiteNbr) {
                                             logger.warn("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than Site[$subLineInstalledSiteNbr] in MCN extract")
