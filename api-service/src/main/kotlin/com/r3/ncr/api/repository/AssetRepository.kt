@@ -89,4 +89,9 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true
     )
     fun listAllAssetsWithContracts(): List<String>
+
+    @Modifying
+    @Transactional
+    @Query("update Asset set autoUpdated = false where id = :assetId")
+    fun resetAutoUpdated(assetId: String)
 }
