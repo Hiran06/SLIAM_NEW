@@ -277,7 +277,8 @@ open class MacAddBulkExporterImpl(
     override fun processExportFile(baseFileLocation: String, fileIdentifier: String): File {
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
-        val startDate = LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MMM-yyyy"))
+        val dateFormatter = DateTimeFormatter.ofPattern("dd-MMM-yyyy")
+        val startDate = LocalDate.now().format(dateFormatter)
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
         macAddBulkFile.createNewFile()
         var recordCounter = 0
@@ -352,7 +353,7 @@ open class MacAddBulkExporterImpl(
                                     contractRepository.findByContractNbrAndContractModifier(
                                         contractUniqueId.contractNbr,
                                         contractUniqueId.contractModifier
-                                    )?.endDate?.toString() ?: ""
+                                    )?.endDate?.format(dateFormatter) ?: ""
                                 }
 
                                 val assetClassServiceData =
