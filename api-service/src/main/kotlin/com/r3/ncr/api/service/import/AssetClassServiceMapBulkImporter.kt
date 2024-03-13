@@ -128,7 +128,7 @@ class AssetClassServiceMapBulkImporter(
                     maxLen = ServiceNbrValidation.maxLength,
                     minLen = ServiceNbrValidation.minLength
                 ), csvRecord.get(ServiceDescription).validate(
-                    fieldName = "ServiceDescription", mandatory = true, maxLen = 100
+                    fieldName = "ServiceDescription", mandatory = true, maxLen = 132
                 ), csvRecord.get(CustomerNbr).validate(
                     fieldName = "Customer Nbr",
                     mandatory = true,
