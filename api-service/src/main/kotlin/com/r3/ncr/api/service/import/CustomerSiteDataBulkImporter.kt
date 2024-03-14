@@ -259,7 +259,7 @@ class CustomerSiteDataBulkImporter(
                         maxLen = 20
                     ), siteRecord.country.validate(
                         fieldName = "country",
-                        maxLen = 20
+                        maxLen = 64
                     ), siteRecord.latitude.validate(
                         fieldName = "Site Latitude",
                         maxLen = LatitudeValidation.maxLength,
