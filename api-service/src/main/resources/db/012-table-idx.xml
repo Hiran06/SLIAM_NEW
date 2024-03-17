@@ -12,9 +12,6 @@
         <createIndex indexName="asset_item_instance_idx" tableName="ASSETS">
             <column name="ITEM_INSTANCE"/>
         </createIndex>
-        <createIndex indexName="asset_asset_class_idx" tableName="ASSETS">
-            <column name="ASSET_CLASS"/>
-        </createIndex>
         <createIndex indexName="asset_customer_id_idx" tableName="ASSETS">
             <column name="CUSTOMER_ID"/>
         </createIndex>

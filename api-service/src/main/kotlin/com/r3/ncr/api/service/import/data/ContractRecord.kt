@@ -19,9 +19,11 @@ data class ContractRecord(
     val contractEndDate: String? = null,
 
     val serviceNbr: String? = null,
+    val serviceLineNbr: String? = null,
     val serviceStatus: String? = null,
 
     val subLineProductId: String? = null,
+    val subLineNbr: String? = null,
     val subLineDescription: String? = null,
     val subLineStatus: String? = null,
     val subLineSerialNbr: String? = null,
@@ -34,6 +36,7 @@ data class ContractRecord(
     val subLinePreviousCustomerNbr: String? = null,
     val subLinePreviousSiteNbr: String? = null,
     val softwareKeyId: String? = null,
+    val country: String? = null,
 
     val assets: List<String> = emptyList(),
     val services: List<String> = emptyList()
@@ -93,5 +96,22 @@ fun ContractRecord.toAssetModel(
     updatedBy = createdBy,
     updatedAt = LocalDateTime.now(),
     fileId = fileId
+)
+
+fun ContractRecord.toAssetServicesRawModel(id: String, createdAt: LocalDateTime? = null) = AssetServicesRaw(
+    id = id,
+    itemInstance = subLineItemInstanceNbr,
+    contractNbr = contractNbr,
+    contractModifier = contractModifier,
+    customerNbr = customerNbr,
+    country = country,
+    serviceLineNbr = serviceLineNbr,
+    serviceNbr = serviceNbr,
+    ncrSiteId = subLineInstalledSiteNbr,
+    productId =  subLineProductId!!,
+    sublineNbr = subLineNbr,
+    serialNbr = subLineSerialNbr,
+    createdAt = createdAt ?: LocalDateTime.now(),
+    updatedAt = LocalDateTime.now()
 )
 

@@ -510,8 +510,7 @@ open class MacAddBulkExporterImpl(
 }
 
 open class StubMacAddBulkExporterImpl(
-    private val entityManager: EntityManager,
-    private val serviceCoverageRepository: ServiceCoverageRepository
+    private val entityManager: EntityManager
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -529,8 +528,6 @@ open class StubMacAddBulkExporterImpl(
                 csvPrinter.printRecord((1..macAddHeaderArray.size).toList())
                 csvPrinter.printRecord("Add", "Date", LocalDateTime.now())
                 csvPrinter.printRecord(*macAddHeaderArray)
-
-                val serviceCoverageMap = populateServiceCoverageMap()
 
                 val q = entityManager.createNativeQuery(
                     StringBuilder().append("select contract.contract_nbr, contract.contract_modifier, customer.customer_nbr, ")
@@ -580,7 +577,7 @@ open class StubMacAddBulkExporterImpl(
                                 itemInstance, //Item Instance Number,
                                 "", //PO Number
                                 "", // Start Date
-                                endDate?.let {
+                                endDate.let {
                                     DateTimeFormatter.ofPattern("dd-MMM-yy").format(it)
                                 } ?: "")).plus(Array(26) { "" })
 
@@ -619,10 +616,4 @@ open class StubMacAddBulkExporterImpl(
         }
         return cacheMap
     }
-
-    private fun populateServiceCoverageMap(): Map<String, ServiceCoverage>{
-        val serviceCoverageList = serviceCoverageRepository.findAll()
-        return serviceCoverageList.associateBy( {it.coverage}, {it})
-    }
-
 }

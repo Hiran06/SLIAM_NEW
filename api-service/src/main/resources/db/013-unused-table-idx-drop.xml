@@ -2,18 +2,9 @@
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
 
-    <changeSet author="Pramod Yadav" id="dropIndex-asset_asset_class_idx">
-        <dropIndex indexName="asset_asset_class_idx"
-                   tableName="ASSETS"/>
-    </changeSet>
-
     <changeSet author="Pramod Yadav"  id="dropTable-contract_docs">
         <dropTable cascadeConstraints="true"
                     tableName="CONTRACT_DOCS"/>
     </changeSet>
 
-    <changeSet author="Pramod Yadav"  id="dropTable-service_providers">
-        <dropTable cascadeConstraints="true"
-                    tableName="SERVICE_PROVIDERS"/>
-    </changeSet>
 </databaseChangeLog>

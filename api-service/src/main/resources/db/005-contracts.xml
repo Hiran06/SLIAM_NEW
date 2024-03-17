@@ -22,6 +22,8 @@
                 <constraints nullable="true"/>
             </column>
 
+            <column name="COUNTRY" type="VARCHAR2(64)" />
+
             <column name="STATUS" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
