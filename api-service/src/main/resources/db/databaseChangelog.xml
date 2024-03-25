@@ -3,7 +3,6 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
 
     <include file="db/001-customers.xml"/>
-    <include file="db/002-service-providers.xml" />
     <include file="db/003-sites.xml"/>
     <include file="db/004-assets.xml"/>
     <include file="db/005-contracts.xml"/>
@@ -33,4 +32,5 @@
     <include file="db/004-assets-v4.xml" />
     <include file="db/014-service-coverages.xml" />
     <include file="db/015-service_coverage_weekdays.xml" />
+    <include file="db/016-asset-services-raw.xml" />
 </databaseChangeLog>

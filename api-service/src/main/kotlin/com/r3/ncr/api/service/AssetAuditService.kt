@@ -20,7 +20,7 @@ import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
-import org.springframework.scheduling.annotation.Scheduled
+//import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.time.Duration
 import java.time.LocalDate
@@ -71,7 +71,7 @@ class AssetAuditServiceImpl(
      * Scheduled Job to Audit the Asset for cases such as missing data, geocode mismatch, entitlements mismatch
      * frequency could be once in midnight
      */
-    @Scheduled(cron = "0 0 2 * * *")
+//    @Scheduled(cron = "0 0 2 * * *")
     override fun auditAssets(): List<String> {
         val isLockAcquired = auditingLock.tryLock(1, TimeUnit.HOURS)
         logger.info("Audit asset Job acquired lock: $isLockAcquired")

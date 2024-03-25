@@ -13,6 +13,7 @@ import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.McnExtractBulkImporter.MCNHeaders.*
 import com.r3.ncr.api.service.import.data.ContractRecord
 import com.r3.ncr.api.service.import.data.toAssetModel
+import com.r3.ncr.api.service.import.data.toAssetServicesRawModel
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.states.ServiceCategory
@@ -42,6 +43,7 @@ class McnExtractBulkImporter(
     private val contractAssetsRepository: ContractAssetsRepository,
     private val assetService: AssetService,
     private val assetRepository: AssetRepository,
+    private val assetServicesRawRepository: AssetServicesRawRepository,
     private val cachingService: CachingService
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -81,6 +83,7 @@ class McnExtractBulkImporter(
                             val executionSummary = StringBuilder()
                             try {
                                 val headerAgreementId = csvRecord.get(HeaderAgreementID)
+                                val country = csvRecord.get(HeaderCountryCode)
                                 val contractNbr = csvRecord.get(HeaderContractNumber)
                                 val contractModifier = csvRecord.get(HeaderContractModifier)
                                 val contractCategory = csvRecord.get(HeaderContractCategory)
@@ -90,9 +93,11 @@ class McnExtractBulkImporter(
                                 val customerNbr = csvRecord.get(HeaderCustomerNumber)
                                 val serviceTerminationDate = csvRecord.get(ServiceTerminationDate)
                                 val serviceNbr = csvRecord.get(ServiceNameNbr)
+                                val serviceLineNbr = csvRecord.get(ServiceLineNumber)
                                 val serviceStatus = csvRecord.get(ServiceStatus).toUpperCase()
 
                                 val subLineProductId = csvRecord.get(SubLineNameProductId)
+                                val subLineNbr = csvRecord.get(SubLineNumber)
                                 val subLineDescription = csvRecord.get(SubLineDescription)
                                 val subLineStatus = csvRecord.get(SubLineStatus).toUpperCase()
                                 val subLineSerialNbr = csvRecord.get(SubLineSerialNumber)
@@ -116,8 +121,10 @@ class McnExtractBulkImporter(
                                     contractStartDate = contractStartDate,
                                     contractEndDate = contractEndDate,
                                     serviceNbr = serviceNbr,
+                                    serviceLineNbr = serviceLineNbr,
                                     serviceStatus = serviceStatus,
                                     subLineProductId = subLineProductId,
+                                    subLineNbr = subLineNbr,
                                     subLineDescription = subLineDescription,
                                     subLineStatus = subLineStatus,
                                     subLineSerialNbr = subLineSerialNbr,
@@ -129,7 +136,8 @@ class McnExtractBulkImporter(
                                     subLineTerminationDate = subLineTerminationDate,
                                     subLinePreviousCustomerNbr = subLinePreviousCustomerNbr,
                                     subLinePreviousSiteNbr = subLinePreviousSiteNbr,
-                                    softwareKeyId = softwareKeyId
+                                    softwareKeyId = softwareKeyId,
+                                    country = country
                                 )
 
                                 currentContractIdentifier = "$contractNbr-$contractModifier"
@@ -182,6 +190,19 @@ class McnExtractBulkImporter(
                                         }
                                     }
 
+                                    // Store the contract and sub-line details required for the Mac Terminate Report
+                                    val assetServicesData = assetServicesRawRepository.findByItemInstanceAndServiceNbr(
+                                        contractRecord.subLineItemInstanceNbr!!,
+                                        contractRecord.serviceNbr!!
+                                    )
+
+                                    val assetServicesRawData = if (assetServicesData != null) {
+                                        contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt)
+                                    } else {
+                                        contractRecord.toAssetServicesRawModel(UUID.randomUUID().toString())
+                                    }
+                                    assetServicesRawRepository.save(assetServicesRawData)
+
                                     val entitlementStatus = determineServiceStatus(contractRecord.subLineStatus!!, contractRecord.subLineStartDate, contractRecord.subLineEndDate!!)
                                     logger.debug("subLineStatus: ${contractRecord.subLineStatus} subLineStartDate: ${contractRecord.subLineStartDate} subLineEndDate: ${contractRecord.subLineEndDate}")
                                     logger.debug("determined entitlementStatus is: {}", entitlementStatus)
@@ -204,7 +225,7 @@ class McnExtractBulkImporter(
                                             assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
                                                 ?: asset.entitlements
                                         } else {
-                                            assetsProcessed.add(asset.id!!)
+                                            assetsProcessed.add(asset.id)
                                             mutableSetOf()
                                         }
 
@@ -227,7 +248,7 @@ class McnExtractBulkImporter(
 
                                         contractAssets.add(
                                             ContractAssets(
-                                                assetId = asset.id!!,
+                                                assetId = asset.id,
                                                 itemInstanceNbr = asset.itemInstance,
                                                 status = enumValueOfOrNull(
                                                     entitlementStatus.name,
