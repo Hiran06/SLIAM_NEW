@@ -112,8 +112,8 @@ task integrationTestDev(type: Test, dependsOn: []) {
 
 test {
     useJUnitPlatform()
-    minHeapSize = "256m" // initial heap size
-    maxHeapSize = "1024m" // maximum heap size
+    minHeapSize = "512m" // initial heap size
+    maxHeapSize = "2048m" // maximum heap size
 }
 
 // Prevent the -plain jar from being generated
