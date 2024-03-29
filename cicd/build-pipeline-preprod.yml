@@ -9,9 +9,9 @@ parameters:
 - name: azure_subscription
   displayName: Azure Subscription
   type: string
-  default: NCR_Preprod_SP2
+  default: NCR_Preprod_temp
   values:
-  - NCR_Preprod_SP2
+  - NCR_Preprod_temp
 - name: workspace
   displayName: Workspace
   type: string
