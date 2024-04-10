@@ -203,12 +203,6 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
         projectCordapp {
             deploy = false
         }
-        enterpriseConfiguration {
-            tuning  {
-                rpcThreadPoolSize = 8
-                flowThreadPoolSize = 16
-            }
-        }
         cordapp project(":cordapp-contracts")
         cordapp project(":cordapp-workflows")
         runSchemaMigration = true
