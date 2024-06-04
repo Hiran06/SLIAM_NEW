@@ -221,7 +221,9 @@ class AssetAuditServiceImpl(
                 }
                 prepareAssetForWarrantyContract(asset.id!!)
             } else {
-                executeRule(asset, activeContracts, if(servicesExist) AssetServiceStatus.ACTIVE else AssetServiceStatus.OTHER)
+                if (servicesExist) {
+                    executeRule(asset, activeContracts, AssetServiceStatus.ACTIVE)
+                }
 //                } else {
 //                    lookUpAndAssignActiveContract(asset)
 //                }
