@@ -123,7 +123,7 @@ cordapp {
 task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) {
     // set docker image for each node
     //dockerImage = "corda/community:4.9.5-zulu-openjdk8"
-    dockerImage = "corda/corda-zulu-java1.8-4.8.5:latest"
+    dockerImage = "corda/corda-zulu-java1.8-4.8.9:latest"
 
     nodeDefaults {
         projectCordapp {

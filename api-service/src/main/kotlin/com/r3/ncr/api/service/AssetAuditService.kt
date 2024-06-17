@@ -149,7 +149,7 @@ class AssetAuditServiceImpl(
                 assetService.onLedgerAssetCreateUpdate(assetMap, false)
             }
 
-            if (contractMap.isNotEmpty() && (forceContractFlow || contractMap.size >= 10)) {
+            if (contractMap.isNotEmpty() && (forceContractFlow || contractMap.size >= 25)) {
                 logger.info("No's of contract to process ${contractMap.size}")
                 contractMap.values.forEach { contractDto ->
                     val services = assetService.getConsolidatedServicesByAssetIds(contractDto.assets.map { it.id!! })
