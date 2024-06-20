@@ -2,9 +2,7 @@ package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.AssetDataWrapper
 import com.r3.ncr.api.config.SYSTEM_USER
-import com.r3.ncr.api.dto.AssetDto
-import com.r3.ncr.api.dto.ContractDto
-import com.r3.ncr.api.dto.toModel
+import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
@@ -67,6 +65,9 @@ class AssetAuditServiceImpl(
     @Value("\${asset_scanned_in_the_last_number_of_days:60}")
     private val assetScannedIntheLastNdays: Long = 60
 
+    @Value("\${asset_audit_service_use_on_ledger_asset_query:false}")
+    private val useOnledgerAssetQueryCall: Boolean = false
+
     /**
      * Scheduled Job to Audit the Asset for cases such as missing data, geocode mismatch, entitlements mismatch
      * frequency could be once in midnight
@@ -75,6 +76,8 @@ class AssetAuditServiceImpl(
     override fun auditAssets(): List<String> {
         val isLockAcquired = auditingLock.tryLock(1, TimeUnit.HOURS)
         logger.info("Audit asset Job acquired lock: $isLockAcquired")
+        logger.info("Asset Scanned Number of days Configuration: $assetScannedIntheLastNdays")
+        logger.info("Asset Audit Service Use On Ledger Asset Query: $useOnledgerAssetQueryCall")
         if (isLockAcquired) {
             prepareJobPrerequisite()
             try {
@@ -201,8 +204,8 @@ class AssetAuditServiceImpl(
     private fun auditAsset(assetId: String): String {
         try {
             logger.debug("Asset Auditing started. Asset Id: $assetId")
-            val asset = assetService.getAssetById(assetId)
-            val activeContracts = asset.contracts.filter { it.status == ContractStatus.ACTIVE }
+            val asset = if (useOnledgerAssetQueryCall) assetService.getAssetById(assetId) else getAssetById(assetId)
+            val activeContracts = asset!!.contracts.filter { it.status == ContractStatus.ACTIVE }
 
             val servicesExist = entitlementRepository.findAssetsWithServicesCount(asset.customer!!.customerNbr!!)
             if (logger.isDebugEnabled) {
@@ -621,6 +624,74 @@ class AssetAuditServiceImpl(
             }
         } catch (e: Exception) {
             logger.error("something went wrong for performActionRequiredAudit. AssetId: $assetId")
+        }
+    }
+
+    private fun getAssetById(assetId: String): AssetDto? {
+        val assetOptional = assetRepository.findById(assetId)
+        val asset = if (assetOptional.isPresent) assetOptional.get().toAssetDto() else null
+        return if (asset != null) {
+            val contractDtos = asset.contracts.map {
+                val c = contractRepository.findByContractId(it.id!!)
+                it.copy(contractNbr = c!!.contractNbr,
+                    contractModifier = c!!.contractModifier,
+                    status = c!!.status
+                )
+            }
+            val services = entitlementRepository.findServicesByAssetId (assetId)
+            val servicesDto = services.map {
+                it.toEntitlementDto()
+            }
+            asset.copy (contracts = contractDtos, services = servicesDto)
+        } else null
+    }
+
+    private fun compare(before: AssetDto, after: AssetDto) {
+        val beforeActiveContracts = before.contracts.filter { it.status == ContractStatus.ACTIVE }
+        val afterActiveContracts = after.contracts.filter { it.status == ContractStatus.ACTIVE }
+        if (beforeActiveContracts.size != afterActiveContracts.size) {
+            val beforeContracts = beforeActiveContracts.map {
+                it.contractNbr + "-" + it.contractModifier
+            }
+            val afterContracts = afterActiveContracts.map {
+                it.contractNbr + "-" + it.contractModifier
+            }
+            logger.info ("API_SERVICE_DIFF_CONTRACTS: BEFORE: $beforeContracts")
+            logger.info ("API_SERVICE_DIFF_CONTRACTS: AFTER: $afterContracts")
+        } else {
+            val beforeContracts = beforeActiveContracts.map {
+                it.contractNbr + "-" + it.contractModifier
+            }
+            val afterContracts = afterActiveContracts.map {
+                it.contractNbr + "-" + it.contractModifier
+            }
+            if (!beforeContracts.containsAll(afterContracts)) {
+                logger.info ("API_SERVICE_DIFF_CONTRACTS_SAMESIZE: BEFORE: $beforeContracts")
+                logger.info ("API_SERVICE_DIFF_CONTRACTS_SAMESIZE: AFTER: $afterContracts")
+            }
+        }
+        val beforeServices = before.services
+        val afterServices = after.services
+        if (beforeServices.size != afterServices.size) {
+            val beforeServiceNbrs = beforeServices.map {
+                it.serviceNbr
+            }
+            val afterServiceNbrs = afterServices.map {
+                it.serviceNbr
+            }
+            logger.info ("API_SERVICE_DIFF_SERVICES: BEFORE: $beforeServiceNbrs")
+            logger.info ("API_SERVICE_DIFF_SERVICES: AFTER: $afterServiceNbrs")
+        } else {
+            val beforeServiceNbrs = beforeServices.map {
+                it.serviceNbr
+            }
+            val afterServiceNbrs = afterServices.map {
+                it.serviceNbr
+            }
+            if (!beforeServiceNbrs.containsAll(afterServiceNbrs)) {
+                logger.info ("API_SERVICE_DIFF_SERVICES_SAMESIZE: BEFORE: $beforeServiceNbrs")
+                logger.info ("API_SERVICE_DIFF_SERVICES_SAMESIZE: AFTER: $afterServiceNbrs")
+            }
         }
     }
 
