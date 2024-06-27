@@ -17,6 +17,7 @@ import net.corda.core.utilities.ProgressTracker
 
 object UpdateAssetFlow {
     @InitiatingFlow
+    @StartableByService
     class Initiator(private val assetDataList: List<AssetData>) : FlowLogic<List<SingleAssetFlowResponse>>() {
         override val progressTracker = ProgressTracker()
 
@@ -25,16 +26,13 @@ object UpdateAssetFlow {
             logger.info("Initiating UpdateAssetFlow")
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
-
             val repository = serviceHub.cordaService(LedgerRepository::class.java)
-
             val inputAssetStateRefs = mutableListOf<StateAndRef<AssetState>>()
             val outputAssetStates = mutableListOf<AssetState>()
 
             val outAssetsResponseMap = mutableMapOf<String, SingleAssetFlowResponse>()
             assetDataList.forEach { assetData ->
                 val inputAssetStateAndRef = repository.findStateAndRefByAssetId(assetData.assetId!!)
-
                 if (inputAssetStateAndRef != null) {
                     val inputAssetState = inputAssetStateAndRef.state.data
                     val isOpenProposal = repository.isPendingAssetProposalExist(assetData.assetId!!)
@@ -97,13 +95,16 @@ object UpdateAssetFlow {
             // Obtain a reference from a notary we wish to use.
             val notary: Party = serviceHub.networkMapCache.notaryIdentities[0]
 
+            val counterparty = ourIdentity.counterParty(ncr, client)
+            val counterpartySession: FlowSession = initiateFlow(counterparty)
             lateinit var txBuilder: TransactionBuilder
             try {
                 txBuilder =
                     TransactionBuilder(notary).addInputStates(inputAssetStateRefs).addOutputStates(outputAssetStates)
                         .addCommand(Command(AssetContract.Commands.Update(), listOf(ncr.owningKey, client.owningKey)))
                 txBuilder.verify(serviceHub)
-            } catch (e: Exception) {
+            }
+            catch (e: Exception) {
                 outputAssetStates.forEach { assetState ->
                     val singleAssetResponse = outAssetsResponseMap[assetState.itemInstanceNbr]
                     if(singleAssetResponse != null){
@@ -115,6 +116,7 @@ object UpdateAssetFlow {
                             )
                         )
                     }
+                    logger.info("Added response in CATCH of size | AssetContract verification failed" + outputAssetStates.size)
                 }
                 return outAssetsResponseMap.values.toList()
             }
@@ -122,9 +124,6 @@ object UpdateAssetFlow {
             // Signing the transaction ourselves.
             val partStx = serviceHub.signInitialTransaction(txBuilder)
 
-            // Gathering the counter-party's signature.
-            val counterparty = ourIdentity.counterParty(ncr, client)
-            val counterpartySession = initiateFlow(counterparty)
             val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
 
             // Finalising the transaction.

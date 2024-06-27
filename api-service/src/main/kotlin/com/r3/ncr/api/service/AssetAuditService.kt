@@ -208,6 +208,7 @@ class AssetAuditServiceImpl(
             val activeContracts = asset!!.contracts.filter { it.status == ContractStatus.ACTIVE }
 
             val servicesExist = entitlementRepository.findAssetsWithServicesCount(asset.customer!!.customerNbr!!)
+
             if (logger.isDebugEnabled) {
                 logger.debug("Services Exist: $servicesExist")
             }

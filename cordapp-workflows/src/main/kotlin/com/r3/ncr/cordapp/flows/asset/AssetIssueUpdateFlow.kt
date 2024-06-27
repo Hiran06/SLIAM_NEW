@@ -1,12 +1,11 @@
 package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
+import com.r3.ncr.cordapp.services.AssetIssueUpdateService
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.services.LedgerRepository
 import com.r3.ncr.cordapp.states.asset.AssetData
-import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.asset.SingleAssetFlowResponse
-import net.corda.core.contracts.StateAndRef
 import net.corda.core.flows.FlowLogic
 import net.corda.core.flows.InitiatingFlow
 import net.corda.core.flows.StartableByRPC
@@ -26,6 +25,7 @@ object AssetIssueUpdateFlow {
         override fun call(): FlowResult<List<SingleAssetFlowResponse>> {
             logger.info("Running AssetIssueUpdate Flow")
             val ledgerRepository: LedgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
+            val assetIssueService: AssetIssueUpdateService = serviceHub.cordaService(AssetIssueUpdateService::class.java)
 
             val existingLedgerAssets = mutableListOf<AssetData>()
             val nonExistingLedgerAssets = mutableListOf<AssetData>()
@@ -40,11 +40,22 @@ object AssetIssueUpdateFlow {
 
             val assetFlowResponse = mutableListOf<SingleAssetFlowResponse>()
             if (existingLedgerAssets.isNotEmpty()) {
-                assetFlowResponse.addAll(subFlow(UpdateAssetFlow.Initiator(existingLedgerAssets)))
+                var response:  List<SingleAssetFlowResponse>? =   assetIssueService.updateAssets(existingLedgerAssets)
+                if (response != null) {
+                    assetFlowResponse.addAll(response)
+                }
+//                assetFlowResponse.addAll(subFlow(UpdateAssetFlow.Initiator(existingLedgerAssets)))
+
             }
 
             if (nonExistingLedgerAssets.isNotEmpty()) {
-                assetFlowResponse.addAll(subFlow(IssueAssetFlow.Initiator(nonExistingLedgerAssets)))
+
+                var response:  List<SingleAssetFlowResponse>? =   assetIssueService.issueAssets(nonExistingLedgerAssets)
+
+                if (response != null) {
+                    assetFlowResponse.addAll(response)
+                }
+                    //subFlow(IssueAssetFlow.Initiator(nonExistingLedgerAssets))
             }
 
             return FlowResult.Success(assetFlowResponse)

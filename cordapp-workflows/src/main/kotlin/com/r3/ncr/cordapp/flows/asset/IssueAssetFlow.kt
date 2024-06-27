@@ -16,19 +16,20 @@ import java.util.*
 
 object IssueAssetFlow {
     @InitiatingFlow
+    @StartableByService
     class Initiator(private val assetDataList: List<AssetData>) : FlowLogic<List<SingleAssetFlowResponse>>() {
 
         @Suspendable
         override fun call(): List<SingleAssetFlowResponse> {
             logger.info("Running Flow: IssueAssetFlow on $ourIdentity")
             val ledgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
-
             val notary = serviceHub.networkMapCache.notaryIdentities[0]
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
 
             val outAssetsResponseMap = mutableMapOf<String, SingleAssetFlowResponse>()
             val outputAssets = mutableListOf<AssetState>()
+            val otherPartySession: FlowSession = initiateFlow(ourIdentity.counterParty(ncr, client))
 
             assetDataList.forEach { assetData ->
                 val assetStateRef: StateAndRef<AssetState>? =
@@ -108,7 +109,6 @@ object IssueAssetFlow {
             val partSignedTx = serviceHub.signInitialTransaction(txBuilder)
 
             // Send the state to the counterparty, and receive it back with their signature.
-            val otherPartySession: FlowSession = initiateFlow(ourIdentity.counterParty(ncr, client))
 
             val fullySignedTx = subFlow(CollectSignaturesFlow(partSignedTx, listOf(otherPartySession)))
 

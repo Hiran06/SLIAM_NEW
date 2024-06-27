@@ -17,6 +17,8 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.ApplicationListener
 import org.springframework.context.event.ContextRefreshedEvent
+import org.springframework.context.event.EventListener
+import org.springframework.core.env.*
 import org.springframework.core.io.Resource
 import org.springframework.core.io.ResourceLoader
 import org.springframework.core.io.support.ResourcePatternUtils
@@ -29,6 +31,8 @@ import java.nio.file.Paths
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.*
+import java.util.stream.StreamSupport
 
 
 @Component
@@ -47,6 +51,25 @@ class ApplicationStartupEventListener(
 
     @Async
     override fun onApplicationEvent(event: ContextRefreshedEvent) {
+
+        val env = event.applicationContext.environment
+        logger.info("====== Environment and configuration ======")
+        logger.info(">>>> Active profiles: {}", Arrays.toString(env.activeProfiles))
+        val sources = (env as AbstractEnvironment).propertySources
+        StreamSupport.stream<PropertySource<*>>(sources.spliterator(), false)
+            .filter { ps: PropertySource<*>? -> ps is EnumerablePropertySource<*> }
+            .map<Array<String>> { ps: PropertySource<*> -> (ps as EnumerablePropertySource<*>).propertyNames }
+            .flatMap<Any>(Arrays::stream)
+            .distinct()
+            .forEach { prop: Any? ->
+                logger.info(
+                    "{}: {}",
+                    prop,
+                    env.getProperty(prop.toString())
+                )
+            }
+        logger.info("===========================================")
+
         processStartUpFileImport(
             classPathDirPattern = "class-service-map/*.csv",
             fileType = FileType.AssetClassServiceMap
