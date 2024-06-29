@@ -24,7 +24,9 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.HashMap
 
 
 @Component
@@ -51,6 +53,7 @@ class AssetGeotagScanBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+        val processedAssetMap: MutableMap<String, LocalDate> = HashMap()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -66,8 +69,6 @@ class AssetGeotagScanBulkImporter(
                             var executionStatus = false
                             var executionSummary = "N/A"
                             try {
-                                val scanTimeStamp = csvRecord.get(ActualEndDate)
-                                    .toLocalDateTime(arrayOf("dd/MM/yy", "dd/MM/yyyy", "dd-MMM-yy", "dd-MMM-yyyy"))
                                 val siteNbr = csvRecord.get(CustomerSiteNbr)
                                 val serialNbr = csvRecord.get(AssetSerialNbr)
                                 val productId = csvRecord.get(AssetProductId)
@@ -86,14 +87,17 @@ class AssetGeotagScanBulkImporter(
                                 )
 
                                 if (validateRecord(assetRecord)) {
+                                    val scanTimeStamp = csvRecord.get(ActualEndDate)
+                                        .toLocalDateTime(arrayOf("dd/MM/yy", "dd/MM/yyyy", "dd-MMM-yy", "dd-MMM-yyyy"))
+                                        .toLocalDate()
                                     val asset = assetRepository.findByProductIdAndSerialNbr(productId, serialNbr)
                                         ?: throw DataIntegrityViolationException("Asset[ProductId: $productId, SerialNbr: $serialNbr] does not exist")
 
                                     if (asset.lastScannedTimeStamp != null && asset.lastScannedTimeStamp.isAfter(
-                                            scanTimeStamp.toLocalDate()
+                                            scanTimeStamp
                                         )
                                     ) {
-                                        throw DataIntegrityViolationException("Asset[Last Scanned TimeStamp (${asset.lastScannedTimeStamp}) > Current Scan TimeStamp($scanTimeStamp)]")
+                                        throw DataIntegrityViolationException("Asset[Last Scanned TimeStamp (${asset.lastScannedTimeStamp}) > Current Scan TimeStamp(${assetRecord.scanTimeStamp})]")
                                     }
 
                                     val processingStatus = assetAuditService.performScannedLocationAudit(
@@ -101,10 +105,17 @@ class AssetGeotagScanBulkImporter(
                                         assetRecord.scanLatitude!!,
                                         assetRecord.scanLongitude!!,
                                         modifiedBy,
-                                        scanTimeStamp.toLocalDate()
+                                        scanTimeStamp
                                     )
-                                    assetRepository.updateLastScannedTimeStamp(asset.id, scanTimeStamp.toLocalDate())
-                                    assetRepository.markScanProcessRequire(listOf(asset.id))
+                                    if (assetAuditService.assetsFlushed()) {
+                                        logger.info("Updating Scan Process Required for ${processedAssetMap.size} assets")
+                                        processedAssetMap.forEach {
+                                            assetRepository.updateLastScannedTimeStamp(it.key, it.value)
+                                            assetRepository.markScanProcessRequire(listOf(it.key))
+                                        }
+                                        processedAssetMap.clear()
+                                    }
+                                    processedAssetMap[asset.id] = scanTimeStamp
                                     executionSummary = processingStatus.toString()
                                     executionStatus = true
                                     successCount++
@@ -141,6 +152,13 @@ class AssetGeotagScanBulkImporter(
                 }
             }
         }
+
+        assetAuditService.flushAssets()
+        processedAssetMap.forEach {
+            assetRepository.updateLastScannedTimeStamp(it.key, it.value)
+            assetRepository.markScanProcessRequire(listOf(it.key))
+        }
+        processedAssetMap.clear()
 
         return ImportExecutionResponse(
             FileUploadStatus.Completed,

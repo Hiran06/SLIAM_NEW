@@ -18,11 +18,13 @@ import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.dao.DataIntegrityViolationException
 //import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.*
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.math.*
@@ -32,6 +34,9 @@ interface AssetAuditService {
     fun performScannedLocationAudit(
         assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String, scanTimeStamp: LocalDate
     ): GeoTagScanProcessingStatus?
+
+    fun flushAssets ()
+    fun assetsFlushed(): Boolean
 
     fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double
 
@@ -67,6 +72,7 @@ class AssetAuditServiceImpl(
 
     @Value("\${asset_audit_service_use_on_ledger_asset_query:false}")
     private val useOnledgerAssetQueryCall: Boolean = false
+    private var assetsFlushed = false
 
     /**
      * Scheduled Job to Audit the Asset for cases such as missing data, geocode mismatch, entitlements mismatch
@@ -208,7 +214,6 @@ class AssetAuditServiceImpl(
             val activeContracts = asset!!.contracts.filter { it.status == ContractStatus.ACTIVE }
 
             val servicesExist = entitlementRepository.findAssetsWithServicesCount(asset.customer!!.customerNbr!!)
-
             if (logger.isDebugEnabled) {
                 logger.debug("Services Exist: $servicesExist")
             }
@@ -635,8 +640,8 @@ class AssetAuditServiceImpl(
             val contractDtos = asset.contracts.map {
                 val c = contractRepository.findByContractId(it.id!!)
                 it.copy(contractNbr = c!!.contractNbr,
-                    contractModifier = c!!.contractModifier,
-                    status = c!!.status
+                    contractModifier = c.contractModifier,
+                    status = c.status
                 )
             }
             val services = entitlementRepository.findServicesByAssetId (assetId)
@@ -711,7 +716,7 @@ class AssetAuditServiceImpl(
             )
         ) {
             logger.info("Scan Within Range of the Asset's existing site")
-            assetService.updateLocation(
+            updateLocation(
                 assetId, LocationUpdateData(
                     autoMoved = asset.autoMoved,
                     newSite = asset.site,
@@ -728,7 +733,7 @@ class AssetAuditServiceImpl(
                 asset.customer!!, scannedLatitude, scannedLongitude
             ) //Check if any matching site exist from existing Customer Site's
             if (site != null) {
-                assetService.updateLocation(
+                updateLocation(
                     assetId, LocationUpdateData(
                         autoMoved = true,
                         newSite = site,
@@ -887,6 +892,53 @@ class AssetAuditServiceImpl(
             }
         }
     }
+
+    private fun updateLocation(assetId: String, locationUpdateData: LocationUpdateData) {
+        assetsFlushed = false
+        val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
+        if (assetOptional.isPresent) {
+            val modifiedAsset = assetOptional.get().copy(
+                site = locationUpdateData.newSite,
+                autoMoved = locationUpdateData.autoMoved ?: assetOptional.get().autoMoved,
+                updatedBy = locationUpdateData.modifiedBy,
+                lastScannedTimeStamp = locationUpdateData.scanTimeStamp,
+                locationVerificationStatus = locationUpdateData.locationVerificationStatus,
+                scanLatitude = locationUpdateData.scanLatitude,
+                scanLongitude = locationUpdateData.scanLongitude,
+                newLocationScan = false,
+                previousSiteNbr = assetOptional.get().site?.ncrSiteId,
+                previousCustomerNbr = assetOptional.get().customer?.customerNbr
+            )
+
+            if (assetMap.contains(modifiedAsset.itemInstance!!) || assetMap.size >= assetFlowBatchCount) {
+                if (assetMap.size >= assetFlowBatchCount) {
+                    logger.info("Updating Assets On Ledger: ${assetMap.size}")
+                } else {
+                    logger.info("Updating Assets On Ledger early: ${assetMap.size}")
+                }
+                assetService.onLedgerAssetCreateUpdate(assetMap)
+                assetMap.clear()
+                assetsFlushed = true
+            }
+            assetMap[modifiedAsset.itemInstance] = AssetDataWrapper(
+                asset = modifiedAsset, isServiceUpdate = false, isContractUpdate = false
+            )
+        } else {
+            throw DataIntegrityViolationException("No Such asset exists $assetId")
+        }
+    }
+
+    override fun flushAssets() {
+        if (assetMap.isEmpty()) {
+            logger.info("No assets pending")
+        } else {
+            logger.info("Flushing Assets to Onledger: ${assetMap.size}")
+            assetService.onLedgerAssetCreateUpdate(assetMap)
+            assetMap.clear()
+        }
+    }
+
+    override fun assetsFlushed() = assetsFlushed
 }
 
 data class PotentialContract(

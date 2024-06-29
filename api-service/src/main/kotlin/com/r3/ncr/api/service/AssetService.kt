@@ -68,7 +68,6 @@ interface AssetService {
         assetId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<AssetHistoryDto>
 
-    fun updateLocation(assetId: String, locationUpdateData: LocationUpdateData)
     fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean)
 
     fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap>
@@ -523,35 +522,6 @@ class AssetServiceImpl(
             throw DataIntegrityViolationException(
                 "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e!!
             )
-        }
-    }
-
-    override fun updateLocation(assetId: String, locationUpdateData: LocationUpdateData) {
-        val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
-        if (assetOptional.isPresent) {
-            val modifiedAsset = assetOptional.get().copy(
-                site = locationUpdateData.newSite,
-                autoMoved = locationUpdateData.autoMoved ?: assetOptional.get().autoMoved,
-                updatedBy = locationUpdateData.modifiedBy,
-                lastScannedTimeStamp = locationUpdateData.scanTimeStamp,
-                locationVerificationStatus = locationUpdateData.locationVerificationStatus,
-                scanLatitude = locationUpdateData.scanLatitude,
-                scanLongitude = locationUpdateData.scanLongitude,
-                newLocationScan = false,
-                previousSiteNbr = assetOptional.get().site?.ncrSiteId,
-                previousCustomerNbr = assetOptional.get().customer?.customerNbr
-            )
-            onLedgerAssetCreateUpdate(
-                mapOf(
-                    Pair(
-                        modifiedAsset.itemInstance!!, AssetDataWrapper(
-                            asset = modifiedAsset, isServiceUpdate = false, isContractUpdate = false
-                        )
-                    )
-                )
-            )
-        } else {
-            throw DataIntegrityViolationException("No Such asset exists $assetId")
         }
     }
 
@@ -1225,35 +1195,6 @@ class StubAssetService(
             Collections.emptyList()
         }
         return PageImpl<AssetHistoryDto>(pageElements, pageable, pageElements.count().toLong())
-    }
-
-    override fun updateLocation(assetId: String, locationUpdateData: LocationUpdateData) {
-        val assetOptional: Optional<Asset> = assetRepository.findById(assetId)
-        if (assetOptional.isPresent) {
-            siteRepository.setSiteStatus(locationUpdateData.newSite.id!!, SiteStatus.Verified)
-            val modifiedAsset = assetOptional.get().copy(
-                site = locationUpdateData.newSite,
-                autoMoved = locationUpdateData.autoMoved ?: assetOptional.get().autoMoved,
-                updatedBy = locationUpdateData.modifiedBy,
-                lastScannedTimeStamp = locationUpdateData.scanTimeStamp,
-                scanLatitude = locationUpdateData.scanLatitude,
-                scanLongitude = locationUpdateData.scanLongitude,
-                locationVerificationStatus = locationUpdateData.locationVerificationStatus,
-                newLocationScan = false
-            )
-
-            onLedgerAssetCreateUpdate(
-                mapOf(
-                    Pair(
-                        modifiedAsset.itemInstance!!, AssetDataWrapper(
-                            asset = modifiedAsset, isServiceUpdate = false, isContractUpdate = false
-                        )
-                    )
-                )
-            )
-        } else {
-            throw DataIntegrityViolationException("No Such asset exists $assetId")
-        }
     }
 
     override fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean) {
