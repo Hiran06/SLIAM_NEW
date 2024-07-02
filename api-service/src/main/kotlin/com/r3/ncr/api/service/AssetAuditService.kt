@@ -66,6 +66,7 @@ class AssetAuditServiceImpl(
 
     private val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
     private val contractMap: MutableMap<String, ContractDto> = mutableMapOf()
+    private val customerServicesMap: MutableMap<String, Boolean> = mutableMapOf()
 
     @Value("\${asset_scanned_in_the_last_number_of_days:60}")
     private val assetScannedIntheLastNdays: Long = 60
@@ -121,6 +122,7 @@ class AssetAuditServiceImpl(
 
     private fun executeAssetsAutomationRule(assetIds: List<String>, auditLogId: String, startTimeStamp: LocalDateTime) {
         logger.info("Asset processing by Automation Rule initiated. Asset count: ${assetIds.size}")
+        customerServicesMap.clear()
         try {
             assetIds.forEachIndexed { i, assetId ->
                 try {
@@ -213,7 +215,14 @@ class AssetAuditServiceImpl(
             val asset = if (useOnledgerAssetQueryCall) assetService.getAssetById(assetId) else getAssetById(assetId)
             val activeContracts = asset!!.contracts.filter { it.status == ContractStatus.ACTIVE }
 
-            val servicesExist = entitlementRepository.findAssetsWithServicesCount(asset.customer!!.customerNbr!!)
+            val servicesExist =
+                if (customerServicesMap.contains(asset.customer!!.customerNbr!!)) customerServicesMap[asset.customer.customerNbr!!]
+                else {
+                    val exist = entitlementRepository.findAssetsWithServicesCount(asset.customer.customerNbr!!)
+                    logger.info("Querying Services Exist for Customer Number: ${asset.customer.customerNbr} Result: $exist")
+                    customerServicesMap[asset.customer.customerNbr] = exist
+                    exist
+                }
             if (logger.isDebugEnabled) {
                 logger.debug("Services Exist: $servicesExist")
             }
@@ -230,7 +239,7 @@ class AssetAuditServiceImpl(
                 }
                 prepareAssetForWarrantyContract(asset.id!!)
             } else {
-                if (servicesExist) {
+                if (servicesExist!!) {
                     executeRule(asset, activeContracts, AssetServiceStatus.ACTIVE)
                 }
 //                } else {
