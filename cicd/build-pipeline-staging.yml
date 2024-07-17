@@ -1,0 +1,173 @@
+parameters:
+- name: enable_env_cleaning
+  displayName: Clean the environment (Optional)
+  type: boolean
+  default: false
+  values:
+  - false
+  - true
+- name: azure_subscription
+  displayName: Azure Subscription
+  type: string
+  default: Professional-Services-Shared-SP
+  values:
+  - Professional-Services-Shared-SP
+- name: workspace
+  displayName: Workspace
+  type: string
+  default: staging
+  values:
+  - staging
+- name: corda_env
+  displayName: Corda environment
+  type: string
+  default: staging
+  values:
+  - staging
+- name: client
+  displayName: Client Name
+  type: string
+  default: ncr
+  values:
+  - ncr
+- name: project
+  displayName: Project Name
+  type: string
+  default: ncr
+  values:
+  - ncr
+- name: db_schema_name
+  displayName: Database schema name
+  type: string
+  default: public
+  values:
+  - public
+
+variables:
+- name: ENABLE_API_SERVICE_DEPLOYMENT
+  value: true
+- name: ENABLE_CORDA_NODES_DEPLOYMENT
+  value: true
+- name: ENABLE_UI_DEPLOYMENT
+  value: true
+- name: BUILD_REASON
+  value: $(Build.Reason)
+- name: TARGET_BRANCH
+  ${{ if eq(variables['Build.Reason'], 'PullRequest') }}:
+    value: $(System.PullRequest.TargetBranch)
+  ${{ else }}:
+    value: "Dev"
+- name: NODE_MODULES_CACHE_FOLDER
+  value: $(Build.SourcesDirectory)/ui/node_modules
+- name: ENABLE_ENV_CLEANING
+  value: ${{ parameters.enable_env_cleaning }}
+- name: HELPERS_FOLDER
+  value: $(Build.SourcesDirectory)/cicd/helpers
+
+pool:
+  name: "PS Agent"
+
+steps:
+- template: templates/prepare-environment.yml
+  parameters:
+    AZURE_SUBSCRIPTION: ${{ parameters.azure_subscription }}
+    CLIENT: ${{ parameters.client }}
+    PROJECT: ${{ parameters.project }}
+    WORKSPACE: ${{ parameters.workspace }}
+
+- ${{ if eq(variables['Build.Reason'], 'PullRequest') }}:
+  - template: templates/prepare-deployment-plan.yml
+    parameters:
+      AZURE_SUBSCRIPTION: ${{ parameters.azure_subscription }}
+      BUILD_REASON: ${{ variables.BUILD_REASON }}
+      TARGET_BRANCH: ${{ variables.TARGET_BRANCH }}
+
+- task: CopyFilesOverSSH@0
+  displayName: Copy helper files to Bastion
+  condition: eq(variables.ENABLE_ENV_CLEANING, true)
+  inputs:
+    sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
+    contents: '**'
+    sourceFolder: $(HELPERS_FOLDER)
+    targetFolder: '/home/corda/helpers'
+    readyTimeout: '20000' # SSH handshake timeout (20s)
+
+- task: SSH@0
+  displayName: Clean databases for Corda nodes
+  condition: eq(variables.ENABLE_ENV_CLEANING, true)
+  inputs:
+    sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
+    runOptions: 'inline'
+    inline: |
+      # Step 1: Explicitly set env vars to use them inside a script via SSH
+      export PGHOST=$(PGHOST)
+      export PGPORT=$(PGPORT)
+      export PGUSER=$(PGUSER)
+      export PGPASSWORD=$(PGPASSWORD)
+      export PGDATABASE=$(PGDATABASE)
+      export CORDA_ENV=${{ parameters.corda_env }}
+      export CORDA_NODE_DB_PREFIX='node_db'
+
+      # Step 2: Terminate all connections and recreate databases for Corda nodes
+      source ./helpers/recreate_corda_nodes_dbs.sh
+    readyTimeout: '20000' # SSH handshake timeout (20s)
+  env:
+    PGHOST: $(PGHOST) # The recommended way to map a secret env var
+    PGPORT: $(PGPORT)
+    PGUSER: $(PGUSER)
+    PGPASSWORD: $(PGPASSWORD)
+    PGDATABASE: $(PGDATABASE)
+
+- template: templates/deploy-corda-nodes.yml
+  parameters:
+    AZURE_SUBSCRIPTION: ${{ parameters.azure_subscription }}
+    PROJECT: ${{ parameters.project }}
+    WORKSPACE: ${{ parameters.workspace }}
+    CORDA_ENV: ${{ parameters.corda_env }}
+
+- task: SSH@0
+  displayName: Clean the API service database
+  condition: eq(variables.ENABLE_ENV_CLEANING, true)
+  inputs:
+    sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
+    runOptions: 'inline'
+    inline: |
+      # Step 1: Explicitly set env vars to use them inside a script via SSH
+      export PGHOST=$(PGHOST)
+      export PGPORT=$(PGPORT)
+      export PGUSER=$(PGUSER)
+      export PGPASSWORD=$(PGPASSWORD)
+      export PGDATABASE='${{ parameters.corda_env }}_api_service_db'
+      export DB_SCHEMA_NAME=${{ parameters.db_schema_name }}
+      export OUTPUT_SQL_FILE_NAME='clean_${PGDATABASE}_db.sql'
+
+      # Step 2: Clean API Service database
+      echo "Cleaning database: $PGDATABASE with schema: $DB_SCHEMA_NAME"
+      source ./helpers/clean_db.sh
+    readyTimeout: '20000' # SSH handshake timeout (20s)
+  env:
+    PGHOST: $(PGHOST) # The recommended way to map a secret env var
+    PGPORT: $(PGPORT)
+    PGUSER: $(PGUSER)
+    PGPASSWORD: $(PGPASSWORD)
+
+- template: templates/deploy-api-service.yml
+  parameters:
+    PROJECT: ${{ parameters.project }}
+    WORKSPACE: ${{ parameters.workspace }}
+    CORDA_ENV: ${{ parameters.corda_env }}
+
+- template: templates/deploy-ui.yml
+  parameters:
+    AZURE_SUBSCRIPTION: ${{ parameters.azure_subscription }}
+    WORKSPACE: ${{ parameters.workspace }}
+    CORDA_ENV: ${{ parameters.corda_env }}
+    NODE_MODULES_CACHE_FOLDER: ${{ variables.NODE_MODULES_CACHE_FOLDER }}
+    UI_BUILD_PREFIX: 'build'
+
+- template: templates/cleanup-environment.yml
+  parameters:
+    AZURE_SUBSCRIPTION: ${{ parameters.azure_subscription }}
+    CLIENT: ${{ parameters.client }}
+    PROJECT: ${{ parameters.project }}
+    WORKSPACE: ${{ parameters.workspace }}
