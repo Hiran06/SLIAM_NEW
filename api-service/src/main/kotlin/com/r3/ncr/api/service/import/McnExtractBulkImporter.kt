@@ -5,6 +5,7 @@ import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
+import com.r3.ncr.api.health.LogExecutionTime
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.AssetService
@@ -34,7 +35,7 @@ import java.time.LocalDateTime
 import java.util.*
 
 @Component
-class McnExtractBulkImporter(
+open class McnExtractBulkImporter(
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val contractService: ContractService,
     private val contractRepository: ContractRepository,

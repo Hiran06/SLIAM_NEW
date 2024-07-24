@@ -95,3 +95,19 @@ Then execute: (to run the nodes)
 ```
 
 We will interact with this CorDapp via the nodes' [CRaSH](https://docs.corda.net/docs/corda-os/shell.html) shells.
+
+## Logging method execution time with annotation "@LogExecutionTime"
+The custom annotation @LogExecutionTime can be added on public methods in a public class to print the execution time of that method. The annotation is processed by an Aspect implementation which uses an Around AOP advice to log the execution time.
+
+The annotation can be used only for following conditions:
+1. Public methods in public class
+2. Public methods that are called by an external class. Methods that are called only within the same class will not work.
+3. Interface methods (e.g. Repository interfaces) will not work with this annotation
+
+Examples of methods that can be annotated are -
+1. AssetAuditServiceImpl public methods after making it an open class
+2. CustomerSiteDataBulkImporter.processImportFile which is a public method
+3. ImportExportServiceImpl.performImport method - public method and called from outside the class
+4. KeycloakManagementServiceImpl -> public methods. The method "createCustomerSubGroup" is already annotated for demonstration.
+
+

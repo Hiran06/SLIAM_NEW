@@ -3,6 +3,7 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.client.dto.*
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.isNullOrEmpty
+import com.r3.ncr.api.health.LogExecutionTime
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.*
@@ -87,7 +88,7 @@ data class LocationUpdateData(
     val locationVerificationStatus: AssetLocationVerificationStatus = AssetLocationVerificationStatus.UnVerified
 )
 
-class AssetServiceImpl(
+open class AssetServiceImpl(
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
     private val contractRepository: ContractRepository,
@@ -418,6 +419,7 @@ class AssetServiceImpl(
         }
     }
 
+    @LogExecutionTime
     override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
         logger.debug("Inside onLedgerAssetCreateUpdate()")
         val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =

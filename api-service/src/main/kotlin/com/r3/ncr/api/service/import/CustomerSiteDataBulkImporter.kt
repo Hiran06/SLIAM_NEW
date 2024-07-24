@@ -6,6 +6,7 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
+import com.r3.ncr.api.health.LogExecutionTime
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
@@ -29,7 +30,7 @@ import java.time.Duration
 import java.time.LocalDateTime
 
 @Component
-class CustomerSiteDataBulkImporter(
+open class CustomerSiteDataBulkImporter(
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val siteRepository: SiteRepository,
     private val customerRepository: CustomerRepository,
@@ -41,6 +42,7 @@ class CustomerSiteDataBulkImporter(
         CustomerID, CustomerName, MCN, OperatingUnit, AccountName, NCRIndustry, NCRSiteID, SiteName, SiteBranchNumber, AddressLine1, AddressLine2, City, State, PostalCode, Country, Latitude, Longitude
     }
 
+    @LogExecutionTime
     override fun processImportFile(
         modifiedBy: String,
         importFile: File,

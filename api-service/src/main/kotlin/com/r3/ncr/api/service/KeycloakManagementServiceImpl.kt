@@ -3,6 +3,7 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.config.SecurityRole
 import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.UserDto
+import com.r3.ncr.api.health.LogExecutionTime
 import com.r3.ncr.api.repository.CustomerRepository
 import org.keycloak.KeycloakPrincipal
 import org.keycloak.KeycloakSecurityContext
@@ -40,6 +41,7 @@ open class KeycloakManagementServiceImpl(
         return keycloak.realm(realm).users().search(null, firstResult, maxResult, true, null)
     }
 
+    @LogExecutionTime
     override fun createCustomerSubGroup(nbr: String, name: String, parentGroupName: String) {
         val parentGroupId = keycloak
             .realm(realm)
