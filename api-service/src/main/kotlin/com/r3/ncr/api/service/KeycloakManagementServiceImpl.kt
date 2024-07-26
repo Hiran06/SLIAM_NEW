@@ -41,7 +41,6 @@ open class KeycloakManagementServiceImpl(
         return keycloak.realm(realm).users().search(null, firstResult, maxResult, true, null)
     }
 
-    @LogExecutionTime
     override fun createCustomerSubGroup(nbr: String, name: String, parentGroupName: String) {
         val parentGroupId = keycloak
             .realm(realm)

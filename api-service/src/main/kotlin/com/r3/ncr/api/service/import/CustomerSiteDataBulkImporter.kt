@@ -42,7 +42,6 @@ open class CustomerSiteDataBulkImporter(
         CustomerID, CustomerName, MCN, OperatingUnit, AccountName, NCRIndustry, NCRSiteID, SiteName, SiteBranchNumber, AddressLine1, AddressLine2, City, State, PostalCode, Country, Latitude, Longitude
     }
 
-    @LogExecutionTime
     override fun processImportFile(
         modifiedBy: String,
         importFile: File,

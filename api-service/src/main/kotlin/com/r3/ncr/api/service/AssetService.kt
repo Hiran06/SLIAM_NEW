@@ -419,7 +419,6 @@ open class AssetServiceImpl(
         }
     }
 
-    @LogExecutionTime
     override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
         logger.debug("Inside onLedgerAssetCreateUpdate()")
         val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =
