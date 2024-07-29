@@ -1,3 +1,6 @@
 {
-	"cSpell.words": ["Onmount"]
+	"cSpell.words": [
+		"Onmount"
+	],
+	"java.compile.nullAnalysis.mode": "disabled"
 }

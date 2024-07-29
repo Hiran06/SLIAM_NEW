@@ -1,3 +1,7 @@
+trigger: none
+
+pr: none
+
 parameters:
 - name: enable_env_cleaning
   displayName: Clean the environment (Optional)

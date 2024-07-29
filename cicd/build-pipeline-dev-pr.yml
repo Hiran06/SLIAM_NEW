@@ -1,0 +1,59 @@
+trigger: none
+
+pr:
+  branches:
+    include:
+      - Dev
+
+variables:
+- name: BUILD_REASON
+  value: $(Build.Reason)
+- name: TARGET_BRANCH
+  ${{ if eq(variables['Build.Reason'], 'PullRequest') }}:
+    value: $(System.PullRequest.TargetBranch)
+  ${{ else }}:
+    value: "Dev"
+
+pool:
+  name: "PS Agent"
+
+steps:
+  - task: Gradle@2
+    displayName: Gradle build & test Cordapp jars
+    condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      workingDirectory: ''
+      gradleWrapperFile: 'gradlew'
+      gradleOptions: '-Xmx3072m'
+      javaHomeOption: 'JDKVersion'
+      jdkVersionOption: '1.8.0_302'
+      jdkArchitectureOption: 'x64'
+      publishJUnitResults: true
+      testResultsFiles: '**/TEST-*.xml'
+      tasks: 'clean cordapp-contracts:build cordapp-workflows:build copyToLib --parallel --max-workers=2'
+
+  - task: Gradle@2
+    displayName: Gradle build & test API service
+    condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'))
+    inputs:
+      workingDirectory: ''
+      gradleWrapperFile: 'gradlew'
+      gradleOptions: '-Xmx3072m'
+      javaHomeOption: 'JDKVersion'
+      jdkVersionOption: '1.8.0_302'
+      jdkArchitectureOption: 'x64'
+      publishJUnitResults: true
+      testResultsFiles: '**/TEST-*.xml'
+      tasks: 'clean api-service:build -x test --parallel --max-workers=2'
+
+  - task: Gradle@2
+    displayName: Gradle check status
+    condition: always()
+    inputs:
+      tasks: "--status"
+
+  - task: Gradle@2
+    displayName: Gradle stop all running daemons
+    condition: always()
+    inputs:
+      tasks: "--stop"

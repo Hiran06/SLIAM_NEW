@@ -1,5 +1,6 @@
-trigger:
-- Dev
+trigger: none
+
+pr: none
 
 parameters:
 - name: enable_env_cleaning
