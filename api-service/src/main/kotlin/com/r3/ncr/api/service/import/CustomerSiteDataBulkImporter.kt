@@ -52,6 +52,7 @@ open class CustomerSiteDataBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+        val customerSet = hashSetOf<CustomerRecord>()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -109,27 +110,31 @@ open class CustomerSiteDataBulkImporter(
                                     longitude = longitude
                                 )
 
-                                if (validateRecord(customerRecord)) {
-                                    val customer = customerRepository.findByCustomerNbr(customerNbr)
+                                // Avoid DB Calls for duplicate customers
+                                if(!customerSet.contains(customerRecord)){
+                                    if (validateRecord(customerRecord)) {
+                                        val customer = customerRepository.findByCustomerNbr(customerNbr)
 
-                                    if (customer != null) {
-                                        customerRepository.save(
-                                            customer.toUpdatedModel(modifiedBy, customerRecord)
-                                        )
-                                    } else {
-                                        val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
-                                        savedCustomer.id?.let {
-                                            try {
-                                                userService.createCustomerSubGroup(
-                                                    savedCustomer.customerNbr!!,
-                                                    savedCustomer.customerName!!,
-                                                    UserGroup.NCR_CLIENT_GROUP.groupName
-                                                )
-                                            }catch (e: Exception){
-                                                logger.error("Error in creation of Keycloak Customer User Group. CustomerNbr ${savedCustomer.customerNbr} "+ e.formatMessage())
+                                        if (customer != null) {
+                                            customerRepository.save(
+                                                customer.toUpdatedModel(modifiedBy, customerRecord)
+                                            )
+                                        } else {
+                                            val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
+                                            savedCustomer.id?.let {
+                                                try {
+                                                    userService.createCustomerSubGroup(
+                                                        savedCustomer.customerNbr!!,
+                                                        savedCustomer.customerName!!,
+                                                        UserGroup.NCR_CLIENT_GROUP.groupName
+                                                    )
+                                                }catch (e: Exception){
+                                                    logger.error("Error in creation of Keycloak Customer User Group. CustomerNbr ${savedCustomer.customerNbr} "+ e.formatMessage())
+                                                }
                                             }
                                         }
                                     }
+                                    customerSet.add(customerRecord)
                                 }
 
                                 if (validateRecord(siteRecord)) {

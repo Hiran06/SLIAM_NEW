@@ -7,7 +7,7 @@ spring:
     max-request-size: 100MB
 
   profiles:
-    active:
+    active: ## local, corda
 
   liquibase:
     contexts: h2
@@ -90,13 +90,35 @@ spring:
 
   liquibase:
     contexts: postgres
-    enabled: false
+    enabled: true
 
   datasource:
     driverClassName: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:54321/postgres
+    url: jdbc:postgresql://localhost:5432/postgres
     username: ncr
     password: test
+    hikari:
+      minimum-idle: 3
+      idle-timeout: 10000
+      maximum-pool-size: 30
+      auto-commit: false
+    type: com.zaxxer.hikari.HikariDataSource
+
+  jpa:
+    show-sql: false
+#    hibernate:
+#      ddl-auto: create-drop
+    properties:
+      hibernate:
+        jdbc:
+          batch-size: 4096
+          fetch-size: 4096
+          batch_versioned_data: true
+          generate_statistics: true
+          lob:
+            non_contextual_creation: true
+        order_inserts: true
+        order_updates: true
 
 development: true
 ---
@@ -114,6 +136,26 @@ spring:
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+    hikari:
+      minimum-idle: 3
+      idle-timeout: 10000
+      maximum-pool-size: 30
+      auto-commit: false
+    type: com.zaxxer.hikari.HikariDataSource
+
+    jpa:
+      show-sql: false
+      properties:
+        hibernate:
+          jdbc:
+            batch-size: 4096
+            fetch-size: 4096
+            batch_versioned_data: true
+            generate_statistics: true
+            lob:
+              non_contextual_creation: true
+          order_inserts: true
+          order_updates: true
 
 development: false
 

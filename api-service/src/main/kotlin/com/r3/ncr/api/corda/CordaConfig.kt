@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
 
 @Configuration
 @Profile("corda")
@@ -46,6 +47,7 @@ open class CordaConfig {
         @Autowired customerRepository: CustomerRepository,
         @Autowired assetService: AssetService,
         @Autowired entitlementRepository: EntitlementRepository,
+        @Autowired threadPoolTaskExecutor: ThreadPoolTaskExecutor,
         @Value("\${asset-flow-batch-count}") assetFlowBatchCount: Int = 150
     ): ContractService {
         return ContractServiceImpl(
@@ -55,6 +57,7 @@ open class CordaConfig {
             entitlementRepository,
             nodeRPCConnection.ncrRpcConnection,
             assetService,
+            threadPoolTaskExecutor,
             assetFlowBatchCount
         )
     }

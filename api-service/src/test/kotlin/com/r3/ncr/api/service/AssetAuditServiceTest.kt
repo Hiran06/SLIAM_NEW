@@ -73,6 +73,7 @@ class AssetAuditServiceTest : BaseService() {
         val scanLongitude = "-80.462257"
         assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system", LocalDate.now())
 		assetAuditService.flushAssets()
+        assetAuditService.waitForFlushAssets()
         val asset = assetRepository.findById(assetId).get()
         //Then
         assertNotNull(asset)
@@ -158,6 +159,7 @@ class AssetAuditServiceTest : BaseService() {
         val scanLongitude = "-80.462254"
         assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system", LocalDate.now())
         assetAuditService.flushAssets()
+        assetAuditService.waitForFlushAssets()
         val asset = assetRepository.findById(assetId).get()
         //Then
         assertNotNull(asset)
@@ -245,8 +247,10 @@ class AssetAuditServiceTest : BaseService() {
         val scanLongitude = "-70.463257"
         assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system", LocalDate.now()) //First Scan of Unknown Location
 		assetAuditService.flushAssets()
+        assetAuditService.waitForFlushAssets()
         assetAuditService.performScannedLocationAudit(assetId, scanLatitude, scanLongitude, "system", LocalDate.now()) //2nd Scan of Unknown Location
 		assetAuditService.flushAssets()
+        assetAuditService.waitForFlushAssets()
         val asset = assetRepository.findById(assetId).get()
         //Then
         assertNotNull(asset)
@@ -331,6 +335,7 @@ class AssetAuditServiceTest : BaseService() {
             LocalDate.now()
         )
         assetAuditService.flushAssets()
+        assetAuditService.waitForFlushAssets()
         Assertions.assertThat(firstGeoScanStatus == GeoTagScanProcessingStatus.GeotagVerifiedSite)
 
         val firstScan: Asset = assetRepository.getOne(assetId)
@@ -349,6 +354,7 @@ class AssetAuditServiceTest : BaseService() {
             LocalDate.now()
         )
         assetAuditService.flushAssets()
+        assetAuditService.waitForFlushAssets()
         Assertions.assertThat(secondGeoScanStatus == GeoTagScanProcessingStatus.GeotagVerifiedSite)
 
         val secondScan: Asset = assetRepository.getOne(assetId)

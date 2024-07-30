@@ -23,7 +23,29 @@ data class CustomerRecord(
     val hqCountry: String? = null,
     val active: Boolean? = true
 
-)
+){
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as CustomerRecord
+
+        if (customerName != other.customerName) return false
+        if (customerNbr != other.customerNbr) return false
+        if (accountName != other.accountName) return false
+        if (ncrIndustry != other.ncrIndustry) return false
+        return operatingUnit == other.operatingUnit
+    }
+
+    override fun hashCode(): Int {
+        var result = customerName?.hashCode() ?: 0
+        result = 31 * result + (customerNbr?.hashCode() ?: 0)
+        result = 31 * result + (operatingUnit?.hashCode() ?: 0)
+        result = 31 * result + (accountName?.hashCode() ?: 0)
+        result = 31 * result + (ncrIndustry?.hashCode() ?: 0)
+        return result
+    }
+}
 
 fun CustomerRecord.toModel(createdBy: String) = Customer(
     id = null,

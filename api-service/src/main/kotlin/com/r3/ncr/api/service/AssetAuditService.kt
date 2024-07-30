@@ -19,12 +19,14 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
 //import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
+import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.math.*
@@ -39,6 +41,9 @@ interface AssetAuditService {
     fun assetsFlushed(): Boolean
 
     fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double
+
+    fun waitForFlushAssets()
+    fun waitForAssetsScanRequiredUpdate()
 
 }
 
@@ -58,6 +63,7 @@ class AssetAuditServiceImpl(
     private val assetService: AssetService,
     private val fileUploadLogService: FileUploadLogService,
     private val fileUploadLogRepository: FileUploadLogRepository,
+    private val threadPoolTaskExecutor: ThreadPoolTaskExecutor,
     @Value("\${valid-address-radius}") val validAddressRadius: String,
     @Value("\${asset-flow-batch-count}") val assetFlowBatchCount: Int
 ) : AssetAuditService {
@@ -65,6 +71,7 @@ class AssetAuditServiceImpl(
     private var auditingLock: ReentrantLock = ReentrantLock()
 
     private val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
+    private val flushAssetsMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
     private val contractMap: MutableMap<String, ContractDto> = mutableMapOf()
     private val customerServicesMap: MutableMap<String, Boolean> = mutableMapOf()
 
@@ -74,6 +81,9 @@ class AssetAuditServiceImpl(
     @Value("\${asset_audit_service_use_on_ledger_asset_query:false}")
     private val useOnledgerAssetQueryCall: Boolean = false
     private var assetsFlushed = false
+    private val assetsFlushFutures = mutableListOf<Future<*>>()
+    private val assetsUpdateFutures = mutableListOf<Future<*>>()
+
 
     /**
      * Scheduled Job to Audit the Asset for cases such as missing data, geocode mismatch, entitlements mismatch
@@ -163,7 +173,12 @@ class AssetAuditServiceImpl(
             if (contractMap.isNotEmpty() && (forceContractFlow || contractMap.size >= 25)) {
                 logger.info("No's of contract to process ${contractMap.size}")
                 contractMap.values.forEach { contractDto ->
-                    val services = assetService.getConsolidatedServicesByAssetIds(contractDto.assets.map { it.id!! })
+                    val services = if(useOnledgerAssetQueryCall)
+                        assetService.getConsolidatedServicesByAssetIds(contractDto.assets.map { it.id!! })
+                    else
+                        entitlementRepository.findServiceNbrByAssetIds(contractDto.assets.map { it.id!! })
+
+
                     val updatedEntitlements = services.mapNotNull { serviceNbr ->
                         val e = entitlementRepository.findOneByContractAndServiceNbr(contractDto.id!!, serviceNbr)
                         if (e.isPresent) {
@@ -833,6 +848,16 @@ class AssetAuditServiceImpl(
         return earthRadiusKm * c
     }
 
+    override fun waitForFlushAssets() {
+        assetsFlushFutures.forEach { it.get() }
+        assetsFlushFutures.clear()
+    }
+
+    override fun waitForAssetsScanRequiredUpdate() {
+        assetsUpdateFutures.forEach { it.get() }
+        assetsUpdateFutures.clear()
+    }
+
     private fun createAuditLogEntry(totalAsset: Int, contractRequiredAssetCount: Int): String {
         val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
@@ -925,7 +950,8 @@ class AssetAuditServiceImpl(
                 } else {
                     logger.info("Updating Assets On Ledger early: ${assetMap.size}")
                 }
-                assetService.onLedgerAssetCreateUpdate(assetMap)
+                // Perform ledger update asynchronously
+                onLedgerAssetCreateUpdateAsync(assetMap.toMutableMap())
                 assetMap.clear()
                 assetsFlushed = true
             }
@@ -937,12 +963,50 @@ class AssetAuditServiceImpl(
         }
     }
 
+    private fun onLedgerAssetCreateUpdateAsync(assetMap: Map<String, AssetDataWrapper>){
+        // If Aysnc Job running for asset, wait for it to finish
+        if(assetMap.filter { flushAssetsMap.containsKey(it.key) }.isNotEmpty()){
+            waitForFlushAssets()
+        }
+        flushAssetsMap.putAll(assetMap)
+
+        // Submit Task and add future to list
+        val future = threadPoolTaskExecutor.submit {
+            try {
+                assetService.onLedgerAssetCreateUpdate(assetMap)
+                assetMap.forEach { flushAssetsMap.remove(it.key) }
+
+                // Update Scan Required in a Separate Task
+                updateScannedTimeStampAndScanRequiredAsync(assetMap)
+            }catch(e: Exception){
+                logger.error("Error processing onLedger asset update: ${e.message}", e)
+            }
+        }
+        assetsFlushFutures.add(future)
+    }
+
+    private fun updateScannedTimeStampAndScanRequiredAsync(assetMap: Map<String, AssetDataWrapper>){
+        val future = threadPoolTaskExecutor.submit {
+            try {
+                assetMap.forEach {
+                    assetRepository.updateScannedTimeStampAndScanProcessRequired(
+                        it.value.asset.id!!, it.value.asset.lastScannedTimeStamp!!
+                    )
+                }
+            }catch(e: Exception){
+                logger.error("Error updating scan required: ${e.message}", e)
+            }
+        }
+        assetsUpdateFutures.add(future)
+    }
+
     override fun flushAssets() {
         if (assetMap.isEmpty()) {
             logger.info("No assets pending")
         } else {
             logger.info("Flushing Assets to Onledger: ${assetMap.size}")
-            assetService.onLedgerAssetCreateUpdate(assetMap)
+            //assetService.onLedgerAssetCreateUpdate(assetMap)
+            onLedgerAssetCreateUpdateAsync(assetMap.toMutableMap())
             assetMap.clear()
         }
     }

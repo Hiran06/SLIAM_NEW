@@ -32,8 +32,10 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
 import java.time.LocalDateTime
 import java.util.*
+import java.util.concurrent.Future
 
 interface ContractService {
 
@@ -59,6 +61,7 @@ class ContractServiceImpl(
     private val entitlementRepository: EntitlementRepository,
     private val ncrRpcConnection: CordaRPCConnection,
     private val assetService: AssetService,
+    private val threadPoolTaskExecutor: ThreadPoolTaskExecutor,
     private val assetFlowBatchCount: Int
 ) : ContractService {
 
@@ -186,6 +189,7 @@ class ContractServiceImpl(
 //            }
 
             val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
+            val futures = mutableListOf<Future<*>>()
             //Persist Asset entitlements and update the Active Contract if new active Contract discovered
             assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
                 var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!
@@ -214,12 +218,29 @@ class ContractServiceImpl(
                 )
 
                 if (assetMap.size % assetFlowBatchCount == 0) {
-                    assetService.onLedgerAssetCreateUpdate(assetMap)
+                    //Process ledger updates asynchronously
+                    futures.add(onLedgerAssetCreateUpdateAsync(assetMap.toMutableMap()))
                     assetMap.clear()
                 }
             }
-            assetService.onLedgerAssetCreateUpdate(assetMap)
+
+            futures.add(onLedgerAssetCreateUpdateAsync(assetMap.toMutableMap()))
+            waitForOnLedgerAssetCreateUpdate(futures)
         }
+    }
+
+    private fun onLedgerAssetCreateUpdateAsync(assetMap: MutableMap<String, AssetDataWrapper>): Future<*>{
+        return threadPoolTaskExecutor.submit{
+            try {
+                assetService.onLedgerAssetCreateUpdate(assetMap)
+            }catch (e: Exception) {
+                logger.error("Error occurred while processing onLedgerAssetCreateUpdate: ${e.message}", e)
+            }
+        }
+    }
+
+    private fun waitForOnLedgerAssetCreateUpdate(futures: MutableList<Future<*>>){
+        futures.forEach { it.get() }
     }
 
     override fun listActivityHistoryByContract(
@@ -240,7 +261,6 @@ class ContractServiceImpl(
             throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg + " " + flowResult.e?.formatMessage())
         }
     }
-
 }
 
 class StubContractService(

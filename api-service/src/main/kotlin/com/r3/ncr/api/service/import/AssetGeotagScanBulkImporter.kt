@@ -53,7 +53,6 @@ class AssetGeotagScanBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
-        val processedAssetMap: MutableMap<String, LocalDate> = HashMap()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -107,15 +106,7 @@ class AssetGeotagScanBulkImporter(
                                         modifiedBy,
                                         scanTimeStamp
                                     )
-                                    if (assetAuditService.assetsFlushed()) {
-                                        logger.info("Updating Scan Process Required for ${processedAssetMap.size} assets")
-                                        processedAssetMap.forEach {
-                                            assetRepository.updateLastScannedTimeStamp(it.key, it.value)
-                                            assetRepository.markScanProcessRequire(listOf(it.key))
-                                        }
-                                        processedAssetMap.clear()
-                                    }
-                                    processedAssetMap[asset.id] = scanTimeStamp
+
                                     executionSummary = processingStatus.toString()
                                     executionStatus = true
                                     successCount++
@@ -154,11 +145,8 @@ class AssetGeotagScanBulkImporter(
         }
 
         assetAuditService.flushAssets()
-        processedAssetMap.forEach {
-            assetRepository.updateLastScannedTimeStamp(it.key, it.value)
-            assetRepository.markScanProcessRequire(listOf(it.key))
-        }
-        processedAssetMap.clear()
+        assetAuditService.waitForFlushAssets()
+        assetAuditService.waitForAssetsScanRequiredUpdate()
 
         return ImportExecutionResponse(
             FileUploadStatus.Completed,

@@ -25,10 +25,14 @@ import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
 import java.time.LocalDateTime
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
 
 
 @Component
@@ -38,6 +42,7 @@ class AssetInstallBaseExtractBulkImporter(
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
     private val siteRepository: SiteRepository,
+    private val threadPoolTaskExecutor: ThreadPoolTaskExecutor,
     @Value("\${asset-flow-batch-count}") val assetFlowBatchCount: Int
 ) : BaseBulkImporter() {
 
@@ -51,9 +56,12 @@ class AssetInstallBaseExtractBulkImporter(
     override fun processImportFile(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String
     ): ImportExecutionResponse {
+        var totalSuccessCount = 0
+        var totalFailedCount = 0
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+        val futures = mutableListOf<Future<*>>()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -132,16 +140,24 @@ class AssetInstallBaseExtractBulkImporter(
                                         isContractUpdate = false
                                     )
                                     executionStatus = true
+                                    totalSuccessCount++
                                     successCount++
                                 } else {
+                                    totalFailedCount++
                                     failedCount++
                                 }
 
                                 if (assetMap.size == assetFlowBatchCount) {
-                                    processAssetAndUpdateStats(assetMap, fileId, startTimeStamp, successCount, failedCount)
+                                    // Process Asset Flush to Corda Asynchronously
+                                    futures.add(
+                                        processAssetAndUpdateStatsAsync(assetMap.toMutableMap(), fileId, startTimeStamp, successCount, failedCount)
+                                    )
+                                    successCount = 0
+                                    failedCount = 0
+                                    assetMap.clear()
                                 }
                             } catch (e: Exception) {
-                                failedCount++
+                                totalFailedCount++
                                 executionSummary =
                                     "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
                                         ?: "")
@@ -154,21 +170,46 @@ class AssetInstallBaseExtractBulkImporter(
                             )
                         }
                         if (assetMap.isNotEmpty()) {
-                            processAssetAndUpdateStats(assetMap, fileId, startTimeStamp, successCount, failedCount)
+                            futures.add(
+                                processAssetAndUpdateStatsAsync(assetMap, fileId, startTimeStamp, successCount, failedCount)
+                            )
                         }
                     }
                 }
             }
         }
 
+        // Wait for all async tasks to complete
+        try{
+            futures.forEach { it.get() }
+        }catch (e: Exception){
+            logger.error("Something went wrong while flushing Asset to ledger" + e.message)
+        }
+
         return ImportExecutionResponse(
             FileUploadStatus.Completed,
-            successCount,
-            failedCount,
+            totalSuccessCount,
+            totalFailedCount,
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             FileUploadStatus.Completed.name
         )
+    }
+
+    private fun processAssetAndUpdateStatsAsync(
+        assetMap: MutableMap<String, AssetDataWrapper>,
+        fileId: String,
+        startTimeStamp: LocalDateTime,
+        successCount: Int,
+        failedCount: Int
+    ): Future<*> {
+        return threadPoolTaskExecutor.submit {
+            try {
+                processAssetAndUpdateStats(assetMap, fileId, startTimeStamp, successCount, failedCount)
+            }catch(e: Exception) {
+                logger.error("Something went wrong while flushing Asset to ledger" + e.message)
+            }
+        }
     }
 
     private fun processAssetAndUpdateStats(
@@ -178,11 +219,8 @@ class AssetInstallBaseExtractBulkImporter(
         successCount: Int,
         failedCount: Int
     ) {
-        assetService.onLedgerAssetCreateUpdate(
-            assetMap, true
-        )
-        assetMap.clear()
-        fileUploadLogRepository.updateProgressStatus(
+        assetService.onLedgerAssetCreateUpdate(assetMap, true)
+        fileUploadLogRepository.updateProgressStatusIncremental(
             fileId = fileId,
             progressStatus = FileUploadStatus.InProgress,
             successCount = successCount,
