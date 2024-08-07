@@ -2,6 +2,8 @@ package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.repository.projections.CustomerResourcesStatsPj
+import org.springframework.cache.annotation.CacheEvict
+import org.springframework.cache.annotation.Cacheable
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
@@ -15,11 +17,13 @@ import java.util.*
 @Repository
 interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificationExecutor<Customer> {
 
+    @Cacheable(value = "customers", cacheManager = "customerCacheManager", key = "#customerNbr")
     fun findByCustomerNbr(customerNbr: String): Customer?
 
     @Modifying
     @Transactional
     @Query("update Customer set isactive = false, isdeleted = true where id = :customerId")
+    @CacheEvict(value = "customers", cacheManager = "customerCacheManager", allEntries = true)
     fun deleteCustomer(customerId: String)
 
     @Query(
@@ -41,6 +45,21 @@ interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificatio
         nativeQuery = true
     )
     fun findCustomerResourcesStats(customerIds: List<String>): List<CustomerResourcesStatsPj>
+
+    @Modifying
+    @Transactional
+    @CacheEvict(value = "customers", cacheManager = "customerCacheManager", key = "#p0.customerNbr")
+    override fun <S : Customer?> save(entity: S): S
+
+    @Modifying
+    @Transactional
+    @CacheEvict(value = "customers", cacheManager = "customerCacheManager", key = "#p0.customerNbr")
+    override fun <S : Customer?> saveAndFlush(entity: S): S
+
+    @Modifying
+    @Transactional
+    @CacheEvict(value = "customers", cacheManager = "customerCacheManager", allEntries = true)
+    override fun <S : Customer?> saveAll(entities: Iterable<S>?): MutableList<S?>?
 
 }
 
