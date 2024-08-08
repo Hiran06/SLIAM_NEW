@@ -420,7 +420,7 @@ open class AssetServiceImpl(
     }
 
     override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
-        logger.debug("Inside onLedgerAssetCreateUpdate()")
+        logger.info("Inside onLedgerAssetCreateUpdate()")
         val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =
             ncrRpcConnection.proxy.startFlowDynamic(AssetIssueUpdateFlow.Initiator::class.java, assetMap.values.map {
                 val contractUniqueIds = it.asset.contractAssets.map { ca->
@@ -1115,7 +1115,7 @@ class StubAssetService(
             }
 
             addToHistory(UUID.fromString(assetId), assetHistoryDto)
-            assetRepository.save(modifiedAsset.copy(id = assetId, status = status))
+            assetRepository.save(modifiedAsset.copy(id = assetId, status = status, scanProcessed = !isScanned))
             if (modifiedAsset.ledgerId.isNullOrBlank()) {
                 assetRepository.setLedgerId(assetId, UUID.randomUUID().toString())
             }

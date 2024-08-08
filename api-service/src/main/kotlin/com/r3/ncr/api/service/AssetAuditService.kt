@@ -240,11 +240,10 @@ class AssetAuditServiceImpl(
                 }
             if (logger.isDebugEnabled) {
                 logger.debug("Services Exist: $servicesExist")
+                logger.debug("${activeContracts.size} Active Contracts Present On Asset ${asset.itemInstance}")
+                val tempActiveContractNumbers = activeContracts.map { it.contractNbr +  "-" + it.contractModifier  }
+                logger.debug("Active Contracts: $tempActiveContractNumbers")
             }
-
-            logger.info("${activeContracts.size} Active Contracts Present On Asset ${asset.itemInstance}")
-            val tempActiveContractNumbers = activeContracts.map { it.contractNbr +  "-" + it.contractModifier  }
-            logger.info("Active Contracts: $tempActiveContractNumbers")
 
             val warrantyEntitlements = asset.services.filter { it.serviceCategory == ServiceCategory.WARRANTY && it.active }
             if (warrantyEntitlements.isNotEmpty()) {
@@ -274,7 +273,7 @@ class AssetAuditServiceImpl(
     private fun populateContractMap(activeContract: ContractDto) {
         val contractNbrModifier = activeContract.contractNbr + "-" + activeContract.contractModifier
         contractMap[contractNbrModifier] =
-            contractMap[contractNbrModifier] ?: contractService.getContractById(activeContract.id!!)
+            contractMap[contractNbrModifier] ?: contractService.getContractByIdForAudit(activeContract)
     }
 
     /*private fun lookUpAndAssignActiveContract(asset: AssetDto) {
@@ -578,17 +577,7 @@ class AssetAuditServiceImpl(
         assetId: String
     ) {
         var asset = assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
-        val entitlementNumbers = entitlementRepository.findServiceNbrByAssetIds(listOf(assetId))
-        val entitlements = entitlementNumbers.mapNotNull {
-            val e = entitlementRepository.findOneByAssetAndServiceNbr(assetId, it)
-            if (e.isPresent)
-                Entitlement(
-                    serviceNbr = e.get().serviceNbr,
-                    assetId = assetId,
-                    serviceCategory = e.get().serviceCategory
-                )
-            else null
-        }
+        val entitlements = asset.entitlements.filter { it.isactive && !it.isdeleted }
         logger.info("Processing Warranty Contract: entitlements: $entitlements")
 
         asset = asset.copy(
@@ -659,21 +648,32 @@ class AssetAuditServiceImpl(
 
     private fun getAssetById(assetId: String): AssetDto? {
         val assetOptional = assetRepository.findById(assetId)
-        val asset = if (assetOptional.isPresent) assetOptional.get().toAssetDto() else null
-        return if (asset != null) {
-            val contractDtos = asset.contracts.map {
-                val c = contractRepository.findByContractId(it.id!!)
-                it.copy(contractNbr = c!!.contractNbr,
-                    contractModifier = c.contractModifier,
-                    status = c.status
-                )
+        val asset = if (assetOptional.isPresent) assetOptional.get().toAssetDtoWithServices() else null
+        if (asset != null) {
+            if(asset.contracts.isNotEmpty()) {
+                val contractIds = asset.contracts.map { it.id!! }
+                val contracts = contractRepository.findAllByContractIds(contractIds)
+                if (!contracts.isNullOrEmpty()){
+                    val contractDtos = contracts!!.map {
+                        ContractDto(
+                            id = it.id!!,
+                            contractNbr = it.contractNbr,
+                            contractModifier = it.contractModifier,
+                            status = it.status,
+                            category = it.category,
+                            ncrId = it.ncrId,
+                            startDate = it.startDate,
+                            endDate = it.endDate,
+                            customer = it.customer?.toCustomerDto(),
+                            services = it.entitlements.map { entitlement ->  entitlement.toEntitlementDto() }
+                        )
+                    }
+                    return asset.copy(contracts = contractDtos)
+                }
             }
-            val services = entitlementRepository.findServicesByAssetId (assetId)
-            val servicesDto = services.map {
-                it.toEntitlementDto()
-            }
-            asset.copy (contracts = contractDtos, services = servicesDto)
-        } else null
+            return asset
+        }
+        return null
     }
 
     private fun compare(before: AssetDto, after: AssetDto) {

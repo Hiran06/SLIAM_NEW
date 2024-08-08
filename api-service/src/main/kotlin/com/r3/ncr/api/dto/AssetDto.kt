@@ -164,3 +164,58 @@ fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
         locationVerificationStatus = locationVerificationStatus
     )
 }
+
+fun Asset.toAssetDtoWithServices(assetServiceStatus: AssetServiceStatus? = null): AssetDto {
+    return AssetDto(
+        id = id,
+        assetType = assetType,
+        itemInstance = itemInstance,
+        manufacturer = manufacturer,
+        productId = productId,
+        serialNbr = serialNbr,
+        assetClass = assetClass,
+        softwareKeyId = softwareKeyId,
+        retired = isretired,
+        status = status,
+        assetServiceStatus = assetServiceStatus,
+        atDestination = atDestination,
+        createdBy = createdBy,
+        updatedBy = createdBy,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        active = isactive,
+        customer = customer?.let {
+            CustomerDto(
+                id = customer.id!!,
+                customerNbr = customer.customerNbr,
+                customerName = customer.customerName
+            )
+        },
+        site = site?.toSiteDto(),
+        scanLatitude = scanLatitude,
+        scanLongitude = scanLongitude,
+        services = entitlements.map { it.toEntitlementDto() },
+        contracts = contractAssets.map {
+            ContractDto(
+                id = it.contractId
+            )
+        },
+        ledgerId = ledgerId,
+        actionRequired = actionRequired,
+        locationMismatched = locationMismatched,
+        missingAttributes = missingAttributes?.split(","),
+        serviceMismatched = serviceMismatched,
+        mismatchedContractNos = mismatchedContractNbrs?.split(","),
+        autoMoved = autoMoved,
+        autoUpdated = autoUpdated,
+        contractUpdated = contractUpdated,
+        newLocationScan = newLocationScan,
+        installedAddress = installedAddress,
+        installedTs = installedTs,
+        requireContract = requireContract,
+        lastScannedTimeStamp = lastScannedTimeStamp,
+        updateFrozen = updateFrozen,
+        noAvailableContract = noAvailableContract,
+        locationVerificationStatus = locationVerificationStatus
+    )
+}

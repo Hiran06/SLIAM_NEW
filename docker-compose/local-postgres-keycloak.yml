@@ -17,7 +17,7 @@ services:
   keycloak:
     depends_on:
       - postgres
-    image: quay.io/keycloak/keycloak:17.0.0
+    image: quay.io/keycloak/keycloak:20.0
     restart: unless-stopped
     tty: true
     environment:
@@ -39,5 +39,5 @@ services:
     volumes:
       - ./keycloak-imports:/data/realm-config
     ports:
-      - 8180:8180
+      - 8280:8180
       

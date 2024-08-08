@@ -7,6 +7,7 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.health.LogExecutionTime
+import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
@@ -52,7 +53,7 @@ open class CustomerSiteDataBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
-        val customerSet = hashSetOf<CustomerRecord>()
+        val customerMap = hashMapOf<CustomerRecord, Customer>()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -111,16 +112,18 @@ open class CustomerSiteDataBulkImporter(
                                 )
 
                                 // Avoid DB Calls for duplicate customers
-                                if(!customerSet.contains(customerRecord)){
+                                if(!customerMap.containsKey(customerRecord)){
                                     if (validateRecord(customerRecord)) {
                                         val customer = customerRepository.findByCustomerNbr(customerNbr)
 
                                         if (customer != null) {
-                                            customerRepository.save(
+                                            val savedCustomer = customerRepository.save(
                                                 customer.toUpdatedModel(modifiedBy, customerRecord)
                                             )
+                                            customerMap[customerRecord] = savedCustomer
                                         } else {
                                             val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
+                                            customerMap[customerRecord] = savedCustomer
                                             savedCustomer.id?.let {
                                                 try {
                                                     userService.createCustomerSubGroup(
@@ -134,12 +137,11 @@ open class CustomerSiteDataBulkImporter(
                                             }
                                         }
                                     }
-                                    customerSet.add(customerRecord)
                                 }
 
                                 if (validateRecord(siteRecord)) {
                                     val site = siteRepository.findByNcrSiteId(siteNbr)
-                                    val customer = customerRepository.findByCustomerNbr(customerNbr)
+                                    val customer = customerMap[customerRecord]
                                         ?: throw DataIntegrityViolationException("No such Customer exist $customerNbr")
 
                                     site?.let { siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord)) }

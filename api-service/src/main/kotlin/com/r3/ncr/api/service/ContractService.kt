@@ -41,6 +41,8 @@ interface ContractService {
 
     fun getContractById(contractId: String): ContractDto
 
+    fun getContractByIdForAudit(contract: ContractDto): ContractDto
+
     fun getContractFromOffLedgerById(contractId: String): Contract?
 
     fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto>
@@ -86,7 +88,7 @@ class ContractServiceImpl(
             }
 
             val contractDto = flowResult.result!!.toContractDto().copy(customer = customerDto)
-            flowResult.result?.assets
+            //flowResult.result?.assets
             val contractIdentifier = "${contractDto.contractNbr}-${contractDto.contractModifier}"
             val updatedServices = contractDto.services.map {
                 val opt = entitlementRepository.findOneByContractAndServiceNbr(contractId, it.serviceNbr!!)
@@ -105,6 +107,32 @@ class ContractServiceImpl(
                     services = updatedServices
                 )
             } ?: contractDto.copy (services = updatedServices)
+        } else {
+            throw DataIntegrityViolationException(
+                "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
+            )
+        }
+    }
+
+    override fun getContractByIdForAudit(contract: ContractDto): ContractDto{
+        val nodeRpcConnection = ncrRpcConnection
+        val flow: FlowHandle<FlowResult<ContractState?>> = nodeRpcConnection.proxy.startFlowDynamic(
+            ContractQueryFlows.GetContractById::class.java, contract.id!!
+        )
+
+        val flowResult = flow.returnValue.getOrThrow()
+        return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
+            val assets =  flowResult.result!!.assets.map {
+                AssetDto(
+                    id = it.assetId,
+                    itemInstance = it.itemInstanceNbr,
+                    assetServiceStatus = it.status,
+                    endDate = it.endDate
+                )
+            }
+            val contractIdentifier = "${contract.contractNbr}-${contract.contractModifier}"
+            val updatedServices = contract.services.map { it.copy(contractIdentifier = contractIdentifier) }
+            contract.copy(assets = assets, services = updatedServices)
         } else {
             throw DataIntegrityViolationException(
                 "Reason: Code- " + flowResult.code + " Message- " + flowResult.msg, flowResult.e
@@ -275,6 +303,19 @@ class StubContractService(
 
     override fun getContractById(contractId: String): ContractDto {
         val contract = contractRepository.findById(contractId).get()
+        val assetIdItemInstanceMap =
+            assetRepository.findIdAndItemInstanceByIds(contract.assets.mapNotNull { it.assetId })
+                .associateBy({ it[0] as String }, { it[1] as String })
+        val updatedContractAssets = contract.assets.map { contractAssets ->
+            contractAssets.copy(
+                itemInstanceNbr = assetIdItemInstanceMap[contractAssets.assetId]
+            )
+        }.toMutableSet()
+        return contract.copy(assets = updatedContractAssets).toContractDto()
+    }
+
+    override fun getContractByIdForAudit(contract: ContractDto): ContractDto {
+        val contract = contractRepository.findById(contract.id!!).get()
         val assetIdItemInstanceMap =
             assetRepository.findIdAndItemInstanceByIds(contract.assets.mapNotNull { it.assetId })
                 .associateBy({ it[0] as String }, { it[1] as String })

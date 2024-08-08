@@ -44,7 +44,7 @@ data class ContractState(
     override val participants: List<Party> = listOf(ncr, client)
     override fun generateMappedObject(schema: MappedSchema): PersistentState {
         if (schema is NcrSchemaV1) {
-            val persistentContract = NcrSchemaV1.PersistentContract(
+            return NcrSchemaV1.PersistentContract(
                 id = contractId,
                 contractNbr = contractNbr,
                 contractModifier = contractModifier,
@@ -56,19 +56,6 @@ data class ContractState(
                 actionOwner = actionOwner,
                 updatedAt = updatedAt
             )
-
-            assets.map {
-                persistentContract.assets.add(
-                    NcrSchemaV1.PersistentContractAsset(
-                        assetId = it.assetId,
-                        itemInstanceNbr = it.itemInstanceNbr,
-                        status = it.status,
-                        endDate = it.endDate,
-                        persistentContract = persistentContract
-                    )
-                )
-            }
-            return persistentContract
         } else
             throw IllegalArgumentException("Unsupported Schema")
     }
