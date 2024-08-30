@@ -106,6 +106,9 @@ class AssetGeotagScanBulkImporter(
                                         modifiedBy,
                                         scanTimeStamp
                                     )
+                                    assetRepository.updateScannedTimeStampAndScanProcessRequired(
+                                        asset.id, scanTimeStamp
+                                    )
 
                                     executionSummary = processingStatus.toString()
                                     executionStatus = true
@@ -146,7 +149,6 @@ class AssetGeotagScanBulkImporter(
 
         assetAuditService.flushAssets()
         assetAuditService.waitForFlushAssets()
-        assetAuditService.waitForAssetsScanRequiredUpdate()
 
         return ImportExecutionResponse(
             FileUploadStatus.Completed,

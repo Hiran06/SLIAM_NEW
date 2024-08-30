@@ -43,7 +43,6 @@ interface AssetAuditService {
     fun haversineDistance(sourceLat: Double, sourceLong: Double, destLat: Double, destLong: Double): Double
 
     fun waitForFlushAssets()
-    fun waitForAssetsScanRequiredUpdate()
 
 }
 
@@ -82,7 +81,6 @@ class AssetAuditServiceImpl(
     private val useOnledgerAssetQueryCall: Boolean = false
     private var assetsFlushed = false
     private val assetsFlushFutures = mutableListOf<Future<*>>()
-    private val assetsUpdateFutures = mutableListOf<Future<*>>()
 
 
     /**
@@ -853,11 +851,6 @@ class AssetAuditServiceImpl(
         assetsFlushFutures.clear()
     }
 
-    override fun waitForAssetsScanRequiredUpdate() {
-        assetsUpdateFutures.forEach { it.get() }
-        assetsUpdateFutures.clear()
-    }
-
     private fun createAuditLogEntry(totalAsset: Int, contractRequiredAssetCount: Int): String {
         val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
@@ -975,29 +968,11 @@ class AssetAuditServiceImpl(
             try {
                 assetService.onLedgerAssetCreateUpdate(assetMap)
                 assetMap.forEach { flushAssetsMap.remove(it.key) }
-
-                // Update Scan Required in a Separate Task
-                updateScannedTimeStampAndScanRequiredAsync(assetMap)
             }catch(e: Exception){
                 logger.error("Error processing onLedger asset update: ${e.message}", e)
             }
         }
         assetsFlushFutures.add(future)
-    }
-
-    private fun updateScannedTimeStampAndScanRequiredAsync(assetMap: Map<String, AssetDataWrapper>){
-        val future = threadPoolTaskExecutor.submit {
-            try {
-                assetMap.forEach {
-                    assetRepository.updateScannedTimeStampAndScanProcessRequired(
-                        it.value.asset.id!!, it.value.asset.lastScannedTimeStamp!!
-                    )
-                }
-            }catch(e: Exception){
-                logger.error("Error updating scan required: ${e.message}", e)
-            }
-        }
-        assetsUpdateFutures.add(future)
     }
 
     override fun flushAssets() {
