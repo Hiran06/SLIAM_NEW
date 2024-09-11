@@ -20,13 +20,13 @@ import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.util.HashMap
 
 
 @Component
@@ -34,7 +34,8 @@ class AssetGeotagScanBulkImporter(
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val assetRepository: AssetRepository,
     private val siteRepository: SiteRepository,
-    private val assetAuditService: AssetAuditService
+    private val assetAuditService: AssetAuditService,
+    @Value("\${asset-geo-tag-batch-size}") val assetBatchSize: Int
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -53,6 +54,8 @@ class AssetGeotagScanBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+        val assetSerialSet = hashSetOf<String>()
+        val assetScanMap = mutableMapOf<LocalDate, MutableList<String>>()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -99,6 +102,18 @@ class AssetGeotagScanBulkImporter(
                                         throw DataIntegrityViolationException("Asset[Last Scanned TimeStamp (${asset.lastScannedTimeStamp}) > Current Scan TimeStamp(${assetRecord.scanTimeStamp})]")
                                     }
 
+                                    // Flush & Reset Batch if asset with existing serial found or batch size reached
+                                    if(assetSerialSet.size >= assetBatchSize || assetSerialSet.contains(serialNbr)){
+                                        logger.info("Flushing & resetting batch for existing serial number: $serialNbr")
+                                        assetScanMap.map {
+                                            assetRepository.updateScannedTimeStampAndScanProcessRequired(
+                                                it.value, it.key
+                                            )
+                                        }
+                                        assetSerialSet.clear()
+                                        assetScanMap.clear()
+                                    }
+
                                     val processingStatus = assetAuditService.performScannedLocationAudit(
                                         asset.id!!,
                                         assetRecord.scanLatitude!!,
@@ -106,9 +121,8 @@ class AssetGeotagScanBulkImporter(
                                         modifiedBy,
                                         scanTimeStamp
                                     )
-                                    assetRepository.updateScannedTimeStampAndScanProcessRequired(
-                                        asset.id, scanTimeStamp
-                                    )
+                                    assetSerialSet.add(serialNbr)
+                                    assetScanMap.getOrPut(scanTimeStamp){ mutableListOf() }.add(asset.id)
 
                                     executionSummary = processingStatus.toString()
                                     executionStatus = true
@@ -149,6 +163,13 @@ class AssetGeotagScanBulkImporter(
 
         assetAuditService.flushAssets()
         assetAuditService.waitForFlushAssets()
+
+        // Update remaining assets
+        assetScanMap.map {
+            assetRepository.updateScannedTimeStampAndScanProcessRequired(
+                it.value, it.key
+            )
+        }
 
         return ImportExecutionResponse(
             FileUploadStatus.Completed,

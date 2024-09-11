@@ -726,22 +726,29 @@ class AssetAuditServiceImpl(
     override fun performScannedLocationAudit(
         assetId: String, scannedLatitude: String, scannedLongitude: String, modifiedBy: String, scanTimeStamp: LocalDate
     ): GeoTagScanProcessingStatus {
-        val asset: Asset = assetRepository.findById(assetId).get()
+        var asset: Asset = assetRepository.findById(assetId).get()
+
+        if(assetMap.contains(asset.itemInstance!!)){
+            flushAssets()
+            waitForFlushAssets()
+            asset = assetRepository.findById(assetId).get()
+        }
+
         val processingStatus =
-        if (asset.site != null && (asset.site.latitude.isNullOrBlank() || asset.site.longitude.isNullOrBlank())) {
-            logger.info("Site Geotag Missing. Site Id: " + asset.site.ncrSiteId)
+        if (asset.site != null && (asset.site!!.latitude.isNullOrBlank() || asset.site!!.longitude.isNullOrBlank())) {
+            logger.info("Site Geotag Missing. Site Id: " + asset.site!!.ncrSiteId)
             GeoTagScanProcessingStatus.SiteGeoTagMissing
         }
 
         else if (asset.site != null && isScanGeotagWithinPrescribedGeotag(
-                asset.site.latitude!!, asset.site.longitude!!, scannedLatitude, scannedLongitude
+                asset.site!!.latitude!!, asset.site!!.longitude!!, scannedLatitude, scannedLongitude
             )
         ) {
             logger.info("Scan Within Range of the Asset's existing site")
             updateLocation(
                 assetId, LocationUpdateData(
                     autoMoved = asset.autoMoved,
-                    newSite = asset.site,
+                    newSite = asset.site!!,
                     modifiedBy = modifiedBy,
                     scanLatitude = scannedLatitude,
                     scanLongitude = scannedLongitude,
@@ -944,7 +951,7 @@ class AssetAuditServiceImpl(
                     logger.info("Updating Assets On Ledger early: ${assetMap.size}")
                 }
                 // Perform ledger update asynchronously
-                onLedgerAssetCreateUpdateAsync(assetMap.toMutableMap())
+                onLedgerAssetCreateUpdateAsync(assetMap.toMutableMap(), true)
                 assetMap.clear()
                 assetsFlushed = true
             }
@@ -956,7 +963,7 @@ class AssetAuditServiceImpl(
         }
     }
 
-    private fun onLedgerAssetCreateUpdateAsync(assetMap: Map<String, AssetDataWrapper>){
+    private fun onLedgerAssetCreateUpdateAsync(assetMap: Map<String, AssetDataWrapper>, scanProcessed: Boolean){
         // If Aysnc Job running for asset, wait for it to finish
         if(assetMap.filter { flushAssetsMap.containsKey(it.key) }.isNotEmpty()){
             waitForFlushAssets()
@@ -966,7 +973,7 @@ class AssetAuditServiceImpl(
         // Submit Task and add future to list
         val future = threadPoolTaskExecutor.submit {
             try {
-                assetService.onLedgerAssetCreateUpdate(assetMap)
+                assetService.onLedgerAssetCreateUpdate(assetMap, scanProcessed)
                 assetMap.forEach { flushAssetsMap.remove(it.key) }
             }catch(e: Exception){
                 logger.error("Error processing onLedger asset update: ${e.message}", e)
@@ -981,7 +988,7 @@ class AssetAuditServiceImpl(
         } else {
             logger.info("Flushing Assets to Onledger: ${assetMap.size}")
             //assetService.onLedgerAssetCreateUpdate(assetMap)
-            onLedgerAssetCreateUpdateAsync(assetMap.toMutableMap())
+            onLedgerAssetCreateUpdateAsync(assetMap.toMutableMap(), true)
             assetMap.clear()
         }
     }
