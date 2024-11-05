@@ -44,6 +44,9 @@ data class AssetClassServiceMap(
     @Column(name = "updated_at")
     val updatedAt: LocalDateTime?,
 
+    @Column(name = "is_processed")
+    val isProcessed: Boolean = true,
+
     @Column(name = "is_active")
     val isactive: Boolean = true,
 

@@ -26,4 +26,8 @@ interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificatio
     @Query("from Contract u where u.isactive = true and isdeleted = false")
     fun listActiveContractWithPagination(pageable: Pageable): Page<Contract>
 
+    // Used by StubContractService - NCR-1064
+    @Query("select cn from Contract cn join fetch cn.assets where cn.id = :contractId")
+    fun findContractAssetsServicesByContractId(contractId: String): Contract?
+
 }

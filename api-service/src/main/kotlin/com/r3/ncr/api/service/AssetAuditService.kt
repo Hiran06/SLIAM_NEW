@@ -20,7 +20,6 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
-//import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import java.time.Duration
 import java.time.LocalDate
@@ -99,8 +98,7 @@ class AssetAuditServiceImpl(
                 val startTimeStamp = LocalDateTime.now()
                 val scanProcessPendingAssetIds = mutableSetOf<String>()
                 scanProcessPendingAssetIds.addAll(assetRepository.listAssetsPendingScanProcess())
-                logger.info ("Assets With Scan Process flag: $scanProcessPendingAssetIds")
-
+                logger.debug ("Assets With Scan Process flag: $scanProcessPendingAssetIds")
                 if (scanProcessPendingAssetIds.isNotEmpty()) {
                     val auditLogId = createAuditLogEntry(scanProcessPendingAssetIds.size, 0)
                     executeAssetsAutomationRule(scanProcessPendingAssetIds.toList(), auditLogId, startTimeStamp)
@@ -172,10 +170,9 @@ class AssetAuditServiceImpl(
                 logger.info("No's of contract to process ${contractMap.size}")
                 contractMap.values.forEach { contractDto ->
                     val services = if(useOnledgerAssetQueryCall)
-                        assetService.getConsolidatedServicesByAssetIds(contractDto.assets.map { it.id!! })
+                        assetService.getConsolidatedServicesByAssetItemInstances(contractDto.assets.map { it.itemInstance!! })
                     else
                         entitlementRepository.findServiceNbrByAssetIds(contractDto.assets.map { it.id!! })
-
 
                     val updatedEntitlements = services.mapNotNull { serviceNbr ->
                         val e = entitlementRepository.findOneByContractAndServiceNbr(contractDto.id!!, serviceNbr)
@@ -232,7 +229,8 @@ class AssetAuditServiceImpl(
                 if (customerServicesMap.contains(asset.customer!!.customerNbr!!)) customerServicesMap[asset.customer.customerNbr!!]
                 else {
                     val exist = entitlementRepository.findAssetsWithServicesCount(asset.customer.customerNbr!!)
-                    logger.info("Querying Services Exist for Customer Number: ${asset.customer.customerNbr} Result: $exist")
+                    logger.debug("Querying Services Exist for Customer Number: ${asset.customer.customerNbr} Result: $exist")
+
                     customerServicesMap[asset.customer.customerNbr] = exist
                     exist
                 }
@@ -397,13 +395,16 @@ class AssetAuditServiceImpl(
             getAssetClassServiceMap(asset.customer!!.customerNbr!!, asset.assetClass ?: asset.productId!!.split("-")[0])
         logger.debug("Sync Asset Entitlements & Contract by Asset Class:(ProductId, SerialNbr) : (${asset.productId}, ${asset.serialNbr})")
 
+
         val currentEntitlements = asset.entitlements.filter { it.isactive }
         val currentAssetServiceNbrs = currentEntitlements.map { it.serviceNbr }
-        logger.debug("Active Entitlements: $currentEntitlements")
-        logger.info("Expected map services: $assetClassServiceMapList")
-        logger.info("Incoming map services: $currentAssetServiceNbrs")
+        if (logger.isDebugEnabled) {
+            logger.debug("Active Entitlements: $currentEntitlements")
+            logger.debug("Expected map services: $assetClassServiceMapList")
+            logger.debug("Incoming map services: $currentAssetServiceNbrs")
+        }
         if (assetClassServiceMapList.isNullOrEmpty()) {
-            logger.info("No Mapping Services found for Asset Class: " + asset.assetClass)
+            logger.debug("No Mapping Services found for Asset Class: " + asset.assetClass)
             asset = asset.copy(
                 requireContract = false,
                 updatedBy = SYSTEM_USER,
@@ -415,10 +416,10 @@ class AssetAuditServiceImpl(
             var noAvailableContract = false
             val allMapServicesExist = currentAssetServiceNbrs.containsAll(assetClassServiceMapList)
             val updatedEntitlements = if (allMapServicesExist) {
-                logger.info("All map services present on the asset")
+                logger.debug("All map services present on the asset")
                 val additionalServicesInAsset = currentAssetServiceNbrs.minus(assetClassServiceMapList.toSet())
                 if (additionalServicesInAsset.isNotEmpty()) {
-                    logger.info("Additional map services present on the asset and are being removed: $additionalServicesInAsset")
+                    logger.debug("Additional map services present on the asset and are being removed: $additionalServicesInAsset")
                 }
                 assetClassServiceMapList.map { serviceNbr ->
                     contracts.forEach {
@@ -434,7 +435,8 @@ class AssetAuditServiceImpl(
                 val mappedServices = assetClassServiceMapList.intersect(currentAssetServiceNbrs.toSet())
                 val assetClass = asset.assetClass ?: asset.productId!!.split("-")[0]
                 if (mappedServices.isNotEmpty()) {
-                    logger.info("At least one mapped service present in the asset's services: $mappedServices")
+                    logger.debug("At least one mapped service present in the asset's services: $mappedServices")
+
                     val existingContractAssets = mutableListOf<ContractAssets>()
                     mappedServices.forEach { serviceNbr ->
                         contracts.forEach {
@@ -470,13 +472,13 @@ class AssetAuditServiceImpl(
                     entitlements.addAll(storeExisting)
                     entitlements
                 } else {
-                    logger.info("None of the expected map services present on the asset")
+                    logger.debug("None of the expected map services present on the asset")
                     if (asset.lastScannedTimeStamp != null
                         && asset.lastScannedTimeStamp!!.isAfter(
                             LocalDate.now().minusDays(assetScannedIntheLastNdays)
                         )
                     ) {
-                        logger.info("Asset last scanned on: ${asset.lastScannedTimeStamp} : Before days: $assetScannedIntheLastNdays")
+                        logger.debug("Asset last scanned on: ${asset.lastScannedTimeStamp} : Before days: $assetScannedIntheLastNdays")
                         val result = processAlternativeContracts(
                             assetClassServiceMapList,
                             asset.id!!,
@@ -495,7 +497,7 @@ class AssetAuditServiceImpl(
                         }
                         result.first
                     } else {
-                        logger.info("Asset last time scan is not qualified as recent scan")
+                        logger.info("Asset last time scan is not qualified as recent scan $assetId")
                         mutableSetOf()
                     }
                 }
@@ -535,10 +537,11 @@ class AssetAuditServiceImpl(
         assetItemInstance: String,
         assetClass: String
     ): Pair<MutableSet<Entitlement>, MutableSet<String>> {
+        logger.info("Processing alternate contract for asset: $assetId")
         val entitlements = mutableSetOf<Entitlement>()
         val contractIds = mutableSetOf<String>()
         assetClassServiceMapList.forEach { serviceNbr ->
-            logger.info("Evaluating service nbr $serviceNbr for asset class $assetClass")
+            logger.debug("Evaluating service nbr $serviceNbr for asset class $assetClass")
             val contracts =
                 findAlternativeContractsForAssetClassAndService(assetId, customerNbr, serviceNbr, assetClass).map {
                     PotentialContract(
@@ -736,7 +739,7 @@ class AssetAuditServiceImpl(
 
         val processingStatus =
         if (asset.site != null && (asset.site!!.latitude.isNullOrBlank() || asset.site!!.longitude.isNullOrBlank())) {
-            logger.info("Site Geotag Missing. Site Id: " + asset.site!!.ncrSiteId)
+            logger.debug("Site Geotag Missing. Site Id: " + asset.site!!.ncrSiteId)
             GeoTagScanProcessingStatus.SiteGeoTagMissing
         }
 
@@ -744,7 +747,7 @@ class AssetAuditServiceImpl(
                 asset.site!!.latitude!!, asset.site!!.longitude!!, scannedLatitude, scannedLongitude
             )
         ) {
-            logger.info("Scan Within Range of the Asset's existing site")
+            logger.debug("Scan Within Range of the Asset's existing site")
             updateLocation(
                 assetId, LocationUpdateData(
                     autoMoved = asset.autoMoved,
@@ -891,32 +894,37 @@ class AssetAuditServiceImpl(
         return if (contracts.isEmpty()) {
             null
         } else if (contracts.size == 1) {
-            logger.info("Determining potential contract: One Contract Found: ${contracts.first().contractNumber}-${contracts.first().contractModifier}")
+            logger.debug("Determining potential contract: One Contract Found: ${contracts.first().contractNumber}-${contracts.first().contractModifier}")
             contracts.first()
         } else {
-            logger.info("Determining potential contract: ${contracts.size} Contracts Found : $contracts")
+            logger.debug("Determining potential contract: ${contracts.size} Contracts Found : $contracts")
             val maxAssets = contracts.map { it.assetCount }.max()
-            logger.info("Maximum Number of Assets found in the Contracts: $maxAssets")
+            logger.debug("Maximum Number of Assets found in the Contracts: $maxAssets")
+
             val contractsWithMaxAssets = contracts.filter { it.assetCount == maxAssets }
             if (contractsWithMaxAssets.size == 1) {
-                logger.info("Picking the contract with Maximum Assets: ${contractsWithMaxAssets.first()}")
+                logger.debug("Picking the contract with Maximum Assets: ${contractsWithMaxAssets.first()}")
                 contractsWithMaxAssets.first()
             } else {
-                logger.info("Looking for the highest Contract Number")
+                logger.debug("Looking for the highest Contract Number")
+
                 val highestContractNumber = contractsWithMaxAssets.map { it.contractNumber.toInt() }.max().toString()
                 val contractsWithHighestNumber = contractsWithMaxAssets.filter { it.contractNumber == highestContractNumber }
                 if (contractsWithHighestNumber.size == 1) {
-                    logger.info("Chosen Contract: ${contractsWithHighestNumber.first()}")
+                    logger.debug("Chosen Contract: ${contractsWithHighestNumber.first()}")
+
                     contractsWithHighestNumber.first()
                 } else {
-                    logger.info("Looking at Contract Modifier")
+                    logger.debug("Looking at Contract Modifier")
+
                     try {
                         val contractsWithModifiers = contractsWithHighestNumber.map {
                             val m = it.contractModifier.substring(1).toInt()
                             it.copy(modifierValue = m)
                         }
                         val chosenOne = contractsWithModifiers.maxBy { it.modifierValue!! }
-                        logger.info("Chosen Contract based on Contract Modifier: $chosenOne")
+                        logger.debug("Chosen Contract based on Contract Modifier: $chosenOne")
+
                         chosenOne
                     } catch (e: Exception) {
                         logger.error("Exception Processing Contract Modifier as Number {}", e.message)

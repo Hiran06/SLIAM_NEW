@@ -1,7 +1,7 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 
-import { CloseCircleOutlined, InboxOutlined } from '@ant-design/icons';
+import { InboxOutlined } from '@ant-design/icons';
 import {
   UploadProps,
   message,
@@ -15,9 +15,7 @@ import {
   Tag,
   Tooltip,
   Input,
-  Steps,
   notification,
-  Divider,
   Alert,
   Empty,
 } from 'antd';
@@ -25,25 +23,35 @@ import type { ColumnsType } from 'antd/es/table';
 import Dragger from 'antd/lib/upload/Dragger';
 import { useQueryClient, useQuery, useMutation } from 'react-query';
 
+import './SliamUploader.scss';
+
+import SearchFilterDropDown from './SearchFilterDropDown';
+import StatusColum from './StatusColumn';
+import Uploader from './Uploader';
 import CSVService from '../../../APIServices/CSVService';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
+import { SliamUploaderConstants } from '../../../utils/constants';
 import {
   convertDate,
+  convertDateToNumber,
   convertMillisecondsToDHMS,
 } from '../../../utils/ConvertDate';
+import {
+  fileDownloadErrorCodes,
+  sliamUploaderFileType,
+} from '../../../utils/helpers';
+import type { NotificationType } from '../../../utils/types';
 
 interface Props {
   sliam?: boolean;
   tab: string;
 }
 
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
-
 const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   const { auth } = useAuth();
-  const [uploadFileType, setUploadFileType] = useState('customer-site-import');
+  const [uploadFileType, setUploadFileType] = useState('service-coverage');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
   const [filters, setFilters] = useState<any>('');
@@ -67,9 +75,13 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   const [enableSyncButton, setEnableSyncButton] = useState(true);
   const [requestId, setRequestId] = useState<any>('');
   const [uploadFileTypeTitle, setUploadFileTypeTitle] =
-    useState('Customer Site Data');
+    useState('Coverage Map');
 
   const [inProgress, setInProgress] = useState(false);
+  const [uploadSuccess, setUploadSuccess] = useState<boolean | null>(null);
+
+  const [invalidateLatestUploads, setInvalidateLatestUploads] = useState(false);
+
   const { Search } = Input;
   const { Option } = Select;
 
@@ -102,40 +114,27 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         link.remove();
         openNotificationWithIcon('success', 'Success', 'Download successful.');
       })
-      .catch((error) => {
-        openNotificationWithIcon(
-          'error',
-          'Error',
-          'Download failed, some files may be archived and not available for download anymore.'
-        );
-        console.log(error, 'error');
+      .catch(async (err) => {
+        const errorResponse = await err.response?.data?.text();
+        const fileType = sliamUploaderFileType(log.fileType);
+        if (errorResponse) {
+          const errorMessage = fileDownloadErrorCodes(
+            JSON.parse(errorResponse)?.code
+          );
+          openNotificationWithIcon(
+            'error',
+            `${fileType} summary file error`,
+            errorMessage
+          );
+        } else {
+          openNotificationWithIcon(
+            'error',
+            `${fileType} summary file error`,
+            'An error occurred while downloading the file.'
+          );
+        }
       });
   };
-
-  const searchFields = [
-    { id: 'progressStatus', value: 'Progress Status' },
-    { id: 'fileType', value: 'File Type' },
-    // { id: 'srcFile', value: 'File' },
-  ];
-
-  const [statusDropdowns, setStatusDropdowns] = useState([
-    { id: 'FilePersisted', value: 'Accepted' },
-    { id: 'NonStarted', value: 'Non Started' },
-    { id: 'InProgress', value: 'In Progress' },
-    { id: 'InProcessQueue', value: 'In Queue' },
-    { id: 'Completed', value: 'Completed' },
-    { id: 'Aborted', value: 'Aborted' },
-    { id: 'Paused', value: 'Paused' },
-  ]);
-
-  const [typeDropdowns, setTypeDropdowns] = useState([
-    { id: 'customer_site', value: 'Customer Site' },
-    { id: 'asset_ib_extract', value: 'Asset IB Extract' },
-    { id: 'service_contract', value: 'Service Contract' },
-    { id: 'asset_geotag_scan', value: 'Asset GeoTag Scan' },
-    { id: 'AssetClassServiceMap', value: 'Asset Class Service Map' },
-    { id: 'auto_rule_job', value: 'Auto Rule Job' },
-  ]);
 
   const {
     data: recentUploads,
@@ -146,6 +145,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     CSVService.getUploadLogs(page, pageSize, filters)
   );
 
+  const tableRefresh = () => {
+    setInvalidateLatestUploads(!invalidateLatestUploads);
+    refetchRecentUploads();
+  };
+
   const props: UploadProps = {
     name: 'file',
     multiple: false,
@@ -154,8 +158,13 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     // action: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
     customRequest: (options: any) => {
       const formData = new FormData();
-      formData.append('file', options.file);
+      formData.append(
+        'file',
+        new Blob([options.file], { type: 'text/csv' }),
+        options.file.name
+      );
       setInProgress(true);
+      setUploadSuccess(null);
       axiosPrivate({
         method: 'POST',
         url: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
@@ -163,19 +172,22 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       })
         .then((res) => {
           options.onSuccess(res, options.file);
+          setUploadSuccess(true);
           setRequestId(res.data.logId);
           queryClient.invalidateQueries('uploads');
           setInProgress(false);
         })
         .catch((err) => {
+          setUploadSuccess(false);
           options.onError(err, options.file);
+          setInProgress(false);
         });
     },
     onChange(info) {
       const { status } = info.file;
-      if (status !== 'uploading') {
+      /* if (status !== 'uploading') {
         console.log(info.file, info.fileList, 'uploading');
-      }
+      } */
       if (status === 'done') {
         message.success(`${info.file.name} file uploaded successfully.`);
         refetchRecentUploads();
@@ -194,35 +206,38 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   useEffect(() => {
     switch (currentStep) {
       case 0:
+        setUploadFileTypeTitle('Coverage Map');
+        setUploadFileType('service-coverage');
+        break;
+      case 1:
+        setUploadFileTypeTitle('Customer Service Map');
+        setUploadFileType('asset-class-service-mapping');
+        break;
+      case 2:
         setUploadFileTypeTitle('Customer Site Data');
         setUploadFileType('customer-site-import');
         break;
-      case 1:
+      case 3:
         setUploadFileTypeTitle('Asset IB Extract');
         setUploadFileType('asset-install-base');
         break;
-      case 2:
+      case 4:
         setUploadFileTypeTitle('Asset GeoTag Scan');
         setUploadFileType('asset-geotag-scan');
         break;
-      case 3:
+      case 5:
         setUploadFileTypeTitle('CFS/MCN Data Extract');
         setUploadFileType('mcn-data-extract');
         break;
-      case 4:
+      case 6:
         setEnableSyncButton(false);
         break;
       default:
-        setUploadFileTypeTitle('Customer Site Data');
-        setUploadFileType('customer-site-import');
+        setUploadFileTypeTitle('Coverage Map');
+        setUploadFileType('service-coverage');
         break;
     }
   }, [currentStep]);
-
-  const convertDateToNumber = (d: string) => {
-    const p = d.split('/');
-    return +(p[2] + p[1] + p[0]);
-  };
 
   const columnsUploads: ColumnsType<LogType> = [
     {
@@ -230,60 +245,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       dataIndex: 'progressStatus',
       key: 'progressStatus',
       render: (_, record) => {
-        let color = 'green';
-        let text;
-        if (record.progressStatus === 'FilePersisted') {
-          color = 'slateBlue';
-          text = 'Accepted';
-        }
-        if (record.progressStatus === 'NonStarted') {
-          color = 'darkGray';
-          text = 'Not Started';
-        }
-        if (record.progressStatus === 'InProgress') {
-          color = 'gold';
-          text = 'In Progress';
-        }
-        if (record.progressStatus === 'InProcessQueue') {
-          color = 'blue';
-          text = 'In Queue';
-        }
-        if (record.progressStatus === 'Completed') {
-          color = 'green';
-          text = 'Completed';
-        }
-        if (record.progressStatus === 'Aborted') {
-          color = 'red';
-          text = 'Aborted';
-        }
-        if (record.progressStatus === 'Failed') {
-          return (
-            <>
-              {' '}
-              <Tooltip title={record?.remark}>
-                <Tag color="red" icon={<CloseCircleOutlined />}>
-                  Failed
-                </Tag>
-                {record.failedCount > 0 && (
-                  <Tag color="red">Failed with Errors</Tag>
-                )}
-              </Tooltip>
-            </>
-          );
-        }
-        if (record.progressStatus === 'Paused') {
-          color = 'orange';
-          text = 'Paused';
-        }
-        return (
-          <>
-            {' '}
-            <Tag color={color}>{text}</Tag>
-            {record.failedCount > 0 && (
-              <Tag color="red">{text} with Errors</Tag>
-            )}
-          </>
-        );
+        return <StatusColum record={record} />;
       },
     },
     {
@@ -291,7 +253,6 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       dataIndex: 'srcFile',
       key: 'srcFile',
     },
-
     {
       title: 'Success Count',
       dataIndex: 'successCount',
@@ -334,32 +295,13 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       dataIndex: 'fileType',
       key: 'fileType',
       render: (_, { fileType }) => {
-        if (fileType === 'service_contract') {
-          return 'Service Contract';
-        }
-        if (fileType === 'asset_ib_extract') {
-          return 'Asset IB Extract';
-        }
-        if (fileType === 'asset_geotag_scan') {
-          return 'Asset GeoTag Scan';
-        }
-        if (fileType === 'customer_site') {
-          return 'Customer Site';
-        }
-        if (fileType === 'AssetClassServiceMap') {
-          return 'Asset Class Service Map';
-        }
-        if (fileType === 'auto_rule_job') {
-          return 'Auto Rule Job';
-        }
-        return fileType;
+        return sliamUploaderFileType(fileType);
       },
     },
     {
       title: 'Uploaded',
       dataIndex: 'uploadedAt',
       key: 'uploadedAt',
-      responsive: ['xxl'],
       sortDirections: ['descend', 'ascend'],
       render: (time) => {
         return convertDate(time);
@@ -371,7 +313,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       title: 'Execution Summary',
       key: 'action',
       render: (_, record) => {
-        if (record.progressStatus === 'Completed' && record.summaryFile) {
+        if (
+          (record.progressStatus === SliamUploaderConstants.STATUS.COMPLETED ||
+            record.progressStatus === SliamUploaderConstants.STATUS.FAILED) &&
+          record.summaryFile
+        ) {
           return (
             <Space size="middle">
               <Button
@@ -398,7 +344,10 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
 
   const setSearchTerms = (value: string) => {
     setSearchFieldSub(value);
-    if (searchField === 'progressStatus' || searchField === 'fileType') {
+    if (
+      searchField === SliamUploaderConstants.PROGRESS_STATUS ||
+      searchField === SliamUploaderConstants.FILE_TYPE
+    ) {
       setFilters(`${searchField}=${value}`);
     } else {
       setFilters(``);
@@ -406,7 +355,10 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   };
 
   const setMainSearchTerms = (value: string) => {
-    if (searchField === 'progressStatus' || searchField === 'fileType') {
+    if (
+      searchField === SliamUploaderConstants.PROGRESS_STATUS ||
+      searchField === SliamUploaderConstants.FILE_TYPE
+    ) {
       setFilters(value);
     }
     setSearchField(value);
@@ -416,7 +368,10 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   };
 
   useEffect(() => {
-    if (searchField === 'progressStatus' || searchField === 'fileType') {
+    if (
+      searchField === SliamUploaderConstants.PROGRESS_STATUS ||
+      searchField === SliamUploaderConstants.FILE_TYPE
+    ) {
       setIsSubField(true);
       setSearchFieldSub('Select Field');
       setDisableSearch(true);
@@ -431,93 +386,16 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   }, [searchField]);
 
   const next = () => {
+    setUploadSuccess(null);
     setCurrentStep(currentStep + 1);
   };
 
   const prev = () => {
+    setUploadSuccess(null);
     setCurrentStep(currentStep - 1);
   };
 
-  const selectBefore = (
-    <div>
-      <Select
-        defaultValue="Select Field"
-        placeholder="Select Field"
-        value={searchField}
-        onChange={(e) => setMainSearchTerms(e)}
-        style={{ width: 200 }}
-        getPopupContainer={(trigger) => trigger.parentElement}
-      >
-        {searchFields?.map((item) => {
-          return (
-            <Option key={item.id} value={item.id}>
-              {item.value}
-            </Option>
-          );
-        })}
-      </Select>
-      {searchField === 'progressStatus' && (
-        <>
-          <Select
-            defaultValue="Select Field"
-            placeholder="Select Field"
-            value={searchFieldSub}
-            onChange={(e) => setSearchTerms(e)}
-            style={{ width: 200 }}
-            getPopupContainer={(trigger) => trigger.parentElement}
-          >
-            {statusDropdowns?.map((item) => {
-              return (
-                <Option key={item.id} value={item.id}>
-                  {item.value}
-                </Option>
-              );
-            })}
-          </Select>
-        </>
-      )}
-      {searchField === 'fileType' && (
-        <>
-          <Select
-            defaultValue="Select Field"
-            placeholder="Select Field"
-            value={searchFieldSub}
-            onChange={(e) => setSearchTerms(e)}
-            style={{ width: 200 }}
-          >
-            {typeDropdowns?.map((item) => {
-              return (
-                <Option key={item.id} value={item.id}>
-                  {item.value}
-                </Option>
-              );
-            })}
-          </Select>
-        </>
-      )}
-      {searchField === 'progressStatus' || searchField === 'fileType' ? (
-        <Button
-          type="primary"
-          size="small"
-          className="clear-button"
-          onClick={() => {
-            setSearchValue('');
-            setFilters('');
-            setSearchField('Select Field');
-            setSearchFieldSub('Select Field');
-            setDisableSearch(false);
-            setPage(0);
-            setPageSize(5);
-          }}
-        >
-          Clear Filter
-          <CloseCircleOutlined />
-        </Button>
-      ) : null}
-    </div>
-  );
-
-  const handleSearch = (e: any) => {
+  const handleSearch = (e: string) => {
     const encodedValue = encodeURIComponent(e.trim());
     setPage(0);
     setPageSize(10);
@@ -529,21 +407,21 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     mutationFn: () => CSVService.processUploads(),
     onSuccess: (res) => {
       switch (res.data) {
-        case 'NoBatchJobToProcess':
+        case SliamUploaderConstants.NO_BATCH_JOB_TO_PROCESS:
           openNotificationWithIcon(
             'warning',
             'No files to process',
             'Please upload files to begin processing.'
           );
           break;
-        case 'BatchJobInProcess':
+        case SliamUploaderConstants.BATCH_JOB_IN_PROCESS:
           openNotificationWithIcon(
             'info',
             'Sync in progress',
             'Please wait for the current sync to finish.'
           );
           break;
-        case 'BatchJobInPipeline':
+        case SliamUploaderConstants.BATCH_JOB_IN_PIPLINE:
           openNotificationWithIcon(
             'info',
             'Batch added to pipeline',
@@ -558,7 +436,6 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           );
           break;
       }
-
       queryClient.clear();
     },
     onError: () => {
@@ -570,9 +447,16 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     },
   });
 
-  const onChange = (value: number) => {
-    setCurrentStep(value);
+  const clearSearchFilter = () => {
+    setSearchValue('');
+    setFilters('');
+    setSearchField('Select Field');
+    setSearchFieldSub('Select Field');
+    setDisableSearch(false);
+    setPage(0);
+    setPageSize(5);
   };
+
   return (
     <>
       {contextHolder}
@@ -589,6 +473,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
                   disabled={inProgress}
                   onClick={() => {
                     processUploads.mutate();
+                    setInvalidateLatestUploads(false);
                   }}
                 >
                   Sync Data
@@ -596,89 +481,45 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               </Tooltip>
             }
           >
-            <>
-              <div className="alert-download">
-                <Alert
-                  message="Files will be processed in the background once 'Sync Data' button has been clicked. You can view the status updates in the uploads table."
-                  type="info"
-                  showIcon
-                />
-                <br />
-              </div>
-
-              <Steps
-                current={currentStep}
-                size="small"
-                direction="vertical"
-                onChange={onChange}
-                items={[
-                  {
-                    title: 'Customer Site Data',
-                    disabled: inProgress,
-                  },
-                  {
-                    title: 'Base Asset',
-                    disabled: inProgress,
-                  },
-                  {
-                    title: 'Geo Tag Data',
-                    disabled: inProgress,
-                  },
-                  {
-                    title: 'CFS/MCN Data Extract',
-                    disabled: inProgress,
-                  },
-                ]}
+            <div className="alert-download">
+              <Alert
+                message="Files will be processed in the background once 'Sync Data' button has been clicked. You can view the status updates in the uploads table."
+                type="info"
+                showIcon
               />
-              <div
-                className={`flex ${
-                  currentStep === 0 ? 'justify-end' : 'justify-between'
-                } `}
-              >
-                {currentStep > 0 && (
-                  <Button
-                    type="default"
-                    loading={inProgress}
-                    style={{ margin: '0 8px' }}
-                    onClick={() => prev()}
-                  >
-                    Previous
-                  </Button>
-                )}
-                {currentStep >= 0 && currentStep < 3 ? (
-                  <Button
-                    type="primary"
-                    loading={inProgress}
-                    onClick={() => next()}
-                  >
-                    Next
-                  </Button>
-                ) : null}
-              </div>
-            </>
-            <Divider />
+              <br />
+            </div>
+
+            <Uploader
+              currentStep={currentStep}
+              inProgress={inProgress}
+              next={next}
+              prev={prev}
+              uploadSuccess={uploadSuccess}
+              downloadSummaryFile={downloadSummaryFile}
+              openNotificationWithIcon={openNotificationWithIcon}
+              invalidateLatestUploads={invalidateLatestUploads}
+              dragable={
+                <>
+                  <Dragger {...props} height={160} disabled={inProgress}>
+                    <p className="ant-upload-drag-icon !mb-3">
+                      <InboxOutlined />
+                    </p>
+                    <p className="ant-upload-text !text-sm">
+                      <span className="font-semibold">
+                        {uploadFileTypeTitle}
+                      </span>
+                      <br />
+                      Click or drag file to this area to upload
+                    </p>
+                    <p className="ant-upload-hint !text-sm">
+                      Support for a single upload.
+                    </p>
+                  </Dragger>
+                </>
+              }
+            />
             <br />
-            <>
-              <h3
-                style={{
-                  textAlign: 'center',
-                  marginTop: '1rem',
-                  textTransform: 'capitalize',
-                }}
-              >
-                Upload {uploadFileTypeTitle}
-              </h3>
-              <Dragger {...props} height={200} disabled={inProgress}>
-                <p className="ant-upload-drag-icon">
-                  <InboxOutlined />
-                </p>
-                <p className="ant-upload-text">
-                  Click or drag file to this area to upload{' '}
-                  {uploadFileTypeTitle}
-                </p>
-                <p className="ant-upload-hint">Support for a single upload.</p>
-              </Dragger>
-            </>
           </Card>
         </Col>
         <Col md={24} lg={24} xl={17}>
@@ -686,14 +527,26 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             title="Uploads"
             style={{ marginBottom: 22 }}
             extra={
-              <Button type="primary" onClick={() => refetchRecentUploads()}>
+              <Button
+                type="primary"
+                loading={isLoading}
+                onClick={() => tableRefresh()}
+              >
                 Refresh
               </Button>
             }
           >
             <div className="search-bar">
               <Search
-                addonBefore={selectBefore}
+                addonBefore={
+                  <SearchFilterDropDown
+                    searchField={searchField}
+                    searchFieldSub={searchFieldSub}
+                    setSearchTerms={setSearchTerms}
+                    setMainSearchTerms={setMainSearchTerms}
+                    clearSearchFilter={clearSearchFilter}
+                  />
+                }
                 placeholder="Search"
                 enterButton="Search"
                 size="large"

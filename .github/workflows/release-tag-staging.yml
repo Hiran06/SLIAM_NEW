@@ -1,0 +1,47 @@
+---
+    name: Release Tag
+    
+    # yamllint disable-line rule:truthy
+    on:
+      push:
+        branches:
+          - Staging
+    
+    jobs:
+      release-tag:
+        name: Release tag
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+            with:
+              fetch-depth: 0
+          # yamllint disable rule:line-length
+          - run: |
+              # Fetch the latest tag from Git
+              CURRENT_VERSION=$(git describe --tags `git rev-list --tags --max-count=1`)
+              # Check if there are any tags
+              if [ -z "$CURRENT_VERSION" ]; then
+                  echo "No tags found in the repository!"
+                  exit 1
+              fi
+
+              echo "Current version: $CURRENT_VERSION"
+
+              # Extract the major, minor, and patch components from the version
+              MAJOR=$(echo $CURRENT_VERSION | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+)-SNAPSHOT$/\1/')
+              MINOR=$(echo $CURRENT_VERSION | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+)-SNAPSHOT$/\2/')
+              PATCH=$(echo $CURRENT_VERSION | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+)-SNAPSHOT$/\3/')
+
+              # Increment the minor version
+              NEW_MINOR=$((MINOR + 1))
+
+              # Construct the new version
+              NEW_VERSION="$MAJOR.$NEW_MINOR.$PATCH-SNAPSHOT"
+
+              # Output the new version
+              echo "New version: $NEW_VERSION"
+
+              git config user.email R3-Professional-Services@users.noreply.github.com
+              git config user.name 'CI Bot'
+              git tag -m 'Automatic Release' $NEW_VERSION
+              git push origin $NEW_VERSION

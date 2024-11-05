@@ -222,7 +222,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
-      responsive: ['lg'],
       render: (text, record) => {
         // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
         if (record.contracts?.length! >= 1) {

@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Divider, Form, Input, notification } from 'antd';
-import Cookies from 'js-cookie';
+import { Button, Form, Input, notification } from 'antd';
 import jwt from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
 
 import AuthServices from '../../APIServices/AuthServices';
-import Logo from '../../assets/images/ncr-black-logo.svg';
 import smallLogo from '../../assets/images/ncr-green-logo-small.png';
+import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
 import { useClient } from '../../Context/ClientContextProvider';
 import useAuth from '../../hooks/useAuth';
@@ -112,12 +111,12 @@ const Login = () => {
   return (
     <div className="login-page" data-testid="login-page">
       <div className="logo">
-        <img src={Logo} alt="NCR Logo" className="w-[8rem]" />
+        <img src={Logo} alt="NCR Logo" className="w-auto h-16" />
       </div>
 
       <div className="container">
         <div className="form">
-          <h1 className="text-2xl font-bold mb-4 text-center">
+          <h1 className="text-xl text-ncr-brand-dark-teal font-bold mb-4 text-center">
             Welcome to SLiAM
           </h1>
           <p
@@ -130,7 +129,9 @@ const Login = () => {
           <Form name="basic" autoComplete="off" onFinish={handleSubmit}>
             <Input
               placeholder="Your username"
-              prefix={<UserOutlined className="text-ncr-darker" />}
+              prefix={
+                <UserOutlined className="text-ncr-brand-dark-teal font-bold" />
+              }
               size="large"
               status={isError ? 'error' : ''}
               value={username}
@@ -141,7 +142,9 @@ const Login = () => {
 
             <Input.Password
               placeholder="Your password"
-              prefix={<LockOutlined className="text-ncr-darker" />}
+              prefix={
+                <LockOutlined className="text-ncr-brand-dark-teal font-bold" />
+              }
               size="large"
               status={isError ? 'error' : ''}
               value={password}
@@ -161,7 +164,7 @@ const Login = () => {
           </Form>
         </div>
       </div>
-      <div className="banner-container">
+      {/* <div className="banner-container">
         <img src={smallLogo} alt="" className="logo-banner" />
         <div className="banner-content">
           <h1>Transform, connect and run your technology platform.</h1>
@@ -170,7 +173,7 @@ const Login = () => {
             improving the overall experience for your entire operation.
           </h2>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };

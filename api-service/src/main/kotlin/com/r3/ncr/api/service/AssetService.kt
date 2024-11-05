@@ -1,16 +1,34 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.client.dto.*
+import com.r3.ncr.api.client.dto.AssetDataWrapper
+import com.r3.ncr.api.client.dto.toAssetData
+import com.r3.ncr.api.client.dto.toAssetDto
+import com.r3.ncr.api.client.dto.toAssetHistoryDto
+import com.r3.ncr.api.client.dto.toAssetUpdateData
+import com.r3.ncr.api.client.dto.toContractDto
+import com.r3.ncr.api.client.dto.toDto
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.isNullOrEmpty
-import com.r3.ncr.api.health.LogExecutionTime
-import com.r3.ncr.api.model.*
-import com.r3.ncr.api.model.enum.SiteStatus
-import com.r3.ncr.api.repository.*
+import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.AssetClassServiceMap
+import com.r3.ncr.api.model.Entitlement
+import com.r3.ncr.api.model.Site
+import com.r3.ncr.api.repository.AssetClassServiceMapRepository
+import com.r3.ncr.api.repository.AssetRepository
+import com.r3.ncr.api.repository.ContractAssetsRepository
+import com.r3.ncr.api.repository.ContractRepository
+import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.EntitlementRepository
+import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
-import com.r3.ncr.cordapp.flows.asset.*
+import com.r3.ncr.cordapp.flows.asset.AcceptAssetProposalFlow
+import com.r3.ncr.cordapp.flows.asset.AssetIssueUpdateFlow
+import com.r3.ncr.cordapp.flows.asset.ProposeAssetIssuanceFlow
+import com.r3.ncr.cordapp.flows.asset.ProposeAssetRetireFlow
+import com.r3.ncr.cordapp.flows.asset.ProposeAssetUpdateFlow
+import com.r3.ncr.cordapp.flows.asset.RejectAssetProposalFlow
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
 import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
@@ -73,7 +91,7 @@ interface AssetService {
 
     fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap>
 
-    fun getConsolidatedServicesByAssetIds(assetIds: List<String>): List<String>
+    fun getConsolidatedServicesByAssetItemInstances(itemInstances: List<String>): List<String>
 
     fun refreshContractAssetAndServices(contractId: String, itemInstances: Set<String>, updatedBy: String)
 }
@@ -164,9 +182,12 @@ open class AssetServiceImpl(
     }
 
     override fun getAssetById(assetId: String): AssetDto {
+        val asset = assetRepository.findById(assetId).orElseThrow {
+            DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
+        }
         val nodeRpcConnection = getNodeRpcConnection()
         val flow: FlowHandle<FlowResult<AssetState?>> = nodeRpcConnection.proxy.startFlowDynamic(
-            AssetQueryFlows.GetAssetById::class.java, assetId
+            AssetQueryFlows.GetAssetByItemInstance::class.java, asset.itemInstance
         )
 
         val flowResult = flow.returnValue.getOrThrow()
@@ -435,6 +456,7 @@ open class AssetServiceImpl(
                 ).copy(contracts = contractUniqueIds)
             })
         val flowResult = flow.returnValue.get()
+        logger.info("onLedgerAssetCreateUpdate Flow Completed")
         val assetResponseList = flowResult.result
         if (!assetResponseList.isNullOrEmpty()) {
             val updatedOffLedgerAssets = mutableListOf<Asset>()
@@ -497,9 +519,12 @@ open class AssetServiceImpl(
     override fun listHistoryByAssetIdAndFilter(
         assetId: String, filterMap: Map<String, String>, pageable: Pageable
     ): Page<AssetHistoryDto> {
+        val asset = assetRepository.findById(assetId).orElseThrow {
+            DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
+        }
         val flow: FlowHandle<FlowResult<Vault.Page<AssetState>>> = ncrRpcConnection.proxy.startFlowDynamic(
             AssetQueryFlows.ListActivityHistoryByAsset::class.java,
-            assetId,
+            asset.itemInstance,
             filterMap,
             PageSpecification(pageNumber = pageable.pageNumber + 1, pageSize = pageable.pageSize)
         )
@@ -538,9 +563,9 @@ open class AssetServiceImpl(
         )
     }
 
-    override fun getConsolidatedServicesByAssetIds(assetIds: List<String>): List<String> {
+    override fun getConsolidatedServicesByAssetItemInstances(itemInstances: List<String>): List<String> {
         val flow: FlowHandle<FlowResult<List<String>>> = ncrRpcConnection.proxy.startFlowDynamic(
-            AssetQueryFlows.ConsolidateServiceByAssetIds::class.java, assetIds
+            AssetQueryFlows.ConsolidateServiceByAssetItemInstances::class.java, itemInstances
         )
         // Wait for the flow to complete
         val flowResult = flow.returnValue.getOrThrow()
@@ -1210,7 +1235,7 @@ class StubAssetService(
         )
     }
 
-    override fun getConsolidatedServicesByAssetIds(assetIds: List<String>): List<String> {
+    override fun getConsolidatedServicesByAssetItemInstances(itemInstances: List<String>): List<String> {
         TODO("Not yet implemented")
     }
 

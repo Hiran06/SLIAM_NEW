@@ -1,5 +1,5 @@
 footer {
-  background-color: #333;
+  background-color: transparent;
   .footer-container {
     display: flex;
     align-items: center;
@@ -7,7 +7,6 @@ footer {
     p {
       margin: 0;
       margin-left: 0.5rem;
-      color: #fff;
       margin-left: 0.5rem;
     }
     img {

@@ -37,8 +37,9 @@ module.exports = ({ env }) => {
           lessLoaderOptions: {
             lessOptions: {
               modifyVars: {
-                '@primary-color': '#54b948',
+                '@primary-color': '#004E42',
                 '@heading-color': '#0a0a0a',
+                '@menu-highlight-color': '#004E42',
               },
               javascriptEnabled: true,
             },

@@ -1,11 +1,6 @@
 import React, { useState } from 'react';
 
-import {
-  AppstoreOutlined,
-  MailOutlined,
-  SettingOutlined,
-} from '@ant-design/icons';
-import { Menu, Breadcrumb, Row, Col, MenuProps } from 'antd';
+import { Menu, Row, Col, MenuProps } from 'antd';
 import './NCRClientDashboard.scss';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 
@@ -16,7 +11,6 @@ import { useClient } from '../../../Context/ClientContextProvider';
 import * as ROUTES from '../../../Routes/Routes';
 
 const NCRClientDashboard: React.FC = () => {
-  const [current, setCurrent] = useState('mail');
   const customerID: string = window.location.pathname.split('/').slice(-2)[0];
   const location = useLocation();
   const { singleClient } = useClient();
@@ -94,12 +88,10 @@ const NCRClientDashboard: React.FC = () => {
         <div className="client-dashboard">
           <Row>
             <Col span={24} className="client-header" id="clientNav">
-              <span>
+              <span className="mb-8">
                 <h1 className="page-title">{singleClient?.customerName}</h1>
                 <h2>{singleClient?.customerNbr}</h2>
               </span>
-            </Col>
-            <Col span={24}>
               <Menu
                 mode="horizontal"
                 theme="light"

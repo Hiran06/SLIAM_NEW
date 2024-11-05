@@ -1,0 +1,11 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="Rubina Shaikh" id="017-drop-duplicate-indexes">
+        <!--since we already have an index customers_customer_nbr_key on CUSTOMERS table for unique customer_nbr,
+        we can drop the duplicate index customer_nbr_idx, customers_customer_nbr_key seems is not present in liquibase-->
+        <dropIndex indexName="customer_nbr_idx" tableName="CUSTOMERS"/>
+        <dropIndex indexName="assetservicem_asset_class_idx" tableName="ASSET_CLASS_SERVICE_MAP"/>
+    </changeSet>
+</databaseChangeLog>

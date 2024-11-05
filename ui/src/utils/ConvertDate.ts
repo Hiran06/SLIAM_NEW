@@ -51,3 +51,8 @@ export const convertMillisecondsToDHMS = (milliseconds: number): string => {
 
   return timeUnits.join(':') || '0 milliseconds';
 };
+
+export const convertDateToNumber = (d: string) => {
+  const p = d.split('/');
+  return +(p[2] + p[1] + p[0]);
+};

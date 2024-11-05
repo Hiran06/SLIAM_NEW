@@ -28,6 +28,12 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Cacheable(value = "assetsByItemInstance", cacheManager = "assetCacheManager", key = "#itemInstance")
     fun findByItemInstance(itemInstance: String): Asset?
 
+    // Used by StubContractService - NCR-1064
+    @Query("select u from Assets u inner join Contract_Assets ca on u.item_instance = :itemInstance " +
+            " and u.id = ca.asset_id and u.isactive = true" +
+            " and u.isdeleted = false", nativeQuery = true)
+    fun findAssetAndContractAssetsByItemInstance(itemInstance: String): Asset?
+
     fun findByProductIdAndSerialNbr(productId: String, serialNbr: String): Asset?
 
     @Query("from Asset u where u.isactive = true and u.isdeleted = false")
@@ -113,6 +119,13 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true
     )
     fun listAllAssetsWithContracts(): List<String>
+
+
+    @Query(value= """SELECT DISTINCT a.ID FROM Assets a
+        JOIN Customers c ON c.ID = a.CUSTOMER_ID
+        WHERE a.ASSET_CLASS = :assetClass AND c.CUSTOMER_NBR = :customer""",
+        nativeQuery = true)
+    fun findAssetIdByCustomerAndAssetClass(customer: String, assetClass: String): List<String>
 
     @Modifying
     @Transactional

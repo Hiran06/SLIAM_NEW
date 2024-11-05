@@ -2,15 +2,22 @@ package com.r3.ncr.cordapp.services.asset
 
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.states.asset.AssetProposalAction
+import com.r3.ncr.cordapp.states.asset.AssetProposalState
+import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
+import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.asset.AssetStatus
 import net.corda.core.node.AppServiceHub
 import net.corda.core.node.services.CordaService
 import net.corda.core.node.services.Vault
 import net.corda.core.node.services.queryBy
-import net.corda.core.node.services.vault.*
 import net.corda.core.node.services.vault.Builder.equal
 import net.corda.core.node.services.vault.Builder.`in`
+import net.corda.core.node.services.vault.PageSpecification
+import net.corda.core.node.services.vault.QueryCriteria
 import net.corda.core.node.services.vault.QueryCriteria.VaultCustomQueryCriteria
+import net.corda.core.node.services.vault.Sort
+import net.corda.core.node.services.vault.SortAttribute
 import net.corda.core.serialization.SingletonSerializeAsToken
 import java.util.*
 
@@ -18,9 +25,9 @@ import java.util.*
 @CordaService
 class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSerializeAsToken() {
 
-    fun getAssetStateById(assetId: String): AssetState? {
+    fun getAssetStateByItemInstanceNbr(itemInstanceNbr: String): AssetState? {
         val inputCriteria = VaultCustomQueryCriteria(
-            NcrSchemaV1.PersistentAsset::id.equal(UUID.fromString(assetId))
+            NcrSchemaV1.PersistentAsset::itemInstanceNbr.equal(itemInstanceNbr)
         )
 
         val unConsumedCriteria = QueryCriteria.VaultQueryCriteria(status = Vault.StateStatus.UNCONSUMED)
@@ -79,8 +86,8 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
             .singleOrNull()
     }
 
-    fun findAssetHistoryByAssetIdAndFilter(
-        assetId: String, filterMap: Map<String, String>, pageSpecification: PageSpecification
+    fun findAssetHistoryByAssetItemInstanceAndFilter(
+        itemInstance: String, filterMap: Map<String, String>, pageSpecification: PageSpecification
     ): Vault.Page<AssetState> {
         val includedStatus = filterMap["include"]
         val stateStatus = if (!includedStatus.isNullOrBlank()) {
@@ -94,7 +101,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         }
 
         var customQueryCriteria: QueryCriteria =
-            VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::id.equal(UUID.fromString(assetId)), stateStatus)
+            VaultCustomQueryCriteria(NcrSchemaV1.PersistentAsset::itemInstanceNbr.equal(itemInstance), stateStatus)
 
         val customerId = filterMap["customerId"]
         if (!customerId.isNullOrBlank()) {
@@ -324,13 +331,13 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         )
     }
 
-    fun consolidateServicesByAssetIds(
-        assetIds: List<UUID>, pageSpecification: PageSpecification
+    fun consolidateServicesByAssetItemInstances(
+        itemInstances: List<String>, pageSpecification: PageSpecification
     ): Vault.Page<AssetState> {
 
         return serviceHub.vaultService.queryBy(
             criteria = VaultCustomQueryCriteria(
-                NcrSchemaV1.PersistentAsset::id.`in`(assetIds)
+                NcrSchemaV1.PersistentAsset::itemInstanceNbr.`in`(itemInstances)
             ), paging = pageSpecification
         )
     }

@@ -46,13 +46,17 @@
         border-color: #389e0d;
       }
     }
-
     &.pending-card {
       &:hover {
         border-color: #d4b106;
       }
     }
     &.total-card {
+      &:hover {
+        @apply border-ncr-brand-gray-700;
+      }
+    }
+    &.updates-card {
       &:hover {
         border-color: #096dd9;
       }
@@ -78,5 +82,11 @@
     font-size: 1.2rem;
     margin-left: 1rem;
     padding: 0.5rem;
+  }
+}
+
+.customer-overview {
+  .ant-btn-lg {
+    @apply h-12;
   }
 }

@@ -1,47 +1,39 @@
 .client-dashboard {
   .client-header {
-    padding: 1rem;
-    border-radius: 5px;
-    background-color: #54b948;
-    box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+    @apply px-2 py-4 bg-ncr-brand-light-teal shadow-md rounded-md;
     margin-bottom: 1rem;
-
     h1 {
+      @apply pl-5 text-ncr-brand-dark-teal font-medium;
       margin-bottom: 0;
-      padding-left: 1rem;
-      color: #fff;
       min-height: 33px;
       display: inline-block;
     }
     h2 {
+      @apply text-sm font-light text-ncr-brand-dark-teal;
       margin-bottom: 0;
       padding-left: 1rem;
-      color: #99d9ac;
-      min-height: 33px;
       display: inline-block;
     }
   }
   .main-nav {
-    border-radius: 5px;
-    background-color: #54b948;
-    box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
+    @apply bg-transparent border-none;
+    //@apply bg-ncr-brand-light-teal shadow-md rounded-md;
     .ant-menu-item {
       &::after {
         bottom: 7px;
       }
       &:hover {
         &::after {
-          border-bottom-color: #fff !important;
-          border-bottom-width: 3px !important;
-          bottom: 7px;
+          @apply border-solid border-b border-ncr-brand-dark-teal;
         }
       }
       a {
-        color: #fff;
+        @apply text-ncr-brand-dark-teal;
+        transition: color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
         &.active {
           &::after {
             content: '';
-            border-bottom: 4px solid #fff;
+            @apply border-solid border-b border-ncr-brand-dark-teal;
             bottom: 7px;
             position: absolute;
             right: 20px;
@@ -50,7 +42,7 @@
           }
         }
         &:hover {
-          color: #fff;
+          @apply text-ncr-brand-dark-teal;
         }
       }
     }

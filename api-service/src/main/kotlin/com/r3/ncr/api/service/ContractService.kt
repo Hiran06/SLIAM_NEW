@@ -178,7 +178,9 @@ class ContractServiceImpl(
                         updatedAt = LocalDateTime.now()
                     )
                 )
+                logger.info("Contract: ${contract.contractNbr}-${contract.contractModifier} saved.")
                 updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)
+                logger.info("Contract: ${contract.contractNbr}-${contract.contractModifier} saved and processed" )
             }
 
             StatusCode.NOTHING_TO_UPDATE.code -> {
@@ -302,9 +304,9 @@ class StubContractService(
     private val contractHistoryMap: MutableMap<UUID, MutableList<ContractHistoryDto>> = HashMap()
 
     override fun getContractById(contractId: String): ContractDto {
-        val contract = contractRepository.findById(contractId).get()
+        val contract = contractRepository.findContractAssetsServicesByContractId(contractId)
         val assetIdItemInstanceMap =
-            assetRepository.findIdAndItemInstanceByIds(contract.assets.mapNotNull { it.assetId })
+            assetRepository.findIdAndItemInstanceByIds(contract!!.assets.mapNotNull { it.assetId })
                 .associateBy({ it[0] as String }, { it[1] as String })
         val updatedContractAssets = contract.assets.map { contractAssets ->
             contractAssets.copy(
@@ -315,9 +317,9 @@ class StubContractService(
     }
 
     override fun getContractByIdForAudit(contract: ContractDto): ContractDto {
-        val contract = contractRepository.findById(contract.id!!).get()
+        val contract = contractRepository.findContractAssetsServicesByContractId(contract.id!!)
         val assetIdItemInstanceMap =
-            assetRepository.findIdAndItemInstanceByIds(contract.assets.mapNotNull { it.assetId })
+            assetRepository.findIdAndItemInstanceByIds(contract!!.assets.mapNotNull { it.assetId })
                 .associateBy({ it[0] as String }, { it[1] as String })
         val updatedContractAssets = contract.assets.map { contractAssets ->
             contractAssets.copy(
@@ -350,7 +352,7 @@ class StubContractService(
 
         val contractId = contract.id ?: UUID.randomUUID().toString()
 
-        val oldContract = contractRepository.findByContractId(contractId)
+        val oldContract = contractRepository.findContractAssetsServicesByContractId(contractId)
         if (oldContract != null) {
             statusUpdated = contract.status != oldContract.status
             serviceUpdated =
@@ -400,7 +402,7 @@ class StubContractService(
         val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
         //Persist Asset entitlements and update the Active Contract if new active Contract discovered
         assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
-            var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!
+            var asset = assetRepository.findAssetAndContractAssetsByItemInstance(itemInstanceNbr)!!
             asset = asset.copy(
                 entitlements = entitlements,
                 updatedBy = contract.updatedBy,

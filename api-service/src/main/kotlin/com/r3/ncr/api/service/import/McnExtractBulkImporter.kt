@@ -60,13 +60,12 @@ open class McnExtractBulkImporter(
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
 
-        var currentInvalidContractId: String? = null
         var previousContractIdentifier: String? = null
         var currentContractIdentifier: String? = null
         val contractAssets = mutableSetOf<ContractAssets>()
         val contractEntitlements = mutableSetOf<Entitlement>()
         lateinit var customer: Customer
-        lateinit var contract: Contract
+        var contract: Contract? = null
         val assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>> = HashMap()
         val assetsProcessed: MutableSet<String> = mutableSetOf()
 
@@ -142,14 +141,11 @@ open class McnExtractBulkImporter(
                                 )
 
                                 currentContractIdentifier = "$contractNbr-$contractModifier"
-                                if ((currentInvalidContractId != currentContractIdentifier) && validateRecord(
-                                        contractRecord
-                                    )
-                                ) {
+                                if (validateRecord(contractRecord)) {
                                     if (previousContractIdentifier == null || previousContractIdentifier != currentContractIdentifier) {
                                         if (previousContractIdentifier != null) {
                                             persistContractAndCleanupContractSpace(
-                                                contractAssets, contractEntitlements, contract, assetEntitlementsMap
+                                                contractAssets, contractEntitlements, contract!!, assetEntitlementsMap
                                             )
                                         }
                                         previousContractIdentifier = currentContractIdentifier
@@ -176,8 +172,8 @@ open class McnExtractBulkImporter(
                                             fileId = fileId
                                         )
 
-                                        if (contract.customer!!.customerNbr != contractRecord.customerNbr) {
-                                            throw DataIntegrityViolationException("Customer mismatch: Existing - New[${contract.customer!!.customerNbr} - ${contractRecord.customerNbr}] ")
+                                        if (contract!!.customer!!.customerNbr != contractRecord.customerNbr) {
+                                            throw DataIntegrityViolationException("Customer mismatch: Existing - New[${contract!!.customer!!.customerNbr} - ${contractRecord.customerNbr}] ")
                                         }
                                     }
 
@@ -186,7 +182,7 @@ open class McnExtractBulkImporter(
                                     assetRepository.resetAutoUpdated(asset.id!!)
                                     asset.site?.let { assetSite ->
                                         if (assetSite.ncrSiteId != subLineInstalledSiteNbr) {
-                                            logger.warn("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than Site[$subLineInstalledSiteNbr] in MCN extract")
+                                            logger.debug("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than Site[$subLineInstalledSiteNbr] in MCN extract")
                                             executionSummary.append(" Info: Asset[${contractRecord.subLineItemInstanceNbr}]] existing InstalledSite(${assetSite.ncrSiteId}) differs $subLineInstalledSiteNbr")
                                         }
                                     }
@@ -221,7 +217,7 @@ open class McnExtractBulkImporter(
                                     )
 
                                     //Allow update to entitlements for an Asset of Active Contract provided asset is not marked as frozen OR Asset moved to any new Active Contract
-                                    if (contract.status == ContractStatus.ACTIVE && !asset.updateFrozen) {
+                                    if (contract!!.status == ContractStatus.ACTIVE && !asset.updateFrozen) {
                                         val entitlements = if (assetsProcessed.contains(asset.id)) {
                                             assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
                                                 ?: asset.entitlements
@@ -265,10 +261,6 @@ open class McnExtractBulkImporter(
 
                                     executionStatus = true
                                     successCount++
-                                } else {
-                                    executionSummary.append(" Record discarded as one of record for this Contract($currentContractIdentifier) failed")
-                                    currentInvalidContractId = currentContractIdentifier
-                                    failedCount++
                                 }
                                 val totalCount = successCount + failedCount
                                 if (totalCount % 200 == 0) {
@@ -282,9 +274,11 @@ open class McnExtractBulkImporter(
                                     logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
                             } catch (e: Exception) {
-                                currentInvalidContractId = currentContractIdentifier
                                 failedCount++
-                                executionSummary.append(e.formatMessage())
+                                executionSummary.append(
+                                    "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
+                                        ?: "")
+                                )
                                 logger.info("Record failed: Cause: " + e.formatMessage())
                             }
                             csvPrinter.printRecord(
@@ -299,9 +293,9 @@ open class McnExtractBulkImporter(
         }
 
         //To Process Last remaining Contract from the imported file
-        if (currentInvalidContractId != currentContractIdentifier) {
+        if(contract!=null) {
             persistContractAndCleanupContractSpace(
-                contractAssets, contractEntitlements, contract, assetEntitlementsMap
+                contractAssets, contractEntitlements, contract!!, assetEntitlementsMap
             )
         }
 

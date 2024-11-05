@@ -33,4 +33,6 @@
     <include file="db/014-service-coverages.xml" />
     <include file="db/015-service_coverage_weekdays.xml" />
     <include file="db/016-asset-services-raw.xml" />
+    <include file="db/004_1-assetclass_service_mapping-v2.xml"/>
+    <include file="db/017-drop-duplicate-indexes.xml"/>
 </databaseChangeLog>

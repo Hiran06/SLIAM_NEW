@@ -9,6 +9,7 @@
     "airbnb/hooks",
     "eslint:recommended",
     "plugin:react/recommended",
+    "plugin:import/typescript",
     "plugin:@typescript-eslint/recommended",
     "plugin:jest/recommended",
     "plugin:import/warnings",
@@ -52,9 +53,16 @@
         }
       }
     ],
+    "import/no-cycle": "off",
     "react/prop-types": [0, {}],
     "no-shadow": "off",
-    "@typescript-eslint/no-shadow": ["error"],
+    "@typescript-eslint/no-shadow": [
+      "error",
+      {
+        "hoist": "all",
+        "allow": ["example"]
+      }
+    ],
     "linebreak-style": "off",
     "no-use-before-define": "off",
     "consistent-return": "off",

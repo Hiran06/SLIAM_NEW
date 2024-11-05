@@ -20,6 +20,7 @@ interface FileUploadLogService {
     fun listFile(paramMap: Map<String, String>, pageable: Pageable): Page<FileUploadLog>
     fun loadFileAsResource(fileId: String):Resource?
     fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long, summaryChecksum: String)
+    fun getLatestUploadsForEachFileType(): List<FileUploadLog>
 
 }
 
@@ -32,6 +33,18 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
 
     override fun listFile(paramMap: Map<String, String>, pageable: Pageable): Page<FileUploadLog>{
         return fileUploadLogRepository.findAll(CriteriaSpecBuilderUtil.buildFileUploadLogSpecification(paramMap), pageable)
+    }
+
+    override fun getLatestUploadsForEachFileType(): List<FileUploadLog> {
+        val fileTypes = listOf(
+            FileType.customer_site,
+            FileType.asset_ib_extract,
+            FileType.asset_geotag_scan,
+            FileType.service_contract,
+            FileType.AssetClassServiceMap,
+            FileType.ServiceCoverage
+        )
+        return fileUploadLogRepository.findLatestUploadsForEachFileType(fileTypes)
     }
 
     override fun loadFileAsResource(fileId: String): Resource =

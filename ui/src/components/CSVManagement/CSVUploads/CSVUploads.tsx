@@ -27,12 +27,27 @@ import {
   convertDate,
   convertMillisecondsToDHMS,
 } from '../../../utils/ConvertDate';
+import {
+  fileDownloadErrorCodes,
+  sliamUploaderFileType,
+} from '../../../utils/helpers';
 
 interface UploaderProps {
   tab?: string;
 }
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
+const openNotificationWithIcon = (
+  type: NotificationType,
+  title: string,
+  description: string
+) => {
+  notification[type]({
+    message: title,
+    description,
+    duration: 20,
+  });
+};
 
 const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const [uploadFileType, setUploadFileType] = React.useState('Select Field');
@@ -45,25 +60,13 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const [filters, setFilters] = useState<any>('');
   const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
-  const [api, contextHolder] = notification.useNotification();
+
   const [isSubField, setIsSubField] = useState(false);
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const { Search } = Input;
   const { Option } = Select;
-
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-      duration: 20,
-    });
-  };
 
   const downloadSummaryFile = (log: LogType, fileName: string) => {
     axiosPrivate({
@@ -83,13 +86,25 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
         link.remove();
         openNotificationWithIcon('success', 'Success', 'Download successful.');
       })
-      .catch((error) => {
-        openNotificationWithIcon(
-          'error',
-          'Error',
-          'Download failed, some files may be archived and not available for download anymore.'
-        );
-        console.log(error, 'error');
+      .catch(async (error) => {
+        const errorResponse = await error.response?.data?.text();
+        const fileType = sliamUploaderFileType(log.fileType);
+        if (errorResponse) {
+          const errorMessage = fileDownloadErrorCodes(
+            JSON.parse(errorResponse)?.code
+          );
+          openNotificationWithIcon(
+            'error',
+            `${fileType} summary file error`,
+            errorMessage
+          );
+        } else {
+          openNotificationWithIcon(
+            'error',
+            `${fileType} summary file error`,
+            'An error occurred while downloading the file.'
+          );
+        }
       });
   };
 
@@ -109,11 +124,12 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   ]);
 
   const [typeDropdowns, setTypeDropdowns] = useState([
+    { id: 'ServiceCoverage', value: 'Coverage Map' },
+    { id: 'AssetClassServiceMap', value: 'Asset Class Service Map' },
     { id: 'customer_site', value: 'Customer Site' },
     { id: 'asset_ib_extract', value: 'Asset IB Extract' },
     { id: 'service_contract', value: 'Service Contract' },
     { id: 'asset_geotag_scan', value: 'Asset GeoTag Scan' },
-    { id: 'AssetClassServiceMap', value: 'Asset Class Service Map' },
   ]);
 
   const props: UploadProps = {
@@ -184,13 +200,25 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
         link.remove();
         openNotificationWithIcon('success', 'Success', 'Download successful.');
       })
-      .catch((error) => {
-        openNotificationWithIcon(
-          'error',
-          'Error',
-          'Download failed, some files may be archived and not available for download anymore.'
-        );
-        console.log(error, 'error');
+      .catch(async (error) => {
+        const errorResponse = await error.response?.data?.text();
+        const fileType = sliamUploaderFileType(log.fileType);
+        if (errorResponse) {
+          const errorMessage = fileDownloadErrorCodes(
+            JSON.parse(errorResponse)?.code
+          );
+          openNotificationWithIcon(
+            'error',
+            `${fileType} source file error`,
+            errorMessage
+          );
+        } else {
+          openNotificationWithIcon(
+            'error',
+            `${fileType} source file error`,
+            'An error occurred while downloading the file.'
+          );
+        }
       });
   };
 
@@ -225,6 +253,10 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
         if (record.progressStatus === 'Aborted') {
           color = 'red';
           text = 'Aborted';
+        }
+        if (record.progressStatus === 'Failed') {
+          color = 'red';
+          text = 'Failed';
         }
         if (record.progressStatus === 'Paused') {
           color = 'orange';
@@ -323,7 +355,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       title: 'Source File',
       key: 'action',
       render: (_, record) => {
-        if (record.progressStatus === 'Completed') {
+        if (record.progressStatus === 'Completed' && record.srcCheckSum) {
           return (
             <Button
               size="small"
@@ -342,7 +374,11 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       title: 'Execution Summary',
       key: 'action',
       render: (_, record) => {
-        if (record.progressStatus === 'Completed') {
+        if (
+          (record.progressStatus === 'Completed' ||
+            record.progressStatus === 'Failed') &&
+          record.summaryCheckSum
+        ) {
           return (
             <Button
               size="small"
@@ -486,7 +522,6 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
 
   return (
     <>
-      {contextHolder}
       <Row gutter={20}>
         <Col xl={24}>
           <Card
@@ -528,8 +563,6 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
                 total: Number(recentUploads?.headers['x-total-count']),
                 pageSizeOptions: ['10', '20', '50', '100'],
                 showSizeChanger: true,
-                hideOnSinglePage:
-                  Number(recentUploads?.headers['x-total-count']) <= pageSize,
               }}
             />
           </Card>

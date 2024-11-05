@@ -3,13 +3,13 @@ package com.r3.ncr.api.service.import
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.extensions.ValidationRule
+import com.r3.ncr.api.extensions.StringValidity
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.CustomerRepository
+import com.r3.ncr.api.repository.ServiceCoverageRepository
 import com.r3.ncr.api.service.import.AssetClassServiceMapBulkImporter.AssetClassServiceMapHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import org.apache.commons.csv.CSVFormat
@@ -26,7 +26,9 @@ import java.time.LocalDateTime
 
 @Component
 class AssetClassServiceMapBulkImporter(
-    private val assetClassServiceMapRepository: AssetClassServiceMapRepository
+    private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
+    private val assetRepository: AssetRepository,
+    private val coverageRepository: ServiceCoverageRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -34,9 +36,25 @@ class AssetClassServiceMapBulkImporter(
         AssetClass, ServiceID, ServiceDescription, AnnualRate, Coverage, CustomerNbr
     }
 
+    private var coverageSet = mutableSetOf<String>()
+
+    private var isValidCoverageCode = false
+
     override fun processImportFile(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String
     ): ImportExecutionResponse {
+        val recordCount = assetClassServiceMapRepository.count()
+
+        if(recordCount == 0L){
+            return processFreshImport(modifiedBy, importFile, summaryFile)
+        }else{
+            return processUpdateImport(modifiedBy, importFile, summaryFile)
+        }
+    }
+
+    private fun processFreshImport(
+        modifiedBy: String, importFile: File, summaryFile: File
+    ): ImportExecutionResponse{
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
@@ -63,24 +81,25 @@ class AssetClassServiceMapBulkImporter(
                                 val customerNbr = csvRecord.get(CustomerNbr)
 
                                 if (validateRecord(csvRecord)) {
-                                    var assetClassServiceMap =
+                                    var customerClassServiceRecord =
                                         assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceId(
                                             customerNbr, assetClass, serviceID
                                         )
-                                    if (assetClassServiceMap == null) {
-                                        assetClassServiceMap = AssetClassServiceMap(
+                                    if (customerClassServiceRecord == null) {
+                                        customerClassServiceRecord = AssetClassServiceMap(
                                             customerNbr = customerNbr,
                                             assetClass = assetClass,
                                             serviceId = serviceID,
                                             serviceDescription = serviceDesc,
                                             annualRate = annualRate,
                                             coverage = coverage,
+                                            isProcessed = true,
                                             createdBy = modifiedBy,
                                             createdAt = LocalDateTime.now(),
                                             updatedAt = LocalDateTime.now(),
                                             updatedBy = modifiedBy
                                         )
-                                        assetClassServiceMapRepository.save(assetClassServiceMap)
+                                        assetClassServiceMapRepository.save(customerClassServiceRecord)
                                     }
                                     executionStatus = true
                                     successCount++
@@ -90,7 +109,7 @@ class AssetClassServiceMapBulkImporter(
                             } catch (e: Exception) {
                                 failedCount++
                                 executionSummary =
-                                    "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
+                                    "Warning: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
                                         ?: "")
                                 logger.info("Record failed: Cause: " + e.formatMessage())
                             }
@@ -106,6 +125,7 @@ class AssetClassServiceMapBulkImporter(
             }
         }
 
+        coverageSet.clear()
         return ImportExecutionResponse(
             FileUploadStatus.Completed,
             successCount,
@@ -116,13 +136,218 @@ class AssetClassServiceMapBulkImporter(
         )
     }
 
+    private fun processUpdateImport(
+        modifiedBy: String, importFile: File, summaryFile: File
+    ): ImportExecutionResponse{
+        var successCount = 0
+        var failedCount = 0
+        val startTimeStamp = LocalDateTime.now()
+        val assetIdSet = mutableSetOf<String>()
+
+        assetClassServiceMapRepository.updateProcessedStatus(false)
+
+        importFile.bufferedReader().use { inBufferedReader ->
+            summaryFile.bufferedWriter().use { outBufferedWriter ->
+                prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
+
+                CSVParser(
+                    inBufferedReader,
+                    CSVFormat.Builder.create().setHeader(AssetClassServiceMapHeader::class.java).build()
+                ).use { csvParser ->
+                    CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+
+                        for (csvRecord in csvParser) {
+                            var executionStatus = 0
+                            var executionSummary = "N/A"
+                            var isNewRecord = false
+                            isValidCoverageCode = false
+                            var assetClassServiceMap : AssetClassServiceMap? = null
+                            try {
+                                val assetClass = csvRecord.get(AssetClass)
+                                val serviceID = csvRecord.get(ServiceID)
+                                val serviceDesc = csvRecord.get(ServiceDescription)
+                                val annualRate = csvRecord.get(AnnualRate)
+                                val coverage = csvRecord.get(Coverage)
+                                val customerNbr = csvRecord.get(CustomerNbr)
+
+                                //checking if current record exists in the database or not
+                                assetClassServiceMap = findAssetClassServiceMap(customerNbr , assetClass, serviceID)
+                                if(assetClassServiceMap == null) {
+                                    isNewRecord = true // setting flag to true for new record
+                                }
+
+                                if (validateRecord(csvRecord)) {
+                                    // Persist new Record
+                                    if (assetClassServiceMap == null) {
+                                        assetClassServiceMap = AssetClassServiceMap(
+                                            customerNbr = customerNbr,
+                                            assetClass = assetClass,
+                                            serviceId = serviceID,
+                                            serviceDescription = serviceDesc,
+                                            annualRate = annualRate,
+                                            coverage = coverage,
+                                            isProcessed = true,
+                                            createdBy = modifiedBy,
+                                            createdAt = LocalDateTime.now(),
+                                            updatedAt = LocalDateTime.now(),
+                                            updatedBy = modifiedBy
+                                        )
+                                        assetClassServiceMapRepository.save(assetClassServiceMap)
+                                        assetIdSet.addAll(getAssetIdsToProcess(assetClassServiceMap))
+
+                                        executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
+                                        executionStatus = 1
+                                    }else{
+                                        // Skip Duplicate Records
+                                        if(isDuplicate(assetClassServiceMap, serviceDesc,annualRate,coverage)){
+                                            executionSummary = "Duplicate Record, Timestamp: ${LocalDateTime.now()}"
+                                            executionStatus = 2
+                                            assetClassServiceMapRepository.save(
+                                                assetClassServiceMap.copy(
+                                                   isProcessed = true
+                                                )
+                                            )
+                                        }
+                                        // Update Existing Record
+                                        else{
+                                            val changes = getChanges(assetClassServiceMap, serviceDesc,annualRate,coverage)
+                                            assetClassServiceMapRepository.save(
+                                                assetClassServiceMap.copy(
+                                                    serviceDescription = serviceDesc,
+                                                    annualRate = annualRate,
+                                                    coverage = coverage,
+                                                    isProcessed = true,
+                                                    updatedAt = LocalDateTime.now(),
+                                                    updatedBy = modifiedBy
+                                                )
+                                            )
+                                            assetIdSet.addAll(getAssetIdsToProcess(assetClassServiceMap))
+
+                                            executionSummary = "Record Updated, $changes Timestamp: ${LocalDateTime.now()}"
+                                            executionStatus = 1
+                                        }
+                                    }
+
+                                    successCount++
+                                } else {
+                                    failedCount++
+                                }
+                                } catch (e: Exception) {
+                                    failedCount++
+                                    executionSummary =
+                                        "Warning: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
+                                            ?: "")
+                                    // setting executionStatus SKIPPED and isProcessed TRUE for duplicate records with wrong coverage code
+                                    if(!isValidCoverageCode && !isNewRecord && assetClassServiceMap!=null){
+                                        executionStatus = 2
+                                            assetClassServiceMapRepository.save(
+                                                assetClassServiceMap.copy(
+                                                    isProcessed = true
+                                                )
+                                            )
+                                    }
+                                    logger.info("Record failed: Cause: " + e.formatMessage())
+                                }
+
+                            csvPrinter.printRecord(
+                                *csvRecord.toList().toTypedArray(),
+                                (when(executionStatus){
+                                    0 -> "Fail"
+                                    1 -> "Success"
+                                    2 -> "Skipped"
+                                    else -> ""
+                                }),
+                                executionSummary
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Records to be deleted
+        val customerClassServiceToDelete = assetClassServiceMapRepository.findByIsProcessed(false)
+        if(customerClassServiceToDelete.isNotEmpty()){
+            customerClassServiceToDelete.map {
+                assetIdSet.addAll(getAssetIdsToProcess(it))
+            }
+            assetClassServiceMapRepository.deleteUnprocessed()
+        }
+
+        // Update assets for auto rule processing
+        if(assetIdSet.isNotEmpty()) {
+            assetRepository.markScanProcessRequire(assetIdSet.toList())
+        }
+
+        coverageSet.clear()
+        return ImportExecutionResponse(
+            FileUploadStatus.Completed,
+            successCount,
+            failedCount,
+            startTimeStamp,
+            Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
+            FileUploadStatus.Completed.name
+        )
+    }
+
+    private fun findAssetClassServiceMap(
+        customerNbr: String, assetClass: String, serviceID: String): AssetClassServiceMap? {
+        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceId(
+            customerNbr, assetClass, serviceID
+        )
+    }
+
+    private fun getAssetIdsToProcess(customerClassService: AssetClassServiceMap): List<String> {
+        return assetRepository.findAssetIdByCustomerAndAssetClass(
+            customerClassService.customerNbr,
+            customerClassService.assetClass
+        )
+    }
+
+    private fun getChanges(
+        assetClassServiceMap: AssetClassServiceMap,
+        serviceDesc: String,
+        annualRate: String,
+        coverage: String
+    ): String {
+        var changes = "FIELDS CHANGED: "
+        if(!assetClassServiceMap.serviceDescription.equals(serviceDesc)){
+            changes += "Service Description: ${assetClassServiceMap.serviceDescription} --> $serviceDesc, "
+        }
+        if(!assetClassServiceMap.annualRate.equals(annualRate)){
+            changes += "Annual Rate: ${assetClassServiceMap.annualRate} --> $annualRate, "
+        }
+        if(!assetClassServiceMap.coverage.equals(coverage)){
+            changes += "Coverage: ${assetClassServiceMap.coverage} --> $coverage, "
+        }
+        return changes
+    }
+
+    private fun isDuplicate(
+        assetClassServiceMap: AssetClassServiceMap,
+        serviceDesc: String,
+        annualRate: String,
+        coverage: String
+    ): Boolean{
+        if(assetClassServiceMap.serviceDescription.equals(serviceDesc)
+            && assetClassServiceMap.annualRate.equals(annualRate)
+            && assetClassServiceMap.coverage.equals(coverage)
+        ){
+            return true
+        }
+        return false
+    }
+
     private fun validateRecord(csvRecord: CSVRecord): Boolean {
         val errorMessage = StringBuilder()
         try {
             errorMessage.append(listOf(
                 csvRecord.get(AssetClass).validate(
-                    fieldName = "Class", mandatory = true, maxLen = 10
-                ), csvRecord.get(ServiceID).validate(
+                    fieldName = "Class", mandatory = true, maxLen = 4
+                ), csvRecord.get(AnnualRate).validate(
+                    fieldName = "Annual Rate", mandatory = true
+                ),validateAnnualRate(csvRecord)
+                , csvRecord.get(ServiceID).validate(
                     fieldName = "ServiceID",
                     mandatory = true,
                     maxLen = ServiceNbrValidation.maxLength,
@@ -137,7 +362,7 @@ class AssetClassServiceMapBulkImporter(
                     rules = CustomerNbrValidation.rules
                 ), csvRecord.get(Coverage).validate(
                     fieldName = "Coverage", mandatory = false, maxLen = 15
-                )
+                ), validateCoverage(csvRecord)
             ).filter { it.message.isNotEmpty() }.joinToString { it.message })
         } catch (e: Exception) {
             throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())
@@ -146,5 +371,30 @@ class AssetClassServiceMapBulkImporter(
             throw RecordValidationFailedException(errorMessage.toString())
         }
         return true
+    }
+
+    private fun validateAnnualRate(csvRecord: CSVRecord): StringValidity {
+        val annualRate = csvRecord.get(AnnualRate).replace(",", "")
+        if(annualRate.isNullOrBlank()) {
+            return StringValidity(false, "")
+        }
+        return if(annualRate.toBigDecimal().scale() > 0){
+            StringValidity(true, "")
+        }else{
+            StringValidity(false ," # Annual Rate value should always be decimal.")
+        }
+    }
+
+    private fun validateCoverage(csvRecord: CSVRecord): StringValidity {
+        if(coverageSet.isEmpty()){
+            coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
+        }
+        val coverage = csvRecord.get(Coverage)
+        if(coverageSet.contains(coverage)){
+            isValidCoverageCode = true
+            return StringValidity(true,"")
+        }else{
+            return StringValidity(false," # Coverage $coverage not found in Coverage Map.")
+        }
     }
 }

@@ -2,14 +2,32 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.flows.*
+import com.r3.ncr.cordapp.flows.StatusCode
+import com.r3.ncr.cordapp.flows.addInputStates
+import com.r3.ncr.cordapp.flows.addOutputStates
+import com.r3.ncr.cordapp.flows.counterParty
+import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
+import com.r3.ncr.cordapp.flows.localDateTime
 import com.r3.ncr.cordapp.services.LedgerRepository
-import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.states.asset.AssetData
+import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
+import com.r3.ncr.cordapp.states.asset.AssetProcessingStatus
+import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.asset.SingleAssetFlowResponse
 import com.r3.ncr.cordapp.util.NoStateUpdateException
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
 import net.corda.core.contracts.StateAndRef
-import net.corda.core.flows.*
+import net.corda.core.flows.CollectSignaturesFlow
+import net.corda.core.flows.FinalityFlow
+import net.corda.core.flows.FlowLogic
+import net.corda.core.flows.FlowSession
+import net.corda.core.flows.InitiatedBy
+import net.corda.core.flows.InitiatingFlow
+import net.corda.core.flows.ReceiveFinalityFlow
+import net.corda.core.flows.SignTransactionFlow
+import net.corda.core.flows.StartableByService
 import net.corda.core.identity.Party
 import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
@@ -32,7 +50,7 @@ object UpdateAssetFlow {
 
             val outAssetsResponseMap = mutableMapOf<String, SingleAssetFlowResponse>()
             assetDataList.forEach { assetData ->
-                val inputAssetStateAndRef = repository.findStateAndRefByAssetId(assetData.assetId!!)
+                val inputAssetStateAndRef = repository.findAssetStateAndRefByItemInstanceNbr(assetData.itemInstanceNbr)
                 if (inputAssetStateAndRef != null) {
                     val inputAssetState = inputAssetStateAndRef.state.data
                     val isOpenProposal = repository.isPendingAssetProposalExist(assetData.assetId!!)

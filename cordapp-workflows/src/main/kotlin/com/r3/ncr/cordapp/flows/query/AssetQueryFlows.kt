@@ -9,20 +9,18 @@ import com.r3.ncr.cordapp.states.asset.AssetProposalState
 import com.r3.ncr.cordapp.states.asset.AssetState
 import net.corda.core.flows.FlowLogic
 import net.corda.core.flows.StartableByRPC
-import net.corda.core.messaging.FlowHandle
 import net.corda.core.node.services.Vault
 import net.corda.core.node.services.vault.PageSpecification
-import net.corda.core.utilities.getOrThrow
-import java.util.*
 
 object AssetQueryFlows {
+
     @StartableByRPC
-    class GetAssetById(private val assetId: String) : FlowLogic<FlowResult<AssetState?>>() {
+    class GetAssetByItemInstance(private val itemInstanceNbr: String) : FlowLogic<FlowResult<AssetState?>>() {
 
         @Suspendable
         override fun call(): FlowResult<AssetState?> {
             val finderService = serviceHub.cordaService(AssetFinderService::class.java)
-            val asset: AssetState? = finderService.getAssetStateById(assetId = assetId)
+            val asset: AssetState? = finderService.getAssetStateByItemInstanceNbr(itemInstanceNbr = itemInstanceNbr)
             return if (asset != null) FlowResult.Success(asset)
             else FlowResult.Error(StatusCode.NO_SUCH_ASSET, null)
         }
@@ -72,7 +70,7 @@ object AssetQueryFlows {
 
     @StartableByRPC
     class ListActivityHistoryByAsset(
-        private val assetId: String,
+        private val itemInstance: String,
         private val filterMap: Map<String, String>,
         private val pageSpecification: PageSpecification
     ) : FlowLogic<FlowResult<Vault.Page<AssetState>>>() {
@@ -80,7 +78,7 @@ object AssetQueryFlows {
         override fun call(): FlowResult<Vault.Page<AssetState>> {
             val finderService = serviceHub.cordaService(AssetFinderService::class.java)
             val assetStateList: Vault.Page<AssetState> =
-                finderService.findAssetHistoryByAssetIdAndFilter(assetId, filterMap, pageSpecification)
+                finderService.findAssetHistoryByAssetItemInstanceAndFilter(itemInstance, filterMap, pageSpecification)
             return FlowResult.Success(assetStateList)
         }
     }
@@ -128,8 +126,8 @@ object AssetQueryFlows {
     }
 
     @StartableByRPC
-    class ConsolidateServiceByAssetIds(
-        private val assetsIds: List<String>
+    class ConsolidateServiceByAssetItemInstances(
+        private val itemInstances: List<String>
     ) : FlowLogic<FlowResult<List<String>>>() {
         @Suspendable
         override fun call(): FlowResult<List<String>> {
@@ -139,7 +137,7 @@ object AssetQueryFlows {
             val pageSize = 100
             do {
                 val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
-                val page = finderService.consolidateServicesByAssetIds(assetsIds.map { UUID.fromString(it) }, pageSpec)
+                val page = finderService.consolidateServicesByAssetItemInstances(itemInstances.map { it }, pageSpec)
                 page.states.forEach { stateRef ->
                     services.addAll(stateRef.state.data.services)
                 }

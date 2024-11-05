@@ -4,18 +4,24 @@ import java.io.File
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.time.temporal.ChronoUnit
 
-fun main1(args: Array<String>) {
-    println(LocalDate.now().minusDays(126)) // April 02
+
+fun main0(args: Array<String>) {
+
+    println(LocalDate.now().minusDays(168)) // April 02
 }
 
 const val PATH = "/Users/ashutosh.meher/Desktop/NCR/WellsData/"
-//"/Users/ashutosh.meher/Desktop/NCR/UAT-Files/"
+//const val PATH = "/Users/ashutosh.meher/Desktop/NCR/Regression/28-8/"
 const val GS_FILENAME = "GS.csv"
 const val CFS_FILENAME = "CFS.csv"
 
-fun main2(args: Array<String>) {
-    val days = 126L
+fun main(args: Array<String>) {
+    val dtf = DateTimeFormatter.ofPattern("dd MMM yyyy")
+    val uploadDate: LocalDate = LocalDate.parse("02 Apr 2024", dtf)
+    val days = ChronoUnit.DAYS.between(uploadDate, LocalDate.now())
+    println("Days since upload: $days")
 
     manipulateGeoScanFile("${PATH}${GS_FILENAME}", days)
     manipulateCFSFile("${PATH}${CFS_FILENAME}", days)
@@ -71,10 +77,10 @@ fun manipulateCFSFile (fileName: String, days: Long) {
                     val orig = "${tokens[130]},${tokens[131]}"
                     val newVal = "$oneU,$twoU"
                     val uLine = it.replace(orig, newVal)
-                    println(orig)
-                    println(newVal)
-                    println(it)
-                    println(uLine)
+                    //println(orig)
+                    //println(newVal)
+                    //println(it)
+                    //println(uLine)
                     newLines.add(uLine)
                 }catch (e: DateTimeParseException) {
                     val orig = "${tokens[130]},${tokens[131]}"

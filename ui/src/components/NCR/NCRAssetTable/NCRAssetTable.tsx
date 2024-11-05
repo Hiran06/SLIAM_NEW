@@ -254,7 +254,6 @@ const AssetTable: React.FC<tableDataProps> = ({
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',
-      responsive: ['xl'],
       render: (text, record) => {
         if (record?.contracts?.length > 0) {
           return (

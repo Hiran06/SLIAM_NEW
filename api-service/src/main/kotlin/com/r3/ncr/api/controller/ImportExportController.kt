@@ -51,6 +51,10 @@ open class ImportExportController(
     @Value("\${uploads-dir}")
     private val downloadDir = "uploads"
 
+    companion object {
+        private const val SUMMARY_RESPONSE_TYPE = "summary"
+    }
+
     @PostMapping("/import/customer-site-import")
     open fun uploadCustomerSiteImportBatchFile(
         principal: Principal,
@@ -151,6 +155,26 @@ open class ImportExportController(
         }
     }
 
+    @PostMapping("/import/service-coverage")
+    open fun uploadServiceCoverageFile(
+        principal: Principal,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("Service Coverage import endpoint called. User has requested to upload file: $file.name")
+        return try {
+            executeImport(principal, FileType.ServiceCoverage, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.formatMessage()
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
     @GetMapping("/import/process-import")
     open fun processAllPersistedImportBatchFile(
         principal: Principal
@@ -189,12 +213,17 @@ open class ImportExportController(
         logger.info("getting Upload log list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size, Sort.by(Sort.Order(Sort.Direction.DESC, "uploadedAt")))
-            val logPage = fileUploadLogService.listFile(paramMap, pageable)
+            if (paramMap["responseType"] == SUMMARY_RESPONSE_TYPE) {
+                val latestUploads = fileUploadLogService.getLatestUploadsForEachFileType()
+                ResponseEntity(latestUploads.map { it.toFileUploadLogDto() }, HttpStatus.OK)
+            }else {
+                val logPage = fileUploadLogService.listFile(paramMap, pageable)
 
-            val headers = HttpHeaders()
-            headers.add(HEADER_PAGINATION_TOTAL_COUNT, logPage.totalElements.toString())
-            headers.add(HEADER_PAGINATION_PAGE_COUNT, logPage.totalPages.toString())
-            ResponseEntity(logPage.content.map { it.toFileUploadLogDto() }.toMutableList(), headers, HttpStatus.OK)
+                val headers = HttpHeaders()
+                headers.add(HEADER_PAGINATION_TOTAL_COUNT, logPage.totalElements.toString())
+                headers.add(HEADER_PAGINATION_PAGE_COUNT, logPage.totalPages.toString())
+                ResponseEntity(logPage.content.map { it.toFileUploadLogDto() }.toMutableList(), headers, HttpStatus.OK)
+            }
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(

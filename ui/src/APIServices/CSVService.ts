@@ -16,11 +16,21 @@ export default class CSVService {
 
   static async getUploadLogs(page: number, size: number, filters?: string) {
     return axiosPrivate({
-      url: `/impex/import/logs?action=UPLOAD&${filters ? `${filters}` : ''}`,
+      url: `/impex/import/logs?action=UPLOAD${filters ? `&${filters}` : ''}`,
       method: 'GET',
       params: {
         page,
         size,
+      },
+    });
+  }
+
+  static async getLastUploadLogs() {
+    return axiosPrivate({
+      url: `/impex/import/logs`,
+      method: 'GET',
+      params: {
+        responseType: 'summary',
       },
     });
   }

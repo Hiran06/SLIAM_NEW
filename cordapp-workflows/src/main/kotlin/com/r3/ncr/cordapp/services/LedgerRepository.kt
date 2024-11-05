@@ -28,6 +28,7 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
     fun findStateAndRefByAssetProposalId(proposalId: UUID): StateAndRef<AssetProposalState>? =
         customQuerySingle(PersistentAssetProposal::id, proposalId)
 
+    //used in asset proposal flows, to be removed later
     fun findStateAndRefByAssetId(assetId: UUID): StateAndRef<AssetState>? =
         customQuerySingle(NcrSchemaV1.PersistentAsset::id, assetId)
 

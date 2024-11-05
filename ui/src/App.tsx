@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import { ReactKeycloakProvider } from '@react-keycloak/web';
-// eslint-disable-next-line import/no-extraneous-dependencies
-import { QueryClient, QueryClientProvider, useQueryClient } from 'react-query';
+import { QueryClient, QueryClientProvider } from 'react-query';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 import Login from './components/Login/Login';

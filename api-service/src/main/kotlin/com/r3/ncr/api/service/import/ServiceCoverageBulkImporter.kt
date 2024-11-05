@@ -9,8 +9,10 @@ import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.ServiceCoverage
 import com.r3.ncr.api.model.ServiceCoverageWeekDay
 import com.r3.ncr.api.model.enum.CoverageWeekDay
+import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.ServiceCoverageRepository
 import com.r3.ncr.api.service.import.ServiceCoverageBulkImporter.ServiceCoverageHeader.*
+import net.corda.core.messaging.StateMachineUpdate
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -24,9 +26,10 @@ import java.time.LocalDateTime
 
 @Component
 class ServiceCoverageBulkImporter(
-    private val serviceCoverageRepository: ServiceCoverageRepository
+    private val serviceCoverageRepository: ServiceCoverageRepository,
+    private val assetClassServiceMapRepository: AssetClassServiceMapRepository
 ) : BaseBulkImporter() {
-
+    private val coverageFileEmptyLine = ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     private enum class ServiceCoverageHeader {
@@ -49,7 +52,21 @@ class ServiceCoverageBulkImporter(
     ): ImportExecutionResponse {
         var successCount = 0
         var failedCount = 0
+        var recordCount = 0
         val startTimeStamp = LocalDateTime.now()
+
+        // Validate if coverage codes in database customer map are present
+        if(!isValidCoveragesFromCustomerMap(importFile, summaryFile)) {
+            logger.error("Missing coverage codes in input file")
+            return ImportExecutionResponse(
+                FileUploadStatus.Failed,
+                successCount,
+                failedCount,
+                startTimeStamp,
+                Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
+                FileUploadStatus.Failed.name
+            )
+        }
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -61,8 +78,9 @@ class ServiceCoverageBulkImporter(
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
 
                         for (csvRecord in csvParser) {
-                            var executionStatus = false
+                            var executionStatus = 0
                             var executionSummary = "N/A"
+                            var isUpdate = false
                             try {
                                 val coverageName = csvRecord.get(CoverageName)
                                 val coverageDescription = csvRecord.get(CoverageDescription)
@@ -111,44 +129,65 @@ class ServiceCoverageBulkImporter(
                                 val holidayCoverage = csvRecord.get(HolidayCoverage)
 
                                 if (validateRecord(csvRecord)) {
-                                    val serviceCoverage =
-                                        serviceCoverageRepository.findByCoverage(coverageName) ?: ServiceCoverage(
-                                            coverage = coverageName,
-                                            createdBy = modifiedBy,
-                                            createdAt = LocalDateTime.now()
-                                        )
+                                    var serviceCoverage = serviceCoverageRepository.findByCoverage(coverageName)
 
-                                    serviceCoverageRepository.save(
-                                        serviceCoverage.copy(
-                                            coverage = coverageName,
-                                            description = coverageDescription,
-                                            ceMeet = ceMeet,
-                                            serviceSeverity = serviceSeverity,
-                                            serviceReactionTime = serviceReactionTime,
-                                            serviceNbdFlag = serviceNbdFlag,
-                                            serviceNbdResponseCritical = serviceNbdResponseFlag1Critical,
-                                            serviceNbdResponseUrgent = serviceNbdResponseFlag2Urgent,
-                                            serviceNbdResponseNonUrgent = serviceNbdResponseFlag3NonUrgent,
-                                            serviceNbdResponseAppointment = serviceNbdResponseFlag4Appointment,
-                                            serviceNbdResponseExceptionA = serviceNbdResponseFlagExceptionA,
-                                            serviceNbdResponseExceptionB = serviceNbdResponseFlagExceptionB,
-                                            serviceNbdResolveCritical = serviceNbdResolveFlag1Critical,
-                                            serviceNbdResolveUrgent = serviceNbdResolveFlag2Urgent,
-                                            serviceNbdResolveNonUrgent = serviceNbdResolveFlag3NonUrgent,
-                                            serviceNbdResolveAppointment = serviceNbdResolveFlag4Appointment,
-                                            serviceNbdResolveExceptionA = serviceNbdResolveFlagExceptionA,
-                                            serviceNbdResolveExceptionB = serviceNbdResolveFlagExceptionB,
-                                            holidayCoverage = holidayCoverage,
-                                            serviceCoverageWeekDays = weekDayCoverageMap.values.toMutableSet(),
-                                            updatedBy = modifiedBy,
-                                            updatedAt = LocalDateTime.now()
+                                    if(serviceCoverage == null) {
+                                        logger.debug("Coverage record in file does not exist in DB and will be added - ${csvRecord.get(CoverageName)}")
+                                        serviceCoverage = ServiceCoverage(
+                                                coverage = coverageName,
+                                                createdBy = modifiedBy,
+                                                createdAt = LocalDateTime.now()
+                                            )
+                                        executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
+                                        isUpdate = true
+                                    } else {
+                                        logger.debug("Comparing coverage record - $coverageName")
+                                        executionSummary = compareCoverageRecord(csvRecord, serviceCoverage)
+                                        executionSummary+= compareWeekDayCoverageRecords(weekDayCoverageMap, serviceCoverage)
+                                        if(executionSummary.isBlank()) {
+                                            logger.debug("Coverage record in file is identical to database, hence skipped")
+                                            executionSummary = "Record Unchanged, Timestamp:${LocalDateTime.now()}"
+                                            executionStatus = 2
+                                        } else {
+                                            logger.debug("Coverage record in file is different to database, hence will be updated")
+                                            isUpdate = true
+                                            executionSummary = "Record Updated, Timestamp:${LocalDateTime.now()}; " + executionSummary
+                                        }
+                                    }
+                                    if(isUpdate) {
+                                        serviceCoverageRepository.save(
+                                            serviceCoverage.copy(
+                                                coverage = coverageName,
+                                                description = coverageDescription,
+                                                ceMeet = ceMeet,
+                                                serviceSeverity = serviceSeverity,
+                                                serviceReactionTime = serviceReactionTime,
+                                                serviceNbdFlag = serviceNbdFlag,
+                                                serviceNbdResponseCritical = serviceNbdResponseFlag1Critical,
+                                                serviceNbdResponseUrgent = serviceNbdResponseFlag2Urgent,
+                                                serviceNbdResponseNonUrgent = serviceNbdResponseFlag3NonUrgent,
+                                                serviceNbdResponseAppointment = serviceNbdResponseFlag4Appointment,
+                                                serviceNbdResponseExceptionA = serviceNbdResponseFlagExceptionA,
+                                                serviceNbdResponseExceptionB = serviceNbdResponseFlagExceptionB,
+                                                serviceNbdResolveCritical = serviceNbdResolveFlag1Critical,
+                                                serviceNbdResolveUrgent = serviceNbdResolveFlag2Urgent,
+                                                serviceNbdResolveNonUrgent = serviceNbdResolveFlag3NonUrgent,
+                                                serviceNbdResolveAppointment = serviceNbdResolveFlag4Appointment,
+                                                serviceNbdResolveExceptionA = serviceNbdResolveFlagExceptionA,
+                                                serviceNbdResolveExceptionB = serviceNbdResolveFlagExceptionB,
+                                                holidayCoverage = holidayCoverage,
+                                                serviceCoverageWeekDays = weekDayCoverageMap.values.toMutableSet(),
+                                                updatedBy = modifiedBy,
+                                                updatedAt = LocalDateTime.now()
+                                            )
                                         )
-                                    )
-                                    executionStatus = true
+                                        executionStatus = 1
+                                    }
                                     successCount++
                                 } else {
                                     failedCount++
                                 }
+
                             } catch (e: Exception) {
                                 failedCount++
                                 executionSummary =
@@ -159,13 +198,21 @@ class ServiceCoverageBulkImporter(
 
                             csvPrinter.printRecord(
                                 *csvRecord.toList().toTypedArray(),
-                                (if (executionStatus) "Success" else "Fail"),
+                                (when(executionStatus){
+                                    0 -> "Fail"
+                                    1 -> "Success"
+                                    2 -> "Skipped"
+                                    else -> ""
+                                }),
                                 executionSummary
                             )
+                            // Used to identify the header record and run one-time validations
+                            recordCount++
                         }
                     }
                 }
             }
+
         }
 
         return ImportExecutionResponse(
@@ -194,8 +241,210 @@ class ServiceCoverageBulkImporter(
         if (errorMessage.isNotBlank()) {
             throw RecordValidationFailedException(errorMessage.toString())
         }
+
         return true
     }
+
+    private fun isValidCoveragesFromCustomerMap(importFile: File, summaryFile: File): Boolean {
+        val csvCoverages = mutableSetOf<String>()
+        var i = 0
+        var headerLine = ""
+        importFile.bufferedReader().use { inBufferedReader ->
+            if (i == 0) {
+                headerLine = inBufferedReader.readLine() + ",ExecutionStatus,ExecutionSummary"
+            }
+            CSVParser(
+                inBufferedReader, CSVFormat.Builder.create().setHeader(ServiceCoverageHeader::class.java).build()
+            ).use { csvParser ->
+                for (csvRecord in csvParser) {
+                    csvCoverages.add(csvRecord.get(CoverageName))
+                    i++
+                }
+            }
+        }
+        // Load the distinct CoverageCodes from AssetClassServiceMap table in a list
+        val assetClassServiceMapCoverages:List<String> = assetClassServiceMapRepository.findUniqueCoverageCodes()
+        logger.debug("Distinct coverages from customer map: $assetClassServiceMapCoverages; Coverages from file: $csvCoverages")
+
+        if(assetClassServiceMapCoverages.isEmpty()) {
+            logger.info("Customer Map in database is empty. First time upload")
+            return true
+        }
+
+        val diffCoverages = assetClassServiceMapCoverages.subtract(csvCoverages)
+        logger.debug("Difference between DB and File = $diffCoverages")
+        if(diffCoverages.isEmpty()) {
+            logger.info("CSV File contains all the coverage codes used in Customer Map from database")
+        } else {
+            logger.info("CSV File does not contain all the coverage codes used in Customer Map from database")
+            summaryFile.bufferedWriter().use { outBufferedWriter ->
+                outBufferedWriter.write(headerLine + System.lineSeparator())
+                outBufferedWriter.write("$coverageFileEmptyLine,Fail,\"Missing coverage codes: [${diffCoverages.joinToString("; ")}]; Timestamp: ${LocalDateTime.now()}\"")
+            }
+            return false
+        }
+        return true
+    }
+
+    private fun compareCoverageRecord(csvRecord: CSVRecord, dbCoverage: ServiceCoverage): String {
+        var changes = ""
+        logger.debug("Comparing coverage record attributes...")
+        if(csvRecord.get(CoverageDescription) != dbCoverage.description) {
+            changes+="CoverageDescription: ${dbCoverage.description} --> ${csvRecord.get(CoverageDescription)}; "
+        }
+        if(csvRecord.get(CeMeet) != dbCoverage.ceMeet) {
+            changes+="CeMeet: ${dbCoverage.ceMeet} --> ${csvRecord.get(CoverageDescription)}; "
+        }
+        if(csvRecord.get(ServiceSeverity) != dbCoverage.serviceSeverity) {
+            changes+="ServiceSeverity: ${dbCoverage.serviceSeverity} --> ${csvRecord.get(ServiceSeverity)}; "
+        }
+        if(csvRecord.get(ServiceReactionTime) != dbCoverage.serviceReactionTime) {
+            changes+="ServiceReactionTime: ${dbCoverage.serviceReactionTime} --> ${csvRecord.get(ServiceReactionTime)}; "
+        }
+        if(csvRecord.get(ServiceNBDFlag) != dbCoverage.serviceNbdFlag) {
+            changes+="ServiceNBDFlag: ${dbCoverage.serviceNbdFlag} --> ${csvRecord.get(ServiceNBDFlag)}; "
+        }
+        if(csvRecord.get(ServiceNbdResponseFlag1Critical) != dbCoverage.serviceNbdResponseCritical) {
+            changes+="ServiceNbdResponseFlag1Critical: ${dbCoverage.serviceNbdResponseCritical} --> ${csvRecord.get(ServiceNbdResponseFlag1Critical)}; "
+        }
+        if(csvRecord.get(ServiceNbdResponseFlag2Urgent) != dbCoverage.serviceNbdResponseUrgent) {
+            changes+="ServiceNbdResponseFlag2Urgent: ${dbCoverage.serviceNbdResponseUrgent} --> ${csvRecord.get(ServiceNbdResponseFlag2Urgent)}; "
+        }
+        if(csvRecord.get(ServiceNbdResponseFlag3NonUrgent) != dbCoverage.serviceNbdResponseNonUrgent) {
+            changes+="ServiceNbdResponseFlag3NonUrgent: ${dbCoverage.serviceNbdResponseNonUrgent} --> ${csvRecord.get(ServiceNbdResponseFlag3NonUrgent)}; "
+        }
+        if(csvRecord.get(ServiceNbdResponseFlag4Appointment) != dbCoverage.serviceNbdResponseAppointment) {
+            changes+="ServiceNbdResponseFlag4Appointment: ${dbCoverage.serviceNbdResponseAppointment} --> ${csvRecord.get(ServiceNbdResponseFlag4Appointment)}; "
+        }
+        if(csvRecord.get(ServiceNbdResponseFlagExceptionA) != dbCoverage.serviceNbdResponseExceptionA) {
+            changes+="ServiceNbdResponseFlagExceptionA: ${dbCoverage.serviceNbdResponseExceptionA} --> ${csvRecord.get(ServiceNbdResponseFlagExceptionA)}; "
+        }
+        if(csvRecord.get(ServiceNbdResponseFlagExceptionB) != dbCoverage.serviceNbdResponseExceptionB) {
+            changes+="ServiceNbdResponseFlagExceptionB: ${dbCoverage.serviceNbdResponseExceptionB} --> ${csvRecord.get(ServiceNbdResponseFlagExceptionB)}; "
+        }
+        if(csvRecord.get(ServiceNbdResolveFlag1Critical) != dbCoverage.serviceNbdResolveCritical) {
+            changes+="ServiceNbdResolveFlag1Critical: ${dbCoverage.serviceNbdResolveCritical} --> ${csvRecord.get(ServiceNbdResolveFlag1Critical)}; "
+        }
+        if(csvRecord.get(ServiceNbdResolveFlag2Urgent) != dbCoverage.serviceNbdResolveUrgent) {
+            changes+="ServiceNbdResolveFlag2Urgent: ${dbCoverage.serviceNbdResolveUrgent} --> ${csvRecord.get(ServiceNbdResolveFlag2Urgent)}; "
+        }
+        if(csvRecord.get(ServiceNbdResolveFlag3NonUrgent) != dbCoverage.serviceNbdResolveNonUrgent) {
+            changes+="ServiceNbdResolveFlag3NonUrgent: ${dbCoverage.serviceNbdResolveNonUrgent} --> ${csvRecord.get(ServiceNbdResolveFlag3NonUrgent)}; "
+        }
+        if(csvRecord.get(ServiceNbdResolveFlag4Appointment) != dbCoverage.serviceNbdResolveAppointment) {
+            changes+="ServiceNbdResolveFlag4Appointment: ${dbCoverage.serviceNbdResolveAppointment} --> ${csvRecord.get(ServiceNbdResolveFlag4Appointment)}; "
+        }
+        if(csvRecord.get(ServiceNbdResolveFlagExceptionA) != dbCoverage.serviceNbdResolveExceptionA) {
+            changes+="ServiceNbdResolveFlagExceptionA: ${dbCoverage.serviceNbdResolveExceptionA} --> ${csvRecord.get(ServiceNbdResolveFlagExceptionA)}; "
+        }
+        if(csvRecord.get(ServiceNbdResolveFlagExceptionB) != dbCoverage.serviceNbdResolveExceptionB) {
+            changes+="ServiceNbdResolveFlagExceptionB: ${dbCoverage.serviceNbdResolveExceptionB} --> ${csvRecord.get(ServiceNbdResolveFlagExceptionB)}; "
+        }
+        if(csvRecord.get(HolidayCoverage) != dbCoverage.holidayCoverage) {
+            changes+="HolidayCoverage: ${dbCoverage.holidayCoverage} --> ${csvRecord.get(HolidayCoverage)}; "
+        }
+
+        if(changes.isNotBlank()) {
+            changes = "FIELDS CHANGED: (ServiceCoverage): $changes"
+        }
+
+        return changes
+    }
+
+    private fun compareWeekDayCoverageRecords(weekDayCoverageMap: Map<CoverageWeekDay, ServiceCoverageWeekDay>,
+                                             dbCoverage: ServiceCoverage): String  {
+        var changes = ""
+        logger.debug("Comparing coverage weekday record attributes...")
+        // Compare coverage weekday attributes with database
+        val dbCoverageWeekDays = dbCoverage.serviceCoverageWeekDays
+
+        for(dbCoverageWeekDay in dbCoverageWeekDays) {
+            val weekDayName = dbCoverageWeekDay.weekDay
+            val csvServiceCoverageWeekDay = weekDayCoverageMap[weekDayName]
+            if(csvServiceCoverageWeekDay?.coverageStart != dbCoverageWeekDay.coverageStart) {
+                changes+="$weekDayName CoverageStart: ${dbCoverageWeekDay.coverageStart} --> ${csvServiceCoverageWeekDay?.coverageStart}; "
+            }
+            if(csvServiceCoverageWeekDay?.coverageBreakStart != dbCoverageWeekDay.coverageBreakStart) {
+                changes+="$weekDayName CoverageBreakStart: ${dbCoverageWeekDay.coverageBreakStart} --> ${csvServiceCoverageWeekDay?.coverageBreakStart}; "
+            }
+            if(csvServiceCoverageWeekDay?.coverageBreakEnd != dbCoverageWeekDay.coverageBreakEnd) {
+                changes+="$weekDayName coverageBreakEnd: ${dbCoverageWeekDay.coverageBreakEnd} ${csvServiceCoverageWeekDay?.coverageBreakEnd}; "
+            }
+            if(csvServiceCoverageWeekDay?.coverageEnd != dbCoverageWeekDay.coverageEnd) {
+                changes+="$weekDayName CoverageEnd: ${dbCoverageWeekDay.coverageEnd} --> ${csvServiceCoverageWeekDay?.coverageEnd}; "
+            }
+            if(csvServiceCoverageWeekDay?.reactionTime != dbCoverageWeekDay.reactionTime) {
+                changes+="$weekDayName ReactionTime: ${dbCoverageWeekDay.reactionTime} --> ${csvServiceCoverageWeekDay?.reactionTime}; "
+            }
+            if(csvServiceCoverageWeekDay?.resolutionTime != dbCoverageWeekDay.resolutionTime) {
+                changes+="$weekDayName ResolutionTime: ${dbCoverageWeekDay.resolutionTime} --> ${csvServiceCoverageWeekDay?.resolutionTime}; "
+            }
+            if(csvServiceCoverageWeekDay?.reactionTimeCritical != dbCoverageWeekDay.reactionTimeCritical) {
+                changes+="$weekDayName ReactionTime1Critical: ${dbCoverageWeekDay.reactionTimeCritical} --> ${csvServiceCoverageWeekDay?.reactionTimeCritical}; "
+            }
+            if(csvServiceCoverageWeekDay?.resolutionTimeCritical != dbCoverageWeekDay.resolutionTimeCritical) {
+                changes+="$weekDayName ResolutionTime1Critical: ${dbCoverageWeekDay.resolutionTimeCritical} --> ${csvServiceCoverageWeekDay?.resolutionTimeCritical}; "
+            }
+            if(csvServiceCoverageWeekDay?.reactionTimeUrgent != dbCoverageWeekDay.reactionTimeUrgent) {
+                changes+="$weekDayName ReactionTime2Urgent: ${dbCoverageWeekDay.reactionTimeUrgent} --> ${csvServiceCoverageWeekDay?.reactionTimeUrgent}; "
+            }
+            if(csvServiceCoverageWeekDay?.resolutionTimeUrgent != dbCoverageWeekDay.resolutionTimeUrgent) {
+                changes+="$weekDayName ResolutionTime2Urgent: ${dbCoverageWeekDay.resolutionTimeUrgent} --> ${csvServiceCoverageWeekDay?.resolutionTimeUrgent}; "
+            }
+            if(csvServiceCoverageWeekDay?.reactionTimeNotUrgent != dbCoverageWeekDay.reactionTimeNotUrgent) {
+                changes+="$weekDayName ReactionTime3NotUrgent: ${dbCoverageWeekDay.reactionTimeNotUrgent} --> ${csvServiceCoverageWeekDay?.reactionTimeNotUrgent}; "
+            }
+            if(csvServiceCoverageWeekDay?.resolutionTimeNotUrgent != dbCoverageWeekDay.resolutionTimeNotUrgent) {
+                changes+="$weekDayName ResolutionTime3NotUrgent: ${dbCoverageWeekDay.resolutionTimeNotUrgent} --> ${csvServiceCoverageWeekDay?.resolutionTimeNotUrgent}; "
+            }
+            if(csvServiceCoverageWeekDay?.reactionTimeAppointment != dbCoverageWeekDay.reactionTimeAppointment) {
+                changes+="$weekDayName ReactionTime4Appointment: ${dbCoverageWeekDay.reactionTimeAppointment} --> ${csvServiceCoverageWeekDay?.reactionTimeAppointment}; "
+            }
+            if(csvServiceCoverageWeekDay?.resolutionTimeAppointment != dbCoverageWeekDay.resolutionTimeAppointment) {
+                changes+="$weekDayName ResolutionTime4Appointment: ${dbCoverageWeekDay.resolutionTimeAppointment} --> ${csvServiceCoverageWeekDay?.resolutionTimeAppointment}; "
+            }
+            if(csvServiceCoverageWeekDay?.reactionTimeExceptionA != dbCoverageWeekDay.reactionTimeExceptionA) {
+                changes+="$weekDayName ReactionTimeExceptionA: ${dbCoverageWeekDay.reactionTimeExceptionA} --> ${csvServiceCoverageWeekDay?.reactionTimeExceptionA}; "
+            }
+            if(csvServiceCoverageWeekDay?.resolutionTimeExceptionA != dbCoverageWeekDay.resolutionTimeExceptionA) {
+                changes+="$weekDayName ResolutionTimeExceptionA: ${dbCoverageWeekDay.resolutionTimeExceptionA} --> ${csvServiceCoverageWeekDay?.resolutionTimeExceptionA}; "
+            }
+            if(csvServiceCoverageWeekDay?.reactionTimeExceptionB != dbCoverageWeekDay.reactionTimeExceptionB) {
+                changes+="$weekDayName ReactionTimeExceptionB: ${dbCoverageWeekDay.reactionTimeExceptionB} --> ${csvServiceCoverageWeekDay?.reactionTimeExceptionB}; "
+            }
+            if(csvServiceCoverageWeekDay?.resolutionTimeExceptionB != dbCoverageWeekDay.resolutionTimeExceptionB) {
+                changes+="$weekDayName ResolutionTimeExceptionB: ${dbCoverageWeekDay.resolutionTimeExceptionB} --> ${csvServiceCoverageWeekDay?.resolutionTimeExceptionB}; "
+            }
+        }
+        if(changes.isNotBlank()) {
+            changes = "FIELDS CHANGED: (WeekdayCoverage): $changes"
+        }
+        return changes
+    }
+    private fun getWeekDayCoverageMap(csvRecord: CSVRecord): Map<CoverageWeekDay, ServiceCoverageWeekDay> {
+        return mapOf(
+            CoverageWeekDay.Sunday to prepareWeekDayCoverage(CoverageWeekDay.Sunday, csvRecord),
+            CoverageWeekDay.Monday to prepareWeekDayCoverage(CoverageWeekDay.Monday, csvRecord),
+            CoverageWeekDay.Tuesday to prepareWeekDayCoverage(
+                CoverageWeekDay.Tuesday,
+                csvRecord
+            ),
+            CoverageWeekDay.Wednesday to prepareWeekDayCoverage(
+                CoverageWeekDay.Wednesday,
+                csvRecord
+            ),
+            CoverageWeekDay.Thursday to prepareWeekDayCoverage(
+                CoverageWeekDay.Thursday,
+                csvRecord
+            ),
+            CoverageWeekDay.Friday to prepareWeekDayCoverage(CoverageWeekDay.Friday, csvRecord),
+            CoverageWeekDay.Saturday to prepareWeekDayCoverage(
+                CoverageWeekDay.Saturday,
+                csvRecord
+            )
+        )
+    }
+
 
     private fun prepareWeekDayCoverage(weekDay: CoverageWeekDay, csvRecord: CSVRecord): ServiceCoverageWeekDay {
         val weekDayName = weekDay.name

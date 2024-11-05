@@ -1,6 +1,5 @@
 .top-banner {
-  border-bottom: 1px solid #48d97b;
-  background-color: #333;
+  @apply bg-white;
   padding: 1rem;
   .tracking-tight {
     display: none;
@@ -35,7 +34,7 @@
       justify-content: space-between;
       .ant-menu {
         a {
-          color: #fff;
+          @apply text-ncr-brand-dark-teal
         }
         &.main-nav {
           background: transparent;
@@ -51,7 +50,7 @@
             &.active {
               &::after {
                 content: '';
-                border-bottom: 5px solid #2c9912;
+                @apply border-b border-solid border-ncr-brand-dark-teal;
                 bottom: 0px;
                 position: absolute;
                 right: 20px;

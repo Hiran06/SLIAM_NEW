@@ -34,5 +34,8 @@ interface FileUploadLogRepository : JpaRepository<FileUploadLog, String?>, JpaSp
     @Query("update FileUploadLog set progressStatus = :progressStatus where id in (:fileIds)")
     fun updateProgressStatusByLogIds(fileIds: List<String>, progressStatus: FileUploadStatus)
 
+    @Query("select f from FileUploadLog f where f.fileType in :fileTypes and f.uploadedAt = (select max(f2.uploadedAt) from FileUploadLog f2 where f2.fileType = f.fileType) order by f.uploadedAt desc")
+    fun findLatestUploadsForEachFileType(fileTypes: List<FileType>): List<FileUploadLog>
+
     fun countByProgressStatusAndAction(progressStatus: FileUploadStatus, action: FileImpexAction): Int
 }

@@ -5,7 +5,7 @@ import { LoginOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
 import { Avatar, Button, Dropdown, Layout, Menu, MenuProps } from 'antd';
 import { useLocation, Link } from 'react-router-dom';
 
-import NCR from '../../assets/images/NCR_logo_without_background.png';
+import NCR from '../../assets/images/ncr_atleos_lg_rgb_pos.png';
 import useAuth from '../../hooks/useAuth';
 import useLogout from '../../hooks/useLogout';
 import * as ROUTES from '../../Routes/Routes';
@@ -146,16 +146,13 @@ const MainHeader = () => {
   ];
 
   return (
-    <div className="top-banner shadow">
-      <div className=" logo-container">
+    <div className="top-banner shadow shadow-ncr-brand-light-teal text-ncr-brand-dark-teal">
+      <div className="logo-container">
         <img
-          className="h-6 w-20 mr-6 mt-0.5"
+          className="h-10 w-auto mr-6 mt-0.5"
           src={NCR}
           alt="NCR-Logo-Transparent"
         />
-        <p className="text-xl font-bold tracking-tight text-gray-900 logo-text">
-          SLiAM
-        </p>
       </div>
       {admin && (
         <div className="menu-container">
@@ -168,7 +165,7 @@ const MainHeader = () => {
           <Menu
             mode="horizontal"
             theme="light"
-            className="main-nav sub-menu"
+            className="main-nav !self-center !justify-end"
             items={items}
           />
         </div>
