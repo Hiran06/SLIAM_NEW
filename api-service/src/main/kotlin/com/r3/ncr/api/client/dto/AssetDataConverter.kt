@@ -108,44 +108,6 @@ fun AssetState.toAssetHistoryDto(historyStateId: String? = null, siteDto: SiteDt
         otherUpdated = otherUpdated
     )
 
-fun AssetDto.toAssetUpdateData(assetId: String): AssetUpdateData =
-    AssetUpdateData(
-        assetId = UUID.fromString(assetId),
-        serviceProviderId = null,
-        customerId = customer?.customerNbr,
-        siteId = site?.ncrSiteId,
-        softwareKeyId = softwareKeyId,
-        atDestination = atDestination,
-        retired = retired,
-        services = services.map { it.serviceNbr!! },
-        contracts = contracts.map { ContractUniqueId(it.contractNbr!!, it.contractModifier!!) },
-        rejectionReason = proposalRejectionReason,
-        evolvedBy = updatedBy!!
-    )
-
-fun AssetProposalState.toDto(): AssetProposalDto =
-    AssetProposalDto(
-        proposalId = linearId.id.toString(),
-        status = status,
-        action = action,
-        services = services,
-        contracts = contracts,
-        actionOwner = actionOwner.nameOrNull(),
-        atDestination = atDestination,
-        updatedAt = updatedAt,
-        evolvedBy = evolvedBy,
-        assetId = assetId.toString(),
-        createdAt = createdAt,
-        retired = retired,
-        site = siteId?.map { SiteDto(ncrSiteId = siteId) }?.firstOrNull(),
-        customer = customerId?.map { CustomerDto(customerNbr = customerId) }?.firstOrNull(),
-        softwareKeyId = softwareKeyId,
-        serviceProviderId = serviceProviderId.toString(),
-        rejectionReason = rejectionReason
-    )
-
-fun StateAndRef<AssetProposalState>.toDto(): AssetProposalDto = with(state.data) { toDto() }
-
 data class AssetDataWrapper(
     val asset: Asset,
     val isServiceUpdate: Boolean,

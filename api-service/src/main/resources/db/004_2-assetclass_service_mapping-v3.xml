@@ -1,0 +1,10 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="Yashita Pandey" id="addColumn-QuoteNbr">
+        <addColumn tableName="ASSET_CLASS_SERVICE_MAP">
+            <column name="QUOTE_NBR" type="VARCHAR2(50)" />
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

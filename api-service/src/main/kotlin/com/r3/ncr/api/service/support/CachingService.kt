@@ -112,7 +112,8 @@ class CachingServiceImpl(
                             AssetClassServiceCacheRecord(
                                 serviceNbr = it.serviceId!!,
                                 annualRate = it.annualRate,
-                                coverage = it.coverage
+                                coverage = it.coverage,
+                                quoteNbr = it.quoteNbr
                             )
                         }
                     )
@@ -124,7 +125,8 @@ class CachingServiceImpl(
                             AssetClassServiceCacheRecord(
                                 serviceNbr = it.serviceId!!,
                                 annualRate = it.annualRate,
-                                coverage = it.coverage
+                                coverage = it.coverage,
+                                quoteNbr = it.quoteNbr
                             )
                         }
                     )
@@ -184,5 +186,7 @@ data class CustomerSiteCacheRecord(
 data class AssetClassServiceCacheRecord(
     val serviceNbr: String,
     val annualRate: String?,
-    val coverage: String?
+    val coverage: String?,
+    val quoteNbr: String?
+
 )

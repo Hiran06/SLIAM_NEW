@@ -27,7 +27,6 @@ object NcrSchemaV1 : MappedSchema(
     schemaFamily = NcrSchema.javaClass,
     version = 1,
     mappedTypes = listOf(
-        PersistentAssetProposal::class.java,
         PersistentAsset::class.java,
         PersistentContract::class.java,
         PersistentContractAsset::class.java
@@ -226,60 +225,6 @@ object NcrSchemaV1 : MappedSchema(
         val persistentContract: PersistentContract? = null
 
     )
-
-    @Entity
-    @Table(name = "asset_proposals")
-    class PersistentAssetProposal(
-
-        @Column(name = "id")
-        val id: UUID,
-
-        @Column(name = "status")
-        val status: AssetProposalStatus,
-
-        @Column(name = "asset_id")
-        val assetId: UUID,
-
-        @Column(name = "service_provider_id")
-        val serviceProviderId: UUID? = null,
-
-        @Column(name = "customer_id")
-        val customerId: String? = null,
-
-        @Column(name = "software_key_id")
-        val softwareKeyId: String? = null,
-
-        @Column(name = "site_id")
-        val siteId: String? = null,
-
-        @Column(name = "at_destination")
-        val atDestination: Boolean?,
-
-        @Column(name = "retired")
-        val retired: Boolean?,
-
-        @Column(name = "action")
-        val action: AssetProposalAction,
-
-        @Column(name = "action_owner")
-        val actionOwner: Party,
-
-        @Column(name = "rejection_reason")
-        val rejectionReason: String?,
-
-        @Column(name = "created_at")
-        val createdAt: LocalDateTime?,
-
-        @Column(name = "updated_at")
-        val updatedAt: LocalDateTime?,
-
-        @Column(name = "contracts")
-        @Convert(converter = ListContractUniqueIdConverter::class)
-        val contracts: List<ContractUniqueId>?
-
-    ) : PersistentState(), Serializable
-
-
 }
 
 @Converter

@@ -162,12 +162,14 @@ class AssetAuditServiceImpl(
 
     private fun processOnLedgerAssetAndContractUpdate(forceContractFlow: Boolean = false) {
         try {
+            val startTimeStamp = LocalDateTime.now()
             if (assetMap.isNotEmpty()) {
                 assetService.onLedgerAssetCreateUpdate(assetMap, false)
             }
 
             if (contractMap.isNotEmpty() && (forceContractFlow || contractMap.size >= 25)) {
                 logger.info("No's of contract to process ${contractMap.size}")
+                val contractToFlushList = mutableListOf<Contract>()
                 contractMap.values.forEach { contractDto ->
                     val services = if(useOnledgerAssetQueryCall)
                         assetService.getConsolidatedServicesByAssetItemInstances(contractDto.assets.map { it.itemInstance!! })
@@ -199,18 +201,22 @@ class AssetAuditServiceImpl(
 
                     val customerCache = cachingService.getCustomerCache(contractDto.customer!!.customerNbr!!)
 
-                    contractService.onLedgerContractCreateUpdate(
+                    contractToFlushList.add(
                         contractDto.toModel(
-                            updatedBy = SYSTEM_USER, assets = updatedAssets
-                        ).copy(
-                            entitlements = updatedEntitlements,
-                            customer = Customer(id = customerCache!!.id, customerNbr = customerCache.customerNbr),
-                            autoUpdated = true
-                        )
-                    )
+                        updatedBy = SYSTEM_USER, assets = updatedAssets
+                    ).copy(
+                        entitlements = updatedEntitlements,
+                        customer = Customer(id = customerCache!!.id, customerNbr = customerCache.customerNbr),
+                        autoUpdated = true
+                    ))
                 }
+                contractService.onLedgerContractCreateUpdate(
+                    contractToFlushList
+                )
+
                 contractMap.clear()
-                logger.info("Contracts processed successfully")
+                val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+                logger.debug("Contracts processed successfully, took $executionTime ms")
             }
         } catch (e: Exception) {
             logger.error("Asset Auditing failed for Asset[ItemInstanceNbr]: ${assetMap.keys}", e)
@@ -222,6 +228,7 @@ class AssetAuditServiceImpl(
     private fun auditAsset(assetId: String): String {
         try {
             logger.debug("Asset Auditing started. Asset Id: $assetId")
+            val startTimeStamp = LocalDateTime.now()
             val asset = if (useOnledgerAssetQueryCall) assetService.getAssetById(assetId) else getAssetById(assetId)
             val activeContracts = asset!!.contracts.filter { it.status == ContractStatus.ACTIVE }
 
@@ -230,7 +237,6 @@ class AssetAuditServiceImpl(
                 else {
                     val exist = entitlementRepository.findAssetsWithServicesCount(asset.customer.customerNbr!!)
                     logger.debug("Querying Services Exist for Customer Number: ${asset.customer.customerNbr} Result: $exist")
-
                     customerServicesMap[asset.customer.customerNbr] = exist
                     exist
                 }
@@ -256,6 +262,8 @@ class AssetAuditServiceImpl(
 //                    lookUpAndAssignActiveContract(asset)
 //                }
             }
+            val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+            logger.debug("Asset Auditing completed for Asset Id: $assetId, took $executionTime ms")
         } catch (e: Exception) {
             logger.error("Something went wrong with Asset Id: $assetId", e)
             return "ERROR: ASSET_ID: $assetId"
@@ -394,7 +402,6 @@ class AssetAuditServiceImpl(
         val assetClassServiceMapList =
             getAssetClassServiceMap(asset.customer!!.customerNbr!!, asset.assetClass ?: asset.productId!!.split("-")[0])
         logger.debug("Sync Asset Entitlements & Contract by Asset Class:(ProductId, SerialNbr) : (${asset.productId}, ${asset.serialNbr})")
-
 
         val currentEntitlements = asset.entitlements.filter { it.isactive }
         val currentAssetServiceNbrs = currentEntitlements.map { it.serviceNbr }
@@ -912,11 +919,9 @@ class AssetAuditServiceImpl(
                 val contractsWithHighestNumber = contractsWithMaxAssets.filter { it.contractNumber == highestContractNumber }
                 if (contractsWithHighestNumber.size == 1) {
                     logger.debug("Chosen Contract: ${contractsWithHighestNumber.first()}")
-
                     contractsWithHighestNumber.first()
                 } else {
                     logger.debug("Looking at Contract Modifier")
-
                     try {
                         val contractsWithModifiers = contractsWithHighestNumber.map {
                             val m = it.contractModifier.substring(1).toInt()
@@ -924,7 +929,6 @@ class AssetAuditServiceImpl(
                         }
                         val chosenOne = contractsWithModifiers.maxBy { it.modifierValue!! }
                         logger.debug("Chosen Contract based on Contract Modifier: $chosenOne")
-
                         chosenOne
                     } catch (e: Exception) {
                         logger.error("Exception Processing Contract Modifier as Number {}", e.message)

@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
-import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import java.time.LocalDate
@@ -65,7 +64,6 @@ data class AssetDto(
     val missingAttributes: List<String>? = null,
 
     val proposalId: String? = null,
-    val proposalStatus: AssetProposalStatus? = null,
     val proposalRejectionReason: String? = null,
     val startDate: LocalDate? = null,
     val endDate: LocalDate? = null,

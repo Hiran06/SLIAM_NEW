@@ -2,26 +2,13 @@ package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.AssetDto
 import com.r3.ncr.api.model.enum.AssetType
-import com.r3.ncr.api.repository.*
-import com.r3.ncr.cordapp.flows.FlowResult
-import com.r3.ncr.cordapp.flows.asset.ProposeAssetIssuanceFlow
-import com.r3.ncr.cordapp.states.asset.AssetIdentifier
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import io.restassured.RestAssured
-import net.corda.client.rpc.CordaRPCConnection
-import net.corda.core.concurrent.CordaFuture
-import net.corda.core.messaging.CordaRPCOps
-import net.corda.core.messaging.FlowHandle
 import org.junit.After
-import org.junit.Test
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.extension.ExtendWith
-import org.mockito.ArgumentMatchers
 import org.mockito.Mockito
-import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.verify
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.mock.mockito.MockBean
@@ -51,43 +38,6 @@ class AssetServiceTest {
 
     @AfterEach
     fun clean() {}
-
-    @Test
-    fun test_propose_asset_issuance_and_starts_flow() {
-        val assetRepoMock: AssetRepository = mock()
-        val customerRepoMock: CustomerRepository = mock()
-        val contractRepoMock: ContractRepository = mock()
-        val contractAssetsRepoMock: ContractAssetsRepository = mock()
-        val entitlementRepository: EntitlementRepository = mock()
-        val siteRepoMock: SiteRepository = mock()
-        val assetClassServiceMapRepoMock: AssetClassServiceMapRepository = mock()
-
-        val asset = prepareSampleAsset()
-        val mockFuture = mock<CordaFuture<FlowResult<AssetIdentifier>>> {
-            on { get() } doReturn FlowResult.Success(AssetIdentifier(UUID.randomUUID(), UUID.randomUUID(), AssetStatus.PendingApproval, UUID.randomUUID()))
-        }
-        val mockFlowHandle = mock<FlowHandle<FlowResult<AssetIdentifier>>> {
-            on { returnValue } doReturn mockFuture
-        }
-
-        val rpcMock = mock<CordaRPCOps> {
-            on { startFlowDynamic(MockitoHelper.anyObject<Class<ProposeAssetIssuanceFlow.Initiator>>(), ArgumentMatchers.any()) } doReturn mockFlowHandle
-        }
-
-        val ncrConnMock = mock<CordaRPCConnection> {
-            on { proxy } doReturn rpcMock
-        }
-        val customerConnMock = mock<CordaRPCConnection> {
-            on { proxy } doReturn rpcMock
-        }
-
-        val service = AssetServiceImpl(assetRepoMock, customerRepoMock, contractRepoMock, contractAssetsRepoMock, entitlementRepository, siteRepoMock, assetClassServiceMapRepoMock, ncrConnMock, customerConnMock)
-        service.proposeAssetIssuance(asset, "unknown", false)
-
-        verify(rpcMock).startFlowDynamic(MockitoHelper.anyObject<Class<ProposeAssetIssuanceFlow.Initiator>>(),
-            ArgumentMatchers.any()
-        )
-    }
 
     private fun prepareSampleAsset(): AssetDto {
         return AssetDto(

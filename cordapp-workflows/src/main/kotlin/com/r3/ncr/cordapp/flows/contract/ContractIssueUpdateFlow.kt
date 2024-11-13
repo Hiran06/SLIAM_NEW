@@ -7,27 +7,44 @@ import com.r3.ncr.cordapp.states.contract.ContractData
 import com.r3.ncr.cordapp.states.contract.ContractIdentifier
 import com.r3.ncr.cordapp.states.contract.ContractState
 import net.corda.core.contracts.StateAndRef
-import net.corda.core.flows.*
+import net.corda.core.flows.FlowLogic
+import net.corda.core.flows.InitiatingFlow
+import net.corda.core.flows.StartableByRPC
 import net.corda.core.utilities.ProgressTracker
 
 object ContractIssueUpdateFlow {
     @InitiatingFlow
     @StartableByRPC
-    class Initiator(private val contractData: ContractData) : FlowLogic<FlowResult<ContractIdentifier>>() {
+    class Initiator(private val contractDataList: List<ContractData>) : FlowLogic<List<FlowResult<ContractIdentifier>>>() {
         override val progressTracker = ProgressTracker()
 
         @Suspendable
-        override fun call(): FlowResult<ContractIdentifier> {
+        override fun call(): List<FlowResult<ContractIdentifier>> {
             logger.info("Running AutomatedContractIssueUpdate Flow")
             val ledgerRepository: LedgerRepository = serviceHub.cordaService(LedgerRepository::class.java)
 
-            val contractStateRef : StateAndRef<ContractState>? = ledgerRepository.findContractStateAndRefByContractNbrAndModifier(contractData.contractNbr, contractData.contractModifier)
-            val flowResult :FlowResult<ContractIdentifier> = if(contractStateRef != null){
-                subFlow(UpdateContractFlow.Initiator(contractStateRef.state.data.contractId.toString(), contractData))
-            }else{
-                subFlow(IssueContractFlow.Initiator(contractData))
+            val existingContracts = mutableListOf<ContractData>()
+            val nonExistingContracts = mutableListOf<ContractData>()
+            contractDataList.forEach {
+                val contractStateRef : StateAndRef<ContractState>? =
+                    ledgerRepository.findContractStateAndRefByContractNbrAndModifier(it.contractNbr , it.contractModifier)
+                if(contractStateRef != null){
+                    existingContracts.add(it.copy(contractId = contractStateRef.state.data.contractId.toString()))
+                }else{
+                    nonExistingContracts.add(it)
+                }
             }
-            return flowResult
+
+            val response = mutableListOf<FlowResult<ContractIdentifier>>()
+            if(existingContracts.isNotEmpty()){
+                response.addAll(subFlow(UpdateContractFlow.Initiator(existingContracts)))
+            }
+
+            if(nonExistingContracts.isNotEmpty()){
+                response.addAll(subFlow(IssueContractFlow.Initiator(nonExistingContracts)))
+            }
+
+            return response
         }
 
     }

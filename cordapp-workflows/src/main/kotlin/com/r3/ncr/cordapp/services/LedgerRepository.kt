@@ -1,9 +1,6 @@
 package com.r3.ncr.cordapp.services
 
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
-import com.r3.ncr.cordapp.schema.NcrSchemaV1.PersistentAssetProposal
-import com.r3.ncr.cordapp.states.asset.AssetProposalState
-import com.r3.ncr.cordapp.states.asset.AssetProposalStatus
 import com.r3.ncr.cordapp.states.asset.AssetState
 import kotlin.reflect.KProperty1
 import net.corda.core.contracts.ContractState
@@ -24,9 +21,6 @@ import java.util.*
 
 @CordaService
 class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToken() {
-
-    fun findStateAndRefByAssetProposalId(proposalId: UUID): StateAndRef<AssetProposalState>? =
-        customQuerySingle(PersistentAssetProposal::id, proposalId)
 
     //used in asset proposal flows, to be removed later
     fun findStateAndRefByAssetId(assetId: UUID): StateAndRef<AssetState>? =
@@ -49,40 +43,6 @@ class LedgerRepository(val serviceHub: AppServiceHub) : SingletonSerializeAsToke
     inline fun <reified S : ContractState> queryAll(
         criteria: QueryCriteria = QueryCriteria.VaultQueryCriteria(Vault.StateStatus.UNCONSUMED)
     ): List<StateAndRef<S>> = serviceHub.vaultService.queryBy<S>(criteria = criteria).states
-
-    fun isPendingAssetProposalExist(
-        assetId: UUID,
-        customerId: String? = null,
-        excludeProposalId: UUID? = null
-    ): Boolean {
-        var criteria: QueryCriteria =
-            QueryCriteria.VaultCustomQueryCriteria(PersistentAssetProposal::assetId.equal(assetId)).and(
-                QueryCriteria.VaultCustomQueryCriteria(
-                    PersistentAssetProposal::status.equal(AssetProposalStatus.Proposed)
-                )
-            )
-
-        if (!customerId.isNullOrBlank()) {
-            criteria.and(
-                QueryCriteria.VaultCustomQueryCriteria(
-                    PersistentAssetProposal::customerId.equal(customerId)
-                )
-            )
-        }
-
-        if (excludeProposalId != null) {
-            criteria = criteria.and(
-                QueryCriteria.VaultCustomQueryCriteria(
-                    PersistentAssetProposal::id.notEqual(excludeProposalId)
-                )
-            )
-        }
-
-        val states = serviceHub.vaultService.queryBy<AssetProposalState>(
-            criteria, paging = PageSpecification(1, 1)
-        ).states
-        return states.isNotEmpty()
-    }
 
     fun findAssetStateAndRefByItemInstanceNbr(itemInstanceNbr: String): StateAndRef<AssetState>? {
         return querySingle(

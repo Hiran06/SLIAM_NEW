@@ -48,7 +48,10 @@ data class AssetServicesRaw(
     val createdAt: LocalDateTime,
 
     @Column(name = "updated_at")
-    val updatedAt: LocalDateTime = LocalDateTime.now()
+    val updatedAt: LocalDateTime = LocalDateTime.now(),
+
+    @Column(name = "quote_nbr")
+     var quoteNbr: String?
     ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
