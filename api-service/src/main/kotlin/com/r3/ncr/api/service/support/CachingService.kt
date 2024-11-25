@@ -4,6 +4,7 @@ import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
 import org.springframework.stereotype.Service
+import java.math.BigDecimal
 import java.util.*
 
 interface CachingService {
@@ -185,7 +186,7 @@ data class CustomerSiteCacheRecord(
 
 data class AssetClassServiceCacheRecord(
     val serviceNbr: String,
-    val annualRate: String?,
+    val annualRate: BigDecimal?,
     val coverage: String?,
     val quoteNbr: String?
 

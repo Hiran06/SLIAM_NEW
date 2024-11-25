@@ -455,7 +455,7 @@ open class MacAddBulkExporterImpl(
                                                     ?: assetClassServiceData?.quoteNbr, //Service Order ID *
                                                 "", //Services OM Order/Line
                                                 "", //Invoice Text7
-                                                assetClassServiceData?.annualRate ?: "", //Annual Net Price *
+                                                assetClassServiceData?.annualRate.toString() ?: "", //Annual Net Price *
                                                 "", //Results
                                                 "" //Transaction Status
                                             )

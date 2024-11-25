@@ -20,6 +20,7 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
 import java.io.File
+import java.math.BigDecimal
 import java.time.Duration
 import java.time.LocalDateTime
 
@@ -76,13 +77,14 @@ class AssetClassServiceMapBulkImporter(
                                 val assetClass = csvRecord.get(AssetClass)
                                 val serviceID = csvRecord.get(ServiceID)
                                 val serviceDesc = csvRecord.get(ServiceDescription)
-                                val annualRate = csvRecord.get(AnnualRate)
+                                val annualRateString = formatAnnualRate(csvRecord.get(AnnualRate))
                                 val coverage = csvRecord.get(Coverage)
                                 val customerNbr = csvRecord.get(CustomerNbr)
                                 val quoteNbr = csvRecord.get(QuoteNbr)
 
 
                                 if (validateRecord(csvRecord)) {
+                                    val annualRate = annualRateString.toBigDecimal().setScale(2)
                                     var customerClassServiceRecord =
                                         assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceId(
                                             customerNbr, assetClass, serviceID
@@ -118,7 +120,9 @@ class AssetClassServiceMapBulkImporter(
                             }
 
                             csvPrinter.printRecord(
-                                *csvRecord.toList().toTypedArray(),
+                                *csvRecord.toList().map {
+                                    if (it == csvRecord.get(AnnualRate)) formatAnnualRate(it) else it
+                                }.toTypedArray(),
                                 (if (executionStatus) "Success" else "Fail"),
                                 executionSummary
                             )
@@ -169,7 +173,7 @@ class AssetClassServiceMapBulkImporter(
                                 val assetClass = csvRecord.get(AssetClass)
                                 val serviceID = csvRecord.get(ServiceID)
                                 val serviceDesc = csvRecord.get(ServiceDescription)
-                                val annualRate = csvRecord.get(AnnualRate)
+                                val annualRateString = formatAnnualRate(csvRecord.get(AnnualRate))
                                 val coverage = csvRecord.get(Coverage)
                                 val customerNbr = csvRecord.get(CustomerNbr)
                                 val quoteNbr = csvRecord.get(QuoteNbr)
@@ -183,6 +187,7 @@ class AssetClassServiceMapBulkImporter(
 
                                 if (validateRecord(csvRecord)) {
                                     // Persist new Record
+                                    val annualRate = annualRateString.toBigDecimal().setScale(2)
                                     if (assetClassServiceMap == null) {
                                         assetClassServiceMap = AssetClassServiceMap(
                                             customerNbr = customerNbr,
@@ -264,7 +269,9 @@ class AssetClassServiceMapBulkImporter(
                                 }
 
                             csvPrinter.printRecord(
-                                *csvRecord.toList().toTypedArray(),
+                                *csvRecord.toList().map {
+                                    if (it == csvRecord.get(AnnualRate)) formatAnnualRate(it) else it
+                                }.toTypedArray(),
                                 (when(executionStatus){
                                     0 -> "Fail"
                                     1 -> "Success"
@@ -304,6 +311,10 @@ class AssetClassServiceMapBulkImporter(
         )
     }
 
+    private fun formatAnnualRate(value: String): String {
+        return value.replace(",", "")
+    }
+
     private fun findAssetClassServiceMap(
         customerNbr: String, assetClass: String, serviceID: String): AssetClassServiceMap? {
         return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceId(
@@ -321,7 +332,7 @@ class AssetClassServiceMapBulkImporter(
     private fun getChanges(
         assetClassServiceMap: AssetClassServiceMap,
         serviceDesc: String,
-        annualRate: String,
+        annualRate: BigDecimal,
         coverage: String,
         quoteNbr: String
     ): String {
@@ -329,7 +340,7 @@ class AssetClassServiceMapBulkImporter(
         if(!assetClassServiceMap.serviceDescription.equals(serviceDesc)){
             changes += "Service Description: ${assetClassServiceMap.serviceDescription} --> $serviceDesc, "
         }
-        if(!assetClassServiceMap.annualRate.equals(annualRate)){
+        if(!assetClassServiceMap.annualRate!!.equals(annualRate)){
             changes += "Annual Rate: ${assetClassServiceMap.annualRate} --> $annualRate, "
         }
         if(!assetClassServiceMap.coverage.equals(coverage)){
@@ -344,12 +355,12 @@ class AssetClassServiceMapBulkImporter(
     private fun isDuplicate(
         assetClassServiceMap: AssetClassServiceMap,
         serviceDesc: String,
-        annualRate: String,
+        annualRate: BigDecimal,
         coverage: String,
         quoteNbr: String
     ): Boolean{
         if(assetClassServiceMap.serviceDescription.equals(serviceDesc)
-            && assetClassServiceMap.annualRate.equals(annualRate)
+            && assetClassServiceMap.annualRate!!.equals(annualRate)
             && assetClassServiceMap.coverage.equals(coverage)
             && assetClassServiceMap.quoteNbr.equals(quoteNbr)
         ){
@@ -410,14 +421,22 @@ class AssetClassServiceMapBulkImporter(
     }
 
     private fun validateAnnualRate(csvRecord: CSVRecord): StringValidity {
-        val annualRate = csvRecord.get(AnnualRate).replace(",", "")
-        if(annualRate.isNullOrBlank()) {
-            return StringValidity(false, "")
-        }
-        return if(annualRate.toBigDecimal().scale() > 0){
-            StringValidity(true, "")
-        }else{
-            StringValidity(false ," # Annual Rate value should always be decimal.")
+        return try {
+            val annualRate = formatAnnualRate(csvRecord.get(AnnualRate))
+            if(annualRate.isNullOrBlank()) {
+                return StringValidity(false, "")
+            }
+            val rate = annualRate.toBigDecimal()
+            //checking if annualRate value is a non-zero positive integer with 2 decimal places
+            if (rate <= BigDecimal.ZERO) {
+                StringValidity(false, " # Annual Rate must be greater than zero.")
+            } else if(rate.scale() > 2) {
+                StringValidity(false, " # Annual Rate cannot have more than 2 decimal places.")
+            } else {
+                StringValidity(true, "")
+            }
+        }catch (e: Exception) {
+            StringValidity(false, " # Annual Rate must be a valid number.")
         }
     }
 

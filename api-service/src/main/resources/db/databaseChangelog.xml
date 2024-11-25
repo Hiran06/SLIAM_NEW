@@ -37,4 +37,5 @@
     <include file="db/017-drop-duplicate-indexes.xml"/>
     <include file="db/004_2-assetclass_service_mapping-v3.xml"/>
     <include file="db/016_1-asset-services-raw-v2.xml"/>
+    <include file="db/004_4-assetclass_service_mapping-annual-rate.xml"/>
 </databaseChangeLog>
