@@ -98,7 +98,7 @@ fun ContractRecord.toAssetModel(
     fileId = fileId
 )
 
-fun ContractRecord.toAssetServicesRawModel(id: String, createdAt: LocalDateTime? = null) = AssetServicesRaw(
+fun ContractRecord.toAssetServicesRawModel(id: String, createdAt: LocalDateTime? = null , quoteNbr: String?=null) = AssetServicesRaw(
     id = id,
     itemInstance = subLineItemInstanceNbr,
     contractNbr = contractNbr,
@@ -112,6 +112,7 @@ fun ContractRecord.toAssetServicesRawModel(id: String, createdAt: LocalDateTime?
     sublineNbr = subLineNbr,
     serialNbr = subLineSerialNbr,
     createdAt = createdAt ?: LocalDateTime.now(),
-    updatedAt = LocalDateTime.now()
+    updatedAt = LocalDateTime.now(),
+    quoteNbr = quoteNbr
 )
 

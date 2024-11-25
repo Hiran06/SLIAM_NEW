@@ -33,7 +33,7 @@ class AssetClassServiceMapBulkImporter(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     private enum class AssetClassServiceMapHeader {
-        AssetClass, ServiceID, ServiceDescription, AnnualRate, Coverage, CustomerNbr
+        AssetClass, ServiceID, ServiceDescription, AnnualRate, Coverage, CustomerNbr, QuoteNbr
     }
 
     private var coverageSet = mutableSetOf<String>()
@@ -79,6 +79,8 @@ class AssetClassServiceMapBulkImporter(
                                 val annualRate = csvRecord.get(AnnualRate)
                                 val coverage = csvRecord.get(Coverage)
                                 val customerNbr = csvRecord.get(CustomerNbr)
+                                val quoteNbr = csvRecord.get(QuoteNbr)
+
 
                                 if (validateRecord(csvRecord)) {
                                     var customerClassServiceRecord =
@@ -93,6 +95,7 @@ class AssetClassServiceMapBulkImporter(
                                             serviceDescription = serviceDesc,
                                             annualRate = annualRate,
                                             coverage = coverage,
+                                            quoteNbr = quoteNbr,
                                             isProcessed = true,
                                             createdBy = modifiedBy,
                                             createdAt = LocalDateTime.now(),
@@ -169,6 +172,8 @@ class AssetClassServiceMapBulkImporter(
                                 val annualRate = csvRecord.get(AnnualRate)
                                 val coverage = csvRecord.get(Coverage)
                                 val customerNbr = csvRecord.get(CustomerNbr)
+                                val quoteNbr = csvRecord.get(QuoteNbr)
+
 
                                 //checking if current record exists in the database or not
                                 assetClassServiceMap = findAssetClassServiceMap(customerNbr , assetClass, serviceID)
@@ -186,6 +191,7 @@ class AssetClassServiceMapBulkImporter(
                                             serviceDescription = serviceDesc,
                                             annualRate = annualRate,
                                             coverage = coverage,
+                                            quoteNbr = quoteNbr,
                                             isProcessed = true,
                                             createdBy = modifiedBy,
                                             createdAt = LocalDateTime.now(),
@@ -199,7 +205,7 @@ class AssetClassServiceMapBulkImporter(
                                         executionStatus = 1
                                     }else{
                                         // Skip Duplicate Records
-                                        if(isDuplicate(assetClassServiceMap, serviceDesc,annualRate,coverage)){
+                                        if(isDuplicate(assetClassServiceMap, serviceDesc,annualRate,coverage,quoteNbr)){
                                             executionSummary = "Duplicate Record, Timestamp: ${LocalDateTime.now()}"
                                             executionStatus = 2
                                             assetClassServiceMapRepository.save(
@@ -210,12 +216,13 @@ class AssetClassServiceMapBulkImporter(
                                         }
                                         // Update Existing Record
                                         else{
-                                            val changes = getChanges(assetClassServiceMap, serviceDesc,annualRate,coverage)
+                                            val changes = getChanges(assetClassServiceMap, serviceDesc,annualRate,coverage,quoteNbr)
                                             assetClassServiceMapRepository.save(
                                                 assetClassServiceMap.copy(
                                                     serviceDescription = serviceDesc,
                                                     annualRate = annualRate,
                                                     coverage = coverage,
+                                                    quoteNbr = quoteNbr,
                                                     isProcessed = true,
                                                     updatedAt = LocalDateTime.now(),
                                                     updatedBy = modifiedBy
@@ -238,14 +245,21 @@ class AssetClassServiceMapBulkImporter(
                                         "Warning: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
                                             ?: "")
                                     // setting executionStatus SKIPPED and isProcessed TRUE for duplicate records with wrong coverage code
-                                    if(!isValidCoverageCode && !isNewRecord && assetClassServiceMap!=null){
-                                        executionStatus = 2
+                                    if(!isNewRecord && assetClassServiceMap!=null){
+                                        if(!isValidCoverageCode){
+                                            executionStatus = 2
                                             assetClassServiceMapRepository.save(
                                                 assetClassServiceMap.copy(
                                                     isProcessed = true
                                                 )
                                             )
+                                        }else{
+                                            executionSummary =
+                                                "Warning: Record Deleted, " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
+                                                    ?: "")
+                                        }
                                     }
+
                                     logger.info("Record failed: Cause: " + e.formatMessage())
                                 }
 
@@ -308,7 +322,8 @@ class AssetClassServiceMapBulkImporter(
         assetClassServiceMap: AssetClassServiceMap,
         serviceDesc: String,
         annualRate: String,
-        coverage: String
+        coverage: String,
+        quoteNbr: String
     ): String {
         var changes = "FIELDS CHANGED: "
         if(!assetClassServiceMap.serviceDescription.equals(serviceDesc)){
@@ -320,6 +335,9 @@ class AssetClassServiceMapBulkImporter(
         if(!assetClassServiceMap.coverage.equals(coverage)){
             changes += "Coverage: ${assetClassServiceMap.coverage} --> $coverage, "
         }
+        if(!assetClassServiceMap.quoteNbr.equals(quoteNbr)){
+            changes += "Quote Number: ${assetClassServiceMap.quoteNbr} --> $quoteNbr, "
+        }
         return changes
     }
 
@@ -327,11 +345,13 @@ class AssetClassServiceMapBulkImporter(
         assetClassServiceMap: AssetClassServiceMap,
         serviceDesc: String,
         annualRate: String,
-        coverage: String
+        coverage: String,
+        quoteNbr: String
     ): Boolean{
         if(assetClassServiceMap.serviceDescription.equals(serviceDesc)
             && assetClassServiceMap.annualRate.equals(annualRate)
             && assetClassServiceMap.coverage.equals(coverage)
+            && assetClassServiceMap.quoteNbr.equals(quoteNbr)
         ){
             return true
         }
@@ -363,6 +383,9 @@ class AssetClassServiceMapBulkImporter(
                 ), csvRecord.get(Coverage).validate(
                     fieldName = "Coverage", mandatory = false, maxLen = 15
                 ), validateCoverage(csvRecord)
+                 ,csvRecord.get(QuoteNbr).validate(
+                    fieldName = "Quote Number", mandatory = true , maxLen = 16
+                ),validateQuoteNumber(csvRecord)
             ).filter { it.message.isNotEmpty() }.joinToString { it.message })
         } catch (e: Exception) {
             throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())
@@ -371,6 +394,19 @@ class AssetClassServiceMapBulkImporter(
             throw RecordValidationFailedException(errorMessage.toString())
         }
         return true
+    }
+
+    private fun validateQuoteNumber(csvRecord: CSVRecord): StringValidity {
+        val quoteNbr = csvRecord.get(QuoteNbr)
+        if(quoteNbr.isNullOrBlank()) {
+            return StringValidity(false, "")
+        }
+        val quoteNumberPattern = Regex("^\\d+-\\d+$")
+        return if(quoteNbr.matches(quoteNumberPattern)) {
+            StringValidity(true, "")
+        }else{
+            StringValidity(false ," # Quote Number is not in the correct format.")
+        }
     }
 
     private fun validateAnnualRate(csvRecord: CSVRecord): StringValidity {

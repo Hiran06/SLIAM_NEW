@@ -87,10 +87,12 @@ open class CordaConfig {
         @Autowired cachingService: CachingService,
         @Autowired serviceCoverageRepository: ServiceCoverageRepository,
         @Autowired entitlementRepository: EntitlementRepository,
-        @Autowired contractRepository: ContractRepository
+        @Autowired contractRepository: ContractRepository,
+        @Autowired assetServicesRawRepository: AssetServicesRawRepository
     ): MacAddBulkExporterImpl {
         return MacAddBulkExporterImpl(
-            nodeRPCConnection.ncrRpcConnection, cachingService, serviceCoverageRepository, entitlementRepository, contractRepository
+            nodeRPCConnection.ncrRpcConnection, cachingService, serviceCoverageRepository, entitlementRepository, contractRepository,
+            assetServicesRawRepository
         )
     }
 

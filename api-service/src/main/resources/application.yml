@@ -106,7 +106,6 @@ spring:
     type: com.zaxxer.hikari.HikariDataSource
 
   jpa:
-    show-sql: false
     hibernate:
       ddl-auto: update
     properties:

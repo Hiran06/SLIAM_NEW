@@ -2,36 +2,19 @@ package com.r3.ncr.cordapp.flows.asset
 
 import co.paralleluniverse.fibers.Suspendable
 import com.r3.ncr.cordapp.contracts.AssetContract
-import com.r3.ncr.cordapp.flows.StatusCode
-import com.r3.ncr.cordapp.flows.addInputStates
-import com.r3.ncr.cordapp.flows.addOutputStates
-import com.r3.ncr.cordapp.flows.counterParty
-import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
-import com.r3.ncr.cordapp.flows.localDateTime
+import com.r3.ncr.cordapp.flows.*
 import com.r3.ncr.cordapp.services.LedgerRepository
-import com.r3.ncr.cordapp.states.asset.AssetData
-import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
-import com.r3.ncr.cordapp.states.asset.AssetProcessingStatus
-import com.r3.ncr.cordapp.states.asset.AssetState
-import com.r3.ncr.cordapp.states.asset.AssetStatus
-import com.r3.ncr.cordapp.states.asset.SingleAssetFlowResponse
+import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.util.NoStateUpdateException
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.core.contracts.Command
 import net.corda.core.contracts.StateAndRef
-import net.corda.core.flows.CollectSignaturesFlow
-import net.corda.core.flows.FinalityFlow
-import net.corda.core.flows.FlowLogic
-import net.corda.core.flows.FlowSession
-import net.corda.core.flows.InitiatedBy
-import net.corda.core.flows.InitiatingFlow
-import net.corda.core.flows.ReceiveFinalityFlow
-import net.corda.core.flows.SignTransactionFlow
-import net.corda.core.flows.StartableByService
+import net.corda.core.flows.*
 import net.corda.core.identity.Party
-import net.corda.core.transactions.SignedTransaction
 import net.corda.core.transactions.TransactionBuilder
 import net.corda.core.utilities.ProgressTracker
+import java.time.Duration
+import java.time.LocalDateTime
 
 object UpdateAssetFlow {
     @InitiatingFlow
@@ -41,7 +24,8 @@ object UpdateAssetFlow {
 
         @Suspendable
         override fun call(): List<SingleAssetFlowResponse> {
-            logger.info("Initiating UpdateAssetFlow")
+            logger.info("Running UpdateAssetFlow")
+            val startTimeStamp = LocalDateTime.now()
             val ncr: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.NCR.getX500Name())!!
             val client: Party = serviceHub.identityService.wellKnownPartyFromX500Name(Parties.CLIENT.getX500Name())!!
             val repository = serviceHub.cordaService(LedgerRepository::class.java)
@@ -50,10 +34,11 @@ object UpdateAssetFlow {
 
             val outAssetsResponseMap = mutableMapOf<String, SingleAssetFlowResponse>()
             assetDataList.forEach { assetData ->
+                //Changed from assetId to  itemInstanceNbr column having index
                 val inputAssetStateAndRef = repository.findAssetStateAndRefByItemInstanceNbr(assetData.itemInstanceNbr)
                 if (inputAssetStateAndRef != null) {
                     val inputAssetState = inputAssetStateAndRef.state.data
-                    val isOpenProposal = repository.isPendingAssetProposalExist(assetData.assetId!!)
+                    //val isOpenProposal = repository.isPendingAssetProposalExist(assetData.assetId!!)
 
                     var singleAssetResponse = SingleAssetFlowResponse(
                         assetId = assetData.assetId!!,
@@ -61,36 +46,29 @@ object UpdateAssetFlow {
                         ledgerId = inputAssetState.linearId.id
                     )
 
-                    if (isOpenProposal && assetData.retired) {
-                        singleAssetResponse = singleAssetResponse.copy(
-                            status = AssetProcessingStatus(
-                                code = StatusCode.OPEN_PROPOSAL_EXIST.code,
-                                msg = "Can not Retire. Open Proposal Exist for Asset ID: ${assetData.assetId}"
-                            )
-                        )
-                    } else {
-                        try {
-                            val outputAsset = prepareOutputAssetState(inputAssetState, assetData)
-                            outputAssetStates.add(outputAsset)
-                            inputAssetStateRefs.add(inputAssetStateAndRef)
-                        } catch (e: Exception) {
-                            singleAssetResponse = when (e) {
-                                is NoStateUpdateException -> singleAssetResponse.copy(
-                                    status = AssetProcessingStatus(
-                                        code = StatusCode.NOTHING_TO_UPDATE.code,
-                                        msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage(assetData.assetId.toString())
-                                    )
-                                )
 
-                                else -> singleAssetResponse.copy(
-                                    status = AssetProcessingStatus(
-                                        code = StatusCode.SOMETHING_WENT_WRONG.code,
-                                        msg = StatusCode.SOMETHING_WENT_WRONG.msg
-                                    )
+                    try {
+                        val outputAsset = prepareOutputAssetState(inputAssetState, assetData)
+                        outputAssetStates.add(outputAsset)
+                        inputAssetStateRefs.add(inputAssetStateAndRef)
+                    } catch (e: Exception) {
+                        singleAssetResponse = when (e) {
+                            is NoStateUpdateException -> singleAssetResponse.copy(
+                                status = AssetProcessingStatus(
+                                    code = StatusCode.NOTHING_TO_UPDATE.code,
+                                    msg = StatusCode.NOTHING_TO_UPDATE.resolveMessage(assetData.assetId.toString())
                                 )
-                            }
+                            )
+
+                            else -> singleAssetResponse.copy(
+                                status = AssetProcessingStatus(
+                                    code = StatusCode.SOMETHING_WENT_WRONG.code,
+                                    msg = StatusCode.SOMETHING_WENT_WRONG.msg
+                                )
+                            )
                         }
                     }
+
                     outAssetsResponseMap[inputAssetState.itemInstanceNbr] = singleAssetResponse
                 } else {
                     outAssetsResponseMap[assetData.itemInstanceNbr] = SingleAssetFlowResponse(
@@ -112,14 +90,13 @@ object UpdateAssetFlow {
             logger.info("On the way to add execute Transaction. (inputStates, outputStates): (${inputAssetStateRefs.size}, ${outputAssetStates.size})")
             // Obtain a reference from a notary we wish to use.
             val notary: Party = serviceHub.networkMapCache.notaryIdentities[0]
-
             val counterparty = ourIdentity.counterParty(ncr, client)
-            val counterpartySession: FlowSession = initiateFlow(counterparty)
+
             lateinit var txBuilder: TransactionBuilder
             try {
                 txBuilder =
                     TransactionBuilder(notary).addInputStates(inputAssetStateRefs).addOutputStates(outputAssetStates)
-                        .addCommand(Command(AssetContract.Commands.Update(), listOf(ncr.owningKey, client.owningKey)))
+                        .addCommand(Command(AssetContract.Commands.Update(), listOf(ncr.owningKey)))
                 txBuilder.verify(serviceHub)
             }
             catch (e: Exception) {
@@ -140,12 +117,13 @@ object UpdateAssetFlow {
             }
 
             // Signing the transaction ourselves.
-            val partStx = serviceHub.signInitialTransaction(txBuilder)
+            val signedTx = serviceHub.signInitialTransaction(txBuilder)
 
-            val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
+            //val fullyStx = subFlow(CollectSignaturesFlow(partStx, listOf(counterpartySession)))
 
+            val counterpartySession: FlowSession = initiateFlow(counterparty)
             // Finalising the transaction.
-            val finalisedTx = subFlow(FinalityFlow(fullyStx, listOf(counterpartySession)))
+            val finalisedTx = subFlow(FinalityFlow(signedTx, listOf(counterpartySession)))
             finalisedTx.tx.outputsOfType<AssetState>().forEach { assetState ->
                 val singleAssetResponse = outAssetsResponseMap[assetState.itemInstanceNbr]
                 if(singleAssetResponse != null){
@@ -158,6 +136,8 @@ object UpdateAssetFlow {
                     )
                 }
             }
+            val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+            logger.debug("UpdateAssetFlow completed, took $executionTime ms")
             return outAssetsResponseMap.values.toList()
         }
 
@@ -286,14 +266,7 @@ object UpdateAssetFlow {
     class Responder(val counterpartySession: FlowSession) : FlowLogic<Unit>() {
         @Suspendable
         override fun call() {
-            val signTransactionFlow = object : SignTransactionFlow(counterpartySession) {
-                override fun checkTransaction(stx: SignedTransaction) {
-
-                }
-            }
-
-            val txId = subFlow(signTransactionFlow).id
-            subFlow(ReceiveFinalityFlow(counterpartySession, txId))
+            subFlow(ReceiveFinalityFlow(counterpartySession))
         }
     }
 

@@ -30,8 +30,8 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     // Used by StubContractService - NCR-1064
     @Query("select u from Assets u inner join Contract_Assets ca on u.item_instance = :itemInstance " +
-            " and u.id = ca.asset_id and u.isactive = true" +
-            " and u.isdeleted = false", nativeQuery = true)
+            " and u.id = ca.asset_id and u.is_active = true" +
+            " and u.is_deleted = false", nativeQuery = true)
     fun findAssetAndContractAssetsByItemInstance(itemInstance: String): Asset?
 
     fun findByProductIdAndSerialNbr(productId: String, serialNbr: String): Asset?

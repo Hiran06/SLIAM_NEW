@@ -1,10 +1,6 @@
 package com.r3.ncr.cordapp.contracts
 
-import com.r3.ncr.cordapp.AssetBuilder
-import com.r3.ncr.cordapp.AssetProposalStateBuilder
 import com.r3.ncr.cordapp.ContractStateBuilder
-import com.r3.ncr.cordapp.states.asset.AssetProposalState
-import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.contract.ContractState
 import net.corda.core.identity.CordaX500Name
 import net.corda.testing.core.TestIdentity

@@ -7,19 +7,14 @@ import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
 
 
-fun main0(args: Array<String>) {
-
-    println(LocalDate.now().minusDays(168)) // April 02
-}
-
-const val PATH = "/Users/ashutosh.meher/Desktop/NCR/WellsData/"
-//const val PATH = "/Users/ashutosh.meher/Desktop/NCR/Regression/28-8/"
-const val GS_FILENAME = "GS.csv"
-const val CFS_FILENAME = "CFS.csv"
+//const val PATH = "/Users/ashutosh.meher/Desktop/NCR/WellsData/"
+const val PATH = "/Users/ashutosh.meher/Desktop/NCR/Regression/28-8/"
+const val GS_FILENAME = "3_SR.csv"
+const val CFS_FILENAME = "4_CFS.csv"
 
 fun main(args: Array<String>) {
     val dtf = DateTimeFormatter.ofPattern("dd MMM yyyy")
-    val uploadDate: LocalDate = LocalDate.parse("02 Apr 2024", dtf)
+    val uploadDate: LocalDate = LocalDate.parse("28 Aug 2024", dtf)
     val days = ChronoUnit.DAYS.between(uploadDate, LocalDate.now())
     println("Days since upload: $days")
 
@@ -28,7 +23,7 @@ fun main(args: Array<String>) {
 }
 
 fun manipulateGeoScanFile (fileName: String, days: Long) {
-    var headerTokens: List<String> = emptyList()
+    //var headerTokens: List<String> = emptyList()
     var line: Int = 0
     val matchCommaNotInQuotes = Regex("""\,(?=([^"]*"[^"]*")*[^"]*$)""")
     val newLines = mutableListOf<String>()
@@ -40,7 +35,7 @@ fun manipulateGeoScanFile (fileName: String, days: Long) {
                 newLines.add(it)
             } else {
 //                    println("${tokens[2]}")
-                val formatter = DateTimeFormatter.ofPattern("d-MMM-yy")
+                val formatter = DateTimeFormatter.ofPattern("d-MMM-yyyy")
                 val j = LocalDate.parse(tokens[2], formatter)
                 val x = j.plusDays(days).format(formatter)
                 val uLine = it.replace(tokens[2].toRegex(), x)
@@ -56,7 +51,7 @@ fun manipulateGeoScanFile (fileName: String, days: Long) {
 }
 
 fun manipulateCFSFile (fileName: String, days: Long) {
-    var headerTokens: List<String> = emptyList()
+    //var headerTokens: List<String> = emptyList()
     var line: Int = 0
     val matchCommaNotInQuotes = Regex("""\,(?=([^"]*"[^"]*")*[^"]*$)""")
     val newLines = mutableListOf<String>()
@@ -69,7 +64,7 @@ fun manipulateCFSFile (fileName: String, days: Long) {
             } else {
                 println("${tokens[130]}, ${tokens[131]}")
                 try {
-                    val formatter = DateTimeFormatter.ofPattern("d-MMM-yy")
+                    val formatter = DateTimeFormatter.ofPattern("d-MMM-yyyy")
                     val one = LocalDate.parse(tokens[130], formatter)
                     val two = LocalDate.parse(tokens[131], formatter)
                     val oneU = one.plusDays(days).format(formatter)

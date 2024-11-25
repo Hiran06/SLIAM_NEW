@@ -32,6 +32,9 @@ data class AssetClassServiceMap(
     @Column(name = "coverage")
     val coverage: String?,
 
+    @Column(name = "quote_nbr")
+    val quoteNbr: String?,
+
     @Column(name = "created_by")
     val createdBy: String,
 

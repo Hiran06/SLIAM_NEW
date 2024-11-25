@@ -1,6 +1,9 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.client.dto.*
+import com.r3.ncr.api.client.dto.AssetDataWrapper
+import com.r3.ncr.api.client.dto.toContractData
+import com.r3.ncr.api.client.dto.toContractDto
+import com.r3.ncr.api.client.dto.toContractHistoryDto
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.Contract
@@ -33,6 +36,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
+import java.time.Duration
 import java.time.LocalDateTime
 import java.util.*
 import java.util.concurrent.Future
@@ -47,8 +51,8 @@ interface ContractService {
 
     fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto>
     fun onLedgerContractCreateUpdate(
-        contract: Contract, assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
-    ): ContractIdentifier
+        contracts: List<Contract>, assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
+    )
 
     fun listActivityHistoryByContract(
         contractId: String, filterMap: Map<String, String>, pageable: Pageable
@@ -157,56 +161,90 @@ class ContractServiceImpl(
     }
 
     override fun onLedgerContractCreateUpdate(
-        contract: Contract, assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
-    ): ContractIdentifier {
-        logger.info("inside onLedgerContractCreateUpdate(): ${contract.contractNbr}-${contract.contractModifier} #AutoUpdated: ${contract.autoUpdated}")
+        contracts: List<Contract>, assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
+    ) {
+        val startTimeStamp = LocalDateTime.now()
 
-        val flow: FlowHandle<FlowResult<ContractIdentifier>> = ncrRpcConnection.proxy.startFlowDynamic(
-            ContractIssueUpdateFlow.Initiator::class.java, contract.toContractData()
+        val contractDataMap = contracts.associateBy ({it.contractModifier + it.contractNbr}, {it})
+        val contractDateList = contracts.map { it.toContractData() }
+
+        val flow: FlowHandle<List<FlowResult<ContractIdentifier>>> = ncrRpcConnection.proxy.startFlowDynamic(
+            ContractIssueUpdateFlow.Initiator::class.java, contractDateList
         )
 
-        val flowResult = flow.returnValue.getOrThrow()
-        val contractIdentifier: ContractIdentifier
-        when (flowResult.code) {
-            StatusCode.SUCCESS.code -> {
-                contractIdentifier = flowResult.result!!
-                logger.info("Flow succeeded for contract: ${contract.contractNbr}-${contract.contractModifier}")
-                val updatedContract = contractRepository.saveAndFlush(
-                    contract.copy(
-                        id = contractIdentifier.contractId.toString(),
-                        ledgerId = contractIdentifier.ledgerId.toString(),
-                        updatedAt = LocalDateTime.now()
-                    )
-                )
-                logger.info("Contract: ${contract.contractNbr}-${contract.contractModifier} saved.")
-                updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)
-                logger.info("Contract: ${contract.contractNbr}-${contract.contractModifier} saved and processed" )
-            }
+        val flowResults = flow.returnValue.getOrThrow()
+        val contractList = mutableListOf<Contract>()
 
-            StatusCode.NOTHING_TO_UPDATE.code -> {
-                logger.info("Flow response: ${flowResult.msg}")
-                contractIdentifier = flowResult.result!!
-                val updatedContract = contractRepository.saveAndFlush(
-                    contract.copy(
-                        id = contractIdentifier.contractId.toString(),
-                        ledgerId = contractIdentifier.ledgerId.toString(),
-                        updatedAt = LocalDateTime.now()
-                    )
-                )
-                updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)
-            }
+        flowResults.forEach { flowResult ->
+            when (flowResult.code) {
+                StatusCode.SUCCESS.code -> {
+                    val contractIdentifier: ContractIdentifier = flowResult.result!!
+                    val contract = contractDataMap[contractIdentifier.contractModifier + contractIdentifier.contractNbr]!!
+                    logger.info("Flow succeeded for contract: ${contractIdentifier.contractNbr + "-" + contractIdentifier.contractModifier} ")
+                    if(contracts.size > 1){
+                        contractList.add(
+                            contract.copy(
+                                id = contractIdentifier.contractId.toString(),
+                                ledgerId = contractIdentifier.ledgerId.toString(),
+                                updatedAt = LocalDateTime.now()
+                            )
+                        )
+                    }else {
+                        val updatedContract = contractRepository.saveAndFlush(
+                            contract.copy(
+                                id = contractIdentifier.contractId.toString(),
+                                ledgerId = contractIdentifier.ledgerId.toString(),
+                                updatedAt = LocalDateTime.now()
+                            )
+                        )
+                        logger.info("Contract: ${contractIdentifier.contractModifier + contractIdentifier.contractNbr} saved.")
+                        updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)
+                        logger.info("Contract: ${contractIdentifier.contractModifier + contractIdentifier.contractNbr} saved and processed")
+                    }
+                }
 
-            StatusCode.DUPLICATE_CONTRACT.code -> {
-                logger.info("Flow aborted: ${flowResult.msg}")
-                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg + " " + flowResult.e?.formatMessage())
-            }
+                StatusCode.NOTHING_TO_UPDATE.code -> {
+                    val contractIdentifier: ContractIdentifier = flowResult.result!!
+                    val contract = contractDataMap[contractIdentifier.contractModifier + contractIdentifier.contractNbr]!!
+                    logger.info("Flow response: ${flowResult.msg}")
+                    if(contracts.size > 1){
+                        contractList.add(
+                            contract.copy(
+                                id = contractIdentifier.contractId.toString(),
+                                ledgerId = contractIdentifier.ledgerId.toString(),
+                                updatedAt = LocalDateTime.now()
+                            )
+                        )
+                    }else {
+                        val updatedContract = contractRepository.saveAndFlush(
+                            contract.copy(
+                                id = contractIdentifier.contractId.toString(),
+                                ledgerId = contractIdentifier.ledgerId.toString(),
+                                updatedAt = LocalDateTime.now()
+                            )
+                        )
+                        updateOnLedgerAssetServiceContract(updatedContract, assetEntitlementsMap)
+                    }
+                }
 
-            else -> {
-                throw DataIntegrityViolationException("Reason: " + flowResult.code + " Message: " + flowResult.msg)
+                StatusCode.DUPLICATE_CONTRACT.code -> {
+                    //logger.error("Flow aborted: ${flowResult.msg}")
+                    logger.error("Reason: " + flowResult.code + " Message: " + flowResult.msg + " " + flowResult.e?.formatMessage())
+                }
+
+                else -> {
+                    logger.error("Reason: " + flowResult.code + " Message: " + flowResult.msg)
+                }
             }
         }
+        if(contracts.size > 1) {
+            contractRepository.saveAll(contractList)
+            contractRepository.flush()
+        }
 
-        return contractIdentifier
+        val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+        logger.debug("onLedgerContractCreateUpdate() successful, took $executionTime ms")
+
     }
 
     private fun updateOnLedgerAssetServiceContract(
@@ -341,13 +379,14 @@ class StubContractService(
     }
 
     override fun onLedgerContractCreateUpdate(
-        contract: Contract, assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
-    ): ContractIdentifier {
+        contracts: List<Contract>, assetEntitlementsMap: Map<String, MutableSet<Entitlement>>
+    ) {
         var assetUpdated = false
         var serviceUpdated = false
         var statusUpdated = false
         var addedServices: List<String>? = null
         var removedServices: List<String>? = null
+        val contract = contracts.first()
         val customer: CustomerDto? = contract.customer?.toCustomerDto()
 
         val contractId = contract.id ?: UUID.randomUUID().toString()
@@ -393,7 +432,6 @@ class StubContractService(
         addToHistory(UUID.fromString(contractId), contractHistoryDto)
         contractRepository.save(contract.copy(id = contractId, ledgerId = contractId))
         updateOnLedgerAssetServiceContract(contract, assetEntitlementsMap)
-        return ContractIdentifier(UUID.fromString(contractId), UUID.randomUUID(), contract.status)
     }
 
     private fun updateOnLedgerAssetServiceContract(

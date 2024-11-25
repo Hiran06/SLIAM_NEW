@@ -226,6 +226,11 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'notary_node',
                 "dataSourceProperties.dataSource.password": 'test',
+                "dataSourceProperties.connectionTimeout"  : '30000',
+                "dataSourceProperties.idleTimeout"        : '300000',
+                "dataSourceProperties.maxLifetime"        : '600000',
+                "dataSourceProperties.minimumIdle"        : '30',
+                "dataSourceProperties.maximumPoolSize"    : '60',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
     }
@@ -244,6 +249,11 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'ncr_node',
                 "dataSourceProperties.dataSource.password": 'test',
+                "dataSourceProperties.connectionTimeout"  : '30000',
+                "dataSourceProperties.idleTimeout"        : '300000',
+                "dataSourceProperties.maxLifetime"        : '600000',
+                "dataSourceProperties.minimumIdle"        : '30',
+                "dataSourceProperties.maximumPoolSize"    : '60',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
     }
@@ -262,6 +272,11 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'client_node',
                 "dataSourceProperties.dataSource.password": 'test',
+                "dataSourceProperties.connectionTimeout"  : '30000',
+                "dataSourceProperties.idleTimeout"        : '300000',
+                "dataSourceProperties.maxLifetime"        : '600000',
+                "dataSourceProperties.minimumIdle"        : '30',
+                "dataSourceProperties.maximumPoolSize"    : '60',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
     }

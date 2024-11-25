@@ -24,23 +24,26 @@ class ContractContract : Contract {
 
             is Commands.Initialized -> {
                 requireThat {
-                    "This transaction should not have any input ContractState".using(tx.inputsOfType<ContractState>().isEmpty())
-                    "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
+                    "This transaction should not have any input ContractState".using(
+                        tx.inputsOfType<ContractState>().isEmpty()
+                    )
+                    "This transaction should output at least one ContractState".using(
+                        tx.outputsOfType<ContractState>().isNotEmpty()
+                    )
                 }
             }
 
             is Commands.Update -> {
-                val outputState = tx.outputsOfType<ContractState>()[0]
-                val inputState = tx.inputsOfType<ContractState>()[0]
                 requireThat {
-                    "This transaction should output one ContractState".using(tx.outputsOfType<ContractState>().size == 1)
-                    "This transaction should have one input ContractState".using(tx.inputsOfType<ContractState>().size == 1)
-                    "No Customer move allowed for the Contract".using(inputState.customerId == outputState.customerId)
-                    "This transaction should have at-least one update".using(outputState.assetUpdated || outputState.statusUpdated || outputState.serviceUpdated)
+                    "This transaction should output atleast one ContractState".using(
+                        tx.outputsOfType<ContractState>().isNotEmpty()
+                    )
+                    "This transaction should have atleast one input ContractState".using(
+                        tx.inputsOfType<ContractState>().isNotEmpty()
+                    )
                 }
             }
 
         }
-
     }
 }

@@ -5,6 +5,7 @@ import com.r3.ncr.api.extensions.splitToList
 import com.r3.ncr.api.model.ServiceCoverage
 import com.r3.ncr.api.model.ServiceCoverageWeekDay
 import com.r3.ncr.api.model.enum.CoverageWeekDay
+import com.r3.ncr.api.repository.AssetServicesRawRepository
 import com.r3.ncr.api.repository.ContractRepository
 import com.r3.ncr.api.repository.EntitlementRepository
 import com.r3.ncr.api.repository.ServiceCoverageRepository
@@ -268,7 +269,8 @@ open class MacAddBulkExporterImpl(
     private val cachingService: CachingService,
     private val serviceCoverageRepository: ServiceCoverageRepository,
     private val entitlementRepository: EntitlementRepository,
-    private val contractRepository: ContractRepository
+    private val contractRepository: ContractRepository,
+    private val assetServicesRawRepository: AssetServicesRawRepository
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -358,6 +360,7 @@ open class MacAddBulkExporterImpl(
 
                                 val assetClassServiceData =
                                     assetClassServiceMap?.get(assetState.assetClass + "_" + service)
+                                val assetServicesRawData = assetServicesRawRepository.findByItemInstanceAndServiceNbr(assetState.itemInstanceNbr, service)
                                 val coverageName = assetClassServiceData?.coverage ?: ""
                                 val serviceCoverage = serviceCoverageMap[coverageName]
                                 val weekDayCoverageMap = serviceCoverage?.serviceCoverageWeekDays?.associateBy({ it.weekDay}, { it })
@@ -436,7 +439,7 @@ open class MacAddBulkExporterImpl(
                                     .plus(Array(13) { "" })
                                     .plus(
                                         arrayOf(
-                                            "10001-1", //Service Order ID *
+                                            assetServicesRawData?.quoteNbr ?: assetClassServiceData?.quoteNbr, //Service Order ID *
                                             "", //Services OM Order/Line
                                             "", //Invoice Text7
                                             assetClassServiceData?.annualRate ?: "", //Annual Net Price *

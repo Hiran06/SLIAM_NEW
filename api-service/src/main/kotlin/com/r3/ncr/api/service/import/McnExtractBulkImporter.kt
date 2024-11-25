@@ -5,7 +5,6 @@ import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
-import com.r3.ncr.api.health.LogExecutionTime
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.AssetService
@@ -110,6 +109,9 @@ open class McnExtractBulkImporter(
                                 val subLinePreviousCustomerNbr = csvRecord.get(SubLinePreviousCustomerNumber)
                                 val subLinePreviousSiteNbr = csvRecord.get(SubLinePreviousSiteNumber)
                                 val softwareKeyId = csvRecord.get(SoftwareKey)
+                                val subLineServiceOrderID = csvRecord.get(SubLineServiceOrderID)
+                                val subLineNameProductId = csvRecord.get(SubLineNameProductId)
+                                val serviceNameNbr = csvRecord.get(ServiceNameNbr)
 
                                 val contractRecord = ContractRecord(
                                     contractNbr = contractNbr,
@@ -187,16 +189,24 @@ open class McnExtractBulkImporter(
                                         }
                                     }
 
+                                    val assetClassServiceMap = customerNbr?.let { cachingService.getCustomerAssetClassServiceCache(it) }
+                                    val assetClassServiceData = assetClassServiceMap?.get("${subLineNameProductId.substring(0, 4)}_$serviceNameNbr")
+                                    val quoteNbr = if (subLineServiceOrderID == "10001-1") {
+                                        assetClassServiceData?.quoteNbr
+                                    } else {
+                                        subLineServiceOrderID
+                                    }
+
                                     // Store the contract and sub-line details required for the Mac Terminate Report
                                     val assetServicesData = assetServicesRawRepository.findByItemInstanceAndServiceNbr(
                                         contractRecord.subLineItemInstanceNbr!!,
                                         contractRecord.serviceNbr!!
                                     )
 
-                                    val assetServicesRawData = if (assetServicesData != null) {
-                                        contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt)
+                                    var assetServicesRawData = if (assetServicesData != null) {
+                                        contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr)
                                     } else {
-                                        contractRecord.toAssetServicesRawModel(UUID.randomUUID().toString())
+                                        contractRecord.toAssetServicesRawModel(UUID.randomUUID().toString(), quoteNbr=quoteNbr)
                                     }
                                     assetServicesRawRepository.save(assetServicesRawData)
 
@@ -356,7 +366,9 @@ open class McnExtractBulkImporter(
         contract: Contract,
         assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>>
     ) {
+        logger.info("Start Persisting Contract")
         val ca = contractAssetsRepository.findContractAssetsByContractId(contract.id!!)
+        logger.info("Fetched Contract Asset")
         if (ca.isNotEmpty()) {
             ca.forEach {
                 val a = assetRepository.getOne(it.assetId!!)
@@ -365,6 +377,7 @@ open class McnExtractBulkImporter(
                 )
             }
         }
+        logger.info("Populate Contract Asset")
         val existingEntitlements = contract.entitlements
         if (existingEntitlements.isNotEmpty()) {
             contractEntitlements.forEach {
@@ -379,15 +392,15 @@ open class McnExtractBulkImporter(
                 }
             }
         }
-
+        logger.info("Populate Entitlements")
         val updatedEntitlements = if (existingEntitlements.isNotEmpty()) {
             existingEntitlements
         } else contractEntitlements
 
         contractService.onLedgerContractCreateUpdate(
-            contract.copy(
+            listOf(contract.copy(
                 entitlements = updatedEntitlements, assets = contractAssets
-            ), assetEntitlementsMap
+            )), assetEntitlementsMap
         )
         if (contract.status == ContractStatus.ACTIVE && contractAssets.isNotEmpty()) {
             assetRepository.markScanProcessRequire(contractAssets.mapNotNull { it.assetId })
