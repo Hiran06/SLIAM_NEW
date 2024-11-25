@@ -21,6 +21,9 @@ data class AssetClassServiceMap(
     @Column(name = "asset_class")
     val assetClass: String,
 
+    @Column(name = "product_id")
+    val productId: String?,
+
     @Column(name = "service_id")
     val serviceId: String?,
 

@@ -34,7 +34,7 @@ class AssetClassServiceMapBulkImporter(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     private enum class AssetClassServiceMapHeader {
-        AssetClass, ServiceID, ServiceDescription, AnnualRate, Coverage, CustomerNbr, QuoteNbr
+        AssetClass, ProductId, ServiceID, ServiceDescription, AnnualRate, Coverage, CustomerNbr, QuoteNbr
     }
 
     private var coverageSet = mutableSetOf<String>()
@@ -75,6 +75,7 @@ class AssetClassServiceMapBulkImporter(
                             var executionSummary = "N/A"
                             try {
                                 val assetClass = csvRecord.get(AssetClass)
+                                val productId = csvRecord.get(ProductId)
                                 val serviceID = csvRecord.get(ServiceID)
                                 val serviceDesc = csvRecord.get(ServiceDescription)
                                 val annualRateString = formatAnnualRate(csvRecord.get(AnnualRate))
@@ -93,6 +94,7 @@ class AssetClassServiceMapBulkImporter(
                                         customerClassServiceRecord = AssetClassServiceMap(
                                             customerNbr = customerNbr,
                                             assetClass = assetClass,
+                                            productId = productId,
                                             serviceId = serviceID,
                                             serviceDescription = serviceDesc,
                                             annualRate = annualRate,
@@ -171,6 +173,7 @@ class AssetClassServiceMapBulkImporter(
                             var assetClassServiceMap : AssetClassServiceMap? = null
                             try {
                                 val assetClass = csvRecord.get(AssetClass)
+                                val productId = csvRecord.get(ProductId)
                                 val serviceID = csvRecord.get(ServiceID)
                                 val serviceDesc = csvRecord.get(ServiceDescription)
                                 val annualRateString = formatAnnualRate(csvRecord.get(AnnualRate))
@@ -180,7 +183,7 @@ class AssetClassServiceMapBulkImporter(
 
 
                                 //checking if current record exists in the database or not
-                                assetClassServiceMap = findAssetClassServiceMap(customerNbr , assetClass, serviceID)
+                                assetClassServiceMap = findAssetClassServiceMap(customerNbr , assetClass, serviceID, productId)
                                 if(assetClassServiceMap == null) {
                                     isNewRecord = true // setting flag to true for new record
                                 }
@@ -192,6 +195,7 @@ class AssetClassServiceMapBulkImporter(
                                         assetClassServiceMap = AssetClassServiceMap(
                                             customerNbr = customerNbr,
                                             assetClass = assetClass,
+                                            productId = productId,
                                             serviceId = serviceID,
                                             serviceDescription = serviceDesc,
                                             annualRate = annualRate,
@@ -316,9 +320,9 @@ class AssetClassServiceMapBulkImporter(
     }
 
     private fun findAssetClassServiceMap(
-        customerNbr: String, assetClass: String, serviceID: String): AssetClassServiceMap? {
-        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceId(
-            customerNbr, assetClass, serviceID
+        customerNbr: String, assetClass: String, serviceID: String, productId: String): AssetClassServiceMap? {
+        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceIdAndProductId(
+            customerNbr, assetClass, serviceID, productId
         )
     }
 
@@ -378,7 +382,11 @@ class AssetClassServiceMapBulkImporter(
                 ), csvRecord.get(AnnualRate).validate(
                     fieldName = "Annual Rate", mandatory = true
                 ),validateAnnualRate(csvRecord)
-                , csvRecord.get(ServiceID).validate(
+                , csvRecord.get(ProductId).validate(
+                    fieldName = "Product Id",
+                    maxLen = ProductIdValidation.maxLength,
+                    minLen = ProductIdValidation.minLength
+                ), csvRecord.get(ServiceID).validate(
                     fieldName = "ServiceID",
                     mandatory = true,
                     maxLen = ServiceNbrValidation.maxLength,

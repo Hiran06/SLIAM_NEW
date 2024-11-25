@@ -16,6 +16,7 @@ interface CachingService {
     fun getCustomerSiteCache(customerNbr: String): List<CustomerSiteCacheRecord>?
     fun getCustomerAssetClassServiceCache(customerNbr: String): Map<String, AssetClassServiceCacheRecord>?
     fun getCustomerAssetClassAllServiceCache(customerNbr: String): Map<String, List<AssetClassServiceCacheRecord>>?
+    fun getCustomerAssetClassProductIdAllServiceCache(customerNbr: String): Map<String, List<AssetClassServiceCacheRecord>>?
     fun purgeCustomerCache()
     fun purgeCustomerSiteCache()
     fun purgeCustomerAssetClassServiceCache()
@@ -36,6 +37,9 @@ class CachingServiceImpl(
         mutableMapOf()
 
     private val customerAssetClassAllServiceCacheMap: MutableMap<String, Map<String, List<AssetClassServiceCacheRecord>>?> =
+        mutableMapOf()
+
+    private val customerAssetClassProductIdAllServiceCacheMap: MutableMap<String, Map<String, List<AssetClassServiceCacheRecord>>?> =
         mutableMapOf()
 
     private var isCustomerCacheBuild = false
@@ -67,9 +71,11 @@ class CachingServiceImpl(
         val customerList = customerRepository.findAll()
         customerAssetClassServiceCacheMap.clear()
         customerAssetClassAllServiceCacheMap.clear()
+        customerAssetClassProductIdAllServiceCacheMap.clear()
         customerList.forEach { customer ->
             customerAssetClassServiceCacheMap[customer.customerNbr!!] = null
             customerAssetClassAllServiceCacheMap[customer.customerNbr] = null
+            customerAssetClassProductIdAllServiceCacheMap[customer.customerNbr] = null
         }
         isCustomerAssetClassServiceCacheBuild = true
     }
@@ -106,9 +112,8 @@ class CachingServiceImpl(
         }
         return if (customerAssetClassServiceCacheMap.containsKey(customerNbr)) {
             if (customerAssetClassServiceCacheMap[customerNbr] == null) {
-                customerAssetClassServiceCacheMap[customerNbr] =
-                    assetClassServiceMapRepository.findByCustomerNbr(customerNbr).associateBy(
-                        { it.assetClass + "_" + it.serviceId },
+                customerAssetClassServiceCacheMap[customerNbr] = assetClassServiceMapRepository.findByCustomerNbr(customerNbr).associateBy(
+                    { if(it.productId == null || it.productId == "") (it.assetClass + "_" + it.serviceId) else (it.assetClass + "_" + it.productId + "_" + it.serviceId) },
                         {
                             AssetClassServiceCacheRecord(
                                 serviceNbr = it.serviceId!!,
@@ -132,6 +137,19 @@ class CachingServiceImpl(
                         }
                     )
 
+                customerAssetClassProductIdAllServiceCacheMap[customerNbr] =
+                    assetClassServiceMapRepository.findByCustomerNbr(customerNbr).filter{it.productId != null}.groupBy(
+                        { if(it.productId == null || it.productId == "") it.assetClass else it.assetClass + "_" + it.productId },
+                        {
+                            AssetClassServiceCacheRecord(
+                                serviceNbr = it.serviceId!!,
+                                annualRate = it.annualRate,
+                                coverage = it.coverage,
+                                quoteNbr = it.quoteNbr
+                            )
+                        }
+                    )
+
             }
             customerAssetClassServiceCacheMap[customerNbr]
         } else null
@@ -143,6 +161,14 @@ class CachingServiceImpl(
         }
         getCustomerAssetClassServiceCache(customerNbr)
         return customerAssetClassAllServiceCacheMap[customerNbr]
+    }
+
+    override fun getCustomerAssetClassProductIdAllServiceCache(customerNbr: String): Map<String, List<AssetClassServiceCacheRecord>>? {
+        if (!isCustomerAssetClassServiceCacheBuild) {
+            refreshCustomerAssetClassServiceCache()
+        }
+        getCustomerAssetClassServiceCache(customerNbr)
+        return customerAssetClassProductIdAllServiceCacheMap[customerNbr]
     }
 
     override fun purgeCustomerCache() {
