@@ -3,9 +3,14 @@ package com.r3.ncr.api.service.support
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.SiteRepository
+import org.springframework.beans.factory.annotation.Qualifier
+import org.springframework.cache.CacheManager
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.util.*
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+import java.util.function.Consumer
 
 interface CachingService {
 
@@ -28,8 +33,17 @@ interface CachingService {
 class CachingServiceImpl(
     private val customerRepository: CustomerRepository,
     private val siteRepository: SiteRepository,
-    private val assetClassServiceMapRepository: AssetClassServiceMapRepository
+    private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
+    private val cacheManager: CacheManager,
+    @Qualifier("customerCacheManager") private val  customerCacheManager: CacheManager,
+    @Qualifier("siteCacheManager") private val  siteCacheManager: CacheManager
+
 ) : CachingService {
+
+    companion object {
+        val logger: Logger = LoggerFactory.getLogger(CachingServiceImpl::class.java)
+    }
+
 
     private val customerCacheMap: MutableMap<String, CustomerCacheRecord> = HashMap()
     private val customerSiteCacheMap: MutableMap<String, List<CustomerSiteCacheRecord>?> = HashMap()
@@ -191,9 +205,27 @@ class CachingServiceImpl(
         customerSiteCacheMap.clear()
         customerAssetClassServiceCacheMap.clear()
         customerAssetClassAllServiceCacheMap.clear()
+        evictAllCaches()
         isCustomerCacheBuild = false
         isCustomerSiteCacheBuild = false
         isCustomerAssetClassServiceCacheBuild = false
+    }
+
+    private fun evictAllCaches() {
+        logger.info("Before evicting all Spring Caches..")
+        cacheManager.cacheNames.forEach(Consumer<String> { cacheName: String? ->
+            logger.info("cacheName -->$cacheName")
+            cacheManager.getCache(cacheName)?.clear()
+        })
+        customerCacheManager.cacheNames.forEach(Consumer<String> { cacheName: String? ->
+            logger.info("customerCache Names -->$cacheName")
+            customerCacheManager.getCache(cacheName)?.clear()
+        })
+        siteCacheManager.cacheNames.forEach(Consumer<String> { cacheName: String? ->
+            logger.info("siteCacheManager Cache Names -->$cacheName")
+            siteCacheManager.getCache(cacheName)?.clear()
+        })
+        logger.info("Successfully evicted all Spring Caches..")
     }
 }
 
