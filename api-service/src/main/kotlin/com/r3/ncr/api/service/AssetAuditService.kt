@@ -388,10 +388,17 @@ class AssetAuditServiceImpl(
         }
     }
 
-    private fun getAssetClassServiceMap(customerNbr: String, assetClass: String): List<String> {
-        val assetClassServicesMap = cachingService.getCustomerAssetClassAllServiceCache(customerNbr)
-        return if (assetClassServicesMap?.isNotEmpty() == true) {
-            return assetClassServicesMap[assetClass]?.map { it.serviceNbr } ?: emptyList()
+    private fun getAssetClassServiceMap(customerNbr: String, assetClass: String, productId: String): List<String> {
+        val assetClassProductIdServicesMap = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr)
+        return if (assetClassProductIdServicesMap?.isNotEmpty() == true) {
+            if (assetClassProductIdServicesMap[assetClass + "_" + productId]?.isNotEmpty() == true) {
+                return assetClassProductIdServicesMap[assetClass + "_" + productId]?.map { it.serviceNbr } ?: emptyList()
+            } else {
+                val assetClassServicesMap = cachingService.getCustomerAssetClassAllServiceCache(customerNbr)
+                return if (assetClassServicesMap?.isNotEmpty() == true)
+                    assetClassServicesMap[assetClass]?.map { it.serviceNbr } ?: emptyList()
+                else emptyList()
+            }
         } else emptyList()
     }
 
@@ -400,7 +407,7 @@ class AssetAuditServiceImpl(
     ) {
         var asset = assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
         val assetClassServiceMapList =
-            getAssetClassServiceMap(asset.customer!!.customerNbr!!, asset.assetClass ?: asset.productId!!.split("-")[0])
+            getAssetClassServiceMap(asset.customer!!.customerNbr!!,asset.assetClass ?: asset.productId!!.split("-")[0], asset.productId!!)
         logger.debug("Sync Asset Entitlements & Contract by Asset Class:(ProductId, SerialNbr) : (${asset.productId}, ${asset.serialNbr})")
 
         val currentEntitlements = asset.entitlements.filter { it.isactive }

@@ -159,7 +159,15 @@ const Uploader = ({
       log.progressStatus === SliamUploaderConstants.STATUS.FAILED
     ) {
       downloadSummaryFile(log, fileName as string);
-    } else {
+    }
+    if (log.progressStatus === SliamUploaderConstants.STATUS.IN_PROGRESS) {
+      openNotificationWithIcon(
+        'info',
+        'Summary file is not ready',
+        'The file is being processed, please wait for the file to be ready. To check updated status, please click on Refresh'
+      );
+    }
+    if (log.progressStatus === SliamUploaderConstants.STATUS.FILE_PERSISTED) {
       openNotificationWithIcon(
         'info',
         'Summary file is not ready',
@@ -167,6 +175,7 @@ const Uploader = ({
       );
     }
   };
+
   useEffect(() => {
     if (invalidateLatestUploads) {
       refetchLatestUploads();

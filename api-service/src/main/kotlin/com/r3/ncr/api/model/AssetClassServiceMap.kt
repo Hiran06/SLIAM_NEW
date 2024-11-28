@@ -1,6 +1,7 @@
 package com.r3.ncr.api.model
 
 import org.hibernate.annotations.GenericGenerator
+import java.math.BigDecimal
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -20,6 +21,9 @@ data class AssetClassServiceMap(
     @Column(name = "asset_class")
     val assetClass: String,
 
+    @Column(name = "product_id")
+    val productId: String?,
+
     @Column(name = "service_id")
     val serviceId: String?,
 
@@ -27,7 +31,7 @@ data class AssetClassServiceMap(
     val serviceDescription: String?,
 
     @Column(name = "annual_rate")
-    val annualRate: String?,
+    val annualRate: BigDecimal?,
 
     @Column(name = "coverage")
     val coverage: String?,
