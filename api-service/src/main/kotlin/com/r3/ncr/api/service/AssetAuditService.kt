@@ -394,10 +394,7 @@ class AssetAuditServiceImpl(
             if (assetClassProductIdServicesMap[assetClass + "_" + productId]?.isNotEmpty() == true) {
                 return assetClassProductIdServicesMap[assetClass + "_" + productId]?.map { it.serviceNbr } ?: emptyList()
             } else {
-                val assetClassServicesMap = cachingService.getCustomerAssetClassAllServiceCache(customerNbr)
-                return if (assetClassServicesMap?.isNotEmpty() == true)
-                    assetClassServicesMap[assetClass]?.map { it.serviceNbr } ?: emptyList()
-                else emptyList()
+                return assetClassProductIdServicesMap[assetClass]?.map { it.serviceNbr } ?: emptyList()
             }
         } else emptyList()
     }
