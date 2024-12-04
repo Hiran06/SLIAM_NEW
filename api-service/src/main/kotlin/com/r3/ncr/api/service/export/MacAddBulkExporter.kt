@@ -319,6 +319,7 @@ open class MacAddBulkExporterImpl(
                             addedServices.addAll(stateRef.state.data.addedServices)
                             addedServices.addAll(getServicesForAssetClass(
                                 stateRef.state.data.assetClass!!,
+                                stateRef.state.data.productId,
                                 stateRef.state.data.customerId!!,
                                 stateRef.state.data.services
                             ))
@@ -330,6 +331,7 @@ open class MacAddBulkExporterImpl(
                             stateRef.state.data.copy(addedServices = stateRef.state.data.services)
                         }
                         else stateRef.state.data
+
                         val assetClassServiceMap =
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
                         if (assetState.contracts.isNotEmpty()) {
@@ -507,11 +509,18 @@ open class MacAddBulkExporterImpl(
         )
     }
 
-    private fun getServicesForAssetClass (assetClass: String, customerNbr: String, excludeServices: List<String>): List<String> {
-        val mappedServices = cachingService.getCustomerAssetClassServiceCache(customerNbr)?.filter {
-            it.key.startsWith (assetClass)
-        }?.map {
-            it.value.serviceNbr
+    private fun getServicesForAssetClass (assetClass: String, productId: String, customerNbr: String, excludeServices: List<String>): List<String> {
+        val allServicesFromCMAP = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr)?: return emptyList()
+        val mapRecordsWithPid = allServicesFromCMAP[assetClass + "_" + productId]?: emptyList()
+
+        val mappedServices = if(mapRecordsWithPid.isEmpty()) {
+            allServicesFromCMAP[assetClass]?.map {
+                it.serviceNbr
+            }
+        }else{
+            mapRecordsWithPid.map {
+                it.serviceNbr
+            }
         }
         return mappedServices?.minus(excludeServices.toSet()) ?: emptyList()
     }
