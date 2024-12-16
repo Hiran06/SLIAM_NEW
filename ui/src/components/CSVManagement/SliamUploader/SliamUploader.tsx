@@ -217,26 +217,30 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         setUploadFileType('service-coverage');
         break;
       case 1:
+        setUploadFileTypeTitle('Service Type');
+        setUploadFileType('service-type');
+        break;
+      case 2:
         setUploadFileTypeTitle('Customer Service Map');
         setUploadFileType('asset-class-service-mapping');
         break;
-      case 2:
+      case 3:
         setUploadFileTypeTitle('Customer Site Data');
         setUploadFileType('customer-site-import');
         break;
-      case 3:
+      case 4:
         setUploadFileTypeTitle('Asset IB Extract');
         setUploadFileType('asset-install-base');
         break;
-      case 4:
+      case 5:
         setUploadFileTypeTitle('Asset GeoTag Scan');
         setUploadFileType('asset-geotag-scan');
         break;
-      case 5:
+      case 6:
         setUploadFileTypeTitle('CFS/MCN Data Extract');
         setUploadFileType('mcn-data-extract');
         break;
-      case 6:
+      case 7:
         setEnableSyncButton(false);
         break;
       default:
