@@ -3,6 +3,7 @@ package com.r3.ncr.api.service.import.data
 import com.r3.ncr.api.extensions.toAssetClass
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import java.time.LocalDateTime
@@ -98,11 +99,15 @@ fun ContractRecord.toAssetModel(
     fileId = fileId
 )
 
-fun ContractRecord.toAssetServicesRawModel(id: String, createdAt: LocalDateTime? = null , quoteNbr: String?=null) = AssetServicesRaw(
+fun ContractRecord.toAssetServicesRawModel(
+    id: String, createdAt: LocalDateTime? = null , quoteNbr: String?=null, serviceStatus: ServiceStatus
+) = AssetServicesRaw(
     id = id,
     itemInstance = subLineItemInstanceNbr,
     contractNbr = contractNbr,
     contractModifier = contractModifier,
+    contractCategory = category,
+    serviceStatus = serviceStatus,
     customerNbr = customerNbr,
     country = country,
     serviceLineNbr = serviceLineNbr,
@@ -111,6 +116,7 @@ fun ContractRecord.toAssetServicesRawModel(id: String, createdAt: LocalDateTime?
     productId =  subLineProductId!!,
     sublineNbr = subLineNbr,
     serialNbr = subLineSerialNbr,
+    subLineStartDate = subLineStartDate?.toLocalDateTime()?.toLocalDate(),
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = LocalDateTime.now(),
     quoteNbr = quoteNbr

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="AM" id="modify-serviceId-and-add-foreign-key">
+        <modifyDataType columnName="SERVICE_ID"
+                        newDataType="VARCHAR2(36)"
+                        tableName="ASSET_CLASS_SERVICE_MAP"/>
+    </changeSet>
+
+    <changeSet author="AM" id="add-service-id-fk">
+        <addForeignKeyConstraint baseColumnNames="SERVICE_ID"
+                                 baseTableName="ASSET_CLASS_SERVICE_MAP"
+                                 constraintName="fk_cm_service-id-fk"
+                                 onDelete="NO ACTION"
+                                 onUpdate="NO ACTION"
+                                 referencedColumnNames="ID"
+                                 referencedTableName="service_types"/>
+    </changeSet>
+
+</databaseChangeLog>

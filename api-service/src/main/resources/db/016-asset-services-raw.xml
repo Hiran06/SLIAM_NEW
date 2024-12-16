@@ -26,6 +26,7 @@
             <column name="CUSTOMER_NBR" type="VARCHAR2(50)">
                 <constraints nullable="false"/>
             </column>
+            <column name="SUBLINE_START_DATE" type="DATE" />
 
             <column name="CREATED_AT" type="TIMESTAMP">
                 <constraints nullable="false"/>

@@ -36,4 +36,5 @@ export const SliamUploaderConstants = {
   NO_BATCH_JOB_TO_PROCESS: 'NoBatchJobToProcess',
   BATCH_JOB_IN_PROCESS: 'BatchJobInProcess',
   BATCH_JOB_IN_PIPLINE: 'BatchJobInPipeline',
+  FILE_TYPE_COUNT: 6,
 };

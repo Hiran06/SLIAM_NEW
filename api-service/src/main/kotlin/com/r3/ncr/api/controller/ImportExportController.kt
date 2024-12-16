@@ -175,6 +175,26 @@ open class ImportExportController(
         }
     }
 
+    @PostMapping("/import/service-type")
+    open fun uploadServiceTypeFile(
+        principal: Principal,
+        @RequestParam("file") file: MultipartFile
+    ): ResponseEntity<Any> {
+        logger.info("Service Type import endpoint called. User has requested to upload file: $file.name")
+        return try {
+            executeImport(principal, FileType.ServiceType, file)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            return ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    e.formatMessage()
+                ),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
     @GetMapping("/import/process-import")
     open fun processAllPersistedImportBatchFile(
         principal: Principal

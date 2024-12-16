@@ -33,6 +33,7 @@ class ImportExportServiceImpl(
     private val assetGeotagScanBulkImporter: AssetGeotagScanBulkImporter,
     private val assetClassServiceMapBulkImporter: AssetClassServiceMapBulkImporter,
     private val serviceCoverageBulkImporter: ServiceCoverageBulkImporter,
+    private val serviceTypeBulkImporter: ServiceTypeBulkImporter,
     private val completeBulkExporter: CompleteBulkExporter,
     private val unknownSiteReportExporter: UnknownSiteReportExporter
 ) : ImportExportService {
@@ -70,6 +71,10 @@ class ImportExportServiceImpl(
 
             FileType.ServiceCoverage -> {
                 serviceCoverageBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
+            }
+
+            FileType.ServiceType -> {
+                serviceTypeBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             else -> {

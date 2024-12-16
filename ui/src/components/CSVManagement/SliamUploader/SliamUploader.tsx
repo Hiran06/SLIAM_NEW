@@ -136,6 +136,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       });
   };
 
+  // fetch recent uploads
   const {
     data: recentUploads,
     isLoading,
@@ -145,8 +146,12 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     CSVService.getUploadLogs(page, pageSize, filters)
   );
 
+  // fetch recent uploads summary
+  const { data: latestUploads, refetch: refetchLatestUploadsSummary } =
+    useQuery(['last-latest-uploads'], () => CSVService.getLastUploadLogs());
+
   const tableRefresh = () => {
-    setInvalidateLatestUploads(!invalidateLatestUploads);
+    refetchLatestUploadsSummary();
     refetchRecentUploads();
   };
 
@@ -174,7 +179,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           options.onSuccess(res, options.file);
           setUploadSuccess(true);
           setRequestId(res.data.logId);
-          queryClient.invalidateQueries('uploads');
+          queryClient.invalidateQueries('recentUploads');
           setInProgress(false);
         })
         .catch((err) => {
@@ -191,9 +196,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       if (status === 'done') {
         message.success(`${info.file.name} file uploaded successfully.`);
         refetchRecentUploads();
+        refetchLatestUploadsSummary();
         setInProgress(false);
       } else if (status === 'error') {
         refetchRecentUploads();
+        refetchLatestUploadsSummary();
         setInProgress(false);
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -473,7 +480,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
                   disabled={inProgress}
                   onClick={() => {
                     processUploads.mutate();
-                    setInvalidateLatestUploads(false);
+                    tableRefresh();
                   }}
                 >
                   Sync Data
@@ -498,7 +505,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               uploadSuccess={uploadSuccess}
               downloadSummaryFile={downloadSummaryFile}
               openNotificationWithIcon={openNotificationWithIcon}
-              invalidateLatestUploads={invalidateLatestUploads}
+              latestUploads={latestUploads?.data as LogType[]}
               dragable={
                 <>
                   <Dragger {...props} height={160} disabled={inProgress}>

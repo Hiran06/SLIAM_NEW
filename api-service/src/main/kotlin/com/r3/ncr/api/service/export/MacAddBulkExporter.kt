@@ -5,10 +5,7 @@ import com.r3.ncr.api.extensions.splitToList
 import com.r3.ncr.api.model.ServiceCoverage
 import com.r3.ncr.api.model.ServiceCoverageWeekDay
 import com.r3.ncr.api.model.enum.CoverageWeekDay
-import com.r3.ncr.api.repository.AssetServicesRawRepository
-import com.r3.ncr.api.repository.ContractRepository
-import com.r3.ncr.api.repository.EntitlementRepository
-import com.r3.ncr.api.repository.ServiceCoverageRepository
+import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
@@ -280,7 +277,6 @@ open class MacAddBulkExporterImpl(
         logger.info("Processing MacAddBulkExport")
         val startTimeStamp = System.currentTimeMillis()
         val dateFormatter = DateTimeFormatter.ofPattern("dd-MMM-yyyy")
-        val startDate = LocalDate.now().format(dateFormatter)
         val macAddBulkFile = File(baseFileLocation, "MAC-ADD-$fileIdentifier.csv")
         macAddBulkFile.createNewFile()
         var recordCounter = 0
@@ -366,6 +362,14 @@ open class MacAddBulkExporterImpl(
                                     else
                                         assetClassServiceMap?.get(assetState.assetClass + "_" + service)
 
+                                val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(assetState.itemInstanceNbr)
+                                val contractStartDate = if(warrantyServices.isEmpty()){
+                                    LocalDate.now().format(dateFormatter)
+                                }else{
+                                    val minStartDate = warrantyServices.mapNotNull { it.subLineStartDate }.min()?:LocalDate.now()
+                                    minStartDate.format(dateFormatter)
+                                }
+
                                 //proceeding with record insertion only in cases where assetClassServiceData is not null
                                 assetClassServiceData?.let {
                                     val assetServicesRawData =
@@ -440,7 +444,7 @@ open class MacAddBulkExporterImpl(
                                                 assetState.serialNbr ?: "", //Serial Number
                                                 assetState.itemInstanceNbr, //Item Instance Number,
                                                 "", //PO Number
-                                                startDate, // Updated Date
+                                                contractStartDate, // Updated Date
                                                 contractEndDate,
                                                 "Y", // Put Contract on QA Hold?
                                                 "Y", // Perform QA Check?

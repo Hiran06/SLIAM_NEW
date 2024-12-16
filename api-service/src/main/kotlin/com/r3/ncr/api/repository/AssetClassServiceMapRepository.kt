@@ -1,6 +1,7 @@
 package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.AssetClassServiceMap
+import com.r3.ncr.api.model.ServiceType
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Modifying
@@ -11,9 +12,9 @@ import org.springframework.transaction.annotation.Transactional
 @Repository
 interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, String?>, JpaSpecificationExecutor<AssetClassServiceMap> {
 
-    fun findByCustomerNbrAndAssetClassAndServiceId(customerNbr: String, assetClass: String, serviceId: String): AssetClassServiceMap?
+    fun findByCustomerNbrAndAssetClassAndServiceId(customerNbr: String, assetClass: String, serviceId: ServiceType?): AssetClassServiceMap?
 
-    fun findByCustomerNbrAndAssetClassAndServiceIdAndProductId(customerNbr: String, assetClass: String, serviceId: String, productId: String): AssetClassServiceMap?
+    fun findByCustomerNbrAndAssetClassAndServiceIdAndProductId(customerNbr: String, assetClass: String, serviceId: ServiceType?, productId: String): AssetClassServiceMap?
 
     fun findByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): List<AssetClassServiceMap>?
 
@@ -35,6 +36,9 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
 
     @Query("select distinct coverage from AssetClassServiceMap ")
     fun findUniqueCoverageCodes(): List<String>
+
+    @Query("select distinct st.service_nbr  from asset_class_service_map asm, service_types st where st.id = asm.SERVICE_ID and is_deleted = false", nativeQuery = true)
+    fun findUniqueServices(): List<String>
 
 }
 
