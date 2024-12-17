@@ -267,7 +267,8 @@ open class MacAddBulkExporterImpl(
     private val serviceCoverageRepository: ServiceCoverageRepository,
     private val entitlementRepository: EntitlementRepository,
     private val contractRepository: ContractRepository,
-    private val assetServicesRawRepository: AssetServicesRawRepository
+    private val assetServicesRawRepository: AssetServicesRawRepository,
+    private val serviceTypeRepository: ServiceTypeRepository
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -310,6 +311,12 @@ open class MacAddBulkExporterImpl(
                     )
 
                     pageResult.states.forEach { stateRef ->
+                        val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(stateRef.state.data.itemInstanceNbr)
+                        val slmServices = if(warrantyServices.isNotEmpty()){
+                            serviceTypeRepository.findSLMServices()
+                        }else{
+                            emptyList()
+                        }
                         val assetState = if (stateRef.state.data.noAvailableContract) {
                             val addedServices = mutableListOf<String>()
                             addedServices.addAll(stateRef.state.data.addedServices)
@@ -317,7 +324,7 @@ open class MacAddBulkExporterImpl(
                                 stateRef.state.data.assetClass!!,
                                 stateRef.state.data.productId,
                                 stateRef.state.data.customerId!!,
-                                stateRef.state.data.services
+                                stateRef.state.data.services + slmServices
                             ))
                             stateRef.state.data.copy(
                                 addedServices = addedServices,
@@ -362,7 +369,7 @@ open class MacAddBulkExporterImpl(
                                     else
                                         assetClassServiceMap?.get(assetState.assetClass + "_" + service)
 
-                                val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(assetState.itemInstanceNbr)
+                                //val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(assetState.itemInstanceNbr)
                                 val contractStartDate = if(warrantyServices.isEmpty()){
                                     LocalDate.now().format(dateFormatter)
                                 }else{
