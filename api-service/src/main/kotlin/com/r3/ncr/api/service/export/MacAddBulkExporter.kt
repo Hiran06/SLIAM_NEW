@@ -319,6 +319,7 @@ open class MacAddBulkExporterImpl(
                             addedServices.addAll(stateRef.state.data.addedServices)
                             addedServices.addAll(getServicesForAssetClass(
                                 stateRef.state.data.assetClass!!,
+                                stateRef.state.data.productId,
                                 stateRef.state.data.customerId!!,
                                 stateRef.state.data.services
                             ))
@@ -330,6 +331,7 @@ open class MacAddBulkExporterImpl(
                             stateRef.state.data.copy(addedServices = stateRef.state.data.services)
                         }
                         else stateRef.state.data
+
                         val assetClassServiceMap =
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
                         if (assetState.contracts.isNotEmpty()) {
@@ -359,99 +361,113 @@ open class MacAddBulkExporterImpl(
                                 }
 
                                 val assetClassServiceData =
-                                    assetClassServiceMap?.get(assetState.assetClass + "_" + service)
-                                val assetServicesRawData = assetServicesRawRepository.findByItemInstanceAndServiceNbr(assetState.itemInstanceNbr, service)
-                                val coverageName = assetClassServiceData?.coverage ?: ""
-                                val serviceCoverage = serviceCoverageMap[coverageName]
-                                val weekDayCoverageMap = serviceCoverage?.serviceCoverageWeekDays?.associateBy({ it.weekDay}, { it })
-                                val recordExportedArray = arrayOf(
-                                    (++recordCounter).toString(),  //Record counter
-                                    "A", //Transaction Type - Add
-                                    assetState.country, //Country
-                                    "L", //Add Level
-                                    assetState.customerId, //Customer nbr
-                                    contractUniqueId.contractNbr, //Contract Nbr
-                                    contractUniqueId.contractModifier, //Contract Modifier
-                                    "", //Service Line Number
-                                    service, //Service Name *,
-                                    "", // PO Number
-                                    "", // Bill To Number
-                                    assetState.siteId.toString() //Ship To
-                                )
-                                    .plus(Array(30) { "" })
-                                    .plus(
-                                        arrayOf(
-                                            "N", //Default Coverage
-                                            coverageName, //Coverage Name
-                                            "", //Standardized Coverage Code
-                                            serviceCoverage?.description ?: "", //Coverage description
-                                            serviceCoverage?.ceMeet ?: "",
-                                            "", //Coverage Type
-                                            "",
-                                            ""
-                                        )
-                                    )
-                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Sunday)))
-                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Monday)))
-                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Tuesday)))
-                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Wednesday)))
-                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Thursday)))
-                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Friday)))
-                                    .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Saturday)))
-                                    .plus(
-                                        arrayOf(
-                                            serviceCoverage?.serviceSeverity?:"",
-                                            serviceCoverage?.serviceNbdFlag?:"",
-                                            serviceCoverage?.serviceNbdResponseCritical?:"",
-                                            serviceCoverage?.serviceNbdResponseUrgent?:"",
-                                            serviceCoverage?.serviceNbdResponseNonUrgent?:"",
-                                            serviceCoverage?.serviceNbdResponseAppointment?:"",
-                                            serviceCoverage?.serviceNbdResponseExceptionA?:"",
-                                            serviceCoverage?.serviceNbdResponseExceptionB?:"",
-                                            serviceCoverage?.serviceNbdResolveCritical?:"",
-                                            serviceCoverage?.serviceNbdResolveUrgent?:"",
-                                            serviceCoverage?.serviceNbdResolveNonUrgent?:"",
-                                            serviceCoverage?.serviceNbdResolveAppointment?:"",
-                                            serviceCoverage?.serviceNbdResolveExceptionA?:"",
-                                            serviceCoverage?.serviceNbdResolveExceptionB?:"",
-                                            serviceCoverage?.holidayCoverage?:"",
-                                            "",
-                                            "",
-                                            ""
-                                        )
-                                    )
-                                    .plus(arrayOf(
-                                        "Product", //Covered Level *
-                                        assetState.productId, //Covered Name *
-                                        assetState.serialNbr ?: "", //Serial Number
-                                        assetState.itemInstanceNbr, //Item Instance Number,
-                                        "", //PO Number
-                                        startDate, // Updated Date
-                                        contractEndDate,
-                                        "Y", // Put Contract on QA Hold?
-                                        "Y", // Perform QA Check?
-                                        "N", // Put Contract on Hold?
-                                        "",  //Hold Reason
-                                        "", //Suspend Credits
-                                        "Full Duration" //Renewal Type5
-                                    )
-                                    )
-                                    .plus(Array(13) { "" })
-                                    .plus(
-                                        arrayOf(
-                                            assetServicesRawData?.quoteNbr ?: assetClassServiceData?.quoteNbr, //Service Order ID *
-                                            "", //Services OM Order/Line
-                                            "", //Invoice Text7
-                                            assetClassServiceData?.annualRate ?: "", //Annual Net Price *
-                                            "", //Results
-                                            "" //Transaction Status
-                                        )
-                                    )
+                                    if (assetState.productId != "" && assetClassServiceMap?.get(assetState.assetClass + "_" + assetState.productId + "_" + service) != null)
+                                        assetClassServiceMap.get(assetState.assetClass + "_" + assetState.productId + "_" + service)
+                                    else
+                                        assetClassServiceMap?.get(assetState.assetClass + "_" + service)
 
-                                csvPrinter.printRecord(*recordExportedArray)
+                                //proceeding with record insertion only in cases where assetClassServiceData is not null
+                                assetClassServiceData?.let {
+                                    val assetServicesRawData =
+                                        assetServicesRawRepository.findByItemInstanceAndServiceNbr(
+                                            assetState.itemInstanceNbr,
+                                            service
+                                        )
+                                    val coverageName = assetClassServiceData?.coverage ?: ""
+                                    val serviceCoverage = serviceCoverageMap[coverageName]
+                                    val weekDayCoverageMap =
+                                        serviceCoverage?.serviceCoverageWeekDays?.associateBy({ it.weekDay }, { it })
+                                    val recordExportedArray = arrayOf(
+                                        (++recordCounter).toString(),  //Record counter
+                                        "A", //Transaction Type - Add
+                                        assetState.country, //Country
+                                        "L", //Add Level
+                                        assetState.customerId, //Customer nbr
+                                        contractUniqueId.contractNbr, //Contract Nbr
+                                        contractUniqueId.contractModifier, //Contract Modifier
+                                        "", //Service Line Number
+                                        service, //Service Name *,
+                                        "", // PO Number
+                                        "", // Bill To Number
+                                        assetState.siteId.toString() //Ship To
+                                    )
+                                        .plus(Array(30) { "" })
+                                        .plus(
+                                            arrayOf(
+                                                "N", //Default Coverage
+                                                coverageName, //Coverage Name
+                                                "", //Standardized Coverage Code
+                                                serviceCoverage?.description ?: "", //Coverage description
+                                                serviceCoverage?.ceMeet ?: "",
+                                                "", //Coverage Type
+                                                "",
+                                                ""
+                                            )
+                                        )
+                                        .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Sunday)))
+                                        .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Monday)))
+                                        .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Tuesday)))
+                                        .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Wednesday)))
+                                        .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Thursday)))
+                                        .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Friday)))
+                                        .plus(prepareWeekDayServiceCoverageArray(weekDayCoverageMap?.get(CoverageWeekDay.Saturday)))
+                                        .plus(
+                                            arrayOf(
+                                                serviceCoverage?.serviceSeverity ?: "",
+                                                serviceCoverage?.serviceNbdFlag ?: "",
+                                                serviceCoverage?.serviceNbdResponseCritical ?: "",
+                                                serviceCoverage?.serviceNbdResponseUrgent ?: "",
+                                                serviceCoverage?.serviceNbdResponseNonUrgent ?: "",
+                                                serviceCoverage?.serviceNbdResponseAppointment ?: "",
+                                                serviceCoverage?.serviceNbdResponseExceptionA ?: "",
+                                                serviceCoverage?.serviceNbdResponseExceptionB ?: "",
+                                                serviceCoverage?.serviceNbdResolveCritical ?: "",
+                                                serviceCoverage?.serviceNbdResolveUrgent ?: "",
+                                                serviceCoverage?.serviceNbdResolveNonUrgent ?: "",
+                                                serviceCoverage?.serviceNbdResolveAppointment ?: "",
+                                                serviceCoverage?.serviceNbdResolveExceptionA ?: "",
+                                                serviceCoverage?.serviceNbdResolveExceptionB ?: "",
+                                                serviceCoverage?.holidayCoverage ?: "",
+                                                "",
+                                                "",
+                                                ""
+                                            )
+                                        )
+                                        .plus(
+                                            arrayOf(
+                                                "Product", //Covered Level *
+                                                assetState.productId, //Covered Name *
+                                                assetState.serialNbr ?: "", //Serial Number
+                                                assetState.itemInstanceNbr, //Item Instance Number,
+                                                "", //PO Number
+                                                startDate, // Updated Date
+                                                contractEndDate,
+                                                "Y", // Put Contract on QA Hold?
+                                                "Y", // Perform QA Check?
+                                                "N", // Put Contract on Hold?
+                                                "",  //Hold Reason
+                                                "", //Suspend Credits
+                                                "Full Duration" //Renewal Type5
+                                            )
+                                        )
+                                        .plus(Array(13) { "" })
+                                        .plus(
+                                            arrayOf(
+                                                assetServicesRawData?.quoteNbr
+                                                    ?: assetClassServiceData?.quoteNbr, //Service Order ID *
+                                                "", //Services OM Order/Line
+                                                "", //Invoice Text7
+                                                assetClassServiceData?.annualRate.toString() ?: "", //Annual Net Price *
+                                                "", //Results
+                                                "" //Transaction Status
+                                            )
+                                        )
 
-                                if (recordCounter % 50 == 0) {
-                                    csvPrinter.flush()
+                                    csvPrinter.printRecord(*recordExportedArray)
+
+                                    if (recordCounter % 50 == 0) {
+                                        csvPrinter.flush()
+                                    }
                                 }
                             }
                         }
@@ -493,11 +509,18 @@ open class MacAddBulkExporterImpl(
         )
     }
 
-    private fun getServicesForAssetClass (assetClass: String, customerNbr: String, excludeServices: List<String>): List<String> {
-        val mappedServices = cachingService.getCustomerAssetClassServiceCache(customerNbr)?.filter {
-            it.key.startsWith (assetClass)
-        }?.map {
-            it.value.serviceNbr
+    private fun getServicesForAssetClass (assetClass: String, productId: String, customerNbr: String, excludeServices: List<String>): List<String> {
+        val allServicesFromCMAP = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr)?: return emptyList()
+        val mapRecordsWithPid = allServicesFromCMAP[assetClass + "_" + productId]?: emptyList()
+
+        val mappedServices = if(mapRecordsWithPid.isEmpty()) {
+            allServicesFromCMAP[assetClass]?.map {
+                it.serviceNbr
+            }
+        }else{
+            mapRecordsWithPid.map {
+                it.serviceNbr
+            }
         }
         return mappedServices?.minus(excludeServices.toSet()) ?: emptyList()
     }

@@ -28,15 +28,20 @@
               echo "Current version: $CURRENT_VERSION"
 
               # Extract the major, minor, and patch components from the version
-              MAJOR=$(echo $CURRENT_VERSION | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+)-SNAPSHOT$/\1/')
-              MINOR=$(echo $CURRENT_VERSION | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+)-SNAPSHOT$/\2/')
-              PATCH=$(echo $CURRENT_VERSION | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+)-SNAPSHOT$/\3/')
+              MAJOR=$(echo $CURRENT_VERSION | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+)(-SNAPSHOT)?$/\1/')
+              MINOR=$(echo $CURRENT_VERSION | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+)(-SNAPSHOT)?$/\2/')
+              PATCH=$(echo $CURRENT_VERSION | sed -E 's/^([0-9]+)\.([0-9]+)\.([0-9]+)(-SNAPSHOT)?$/\3/')
 
               # Increment the minor version
               NEW_MINOR=$((MINOR + 1))
 
               # Construct the new version
-              NEW_VERSION="$MAJOR.$NEW_MINOR.$PATCH-SNAPSHOT"
+              NEW_VERSION="$MAJOR.$NEW_MINOR.$PATCH"
+
+              # Add SNAPSHOT for Staging branch
+              if [ "${{ github.ref }}" == "refs/heads/Staging" ]; then
+                NEW_VERSION="$NEW_VERSION-SNAPSHOT"
+              fi
 
               # Output the new version
               echo "New version: $NEW_VERSION"

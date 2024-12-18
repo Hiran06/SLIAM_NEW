@@ -9,6 +9,9 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 import javax.persistence.EntityManager
+import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.api.service.support.DataResetService
+import com.r3.ncr.api.service.support.StubDataResetService
 
 @Configuration
 @Profile("!corda")
@@ -68,6 +71,15 @@ open class DevelopmentConfig {
         @Autowired entityManager: EntityManager
     ): StubIbAddEditBulkExporter {
         return StubIbAddEditBulkExporter(entityManager)
+    }
+
+    @Bean
+    open fun dataResetService(
+        @Autowired dateResetRepository: DateResetRepository,
+        @Autowired cachingService: CachingService,
+        @Value("\${onledger-truncate-tablenames}") onLedgerTruncateTableNames: String
+    ): DataResetService {
+        return StubDataResetService(dateResetRepository, cachingService,onLedgerTruncateTableNames)
     }
 
 }

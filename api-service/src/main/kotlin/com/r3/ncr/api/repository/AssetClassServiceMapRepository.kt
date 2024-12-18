@@ -13,6 +13,8 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
 
     fun findByCustomerNbrAndAssetClassAndServiceId(customerNbr: String, assetClass: String, serviceId: String): AssetClassServiceMap?
 
+    fun findByCustomerNbrAndAssetClassAndServiceIdAndProductId(customerNbr: String, assetClass: String, serviceId: String, productId: String): AssetClassServiceMap?
+
     fun findByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): List<AssetClassServiceMap>?
 
     fun countByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): Int

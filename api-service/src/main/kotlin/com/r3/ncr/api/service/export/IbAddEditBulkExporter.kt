@@ -26,7 +26,7 @@ abstract class IbAddEditBulkExporter : BaseBulkExporter() {
         "Product ID*(0000-0000-0000)",
         "Serial Number (Max 20 Characters)",
         "Item Instance Number(000000)",
-        "Current Customer Number",
+        "Current Customer Number(00000XX)",
         "New Customer Number(00000XX)",
         "Current Site Number(00000000XX)",
         "New Site Number(00000000XX)",

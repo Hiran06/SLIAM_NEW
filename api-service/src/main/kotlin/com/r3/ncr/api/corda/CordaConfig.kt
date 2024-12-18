@@ -10,6 +10,8 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
+import com.r3.ncr.api.service.support.DataResetService
+import com.r3.ncr.api.service.support.DataResetServiceImpl
 
 @Configuration
 @Profile("corda")
@@ -102,6 +104,22 @@ open class CordaConfig {
     ): IbAddEditBulkExporterImpl {
         return IbAddEditBulkExporterImpl(
             nodeRPCConnection.ncrRpcConnection
+        )
+    }
+
+    @Bean
+    open fun dataResetService(
+        @Autowired nodeRPCConnection: NodeRPCConnection,
+        @Autowired dateResetRepository: DateResetRepository,
+        @Autowired cachingService: CachingService,
+        @Value("\${onledger-truncate-tablenames}") onLedgerTruncateTableNames: String
+    ): DataResetService {
+        return DataResetServiceImpl(
+            dateResetRepository = dateResetRepository,
+            ncrRpcConnection = nodeRPCConnection.ncrRpcConnection,
+            customerRpcConnection = nodeRPCConnection.customerRpcConnection,
+            cachingService = cachingService,
+            onLedgerTruncateTableNames=onLedgerTruncateTableNames
         )
     }
 
