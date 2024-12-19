@@ -112,6 +112,8 @@ const NCRAssetList = () => {
   const handleCancel = () => {
     setEditingAsset(null);
     setIsModalVisible(false);
+    setUpdatedServiceTag('');
+    setUpdatedSiteName('');
   };
 
   const columns: ColumnsType<AssetType> = [
@@ -314,7 +316,6 @@ const NCRAssetList = () => {
             addonBefore={
               <Form.Item style={{ height: 6 }}>
                 <Select
-                  defaultValue="address"
                   onChange={(value) =>
                     setSearchCriteria({
                       column: value as SearchCriteria['column'],
@@ -322,6 +323,7 @@ const NCRAssetList = () => {
                     })
                   }
                   style={{ width: 150 }}
+                  placeholder="Search by"
                 >
                   <Option value="address">Address</Option>
                   <Option value="city">City</Option>
