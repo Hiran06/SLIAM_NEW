@@ -42,7 +42,7 @@ const MainHeader = () => {
       ),
     },
     {
-      key: '2',
+      key: '3',
       label: (
         <Button type="link" size="small" onClick={() => handleLogout()}>
           <LogoutOutlined />
@@ -53,104 +53,102 @@ const MainHeader = () => {
 
   const mainMenuItems: MenuProps['items'] = [
     {
-      key: '1',
-      title: 'Home',
-      label: (
-        <Link
-          className={
-            location.pathname === `${ROUTES.DASHBOARD_NCR}` ? 'active' : ''
-          }
-          to={ROUTES.DASHBOARD_NCR}
-        >
-          Home
-        </Link>
-      ),
-    },
-    {
       key: '2',
-      title: 'Assets',
+      title: 'Asset List',
       label: (
         <Link
           className={
-            location.pathname === `${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`
+            location.pathname === `${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSET_LIST}`
               ? 'active'
               : ''
           }
-          to={ROUTES.ASSETS}
+          to={ROUTES.ASSET_LIST}
         >
-          Assets
+          Asset List
         </Link>
       ),
     },
-    {
-      key: '3',
-      title: 'Contracts',
-      label: (
-        <Link
-          className={
-            location.pathname === `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTRACTS}`
-              ? 'active'
-              : ''
-          }
-          to={ROUTES.CONTRACTS}
-        >
-          Contracts
-        </Link>
-      ),
-    },
+    // {
+    //   key: '1',
+    //   title: 'Home',
+    //   label: (
+    //     <Link
+    //       className={
+    //         location.pathname === `${ROUTES.DASHBOARD_NCR}` ? 'active' : ''
+    //       }
+    //       to={ROUTES.DASHBOARD_NCR}
+    //     >
+    //       Home
+    //     </Link>
+    //   ),
+    // },
+    // {
+    //   key: '2',
+    //   title: 'Assets',
+    //   label: (
+    //     <Link
+    //       className={
+    //         location.pathname === `${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`
+    //           ? 'active'
+    //           : ''
+    //       }
+    //       to={ROUTES.ASSETS}
+    //     >
+    //       Assets
+    //     </Link>
+    //   ),
+    // },
+    // {
+    //   key: '3',
+    //   title: 'Contracts',
+    //   label: (
+    //     <Link
+    //       className={
+    //         location.pathname === `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTRACTS}`
+    //           ? 'active'
+    //           : ''
+    //       }
+    //       to={ROUTES.CONTRACTS}
+    //     >
+    //       Contracts
+    //     </Link>
+    //   ),
+    // },
 
-    {
-      key: '4',
-      title: 'Customers',
-      label: (
-        <Link
-          className={
-            location.pathname.includes(
-              `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMERS}`
-            ) === true
-              ? 'active'
-              : ''
-          }
-          to={ROUTES.CUSTOMERS}
-        >
-          Customers
-        </Link>
-      ),
-    },
-    {
-      key: '5',
-      title: 'Customer Map',
-      label: (
-        <Link
-          className={
-            location.pathname.includes(
-              `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMER_MAP}`
-            ) === true
-              ? 'active'
-              : ''
-          }
-          to={ROUTES.CUSTOMER_MAP}
-        >
-          Customer Map
-        </Link>
-      ),
-    },
-    {
-      key: '6',
-      title: 'Data Management',
-      label: (
-        <Link
-          className={
-            location.pathname.includes(`${ROUTES.DATA_MANAGEMENT}`) === true
-              ? 'active'
-              : ''
-          }
-          to={ROUTES.DATA_MANAGEMENT}
-        >
-          Data Management
-        </Link>
-      ),
-    },
+    // {
+    //   key: '4',
+    //   title: 'Customers',
+    //   label: (
+    //     <Link
+    //       className={
+    //         location.pathname.includes(
+    //           `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMERS}`
+    //         ) === true
+    //           ? 'active'
+    //           : ''
+    //       }
+    //       to={ROUTES.CUSTOMERS}
+    //     >
+    //       Customers
+    //     </Link>
+    //   ),
+    // },
+    // {
+    //   key: '5',
+    //   title: 'Data Management',
+    //   label: (
+    //     <Link
+    //       className={
+    //         location.pathname.includes(`${ROUTES.DATA_MANAGEMENT}`) === true
+    //           ? 'active'
+    //           : ''
+    //       }
+    //       to={ROUTES.DATA_MANAGEMENT}
+    //     >
+    //       Data Management
+    //     </Link>
+    //   ),
+    // },
     // {
     //   key: '5',
     //   title: 'My Account',
