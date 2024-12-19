@@ -136,6 +136,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       });
   };
 
+  // fetch recent uploads
   const {
     data: recentUploads,
     isLoading,
@@ -145,8 +146,12 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     CSVService.getUploadLogs(page, pageSize, filters)
   );
 
+  // fetch recent uploads summary
+  const { data: latestUploads, refetch: refetchLatestUploadsSummary } =
+    useQuery(['last-latest-uploads'], () => CSVService.getLastUploadLogs());
+
   const tableRefresh = () => {
-    setInvalidateLatestUploads(!invalidateLatestUploads);
+    refetchLatestUploadsSummary();
     refetchRecentUploads();
   };
 
@@ -174,7 +179,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           options.onSuccess(res, options.file);
           setUploadSuccess(true);
           setRequestId(res.data.logId);
-          queryClient.invalidateQueries('uploads');
+          queryClient.invalidateQueries('recentUploads');
           setInProgress(false);
         })
         .catch((err) => {
@@ -191,9 +196,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       if (status === 'done') {
         message.success(`${info.file.name} file uploaded successfully.`);
         refetchRecentUploads();
+        refetchLatestUploadsSummary();
         setInProgress(false);
       } else if (status === 'error') {
         refetchRecentUploads();
+        refetchLatestUploadsSummary();
         setInProgress(false);
         message.error(`${info.file.name} file upload failed.`);
       }
@@ -210,26 +217,30 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         setUploadFileType('service-coverage');
         break;
       case 1:
+        setUploadFileTypeTitle('Service Type');
+        setUploadFileType('service-type');
+        break;
+      case 2:
         setUploadFileTypeTitle('Customer Service Map');
         setUploadFileType('asset-class-service-mapping');
         break;
-      case 2:
+      case 3:
         setUploadFileTypeTitle('Customer Site Data');
         setUploadFileType('customer-site-import');
         break;
-      case 3:
+      case 4:
         setUploadFileTypeTitle('Asset IB Extract');
         setUploadFileType('asset-install-base');
         break;
-      case 4:
+      case 5:
         setUploadFileTypeTitle('Asset GeoTag Scan');
         setUploadFileType('asset-geotag-scan');
         break;
-      case 5:
+      case 6:
         setUploadFileTypeTitle('CFS/MCN Data Extract');
         setUploadFileType('mcn-data-extract');
         break;
-      case 6:
+      case 7:
         setEnableSyncButton(false);
         break;
       default:
@@ -473,7 +484,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
                   disabled={inProgress}
                   onClick={() => {
                     processUploads.mutate();
-                    setInvalidateLatestUploads(false);
+                    tableRefresh();
                   }}
                 >
                   Sync Data
@@ -498,7 +509,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               uploadSuccess={uploadSuccess}
               downloadSummaryFile={downloadSummaryFile}
               openNotificationWithIcon={openNotificationWithIcon}
-              invalidateLatestUploads={invalidateLatestUploads}
+              latestUploads={latestUploads?.data as LogType[]}
               dragable={
                 <>
                   <Dragger {...props} height={160} disabled={inProgress}>

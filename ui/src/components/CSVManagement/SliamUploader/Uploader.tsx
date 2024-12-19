@@ -1,9 +1,7 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import { Button, Collapse, Spin } from 'antd';
-import { useQuery } from 'react-query';
 
-import CSVService from '../../../APIServices/CSVService';
 import { LogType } from '../../../models/LogType';
 import { SliamUploaderConstants } from '../../../utils/constants';
 import { convertDate } from '../../../utils/ConvertDate';
@@ -23,13 +21,17 @@ type PROPS = {
     title: string,
     description: string
   ) => void;
-  invalidateLatestUploads: boolean;
+  latestUploads: LogType[];
 };
 
 const tabs: UploaderTabs[] = [
   {
     title: 'Coverage Map',
     fileType: 'ServiceCoverage',
+  },
+  {
+    title: 'Service Type',
+    fileType: 'ServiceType',
   },
   {
     title: 'Customer Service Map',
@@ -104,13 +106,8 @@ const Uploader = ({
   uploadSuccess,
   downloadSummaryFile,
   openNotificationWithIcon,
-  invalidateLatestUploads,
+  latestUploads,
 }: PROPS) => {
-  const { data: latestUploads, refetch: refetchLatestUploads } = useQuery(
-    ['last-latest-uploads'],
-    () => CSVService.getLastUploadLogs()
-  );
-
   const [activeTab, setActiveTab] = React.useState(['1']);
 
   const handleNext = () => {
@@ -122,15 +119,8 @@ const Uploader = ({
     prev();
   };
 
-  /* const enableNext = () => {
-    if (!inProgress && uploadSuccess) {
-      return false;
-    }
-    return true;
-  }; */
-
   const enableNext = () => {
-    const fileRecord = latestUploads?.data.find(
+    const fileRecord = latestUploads?.find(
       (lp: LogType) => lp.fileType === tabs[currentStep].fileType
     );
     if (
@@ -143,12 +133,6 @@ const Uploader = ({
     }
     return true;
   };
-
-  useEffect(() => {
-    if (uploadSuccess) {
-      refetchLatestUploads();
-    }
-  }, [uploadSuccess]);
 
   const handleDownloadSummaryFile = (
     log: LogType,
@@ -176,12 +160,6 @@ const Uploader = ({
     }
   };
 
-  useEffect(() => {
-    if (invalidateLatestUploads) {
-      refetchLatestUploads();
-    }
-  }, [invalidateLatestUploads]);
-
   return (
     <>
       <Collapse
@@ -194,13 +172,10 @@ const Uploader = ({
       >
         {tabs.map(({ title, fileType }, i) => {
           const id = String(i + 1);
-          const fileSummary = lastUploadedFileSummary(
-            fileType,
-            latestUploads?.data
-          );
-          const fileRecord = latestUploads?.data.find(
+          const fileSummary = lastUploadedFileSummary(fileType, latestUploads);
+          const fileRecord = latestUploads?.find(
             (lp: LogType) => lp.fileType === fileType
-          );
+          ) as LogType;
           return (
             <Collapse.Panel
               collapsible={currentStep === i ? 'header' : 'disabled'}
@@ -285,7 +260,8 @@ const Uploader = ({
             Previous
           </Button>
         )}
-        {currentStep >= 0 && currentStep < 5 ? (
+        {currentStep >= 0 &&
+        currentStep < SliamUploaderConstants.FILE_TYPE_COUNT ? (
           <Button
             type="primary"
             loading={inProgress}

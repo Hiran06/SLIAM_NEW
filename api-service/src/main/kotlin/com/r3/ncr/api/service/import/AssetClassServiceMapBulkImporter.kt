@@ -7,9 +7,11 @@ import com.r3.ncr.api.extensions.StringValidity
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.AssetClassServiceMap
+import com.r3.ncr.api.model.ServiceType
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.ServiceCoverageRepository
+import com.r3.ncr.api.repository.ServiceTypeRepository
 import com.r3.ncr.api.service.import.AssetClassServiceMapBulkImporter.AssetClassServiceMapHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import org.apache.commons.csv.CSVFormat
@@ -29,7 +31,8 @@ import java.time.LocalDateTime
 class AssetClassServiceMapBulkImporter(
     private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
     private val assetRepository: AssetRepository,
-    private val coverageRepository: ServiceCoverageRepository
+    private val coverageRepository: ServiceCoverageRepository,
+    private val serviceTypeRepository: ServiceTypeRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -38,6 +41,7 @@ class AssetClassServiceMapBulkImporter(
     }
 
     private var coverageSet = mutableSetOf<String>()
+    private var serviceSet = mutableMapOf<String, ServiceType>()
 
     private var isValidCoverageCode = false
 
@@ -59,6 +63,8 @@ class AssetClassServiceMapBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+
+        serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -88,14 +94,14 @@ class AssetClassServiceMapBulkImporter(
                                     val annualRate = annualRateString.toBigDecimal().setScale(2)
                                     var customerClassServiceRecord =
                                         assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceId(
-                                            customerNbr, assetClass, serviceID
+                                            customerNbr, assetClass, serviceSet[serviceID]
                                         )
                                     if (customerClassServiceRecord == null) {
                                         customerClassServiceRecord = AssetClassServiceMap(
                                             customerNbr = customerNbr,
                                             assetClass = assetClass,
                                             productId = productId,
-                                            serviceId = serviceID,
+                                            serviceId = serviceSet[serviceID],
                                             serviceDescription = serviceDesc,
                                             annualRate = annualRate,
                                             coverage = coverage,
@@ -135,6 +141,7 @@ class AssetClassServiceMapBulkImporter(
         }
 
         coverageSet.clear()
+        serviceSet.clear()
         return ImportExecutionResponse(
             FileUploadStatus.Completed,
             successCount,
@@ -154,6 +161,7 @@ class AssetClassServiceMapBulkImporter(
         val assetIdSet = mutableSetOf<String>()
 
         assetClassServiceMapRepository.updateProcessedStatus(false)
+        serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -183,7 +191,7 @@ class AssetClassServiceMapBulkImporter(
 
 
                                 //checking if current record exists in the database or not
-                                assetClassServiceMap = findAssetClassServiceMap(customerNbr , assetClass, serviceID, productId)
+                                assetClassServiceMap = findAssetClassServiceMap(customerNbr , assetClass, serviceSet[serviceID], productId)
                                 if(assetClassServiceMap == null) {
                                     isNewRecord = true // setting flag to true for new record
                                 }
@@ -196,7 +204,7 @@ class AssetClassServiceMapBulkImporter(
                                             customerNbr = customerNbr,
                                             assetClass = assetClass,
                                             productId = productId,
-                                            serviceId = serviceID,
+                                            serviceId = serviceSet[serviceID]!!,
                                             serviceDescription = serviceDesc,
                                             annualRate = annualRate,
                                             coverage = coverage,
@@ -305,6 +313,7 @@ class AssetClassServiceMapBulkImporter(
         }
 
         coverageSet.clear()
+        serviceSet.clear()
         return ImportExecutionResponse(
             FileUploadStatus.Completed,
             successCount,
@@ -320,7 +329,7 @@ class AssetClassServiceMapBulkImporter(
     }
 
     private fun findAssetClassServiceMap(
-        customerNbr: String, assetClass: String, serviceID: String, productId: String): AssetClassServiceMap? {
+        customerNbr: String, assetClass: String, serviceID: ServiceType?, productId: String): AssetClassServiceMap? {
         return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceIdAndProductId(
             customerNbr, assetClass, serviceID, productId
         )
@@ -391,7 +400,8 @@ class AssetClassServiceMapBulkImporter(
                     mandatory = true,
                     maxLen = ServiceNbrValidation.maxLength,
                     minLen = ServiceNbrValidation.minLength
-                ), csvRecord.get(ServiceDescription).validate(
+                ), validateServiceID(csvRecord),
+                csvRecord.get(ServiceDescription).validate(
                     fieldName = "ServiceDescription", mandatory = true, maxLen = 132
                 ), csvRecord.get(CustomerNbr).validate(
                     fieldName = "Customer Nbr",
@@ -445,6 +455,15 @@ class AssetClassServiceMapBulkImporter(
             }
         }catch (e: Exception) {
             StringValidity(false, " # Annual Rate must be a valid number.")
+        }
+    }
+
+    private fun validateServiceID(csvRecord: CSVRecord): StringValidity {
+        val serviceId = csvRecord.get(ServiceID)
+        if(serviceSet.contains(serviceId)){
+            return StringValidity(true,"")
+        }else{
+            return StringValidity(false," # Service ID $serviceId not found.")
         }
     }
 

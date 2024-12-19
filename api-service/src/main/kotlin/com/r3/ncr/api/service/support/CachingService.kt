@@ -127,10 +127,10 @@ class CachingServiceImpl(
         return if (customerAssetClassServiceCacheMap.containsKey(customerNbr)) {
             if (customerAssetClassServiceCacheMap[customerNbr] == null) {
                 customerAssetClassServiceCacheMap[customerNbr] = assetClassServiceMapRepository.findByCustomerNbr(customerNbr).associateBy(
-                    { if(it.productId == null || it.productId == "") (it.assetClass + "_" + it.serviceId) else (it.assetClass + "_" + it.productId + "_" + it.serviceId) },
+                    { if(it.productId == null || it.productId == "") (it.assetClass + "_" + it.serviceId?.serviceNbr) else (it.assetClass + "_" + it.productId + "_" + it.serviceId?.serviceNbr) },
                         {
                             AssetClassServiceCacheRecord(
-                                serviceNbr = it.serviceId!!,
+                                serviceNbr = it.serviceId?.serviceNbr!!,
                                 annualRate = it.annualRate,
                                 coverage = it.coverage,
                                 quoteNbr = it.quoteNbr
@@ -143,7 +143,7 @@ class CachingServiceImpl(
                         { it.assetClass },
                         {
                             AssetClassServiceCacheRecord(
-                                serviceNbr = it.serviceId!!,
+                                serviceNbr = it.serviceId?.serviceNbr!!,
                                 annualRate = it.annualRate,
                                 coverage = it.coverage,
                                 quoteNbr = it.quoteNbr
@@ -156,7 +156,7 @@ class CachingServiceImpl(
                         { if(it.productId == null || it.productId == "") it.assetClass else it.assetClass + "_" + it.productId },
                         {
                             AssetClassServiceCacheRecord(
-                                serviceNbr = it.serviceId!!,
+                                serviceNbr = it.serviceId?.serviceNbr!!,
                                 annualRate = it.annualRate,
                                 coverage = it.coverage,
                                 quoteNbr = it.quoteNbr

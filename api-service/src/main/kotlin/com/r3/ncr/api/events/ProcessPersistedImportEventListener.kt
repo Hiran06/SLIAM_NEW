@@ -46,6 +46,7 @@ open class ProcessPersistedImportEventListener(
 
                     listOf(
                         FileType.ServiceCoverage,
+                        FileType.ServiceType,
                         FileType.AssetClassServiceMap,
                         FileType.customer_site,
                         FileType.asset_ib_extract,

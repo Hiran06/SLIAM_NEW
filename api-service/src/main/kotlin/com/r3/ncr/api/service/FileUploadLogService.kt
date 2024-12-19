@@ -42,7 +42,8 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
             FileType.asset_geotag_scan,
             FileType.service_contract,
             FileType.AssetClassServiceMap,
-            FileType.ServiceCoverage
+            FileType.ServiceCoverage,
+            FileType.ServiceType
         )
         return fileUploadLogRepository.findLatestUploadsForEachFileType(fileTypes)
     }

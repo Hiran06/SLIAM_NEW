@@ -72,10 +72,10 @@ class ServiceCoverageBulkImporter(
             summaryFile.bufferedWriter().use { outBufferedWriter ->
                 prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
 
-                CSVParser(
-                    inBufferedReader, CSVFormat.Builder.create().setHeader(ServiceCoverageHeader::class.java).build()
-                ).use { csvParser ->
-                    CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
+                    CSVParser(
+                        inBufferedReader, CSVFormat.Builder.create().setHeader(ServiceCoverageHeader::class.java).build()
+                    ).use { csvParser ->
+                        CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
 
                         for (csvRecord in csvParser) {
                             var executionStatus = 0

@@ -14,6 +14,7 @@ export const SliamUploaderConstants = {
   ],
   TYPE_DROPDOWNS: [
     { id: 'ServiceCoverage', value: 'Coverage Map' },
+    { id: 'ServiceType', value: 'Service Type' },
     { id: 'AssetClassServiceMap', value: 'Asset Class Service Map' },
     { id: 'customer_site', value: 'Customer Site' },
     { id: 'asset_ib_extract', value: 'Asset IB Extract' },
@@ -36,4 +37,5 @@ export const SliamUploaderConstants = {
   NO_BATCH_JOB_TO_PROCESS: 'NoBatchJobToProcess',
   BATCH_JOB_IN_PROCESS: 'BatchJobInProcess',
   BATCH_JOB_IN_PIPLINE: 'BatchJobInPipeline',
+  FILE_TYPE_COUNT: 6,
 };
