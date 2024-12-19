@@ -229,7 +229,9 @@ const NCRAssetList = () => {
             ) : (
               <Button
                 onClick={() =>
-                  updatedSiteName ? setIsModalVisible(true) : handleSave(record)
+                  updatedSiteName && !siteNameNotUpdated(record)
+                    ? setIsModalVisible(true)
+                    : handleSave(record)
                 }
                 icon={<SaveOutlined style={{ color: 'green' }} />}
               />
