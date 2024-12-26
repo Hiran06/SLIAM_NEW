@@ -122,6 +122,9 @@ object NcrSchemaV1 : MappedSchema(
         @Column(name = "service_updated")
         val serviceUpdated: Boolean = false,
 
+        @Column(name = "suggested_services_updated")
+        val suggestedServicesUpdated: Boolean = false,
+
         @Column(name = "owner_updated")
         val ownerUpdated: Boolean = false,
 

@@ -9,6 +9,7 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.MandatoryAssetAttribute
+import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.states.ServiceCategory
@@ -64,7 +65,8 @@ class AssetAuditServiceImpl(
     private val serviceTypeRepository: ServiceTypeRepository,
     private val threadPoolTaskExecutor: ThreadPoolTaskExecutor,
     @Value("\${valid-address-radius}") val validAddressRadius: String,
-    @Value("\${asset-flow-batch-count}") val assetFlowBatchCount: Int
+    @Value("\${asset-flow-batch-count}") val assetFlowBatchCount: Int,
+    private val suggestedEntitlementRepository: SuggestedEntitlementRepository
 ) : AssetAuditService {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
     private var auditingLock: ReentrantLock = ReentrantLock()
@@ -355,7 +357,7 @@ class AssetAuditServiceImpl(
     }
 
     private fun executeActiveStatusRule(asset: AssetDto, contracts: List<ContractDto>) {
-        prepareAssetByAssetClassServicesAndContract(
+          prepareAssetByAssetClassServicesAndContract(
             asset.id!!, contracts
         )
     }
@@ -395,6 +397,8 @@ class AssetAuditServiceImpl(
         assetId: String, contracts: List<ContractDto>
     ) {
         var asset = assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
+        val existingActiveEntitlements = asset.entitlements
+        var suggestedEntitlements = mutableSetOf<SuggestedEntitlement>()
         val assetClassServiceMapList =
             getAssetClassServiceMap(asset.customer!!.customerNbr!!,asset.assetClass ?: asset.productId!!.split("-")[0], asset.productId!!)
         logger.debug("Sync Asset Entitlements & Contract by Asset Class:(ProductId, SerialNbr) : (${asset.productId}, ${asset.serialNbr})")
@@ -587,13 +591,35 @@ class AssetAuditServiceImpl(
                     }
                 }
             }
+            logger.info("updatedEntitlements:${updatedEntitlements.map { it.serviceNbr }}")
+            logger.info("Current SuggestedEntitlements .. ${asset.suggestedEntitlements}")
+            if (updatedEntitlements.isNotEmpty()) {
+               if(asset.suggestedEntitlements.isNotEmpty()) suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
+                suggestedEntitlements = constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements)
+            }
+
+            val suggestedServicesToAdd = suggestedEntitlements
+                .filter { it.isactive && it.recommendedAction ==RecommendedEntitlementAction.ADD }
+                .mapNotNull { it.serviceNbr }
+            logger.info("suggestedServicesToAdd:$suggestedServicesToAdd")
+
+            val suggestedServicesToRemove = suggestedEntitlements
+                .filter { it.isactive && it.recommendedAction ==RecommendedEntitlementAction.REMOVE }
+                .mapNotNull { it.serviceNbr }
+            logger.info("suggestedServicesToRemove:$suggestedServicesToRemove")
+
             asset = asset.copy(
                 requireContract = false,
                 noAvailableContract = noAvailableContract,
                 updatedBy = SYSTEM_USER,
                 updatedAt = LocalDateTime.now(),
                 autoUpdated = true,
-                entitlements = updatedEntitlements
+                //entitlements = updatedEntitlements
+                entitlements = existingActiveEntitlements, // Keep CFS entitlements(Active) unmodified
+                suggestedEntitlements = suggestedEntitlements, // Persist Suggested entitlements in new recommended_entitlements table
+                suggestedServicesToAdd = suggestedServicesToAdd,
+                suggestedServicesToRemove = suggestedServicesToRemove
+
             )
         }
         assetMap[asset.itemInstance!!] = AssetDataWrapper(
@@ -1084,8 +1110,40 @@ class AssetAuditServiceImpl(
     }
 
     override fun assetsFlushed() = assetsFlushed
-}
 
+    /**
+     * Build Suggested Entitlements object with 'Recommended Action'
+     * @param updatedEntitlements (latest derived from automation Rule)
+     * @param currentActiveEntitlements (current CFS entitlements)
+     */
+    private fun constructSuggestedEntitlements(
+        updatedEntitlements: Set<Entitlement>,
+        currentActiveEntitlements: Set<Entitlement>
+    ): MutableSet<SuggestedEntitlement> {
+        logger.info("Inside constructSuggestedEntitlements()...")
+        val suggestedEntitlements = mutableSetOf<SuggestedEntitlement>()
+
+        val currentActiveServiceNbrList = currentActiveEntitlements
+            .filter { it.isactive }
+            .mapNotNull { it.serviceNbr }
+            .toSet()
+        val updatedServiceNbrList = updatedEntitlements.mapNotNull { it.serviceNbr }.toSet()
+
+        // Suggested Entitlements to ADD
+        updatedEntitlements.filter { it.serviceNbr !in currentActiveServiceNbrList }
+            .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD) }
+
+        // Suggested Entitlements to REMOVE
+        val servicesToRemove = currentActiveServiceNbrList - updatedServiceNbrList
+        logger.info("Services to remove: $servicesToRemove")
+
+        currentActiveEntitlements.filter { it.serviceNbr in servicesToRemove }
+            .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE) }
+
+        logger.info("Suggested Entitlements: $suggestedEntitlements")
+        return suggestedEntitlements
+    }
+}
 data class PotentialContract(
     val contractNumber: String,
     val contractModifier: String,

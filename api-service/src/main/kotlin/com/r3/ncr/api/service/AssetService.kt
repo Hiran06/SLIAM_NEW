@@ -128,6 +128,7 @@ open class AssetServiceImpl(
             val endDate = contract?.assets?.lastOrNull { it.itemInstance == assetDto.itemInstance }?.endDate
             val assetOpt = assetRepository.findById(assetId)
             val updatedServices = assetDto.services.map { getUpdatedEntitlement (it.serviceNbr!!, assetId, it) }
+
             if (assetOpt.isPresent) {
                 val asset = assetOpt.get()
 
@@ -180,10 +181,11 @@ open class AssetServiceImpl(
     }
 
     override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
-        logger.info("Inside onLedgerAssetCreateUpdate()")
+        logger.info("Inside onLedgerAssetCreateUpdate()....$isScanned")
         val startTimeStamp = LocalDateTime.now()
         val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =
             ncrRpcConnection.proxy.startFlowDynamic(AssetIssueUpdateFlow.Initiator::class.java, assetMap.values.map {
+                logger.info("Contract Assets ...${ it.asset.contractAssets}")
                 val contractUniqueIds = it.asset.contractAssets.map { ca->
                     val c = contractRepository.findByContractId(ca.contractId!!)
                     ContractUniqueId(
@@ -205,7 +207,7 @@ open class AssetServiceImpl(
 
                 when (singleAssetFlowResponse.status?.code) {
                     StatusCode.SUCCESS.code -> {
-                        logger.debug("Flow successful for Asset ItemInstanceNbr: ${singleAssetFlowResponse.itemInstanceNbr}")
+                        logger.info("Flow successful for Asset ItemInstanceNbr: ${singleAssetFlowResponse.itemInstanceNbr}")
                         updatedOffLedgerAssets.add(
                             prepareOffLedgerAsset(
                                 singleAssetFlowResponse, assetDataWrap!!.asset, isScanned
@@ -214,7 +216,7 @@ open class AssetServiceImpl(
                     }
 
                     StatusCode.NOTHING_TO_UPDATE.code -> {
-                        logger.debug("Flow aborted: ${flowResult.msg}")
+                        logger.info("Flow aborted: ${flowResult.msg}")
                         updatedOffLedgerAssets.add(
                             prepareOffLedgerAsset(
                                 singleAssetFlowResponse, assetDataWrap!!.asset, isScanned

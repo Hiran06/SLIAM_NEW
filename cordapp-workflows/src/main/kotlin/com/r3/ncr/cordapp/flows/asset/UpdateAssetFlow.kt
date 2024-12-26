@@ -48,7 +48,9 @@ object UpdateAssetFlow {
 
 
                     try {
+                        logger.info("before prepareOutputAssetState call .. ")
                         val outputAsset = prepareOutputAssetState(inputAssetState, assetData)
+                        logger.info("Final outputAsset ADDED SERVICES :${outputAsset.addedServices}, REMOVED SERVICES: ${outputAsset.removedServices}")
                         outputAssetStates.add(outputAsset)
                         inputAssetStateRefs.add(inputAssetStateAndRef)
                     } catch (e: Exception) {
@@ -142,6 +144,8 @@ object UpdateAssetFlow {
         }
 
         private fun prepareOutputAssetState(inputAssetState: AssetState, assetData: AssetData): AssetState {
+        logger.info("inputAssetState services ${inputAssetState.services.distinct()}")
+            logger.info("incoming services ${assetData.services.distinct()}")
 
             // Creating the output.
             val locationUpdated =
@@ -160,7 +164,14 @@ object UpdateAssetFlow {
                         || assetData.assetClass != inputAssetState.assetClass || assetData.productId != inputAssetState.productId
                         || assetData.serialNbr != inputAssetState.serialNbr || assetData.noAvailableContract != inputAssetState.noAvailableContract
 
-            if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated)) {
+            val suggestedServicesUpdated = assetData.isServiceUpdate &&
+                    (!inputAssetState.addedServices.distinct().equalsIgnoreOrder(assetData.suggestedServicesToAdd?.distinct()?:emptyList() ) ||
+                            !inputAssetState.removedServices?.distinct()
+                                .equalsIgnoreOrder(assetData.suggestedServicesToRemove?.distinct()?:emptyList()))
+
+            logger.info("serviceUpdated flag --->$serviceUpdated")
+            logger.info("suggestedServicesUpdated flag --->$suggestedServicesUpdated")
+            if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated || suggestedServicesUpdated)) {
                 throw NoStateUpdateException(
                     message = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
                 )
@@ -182,7 +193,8 @@ object UpdateAssetFlow {
                 assetServiceStatus = assetData.assetServiceStatus,
                 evolvedBy = assetData.evolvedBy,
                 noAvailableContract = assetData.noAvailableContract,
-                country = assetData.country
+                country = assetData.country,
+                suggestedServicesUpdated = suggestedServicesUpdated
             )
 
             if (ownerUpdated) {
@@ -240,15 +252,21 @@ object UpdateAssetFlow {
                     )
                 }
 
-                if (serviceUpdated) {
+              /*  if (serviceUpdated) {
+                    logger.info("Inside serviceUpdated true .. ")
+                    logger.info("autoUpdated flag  .. ${assetData.autoUpdated}")
                     outputAssetState = outputAssetState.copy(
                         services = assetData.services.distinct()
                     )
 
                     outputAssetState = if (assetData.autoUpdated) {
-                        outputAssetState.copy(
+                       *//* outputAssetState.copy(
                             addedServices = assetData.services.distinct() - inputAssetState.services.toSet(),
                             removedServices = inputAssetState.services.distinct() - assetData.services.toSet()
+                        )*//*
+                        outputAssetState.copy(
+                            addedServices = assetData.suggestedServicesToAdd.distinct(),
+                            removedServices = assetData.suggestedServicesToRemove.distinct()
                         )
                     } else {
                         outputAssetState.copy(
@@ -256,6 +274,19 @@ object UpdateAssetFlow {
                         )
                     }
 
+                }*/
+
+                if (serviceUpdated || suggestedServicesUpdated) {
+                    logger.info("Inside serviceUpdated true .. ")
+                    logger.info("autoUpdated flag  .. ${assetData.autoUpdated}")
+
+                    val updatedOutputState = outputAssetState.copy(
+                        services = assetData.services.distinct(),
+                        addedServices = if (assetData.autoUpdated) assetData.suggestedServicesToAdd?.distinct()?: emptyList() else emptyList(),
+                        removedServices = if (assetData.autoUpdated) assetData.suggestedServicesToRemove?.distinct() ?: emptyList() else emptyList()
+                    )
+
+                    outputAssetState = updatedOutputState
                 }
             }
             return outputAssetState

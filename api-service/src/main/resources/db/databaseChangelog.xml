@@ -2,7 +2,7 @@
                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.1.xsd">
 
-    <include file="db/001-customers.xml"/>
+  <!--  <include file="db/001-customers.xml"/>
     <include file="db/003-sites.xml"/>
     <include file="db/004-assets.xml"/>
     <include file="db/005-contracts.xml"/>
@@ -39,7 +39,9 @@
     <include file="db/016_1-asset-services-raw-v2.xml"/>
     <include file="db/004_3-assetclass_service_mapping-v1.xml"/>
     <include file="db/004_4-assetclass_service_mapping-annual-rate.xml"/>
+      <include file="db/019_1-suggested_entitlements.xml"/>
     <include file="db/018-service_types.xml"/>
     <include file="db/004_5-assetclass_service_mapping-service-id.xml"/>
-    <include file="db/004_6-assetclass_service_mapping-annual-rate-v2.xml"/>
+    <include file="db/004_6-assetclass_service_mapping-annual-rate-v2.xml"/> -->
+
 </databaseChangeLog>

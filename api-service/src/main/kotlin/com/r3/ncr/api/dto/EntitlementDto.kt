@@ -1,7 +1,10 @@
 package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
+import com.r3.ncr.api.config.SYSTEM_USER
 import com.r3.ncr.api.model.Entitlement
+import com.r3.ncr.api.model.SuggestedEntitlement
+import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.ServiceCategory
 import java.time.LocalDateTime
@@ -57,4 +60,38 @@ fun Entitlement.toEntitlementDto(): EntitlementDto = EntitlementDto (
     active = isactive,
     assetId = assetId,
     contractId = contractId
+)
+
+//
+/**
+ * Extension function to convert Entitlement to SuggestedEntitlement
+ * For CFS Entitlements suggested for Removal status still be 'Active' & for non CFS services suggested for Adding temp status='PROPOSED'
+ * @param action
+ * @return
+ */
+fun Entitlement.toSuggestedEntitlement(action: RecommendedEntitlementAction) = SuggestedEntitlement(
+    serviceNbr = this.serviceNbr,
+    serviceCategory = this.serviceCategory,
+    serviceStatus = if (action==RecommendedEntitlementAction.REMOVE) this.serviceStatus else ServiceStatus.PROPOSED,
+    contractId = this.contractId,
+    assetId = this.assetId,
+    createdBy = this.createdBy,
+    updatedBy = this.updatedBy,
+    autoUpdate = this.autoUpdate,
+    recent = this.recent,
+    recommendedAction = action
+)
+
+/**
+ * Extension function to convert SuggestedEntitlement to Archived datas
+ *
+ * @param isActive
+ * @param recent
+ * @return
+ */
+fun SuggestedEntitlement.toArchivedSuggestedEntitlement(isActive: Boolean) = SuggestedEntitlement(
+    serviceNbr=this.serviceNbr,
+    updatedBy = SYSTEM_USER,
+    isactive =isActive,
+    recommendedAction = this.recommendedAction
 )

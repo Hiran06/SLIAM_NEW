@@ -6,5 +6,11 @@ enum class ServiceStatus {
     TERMINATED,
     HOLD,
     ENTERED,
-    OTHER
+    OTHER,
+    PROPOSED
+}
+
+enum class RecommendedEntitlementAction {
+    ADD,
+    REMOVE
 }
