@@ -78,7 +78,7 @@ data class Asset(
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
-    val contractAssets: MutableSet<ContractAssets> = mutableSetOf(),
+    var contractAssets: MutableSet<ContractAssets> = mutableSetOf(),
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
@@ -164,7 +164,7 @@ data class Asset(
     val scanProcessed: Boolean = true,
 
     @Column(name = "no_available_contract")
-    val noAvailableContract: Boolean = false,
+    var noAvailableContract: Boolean = false,
 
     @Column(name = "loc_verification_status")
     @Enumerated(EnumType.ORDINAL)

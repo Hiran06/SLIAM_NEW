@@ -180,7 +180,7 @@ open class AssetServiceImpl(
         return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(paramMap), pageable)
     }
 
-    override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
+/*    override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
         logger.info("Inside onLedgerAssetCreateUpdate()....$isScanned")
         val startTimeStamp = LocalDateTime.now()
         val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =
@@ -235,7 +235,79 @@ open class AssetServiceImpl(
         } else {
             logger.error("Something went wrong")
         }
+    }*/
+
+    override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
+        logger.info("Inside onLedgerAssetCreateUpdate()...isScanned=$isScanned")
+        val startTimeStamp = LocalDateTime.now()
+
+        val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =
+            ncrRpcConnection.proxy.startFlowDynamic(
+                AssetIssueUpdateFlow.Initiator::class.java,
+                assetMap.values.map { wrapAssetData(it) }
+            )
+
+        val flowResult = flow.returnValue.get()
+        logger.info("onLedgerAssetCreateUpdate Flow Completed")
+
+        val assetResponseList = flowResult.result
+        if (!assetResponseList.isNullOrEmpty()) {
+            val updatedOffLedgerAssets = assetResponseList?.let { processFlowResponses(it, assetMap, isScanned,flowResult) }
+            assetRepository.saveAll(updatedOffLedgerAssets)
+
+            val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+            logger.debug("onLedgerAssetCreateUpdate() successful, took $executionTime ms")
+        } else {
+            logger.error("Something went wrong: ${flowResult.msg}")
+        }
     }
+
+    private fun wrapAssetData(assetDataWrapper: AssetDataWrapper): AssetData {
+        logger.info("Processing Contract Assets for ${assetDataWrapper.asset.contractAssets}")
+        val contractUniqueIds = assetDataWrapper.asset.contractAssets.mapNotNull { ca ->
+            contractRepository.findByContractId(ca.contractId!!)?.let { contract ->
+                ContractUniqueId(
+                    contractNbr = contract.contractNbr!!,
+                    contractModifier = contract.contractModifier!!
+                )
+            }
+        }
+        return assetDataWrapper.asset.toAssetData(
+            isServiceUpdate = assetDataWrapper.isServiceUpdate,
+            isContractUpdate = assetDataWrapper.isContractUpdate
+        ).copy(contracts = contractUniqueIds)
+    }
+
+    private fun processFlowResponses(
+        assetResponseList: List<SingleAssetFlowResponse>,
+        assetMap: Map<String, AssetDataWrapper>,
+        isScanned: Boolean,
+        flowResult: FlowResult<List<SingleAssetFlowResponse>>
+    ): List<Asset> {
+        val updatedOffLedgerAssets = mutableListOf<Asset>()
+
+        assetResponseList.forEach { response ->
+            val assetDataWrap = assetMap[response.itemInstanceNbr]
+            val asset = assetDataWrap?.asset
+
+            when (response.status?.code) {
+                StatusCode.SUCCESS.code -> {
+                    logger.info("Flow successful for Asset ItemInstanceNbr: ${response.itemInstanceNbr}")
+                    asset?.let { updatedOffLedgerAssets.add(prepareOffLedgerAsset(response, it, isScanned)) }
+                }
+                StatusCode.NOTHING_TO_UPDATE.code -> {
+                    logger.info("Flow aborted: ${flowResult.msg}")
+                    asset?.let { updatedOffLedgerAssets.add(prepareOffLedgerAsset(response, it, isScanned)) }
+                }
+                else -> {
+                    logger.error("Error for Asset: ${flowResult.msg} ItemInstanceNbr: ${response.itemInstanceNbr}")
+                }
+            }
+        }
+        return updatedOffLedgerAssets
+    }
+
+
 
     private fun prepareOffLedgerAsset(
         assetResponse: SingleAssetFlowResponse, offLedgerAsset: Asset, isScanned: Boolean

@@ -66,7 +66,8 @@ class AssetAuditServiceImpl(
     private val threadPoolTaskExecutor: ThreadPoolTaskExecutor,
     @Value("\${valid-address-radius}") val validAddressRadius: String,
     @Value("\${asset-flow-batch-count}") val assetFlowBatchCount: Int,
-    private val suggestedEntitlementRepository: SuggestedEntitlementRepository
+    private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
+    private val automationRuleHelperService: AutomationRuleHelperService
 ) : AssetAuditService {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
     private var auditingLock: ReentrantLock = ReentrantLock()
@@ -357,8 +358,11 @@ class AssetAuditServiceImpl(
     }
 
     private fun executeActiveStatusRule(asset: AssetDto, contracts: List<ContractDto>) {
-          prepareAssetByAssetClassServicesAndContract(
+       /*   prepareAssetByAssetClassServicesAndContract(
             asset.id!!, contracts
+        )*/
+       automationRuleHelperService.prepareAssetByAssetClassServicesAndContract(
+            asset.id!!, contracts, assetMap
         )
     }
 

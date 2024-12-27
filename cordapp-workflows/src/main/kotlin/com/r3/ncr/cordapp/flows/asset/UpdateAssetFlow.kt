@@ -283,7 +283,7 @@ object UpdateAssetFlow {
                     val updatedOutputState = outputAssetState.copy(
                         services = assetData.services.distinct(),
                         addedServices = if (assetData.autoUpdated) assetData.suggestedServicesToAdd?.distinct()?: emptyList() else emptyList(),
-                        removedServices = if (assetData.autoUpdated) assetData.suggestedServicesToRemove?.distinct() ?: emptyList() else emptyList()
+                        removedServices = if (assetData.autoUpdated) assetData.suggestedServicesToRemove?.distinct()?: emptyList() else emptyList()
                     )
 
                     outputAssetState = updatedOutputState
