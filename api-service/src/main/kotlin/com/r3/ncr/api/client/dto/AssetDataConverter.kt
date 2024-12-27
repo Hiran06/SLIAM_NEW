@@ -2,6 +2,7 @@ package com.r3.ncr.api.client.dto
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.asset.AssetState
 
@@ -57,7 +58,19 @@ fun AssetState.toAssetDto(): AssetDto =
                 added = addedServices.contains(it),
                 removed = removedServices.contains(it)
             )
-        },
+        } +  addedServices.map{
+            EntitlementDto(
+                serviceNbr = it,
+                autoUpdate = autoUpdated,
+                recommendedAction = RecommendedEntitlementAction.ADD.toString()
+            )
+        } + removedServices.map{
+            EntitlementDto(
+                serviceNbr = it,
+                autoUpdate = autoUpdated,
+                recommendedAction = RecommendedEntitlementAction.REMOVE.toString()
+            )
+        } ,
         addedServices = addedServices,
         removedServices = removedServices,
         contracts = contracts.map { ContractDto(contractNbr = it.contractNbr, contractModifier = it.contractModifier) },

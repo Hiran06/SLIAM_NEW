@@ -11,4 +11,5 @@ export type ServiceType = {
   autoUpdate?: boolean;
   added?: boolean;
   removed: boolean;
+  recommendedAction: string;
 };

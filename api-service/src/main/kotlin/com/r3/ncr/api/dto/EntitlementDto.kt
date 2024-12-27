@@ -27,7 +27,8 @@ data class EntitlementDto(
     val active: Boolean = true,
     val assetId: String? = null,
     val contractId: String? = null,
-    val contractIdentifier: String? = null
+    val contractIdentifier: String? = null,
+    val recommendedAction: String? = null
 
 )
 

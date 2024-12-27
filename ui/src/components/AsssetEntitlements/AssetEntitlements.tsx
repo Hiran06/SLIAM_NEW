@@ -127,6 +127,20 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         return <Tag color="default">-</Tag>;
       },
     },
+    {
+      title: 'Recommended Action',
+      dataIndex: 'recommendedAction',
+      key: 'recommendedAction',
+      render: (_, record) => {
+        if (record.recommendedAction === 'REMOVE') {
+          return <Tag color="red">REMOVE</Tag>;
+        }
+        if (record.recommendedAction === 'ADD') {
+          return <Tag color="green">ADD</Tag>;
+        }
+        return <Tag color="default">-</Tag>;
+      },
+    },
   ];
 
   // serviceUpdated flag
