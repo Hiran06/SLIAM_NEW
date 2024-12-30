@@ -15,7 +15,9 @@ import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
 import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
 import com.r3.ncr.cordapp.flows.toBooleanVal
+import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.states.contract.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.client.rpc.CordaRPCConnection
@@ -161,7 +163,7 @@ open class AssetServiceImpl(
         }
     }
 
-    private fun getUpdatedEntitlement(serviceNbr: String, assetId: String, original: EntitlementDto): EntitlementDto {
+    /*private fun getUpdatedEntitlement(serviceNbr: String, assetId: String, original: EntitlementDto): EntitlementDto {
         val contractIds = contractAssetsRepository.findContractIdByAssetId(assetId)
         val entitlement = contractIds.mapNotNull {
             val opt = entitlementRepository.findOneByContractAndServiceNbr(it, serviceNbr)
@@ -174,6 +176,38 @@ open class AssetServiceImpl(
             serviceCategory = category
         )
         else original.copy(serviceCategory = category)
+    }*/
+
+    private fun getUpdatedEntitlement(serviceNbr: String, assetId: String, original: EntitlementDto): EntitlementDto {
+
+        val contractIds = contractAssetsRepository.findContractIdByAssetId(assetId)
+        val entitlement = contractIds
+            .mapNotNull { entitlementRepository.findOneByContractAndServiceNbr(it, serviceNbr).orElse(null) }
+            .firstOrNull()
+        val contract = entitlement?.contractId?.let { contractRepository.findByContractId(it) }
+        val category = entitlement?.serviceCategory
+
+        return if (contract != null) {
+            original.copy(
+                contractIdentifier = "${contract.contractNbr}-${contract.contractModifier}",
+                serviceCategory = category
+            )
+        }
+        else {
+            val fallbackContract = contractIds
+                .firstOrNull()
+                ?.let { contractRepository.findByContractId(it) }
+
+            original.copy(
+                //ToDo Confirm for NAC should it be "TBD" correct accordingly in mac-add
+                //contractIdentifier = "${fallbackContract?.contractNbr}-${fallbackContract?.contractModifier}"
+                contractIdentifier = "TBD",
+                serviceCategory = if (fallbackContract?.category == ContractCategory.SERVICE)
+                    ServiceCategory.SERVICE
+                else
+                    ServiceCategory.WARRANTY
+            )
+        }
     }
 
     override fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {

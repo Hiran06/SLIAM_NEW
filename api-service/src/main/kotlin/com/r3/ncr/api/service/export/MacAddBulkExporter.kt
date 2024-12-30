@@ -320,12 +320,12 @@ open class MacAddBulkExporterImpl(
                         val assetState = if (stateRef.state.data.noAvailableContract) {
                             val addedServices = mutableListOf<String>()
                             addedServices.addAll(stateRef.state.data.addedServices)
-                            addedServices.addAll(getServicesForAssetClass(
+                          /*  addedServices.addAll(getServicesForAssetClass(
                                 stateRef.state.data.assetClass!!,
                                 stateRef.state.data.productId,
                                 stateRef.state.data.customerId!!,
                                 stateRef.state.data.services + slmServices
-                            ))
+                            ))*/
                             stateRef.state.data.copy(
                                 addedServices = addedServices,
                                 contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)

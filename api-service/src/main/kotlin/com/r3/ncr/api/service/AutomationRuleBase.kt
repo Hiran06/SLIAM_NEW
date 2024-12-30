@@ -262,5 +262,32 @@ open class AutomationRuleBase(
         return suggestedEntitlements
     }
 
+    /**
+     * Include CMAP Entitlements for NoAvailableContract(NAC) cases
+     *
+     * @param assetClass
+     * @param productId
+     * @param customerNbr
+     * @param excludeServices
+     * @return
+     */
+    protected fun getNACServicesForAssetClass(
+        assetClass: String,
+        productId: String,
+        customerNbr: String,
+        excludeServices: List<String>
+    ): List<String> {
+        val allServicesFromCMAP = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr) ?: return emptyList()
+
+        // Try to get services for the specific assetClass and productId combination
+        val mappedServices = allServicesFromCMAP[assetClass + "_" + productId]?.map { it.serviceNbr }
+            ?: allServicesFromCMAP[assetClass]?.map { it.serviceNbr }
+            ?: emptyList()
+
+        // Exclude unwanted services
+        return mappedServices - excludeServices.toSet()
+    }
+
+
 }
 

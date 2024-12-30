@@ -90,6 +90,9 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
       render: (_, record) => {
+        if (record.recommendedAction === 'ADD') {
+          return <Tag color="blue">Proposed</Tag>;
+        }
         if (record.added || record.autoUpdate || record.active) {
           return (
             <Tag
@@ -136,7 +139,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
           return <Tag color="red">REMOVE</Tag>;
         }
         if (record.recommendedAction === 'ADD') {
-          return <Tag color="green">ADD</Tag>;
+          return <Tag color="blue">ADD</Tag>;
         }
         return <Tag color="default">-</Tag>;
       },

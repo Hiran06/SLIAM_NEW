@@ -89,11 +89,22 @@ class AutomationRuleHelperServiceImpl(
         } else mutableSetOf()
         logger.info("New Suggested Entitlements- ${suggestedEntitlements.mapNotNull { it.serviceNbr }}")
 
-        val suggestedServicesToAdd = filterSuggestedServices(suggestedEntitlements, RecommendedEntitlementAction.ADD)
+        var suggestedServicesToAdd = filterSuggestedServices(suggestedEntitlements, RecommendedEntitlementAction.ADD)
         val suggestedServicesToRemove =
             filterSuggestedServices(suggestedEntitlements, RecommendedEntitlementAction.REMOVE)
         logger.info("New suggestedServicesToAdd:$suggestedServicesToAdd")
         logger.info("New suggestedServicesToRemove:$suggestedServicesToRemove")
+
+        if (asset.noAvailableContract) {
+            //Note:Currently NAC services not captured in suggested_entitlements table
+            val nacServicesTobeIncluded = getNACServicesForAssetClass(assetClass,
+                asset.productId!!,
+                customerNbr,
+                existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices)
+            logger.info("nacServicesTobeIncluded- $nacServicesTobeIncluded")
+            suggestedServicesToAdd = suggestedServicesToAdd + nacServicesTobeIncluded
+            logger.info("suggestedServicesToAdd + NACServices- $nacServicesTobeIncluded")
+        }
 
         // Update asset and asset map
         asset = asset.copy(requireContract = false,
