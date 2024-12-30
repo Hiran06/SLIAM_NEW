@@ -32,6 +32,7 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         services = entitlements.mapNotNull { it.serviceNbr },
         suggestedServicesToAdd = suggestedServicesToAdd ?: emptyList(),
         suggestedServicesToRemove =suggestedServicesToRemove ?: emptyList(),
+        suggestedNACServicesToAdd = suggestedNACServicesToAdd?: emptyList(),
         evolvedBy = updatedBy
     )
 
@@ -70,7 +71,13 @@ fun AssetState.toAssetDto(): AssetDto =
                 autoUpdate = autoUpdated,
                 recommendedAction = RecommendedEntitlementAction.REMOVE.toString()
             )
-        } ,
+        } + suggestedNACServicesToAdd.map{
+            EntitlementDto(
+                serviceNbr = it,
+                autoUpdate = autoUpdated,
+                recommendedAction = RecommendedEntitlementAction.ADD.toString()
+            )
+        },
         addedServices = addedServices,
         removedServices = removedServices,
         contracts = contracts.map { ContractDto(contractNbr = it.contractNbr, contractModifier = it.contractModifier) },

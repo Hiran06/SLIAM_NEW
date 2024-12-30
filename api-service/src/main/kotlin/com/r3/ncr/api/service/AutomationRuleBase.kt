@@ -284,7 +284,7 @@ open class AutomationRuleBase(
             ?: allServicesFromCMAP[assetClass]?.map { it.serviceNbr }
             ?: emptyList()
 
-        // Exclude unwanted services
+        // Exclude CFS + SLM services
         return mappedServices - excludeServices.toSet()
     }
 

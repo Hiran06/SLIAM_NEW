@@ -129,7 +129,7 @@ open class AssetServiceImpl(
             }
             val endDate = contract?.assets?.lastOrNull { it.itemInstance == assetDto.itemInstance }?.endDate
             val assetOpt = assetRepository.findById(assetId)
-            val updatedServices = assetDto.services.map { getUpdatedEntitlement (it.serviceNbr!!, assetId, it) }
+            val updatedServices = assetDto.services.map { getUpdatedEntitlement (it.serviceNbr!!, assetId, it,assetDto.addedServices,flowResult.result!!.contracts) }
 
             if (assetOpt.isPresent) {
                 val asset = assetOpt.get()
@@ -178,8 +178,14 @@ open class AssetServiceImpl(
         else original.copy(serviceCategory = category)
     }*/
 
-    private fun getUpdatedEntitlement(serviceNbr: String, assetId: String, original: EntitlementDto): EntitlementDto {
-
+    private fun getUpdatedEntitlement(
+        serviceNbr: String,
+        assetId: String,
+        original: EntitlementDto,
+        suggestedServicesToAdd: List<String>,
+        contracts: List<ContractUniqueId>
+    ): EntitlementDto {
+        val invalidContract = ContractUniqueId(contractNbr = "TBD", contractModifier = "")
         val contractIds = contractAssetsRepository.findContractIdByAssetId(assetId)
         val entitlement = contractIds
             .mapNotNull { entitlementRepository.findOneByContractAndServiceNbr(it, serviceNbr).orElse(null) }
@@ -197,11 +203,12 @@ open class AssetServiceImpl(
             val fallbackContract = contractIds
                 .firstOrNull()
                 ?.let { contractRepository.findByContractId(it) }
-
+            //Check NAC services already available in addedServices(aka suggestedEntitlements to add)
+            val contractUniqueId= if (suggestedServicesToAdd.contains(serviceNbr)) { contracts.first() }
+                                 else { invalidContract }
             original.copy(
-                //ToDo Confirm for NAC should it be "TBD" correct accordingly in mac-add
                 //contractIdentifier = "${fallbackContract?.contractNbr}-${fallbackContract?.contractModifier}"
-                contractIdentifier = "TBD",
+                contractIdentifier = "${contractUniqueId.contractNbr}-${contractUniqueId.contractModifier}",
                 serviceCategory = if (fallbackContract?.category == ContractCategory.SERVICE)
                     ServiceCategory.SERVICE
                 else
@@ -271,6 +278,12 @@ open class AssetServiceImpl(
         }
     }*/
 
+    /**
+     * Issue or Update Asset onLedger
+     *
+     * @param assetMap
+     * @param isScanned
+     */
     override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
         logger.info("Inside onLedgerAssetCreateUpdate()...isScanned=$isScanned")
         val startTimeStamp = LocalDateTime.now()

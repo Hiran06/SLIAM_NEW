@@ -320,6 +320,7 @@ open class MacAddBulkExporterImpl(
                         val assetState = if (stateRef.state.data.noAvailableContract) {
                             val addedServices = mutableListOf<String>()
                             addedServices.addAll(stateRef.state.data.addedServices)
+                            addedServices.addAll(stateRef.state.data.suggestedNACServicesToAdd)
                           /*  addedServices.addAll(getServicesForAssetClass(
                                 stateRef.state.data.assetClass!!,
                                 stateRef.state.data.productId,

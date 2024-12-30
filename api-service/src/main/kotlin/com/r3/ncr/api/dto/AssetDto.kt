@@ -42,6 +42,8 @@ data class AssetDto(
     val addedServices: List<String> = emptyList(),
     @JsonInclude(Include.NON_EMPTY)
     val removedServices: List<String> = emptyList(),
+    @JsonInclude(Include.NON_EMPTY)
+    val suggestedNACServicesToAdd: List<String> = emptyList(),
     val ledgerId: String? = null,
     val installedAddress: String? = null,
     val installedTs: LocalDateTime? = null,

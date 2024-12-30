@@ -95,16 +95,16 @@ class AutomationRuleHelperServiceImpl(
         logger.info("New suggestedServicesToAdd:$suggestedServicesToAdd")
         logger.info("New suggestedServicesToRemove:$suggestedServicesToRemove")
 
-        if (asset.noAvailableContract) {
-            //Note:Currently NAC services not captured in suggested_entitlements table
-            val nacServicesTobeIncluded = getNACServicesForAssetClass(assetClass,
-                asset.productId!!,
-                customerNbr,
-                existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices)
-            logger.info("nacServicesTobeIncluded- $nacServicesTobeIncluded")
-            suggestedServicesToAdd = suggestedServicesToAdd + nacServicesTobeIncluded
-            logger.info("suggestedServicesToAdd + NACServices- $nacServicesTobeIncluded")
-        }
+        // RULE - Add Customer Map entitlements without contract
+        val servicesToBeExcluded = existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices
+        val nacServicesToBeIncluded = getNACServicesForAssetClass(
+                assetClass = assetClass,
+                productId = asset.productId ?: "",
+                customerNbr = customerNbr,
+                excludeServices = servicesToBeExcluded
+            )
+        logger.info("nacServicesToBeIncluded - $nacServicesToBeIncluded")
+
 
         // Update asset and asset map
         asset = asset.copy(requireContract = false,
@@ -115,7 +115,9 @@ class AutomationRuleHelperServiceImpl(
             entitlements = existingActiveEntitlements, // Keep CFS entitlements(Active) unmodified
             suggestedEntitlements = suggestedEntitlements, // Persist Suggested entitlements in new recommended_entitlements table
             suggestedServicesToAdd = suggestedServicesToAdd,
-            suggestedServicesToRemove = suggestedServicesToRemove)
+            suggestedServicesToRemove = suggestedServicesToRemove,
+            suggestedNACServicesToAdd = nacServicesToBeIncluded,
+            suggestedNACServices = nacServicesToBeIncluded.joinToString(","))
 
         assetMap[asset.itemInstance!!] =
             AssetDataWrapper(asset = asset, isServiceUpdate = true, isContractUpdate = true)
@@ -272,6 +274,7 @@ class AutomationRuleHelperServiceImpl(
         val assetClass = asset.assetClass ?: asset.productId!!.split("-")[0]
         logger.info("mappedServices -->${mappedServices}")
         val entitlements = if (mappedServices.isNotEmpty()) {
+            //RULE 3.1 - Atleast One Customer MAP entitlement
             logger.info("At least one mapped service present in the asset's services: $mappedServices")
             processMappedServices(assetClassServiceMapList,
                 mappedServices,
@@ -281,6 +284,7 @@ class AutomationRuleHelperServiceImpl(
                 asset,
                 assetClass)
         } else {
+            //RULE 3.2 - No Customer MAP entitlements matches with CFS entitlements linked to Asset
             logger.info("None of the expected map services present on the asset")
             processUnmappedServices(assetClassServiceMapList,
                 warrantyEntitlements,

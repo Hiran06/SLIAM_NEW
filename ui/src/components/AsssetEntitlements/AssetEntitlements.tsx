@@ -68,7 +68,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
 
   const columns: ColumnsType<ServiceType> = [
     {
-      title: 'Entitlements Number',
+      title: 'Service ID',
       dataIndex: 'serviceNbr',
       key: 'serviceNbr',
     },
