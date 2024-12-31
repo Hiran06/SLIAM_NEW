@@ -208,7 +208,7 @@ open class AssetServiceImpl(
                                  else { invalidContract }
             original.copy(
                 //contractIdentifier = "${fallbackContract?.contractNbr}-${fallbackContract?.contractModifier}"
-                contractIdentifier = "${contractUniqueId.contractNbr}-${contractUniqueId.contractModifier}",
+                contractIdentifier = "${contractUniqueId.contractNbr}-${contractUniqueId.contractModifier}".trimEnd('-'),
                 serviceCategory = if (fallbackContract?.category == ContractCategory.SERVICE)
                     ServiceCategory.SERVICE
                 else

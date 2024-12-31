@@ -107,7 +107,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         return <Tag color="default">-</Tag>;
       },
     },
-    {
+    /* {
       title: 'Added',
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
@@ -129,7 +129,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
 
         return <Tag color="default">-</Tag>;
       },
-    },
+    }, */
     {
       title: 'Recommended Action',
       dataIndex: 'recommendedAction',

@@ -312,7 +312,7 @@ open class MacAddBulkExporterImpl(
 
                     pageResult.states.forEach { stateRef ->
                         val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(stateRef.state.data.itemInstanceNbr)
-                        val slmServices = if(warrantyServices.isNotEmpty()){
+                      /*  val slmServices = if(warrantyServices.isNotEmpty()){
                             serviceTypeRepository.findSLMServices()
                         }else{
                             emptyList()
@@ -321,12 +321,24 @@ open class MacAddBulkExporterImpl(
                             val addedServices = mutableListOf<String>()
                             addedServices.addAll(stateRef.state.data.addedServices)
                             addedServices.addAll(stateRef.state.data.suggestedNACServicesToAdd)
-                          /*  addedServices.addAll(getServicesForAssetClass(
+                            addedServices.addAll(getServicesForAssetClass(
                                 stateRef.state.data.assetClass!!,
                                 stateRef.state.data.productId,
                                 stateRef.state.data.customerId!!,
                                 stateRef.state.data.services + slmServices
-                            ))*/
+                            ))
+                            stateRef.state.data.copy(
+                                addedServices = addedServices,
+                                contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
+                            )
+                        } else if (stateRef.state.data.autoMoved) {
+                            stateRef.state.data.copy(addedServices = stateRef.state.data.services)
+                        }
+                        else stateRef.state.data */
+                        val assetState = if (stateRef.state.data.suggestedNACServicesToAdd.isNotEmpty()) {
+                            val addedServices = mutableListOf<String>()
+                            addedServices.addAll(stateRef.state.data.addedServices)
+                            addedServices.addUnique(stateRef.state.data.suggestedNACServicesToAdd)
                             stateRef.state.data.copy(
                                 addedServices = addedServices,
                                 contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
@@ -496,6 +508,10 @@ open class MacAddBulkExporterImpl(
     private fun populateServiceCoverageMap(): Map<String, ServiceCoverage>{
         val serviceCoverageList = serviceCoverageRepository.findAll()
         return serviceCoverageList.associateBy( {it.coverage}, {it})
+    }
+
+    private fun <T> MutableCollection<T>.addUnique(elements: Collection<T>) {
+        this.addAll(elements.filter { it !in this })
     }
 
     private fun prepareWeekDayServiceCoverageArray(coverageWeekDay: ServiceCoverageWeekDay?): Array<String> {

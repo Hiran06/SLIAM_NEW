@@ -71,7 +71,7 @@ fun AssetState.toAssetDto(): AssetDto =
                 autoUpdate = autoUpdated,
                 recommendedAction = RecommendedEntitlementAction.REMOVE.toString()
             )
-        } + suggestedNACServicesToAdd.map{
+        } + suggestedNACServicesToAdd.filter{it !in addedServices }.map{
             EntitlementDto(
                 serviceNbr = it,
                 autoUpdate = autoUpdated,
