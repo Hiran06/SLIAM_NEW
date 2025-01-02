@@ -9,6 +9,7 @@ import AuthServices from '../../APIServices/AuthServices';
 import smallLogo from '../../assets/images/ncr-green-logo-small.png';
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
+import { CustomerRole } from '../../auth/AuthProvider';
 import { useClient } from '../../Context/ClientContextProvider';
 import useAuth from '../../hooks/useAuth';
 
@@ -19,12 +20,15 @@ const Login = () => {
   const { setSingleClient, getClientById } = useClient();
   const [showRegister, setShowRegister] = useState<boolean>(false);
   const authData = useAuth();
-  const { setAuth } = authData || {}; // Handle null authData
+  const { setAuth } = authData || {};
   const [username, setUsername] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [errMsg, setErrMsg] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
+  const [preferredUsername, setPreferredUsername] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     const userInputNode = userRef.current;
@@ -34,6 +38,15 @@ const Login = () => {
   useEffect(() => {
     setErrMsg('');
   }, [username, password]);
+
+  useEffect(() => {
+    const user = sessionStorage.getItem('user');
+    if (user) {
+      const parsedUser = JSON.parse(user);
+      setPreferredUsername(parsedUser.preferred_username);
+      // console.log('preferred_username', preferredUsername);
+    }
+  }, [authData]);
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -78,6 +91,7 @@ const Login = () => {
       notification.close('token-expired');
       setUsername('');
       setPassword('');
+      console.log('login preferredUsername', preferredUsername);
       if (roles.includes('ncr-admin')) {
         if (sessionStorage.getItem('lastLocation') !== '') {
           navigate(sessionStorage.getItem('lastLocation') || '/ncr');

@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { CloseOutlined, EditOutlined, SaveOutlined } from '@ant-design/icons';
 import {
@@ -16,9 +16,11 @@ import {
 import { ColumnsType } from 'antd/es/table';
 import { CSVLink } from 'react-csv';
 
+import { CustomerRole } from '../../../auth/AuthProvider';
 import { AssetType } from '../../../models/AssetType';
-import { mockAssets } from '../../../utils/mockData/mockAssets';
+import parseCSV from '../../../utils/mockData/customerAssets';
 import './NCRAssetList.scss';
+import { mockAssets } from '../../../utils/mockData/mockAssets';
 
 const NCRAssetList = () => {
   interface SearchCriteria {
@@ -42,11 +44,53 @@ const NCRAssetList = () => {
   const [searchCriteria, setSearchCriteria] = useState<SearchCriteria | null>(
     null
   );
-  const [filteredData, setFilteredData] = useState(mockAssets);
+  const [initialCustomerData, setInitialCustomerData] = useState<AssetType[]>(
+    []
+  );
+  const [filteredData, setFilteredData] = useState<AssetType[]>([]);
   const [updatedServiceTag, setUpdatedServiceTag] = useState('');
   const [updatedSiteName, setUpdatedSiteName] = useState('');
   const [editingAsset, setEditingAsset] = useState<{ id: string } | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
+
+  const user = sessionStorage.getItem('user');
+  const parsedUser = JSON.parse(user!);
+
+  const getCustomerName = (preferredUsername: string) => {
+    switch (preferredUsername) {
+      case CustomerRole.cadenceUser:
+        return 'Cadence';
+      case CustomerRole.valleyNationalBankUser:
+        return 'Valley National Bank';
+      case CustomerRole.gecuUser:
+        return 'GECU';
+      default:
+        return 'NCR Customer';
+    }
+  };
+
+  useEffect(() => {
+    if (
+      parsedUser.preferred_username &&
+      parsedUser.preferred_username !== 'ncr-customer'
+    ) {
+      const fetchData = async () => {
+        try {
+          const data = await parseCSV(parsedUser.preferred_username);
+          setInitialCustomerData(data);
+          setFilteredData(data);
+        } catch (error) {
+          console.error('Error fetching and parsing CSV:', error);
+          throw error;
+        }
+      };
+
+      fetchData();
+    } else {
+      setInitialCustomerData(mockAssets);
+      setFilteredData(mockAssets);
+    }
+  }, []);
 
   const handlePageChange = (pagination: any) => {
     setPage(pagination.current - 1);
@@ -202,7 +246,7 @@ const NCRAssetList = () => {
       },
     },
     {
-      title: `Install Date (MM/DD/YYYY)`,
+      title: `Install Date`,
       key: `createdAt`,
       dataIndex: `createdAt`,
       sorter: (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
@@ -259,7 +303,9 @@ const NCRAssetList = () => {
 
   return (
     <Col span={24}>
-      <h3 className="customer-name">FLAGSTAR BANK</h3>
+      <h2 className="customer-name">
+        {getCustomerName(parsedUser.preferred_username)}
+      </h2>
       <Card title="Asset List" className="h-full asset-list-card">
         <div>
           <Search
@@ -267,7 +313,7 @@ const NCRAssetList = () => {
             enterButton="Search"
             onSearch={(value) => {
               if (value) {
-                const filtered = mockAssets.filter((asset) => {
+                const filtered = initialCustomerData.filter((asset) => {
                   if (searchCriteria) {
                     switch (searchCriteria.column) {
                       case 'address':
@@ -310,7 +356,7 @@ const NCRAssetList = () => {
                 });
                 setFilteredData(filtered);
               } else {
-                setFilteredData(mockAssets);
+                setFilteredData(initialCustomerData);
               }
             }}
             addonBefore={
@@ -376,6 +422,7 @@ const NCRAssetList = () => {
         >
           <p>Update all assets with matching Site IDs to the new Site Name?</p>
         </Modal>
+        <p className="results-counter">Total: {filteredData.length} assets</p>
       </Card>
     </Col>
   );

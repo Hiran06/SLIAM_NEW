@@ -6,6 +6,13 @@ export enum UserRole {
   client = 'ncr-client',
 }
 
+export enum CustomerRole {
+  cadenceUser = 'cadence-user',
+  valleyNationalBankUser = 'valleynationalbank-user',
+  gecuUser = 'gecu-user',
+  customer = 'ncr-customer',
+}
+
 type AuthContextType = {
   auth: any;
   setAuth: (value: any) => void;
