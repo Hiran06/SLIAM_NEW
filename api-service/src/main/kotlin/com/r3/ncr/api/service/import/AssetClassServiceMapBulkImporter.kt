@@ -92,10 +92,7 @@ class AssetClassServiceMapBulkImporter(
 
                                 if (validateRecord(csvRecord)) {
                                     val annualRate = annualRateString.toBigDecimal().setScale(2)
-                                    var customerClassServiceRecord =
-                                        assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceId(
-                                            customerNbr, assetClass, serviceSet[serviceID]
-                                        )
+                                    var customerClassServiceRecord = findAssetClassServiceMap(customerNbr, assetClass, serviceSet[serviceID], productId)
                                     if (customerClassServiceRecord == null) {
                                         customerClassServiceRecord = AssetClassServiceMap(
                                             customerNbr = customerNbr,
@@ -113,9 +110,13 @@ class AssetClassServiceMapBulkImporter(
                                             updatedBy = modifiedBy
                                         )
                                         assetClassServiceMapRepository.save(customerClassServiceRecord)
+                                        executionStatus = true
+                                        successCount++
+                                    }else{
+                                        failedCount++
+                                        executionSummary = "Record failed: Duplicate Record"
+                                        logger.info("Record failed: Cause: Duplicate Record")
                                     }
-                                    executionStatus = true
-                                    successCount++
                                 } else {
                                     failedCount++
                                 }
