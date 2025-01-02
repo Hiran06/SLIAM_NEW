@@ -91,8 +91,12 @@ class AssetClassServiceMapBulkImporter(
 
 
                                 if (validateRecord(csvRecord)) {
-                                    val annualRate = annualRateString.toBigDecimal().setScale(2)
-                                    var customerClassServiceRecord = findAssetClassServiceMap(customerNbr, assetClass, serviceSet[serviceID], productId)
+                                    val annualRate = annualRateString.toBigDecimal()
+                                    var customerClassServiceRecord =
+                                        assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceId(
+                                            customerNbr, assetClass, serviceSet[serviceID]
+                                        )
+
                                     if (customerClassServiceRecord == null) {
                                         customerClassServiceRecord = AssetClassServiceMap(
                                             customerNbr = customerNbr,
@@ -199,7 +203,7 @@ class AssetClassServiceMapBulkImporter(
 
                                 if (validateRecord(csvRecord)) {
                                     // Persist new Record
-                                    val annualRate = annualRateString.toBigDecimal().setScale(2)
+                                    val annualRate = annualRateString.toBigDecimal()
                                     if (assetClassServiceMap == null) {
                                         assetClassServiceMap = AssetClassServiceMap(
                                             customerNbr = customerNbr,
@@ -445,12 +449,22 @@ class AssetClassServiceMapBulkImporter(
             if(annualRate.isNullOrBlank()) {
                 return StringValidity(false, "")
             }
+            // Checking if the number contains a decimal point
+            val hasDecimalPoint = annualRate.contains(".")
+
+            // For numbers with decimal point, setting maxLen to 41 chars (40 digits + 1 decimal point)
+            // For numbers without decimal point, setting it to only 40 chars
+            val maxLength = if (hasDecimalPoint) 41 else 40
+
+            if (annualRate.length > maxLength) {
+                return StringValidity(false, " # Annual Rate cannot exceed 40 characters in total length.")
+            }
             val rate = annualRate.toBigDecimal()
-            //checking if annualRate value is a non-zero positive integer with 2 decimal places
-            if (rate <= BigDecimal.ZERO) {
-                StringValidity(false, " # Annual Rate must be greater than zero.")
-            } else if(rate.scale() > 2) {
-                StringValidity(false, " # Annual Rate cannot have more than 2 decimal places.")
+            //checking if annualRate value is a positive number with at most 29 decimal places
+            if (rate < BigDecimal.ZERO) {
+                StringValidity(false, " # Annual Rate value cannot be negative ")
+            } else if(rate.scale() > 29) {
+                StringValidity(false, " # Annual Rate cannot have more than 29 decimal places.")
             } else {
                 StringValidity(true, "")
             }
