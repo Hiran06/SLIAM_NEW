@@ -1,8 +1,10 @@
 package com.r3.ncr.api.service.export
 
+import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.repository.AssetServicesRawRepository
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.contract.ContractCategory
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.node.services.vault.PageSpecification
 import net.corda.core.node.services.vault.QueryCriteria
@@ -83,9 +85,19 @@ open class MacTerminateBulkExporterImpl(
                         )
                     )
                     pageResult.states.forEach { stateRef ->
-                        if (stateRef.state.data.removedServices.isNotEmpty()) {
+                        val removedServices = stateRef.state.data.removedServices.toMutableSet();
+                        if(stateRef.state.data.autoMoved) {
+                            val allCfsServices =
+                                assetServicesRawRepository.findByItemInstance(stateRef.state.data.itemInstanceNbr)
+                            val cfsServices = allCfsServices.filter {
+                                it.serviceStatus == ServiceStatus.ACTIVE
+                            }
+                                .mapNotNull { it.serviceNbr }
+                            removedServices.addAll(cfsServices)
+                        }
+                        if (removedServices.isNotEmpty()) {
                             val assetState = stateRef.state.data
-                            assetState.removedServices.forEach {serviceNbr ->
+                            removedServices.forEach {serviceNbr ->
                                 ++recordCounter
                                 val assetServicesRawData = assetServicesRawRepository.findByItemInstanceAndServiceNbr(
                                     assetState.itemInstanceNbr,
