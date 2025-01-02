@@ -344,6 +344,8 @@ open class MacAddBulkExporterImpl(
                                 contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
                             )
                         } else if (stateRef.state.data.autoMoved) {
+                            //ToDO Clarify Automove case only CFS entitlements needed? how about nac services??
+                            // Copy Common CFS +CMAP in mac-add & mac-terminate (old site id)
                             stateRef.state.data.copy(addedServices = stateRef.state.data.services)
                         }
                         else stateRef.state.data
@@ -352,7 +354,7 @@ open class MacAddBulkExporterImpl(
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
                         if (assetState.contracts.isNotEmpty()) {
                             assetState.addedServices.forEach { service ->
-                                val contractUniqueId = if (assetState.noAvailableContract) {
+                                val contractUniqueId = if (stateRef.state.data.suggestedNACServicesToAdd.isNotEmpty()) {
                                     if (stateRef.state.data.addedServices.contains(service)) {
                                         if (stateRef.state.data.addedServices.size == 1 && stateRef.state.data.contracts.size == 1) {
                                             stateRef.state.data.contracts.first()
