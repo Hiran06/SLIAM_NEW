@@ -92,10 +92,7 @@ class AssetClassServiceMapBulkImporter(
 
                                 if (validateRecord(csvRecord)) {
                                     val annualRate = annualRateString.toBigDecimal()
-                                    var customerClassServiceRecord =
-                                        assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceId(
-                                            customerNbr, assetClass, serviceSet[serviceID]
-                                        )
+                                    var customerClassServiceRecord = findAssetClassServiceMap(customerNbr, assetClass, serviceSet[serviceID], productId)
 
                                     if (customerClassServiceRecord == null) {
                                         customerClassServiceRecord = AssetClassServiceMap(
