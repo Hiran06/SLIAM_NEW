@@ -54,8 +54,8 @@ class AutomationRuleHelperServiceImpl(
         assetMap: MutableMap<String, AssetDataWrapper>
     ) {
         var asset = fetchAsset(assetId)
-        val customerNbr = asset.customer?.customerNbr ?: throw IllegalStateException("Customer number missing")
-        val assetClass = asset.assetClass ?: asset.productId!!.split("-")[0]
+        val customerNbr = fetchCustomerNbr(asset)
+        val assetClass = fetchAssetClass(asset)
         val existingActiveEntitlements = asset.entitlements
         val assetClassServiceMapList = getAssetClassServiceMap(customerNbr, assetClass, asset.productId!!)
 
@@ -80,12 +80,12 @@ class AutomationRuleHelperServiceImpl(
             assetClass)
         logUpdatedEntitlements(existingActiveEntitlements, asset.suggestedEntitlements, updatedEntitlements, asset)
 
-        // Handle suggested entitlements if updates exist
+        // Handle suggested entitlements if entitlement updates exists
         val suggestedEntitlements = if (updatedEntitlements.isNotEmpty()) {
             if (asset.suggestedEntitlements.isNotEmpty()) {
                 suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
             }
-            constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements)
+            constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements,asset,slmServices,assetId)
         } else mutableSetOf()
         logger.info("New Suggested Entitlements- ${suggestedEntitlements.mapNotNull { it.serviceNbr }}")
 
@@ -96,14 +96,15 @@ class AutomationRuleHelperServiceImpl(
         logger.info("New suggestedServicesToRemove:$suggestedServicesToRemove")
 
         // RULE - Add Customer Map entitlements without contract
-        val servicesToBeExcluded = existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices
-        val nacServicesToBeIncluded = getNACServicesForAssetClass(
-                assetClass = assetClass,
-                productId = asset.productId ?: "",
-                customerNbr = customerNbr,
-                excludeServices = servicesToBeExcluded
-            )
-        logger.info("nacServicesToBeIncluded - $nacServicesToBeIncluded")
+       /* val nacServicesToBeIncluded = deriveNACServicesForAssetClass(
+            assetClass = assetClass,
+            productId = asset.productId ?: "",
+            customerNbr = customerNbr,
+            existingActiveEntitlements = existingActiveEntitlements,
+            assetId = assetId,
+            slmServices = slmServices
+        )
+        logger.info("nacServicesToBeIncluded - $nacServicesToBeIncluded")*/
 
 
         // Update asset and asset map
@@ -114,10 +115,9 @@ class AutomationRuleHelperServiceImpl(
             //entitlements = updatedEntitlements
             entitlements = existingActiveEntitlements, // Keep CFS entitlements(Active) unmodified
             suggestedEntitlements = suggestedEntitlements, // Persist Suggested entitlements in new recommended_entitlements table
-            suggestedServicesToAdd = suggestedServicesToAdd,
-            suggestedServicesToRemove = suggestedServicesToRemove,
-            suggestedNACServicesToAdd = nacServicesToBeIncluded,
-            suggestedNACServices = nacServicesToBeIncluded.joinToString(","))
+            suggestedServicesToAdd = suggestedServicesToAdd, //mapped to 'addedServices' column in on-ledger table asset_states
+            suggestedServicesToRemove = suggestedServicesToRemove //mapped to 'removedServices' column in on-ledger table asset_states
+            ) // stored in off-ledger assets table
 
         assetMap[asset.itemInstance!!] =
             AssetDataWrapper(asset = asset, isServiceUpdate = true, isContractUpdate = true)
