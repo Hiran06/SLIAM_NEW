@@ -37,7 +37,9 @@ class AutomationRuleHelperServiceImpl(
 ) : AutomationRuleHelperService, AutomationRuleBase(cachingService = cachingService,
     contractService = contractService,
     assetRepository = assetRepository,
-    entitlementRepository = entitlementRepository) {
+    entitlementRepository = entitlementRepository,
+    serviceTypeRepository = serviceTypeRepository
+) {
 
     companion object {
         val logger: Logger = LoggerFactory.getLogger(AutomationRuleHelperServiceImpl::class.java)
@@ -85,8 +87,11 @@ class AutomationRuleHelperServiceImpl(
             if (asset.suggestedEntitlements.isNotEmpty()) {
                 suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
             }
-            constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements,asset,slmServices,assetId)
-        } else mutableSetOf()
+            constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements,asset,assetId)
+        } else {
+            logger.info("updatedEntitlements is empty")
+            asset.suggestedEntitlements
+        }
         logger.info("New Suggested Entitlements- ${suggestedEntitlements.mapNotNull { it.serviceNbr }}")
 
         var suggestedServicesToAdd = filterSuggestedServices(suggestedEntitlements, RecommendedEntitlementAction.ADD)
@@ -318,6 +323,7 @@ class AutomationRuleHelperServiceImpl(
         asset: Asset,
         assetClass: String
     ): MutableSet<Entitlement> {
+        val slmServices = fetchSLMServices()
         val updatedCustomerMap = if (warrantyEntitlements.isNotEmpty()) {
             assetClassServiceMapList.minus(slmServices.toSet())
         } else {
@@ -375,6 +381,7 @@ class AutomationRuleHelperServiceImpl(
         return if (isAssetRecentlyScanned(asset)) {
 
             logger.info("Asset last scanned on: ${asset.lastScannedTimeStamp} : Before days: $assetScannedIntheLastNdays")
+            val slmServices = fetchSLMServices()
             val updatedMapServices = if (warrantyEntitlements.isNotEmpty()) {
                 assetClassServiceMapList.minus(slmServices.toSet())
             } else {

@@ -9,6 +9,7 @@ import com.r3.ncr.api.model.SuggestedEntitlement
 import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.EntitlementRepository
+import com.r3.ncr.api.repository.ServiceTypeRepository
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
@@ -21,7 +22,8 @@ open class AutomationRuleBase(
     private val cachingService: CachingService,
     private val contractService: ContractService,
     private val assetRepository: AssetRepository,
-    private val entitlementRepository: EntitlementRepository
+    private val entitlementRepository: EntitlementRepository,
+    private val serviceTypeRepository: ServiceTypeRepository
 ) {
 
     companion object {
@@ -77,6 +79,10 @@ open class AutomationRuleBase(
 
     protected fun fetchAssetClass(asset: Asset): String {
         return   asset.assetClass ?: asset.productId!!.split("-")[0]
+    }
+
+    protected fun fetchSLMServices(): List<String>{
+       return serviceTypeRepository.findSLMServices()
     }
 
 
@@ -249,7 +255,6 @@ open class AutomationRuleBase(
         updatedEntitlements: Set<Entitlement>,
         currentActiveEntitlements: MutableSet<Entitlement>,
         asset: Asset,
-        slmServices: MutableList<String>,
         assetId: String
     ): MutableSet<SuggestedEntitlement> {
         logger.info("Inside constructSuggestedEntitlements()...")
@@ -267,6 +272,7 @@ open class AutomationRuleBase(
 
         // Suggested Entitlements to ADD
         addSuggestedEntitlementsToAdd(updatedEntitlements, currentActiveServiceNbrList, suggestedEntitlements)
+        logger.info("Suggested Entitlements to Add : $suggestedEntitlements")
 
         // Suggested Entitlements to REMOVE
         val servicesToRemove = currentActiveServiceNbrList - updatedServiceNbrList
@@ -281,8 +287,7 @@ open class AutomationRuleBase(
             asset.productId.orEmpty(),
             fetchCustomerNbr(asset),
             currentActiveEntitlements,
-            assetId,
-            slmServices
+            assetId
         )
         logger.info("NAC Services to add: ${nacServicesToBeAdded.mapNotNull { it.serviceNbr }}")
         nacServicesToBeAdded.mapTo(suggestedEntitlements){ it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD,true) }
@@ -324,10 +329,11 @@ open class AutomationRuleBase(
         productId: String,
         customerNbr: String,
         existingActiveEntitlements: MutableSet<Entitlement>,
-        assetId: String,
-        slmServices: MutableList<String>
+        assetId: String
     ): MutableSet<Entitlement> {
         logger.info("Inside deriveNACServicesForAssetClass ")
+        val slmServices = fetchSLMServices()
+        logger.info("new slmServices -->$slmServices")
         val allServicesFromCMAP = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr) ?: return mutableSetOf()
         val servicesToBeExcluded = existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices
         logger.info("allServicesFromCMAP ..$allServicesFromCMAP")
