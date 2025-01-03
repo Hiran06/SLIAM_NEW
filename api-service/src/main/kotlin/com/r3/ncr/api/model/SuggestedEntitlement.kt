@@ -61,7 +61,10 @@ data class SuggestedEntitlement(
     val recent: Boolean = false,
 
     @Column(name = "recommended_action")
-    val recommendedAction: RecommendedEntitlementAction
+    val recommendedAction: RecommendedEntitlementAction,
+
+    @Column(name = "nac_flag")
+    val nacFlag: Boolean = false
 
     ) {
 

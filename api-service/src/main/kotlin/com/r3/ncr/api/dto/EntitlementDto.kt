@@ -70,7 +70,7 @@ fun Entitlement.toEntitlementDto(): EntitlementDto = EntitlementDto (
  * @param action
  * @return
  */
-fun Entitlement.toSuggestedEntitlement(action: RecommendedEntitlementAction) = SuggestedEntitlement(
+fun Entitlement.toSuggestedEntitlement(action: RecommendedEntitlementAction, nacFlag:Boolean) = SuggestedEntitlement(
     serviceNbr = this.serviceNbr,
     serviceCategory = this.serviceCategory,
     serviceStatus = if (action==RecommendedEntitlementAction.REMOVE) this.serviceStatus else ServiceStatus.PROPOSED,
@@ -80,7 +80,8 @@ fun Entitlement.toSuggestedEntitlement(action: RecommendedEntitlementAction) = S
     updatedBy = this.updatedBy,
     autoUpdate = this.autoUpdate,
     recent = this.recent,
-    recommendedAction = action
+    recommendedAction = action,
+    nacFlag=nacFlag
 )
 
 /**

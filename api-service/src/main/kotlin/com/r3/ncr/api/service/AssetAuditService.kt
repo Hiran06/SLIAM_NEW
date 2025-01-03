@@ -1135,14 +1135,14 @@ class AssetAuditServiceImpl(
 
         // Suggested Entitlements to ADD
         updatedEntitlements.filter { it.serviceNbr !in currentActiveServiceNbrList }
-            .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD) }
+            .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD,false) }
 
         // Suggested Entitlements to REMOVE
         val servicesToRemove = currentActiveServiceNbrList - updatedServiceNbrList
         logger.info("Services to remove: $servicesToRemove")
 
         currentActiveEntitlements.filter { it.serviceNbr in servicesToRemove }
-            .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE) }
+            .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE,false) }
 
         logger.info("Suggested Entitlements: $suggestedEntitlements")
         return suggestedEntitlements

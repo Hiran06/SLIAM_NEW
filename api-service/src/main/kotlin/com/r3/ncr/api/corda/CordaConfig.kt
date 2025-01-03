@@ -26,7 +26,8 @@ open class CordaConfig {
         @Autowired contractRepository: ContractRepository,
         @Autowired contractAssetsRepository: ContractAssetsRepository,
         @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository,
-        @Autowired entitlementRepository: EntitlementRepository
+        @Autowired entitlementRepository: EntitlementRepository,
+        @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository
     ): AssetService {
         return AssetServiceImpl(
             assetRepository = assetRepository,
@@ -37,7 +38,8 @@ open class CordaConfig {
             assetClassServiceMapRepository = assetClassServiceMapRepository,
             ncrRpcConnection = nodeRPCConnection.ncrRpcConnection,
             customerRpcConnection = nodeRPCConnection.customerRpcConnection,
-            entitlementRepository = entitlementRepository
+            entitlementRepository = entitlementRepository,
+            suggestedEntitlementRepository = suggestedEntitlementRepository
         )
     }
 
@@ -91,11 +93,12 @@ open class CordaConfig {
         @Autowired entitlementRepository: EntitlementRepository,
         @Autowired contractRepository: ContractRepository,
         @Autowired assetServicesRawRepository: AssetServicesRawRepository,
-        @Autowired serviceTypeRepository: ServiceTypeRepository
+        @Autowired serviceTypeRepository: ServiceTypeRepository,
+        @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository
     ): MacAddBulkExporterImpl {
         return MacAddBulkExporterImpl(
             nodeRPCConnection.ncrRpcConnection, cachingService, serviceCoverageRepository, entitlementRepository, contractRepository,
-            assetServicesRawRepository, serviceTypeRepository
+            assetServicesRawRepository, serviceTypeRepository, suggestedEntitlementRepository
         )
     }
 

@@ -76,7 +76,8 @@ open class AssetServiceImpl(
     private val siteRepository: SiteRepository,
     private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
     private val ncrRpcConnection: CordaRPCConnection,
-    private val customerRpcConnection: CordaRPCConnection
+    private val customerRpcConnection: CordaRPCConnection,
+    private val suggestedEntitlementRepository:SuggestedEntitlementRepository
 ) : AssetService {
 
     companion object {
@@ -204,8 +205,8 @@ open class AssetServiceImpl(
                 .firstOrNull()
                 ?.let { contractRepository.findByContractId(it) }
             //Check NAC services already available in addedServices(aka suggestedEntitlements to add)
-            val contractUniqueId= if (suggestedServicesToAdd.contains(serviceNbr)) { contracts.first() }
-                                 else { invalidContract }
+            val contractUniqueId= if (isNacEntitlement(assetId,serviceNbr)) { invalidContract }
+                                 else { contracts.first() }
             original.copy(
                 //contractIdentifier = "${fallbackContract?.contractNbr}-${fallbackContract?.contractModifier}"
                 contractIdentifier = "${contractUniqueId.contractNbr}-${contractUniqueId.contractModifier}".trimEnd('-'),
@@ -215,6 +216,19 @@ open class AssetServiceImpl(
                     ServiceCategory.WARRANTY
             )
         }
+    }
+
+    /**
+     * Checks if a NAC flag enabled for Service
+     *
+     * @param assetId
+     * @param serviceNbr
+     * @return
+     */
+    private fun isNacEntitlement(assetId: String, serviceNbr: String): Boolean {
+        val suggestedEntitlements = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId)
+        return suggestedEntitlements
+            .any { it.isactive && it.nacFlag && it.serviceNbr == serviceNbr }
     }
 
     override fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {

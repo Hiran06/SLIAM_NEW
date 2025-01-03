@@ -268,7 +268,8 @@ open class MacAddBulkExporterImpl(
     private val entitlementRepository: EntitlementRepository,
     private val contractRepository: ContractRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
-    private val serviceTypeRepository: ServiceTypeRepository
+    private val serviceTypeRepository: ServiceTypeRepository,
+    private val suggestedEntitlementRepository: SuggestedEntitlementRepository
 ) : MacAddBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -335,40 +336,31 @@ open class MacAddBulkExporterImpl(
                             stateRef.state.data.copy(addedServices = stateRef.state.data.services)
                         }
                         else stateRef.state.data */
-                        val assetState = if (stateRef.state.data.suggestedNACServicesToAdd.isNotEmpty()) {
-                            val addedServices = mutableListOf<String>()
-                            addedServices.addAll(stateRef.state.data.addedServices)
-                            addedServices.addUnique(stateRef.state.data.suggestedNACServicesToAdd)
+                        val addedServices = mutableListOf<String>()
+                        val assetState = if (stateRef.state.data.autoMoved) {
+                            // note :addedServices = services(CFS services) + addedServices(=SuggestedServicestoAdd)
+                            addedServices.addAll(stateRef.state.data.services)
+                            addedServices.addUnique(stateRef.state.data.addedServices)
+                            stateRef.state.data.copy(addedServices = addedServices)
+                        } else {
+                            addedServices.addAll(stateRef.state.data.addedServices.distinct())
                             stateRef.state.data.copy(
                                 addedServices = addedServices,
                                 contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
                             )
-                        } else if (stateRef.state.data.autoMoved) {
-                            //ToDO Clarify Automove case only CFS entitlements needed? how about nac services??
-                            // Copy Common CFS +CMAP in mac-add & mac-terminate (old site id)
-                            stateRef.state.data.copy(addedServices = stateRef.state.data.services)
                         }
-                        else stateRef.state.data
 
                         val assetClassServiceMap =
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
                         if (assetState.contracts.isNotEmpty()) {
                             assetState.addedServices.forEach { service ->
-                                val contractUniqueId = if (stateRef.state.data.suggestedNACServicesToAdd.isNotEmpty()) {
-                                    if (stateRef.state.data.addedServices.contains(service)) {
-                                        if (stateRef.state.data.addedServices.size == 1 && stateRef.state.data.contracts.size == 1) {
-                                            stateRef.state.data.contracts.first()
-                                        } else {
-                                            getContractForService(assetState.assetId.toString(), service)
-                                                ?: assetState.contracts.first()
-                                        }
-                                    } else {
-                                        invalidContract
-                                    }
+                                val contractUniqueId = if(isNacEntitlement(assetState.assetId.toString(),service)){
+                                    invalidContract
                                 } else {
                                     getContractForService(assetState.assetId.toString(), service)
                                         ?: assetState.contracts.first()
                                 }
+
                                 val contractEndDate = if (contractUniqueId.contractNbr == "-1") {
                                     ""
                                 } else {
@@ -563,6 +555,20 @@ open class MacAddBulkExporterImpl(
             null
         }
     }
+
+    /**
+     * Checks if a NAC flag enabled for Service
+     *
+     * @param assetId
+     * @param serviceNbr
+     * @return
+     */
+    private fun isNacEntitlement(assetId: String, serviceNbr: String): Boolean {
+        val suggestedEntitlements = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId)
+        return suggestedEntitlements
+            .any { it.isactive && it.nacFlag && it.serviceNbr == serviceNbr }
+    }
+
 }
 
 open class StubMacAddBulkExporterImpl(

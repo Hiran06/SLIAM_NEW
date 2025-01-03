@@ -71,6 +71,15 @@ open class AutomationRuleBase(
         return assetRepository.findById(assetId).orElseThrow { error("Asset doesn't exist") }
     }
 
+    protected fun fetchCustomerNbr(asset: Asset): String {
+        return  asset.customer?.customerNbr ?: throw IllegalStateException("Customer number missing")
+    }
+
+    protected fun fetchAssetClass(asset: Asset): String {
+        return   asset.assetClass ?: asset.productId!!.split("-")[0]
+    }
+
+
     protected fun processAlternativeContracts(
         assetClassServiceMapList: List<String>,
         assetId: String,
@@ -238,32 +247,52 @@ open class AutomationRuleBase(
      */
     protected fun constructSuggestedEntitlements(
         updatedEntitlements: Set<Entitlement>,
-        currentActiveEntitlements: Set<Entitlement>
+        currentActiveEntitlements: MutableSet<Entitlement>,
+        asset: Asset,
+        slmServices: MutableList<String>,
+        assetId: String
     ): MutableSet<SuggestedEntitlement> {
         logger.info("Inside constructSuggestedEntitlements()...")
+        // Deriving Active Service Nbr lists
+        val currentActiveServiceNbrList = currentActiveEntitlements
+            .filter { it.isactive }
+            .mapNotNull { it.serviceNbr }
+            .toSet()
+
+        val updatedServiceNbrList = updatedEntitlements
+            .mapNotNull { it.serviceNbr }
+            .toSet()
+
         val suggestedEntitlements = mutableSetOf<SuggestedEntitlement>()
 
-        val currentActiveServiceNbrList =
-            currentActiveEntitlements.filter { it.isactive }.mapNotNull { it.serviceNbr }.toSet()
-        val updatedServiceNbrList = updatedEntitlements.mapNotNull { it.serviceNbr }.toSet()
-
         // Suggested Entitlements to ADD
-        updatedEntitlements.filter { it.serviceNbr !in currentActiveServiceNbrList }
-            .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD) }
+        addSuggestedEntitlementsToAdd(updatedEntitlements, currentActiveServiceNbrList, suggestedEntitlements)
 
         // Suggested Entitlements to REMOVE
         val servicesToRemove = currentActiveServiceNbrList - updatedServiceNbrList
         logger.info("Services to remove: $servicesToRemove")
+        addSuggestedEntitlementsToRemove(currentActiveEntitlements, servicesToRemove, suggestedEntitlements)
 
-        currentActiveEntitlements.filter { it.serviceNbr in servicesToRemove }
-            .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE) }
+        logger.info("Suggested Entitlements excluding NAC Services: ${suggestedEntitlements.mapNotNull { it.serviceNbr }}}")
 
-        logger.info("Suggested Entitlements: $suggestedEntitlements")
+        //Derive NAC Customer MAP services & add to suggested Entitlements
+        val nacServicesToBeAdded = deriveNACServicesForAssetClass(
+            fetchAssetClass(asset),
+            asset.productId.orEmpty(),
+            fetchCustomerNbr(asset),
+            currentActiveEntitlements,
+            assetId,
+            slmServices
+        )
+        logger.info("NAC Services to add: ${nacServicesToBeAdded.mapNotNull { it.serviceNbr }}")
+        nacServicesToBeAdded.mapTo(suggestedEntitlements){ it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD,true) }
+        logger.info("Suggested Entitlements including NAC Services:  ${suggestedEntitlements.mapNotNull { it.serviceNbr }}}")
+
         return suggestedEntitlements
     }
 
     /**
-     * Include CMAP Entitlements for NoAvailableContract(NAC) cases
+     * Derive NAC Entitlements from Customer MAP
      *
      * @param assetClass
      * @param productId
@@ -271,13 +300,15 @@ open class AutomationRuleBase(
      * @param excludeServices
      * @return
      */
-    protected fun getNACServicesForAssetClass(
+   /* protected fun deriveNACServicesForAssetClass(
         assetClass: String,
         productId: String,
         customerNbr: String,
-        excludeServices: List<String>
+        existingActiveEntitlements: MutableSet<Entitlement>,
+        slmServices: MutableList<String>
     ): List<String> {
         val allServicesFromCMAP = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr) ?: return emptyList()
+        val servicesToBeExcluded = existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices
 
         // Try to get services for the specific assetClass and productId combination
         val mappedServices = allServicesFromCMAP[assetClass + "_" + productId]?.map { it.serviceNbr }
@@ -285,9 +316,59 @@ open class AutomationRuleBase(
             ?: emptyList()
 
         // Exclude CFS + SLM services
-        return mappedServices - excludeServices.toSet()
+        return mappedServices - servicesToBeExcluded.toSet()
+    }*/
+
+    private fun deriveNACServicesForAssetClass(
+        assetClass: String,
+        productId: String,
+        customerNbr: String,
+        existingActiveEntitlements: MutableSet<Entitlement>,
+        assetId: String,
+        slmServices: MutableList<String>
+    ): MutableSet<Entitlement> {
+        logger.info("Inside deriveNACServicesForAssetClass ")
+        val allServicesFromCMAP = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr) ?: return mutableSetOf()
+        val servicesToBeExcluded = existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices
+        logger.info("allServicesFromCMAP ..$allServicesFromCMAP")
+        logger.info("servicesToBeExcluded ..$servicesToBeExcluded")
+
+        // Try to get services for the specific assetClass and productId combination
+        val mappedServices = allServicesFromCMAP[assetClass + "_" + productId]?.map { it.serviceNbr }
+            ?: allServicesFromCMAP[assetClass]?.map { it.serviceNbr }
+            ?: emptyList()
+        logger.info("mappedServices ..$mappedServices")
+
+        // Exclude CFS + SLM services
+        val nacCMAPServicesToBeAdded = mappedServices - servicesToBeExcluded.toSet()
+        logger.info("nacCMAPServicesToBeAdded ..$nacCMAPServicesToBeAdded")
+        return nacCMAPServicesToBeAdded.mapTo(mutableSetOf()) { serviceNbr ->
+            Entitlement(
+                serviceNbr = serviceNbr,
+                assetId = assetId,
+                autoUpdate = true
+            )
+        }
     }
 
+    // Helper function to add suggested entitlements for ADD
+    private fun addSuggestedEntitlementsToAdd(
+        updatedEntitlements: Set<Entitlement>,
+        currentActiveServiceNbrList: Set<String>,
+        suggestedEntitlements: MutableSet<SuggestedEntitlement>
+    ) {
+        updatedEntitlements.filter { it.serviceNbr !in currentActiveServiceNbrList }
+            .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD, false) }
+    }
+    // Helper function to add suggested entitlements for REMOVE
+    private fun addSuggestedEntitlementsToRemove(
+        currentActiveEntitlements: Set<Entitlement>,
+        servicesToRemove: Set<String>,
+        suggestedEntitlements: MutableSet<SuggestedEntitlement>
+    ) {
+        currentActiveEntitlements.filter { it.serviceNbr in servicesToRemove }
+            .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE, false) }
+    }
 
 }
 

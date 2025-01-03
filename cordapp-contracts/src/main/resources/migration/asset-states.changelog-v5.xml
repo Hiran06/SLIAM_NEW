@@ -8,7 +8,6 @@
     <changeSet author="HH" id="addColumn-suggested_services_updated">
         <addColumn tableName="ASSET_STATES">
             <column name="suggested_services_updated" type="BOOLEAN" defaultValueBoolean="false" />
-            <column name="suggested_nac_services" type="NVARCHAR2(100)" />
         </addColumn>
     </changeSet>
 </databaseChangeLog>

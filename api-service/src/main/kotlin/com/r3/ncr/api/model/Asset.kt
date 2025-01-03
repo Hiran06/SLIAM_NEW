@@ -166,9 +166,6 @@ data class Asset(
     @Column(name = "no_available_contract")
     var noAvailableContract: Boolean = false,
 
-    @Column(name = "suggested_nac_services")
-    val suggestedNACServices: String? = null,
-
     @Column(name = "loc_verification_status")
     @Enumerated(EnumType.ORDINAL)
     val locationVerificationStatus: AssetLocationVerificationStatus? = null,
@@ -178,9 +175,6 @@ data class Asset(
 
     @Transient
     val suggestedServicesToRemove: List<String>? =null,
-
-    @Transient
-    val suggestedNACServicesToAdd: List<String>? =null,
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")

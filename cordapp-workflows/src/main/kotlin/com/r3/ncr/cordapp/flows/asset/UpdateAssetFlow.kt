@@ -50,7 +50,7 @@ object UpdateAssetFlow {
                     try {
                         logger.info("before prepareOutputAssetState call .. ")
                         val outputAsset = prepareOutputAssetState(inputAssetState, assetData)
-                        logger.info("Final outputAsset ADDED SERVICES :${outputAsset.addedServices}, REMOVED SERVICES: ${outputAsset.removedServices} , SUGGEDTED NAC SERVICES : ${outputAsset.suggestedNACServicesToAdd}")
+                        logger.info("Final outputAsset ADDED SERVICES :${outputAsset.addedServices}, REMOVED SERVICES: ${outputAsset.removedServices} ")
                         outputAssetStates.add(outputAsset)
                         inputAssetStateRefs.add(inputAssetStateAndRef)
                     } catch (e: Exception) {
@@ -169,10 +169,10 @@ object UpdateAssetFlow {
                             !inputAssetState.removedServices?.distinct()
                                 .equalsIgnoreOrder(assetData.suggestedServicesToRemove?.distinct()?:emptyList()))
 
-            val suggestedNACServicesUpdated = assetData.isServiceUpdate && (!inputAssetState.suggestedNACServicesToAdd.distinct().equalsIgnoreOrder(assetData.suggestedNACServicesToAdd?.distinct()))
+           // val suggestedNACServicesUpdated = assetData.isServiceUpdate && (!inputAssetState.suggestedNACServicesToAdd.distinct().equalsIgnoreOrder(assetData.suggestedNACServicesToAdd?.distinct()))
 
-            logger.info("serviceUpdated flag :$serviceUpdated ,suggestedServicesUpdated flag: $suggestedServicesUpdated , suggestedNACServicesUpdated flag : $suggestedNACServicesUpdated")
-            if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated || suggestedServicesUpdated || suggestedNACServicesUpdated)) {
+            logger.info("serviceUpdated flag :$serviceUpdated ,suggestedServicesUpdated flag: $suggestedServicesUpdated")
+            if (!(locationUpdated || contractUpdated || serviceUpdated || ownerUpdated || otherUpdated || suggestedServicesUpdated)) {
                 throw NoStateUpdateException(
                     message = StatusCode.NOTHING_TO_UPDATE.resolveMessage("InstanceNbr: " + assetData.itemInstanceNbr + " ProductId: " + assetData.productId + " SerialNo: " + assetData.serialNbr)
                 )
@@ -195,8 +195,7 @@ object UpdateAssetFlow {
                 evolvedBy = assetData.evolvedBy,
                 noAvailableContract = assetData.noAvailableContract,
                 country = assetData.country,
-                suggestedServicesUpdated = suggestedServicesUpdated,
-                suggestedNACServicesUpdated = suggestedNACServicesUpdated
+                suggestedServicesUpdated = suggestedServicesUpdated
             )
 
             if (ownerUpdated) {
@@ -291,13 +290,13 @@ object UpdateAssetFlow {
                     outputAssetState = updatedOutputState
                 }
                 //Add suggested NAC services
-                if(suggestedNACServicesUpdated){
+            /*    if(suggestedNACServicesUpdated){
                     logger.info("Inside suggestedNACServicesUpdated true .. ")
                     val updatedOutputState = outputAssetState.copy(
                         suggestedNACServicesToAdd = assetData.suggestedNACServicesToAdd?.distinct()
                     )
                     outputAssetState = updatedOutputState
-                }
+                }*/
             }
             return outputAssetState
         }

@@ -53,7 +53,7 @@
 
             <column name="AUTO_UPDATE" type="BOOLEAN" defaultValueBoolean="false" />
             <column name="RECENT" type="BOOLEAN" defaultValueBoolean="false" />
-
+            <column name="NAC_FLAG" type="BOOLEAN" defaultValueBoolean="false" />
         </createTable>
     </changeSet>
 
