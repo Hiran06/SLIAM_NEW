@@ -112,6 +112,7 @@ class AssetClassServiceMapBulkImporter(
                                         )
                                         assetClassServiceMapRepository.save(customerClassServiceRecord)
                                         executionStatus = true
+                                        executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
                                         successCount++
                                     }else{
                                         failedCount++
