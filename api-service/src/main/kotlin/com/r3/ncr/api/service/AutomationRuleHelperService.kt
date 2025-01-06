@@ -45,8 +45,6 @@ class AutomationRuleHelperServiceImpl(
         val logger: Logger = LoggerFactory.getLogger(AutomationRuleHelperServiceImpl::class.java)
     }
 
-    private val slmServices = mutableListOf<String>()
-
     @Value("\${asset_scanned_in_the_last_number_of_days:60}")
     private val assetScannedIntheLastNdays: Long = 60
 
@@ -69,9 +67,6 @@ class AutomationRuleHelperServiceImpl(
             currentAssetServiceNbrs as List<String>,
             assetClassServiceMapList)
 
-        // Initialize SLM Services
-        initializeSlmServices()
-
         // Determine updated entitlements based on rules
         val updatedEntitlements = determineUpdatedEntitlements(assetClassServiceMapList,
             currentAssetServiceNbrs,
@@ -82,41 +77,18 @@ class AutomationRuleHelperServiceImpl(
             assetClass)
         logUpdatedEntitlements(existingActiveEntitlements, asset.suggestedEntitlements, updatedEntitlements, asset)
 
-        // Handle suggested entitlements if entitlement updates exists
-  /*      val suggestedEntitlements = if (updatedEntitlements.isNotEmpty()) {
-            if (asset.suggestedEntitlements.isNotEmpty()) {
-                suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
-            }
-            constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements,asset,assetId)
-        } else {
-            logger.info("updatedEntitlements is empty")
-            asset.suggestedEntitlements
-        }*/
-
-        val suggestedEntitlements =  constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements,asset,assetId)
+        //Derive Suggested Entitlements
+        val suggestedEntitlements =  constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements,warrantyEntitlements,asset,assetId)
         //Delete old suggested entitlements (iactive=false)
         if (asset.suggestedEntitlements.isNotEmpty()) {
             suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
         }
-        logger.info("New Suggested Entitlements- ${suggestedEntitlements.mapNotNull { it.serviceNbr }}")
+        logger.info("New Consolidated Suggested Entitlements- ${suggestedEntitlements.mapNotNull { it.serviceNbr }}")
 
         var suggestedServicesToAdd = filterSuggestedServices(suggestedEntitlements, RecommendedEntitlementAction.ADD)
         val suggestedServicesToRemove =
             filterSuggestedServices(suggestedEntitlements, RecommendedEntitlementAction.REMOVE)
-        logger.info("New suggestedServicesToAdd:$suggestedServicesToAdd")
-        logger.info("New suggestedServicesToRemove:$suggestedServicesToRemove")
-
-        // RULE - Add Customer Map entitlements without contract
-       /* val nacServicesToBeIncluded = deriveNACServicesForAssetClass(
-            assetClass = assetClass,
-            productId = asset.productId ?: "",
-            customerNbr = customerNbr,
-            existingActiveEntitlements = existingActiveEntitlements,
-            assetId = assetId,
-            slmServices = slmServices
-        )
-        logger.info("nacServicesToBeIncluded - $nacServicesToBeIncluded")*/
-
+        logger.info("New suggestedServicesToAdd:$suggestedServicesToAdd || New suggestedServicesToRemove:$suggestedServicesToRemove")
 
         // Update asset and asset map
         asset = asset.copy(requireContract = false,
@@ -128,7 +100,7 @@ class AutomationRuleHelperServiceImpl(
             suggestedEntitlements = suggestedEntitlements, // Persist Suggested entitlements in new recommended_entitlements table
             suggestedServicesToAdd = suggestedServicesToAdd, //mapped to 'addedServices' column in on-ledger table asset_states
             suggestedServicesToRemove = suggestedServicesToRemove //mapped to 'removedServices' column in on-ledger table asset_states
-            ) // stored in off-ledger assets table
+            )
 
         assetMap[asset.itemInstance!!] =
             AssetDataWrapper(asset = asset, isServiceUpdate = true, isContractUpdate = true)
@@ -431,17 +403,6 @@ class AutomationRuleHelperServiceImpl(
     private fun isAssetRecentlyScanned(asset: Asset): Boolean {
         return asset.lastScannedTimeStamp != null && asset.lastScannedTimeStamp!!.isAfter(LocalDate.now()
             .minusDays(assetScannedIntheLastNdays))
-    }
-
-
-    /**
-     * Initialize the SLM services
-     *
-     */
-    private fun initializeSlmServices() {
-        if (slmServices.isEmpty()) {
-            slmServices.addAll(serviceTypeRepository.findSLMServices())
-        }
     }
 
     /**

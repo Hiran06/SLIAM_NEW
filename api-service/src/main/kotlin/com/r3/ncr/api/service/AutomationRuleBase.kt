@@ -254,6 +254,7 @@ open class AutomationRuleBase(
     protected fun constructSuggestedEntitlements(
         updatedEntitlements: Set<Entitlement>,
         currentActiveEntitlements: MutableSet<Entitlement>,
+        warrantyEntitlements:List<Entitlement>,
         asset: Asset,
         assetId: String
     ): MutableSet<SuggestedEntitlement> {
@@ -287,6 +288,7 @@ open class AutomationRuleBase(
             asset.productId.orEmpty(),
             fetchCustomerNbr(asset),
             currentActiveEntitlements,
+            warrantyEntitlements,
             assetId
         )
         logger.info("NAC Services to add: ${nacServicesToBeAdded.mapNotNull { it.serviceNbr }}")
@@ -329,10 +331,11 @@ open class AutomationRuleBase(
         productId: String,
         customerNbr: String,
         existingActiveEntitlements: MutableSet<Entitlement>,
+        warrantyEntitlements: List<Entitlement>,
         assetId: String
     ): MutableSet<Entitlement> {
         logger.info("Inside deriveNACServicesForAssetClass ")
-        val slmServices = fetchSLMServices()
+        val slmServices = if (warrantyEntitlements.isNotEmpty()) fetchSLMServices() else emptyList()
         logger.info("new slmServices -->$slmServices")
         val allServicesFromCMAP = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr) ?: return mutableSetOf()
         val servicesToBeExcluded = existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices
