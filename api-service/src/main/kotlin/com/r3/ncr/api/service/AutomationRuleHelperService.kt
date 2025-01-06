@@ -83,7 +83,7 @@ class AutomationRuleHelperServiceImpl(
         logUpdatedEntitlements(existingActiveEntitlements, asset.suggestedEntitlements, updatedEntitlements, asset)
 
         // Handle suggested entitlements if entitlement updates exists
-        val suggestedEntitlements = if (updatedEntitlements.isNotEmpty()) {
+  /*      val suggestedEntitlements = if (updatedEntitlements.isNotEmpty()) {
             if (asset.suggestedEntitlements.isNotEmpty()) {
                 suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
             }
@@ -91,6 +91,12 @@ class AutomationRuleHelperServiceImpl(
         } else {
             logger.info("updatedEntitlements is empty")
             asset.suggestedEntitlements
+        }*/
+
+        val suggestedEntitlements =  constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements,asset,assetId)
+        //Delete old suggested entitlements (iactive=false)
+        if (asset.suggestedEntitlements.isNotEmpty()) {
+            suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
         }
         logger.info("New Suggested Entitlements- ${suggestedEntitlements.mapNotNull { it.serviceNbr }}")
 
