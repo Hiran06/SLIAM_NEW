@@ -313,34 +313,10 @@ open class MacAddBulkExporterImpl(
 
                     pageResult.states.forEach { stateRef ->
                         val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(stateRef.state.data.itemInstanceNbr)
-                      /*  val slmServices = if(warrantyServices.isNotEmpty()){
-                            serviceTypeRepository.findSLMServices()
-                        }else{
-                            emptyList()
-                        }
-                        val assetState = if (stateRef.state.data.noAvailableContract) {
-                            val addedServices = mutableListOf<String>()
-                            addedServices.addAll(stateRef.state.data.addedServices)
-                            addedServices.addAll(stateRef.state.data.suggestedNACServicesToAdd)
-                            addedServices.addAll(getServicesForAssetClass(
-                                stateRef.state.data.assetClass!!,
-                                stateRef.state.data.productId,
-                                stateRef.state.data.customerId!!,
-                                stateRef.state.data.services + slmServices
-                            ))
-                            stateRef.state.data.copy(
-                                addedServices = addedServices,
-                                contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
-                            )
-                        } else if (stateRef.state.data.autoMoved) {
-                            stateRef.state.data.copy(addedServices = stateRef.state.data.services)
-                        }
-                        else stateRef.state.data */
                         val addedServices = mutableListOf<String>()
                         val assetState = if (stateRef.state.data.autoMoved) {
-                            // note :addedServices = services(CFS services) + addedServices(=SuggestedServicestoAdd)
-                            addedServices.addAll(stateRef.state.data.services)
-                            addedServices.addUnique(stateRef.state.data.addedServices)
+                            addedServices.addAll(stateRef.state.data.services) //CFS services with new siteId
+                            addedServices.addUnique(stateRef.state.data.addedServices) //Suggested to 'Add'
                             stateRef.state.data.copy(addedServices = addedServices)
                         } else {
                             addedServices.addAll(stateRef.state.data.addedServices.distinct())

@@ -339,7 +339,6 @@ open class AutomationRuleBase(
         logger.info("new slmServices -->$slmServices")
         val allServicesFromCMAP = cachingService.getCustomerAssetClassProductIdAllServiceCache(customerNbr) ?: return mutableSetOf()
         val servicesToBeExcluded = existingActiveEntitlements.mapNotNull { it.serviceNbr } + slmServices
-        logger.info("allServicesFromCMAP ..$allServicesFromCMAP")
         logger.info("servicesToBeExcluded ..$servicesToBeExcluded")
 
         // Try to get services for the specific assetClass and productId combination
