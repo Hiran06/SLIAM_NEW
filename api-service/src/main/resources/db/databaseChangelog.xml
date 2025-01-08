@@ -43,4 +43,5 @@
   <include file="db/004_5-assetclass_service_mapping-service-id.xml"/>
   <include file="db/004_6-assetclass_service_mapping-annual-rate-v2.xml"/>
   <include file="db/019_1-suggested_entitlements.xml"/>
+    <include file="db/016_2-asset-services-raw.xml"/>
 </databaseChangeLog>
