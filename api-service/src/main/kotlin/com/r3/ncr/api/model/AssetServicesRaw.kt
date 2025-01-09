@@ -1,5 +1,8 @@
 package com.r3.ncr.api.model
 
+import com.r3.ncr.api.model.enum.ServiceStatus
+import com.r3.ncr.cordapp.states.contract.ContractCategory
+import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
 
@@ -19,6 +22,14 @@ data class AssetServicesRaw(
 
     @Column(name = "contract_modifier")
     val contractModifier: String? = null,
+
+    @Column(name = "contract_category")
+    @Enumerated(EnumType.STRING)
+    val contractCategory: ContractCategory? = null,
+
+    @Column(name = "service_status")
+    @Enumerated(EnumType.STRING)
+    val serviceStatus: ServiceStatus? = null,
 
     @Column(name = "service_line_number")
     val serviceLineNbr: String? = null,
@@ -43,6 +54,9 @@ data class AssetServicesRaw(
 
     @Column(name = "customer_nbr")
     val customerNbr: String? = null,
+
+    @Column(name = "subline_start_date")
+    val subLineStartDate: LocalDate?,
 
     @Column(name = "created_at")
     val createdAt: LocalDateTime,

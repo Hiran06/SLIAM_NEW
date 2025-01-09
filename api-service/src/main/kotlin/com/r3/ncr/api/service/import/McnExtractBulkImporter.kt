@@ -203,16 +203,16 @@ open class McnExtractBulkImporter(
                                         contractRecord.serviceNbr!!
                                     )
 
-                                    var assetServicesRawData = if (assetServicesData != null) {
-                                        contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr)
-                                    } else {
-                                        contractRecord.toAssetServicesRawModel(UUID.randomUUID().toString(), quoteNbr=quoteNbr)
-                                    }
-                                    assetServicesRawRepository.save(assetServicesRawData)
-
                                     val entitlementStatus = determineServiceStatus(contractRecord.subLineStatus!!, contractRecord.subLineStartDate, contractRecord.subLineEndDate!!)
                                     logger.debug("subLineStatus: ${contractRecord.subLineStatus} subLineStartDate: ${contractRecord.subLineStartDate} subLineEndDate: ${contractRecord.subLineEndDate}")
                                     logger.debug("determined entitlementStatus is: {}", entitlementStatus)
+
+                                    var assetServicesRawData = if (assetServicesData != null) {
+                                        contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr, entitlementStatus)
+                                    } else {
+                                        contractRecord.toAssetServicesRawModel(id = UUID.randomUUID().toString(), quoteNbr = quoteNbr, serviceStatus = entitlementStatus)
+                                    }
+                                    assetServicesRawRepository.save(assetServicesRawData)
 
                                     val entitlement = Entitlement(
                                         serviceNbr = contractRecord.serviceNbr,

@@ -24,8 +24,9 @@ data class AssetClassServiceMap(
     @Column(name = "product_id")
     val productId: String?,
 
-    @Column(name = "service_id")
-    val serviceId: String?,
+    @ManyToOne
+    @JoinColumn(name = "service_id", referencedColumnName = "id", nullable = false)
+    val serviceId: ServiceType?,
 
     @Column(name = "service_desc")
     val serviceDescription: String?,

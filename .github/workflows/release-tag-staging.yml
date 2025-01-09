@@ -3,14 +3,21 @@
     
     # yamllint disable-line rule:truthy
     on:
-      push:
+      # push:
+      #   branches:
+      #     - Staging
+      pull_request:
+        types:
+          - closed
         branches:
-          - Staging
+          - UAT
+          # - staging-git-workflow
     
     jobs:
       release-tag:
         name: Release tag
         runs-on: ubuntu-latest
+        if: github.event.pull_request.merged == true
         steps:
           - uses: actions/checkout@v4
             with:
@@ -38,15 +45,22 @@
               # Construct the new version
               NEW_VERSION="$MAJOR.$NEW_MINOR.$PATCH"
 
-              # Add SNAPSHOT for Staging branch
-              if [ "${{ github.ref }}" == "refs/heads/Staging" ]; then
+              # Add SNAPSHOT for UAT branch
+              if [ "${{ github.ref }}" == "refs/heads/UAT" ]; then
                 NEW_VERSION="$NEW_VERSION-SNAPSHOT"
               fi
 
               # Output the new version
               echo "New version: $NEW_VERSION"
 
+              # Check if the tag already exists
+              if git rev-parse "refs/tags/$NEW_VERSION" >/dev/null 2>&1; then
+                echo "Tag '$NEW_VERSION' already exists."
+                exit 1
+              fi
+
               git config user.email R3-Professional-Services@users.noreply.github.com
               git config user.name 'CI Bot'
               git tag -m 'Automatic Release' $NEW_VERSION
               git push origin $NEW_VERSION
+

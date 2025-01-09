@@ -13,6 +13,7 @@ enum class ImportFieldValidation(val mandatory: Boolean = false, val minLength: 
     ContractNbrValidation(minLength = 5, maxLength = 15),
     ContractModifierValidation(minLength = 5, maxLength = 15),
     LatitudeValidation(maxLength = 15, rules = listOf(ValidationRule.Latitude)),
-    LongitudeValidation(maxLength = 15, rules = listOf(ValidationRule.Longitude))
+    LongitudeValidation(maxLength = 15, rules = listOf(ValidationRule.Longitude)),
+    ServiceCategoryValidation(maxLength = 10)
 
 }

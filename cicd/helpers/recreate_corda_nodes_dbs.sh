@@ -21,7 +21,8 @@ for node in $(kubectl get deploy -A -l role-env="${CORDA_ENV}-corda-worker" -o j
             SELECT COUNT(*)
             FROM pg_stat_activity
             WHERE datname = '${node_db}'
-                AND pid <> pg_backend_pid();
+                AND pid <> pg_backend_pid()
+                AND usename = '${PGUSER}';
         ")
 
         if [ "$active_sessions" -eq 0 ]; then
@@ -39,7 +40,8 @@ for node in $(kubectl get deploy -A -l role-env="${CORDA_ENV}-corda-worker" -o j
             SELECT pg_terminate_backend(pg_stat_activity.pid)
             FROM pg_stat_activity
             WHERE datname = '${node_db}'
-                AND pid <> pg_backend_pid();
+                AND pid <> pg_backend_pid()
+                AND usename = '${PGUSER}';
         "
         sleep 5
         attempt=$((attempt + 1))
