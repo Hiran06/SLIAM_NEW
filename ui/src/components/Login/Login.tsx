@@ -44,7 +44,6 @@ const Login = () => {
     if (user) {
       const parsedUser = JSON.parse(user);
       setPreferredUsername(parsedUser.preferred_username);
-      // console.log('preferred_username', preferredUsername);
     }
   }, [authData]);
 
@@ -91,19 +90,19 @@ const Login = () => {
       notification.close('token-expired');
       setUsername('');
       setPassword('');
-      console.log('login preferredUsername', preferredUsername);
-      if (roles.includes('ncr-admin')) {
-        if (sessionStorage.getItem('lastLocation') !== '') {
-          navigate(sessionStorage.getItem('lastLocation') || '/ncr');
-        } else {
-          navigate('/ncr');
-        }
-      } else if (sessionStorage.getItem('lastLocation') !== '') {
-        navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
-        getClientById(customerId);
-      } else {
-        navigate('/dashboard');
-      }
+      navigate('/ncr/asset-list');
+      // if (roles.includes('ncr-admin')) {
+      //   if (sessionStorage.getItem('lastLocation') !== '') {
+      //     navigate(sessionStorage.getItem('lastLocation') || '/ncr');
+      //   } else {
+      //     navigate('/ncr');
+      //   }
+      // } else if (sessionStorage.getItem('lastLocation') !== '') {
+      //   navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
+      //   getClientById(customerId);
+      // } else {
+      //   navigate('/dashboard');
+      // }
     } catch (err: any) {
       console.error(err);
       if (!err?.response) {
