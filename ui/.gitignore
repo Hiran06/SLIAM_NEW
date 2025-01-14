@@ -18,9 +18,6 @@
 .env.test.local
 .env.production.local
 
-# Ignore the customer asset list CSV file
-public/customer_asset_list.csv
-
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

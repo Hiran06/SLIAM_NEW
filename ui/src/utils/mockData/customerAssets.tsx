@@ -18,7 +18,6 @@ const getMatchingCustomerNbr = (customerRole: CustomerRole): string => {
 
 const parseCSV = async (customerRole: CustomerRole): Promise<AssetType[]> => {
   try {
-    console.log('customerRole: ', customerRole);
     const response = await fetch('/customer_asset_list.csv');
     const csvText = await response.text();
     return new Promise((resolve, reject) => {
