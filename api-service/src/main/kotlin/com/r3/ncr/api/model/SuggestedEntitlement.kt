@@ -75,6 +75,7 @@ data class SuggestedEntitlement(
         other as SuggestedEntitlement
 
         if (serviceNbr != other.serviceNbr) return false
+        if (recommendedAction != other.recommendedAction) return false
         return true
     }
 

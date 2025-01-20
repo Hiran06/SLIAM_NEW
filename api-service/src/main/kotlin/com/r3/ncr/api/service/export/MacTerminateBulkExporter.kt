@@ -86,15 +86,15 @@ open class MacTerminateBulkExporterImpl(
                     )
                     pageResult.states.forEach { stateRef ->
                         val removedServices = stateRef.state.data.removedServices.toMutableSet();
-                        if(stateRef.state.data.autoMoved) {
-                            val allCfsServices =
-                                assetServicesRawRepository.findByItemInstance(stateRef.state.data.itemInstanceNbr)
-                            val cfsServices = allCfsServices.filter {
-                                it.serviceStatus == ServiceStatus.ACTIVE
-                            }
-                                .mapNotNull { it.serviceNbr }
-                            removedServices.addAll(cfsServices)
-                        }
+//                        if(stateRef.state.data.autoMoved) {
+//                            val allCfsServices =
+//                                assetServicesRawRepository.findByItemInstance(stateRef.state.data.itemInstanceNbr)
+//                            val cfsServices = allCfsServices.filter {
+//                                it.serviceStatus == ServiceStatus.ACTIVE
+//                            }
+//                                .mapNotNull { it.serviceNbr }
+//                            removedServices.addAll(cfsServices)
+//                        }
                         if (removedServices.isNotEmpty()) {
                             val assetState = stateRef.state.data
                             removedServices.forEach {serviceNbr ->

@@ -78,7 +78,7 @@ class AutomationRuleHelperServiceImpl(
         logUpdatedEntitlements(existingActiveEntitlements, asset.suggestedEntitlements, updatedEntitlements, asset)
 
         //Derive Suggested Entitlements
-        val suggestedEntitlements =  constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements,warrantyEntitlements,asset,assetId)
+        val suggestedEntitlements =  constructSuggestedEntitlements(assetClassServiceMapList, updatedEntitlements, existingActiveEntitlements, warrantyEntitlements,asset,assetId)
         //Delete old suggested entitlements (iactive=false)
         if (asset.suggestedEntitlements.isNotEmpty()) {
             suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
@@ -100,7 +100,7 @@ class AutomationRuleHelperServiceImpl(
             suggestedEntitlements = suggestedEntitlements, // Persist Suggested entitlements in new recommended_entitlements table
             suggestedServicesToAdd = suggestedServicesToAdd, //mapped to 'addedServices' column in on-ledger table asset_states
             suggestedServicesToRemove = suggestedServicesToRemove //mapped to 'removedServices' column in on-ledger table asset_states
-            )
+        )
 
         assetMap[asset.itemInstance!!] =
             AssetDataWrapper(asset = asset, isServiceUpdate = true, isContractUpdate = true)

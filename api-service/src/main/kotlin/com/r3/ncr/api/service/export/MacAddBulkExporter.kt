@@ -313,18 +313,12 @@ open class MacAddBulkExporterImpl(
 
                     pageResult.states.forEach { stateRef ->
                         val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(stateRef.state.data.itemInstanceNbr)
-                        val addedServices = mutableListOf<String>()
-                        val assetState = if (stateRef.state.data.autoMoved) {
-                            addedServices.addAll(stateRef.state.data.services) //CFS services with new siteId
-                            addedServices.addUnique(stateRef.state.data.addedServices) //Suggested to 'Add'
-                            stateRef.state.data.copy(addedServices = addedServices)
-                        } else {
-                            addedServices.addAll(stateRef.state.data.addedServices.distinct())
-                            stateRef.state.data.copy(
-                                addedServices = addedServices,
-                                contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
-                            )
-                        }
+                        val addedServices = stateRef.state.data.addedServices.distinct()
+
+                        val assetState = stateRef.state.data.copy(
+                            addedServices = addedServices,
+                            contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
+                        )
 
                         val assetClassServiceMap =
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
