@@ -44,6 +44,7 @@ const NCRAssetList = () => {
   const [searchCriteria, setSearchCriteria] = useState<SearchCriteria | null>(
     null
   );
+  const [searchError, setSearchError] = useState<boolean>(false);
   const [initialCustomerData, setInitialCustomerData] = useState<AssetType[]>(
     []
   );
@@ -70,10 +71,7 @@ const NCRAssetList = () => {
   };
 
   useEffect(() => {
-    if (
-      parsedUser.preferred_username &&
-      parsedUser.preferred_username !== 'ncr-customer'
-    ) {
+    if (parsedUser.preferred_username) {
       const fetchData = async () => {
         try {
           const data = await parseCSV(parsedUser.preferred_username);
@@ -91,6 +89,57 @@ const NCRAssetList = () => {
       setFilteredData(mockAssets);
     }
   }, []);
+
+  const handleSearch = (value: string) => {
+    if (searchCriteria === null && value !== '') {
+      setSearchError(true);
+      return;
+    }
+    setSearchError(false);
+
+    if (searchCriteria !== null && value) {
+      const filtered = initialCustomerData.filter((asset) => {
+        if (searchCriteria) {
+          switch (searchCriteria.column) {
+            case 'address':
+              return asset.addressLine1
+                ?.toLowerCase()
+                .includes(value.toLowerCase());
+            case 'city':
+              return asset.city?.toLowerCase().includes(value.toLowerCase());
+            case 'state':
+              return asset.state?.toLowerCase().includes(value.toLowerCase());
+            case 'serialNbr':
+              return asset.serialNbr
+                ?.toLowerCase()
+                .includes(value.toLowerCase());
+            case 'services':
+              return asset.services[0].id
+                ?.toLowerCase()
+                .includes(value.toLowerCase());
+            case 'site-name':
+              return asset.site?.name
+                ?.toLowerCase()
+                .includes(value.toLowerCase());
+            case 'createdAt':
+              return asset.createdAt
+                ?.toLowerCase()
+                .includes(value.toLowerCase());
+            case 'productId':
+              return asset.productId
+                ?.toLowerCase()
+                .includes(value.toLowerCase());
+            default:
+              return false;
+          }
+        }
+        return false;
+      });
+      setFilteredData(filtered);
+    } else {
+      setFilteredData(initialCustomerData);
+    }
+  };
 
   const handlePageChange = (pagination: any) => {
     setPage(pagination.current - 1);
@@ -160,6 +209,28 @@ const NCRAssetList = () => {
     setUpdatedSiteName('');
   };
 
+  const headers = [
+    'Address',
+    'City',
+    'State',
+    'Site Name',
+    'Serial Number',
+    'Service Tag',
+    'PID (description)',
+    'Install Date',
+  ];
+
+  const csvData = filteredData.map((asset) => [
+    asset.addressLine1,
+    asset.city,
+    asset.state,
+    asset.site?.name,
+    asset.serialNbr,
+    asset.services[0].id,
+    asset.productId,
+    asset.createdAt,
+  ]);
+
   const columns: ColumnsType<AssetType> = [
     {
       title: `Address`,
@@ -192,36 +263,6 @@ const NCRAssetList = () => {
       },
     },
     {
-      title: `Serial Number`,
-      key: `serialNbr`,
-      dataIndex: `serialNbr`,
-      sorter: (a, b) =>
-        a.serialNbr
-          .split('-')
-          .join('')
-          .localeCompare(b.serialNbr.split('-').join('')),
-    },
-    {
-      title: `Service Tag`,
-      key: `services`,
-      dataIndex: `services`,
-      render: (_, record: AssetType) =>
-        editingAsset?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', padding: 0, width: 150 }}>
-            <Input
-              placeholder={record.services[0].id}
-              defaultValue={record.services[0].id}
-              onChange={(event) => setUpdatedServiceTag(event.target.value)}
-            />
-          </Form.Item>
-        ) : (
-          <div className="service-tag" style={{ width: 150 }}>
-            {record.services[0].id}
-          </div>
-        ),
-      sorter: (a, b) => a.services[0].id.localeCompare(b.services[0].id),
-    },
-    {
       title: `Site Name`,
       key: `site`,
       dataIndex: `site`,
@@ -246,16 +287,47 @@ const NCRAssetList = () => {
       },
     },
     {
+      title: `Serial Number`,
+      key: `serialNbr`,
+      dataIndex: `serialNbr`,
+      sorter: (a, b) =>
+        a.serialNbr
+          .split('-')
+          .join('')
+          .localeCompare(b.serialNbr.split('-').join('')),
+    },
+
+    {
+      title: `Service Tag`,
+      key: `services`,
+      dataIndex: `services`,
+      render: (_, record: AssetType) =>
+        editingAsset?.id === record.id ? (
+          <Form.Item style={{ margin: '-5px', padding: 0, width: 150 }}>
+            <Input
+              placeholder={record.services[0].id}
+              defaultValue={record.services[0].id}
+              onChange={(event) => setUpdatedServiceTag(event.target.value)}
+            />
+          </Form.Item>
+        ) : (
+          <div className="service-tag" style={{ width: 150 }}>
+            {record.services[0].id}
+          </div>
+        ),
+      sorter: (a, b) => a.services[0].id.localeCompare(b.services[0].id),
+    },
+    {
+      title: `PID (description)`,
+      key: `productId`,
+      dataIndex: `productId`,
+      sorter: (a, b) => a.productId.localeCompare(b.productId),
+    },
+    {
       title: `Install Date`,
       key: `createdAt`,
       dataIndex: `createdAt`,
       sorter: (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
-    },
-    {
-      title: `Product ID`,
-      key: `productId`,
-      dataIndex: `productId`,
-      sorter: (a, b) => a.productId.localeCompare(b.productId),
     },
     {
       title: `Actions`,
@@ -274,11 +346,7 @@ const NCRAssetList = () => {
               />
             ) : (
               <Button
-                onClick={() =>
-                  updatedSiteName && !siteNameNotUpdated(record)
-                    ? setIsModalVisible(true)
-                    : handleSave(record)
-                }
+                onClick={() => setIsModalVisible(true)}
                 icon={<SaveOutlined style={{ color: 'green' }} />}
               />
             )}
@@ -301,6 +369,23 @@ const NCRAssetList = () => {
     },
   ];
 
+  const getModalMessage = () => {
+    if (updatedServiceTag && updatedSiteName) {
+      return (
+        <p>
+          Update the Service Tag for this asset and the Site Name for all assets
+          with the same Site ID?
+        </p>
+      );
+    }
+    if (updatedServiceTag && !updatedSiteName) {
+      return <p>Update the Service Tag for this asset?</p>;
+    }
+    if (!updatedServiceTag && updatedSiteName) {
+      return <p>Update the Site Name for all assets with the same Site ID?</p>;
+    }
+  };
+
   return (
     <Col span={24}>
       <h2 className="customer-name">
@@ -311,78 +396,40 @@ const NCRAssetList = () => {
           <Search
             placeholder="Search assets"
             enterButton="Search"
-            onSearch={(value) => {
-              if (value) {
-                const filtered = initialCustomerData.filter((asset) => {
-                  if (searchCriteria) {
-                    switch (searchCriteria.column) {
-                      case 'address':
-                        return asset.addressLine1
-                          ?.toLowerCase()
-                          .includes(value.toLowerCase());
-                      case 'city':
-                        return asset.city
-                          ?.toLowerCase()
-                          .includes(value.toLowerCase());
-                      case 'state':
-                        return asset.state
-                          ?.toLowerCase()
-                          .includes(value.toLowerCase());
-                      case 'serialNbr':
-                        return asset.serialNbr
-                          ?.toLowerCase()
-                          .includes(value.toLowerCase());
-                      case 'services':
-                        return asset.services[0].id
-                          ?.toLowerCase()
-                          .includes(value.toLowerCase());
-                      case 'site-name':
-                        return asset.site?.name
-                          ?.toLowerCase()
-                          .includes(value.toLowerCase());
-                      case 'createdAt':
-                        return asset.createdAt
-                          ?.toLowerCase()
-                          .includes(value.toLowerCase());
-                      case 'productId':
-                        return asset.productId
-                          ?.toLowerCase()
-                          .includes(value.toLowerCase());
-                      default:
-                        return false;
-                    }
-                  }
-                  return false;
-                });
-                setFilteredData(filtered);
-              } else {
-                setFilteredData(initialCustomerData);
-              }
-            }}
+            onSearch={handleSearch}
             addonBefore={
               <Form.Item style={{ height: 6 }}>
                 <Select
-                  onChange={(value) =>
+                  onChange={(value) => {
                     setSearchCriteria({
                       column: value as SearchCriteria['column'],
                       value: '',
-                    })
-                  }
-                  style={{ width: 150 }}
+                    });
+                    setSearchError(false);
+                  }}
+                  style={{
+                    width: 150,
+                    border: searchError ? '2px solid red' : '',
+                  }}
                   placeholder="Search by"
                 >
                   <Option value="address">Address</Option>
                   <Option value="city">City</Option>
                   <Option value="state">State</Option>
+                  <Option value="site-name">Site Name</Option>
                   <Option value="serialNbr">Serial Number</Option>
                   <Option value="services">Service Tag</Option>
-                  <Option value="site-name">Site Name</Option>
+                  <Option value="productId">PID (description)</Option>
                   <Option value="createdAt">Install Date</Option>
-                  <Option value="productId">Product ID</Option>
                 </Select>
               </Form.Item>
             }
           />
+          {searchError && (
+            <p style={{ color: 'red', margin: '5px 0 0 0' }}>
+              Please select search criteria
+            </p>
+          )}
         </div>
         <br />
         <Table
@@ -404,13 +451,17 @@ const NCRAssetList = () => {
           }}
         />
         <Button className="csv-export-button" size="middle" type="primary">
-          <CSVLink filename="Asset-List.csv" data={filteredData}>
+          <CSVLink
+            filename={`asset-list-${new Date().toISOString()}.csv`}
+            headers={headers}
+            data={csvData}
+          >
             Export to CSV
           </CSVLink>
         </Button>
         <Modal
           title="Confirm Update"
-          visible={isModalVisible}
+          open={isModalVisible}
           onOk={() =>
             handleSave(
               filteredData.find(
@@ -420,7 +471,7 @@ const NCRAssetList = () => {
           }
           onCancel={handleCancel}
         >
-          <p>Update all assets with matching Site IDs to the new Site Name?</p>
+          {getModalMessage()}
         </Modal>
         <p className="results-counter">Total: {filteredData.length} assets</p>
       </Card>
