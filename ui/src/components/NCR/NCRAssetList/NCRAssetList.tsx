@@ -196,6 +196,8 @@ const NCRAssetList = () => {
         }
       }
       setEditingAsset(null);
+      setUpdatedServiceTag('');
+      setUpdatedSiteName('');
       setIsModalVisible(false);
     } catch (error) {
       message.error('An error occurred while saving. Please try again.');
