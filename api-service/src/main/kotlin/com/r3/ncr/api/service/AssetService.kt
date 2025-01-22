@@ -113,7 +113,10 @@ open class AssetServiceImpl(
 
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
-            val assetDto = flowResult.result!!.toAssetDto()
+            val inactiveSuggestionForView =  suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).filter { !it.activeInView }.mapNotNull {
+                it.serviceNbr
+            }
+            val assetDto = flowResult.result!!.toAssetDto(inactiveSuggestionForView)
             val site = flowResult.result!!.siteId?.let { siteId ->
                 siteRepository.findByNcrSiteId(siteId)
             }

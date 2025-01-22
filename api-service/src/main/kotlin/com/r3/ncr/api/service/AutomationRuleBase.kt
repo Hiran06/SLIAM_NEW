@@ -395,10 +395,10 @@ open class AutomationRuleBase(
             it.isactive && !it.serviceNbr.isNullOrBlank()  && assetClassServiceMapList.contains(it.serviceNbr)
         }
 
-        mappedEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD, false)}
-        mappedEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE, false)}
-        warrantyEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD, false)}
-        warrantyEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE, false)}
+        mappedEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD, false, false)}
+        mappedEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE, false, false)}
+        warrantyEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD, false, false)}
+        warrantyEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE, false, false)}
 
     }
 
