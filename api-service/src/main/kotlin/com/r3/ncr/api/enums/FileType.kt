@@ -6,6 +6,7 @@ enum class FileType {
     asset_geotag_scan,
     service_contract,
     ServiceType,
+    PIDMaster,
     AssetClassServiceMap,
     ServiceCoverage,
     complete_extract,

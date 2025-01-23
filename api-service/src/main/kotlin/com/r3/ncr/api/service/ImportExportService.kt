@@ -34,6 +34,7 @@ class ImportExportServiceImpl(
     private val assetClassServiceMapBulkImporter: AssetClassServiceMapBulkImporter,
     private val serviceCoverageBulkImporter: ServiceCoverageBulkImporter,
     private val serviceTypeBulkImporter: ServiceTypeBulkImporter,
+    private val pidMasterBulkImporter: PIDMasterBulkImporter,
     private val completeBulkExporter: CompleteBulkExporter,
     private val unknownSiteReportExporter: UnknownSiteReportExporter
 ) : ImportExportService {
@@ -75,6 +76,10 @@ class ImportExportServiceImpl(
 
             FileType.ServiceType -> {
                 serviceTypeBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
+            }
+
+            FileType.PIDMaster -> {
+                pidMasterBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
             }
 
             else -> {
