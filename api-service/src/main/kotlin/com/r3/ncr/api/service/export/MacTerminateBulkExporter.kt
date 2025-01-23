@@ -106,7 +106,7 @@ open class MacTerminateBulkExporterImpl(
                                         "", // Suspend Credits
                                         assetServicesRawData?.serviceLineNbr ?: "", // Service Line Number
                                         assetServicesRawData?.serviceNbr ?: "", // Service Name
-                                        assetServicesRawData?.ncrSiteId ?: "", // Site Number
+                                        if(assetState.autoMoved) assetState.previousSiteNbr else assetState.siteId ?: "", // Site Number
                                         assetServicesRawData?.sublineNbr ?: "", // Subline Number
                                         "N", // Covered Site
                                         assetServicesRawData?.productId ?: "", // Product ID
