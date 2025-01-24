@@ -30,6 +30,10 @@ const tabs: UploaderTabs[] = [
     fileType: 'ServiceCoverage',
   },
   {
+    title: 'Product ID Map',
+    fileType: 'ProductIdMap',
+  },
+  {
     title: 'Service Type',
     fileType: 'ServiceType',
   },

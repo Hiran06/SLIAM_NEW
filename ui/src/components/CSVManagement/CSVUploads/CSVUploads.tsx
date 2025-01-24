@@ -125,6 +125,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
 
   const [typeDropdowns, setTypeDropdowns] = useState([
     { id: 'ServiceCoverage', value: 'Coverage Map' },
+    { id: 'PIDMaster', value: 'Product Id Map' },
     { id: 'ServiceType', value: 'Service Type' },
     { id: 'AssetClassServiceMap', value: 'Asset Class Service Map' },
     { id: 'customer_site', value: 'Customer Site' },
