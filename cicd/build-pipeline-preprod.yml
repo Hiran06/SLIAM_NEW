@@ -80,7 +80,7 @@ steps:
 
 
 - task: SSH@0
-  displayName: Scale up Corda nodes in Kubernetes after DB cleanup
+  displayName: Scale Down Corda nodes in Kubernetes after DB cleanup
   condition: eq(variables.ENABLE_ENV_CLEANING, true)
   inputs:
     sshEndpoint: '${{ parameters.project }}-${{ parameters.workspace }}-bastion'
@@ -89,7 +89,7 @@ steps:
       CORDA_NODE_LABEL='${{ parameters.corda_env }}-corda-worker'
 
       for node in $(kubectl get deploy -A -l role-env=$CORDA_NODE_LABEL -o jsonpath="{.items[*].metadata.name}"); do
-        kubectl scale deployment/$node -n $node --replicas=1
+        kubectl scale deployment/$node -n $node --replicas=0
       done
     readyTimeout: '20000' # SSH handshake timeout (20s)
 
