@@ -67,6 +67,7 @@ const SearchFilterDropDown = ({
             value={searchFieldSub}
             onChange={(e) => setSearchTerms(e)}
             style={{ width: 200 }}
+            getPopupContainer={(trigger) => trigger.parentElement}
           >
             {SliamUploaderConstants.TYPE_DROPDOWNS?.map((item) => {
               return (

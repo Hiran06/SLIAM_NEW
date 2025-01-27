@@ -91,6 +91,12 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Modifying
     @Transactional
+    @Query("update Asset set scanProcessed = false where itemInstance in (:itemInstances)")
+    @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
+    fun markScanProcessRequireByItemInstance(itemInstances: List<String>)
+
+    @Modifying
+    @Transactional
     @Query("update Asset set lastScannedTimeStamp = :lastScannedTimeStamp, scanProcessed = false  where id in (:assetIds)")
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     fun updateScannedTimeStampAndScanProcessRequired(assetIds: List<String>, lastScannedTimeStamp: LocalDate)

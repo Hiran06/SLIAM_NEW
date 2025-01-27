@@ -402,9 +402,16 @@ open class McnExtractBulkImporter(
                 entitlements = updatedEntitlements, assets = contractAssets
             )), assetEntitlementsMap
         )
-        if (contract.status == ContractStatus.ACTIVE && contractAssets.isNotEmpty()) {
-            assetRepository.markScanProcessRequire(contractAssets.mapNotNull { it.assetId })
+
+        val assetItemInstances = assetEntitlementsMap.filter {
+            val activeServices = it.value.filter { service -> service.serviceStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE }.count()
+            activeServices > 0
+        }.keys
+
+        if(assetItemInstances.isNotEmpty()) {
+            assetRepository.markScanProcessRequireByItemInstance(assetItemInstances.toList())
         }
+
         //clean-up all the In-memory Details related to previous Contract
         contractAssets.clear()
         assetEntitlementsMap.clear()
