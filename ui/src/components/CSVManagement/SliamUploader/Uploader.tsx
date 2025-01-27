@@ -31,7 +31,7 @@ const tabs: UploaderTabs[] = [
   },
   {
     title: 'Product ID Map',
-    fileType: 'ProductIdMap',
+    fileType: 'PIDMaster',
   },
   {
     title: 'Service Type',
