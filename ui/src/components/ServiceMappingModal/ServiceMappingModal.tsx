@@ -13,6 +13,7 @@ interface ServiceMappingModalProps {
   mappingModal: boolean;
   assetClass: string;
   customerNbr: string;
+  productId: string;
 }
 
 type ServiceMapping = {
@@ -31,13 +32,14 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
   mappingModal,
   assetClass,
   customerNbr,
+  productId,
 }) => {
   const {
     data: serviceMapping,
     isLoading: isLoadingServiceMapping,
     refetch,
   } = useQuery(['serviceMapping', customerNbr, assetClass], () =>
-    AssetService.getAssetServiceMapping(assetClass, customerNbr!)
+    AssetService.getAssetServiceMapping(assetClass, customerNbr!, productId!)
   );
 
   const columns: ColumnsType<ServiceMappingType> = [

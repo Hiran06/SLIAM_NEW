@@ -340,6 +340,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         mappingModal={serviceMappingModal}
         assetClass={singleAsset?.assetClass}
         customerNbr={singleAsset?.customer?.customerNbr}
+        productId={singleAsset?.productId}
       />
       <Modal
         title={`Revert Contract to Snapshot: ${dateId}`}
