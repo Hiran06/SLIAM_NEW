@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/assets")
 class AssetController(
     private val assetService: AssetService,
-    private val siteService: SiteService,
     private val contractService: ContractService,
     private val assetAuditService: AssetAuditService,
     private var userService: KeycloakManagementService

@@ -350,7 +350,7 @@ object CriteriaSpecBuilderUtil {
         return Specification { root, _, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
 
-            val stringFields = arrayOf("customerNbr", "assetClass")
+            val stringFields = arrayOf("customerNbr", "assetClass", "productId")
             val normalizedMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {
                     it.key to when (it.key) {
