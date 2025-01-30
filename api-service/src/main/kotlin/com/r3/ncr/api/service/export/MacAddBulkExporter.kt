@@ -313,6 +313,7 @@ open class MacAddBulkExporterImpl(
 
                     pageResult.states.forEach { stateRef ->
                         val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(stateRef.state.data.itemInstanceNbr)
+                        val warrantyServicesNbrs = warrantyServices.map { it.serviceNbr }
                         val addedServices = stateRef.state.data.addedServices.distinct()
 
                         val assetState = stateRef.state.data.copy(
@@ -354,8 +355,9 @@ open class MacAddBulkExporterImpl(
                                     minStartDate.format(dateFormatter)
                                 }
 
+                                val isWarrantyServiceForAutoMoved = warrantyServicesNbrs.contains(service) && assetState.autoMoved
                                 //proceeding with record insertion only in cases where assetClassServiceData is not null
-                                assetClassServiceData?.let {
+                                if(assetClassServiceData!=null || isWarrantyServiceForAutoMoved){
                                     val assetServicesRawData =
                                         assetServicesRawRepository.findByItemInstanceAndServiceNbr(
                                             assetState.itemInstanceNbr,
@@ -445,7 +447,7 @@ open class MacAddBulkExporterImpl(
                                                     ?: assetClassServiceData?.quoteNbr, //Service Order ID *
                                                 "", //Services OM Order/Line
                                                 "", //Invoice Text7
-                                                assetClassServiceData?.annualRate.toString() ?: "", //Annual Net Price *
+                                                assetClassServiceData?.let { it.annualRate?.toString()?:"" }?: "", //Annual Net Price *
                                                 "", //Results
                                                 "" //Transaction Status
                                             )
