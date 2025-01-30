@@ -11,11 +11,13 @@ import com.r3.ncr.api.service.CustomerMapService
 import com.r3.ncr.api.service.CustomerService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.core.io.ByteArrayResource
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestMapping
@@ -39,12 +41,12 @@ class CustomerMapController(
         logger.info("getting customer map list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val contractPage = customerMapService.listCustomerMap(paramMap, pageable)
+            val cMapPage = customerMapService.listCustomerMap(paramMap, pageable)
 
             val headers = HttpHeaders()
-            headers.add(HEADER_PAGINATION_TOTAL_COUNT, contractPage.totalElements.toString())
-            headers.add(HEADER_PAGINATION_PAGE_COUNT, contractPage.totalPages.toString())
-            ResponseEntity(contractPage.content, headers, HttpStatus.OK)
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, cMapPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, cMapPage.totalPages.toString())
+            ResponseEntity(cMapPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
@@ -52,7 +54,28 @@ class CustomerMapController(
                 ), HttpStatus.BAD_REQUEST
             )
         }
-
     }
 
+
+    @GetMapping("/export")
+    fun exportCustomerMap(
+        @RequestParam paramMap: MutableMap<String, String>
+    ): ResponseEntity<Any?> {
+        logger.info("getting customer map list")
+        return try {
+            val cMapExport = customerMapService.exportCustomerMap(paramMap)
+            val resource = ByteArrayResource(cMapExport.toByteArray())
+
+            ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=CustomerMap.csv")
+                .contentType(MediaType.parseMediaType("application/csv"))
+                .body(resource)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
 }
