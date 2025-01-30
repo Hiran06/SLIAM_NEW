@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.criteria
 
+import com.r3.ncr.api.dto.filter.CustomerMapFilter
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
@@ -194,6 +195,76 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
+    fun buildCustomerMapSpecification(customerMapFilter: CustomerMapFilter): Specification<AssetClassServiceMap?> {
+        return Specification { root, _, criteriaBuilder ->
+            val predicates = mutableListOf<Predicate>()
+
+            if (!customerMapFilter.assetClass.isNullOrEmpty()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                            root.get<Any>("assetClass"),
+                            customerMapFilter.assetClass
+                        )
+                    )
+                )
+            }
+            if (!customerMapFilter.productId.isNullOrEmpty()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.like(
+                            criteriaBuilder.lower(root.get("productId")),
+                            "%" + customerMapFilter.productId!!.toLowerCase() + "%"
+                        )
+                    )
+                )
+            }
+            if (!customerMapFilter.coverage.isNullOrEmpty()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.like(
+                            criteriaBuilder.lower(root.get("coverage")),
+                            "%" + customerMapFilter.coverage!!.toLowerCase() + "%"
+                        )
+                    )
+                )
+            }
+            if (!customerMapFilter.customerNbr.isNullOrEmpty()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                            root.get<Any>("customerNbr"),
+                            customerMapFilter.customerNbr
+                        )
+                    )
+                )
+            }
+            if (!customerMapFilter.quoteNbr.isNullOrEmpty()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.like(
+                            criteriaBuilder.lower(root.get("quoteNbr")),
+                            "%" + customerMapFilter.quoteNbr!!.toLowerCase() + "%"
+                        )
+                    )
+                )
+            }
+
+            prepareLikeCriteriaGenerics<AssetClassServiceMap, ServiceType>(
+                primaryAttribute = "serviceId",
+                paramMap = mapOf<String, Any?>(
+                    "serviceNbr" to customerMapFilter.serviceId,
+                    "serviceType" to customerMapFilter.serviceType
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
     fun buildSiteSpecification(paramMap: Map<String, String>): Specification<Site?> {
         return Specification { root, _, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
@@ -319,6 +390,27 @@ object CriteriaSpecBuilderUtil {
                         criteriaBuilder.`in`(
                             root.join<P, C>(primaryAttribute).get<Any>(paramKey)
                         ).value(paramVal)
+                    )
+                )
+            }
+        }
+    }
+
+    private fun <P : Any, C : Any> prepareLikeCriteriaGenerics(
+        primaryAttribute: String,
+        paramMap: Map<String, Any?>,
+        root: Root<*>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (paramKey, paramVal) ->
+            if (paramVal is String && paramVal.isNotBlank()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.like(
+                            criteriaBuilder.lower(root.join<P, C>(primaryAttribute).get<String>(paramKey)),
+                            "%${paramVal.toLowerCase()}%"
+                        )
                     )
                 )
             }

@@ -32,13 +32,14 @@ class CustomerMapController(
 
     @GetMapping
     fun listCustomerMap(
+        @RequestParam paramMap: MutableMap<String, String>,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
         logger.info("getting customer map list")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
-            val contractPage = customerMapService.listCustomerMap(emptyMap(), pageable)
+            val contractPage = customerMapService.listCustomerMap(paramMap, pageable)
 
             val headers = HttpHeaders()
             headers.add(HEADER_PAGINATION_TOTAL_COUNT, contractPage.totalElements.toString())
