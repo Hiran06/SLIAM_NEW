@@ -151,12 +151,9 @@ class AssetController(
             if (isCustomerUser()) {
                 paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
             }
-            val assetClassServicePage = assetService.listAssetClassServices(paramMap, pageable)
+            val assetClassServices = assetService.listAssetClassServices(paramMap, pageable)
 
-            val headers = HttpHeaders()
-            headers.add(HEADER_PAGINATION_TOTAL_COUNT, assetClassServicePage.totalElements.toString())
-            headers.add(HEADER_PAGINATION_PAGE_COUNT, assetClassServicePage.totalPages.toString())
-            ResponseEntity(assetClassServicePage.content, headers, HttpStatus.OK)
+            ResponseEntity(assetClassServices, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()),
