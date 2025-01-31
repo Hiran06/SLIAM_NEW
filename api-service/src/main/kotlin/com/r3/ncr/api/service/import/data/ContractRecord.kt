@@ -100,7 +100,8 @@ fun ContractRecord.toAssetModel(
 )
 
 fun ContractRecord.toAssetServicesRawModel(
-    id: String, createdAt: LocalDateTime? = null , quoteNbr: String?=null, serviceStatus: ServiceStatus,isProcessed: Boolean
+    id: String, createdAt: LocalDateTime? = null , quoteNbr: String?=null,
+    serviceStatus: ServiceStatus, isProcessed: Boolean, annualRate: String? = null
 ) = AssetServicesRaw(
     id = id,
     itemInstance = subLineItemInstanceNbr,
@@ -120,6 +121,7 @@ fun ContractRecord.toAssetServicesRawModel(
     createdAt = createdAt ?: LocalDateTime.now(),
     updatedAt = LocalDateTime.now(),
     quoteNbr = quoteNbr,
-    isProcessed =isProcessed
+    isProcessed =isProcessed,
+    annualRate = annualRate
 )
 

@@ -363,7 +363,7 @@ open class MacAddBulkExporterImpl(
                                             assetState.itemInstanceNbr,
                                             service
                                         )
-                                    val coverageName = assetClassServiceData?.coverage ?: ""
+                                    val coverageName = if(assetClassServiceData ==null) "TBD" else assetClassServiceData.coverage ?: ""
                                     val serviceCoverage = serviceCoverageMap[coverageName]
                                     val weekDayCoverageMap =
                                         serviceCoverage?.serviceCoverageWeekDays?.associateBy({ it.weekDay }, { it })
@@ -447,7 +447,8 @@ open class MacAddBulkExporterImpl(
                                                     ?: assetClassServiceData?.quoteNbr, //Service Order ID *
                                                 "", //Services OM Order/Line
                                                 "", //Invoice Text7
-                                                assetClassServiceData?.let { it.annualRate?.toString()?:"" }?: "", //Annual Net Price *
+                                                if(assetClassServiceData ==null) assetServicesRawData?.annualRate?:"0"
+                                                else assetClassServiceData.annualRate?.toString()?:"",
                                                 "", //Results
                                                 "" //Transaction Status
                                             )
