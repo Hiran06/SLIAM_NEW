@@ -358,12 +358,14 @@ class PIDMasterBulkImporter(
                 csvRecord.get(PIDMasterHeader.PIDDescription).validate(
                     fieldName = "PID Description",
                     mandatory = true,
+                    minLen = 5,
                     maxLen = 132
                 ),
                 csvRecord.get(PIDMasterHeader.PIDBucket).validate(
                     fieldName = "PID Bucket",
                     mandatory = true,
-                    maxLen = 5
+                    minLen = 2,
+                    maxLen = 25
                 )
             ).filter { it.message.isNotEmpty() }.joinToString { it.message })
         }catch (e: Exception) {

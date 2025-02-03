@@ -13,11 +13,11 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="description" type="VARCHAR2(132)">
+            <column name="description" type="VARCHAR2(256)">
                 <constraints nullable="false"/>
             </column>
 
-            <column name="bucket" type="VARCHAR2(10)">
+            <column name="bucket" type="VARCHAR2(50)">
                 <constraints nullable="false"/>
             </column>
 
