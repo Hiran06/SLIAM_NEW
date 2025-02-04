@@ -358,7 +358,7 @@ class PIDMasterBulkImporter(
                 csvRecord.get(PIDMasterHeader.PIDDescription).validate(
                     fieldName = "PID Description",
                     mandatory = true,
-                    minLen = 5,
+                    minLen = 3,
                     maxLen = 132
                 ),
                 csvRecord.get(PIDMasterHeader.PIDBucket).validate(
