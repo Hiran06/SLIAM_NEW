@@ -68,7 +68,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
 
   const columns: ColumnsType<ServiceType> = [
     {
-      title: 'Entitlements Number',
+      title: 'Service ID',
       dataIndex: 'serviceNbr',
       key: 'serviceNbr',
     },
@@ -90,6 +90,9 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
       render: (_, record) => {
+        if (record.recommendedAction === 'ADD') {
+          return <Tag color="blue">Proposed</Tag>;
+        }
         if (record.added || record.autoUpdate || record.active) {
           return (
             <Tag
@@ -104,7 +107,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         return <Tag color="default">-</Tag>;
       },
     },
-    {
+    /* {
       title: 'Added',
       dataIndex: 'autoUpdate',
       key: 'autoUpdate',
@@ -124,6 +127,20 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
           return <Tag color="purple">Manually Added</Tag>;
         }
 
+        return <Tag color="default">-</Tag>;
+      },
+    }, */
+    {
+      title: 'Recommended Action',
+      dataIndex: 'recommendedAction',
+      key: 'recommendedAction',
+      render: (_, record) => {
+        if (record.recommendedAction === 'REMOVE') {
+          return <Tag color="red">REMOVE</Tag>;
+        }
+        if (record.recommendedAction === 'ADD') {
+          return <Tag color="blue">ADD</Tag>;
+        }
         return <Tag color="default">-</Tag>;
       },
     },

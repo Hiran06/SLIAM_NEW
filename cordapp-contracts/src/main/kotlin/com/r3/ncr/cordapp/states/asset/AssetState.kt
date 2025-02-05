@@ -43,6 +43,7 @@ data class AssetState(
     val locationUpdated: Boolean = false,
     val contractUpdated: Boolean = false,
     val serviceUpdated: Boolean = false,
+    val suggestedServicesUpdated: Boolean = false,
     val ownerUpdated: Boolean = false,
     val otherUpdated: Boolean = false,
     val noAvailableContract: Boolean = false,
@@ -90,7 +91,8 @@ data class AssetState(
                 updatedAt = updatedAt,
                 assetServiceStatus = assetServiceStatus,
                 endDate = endDate,
-                country = country
+                country = country,
+                suggestedServicesUpdated = suggestedServicesUpdated
             )
         } else
             throw IllegalArgumentException("Unsupported Schema")
@@ -123,6 +125,8 @@ data class AssetData(
     val isContractUpdate: Boolean = true,
     val noAvailableContract: Boolean = false,
     val services: List<String> = emptyList(),
+    val suggestedServicesToAdd: List<String>? = emptyList(),
+    val suggestedServicesToRemove: List<String> = emptyList(),
     val serviceReversalStateRef: StateRef? = null,
     val contracts: List<ContractUniqueId> = emptyList(),
     val evolvedBy: String? = null,
@@ -133,7 +137,7 @@ data class AssetData(
     val endDate: LocalDate? = null
 ) {
     override fun toString(): String {
-        return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts, evolvedBy=$evolvedBy, lastScannedTimeStamp=$lastScannedTimeStamp, locationVerificationStatus=$locationVerificationStatus, scanLatitude=$scanLatitude, scanLongitude=$scanLongitude, noAvailableContract=$noAvailableContract)"
+        return "AssetData(itemInstanceNbr='$itemInstanceNbr', productId='$productId', serialNbr='$serialNbr', siteId=$siteId, customerId=$customerId, assetServiceStatus=$assetServiceStatus, previousCustomerNbr=$previousCustomerNbr, previousSiteNbr=$previousSiteNbr, softwareKeyId=$softwareKeyId, assetClass=$assetClass, atDestination=$atDestination, autoUpdated=$autoUpdated, retired=$retired, autoMoved=$autoMoved, isServiceUpdate=$isServiceUpdate, isContractUpdate=$isContractUpdate, services=$services, suggestedServicesToAdd=$suggestedServicesToAdd,suggestedServicesToRemove=$suggestedServicesToRemove,serviceReversalStateRef=$serviceReversalStateRef, contracts=$contracts, evolvedBy=$evolvedBy, lastScannedTimeStamp=$lastScannedTimeStamp, locationVerificationStatus=$locationVerificationStatus, scanLatitude=$scanLatitude, scanLongitude=$scanLongitude, noAvailableContract=$noAvailableContract)"
     }
 }
 

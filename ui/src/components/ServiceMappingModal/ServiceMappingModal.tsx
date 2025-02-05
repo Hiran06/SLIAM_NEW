@@ -15,6 +15,17 @@ interface ServiceMappingModalProps {
   customerNbr: string;
 }
 
+type ServiceMapping = {
+  id: string;
+  serviceNbr: string;
+  serviceType: string;
+  createdAt: string;
+  createdBy: string;
+  updatedAt: string;
+  updatedBy: string;
+  processed: boolean;
+};
+
 const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
   setMappingModal,
   mappingModal,
@@ -39,6 +50,9 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
       title: 'Service ID',
       dataIndex: 'serviceId',
       key: 'serviceId',
+      render: (service: ServiceMapping) => {
+        return <span>{service.serviceNbr}</span>;
+      },
     },
 
     {

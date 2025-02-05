@@ -44,7 +44,7 @@ class AssetContract : Contract {
                     tx.outputsOfType<AssetState>().forEach { assetOutputState ->
                         requireThat {
                             "This transaction should have at-least one update".using(
-                                assetOutputState.locationUpdated || assetOutputState.serviceUpdated || assetOutputState.contractUpdated || assetOutputState.ownerUpdated || assetOutputState.otherUpdated
+                                assetOutputState.locationUpdated || assetOutputState.serviceUpdated || assetOutputState.contractUpdated || assetOutputState.ownerUpdated || assetOutputState.otherUpdated || assetOutputState.suggestedServicesUpdated
                             )
                             "Asset State status should be Updated".using(assetOutputState.status == AssetStatus.Updated)
                         }

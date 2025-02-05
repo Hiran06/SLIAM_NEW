@@ -251,6 +251,17 @@ const AssetTable: React.FC<tableDataProps> = ({
       },
     },
     {
+      title: 'Customer Name',
+      dataIndex: 'customerName',
+      key: 'customerName',
+      render: (_, { customer }) => {
+        if (customer?.customerName === undefined) {
+          return <Tag color="default">No Customer Name</Tag>;
+        }
+        return <span>{customer?.customerName}</span>;
+      },
+    },
+    {
       title: 'Contract',
       dataIndex: 'contract',
       key: 'contract',

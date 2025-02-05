@@ -15,7 +15,9 @@ import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
 import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
 import com.r3.ncr.cordapp.flows.toBooleanVal
+import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.*
+import com.r3.ncr.cordapp.states.contract.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.util.Parties
 import net.corda.client.rpc.CordaRPCConnection
@@ -74,7 +76,8 @@ open class AssetServiceImpl(
     private val siteRepository: SiteRepository,
     private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
     private val ncrRpcConnection: CordaRPCConnection,
-    private val customerRpcConnection: CordaRPCConnection
+    private val customerRpcConnection: CordaRPCConnection,
+    private val suggestedEntitlementRepository:SuggestedEntitlementRepository
 ) : AssetService {
 
     companion object {
@@ -127,7 +130,8 @@ open class AssetServiceImpl(
             }
             val endDate = contract?.assets?.lastOrNull { it.itemInstance == assetDto.itemInstance }?.endDate
             val assetOpt = assetRepository.findById(assetId)
-            val updatedServices = assetDto.services.map { getUpdatedEntitlement (it.serviceNbr!!, assetId, it) }
+            val updatedServices = assetDto.services.map { getUpdatedEntitlement (it.serviceNbr!!, assetId, it,assetDto.addedServices,flowResult.result!!.contracts) }
+
             if (assetOpt.isPresent) {
                 val asset = assetOpt.get()
 
@@ -160,7 +164,7 @@ open class AssetServiceImpl(
         }
     }
 
-    private fun getUpdatedEntitlement(serviceNbr: String, assetId: String, original: EntitlementDto): EntitlementDto {
+    /*private fun getUpdatedEntitlement(serviceNbr: String, assetId: String, original: EntitlementDto): EntitlementDto {
         val contractIds = contractAssetsRepository.findContractIdByAssetId(assetId)
         val entitlement = contractIds.mapNotNull {
             val opt = entitlementRepository.findOneByContractAndServiceNbr(it, serviceNbr)
@@ -173,17 +177,70 @@ open class AssetServiceImpl(
             serviceCategory = category
         )
         else original.copy(serviceCategory = category)
+    }*/
+
+    private fun getUpdatedEntitlement(
+        serviceNbr: String,
+        assetId: String,
+        original: EntitlementDto,
+        suggestedServicesToAdd: List<String>,
+        contracts: List<ContractUniqueId>
+    ): EntitlementDto {
+        val invalidContract = ContractUniqueId(contractNbr = "TBD", contractModifier = "")
+        val contractIds = contractAssetsRepository.findContractIdByAssetId(assetId)
+        val entitlement = contractIds
+            .mapNotNull { entitlementRepository.findOneByContractAndServiceNbr(it, serviceNbr).orElse(null) }
+            .firstOrNull()
+        val contract = entitlement?.contractId?.let { contractRepository.findByContractId(it) }
+        val category = entitlement?.serviceCategory
+
+        return if (contract != null) {
+            original.copy(
+                contractIdentifier = "${contract.contractNbr}-${contract.contractModifier}",
+                serviceCategory = category
+            )
+        }
+        else {
+            val fallbackContract = contractIds
+                .firstOrNull()
+                ?.let { contractRepository.findByContractId(it) }
+            //Check NAC services already available in addedServices(aka suggestedEntitlements to add)
+            val contractUniqueId= if (isNacEntitlement(assetId,serviceNbr)) { invalidContract }
+                                 else { contracts.first() }
+            original.copy(
+                //contractIdentifier = "${fallbackContract?.contractNbr}-${fallbackContract?.contractModifier}"
+                contractIdentifier = "${contractUniqueId.contractNbr}-${contractUniqueId.contractModifier}".trimEnd('-'),
+                serviceCategory = if (fallbackContract?.category == ContractCategory.SERVICE || contractUniqueId.contractNbr =="TBD")
+                    ServiceCategory.SERVICE
+                else
+                    ServiceCategory.WARRANTY
+            )
+        }
+    }
+
+    /**
+     * Checks if a NAC flag enabled for Service
+     *
+     * @param assetId
+     * @param serviceNbr
+     * @return
+     */
+    private fun isNacEntitlement(assetId: String, serviceNbr: String): Boolean {
+        val suggestedEntitlements = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId)
+        return suggestedEntitlements
+            .any { it.isactive && it.nacFlag && it.serviceNbr == serviceNbr }
     }
 
     override fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {
         return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(paramMap), pageable)
     }
 
-    override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
-        logger.info("Inside onLedgerAssetCreateUpdate()")
+/*    override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
+        logger.info("Inside onLedgerAssetCreateUpdate()....$isScanned")
         val startTimeStamp = LocalDateTime.now()
         val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =
             ncrRpcConnection.proxy.startFlowDynamic(AssetIssueUpdateFlow.Initiator::class.java, assetMap.values.map {
+                logger.info("Contract Assets ...${ it.asset.contractAssets}")
                 val contractUniqueIds = it.asset.contractAssets.map { ca->
                     val c = contractRepository.findByContractId(ca.contractId!!)
                     ContractUniqueId(
@@ -205,7 +262,7 @@ open class AssetServiceImpl(
 
                 when (singleAssetFlowResponse.status?.code) {
                     StatusCode.SUCCESS.code -> {
-                        logger.debug("Flow successful for Asset ItemInstanceNbr: ${singleAssetFlowResponse.itemInstanceNbr}")
+                        logger.info("Flow successful for Asset ItemInstanceNbr: ${singleAssetFlowResponse.itemInstanceNbr}")
                         updatedOffLedgerAssets.add(
                             prepareOffLedgerAsset(
                                 singleAssetFlowResponse, assetDataWrap!!.asset, isScanned
@@ -214,7 +271,7 @@ open class AssetServiceImpl(
                     }
 
                     StatusCode.NOTHING_TO_UPDATE.code -> {
-                        logger.debug("Flow aborted: ${flowResult.msg}")
+                        logger.info("Flow aborted: ${flowResult.msg}")
                         updatedOffLedgerAssets.add(
                             prepareOffLedgerAsset(
                                 singleAssetFlowResponse, assetDataWrap!!.asset, isScanned
@@ -233,7 +290,85 @@ open class AssetServiceImpl(
         } else {
             logger.error("Something went wrong")
         }
+    }*/
+
+    /**
+     * Issue or Update Asset onLedger
+     *
+     * @param assetMap
+     * @param isScanned
+     */
+    override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
+        logger.info("Inside onLedgerAssetCreateUpdate()...isScanned=$isScanned")
+        val startTimeStamp = LocalDateTime.now()
+
+        val flow: FlowHandle<FlowResult<List<SingleAssetFlowResponse>>> =
+            ncrRpcConnection.proxy.startFlowDynamic(
+                AssetIssueUpdateFlow.Initiator::class.java,
+                assetMap.values.map { wrapAssetData(it) }
+            )
+
+        val flowResult = flow.returnValue.get()
+        logger.info("onLedgerAssetCreateUpdate Flow Completed")
+
+        val assetResponseList = flowResult.result
+        if (!assetResponseList.isNullOrEmpty()) {
+            val updatedOffLedgerAssets = assetResponseList?.let { processFlowResponses(it, assetMap, isScanned,flowResult) }
+            assetRepository.saveAll(updatedOffLedgerAssets)
+
+            val executionTime = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+            logger.debug("onLedgerAssetCreateUpdate() successful, took $executionTime ms")
+        } else {
+            logger.error("Something went wrong: ${flowResult.msg}")
+        }
     }
+
+    private fun wrapAssetData(assetDataWrapper: AssetDataWrapper): AssetData {
+        logger.info("Processing Contract Assets for ${assetDataWrapper.asset.contractAssets}")
+        val contractUniqueIds = assetDataWrapper.asset.contractAssets.mapNotNull { ca ->
+            contractRepository.findByContractId(ca.contractId!!)?.let { contract ->
+                ContractUniqueId(
+                    contractNbr = contract.contractNbr!!,
+                    contractModifier = contract.contractModifier!!
+                )
+            }
+        }
+        return assetDataWrapper.asset.toAssetData(
+            isServiceUpdate = assetDataWrapper.isServiceUpdate,
+            isContractUpdate = assetDataWrapper.isContractUpdate
+        ).copy(contracts = contractUniqueIds)
+    }
+
+    private fun processFlowResponses(
+        assetResponseList: List<SingleAssetFlowResponse>,
+        assetMap: Map<String, AssetDataWrapper>,
+        isScanned: Boolean,
+        flowResult: FlowResult<List<SingleAssetFlowResponse>>
+    ): List<Asset> {
+        val updatedOffLedgerAssets = mutableListOf<Asset>()
+
+        assetResponseList.forEach { response ->
+            val assetDataWrap = assetMap[response.itemInstanceNbr]
+            val asset = assetDataWrap?.asset
+
+            when (response.status?.code) {
+                StatusCode.SUCCESS.code -> {
+                    logger.info("Flow successful for Asset ItemInstanceNbr: ${response.itemInstanceNbr}")
+                    asset?.let { updatedOffLedgerAssets.add(prepareOffLedgerAsset(response, it, isScanned)) }
+                }
+                StatusCode.NOTHING_TO_UPDATE.code -> {
+                    logger.info("Flow aborted: ${flowResult.msg}")
+                    asset?.let { updatedOffLedgerAssets.add(prepareOffLedgerAsset(response, it, isScanned)) }
+                }
+                else -> {
+                    logger.error("Error for Asset: ${flowResult.msg} ItemInstanceNbr: ${response.itemInstanceNbr}")
+                }
+            }
+        }
+        return updatedOffLedgerAssets
+    }
+
+
 
     private fun prepareOffLedgerAsset(
         assetResponse: SingleAssetFlowResponse, offLedgerAsset: Asset, isScanned: Boolean

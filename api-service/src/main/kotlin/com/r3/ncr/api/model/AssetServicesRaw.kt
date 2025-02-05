@@ -65,7 +65,10 @@ data class AssetServicesRaw(
     val updatedAt: LocalDateTime = LocalDateTime.now(),
 
     @Column(name = "quote_nbr")
-     var quoteNbr: String?
+     var quoteNbr: String?,
+
+    @Column(name = "is_processed")
+    val isProcessed: Boolean = true
     ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -85,7 +88,7 @@ data class AssetServicesRaw(
     }
 
     override fun toString(): String {
-        return "AssetServicesRaw(id=$id, itemInstance=$itemInstance, country='$country', productId='$productId', serialNbr='$serialNbr', createdAt=$createdAt, updatedAt=$updatedAt)"
+        return "AssetServicesRaw(id=$id, itemInstance=$itemInstance, country='$country', productId='$productId', serialNbr='$serialNbr', createdAt=$createdAt, updatedAt=$updatedAt , isProcessed=$isProcessed)"
     }
 
 }

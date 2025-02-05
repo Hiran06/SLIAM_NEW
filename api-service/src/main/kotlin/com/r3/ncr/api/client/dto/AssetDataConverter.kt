@@ -2,9 +2,9 @@ package com.r3.ncr.api.client.dto
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Asset
-import com.r3.ncr.cordapp.states.asset.*
-import net.corda.core.contracts.StateAndRef
-import java.util.*
+import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
+import com.r3.ncr.cordapp.states.asset.AssetData
+import com.r3.ncr.cordapp.states.asset.AssetState
 
 fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean = true): AssetData =
     AssetData(
@@ -30,6 +30,8 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
         services = entitlements.mapNotNull { it.serviceNbr },
+        suggestedServicesToAdd = suggestedServicesToAdd ?: emptyList(),
+        suggestedServicesToRemove =suggestedServicesToRemove ?: emptyList(),
         evolvedBy = updatedBy
     )
 
@@ -55,6 +57,18 @@ fun AssetState.toAssetDto(): AssetDto =
                 autoUpdate = autoUpdated,
                 added = addedServices.contains(it),
                 removed = removedServices.contains(it)
+            )
+        } +  addedServices.map{
+            EntitlementDto(
+                serviceNbr = it,
+                autoUpdate = autoUpdated,
+                recommendedAction = RecommendedEntitlementAction.ADD.toString()
+            )
+        } + removedServices.map{
+            EntitlementDto(
+                serviceNbr = it,
+                autoUpdate = autoUpdated,
+                recommendedAction = RecommendedEntitlementAction.REMOVE.toString()
             )
         },
         addedServices = addedServices,

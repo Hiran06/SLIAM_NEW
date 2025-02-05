@@ -67,7 +67,7 @@ open class McnExtractBulkImporter(
         var contract: Contract? = null
         val assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>> = HashMap()
         val assetsProcessed: MutableSet<String> = mutableSetOf()
-
+        assetServicesRawRepository.updateProcessedStatus(false)
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
                 prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
@@ -208,9 +208,11 @@ open class McnExtractBulkImporter(
                                     logger.debug("determined entitlementStatus is: {}", entitlementStatus)
 
                                     var assetServicesRawData = if (assetServicesData != null) {
-                                        contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr, entitlementStatus)
+                                        contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr, serviceStatus =entitlementStatus,
+                                            isProcessed = true)
                                     } else {
-                                        contractRecord.toAssetServicesRawModel(id = UUID.randomUUID().toString(), quoteNbr = quoteNbr, serviceStatus = entitlementStatus)
+                                        contractRecord.toAssetServicesRawModel(id = UUID.randomUUID().toString(), quoteNbr = quoteNbr, serviceStatus = entitlementStatus,
+                                            isProcessed = true)
                                     }
                                     assetServicesRawRepository.save(assetServicesRawData)
 
@@ -307,6 +309,12 @@ open class McnExtractBulkImporter(
             persistContractAndCleanupContractSpace(
                 contractAssets, contractEntitlements, contract!!, assetEntitlementsMap
             )
+        }
+
+        //hard delete delta records after latest CFS file upload
+        val assetServicesRawToDelete = assetServicesRawRepository.findByIsProcessed(false)
+        if(assetServicesRawToDelete.isNotEmpty()){
+            assetServicesRawRepository.deleteUnprocessed()
         }
 
         assetsProcessed.clear()

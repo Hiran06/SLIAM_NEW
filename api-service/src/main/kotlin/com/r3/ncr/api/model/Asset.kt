@@ -3,6 +3,7 @@ package com.r3.ncr.api.model
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import org.hibernate.annotations.Where
 import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.persistence.*
@@ -77,7 +78,7 @@ data class Asset(
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
-    val contractAssets: MutableSet<ContractAssets> = mutableSetOf(),
+    var contractAssets: MutableSet<ContractAssets> = mutableSetOf(),
 
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "ASSET_ID")
@@ -163,11 +164,22 @@ data class Asset(
     val scanProcessed: Boolean = true,
 
     @Column(name = "no_available_contract")
-    val noAvailableContract: Boolean = false,
+    var noAvailableContract: Boolean = false,
 
     @Column(name = "loc_verification_status")
     @Enumerated(EnumType.ORDINAL)
-    val locationVerificationStatus: AssetLocationVerificationStatus? = null
+    val locationVerificationStatus: AssetLocationVerificationStatus? = null,
+
+    @Transient
+    val suggestedServicesToAdd: List<String>? =null,
+
+    @Transient
+    val suggestedServicesToRemove: List<String>? =null,
+
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true, fetch = FetchType.EAGER)
+    @JoinColumn(name = "ASSET_ID")
+    @Where(clause = "is_active = 'true'")
+    val suggestedEntitlements: MutableSet<SuggestedEntitlement> = mutableSetOf()
 
     ) {
     override fun equals(other: Any?): Boolean {
@@ -192,7 +204,7 @@ data class Asset(
     }
 
     override fun toString(): String {
-        return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', country='$country', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, noAvailableContract=$noAvailableContract, customer=$customer)"
+        return "Asset(id=$id, assetType=$assetType, itemInstance=$itemInstance, manufacturer='$manufacturer', country='$country', productId='$productId', serialNbr='$serialNbr', softwareKeyId=$softwareKeyId, owner=$owner, isretired=$isretired, status=$status, atDestination=$atDestination, createdBy=$createdBy, updatedBy=$updatedBy, createdAt=$createdAt, updatedAt=$updatedAt, isactive=$isactive, isdeleted=$isdeleted, noAvailableContract=$noAvailableContract, customer=$customer, suggestedServicesToAdd=$suggestedServicesToAdd,suggestedServicesToRemove=$suggestedServicesToRemove,suggestedEntitlements=$suggestedEntitlements)"
     }
 
 }

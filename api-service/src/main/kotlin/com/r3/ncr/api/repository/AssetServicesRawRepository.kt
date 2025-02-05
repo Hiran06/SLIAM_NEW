@@ -1,10 +1,13 @@
 package com.r3.ncr.api.repository
 
+import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.AssetServicesRaw
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 
 @Repository
 interface AssetServicesRawRepository : JpaRepository<AssetServicesRaw, String?>, JpaSpecificationExecutor<AssetServicesRaw> {
@@ -14,4 +17,16 @@ interface AssetServicesRawRepository : JpaRepository<AssetServicesRaw, String?>,
     fun findWarrantyContractForAsset(itemInstance: String): List<AssetServicesRaw>
 
     fun findByItemInstance(itemInstance: String): List<AssetServicesRaw>
+
+    @Modifying
+    @Transactional
+    @Query("update AssetServicesRaw set isProcessed = :status")
+    fun updateProcessedStatus(status: Boolean)
+
+    fun findByIsProcessed(isProcessed: Boolean): List<AssetServicesRaw>
+
+    @Modifying
+    @Transactional
+    @Query("delete from AssetServicesRaw where isProcessed = false")
+    fun deleteUnprocessed()
 }
