@@ -1,0 +1,25 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="AM" id="customer-map-audit-log-1">
+        <createTable tableName="customer_map_audit_log">
+            <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="file_id" type="VARCHAR(36)" />
+            <column name="CUSTOMER_NBR" type="VARCHAR2(50)" />
+            <column name="ASSET_CLASS" type="VARCHAR2(10)" />
+            <column name="PRODUCT_ID" type="VARCHAR(20)" />
+            <column name="SERVICE_NBR" type="VARCHAR2(20)" />
+            <column name="SERVICE_DESC" type="VARCHAR2(132)" />
+            <column name="ANNUAL_RATE" type="VARCHAR2(20)" />
+            <column name="COVERAGE" type="VARCHAR2(15)" />
+            <column name="QUOTE_NBR" type="VARCHAR2(50)" />
+            <column name="UPLOADED_BY" type="VARCHAR2(36)" />
+            <column name="UPLOADED_AT" type="TIMESTAMP" />
+            <column name="EXECUTION_STATUS" type="VARCHAR2(36)" />
+            <column name="EXECUTION_SUMMARY" type="VARCHAR2(512)" />
+        </createTable>
+    </changeSet>
+</databaseChangeLog>
