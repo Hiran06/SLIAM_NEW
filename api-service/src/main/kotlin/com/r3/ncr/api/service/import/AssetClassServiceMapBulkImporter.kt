@@ -36,7 +36,7 @@ class AssetClassServiceMapBulkImporter(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     private enum class AssetClassServiceMapHeader {
-        AssetClass, ProductId, ServiceID, ServiceDescription, AnnualRate, Coverage, CustomerNbr, QuoteNbr
+        AssetClass, ProductId, ServiceID, ServiceDescription, AnnualRate, Coverage, CustomerNbr, QuoteNbr, Action
     }
 
     private var coverageSet = mutableSetOf<String>()
@@ -44,16 +44,19 @@ class AssetClassServiceMapBulkImporter(
     private var pidSet = mutableMapOf<String, PIDMaster>()
 
     private var isValidCoverageCode = false
+    companion object {
+        const val ACTION_RECORD_DELETION = "D"
+    }
 
     override fun processImportFile(
-        modifiedBy: String, importFile: File, summaryFile: File, fileId: String
+        modifiedBy: String, importFile: File, summaryFile: File, fileId: String,isFullUpload: Boolean
     ): ImportExecutionResponse {
         val recordCount = assetClassServiceMapRepository.count()
 
         if(recordCount == 0L){
             return processFreshImport(modifiedBy, importFile, summaryFile)
         }else{
-            return processUpdateImport(modifiedBy, importFile, summaryFile)
+            return processUpdateImport(modifiedBy, importFile, summaryFile,isFullUpload)
         }
     }
 
@@ -158,7 +161,7 @@ class AssetClassServiceMapBulkImporter(
     }
 
     private fun processUpdateImport(
-        modifiedBy: String, importFile: File, summaryFile: File
+        modifiedBy: String, importFile: File, summaryFile: File,isFullUpload:Boolean
     ): ImportExecutionResponse{
         var successCount = 0
         var failedCount = 0
@@ -194,6 +197,12 @@ class AssetClassServiceMapBulkImporter(
                                 val coverage = csvRecord.get(Coverage)
                                 val customerNbr = csvRecord.get(CustomerNbr)
                                 val quoteNbr = csvRecord.get(QuoteNbr)
+                                val indexMaxColumnHeader = 8
+                                val action = if (indexMaxColumnHeader < csvRecord.size()) {
+                                    csvRecord.get(Action)
+                                } else {
+                                    ""  // Assign empty string if index is out of bounds
+                                }
 
 
                                 //checking if current record exists in the database or not
@@ -221,14 +230,35 @@ class AssetClassServiceMapBulkImporter(
                                             updatedAt = LocalDateTime.now(),
                                             updatedBy = modifiedBy
                                         )
-                                        assetClassServiceMapRepository.save(assetClassServiceMap)
-                                        assetIdSet.addAll(getAssetIdsToProcess(assetClassServiceMap))
-
-                                        executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
-                                        executionStatus = 1
+                                        if(ACTION_RECORD_DELETION == action){
+                                            executionSummary = "Row cannot be deleted since it does not exist in database, Timestamp: ${LocalDateTime.now()}"
+                                            executionStatus = 0
+                                        }else{
+                                            assetClassServiceMapRepository.save(assetClassServiceMap)
+                                            assetIdSet.addAll(getAssetIdsToProcess(assetClassServiceMap))
+                                            executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
+                                            executionStatus = 1
+                                        }
                                     }else{
+                                        //Delete (Soft-delete) CMAP record with action='D'
+                                        if(ACTION_RECORD_DELETION == action){
+                                            logger.info("Record marked for deletion..")
+                                            assetClassServiceMapRepository.save(
+                                                assetClassServiceMap.copy(
+                                                    isdeleted=true,
+                                                    isactive = false,
+                                                    isProcessed = true,
+                                                    updatedAt = LocalDateTime.now(),
+                                                    updatedBy = modifiedBy
+                                                )
+                                            )
+                                            assetIdSet.addAll(getAssetIdsToProcess(assetClassServiceMap))
+                                            executionSummary = "Record Deleted, Timestamp: ${LocalDateTime.now()}"
+                                            executionStatus = 1
+                                        }
+
                                         // Skip Duplicate Records
-                                        if(isDuplicate(assetClassServiceMap, serviceDesc,annualRate,coverage,quoteNbr)){
+                                        else if(isDuplicate(assetClassServiceMap, serviceDesc,annualRate,coverage,quoteNbr)){
                                             executionSummary = "Duplicate Record, Timestamp: ${LocalDateTime.now()}"
                                             executionStatus = 2
                                             assetClassServiceMapRepository.save(
@@ -305,13 +335,14 @@ class AssetClassServiceMapBulkImporter(
         }
 
         // Records to be deleted
-        val customerClassServiceToDelete = assetClassServiceMapRepository.findByIsProcessed(false)
+      /*  val customerClassServiceToDelete = assetClassServiceMapRepository.findByIsProcessed(false)
         if(customerClassServiceToDelete.isNotEmpty()){
             customerClassServiceToDelete.map {
                 assetIdSet.addAll(getAssetIdsToProcess(it))
             }
             assetClassServiceMapRepository.deleteUnprocessed()
-        }
+        }*/
+        processAssetClassService(isFullUpload, modifiedBy,assetIdSet)
 
         // Update assets for auto rule processing
         if(assetIdSet.isNotEmpty()) {
@@ -337,7 +368,7 @@ class AssetClassServiceMapBulkImporter(
 
     private fun findAssetClassServiceMap(
         customerNbr: String, assetClass: String, serviceID: ServiceType?, productId: String): AssetClassServiceMap? {
-        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceIdAndProductId(
+        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceIdAndProductIdAndIsdeletedFalse(
             customerNbr, assetClass, serviceID, productId
         )
     }
@@ -506,5 +537,51 @@ class AssetClassServiceMapBulkImporter(
         }else{
             return StringValidity(false," # Coverage $coverage not found in Coverage Map.")
         }
+    }
+
+
+    /**
+     * Func to handle soft-deletion in case of CMAP Full Upload
+     *
+     * @param isFullUpload
+     * @param modifiedBy
+     * @param assetIdSet
+     */
+    private fun processAssetClassService(isFullUpload: Boolean, modifiedBy: String, assetIdSet: MutableSet<String>) {
+        if (isFullUpload) {
+            // Fetch assets that need processing
+            val customerClassServiceToDelete = assetClassServiceMapRepository.findByIsProcessed(false)
+
+            // Proceed only if there are entities to update
+            if (customerClassServiceToDelete.isNotEmpty()) {
+                val currentTime = LocalDateTime.now()
+
+                customerClassServiceToDelete.forEach { serviceMap ->
+                    // Add asset IDs to the set
+                    assetIdSet.addAll(getAssetIdsToProcess(serviceMap))
+
+                    // Update entity properties and save
+                    updateAndSaveAssetClassService(serviceMap, currentTime, modifiedBy)
+                }
+
+                // Optionally handle auditing (e.g., uncomment to include hard delete logic)
+                // assetClassServiceMapRepository.deleteUnprocessed()
+            }
+        }
+    }
+
+    private fun updateAndSaveAssetClassService(
+        serviceMap: AssetClassServiceMap,
+        updatedAt: LocalDateTime,
+        modifiedBy: String
+    ) {
+        // Update entity and save with new properties
+        assetClassServiceMapRepository.save(serviceMap.copy(
+            isdeleted = true,
+            isactive = false,
+            isProcessed = true,
+            updatedAt = updatedAt,
+            updatedBy = modifiedBy
+        ))
     }
 }

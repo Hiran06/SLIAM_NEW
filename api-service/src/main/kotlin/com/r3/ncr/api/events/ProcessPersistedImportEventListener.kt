@@ -88,7 +88,8 @@ open class ProcessPersistedImportEventListener(
                     uploadFileLog.fileType!!,
                     persistImportFile,
                     summaryFile,
-                    uploadFileLog.id
+                    uploadFileLog.id,
+                    uploadFileLog.isFullUpload
                 )
             } catch (e: Exception) {
                 logger.error("Error importing ")

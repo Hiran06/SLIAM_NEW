@@ -14,7 +14,9 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
 
     fun findByCustomerNbrAndAssetClassAndServiceId(customerNbr: String, assetClass: String, serviceId: ServiceType?): AssetClassServiceMap?
 
-    fun findByCustomerNbrAndAssetClassAndServiceIdAndProductId(customerNbr: String, assetClass: String, serviceId: ServiceType?, productId: String): AssetClassServiceMap?
+    //fun findByCustomerNbrAndAssetClassAndServiceIdAndProductId(customerNbr: String, assetClass: String, serviceId: ServiceType?, productId: String): AssetClassServiceMap?
+
+    fun findByCustomerNbrAndAssetClassAndServiceIdAndProductIdAndIsdeletedFalse(customerNbr: String, assetClass: String, serviceId: ServiceType?, productId: String): AssetClassServiceMap?
 
     fun findByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): List<AssetClassServiceMap>?
 
@@ -23,7 +25,7 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
     fun findByCustomerNbrAndAssetClassAndProductId(customerNbr: String, assetClass: String, productId: String): List<AssetClassServiceMap>
 
     fun countByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): Int
-
+    @Query("SELECT * FROM asset_class_service_map WHERE customer_nbr = :customerNbr and is_active=true and is_deleted=false", nativeQuery = true)
     fun findByCustomerNbr(customerNbr: String): List<AssetClassServiceMap>
 
     @Modifying
@@ -38,13 +40,13 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
     @Query("delete from AssetClassServiceMap where isProcessed = false")
     fun deleteUnprocessed()
 
-    @Query("select distinct coverage from AssetClassServiceMap ")
+    @Query("select distinct coverage from AssetClassServiceMap where isactive =true and isdeleted =false")
     fun findUniqueCoverageCodes(): List<String>
 
     @Query("select distinct st.service_nbr  from asset_class_service_map asm, service_types st where st.id = asm.SERVICE_ID and is_deleted = false", nativeQuery = true)
     fun findUniqueServices(): List<String>
 
-    @Query("select distinct asm.product_id  from asset_class_service_map asm", nativeQuery = true)
+   @Query("select distinct asm.product_id  from asset_class_service_map asm where is_deleted = false", nativeQuery = true)
     fun findUniquePID(): List<String>
 
 }

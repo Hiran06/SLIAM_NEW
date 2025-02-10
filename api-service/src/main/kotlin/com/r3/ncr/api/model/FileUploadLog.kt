@@ -61,6 +61,9 @@ data class FileUploadLog(
     val action: FileImpexAction = FileImpexAction.UPLOAD,
 
     @Column(name = "remark")
-    val remark: String? = null
+    val remark: String? = null,
+
+    @Column(name = "is_full_upload")
+    val isFullUpload: Boolean = false
 
 )
