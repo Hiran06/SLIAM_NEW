@@ -25,6 +25,7 @@ import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
 import { CustomerType } from '../../../models/CustomerType';
 import { convertDate } from '../../../utils/ConvertDate';
+import ClearFilter from '../../ClearFilter';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -317,6 +318,13 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
       )}
     </div>
   );
+
+  const clearFilters = () => {
+    setSearchField('Select Field');
+    setSearchValue('');
+    setFilters('');
+  };
+
   return (
     <Row className="h-full">
       <Col span={24}>
@@ -330,11 +338,14 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
               enterButton="Search"
               onChange={(e) => setSearchValue(e.target.value)}
               size="large"
-              allowClear
+              prefix={
+                searchField !== 'Select Field' && (
+                  <ClearFilter clearFilters={clearFilters} />
+                )
+              }
               onSearch={(e) => handleSearch(e)}
             />
           </div>
-          <br />
           <Table
             columns={columns}
             rowKey={(record) => record.id!}
@@ -344,6 +355,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
             locale={{
               emptyText: <Empty description="No contracts" />,
             }}
+            className="mt-8"
             pagination={{
               defaultPageSize: 10,
               current: page + 1,

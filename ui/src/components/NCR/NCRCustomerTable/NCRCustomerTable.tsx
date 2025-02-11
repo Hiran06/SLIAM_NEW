@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable import/no-extraneous-dependencies */
-import React, { useEffect, useState } from 'react';
+import React, { LegacyRef, useRef, useState } from 'react';
 
 import {
-  DollarCircleOutlined,
+  CloseCircleOutlined,
   ExclamationCircleOutlined,
   FileExclamationOutlined,
   RedoOutlined,
@@ -16,20 +16,19 @@ import {
   Card,
   Space,
   Table,
-  TablePaginationConfig,
   Tag,
   Input,
   Select,
   Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue } from 'antd/lib/table/interface';
-import { QueryCache, QueryClient, useQuery } from 'react-query';
+import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import CustomerService from '../../../APIServices/CustomerService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { CustomerType } from '../../../models/CustomerType';
+import ClearFilter from '../../ClearFilter';
 
 interface tableData {
   searchFields?: { id: string; value: string }[];
@@ -37,6 +36,7 @@ interface tableData {
 
 const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   const [searchField, setSearchField] = useState<string>('Select Field');
+  const [searchValue, setSearchValue] = useState<string>('');
   const { Search } = Input;
   const { Option } = Select;
   const navigate = useNavigate();
@@ -233,6 +233,12 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     </div>
   );
 
+  const clearFilters = () => {
+    setSearchField('Select Field');
+    setSearchValue('');
+    setFilters('');
+  };
+
   return (
     <Row className="h-full">
       <Col span={24}>
@@ -243,12 +249,16 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
               placeholder="Search"
               enterButton="Search"
               size="large"
-              allowClear
               onSearch={(e) => handleSearch(e)}
+              value={searchValue}
+              prefix={
+                searchField !== 'Select Field' && (
+                  <ClearFilter clearFilters={clearFilters} />
+                )
+              }
+              onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
-          <br />
-
           <Table
             columns={columns}
             rowKey={(record) => record.customerNbr!}
@@ -258,7 +268,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
             locale={{
               emptyText: <Empty description="No customers" />,
             }}
-            className="customer-table"
+            className="customer-table mt-8"
             pagination={{
               defaultPageSize: 10,
               current: page + 1,

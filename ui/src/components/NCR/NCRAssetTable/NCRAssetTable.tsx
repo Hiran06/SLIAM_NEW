@@ -1,13 +1,9 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
-  DollarCircleOutlined,
-  FileDoneOutlined,
   CloseCircleOutlined,
   ExclamationCircleOutlined,
-  StopOutlined,
-  WarningOutlined,
 } from '@ant-design/icons/lib/icons';
 import {
   Button,
@@ -36,6 +32,7 @@ import { ContractType } from '../../../models/ContractType';
 import { convertDate } from '../../../utils/ConvertDate';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
+import ClearFilter from '../../ClearFilter';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -548,6 +545,12 @@ const AssetTable: React.FC<tableDataProps> = ({
     </div>
   );
 
+  const clearFilters = () => {
+    setSearchField('Select Field');
+    setSearchValue('');
+    setFilters('');
+  };
+
   return (
     <Row>
       <Col span={24}>
@@ -560,13 +563,16 @@ const AssetTable: React.FC<tableDataProps> = ({
               className={`${disableSearch ? 'disabled' : ''}`}
               disabled={disableSearch}
               size="large"
-              allowClear
               onSearch={(e) => handleSearch(e)}
               value={searchValue}
+              prefix={
+                searchField !== 'Select Field' && (
+                  <ClearFilter clearFilters={clearFilters} />
+                )
+              }
               onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
-          <br />
           <Table
             columns={
               columnParams || isCustomer
@@ -580,6 +586,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             locale={{
               emptyText: <Empty description="No assets" />,
             }}
+            className="mt-8"
             pagination={{
               defaultPageSize: 10,
               current: page + 1,

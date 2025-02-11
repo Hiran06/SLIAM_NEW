@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import { Col, Row } from 'antd';
 
 import ClientContractsTable from './ClientContractsTable';
-import { ContractType } from '../../../models/ContractType';
 
 const ClientContracts: React.FC = () => {
   return (
