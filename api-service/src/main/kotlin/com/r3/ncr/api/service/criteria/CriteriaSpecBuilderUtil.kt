@@ -13,6 +13,9 @@ import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.jpa.domain.Specification
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import javax.persistence.criteria.CriteriaBuilder
 import javax.persistence.criteria.Path
 import javax.persistence.criteria.Predicate
@@ -20,6 +23,7 @@ import javax.persistence.criteria.Root
 
 object CriteriaSpecBuilderUtil {
     private const val queryRegex = "[^a-z|^A-Z|^0-9|^\\s]"
+    private val dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     fun buildAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
         return Specification { root, _, criteriaBuilder ->
@@ -147,9 +151,8 @@ object CriteriaSpecBuilderUtil {
 
             val primaryAttribute = arrayListOf("customerNbr", "assetClass", "serviceNbr")
             val stringFields = arrayOf("coverage", "quote_nbr", "uploaded_by", "execution_status")
-            val dateFields = arrayOf("uploaded_at")
 
-            val normalizedPrimaryMap = paramMap.entries.associate {
+            val normalizedEqualsMap = paramMap.entries.associate {
                 it.key to when (it.key) {
                     in primaryAttribute -> it.value
                     else -> null
@@ -157,7 +160,7 @@ object CriteriaSpecBuilderUtil {
             }
 
             prepareCriteria(
-                paramMap = normalizedPrimaryMap,
+                paramMap = normalizedEqualsMap,
                 root = root,
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
@@ -173,7 +176,7 @@ object CriteriaSpecBuilderUtil {
                 )
             )
 
-            val normalizedMap = paramMap.entries.associate {
+            val normalizedLikeMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {
                     it.key to when (it.key) {
                         in stringFields -> it.value
@@ -183,11 +186,33 @@ object CriteriaSpecBuilderUtil {
             }
 
             prepareLikeCriteria(
-                paramMap = normalizedMap,
+                paramMap = normalizedLikeMap,
                 root = root,
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
             )
+
+            if(paramMap["uploadedAt"]!=null){
+                val uploadedAt = LocalDate.parse(paramMap["uploadedAt"], dateFormatter)
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                            criteriaBuilder.function("DATE", LocalDate::class.java, root.get<LocalDateTime>("uploadedAt")),
+                            uploadedAt
+                        )
+                    )
+                )
+            }
+
+            predicates.add(
+                criteriaBuilder.and(
+                    criteriaBuilder.equal(
+                        root.get<Any>("productId"),
+                        "$productIdVal"
+                    )
+                )
+            )
+
 
             criteriaBuilder.and(*predicates.toTypedArray())
         }

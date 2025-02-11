@@ -7,7 +7,7 @@ spring:
     max-request-size: 200MB
 
   profiles:
-    active: local #, corda
+    active: ##local, corda
 
   liquibase:
     contexts: h2
