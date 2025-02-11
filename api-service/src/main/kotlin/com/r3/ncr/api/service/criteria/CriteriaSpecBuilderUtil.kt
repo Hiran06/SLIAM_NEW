@@ -145,25 +145,50 @@ object CriteriaSpecBuilderUtil {
         return Specification { root, _, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
 
-            val stringFields = arrayOf("customerNbr", "assetClass", "productId", "serviceNbr", "coverage", "quote_nbr",
-                "uploaded_by", "execution_status")
+            val primaryAttribute = arrayListOf("customerNbr", "assetClass", "serviceNbr")
+            val stringFields = arrayOf("coverage", "quote_nbr", "uploaded_by", "execution_status")
+            val dateFields = arrayOf("uploaded_at")
+
+            val normalizedPrimaryMap = paramMap.entries.associate {
+                it.key to when (it.key) {
+                    in primaryAttribute -> it.value
+                    else -> null
+                }
+            }
+
+            prepareCriteria(
+                paramMap = normalizedPrimaryMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            val productIdVal = if(paramMap["productId"].isNullOrBlank()) "" else paramMap["productId"]
+            predicates.add(
+                criteriaBuilder.and(
+                    criteriaBuilder.equal(
+                        root.get<Any>("productId"),
+                        "$productIdVal"
+                    )
+                )
+            )
 
             val normalizedMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {
                     it.key to when (it.key) {
-                        "status" -> enumValueOfOrNull<ContractStatus>(it.value)
                         in stringFields -> it.value
                         else -> null
                     }
                 } else "" to null
             }
 
-            prepareCriteria(
+            prepareLikeCriteria(
                 paramMap = normalizedMap,
                 root = root,
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
             )
+
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }
@@ -404,6 +429,26 @@ object CriteriaSpecBuilderUtil {
                         criteriaBuilder.equal(
                             root.get<Any>(param),
                             paramMap[param]
+                        )
+                    )
+                )
+            }
+        }
+    }
+
+    private fun prepareLikeCriteria(
+        paramMap: Map<String, Any?>,
+        root: Root<*>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (param, paramVal) ->
+            if (paramVal is String && !paramVal.isNullOrBlank()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.like(
+                            root.get(param),
+                            "%${paramVal}%"
                         )
                     )
                 )

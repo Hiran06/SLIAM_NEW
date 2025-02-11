@@ -2,6 +2,7 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
+import com.r3.ncr.api.dto.toDto
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
@@ -39,7 +40,7 @@ class AuditLogController(
             val headers = HttpHeaders()
             headers.add(HEADER_PAGINATION_TOTAL_COUNT, auditLogPage.totalElements.toString())
             headers.add(HEADER_PAGINATION_PAGE_COUNT, auditLogPage.totalPages.toString())
-            ResponseEntity(auditLogPage.content, headers, HttpStatus.OK)
+            ResponseEntity(auditLogPage.content.map { it.toDto() }, headers, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
                 ErrorResponse(
