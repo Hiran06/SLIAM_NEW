@@ -2,14 +2,14 @@
 @use './assets/scss/base.scss';
 @use './assets/scss/ant-customizations.scss';
 
-$primary-color: #D1E0D7;
+$primary-color: #d1e0d7;
 
 ::-moz-selection {
-    background: $primary-color !important;
-    color: inherit !important;
-  }
+  background: $primary-color !important;
+  color: inherit !important;
+}
 
-  ::selection {
-    color: inherit !important;
-    background: $primary-color !important;
-  }
+::selection {
+  color: inherit !important;
+  background: $primary-color !important;
+}
