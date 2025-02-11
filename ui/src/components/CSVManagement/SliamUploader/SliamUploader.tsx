@@ -1,5 +1,5 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 import { InboxOutlined } from '@ant-design/icons';
 import {
@@ -18,6 +18,7 @@ import {
   notification,
   Alert,
   Empty,
+  Checkbox,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import Dragger from 'antd/lib/upload/Dragger';
@@ -81,6 +82,8 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   const [uploadSuccess, setUploadSuccess] = useState<boolean | null>(null);
 
   const [invalidateLatestUploads, setInvalidateLatestUploads] = useState(false);
+
+  const customerServiceCheckbox = useRef<any>(null);
 
   const { Search } = Input;
   const { Option } = Select;
@@ -172,7 +175,12 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       setUploadSuccess(null);
       axiosPrivate({
         method: 'POST',
-        url: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
+        url: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}${
+          uploadFileType === 'asset-class-service-mapping' &&
+          customerServiceCheckbox.current?.input?.checked
+            ? '?isFullUpload=true'
+            : ''
+        }`,
         data: formData,
       })
         .then((res) => {
@@ -514,6 +522,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               downloadSummaryFile={downloadSummaryFile}
               openNotificationWithIcon={openNotificationWithIcon}
               latestUploads={latestUploads?.data as LogType[]}
+              customerServiceCheckbox={customerServiceCheckbox}
               dragable={
                 <>
                   <Dragger {...props} height={160} disabled={inProgress}>

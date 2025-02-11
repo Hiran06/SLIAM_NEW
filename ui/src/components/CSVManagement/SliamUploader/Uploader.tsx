@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Button, Collapse, Spin } from 'antd';
+import { Button, Checkbox, Collapse, Spin } from 'antd';
 
 import { LogType } from '../../../models/LogType';
 import { SliamUploaderConstants } from '../../../utils/constants';
@@ -22,6 +22,8 @@ type PROPS = {
     description: string
   ) => void;
   latestUploads: LogType[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  customerServiceCheckbox: React.RefObject<any>;
 };
 
 const tabs: UploaderTabs[] = [
@@ -111,6 +113,7 @@ const Uploader = ({
   downloadSummaryFile,
   openNotificationWithIcon,
   latestUploads,
+  customerServiceCheckbox,
 }: PROPS) => {
   const [activeTab, setActiveTab] = React.useState(['1']);
 
@@ -244,6 +247,14 @@ const Uploader = ({
               key={id}
             >
               {dragable}
+              {currentStep === 3 &&
+                fileSummary.summaryFile &&
+                fileSummary.uploadedAt && (
+                  <Checkbox className="mt-3" ref={customerServiceCheckbox}>
+                    Please note checking this box will be considered as full
+                    refresh
+                  </Checkbox>
+                )}
             </Collapse.Panel>
           );
         })}
