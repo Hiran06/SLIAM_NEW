@@ -66,7 +66,7 @@ const NCRAssetList = () => {
       case CustomerRole.gecuUser:
         return 'GECU';
       default:
-        return 'NCR Customer';
+        return 'NCR Atleos User';
     }
   };
 
@@ -320,7 +320,7 @@ const NCRAssetList = () => {
       sorter: (a, b) => a.services[0].id.localeCompare(b.services[0].id),
     },
     {
-      title: `PID (description)`,
+      title: `PID`,
       key: `productId`,
       dataIndex: `productId`,
       sorter: (a, b) => a.productId.localeCompare(b.productId),
