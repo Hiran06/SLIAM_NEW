@@ -20,9 +20,9 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
 
     fun findByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): List<AssetClassServiceMap>?
 
-    fun countByCustomerNbrAndAssetClassAndProductId(customerNbr: String, assetClass: String, productId: String): Int
+    fun countByCustomerNbrAndAssetClassAndProductIdAndIsdeletedFalse(customerNbr: String, assetClass: String, productId: String): Int
 
-    fun findByCustomerNbrAndAssetClassAndProductId(customerNbr: String, assetClass: String, productId: String): List<AssetClassServiceMap>
+    fun findByCustomerNbrAndAssetClassAndProductIdAndIsdeletedFalse(customerNbr: String, assetClass: String, productId: String): List<AssetClassServiceMap>
 
     fun countByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): Int
     @Query("SELECT * FROM asset_class_service_map WHERE customer_nbr = :customerNbr and is_active=true and is_deleted=false", nativeQuery = true)

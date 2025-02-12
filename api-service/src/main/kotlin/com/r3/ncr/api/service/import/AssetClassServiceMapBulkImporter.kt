@@ -186,6 +186,7 @@ class AssetClassServiceMapBulkImporter(
                             var executionStatus = 0
                             var executionSummary = "N/A"
                             var isNewRecord = false
+                            var isMarkedDeletionAndRecordNotExists = false
                             isValidCoverageCode = false
                             var assetClassServiceMap : AssetClassServiceMap? = null
                             try {
@@ -233,6 +234,8 @@ class AssetClassServiceMapBulkImporter(
                                         if(ACTION_RECORD_DELETION == action){
                                             executionSummary = "Row cannot be deleted since it does not exist in database, Timestamp: ${LocalDateTime.now()}"
                                             executionStatus = 0
+                                            isMarkedDeletionAndRecordNotExists =true
+                                            failedCount++
                                         }else{
                                             assetClassServiceMapRepository.save(assetClassServiceMap)
                                             assetIdSet.addAll(getAssetIdsToProcess(assetClassServiceMap))
@@ -287,8 +290,8 @@ class AssetClassServiceMapBulkImporter(
                                             executionStatus = 1
                                         }
                                     }
-
-                                    successCount++
+                                    if(!isMarkedDeletionAndRecordNotExists)
+                                     successCount++
                                 } else {
                                     failedCount++
                                 }
@@ -343,6 +346,7 @@ class AssetClassServiceMapBulkImporter(
             assetClassServiceMapRepository.deleteUnprocessed()
         }*/
         processAssetClassService(isFullUpload, modifiedBy,assetIdSet)
+        logger.info("isFullUpload :$isFullUpload, assetIdSet :$assetIdSet")
 
         // Update assets for auto rule processing
         if(assetIdSet.isNotEmpty()) {
@@ -556,7 +560,8 @@ class AssetClassServiceMapBulkImporter(
             if (customerClassServiceToDelete.isNotEmpty()) {
                 val currentTime = LocalDateTime.now()
 
-                customerClassServiceToDelete.forEach { serviceMap ->
+                //Filter isDeleted=false since for already deleted record automation rule no need to run
+                customerClassServiceToDelete.filter {!it.isdeleted}.forEach { serviceMap ->
                     // Add asset IDs to the set
                     assetIdSet.addAll(getAssetIdsToProcess(serviceMap))
 
