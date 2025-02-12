@@ -135,6 +135,7 @@ const getServices = (i: number) => {
     autoUpdate: true,
     added: true,
     removed: false,
+    recommendedAction: ``,
   };
   return newServices;
 };

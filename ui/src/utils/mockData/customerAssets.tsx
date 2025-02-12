@@ -46,6 +46,7 @@ const parseCSV = async (customerRole: CustomerRole): Promise<AssetType[]> => {
                 autoUpdate: true,
                 added: true,
                 removed: false,
+                recommendedAction: ``,
               };
 
               const site = {
