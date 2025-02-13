@@ -74,6 +74,7 @@ class CustomerMapServiceImpl(
             coverage = paramMap["coverage"],
             customerNbr = paramMap["customerNbr"],
             quoteNbr = paramMap["quoteNbr"],
-            serviceType = paramMap["serviceType"]
+            serviceType = paramMap["serviceType"],
+            isDeleted = if(paramMap["isdeleted"] == null) false; else paramMap["isdeleted"]?.toBoolean()
         )
 }

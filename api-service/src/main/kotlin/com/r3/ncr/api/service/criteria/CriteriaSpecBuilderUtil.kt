@@ -199,6 +199,15 @@ object CriteriaSpecBuilderUtil {
         return Specification { root, _, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
 
+            predicates.add(
+                criteriaBuilder.and(
+                    criteriaBuilder.equal(
+                        root.get<Any>("isdeleted"),
+                        customerMapFilter.isDeleted
+                    )
+                )
+            )
+
             if (!customerMapFilter.assetClass.isNullOrEmpty()) {
                 predicates.add(
                     criteriaBuilder.and(
@@ -249,6 +258,18 @@ object CriteriaSpecBuilderUtil {
                     )
                 )
             }
+
+            if (!customerMapFilter.customerNbr.isNullOrEmpty()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                            root.get<Any>("customerNbr"),
+                            customerMapFilter.customerNbr
+                        )
+                    )
+                )
+            }
+
 
             prepareLikeCriteriaGenerics<AssetClassServiceMap, ServiceType>(
                 primaryAttribute = "serviceId",

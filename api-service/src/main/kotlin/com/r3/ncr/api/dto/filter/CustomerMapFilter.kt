@@ -7,5 +7,6 @@ data class CustomerMapFilter(
     val coverage: String?,
     val customerNbr: String?,
     val quoteNbr: String?,
-    val serviceType: String?
+    val serviceType: String?,
+    val isDeleted: Boolean?
 )
