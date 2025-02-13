@@ -51,7 +51,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const { Search } = Input;
   const { Option } = Select;
   const clientID = sessionStorage.getItem('customer');
-  const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const { auth } = useAuth();
   const navigate = useNavigate();
@@ -245,12 +244,10 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   useEffect(() => {
     if (searchField === 'status') {
       setSearchFieldSub('Select Field');
-      setDisableSearch(true);
       setSearchValue('');
     } else {
       setSearchFieldSub('Select Field');
       setSelectSearchTerms('');
-      setDisableSearch(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchField]);
@@ -297,7 +294,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
               );
             })}
           </Select>
-          <Button
+          {/* <Button
             type="primary"
             size="small"
             className="clear-button"
@@ -313,16 +310,19 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
           >
             Clear Filter
             <CloseCircleOutlined />
-          </Button>
+          </Button> */}
         </>
       )}
     </div>
   );
 
   const clearFilters = () => {
-    setSearchField('Select Field');
     setSearchValue('');
     setFilters('');
+    setSearchField('Select Field');
+    setSearchFieldSub('Select Field');
+    setPage(0);
+    setSize(10);
   };
 
   return (
@@ -334,7 +334,6 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
               addonBefore={selectBefore}
               placeholder="Search"
               value={searchValue}
-              className={`${disableSearch ? 'disabled' : ''}`}
               enterButton="Search"
               onChange={(e) => setSearchValue(e.target.value)}
               size="large"

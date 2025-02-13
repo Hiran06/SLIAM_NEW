@@ -412,13 +412,12 @@ const AssetTable: React.FC<tableDataProps> = ({
     ) {
       setIsSubField(true);
       setSearchFieldSub('Select Field');
-      setDisableSearch(true);
+
       setSearchValue('');
     } else {
       setIsSubField(false);
       setSearchFieldSub('Select Field');
       setSelectSearchTerms('');
-      setDisableSearch(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchField]);
@@ -428,7 +427,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     setSearchFieldSub('Select Field');
     setSearchField('Select Field');
     setSelectSearchTerms('');
-    setDisableSearch(false);
     queryClient.invalidateQueries('assets');
   }, [tableFilter]);
 
@@ -520,7 +518,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           </Select>
         </>
       )}
-      {searchField === 'status' ||
+      {/* {searchField === 'status' ||
       searchField === 'autoUpdated=true' ||
       searchField === 'requireContract=true' ||
       searchField === 'actionRequired=true' ? (
@@ -541,14 +539,17 @@ const AssetTable: React.FC<tableDataProps> = ({
           Clear Filter
           <CloseCircleOutlined />
         </Button>
-      ) : null}
+      ) : null} */}
     </div>
   );
 
   const clearFilters = () => {
-    setSearchField('Select Field');
     setSearchValue('');
     setFilters('');
+    setSearchField('Select Field');
+    setSearchFieldSub('Select Field');
+    setPage(0);
+    setPageSize(10);
   };
 
   return (
@@ -560,8 +561,6 @@ const AssetTable: React.FC<tableDataProps> = ({
               addonBefore={selectBefore}
               placeholder="Search"
               enterButton="Search"
-              className={`${disableSearch ? 'disabled' : ''}`}
-              disabled={disableSearch}
               size="large"
               onSearch={(e) => handleSearch(e)}
               value={searchValue}
