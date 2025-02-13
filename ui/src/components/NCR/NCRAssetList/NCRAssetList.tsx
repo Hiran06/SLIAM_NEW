@@ -21,6 +21,7 @@ import { AssetType } from '../../../models/AssetType';
 import parseCSV from '../../../utils/mockData/customerAssets';
 import './NCRAssetList.scss';
 import { mockAssets } from '../../../utils/mockData/mockAssets';
+import ClearFilter from '../../ClearFilter';
 
 const NCRAssetList = () => {
   interface SearchCriteria {
@@ -41,9 +42,11 @@ const NCRAssetList = () => {
 
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+  const [searchField, setSearchField] = useState('Select Field');
   const [searchCriteria, setSearchCriteria] = useState<SearchCriteria | null>(
     null
   );
+  const [searchValue, setSearchValue] = useState<string>('');
   const [searchError, setSearchError] = useState<boolean>(false);
   const [initialCustomerData, setInitialCustomerData] = useState<AssetType[]>(
     []
@@ -139,6 +142,13 @@ const NCRAssetList = () => {
     } else {
       setFilteredData(initialCustomerData);
     }
+  };
+
+  const clearFilters = () => {
+    setSearchField('Select Field');
+    setSearchValue('');
+    setSearchCriteria(null);
+    setFilteredData(initialCustomerData);
   };
 
   const handlePageChange = (pagination: any) => {
@@ -396,24 +406,27 @@ const NCRAssetList = () => {
       <Card title="Asset List" className="h-full asset-list-card">
         <div>
           <Search
-            placeholder="Search assets"
+            value={searchValue}
             enterButton="Search"
+            onChange={(event) => setSearchValue(event.target.value)}
             onSearch={handleSearch}
             addonBefore={
               <Form.Item style={{ height: 6 }}>
                 <Select
+                  value={searchField}
                   onChange={(value) => {
                     setSearchCriteria({
                       column: value as SearchCriteria['column'],
                       value: '',
                     });
                     setSearchError(false);
+                    setSearchField(value);
                   }}
                   style={{
                     width: 150,
                     border: searchError ? '2px solid red' : '',
                   }}
-                  placeholder="Search by"
+                  placeholder="Search Field"
                 >
                   <Option value="address">Address</Option>
                   <Option value="city">City</Option>
@@ -425,6 +438,9 @@ const NCRAssetList = () => {
                   <Option value="createdAt">Install Date</Option>
                 </Select>
               </Form.Item>
+            }
+            prefix={
+              searchCriteria && <ClearFilter clearFilters={clearFilters} />
             }
           />
           {searchError && (
