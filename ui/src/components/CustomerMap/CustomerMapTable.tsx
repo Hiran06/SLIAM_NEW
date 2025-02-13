@@ -133,7 +133,7 @@ const CustomerMapTable = ({
 
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
-  const [filters, setFilters] = useState('');
+  const [filters, setFilters] = useState('isdeleted=false');
 
   // fetch data
   const { data: customerMap, isLoading } = useQuery(
@@ -503,7 +503,7 @@ const CustomerMapTable = ({
               />
             }
           >
-            {/* <DataFilters setCustomerMapData={setCustomerMapData} /> */}
+            <DataFilters setFilters={setFilters} />
             <div className="search-bar">
               <Search
                 addonBefore={selectBefore}

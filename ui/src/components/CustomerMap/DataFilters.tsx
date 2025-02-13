@@ -1,26 +1,22 @@
-/* import React from 'react';
+import React, { useEffect } from 'react';
 
 import { Button, Space } from 'antd';
 import ButtonGroup from 'antd/lib/button/button-group';
 
-import { type CustomerMapType } from './customer-map';
-
 type DataFiltersProps = {
-  setCustomerMapData: React.Dispatch<React.SetStateAction<CustomerMapType[]>>;
+  setFilters: React.Dispatch<React.SetStateAction<string>>;
 };
 
-const DataFilters = ({ setCustomerMapData }: DataFiltersProps) => {
+const DataFilters = ({ setFilters }: DataFiltersProps) => {
   const [active, setActive] = React.useState(true);
 
   const handleActive = () => {
-    const activeData = customerMap.filter((data) => data.deletedAt === '');
-    setCustomerMapData(activeData);
+    setFilters('isdeleted=false');
     setActive(true);
   };
 
   const handleInActive = () => {
-    const inActiveData = customerMap.filter((data) => data.deletedAt);
-    setCustomerMapData(inActiveData);
+    setFilters('isdeleted=true');
     setActive(false);
   };
 
@@ -51,14 +47,6 @@ const DataFilters = ({ setCustomerMapData }: DataFiltersProps) => {
       </ButtonGroup>
     </Space>
   );
-};
-
-export default DataFilters;
- */
-import React from 'react';
-
-const DataFilters = () => {
-  return <p>hello world</p>;
 };
 
 export default DataFilters;
