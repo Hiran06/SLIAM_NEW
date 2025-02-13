@@ -8,6 +8,7 @@ import com.r3.ncr.api.model.ContractAssets
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.SuggestedEntitlement
 import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
+import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.support.CachingService
 import org.slf4j.Logger
@@ -54,6 +55,13 @@ class AutomationRuleHelperServiceImpl(
         assetMap: MutableMap<String, AssetDataWrapper>
     ) {
         var asset = fetchAsset(assetId)
+
+        // Skip Asset if there are not active entitlements and asset not scanned
+        if(asset.entitlements.none { it.serviceStatus == ServiceStatus.ACTIVE }
+            && !isAssetRecentlyScanned(asset)) {
+            return
+        }
+
         val customerNbr = fetchCustomerNbr(asset)
         val assetClass = fetchAssetClass(asset)
         val existingActiveEntitlements = asset.entitlements
@@ -356,42 +364,40 @@ class AutomationRuleHelperServiceImpl(
         asset: Asset,
         assetClass: String
     ): MutableSet<Entitlement> {
-        return if (isAssetRecentlyScanned(asset)) {
-
-            logger.info("Asset last scanned on: ${asset.lastScannedTimeStamp} : Before days: $assetScannedIntheLastNdays")
-            val slmServices = fetchSLMServices()
-            val updatedMapServices = if (warrantyEntitlements.isNotEmpty()) {
-                assetClassServiceMapList.minus(slmServices.toSet())
-            } else {
-                assetClassServiceMapList
-            }
-
-            val result = processAlternativeContracts(updatedMapServices,
-                asset.id!!,
-                asset.customer!!.customerNbr!!,
-                asset.itemInstance!!,
-                assetClass)
-
-            val entitlements = result.first
-            logger.info("Alternate Contracts linked entitlements ....${entitlements}")
-            val noAvailableContract = assetClassServiceMapList.size != result.first.size
-            logger.info("processUnmappedServices - noAvailableContract $noAvailableContract")
-            asset.noAvailableContract = noAvailableContract
-            if (entitlements.isNotEmpty()) {
-                val updatedContracts = result.second
-                val updatedContractAssets = updatedContracts.map {
-                    val contractAsset = contractAssetsRepository.findContractAssetsByContractId(it).last()
-                    contractAsset.copy(id = null, assetId = null, itemInstanceNbr = null)
-                }.toMutableSet()
-                asset.contractAssets = updatedContractAssets
-            }
-
-            entitlements.addAll(addWarrantyEntitlements(warrantyEntitlements, contracts, assetId))
-            entitlements
+        logger.info("Asset last scanned on: ${asset.lastScannedTimeStamp} : Before days: $assetScannedIntheLastNdays")
+        val slmServices = fetchSLMServices()
+        val updatedMapServices = if (warrantyEntitlements.isNotEmpty()) {
+            assetClassServiceMapList.minus(slmServices.toSet())
         } else {
-            logger.info("Asset last time scan is not qualified as recent scan $assetId")
-            mutableSetOf()
+            assetClassServiceMapList
         }
+
+        val result = processAlternativeContracts(updatedMapServices,
+            asset.id!!,
+            asset.customer!!.customerNbr!!,
+            asset.itemInstance!!,
+            assetClass)
+
+        val entitlements = result.first
+        logger.info("Alternate Contracts linked entitlements ....${entitlements}")
+        val noAvailableContract = assetClassServiceMapList.size != result.first.size
+        logger.info("processUnmappedServices - noAvailableContract $noAvailableContract")
+        asset.noAvailableContract = noAvailableContract
+        if (entitlements.isNotEmpty()) {
+            val updatedContracts = result.second
+            val updatedContractAssets = updatedContracts.map {
+                val contractAsset = contractAssetsRepository.findContractAssetsByContractId(it).last()
+                contractAsset.copy(id = null, assetId = null, itemInstanceNbr = null)
+            }.toMutableSet()
+            asset.contractAssets = updatedContractAssets
+        }
+
+        entitlements.addAll(addWarrantyEntitlements(warrantyEntitlements, contracts, assetId))
+        return entitlements
+//        } else {
+//            logger.info("Asset last time scan is not qualified as recent scan $assetId")
+//            mutableSetOf()
+//        }
     }
 
     /**
