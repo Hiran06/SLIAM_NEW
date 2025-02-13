@@ -259,18 +259,6 @@ object CriteriaSpecBuilderUtil {
                 )
             }
 
-            if (!customerMapFilter.customerNbr.isNullOrEmpty()) {
-                predicates.add(
-                    criteriaBuilder.and(
-                        criteriaBuilder.equal(
-                            root.get<Any>("customerNbr"),
-                            customerMapFilter.customerNbr
-                        )
-                    )
-                )
-            }
-
-
             prepareLikeCriteriaGenerics<AssetClassServiceMap, ServiceType>(
                 primaryAttribute = "serviceId",
                 paramMap = mapOf<String, Any?>(
