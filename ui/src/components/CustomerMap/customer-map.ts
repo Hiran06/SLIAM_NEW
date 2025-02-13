@@ -23,4 +23,5 @@ export type CustomerMapType = {
   updatedAt: string;
   isactive: boolean;
   isdeleted: boolean;
+  [key: string]: string | boolean | number | object;
 };

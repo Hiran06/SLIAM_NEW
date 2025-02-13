@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
-import { DeleteFilled, EditFilled } from '@ant-design/icons';
+import { DeleteFilled, EditFilled, SearchOutlined } from '@ant-design/icons';
 import {
   Button,
   Card,
@@ -8,12 +8,14 @@ import {
   Empty,
   Form,
   Input,
+  InputRef,
   Popconfirm,
   Row,
   Select,
   Space,
   Table,
 } from 'antd';
+import type { ColumnsType, ColumnType } from 'antd/es/table';
 import { useQuery } from 'react-query';
 
 import AuditTrailModal from './AuditTrailModal';
@@ -21,6 +23,7 @@ import { type CustomerMapType } from './customer-map';
 import DataFilters from './DataFilters';
 import CustomerMapService from '../../APIServices/CustomerMapService';
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
+import { generateSearchQuery } from '../../utils/helpers';
 import ClearFilter from '../ClearFilter';
 
 type CustomerMapTableProps = {
@@ -129,6 +132,71 @@ const CardActions = ({
   );
 };
 
+const FilterDropdown = (
+  props: any,
+  dataIndex: string,
+  title: string,
+  setMultipleFilters: React.Dispatch<
+    React.SetStateAction<MultiFilters[] | null>
+  >
+) => {
+  const searchInput = useRef<InputRef>(null);
+
+  const handleOnChange = (e: any) => {
+    const encodedValue = encodeURIComponent(e.target.value.trim());
+
+    setMultipleFilters((prevState) => {
+      if (encodedValue !== '') {
+        return prevState
+          ? [...prevState, { searchKey: dataIndex, searchValue: encodedValue }]
+          : [{ searchKey: dataIndex, searchValue: encodedValue }];
+      }
+      if (encodedValue === '' && prevState) {
+        const updatedFilters = prevState?.filter(
+          (record) => record.searchKey !== dataIndex
+        );
+        return updatedFilters.length > 0 ? updatedFilters : null;
+      }
+      return prevState;
+    });
+  };
+
+  /* const handleReset = () => {
+    const updatedFilters = multipleFilters?.filter(
+      (row) => row.searchKey !== dataIndex
+    );
+    setMultipleFilters((prevState) =>
+      prevState ? [...(updatedFilters ?? [])] : updatedFilters ?? null
+    );
+    handleMultiSearchReset();
+    if (
+      searchInput.current &&
+      searchInput.current &&
+      searchInput.current.input
+    ) {
+      searchInput.current.input.value = '';
+    }
+  }; */
+
+  return (
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
+      <Input
+        ref={searchInput}
+        placeholder={`Search ${title}`}
+        className="my-1 flex"
+        onChange={(e) => handleOnChange(e)}
+        allowClear
+      />
+    </div>
+  );
+};
+
+type MultiFilters = {
+  searchKey: string;
+  searchValue: string;
+};
+
 const CustomerMapTable = ({
   searchFields,
   openNotificationWithIcon,
@@ -151,6 +219,9 @@ const CustomerMapTable = ({
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
   const [filters, setFilters] = useState('');
+  const [multipleFilters, setMultipleFilters] = useState<MultiFilters[] | null>(
+    null
+  );
 
   // fetch data
   const { data: customerMap, isLoading } = useQuery(
@@ -183,6 +254,20 @@ const CustomerMapTable = ({
     setPage(0);
     setPageSize(10);
   };
+
+  const handleMultiSearch = () => {
+    tableRefresh();
+    // const encodedValue = encodeURIComponent(searchInput.trim());
+    multipleFilters && setFilters(generateSearchQuery(multipleFilters));
+  };
+
+  useEffect(() => {
+    if (multipleFilters) {
+      handleMultiSearch();
+    } else {
+      setFilters('');
+    }
+  }, [multipleFilters]);
 
   const handleSearch = (e: any) => {
     tableRefresh();
@@ -299,7 +384,7 @@ const CustomerMapTable = ({
   };
 
   // columns for the table
-  const columns = [
+  const columns: ColumnsType<CustomerMapType> = [
     {
       title: 'Class (First 4 digit of Prod ID)',
       dataIndex: 'assetClass',
@@ -338,6 +423,9 @@ const CustomerMapTable = ({
     {
       title: 'Service ID',
       key: 'serviceId',
+      filterDropdown: (props) =>
+        FilterDropdown(props, 'serviceId', 'Service ID', setMultipleFilters),
+      filterSearch: true,
       render: (record: CustomerMapType) => (
         /* !record.serviceId || updateRecord?.classId === record.classId ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
@@ -392,6 +480,9 @@ const CustomerMapTable = ({
     {
       title: 'Coverage',
       key: 'coverage',
+      filterDropdown: (props) =>
+        FilterDropdown(props, 'coverage', 'Coverage', setMultipleFilters),
+      filterSearch: true,
       render: (record: CustomerMapType) => (
         /* !record.coverage || updateRecord?.classId === record.classId ? (
           <Form.Item style={{ margin: '-5px', width: 110 }}>

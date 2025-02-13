@@ -48,3 +48,15 @@ export const fileDownloadErrorCodes = (errorCode: number) => {
 
   return 'File download failed';
 };
+
+export const generateSearchQuery = (searchFields: any) => {
+  // eslint-disable-next-line prefer-const
+  let searchQuery = '';
+  searchFields.forEach(
+    (element: { searchKey: string; searchValue: string }) => {
+      searchQuery = `${searchQuery}${element.searchKey}=${element.searchValue}&`;
+    }
+  );
+  console.log(searchQuery);
+  return searchQuery;
+};
