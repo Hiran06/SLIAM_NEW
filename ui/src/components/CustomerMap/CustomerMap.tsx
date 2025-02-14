@@ -26,7 +26,7 @@ const CustomerMap = () => {
         <CustomerMapTable
           openNotificationWithIcon={openNotificationWithIcon}
           searchFields={[
-            { id: 'classId', value: 'Class (First 4 digit of Prod ID)' },
+            { id: 'assetClass', value: 'Class (First 4 digit of Prod ID)' },
             { id: 'productId', value: 'Product ID' },
             { id: 'serviceId', value: 'Service ID' },
             { id: 'coverage', value: 'Coverage' },

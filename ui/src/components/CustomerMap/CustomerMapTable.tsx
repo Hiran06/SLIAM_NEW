@@ -520,6 +520,7 @@ const CustomerMapTable = ({
                 placeholder="Search for Class, Product ID, Service ID, Coverage, Customer Number, Quote Number, Service Type"
                 size="large"
                 enterButton="Search"
+                disabled={searchField === 'Select Field'}
                 onSearch={(e) => handleSearch(e)}
                 value={searchValue}
                 prefix={
