@@ -161,11 +161,16 @@ const CustomerMapTable = ({
       </Select>
     </div>
   );
-  const handleSearch = (e: any) => {
+
+  const tableRefresh = () => {
     setPage(0);
     setPageSize(10);
+  };
+
+  const handleSearch = (e: any) => {
+    tableRefresh();
     const encodedValue = encodeURIComponent(e.trim());
-    setFilters(`${searchField}=${encodedValue}`);
+    setFilters((prevState) => `${prevState}&${searchField}=${encodedValue}`);
   };
 
   const handleChange = (pagination: any) => {
@@ -503,7 +508,7 @@ const CustomerMapTable = ({
               />
             }
           >
-            <DataFilters setFilters={setFilters} />
+            <DataFilters setFilters={setFilters} tableRefresh={tableRefresh} />
             <div className="search-bar">
               <Search
                 addonBefore={selectBefore}
