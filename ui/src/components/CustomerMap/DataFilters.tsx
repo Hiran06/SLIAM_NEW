@@ -6,20 +6,27 @@ import ButtonGroup from 'antd/lib/button/button-group';
 type DataFiltersProps = {
   setFilters: React.Dispatch<React.SetStateAction<string>>;
   tableRefresh: () => void;
+  clearFilters: () => void;
 };
 
-const DataFilters = ({ setFilters, tableRefresh }: DataFiltersProps) => {
+const DataFilters = ({
+  setFilters,
+  tableRefresh,
+  clearFilters,
+}: DataFiltersProps) => {
   const [active, setActive] = React.useState(true);
 
   const handleActive = () => {
     tableRefresh();
-    setFilters((prevState) => `${prevState}&isdeleted=false`);
+    clearFilters();
+    setFilters('isdeleted=false');
     setActive(true);
   };
 
   const handleInActive = () => {
     tableRefresh();
-    setFilters((prevState) => `${prevState}&isdeleted=true`);
+    clearFilters();
+    setFilters('isdeleted=true');
     setActive(false);
   };
 

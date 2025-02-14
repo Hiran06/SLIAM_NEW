@@ -487,6 +487,7 @@ const CustomerMapTable = ({
   ];
 
   const clearFilters = () => {
+    tableRefresh();
     setSearchField('Select Field');
     setSearchValue('');
     setFilters('');
@@ -508,7 +509,11 @@ const CustomerMapTable = ({
               />
             }
           >
-            <DataFilters setFilters={setFilters} tableRefresh={tableRefresh} />
+            <DataFilters
+              setFilters={setFilters}
+              tableRefresh={tableRefresh}
+              clearFilters={clearFilters}
+            />
             <div className="search-bar">
               <Search
                 addonBefore={selectBefore}
