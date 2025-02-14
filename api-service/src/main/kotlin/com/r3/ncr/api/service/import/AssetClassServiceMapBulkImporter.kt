@@ -246,18 +246,41 @@ class AssetClassServiceMapBulkImporter(
                                         //Delete (Soft-delete) CMAP record with action='D'
                                         if(ACTION_RECORD_DELETION == action){
                                             logger.info("Record marked for deletion..")
-                                            assetClassServiceMapRepository.save(
+                                            if(assetClassServiceMap.isdeleted){
+                                                executionSummary = "Row cannot be deleted since it does not exist in database, Timestamp: ${LocalDateTime.now()}"
+                                                executionStatus = 0
+                                                isMarkedDeletionAndRecordNotExists =true
+                                                failedCount++
+                                            }else {
+                                                assetClassServiceMapRepository.save(
+                                                    assetClassServiceMap.copy(
+                                                        isdeleted = true,
+                                                        isactive = false,
+                                                        isProcessed = true,
+                                                        updatedAt = LocalDateTime.now(),
+                                                        updatedBy = modifiedBy
+                                                    )
+                                                )
+                                                assetIdSet.addAll(getAssetIdsToProcess(assetClassServiceMap))
+                                                executionSummary = "Record Deleted, Timestamp: ${LocalDateTime.now()}"
+                                                executionStatus = 1
+                                            }
+                                        }
+                                        else if (assetClassServiceMap.isdeleted){
+                                                logger.info("Existing soft-deleted record..")
+                                                assetClassServiceMapRepository.save(
                                                 assetClassServiceMap.copy(
-                                                    isdeleted=true,
-                                                    isactive = false,
+                                                    isdeleted=false,
+                                                    isactive = true,
                                                     isProcessed = true,
                                                     updatedAt = LocalDateTime.now(),
                                                     updatedBy = modifiedBy
                                                 )
                                             )
                                             assetIdSet.addAll(getAssetIdsToProcess(assetClassServiceMap))
-                                            executionSummary = "Record Deleted, Timestamp: ${LocalDateTime.now()}"
+                                            executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
                                             executionStatus = 1
+
                                         }
 
                                         // Skip Duplicate Records
@@ -372,7 +395,7 @@ class AssetClassServiceMapBulkImporter(
 
     private fun findAssetClassServiceMap(
         customerNbr: String, assetClass: String, serviceID: ServiceType?, productId: String): AssetClassServiceMap? {
-        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceIdAndProductIdAndIsdeletedFalse(
+        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndServiceIdAndProductId(
             customerNbr, assetClass, serviceID, productId
         )
     }
@@ -589,4 +612,5 @@ class AssetClassServiceMapBulkImporter(
             updatedBy = modifiedBy
         ))
     }
+
 }

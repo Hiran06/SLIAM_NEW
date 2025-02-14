@@ -14,9 +14,9 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
 
     fun findByCustomerNbrAndAssetClassAndServiceId(customerNbr: String, assetClass: String, serviceId: ServiceType?): AssetClassServiceMap?
 
-    //fun findByCustomerNbrAndAssetClassAndServiceIdAndProductId(customerNbr: String, assetClass: String, serviceId: ServiceType?, productId: String): AssetClassServiceMap?
+    fun findByCustomerNbrAndAssetClassAndServiceIdAndProductId(customerNbr: String, assetClass: String, serviceId: ServiceType?, productId: String): AssetClassServiceMap?
 
-    fun findByCustomerNbrAndAssetClassAndServiceIdAndProductIdAndIsdeletedFalse(customerNbr: String, assetClass: String, serviceId: ServiceType?, productId: String): AssetClassServiceMap?
+    //fun findByCustomerNbrAndAssetClassAndServiceIdAndProductIdAndIsdeletedFalse(customerNbr: String, assetClass: String, serviceId: ServiceType?, productId: String): AssetClassServiceMap?
 
     fun findByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): List<AssetClassServiceMap>?
 
