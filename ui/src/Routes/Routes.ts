@@ -31,3 +31,5 @@ export const CLIENT_USER_PROFILE = 'profile';
 export const SINGLE_CLIENT_ASSETS = 'assets/:id';
 export const SITES = 'sites';
 export const SINGLE_SITE = 'sites/:id';
+
+export const CUSTOMER_MAP = 'customer-map';

@@ -50,7 +50,8 @@ class AssetGeotagScanBulkImporter(
         modifiedBy: String,
         importFile: File,
         summaryFile: File,
-        fileId: String
+        fileId: String,
+        isFullUpload: Boolean
     ): ImportExecutionResponse {
         var successCount = 0
         var failedCount = 0

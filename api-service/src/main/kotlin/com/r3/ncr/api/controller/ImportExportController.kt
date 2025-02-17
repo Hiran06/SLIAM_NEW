@@ -138,11 +138,15 @@ open class ImportExportController(
     @PostMapping("/import/asset-class-service-mapping")
     open fun uploadAssetClassServiceMappingFile(
         principal: Principal,
-        @RequestParam("file") file: MultipartFile
+        @RequestParam("file") file: MultipartFile,
+        @RequestParam("isFullUpload") isFullUpload: Boolean =false
     ): ResponseEntity<Any> {
-        logger.info("AssetClass-Service Mapping import endpoint called. User has requested to upload file: $file.name")
+        logger.info("AssetClass-Service Mapping import endpoint called. User has requested to upload file: $file.name, isFullUpload:$isFullUpload")
         return try {
-            executeImport(principal, FileType.AssetClassServiceMap, file)
+            val paramMap: MutableMap<String, Any> = mutableMapOf(
+                "isFullUpload" to isFullUpload
+            )
+            executeImport(principal, FileType.AssetClassServiceMap, file,paramMap)
         } catch (e: Exception) {
             e.printStackTrace()
             return ResponseEntity(
@@ -413,6 +417,9 @@ open class ImportExportController(
     }
 
     private fun executeImport(principal: Principal, importType: FileType, file: MultipartFile): ResponseEntity<Any> {
+        return executeImport(principal,importType,file,mutableMapOf())
+    }
+    private fun executeImport(principal: Principal, importType: FileType, file: MultipartFile,paramMap: MutableMap<String, Any>): ResponseEntity<Any> {
 
         if ("text/csv" != file.contentType) {
             return ResponseEntity(
@@ -469,6 +476,12 @@ open class ImportExportController(
         val summaryFilePath = FilenameUtils.concat(persistImportFile.parent, summaryFileName)
         File(summaryFilePath).createNewFile()
 
+        val isFullUpload = if (paramMap.isNotEmpty()) {
+            paramMap["isFullUpload"] as? Boolean ?: false
+        }else {
+            false
+        }
+        logger.info("FileType : $importType, isFullUpload:$isFullUpload")
         val saveFile = fileUploadLogService.saveFile(
             FileUploadLog(
                 fileLocation = fileStorageLocation.toString(),
@@ -478,7 +491,8 @@ open class ImportExportController(
                 summaryFile = summaryFileName,
                 uploadedBy = principal.loginId(),
                 progressStatus = FileUploadStatus.FilePersisted,
-                action = FileImpexAction.UPLOAD
+                action = FileImpexAction.UPLOAD,
+                isFullUpload = isFullUpload
             )
         )
         logger.info("File[$importType] persisted successfully. LogId: " + saveFile.id)

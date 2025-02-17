@@ -11,6 +11,7 @@ export const SliamUploaderConstants = {
     { id: 'Completed', value: 'Completed' },
     { id: 'Aborted', value: 'Aborted' },
     { id: 'Paused', value: 'Paused' },
+    { id: 'Failed', value: 'Failed' },
   ],
   TYPE_DROPDOWNS: [
     { id: 'ServiceCoverage', value: 'Coverage Map' },

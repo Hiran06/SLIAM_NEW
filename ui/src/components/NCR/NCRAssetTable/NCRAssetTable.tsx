@@ -1,13 +1,9 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
-  DollarCircleOutlined,
-  FileDoneOutlined,
   CloseCircleOutlined,
   ExclamationCircleOutlined,
-  StopOutlined,
-  WarningOutlined,
 } from '@ant-design/icons/lib/icons';
 import {
   Button,
@@ -36,6 +32,7 @@ import { ContractType } from '../../../models/ContractType';
 import { convertDate } from '../../../utils/ConvertDate';
 import AssetActions from '../../AssetActions/AssetActions';
 import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
+import ClearFilter from '../../ClearFilter';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -415,13 +412,12 @@ const AssetTable: React.FC<tableDataProps> = ({
     ) {
       setIsSubField(true);
       setSearchFieldSub('Select Field');
-      setDisableSearch(true);
+
       setSearchValue('');
     } else {
       setIsSubField(false);
       setSearchFieldSub('Select Field');
       setSelectSearchTerms('');
-      setDisableSearch(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchField]);
@@ -431,7 +427,6 @@ const AssetTable: React.FC<tableDataProps> = ({
     setSearchFieldSub('Select Field');
     setSearchField('Select Field');
     setSelectSearchTerms('');
-    setDisableSearch(false);
     queryClient.invalidateQueries('assets');
   }, [tableFilter]);
 
@@ -523,7 +518,7 @@ const AssetTable: React.FC<tableDataProps> = ({
           </Select>
         </>
       )}
-      {searchField === 'status' ||
+      {/* {searchField === 'status' ||
       searchField === 'autoUpdated=true' ||
       searchField === 'requireContract=true' ||
       searchField === 'actionRequired=true' ? (
@@ -544,9 +539,18 @@ const AssetTable: React.FC<tableDataProps> = ({
           Clear Filter
           <CloseCircleOutlined />
         </Button>
-      ) : null}
+      ) : null} */}
     </div>
   );
+
+  const clearFilters = () => {
+    setSearchValue('');
+    setFilters('');
+    setSearchField('Select Field');
+    setSearchFieldSub('Select Field');
+    setPage(0);
+    setPageSize(10);
+  };
 
   return (
     <Row>
@@ -557,16 +561,17 @@ const AssetTable: React.FC<tableDataProps> = ({
               addonBefore={selectBefore}
               placeholder="Search"
               enterButton="Search"
-              className={`${disableSearch ? 'disabled' : ''}`}
-              disabled={disableSearch}
               size="large"
-              allowClear
               onSearch={(e) => handleSearch(e)}
               value={searchValue}
+              prefix={
+                searchField !== 'Select Field' && (
+                  <ClearFilter clearFilters={clearFilters} />
+                )
+              }
               onChange={(e) => setSearchValue(e.target.value)}
             />
           </div>
-          <br />
           <Table
             columns={
               columnParams || isCustomer
@@ -580,6 +585,7 @@ const AssetTable: React.FC<tableDataProps> = ({
             locale={{
               emptyText: <Empty description="No assets" />,
             }}
+            className="mt-8"
             pagination={{
               defaultPageSize: 10,
               current: page + 1,

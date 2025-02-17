@@ -151,6 +151,7 @@ class AssetController(
             if (isCustomerUser()) {
                 paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
             }
+            paramMap["isdeleted"] = "false"
             val assetClassServices = assetService.listAssetClassServices(paramMap, pageable)
 
             ResponseEntity(assetClassServices, HttpStatus.OK)

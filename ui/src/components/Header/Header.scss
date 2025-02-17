@@ -34,7 +34,7 @@
       justify-content: space-between;
       .ant-menu {
         a {
-          @apply text-ncr-brand-dark-teal
+          @apply text-ncr-brand-dark-teal;
         }
         &.main-nav {
           background: transparent;
@@ -45,7 +45,7 @@
           margin: 0;
           padding: 0;
           line-height: 2rem;
-          width: 600px;
+          width: 715px;
           a {
             &.active {
               &::after {
