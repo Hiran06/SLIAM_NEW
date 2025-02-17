@@ -119,6 +119,7 @@ const CustomerMapTable = ({
   openNotificationWithIcon,
 }: CustomerMapTableProps) => {
   const [auditTrail, setAuditTrail] = useState(false);
+  const [isDeleted, setIsDeleted] = useState('false');
 
   const [newRecord, setNewRecord] = useState<CustomerMapType>(null!);
   const [updateRecord, setUpdateRecord] = useState<CustomerMapType>(null!);
@@ -137,8 +138,8 @@ const CustomerMapTable = ({
 
   // fetch data
   const { data: customerMap, isLoading } = useQuery(
-    ['contracts', page, pageSize, filters],
-    () => CustomerMapService.getCustomerMap(page, pageSize, filters)
+    ['contracts', page, pageSize, isDeleted, filters],
+    () => CustomerMapService.getCustomerMap(page, pageSize, isDeleted, filters)
   );
 
   const selectBefore = (
@@ -510,9 +511,9 @@ const CustomerMapTable = ({
             }
           >
             <DataFilters
-              setFilters={setFilters}
               tableRefresh={tableRefresh}
               clearFilters={clearFilters}
+              setIsDeleted={setIsDeleted}
             />
             <div className="search-bar">
               <Search
