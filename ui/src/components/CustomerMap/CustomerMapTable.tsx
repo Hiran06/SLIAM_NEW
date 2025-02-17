@@ -170,7 +170,7 @@ const CustomerMapTable = ({
   const handleSearch = (e: any) => {
     tableRefresh();
     const encodedValue = encodeURIComponent(e.trim());
-    setFilters((prevState) => `${prevState}&${searchField}=${encodedValue}`);
+    setFilters(`${searchField}=${encodedValue}`);
   };
 
   const handleChange = (pagination: any) => {
