@@ -6,5 +6,8 @@
         <addColumn tableName="ASSET_SERVICES_RAW">
             <column name="IS_PROCESSED" type="BOOLEAN" defaultValueBoolean="true" />
         </addColumn>
+        <addColumn tableName="ASSET_SERVICES_RAW">
+            <column name="ANNUAL_RATE" type="VARCHAR2(20)" />
+        </addColumn>
     </changeSet>
 </databaseChangeLog>

@@ -43,7 +43,8 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
             FileType.service_contract,
             FileType.AssetClassServiceMap,
             FileType.ServiceCoverage,
-            FileType.ServiceType
+            FileType.ServiceType,
+            FileType.PIDMaster
         )
         return fileUploadLogRepository.findLatestUploadsForEachFileType(fileTypes)
     }

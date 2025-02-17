@@ -86,15 +86,6 @@ open class MacTerminateBulkExporterImpl(
                     )
                     pageResult.states.forEach { stateRef ->
                         val removedServices = stateRef.state.data.removedServices.toMutableSet();
-                        if(stateRef.state.data.autoMoved) {
-                            val allCfsServices =
-                                assetServicesRawRepository.findByItemInstance(stateRef.state.data.itemInstanceNbr)
-                            val cfsServices = allCfsServices.filter {
-                                it.serviceStatus == ServiceStatus.ACTIVE
-                            }
-                                .mapNotNull { it.serviceNbr }
-                            removedServices.addAll(cfsServices)
-                        }
                         if (removedServices.isNotEmpty()) {
                             val assetState = stateRef.state.data
                             removedServices.forEach {serviceNbr ->
@@ -115,7 +106,7 @@ open class MacTerminateBulkExporterImpl(
                                         "", // Suspend Credits
                                         assetServicesRawData?.serviceLineNbr ?: "", // Service Line Number
                                         assetServicesRawData?.serviceNbr ?: "", // Service Name
-                                        assetServicesRawData?.ncrSiteId ?: "", // Site Number
+                                        if(assetState.autoMoved) assetState.previousSiteNbr else assetState.siteId ?: "", // Site Number
                                         assetServicesRawData?.sublineNbr ?: "", // Subline Number
                                         "N", // Covered Site
                                         assetServicesRawData?.productId ?: "", // Product ID

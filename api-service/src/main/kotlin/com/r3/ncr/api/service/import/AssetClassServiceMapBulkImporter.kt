@@ -7,11 +7,9 @@ import com.r3.ncr.api.extensions.StringValidity
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.AssetClassServiceMap
+import com.r3.ncr.api.model.PIDMaster
 import com.r3.ncr.api.model.ServiceType
-import com.r3.ncr.api.repository.AssetClassServiceMapRepository
-import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.ServiceCoverageRepository
-import com.r3.ncr.api.repository.ServiceTypeRepository
+import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.import.AssetClassServiceMapBulkImporter.AssetClassServiceMapHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import org.apache.commons.csv.CSVFormat
@@ -32,7 +30,8 @@ class AssetClassServiceMapBulkImporter(
     private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
     private val assetRepository: AssetRepository,
     private val coverageRepository: ServiceCoverageRepository,
-    private val serviceTypeRepository: ServiceTypeRepository
+    private val serviceTypeRepository: ServiceTypeRepository,
+    private val pidMasterRepository: PIDMasterRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -42,6 +41,7 @@ class AssetClassServiceMapBulkImporter(
 
     private var coverageSet = mutableSetOf<String>()
     private var serviceSet = mutableMapOf<String, ServiceType>()
+    private var pidSet = mutableMapOf<String, PIDMaster>()
 
     private var isValidCoverageCode = false
 
@@ -65,6 +65,7 @@ class AssetClassServiceMapBulkImporter(
         val startTimeStamp = LocalDateTime.now()
 
         serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()
+        pidSet = pidMasterRepository.findAll().associateBy({ it.productId!! }, { it }).toMutableMap()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -145,6 +146,7 @@ class AssetClassServiceMapBulkImporter(
 
         coverageSet.clear()
         serviceSet.clear()
+        pidSet.clear()
         return ImportExecutionResponse(
             FileUploadStatus.Completed,
             successCount,
@@ -165,6 +167,7 @@ class AssetClassServiceMapBulkImporter(
 
         assetClassServiceMapRepository.updateProcessedStatus(false)
         serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()
+        pidSet = pidMasterRepository.findAll().associateBy({ it.productId!! }, { it }).toMutableMap()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -317,6 +320,7 @@ class AssetClassServiceMapBulkImporter(
 
         coverageSet.clear()
         serviceSet.clear()
+        pidSet.clear()
         return ImportExecutionResponse(
             FileUploadStatus.Completed,
             successCount,
@@ -398,7 +402,8 @@ class AssetClassServiceMapBulkImporter(
                     fieldName = "Product Id",
                     maxLen = ProductIdValidation.maxLength,
                     minLen = ProductIdValidation.minLength
-                ), csvRecord.get(ServiceID).validate(
+                ), validateProductID(csvRecord),
+                csvRecord.get(ServiceID).validate(
                     fieldName = "ServiceID",
                     mandatory = true,
                     maxLen = ServiceNbrValidation.maxLength,
@@ -477,6 +482,16 @@ class AssetClassServiceMapBulkImporter(
             return StringValidity(true,"")
         }else{
             return StringValidity(false," # Service ID $serviceId not found.")
+        }
+    }
+
+    private fun validateProductID(csvRecord: CSVRecord): StringValidity {
+        val productId = csvRecord.get(ProductId)
+
+        if(productId.trim().isBlank() || pidSet.contains(productId)){
+            return StringValidity(true,"")
+        }else{
+            return StringValidity(false," # ProductId ID $productId not found.")
         }
     }
 

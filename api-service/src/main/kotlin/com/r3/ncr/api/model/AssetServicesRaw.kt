@@ -64,8 +64,11 @@ data class AssetServicesRaw(
     @Column(name = "updated_at")
     val updatedAt: LocalDateTime = LocalDateTime.now(),
 
+    @Column(name = "annual_rate")
+    val annualRate: String? = null,
+
     @Column(name = "quote_nbr")
-     var quoteNbr: String?,
+    var quoteNbr: String?,
 
     @Column(name = "is_processed")
     val isProcessed: Boolean = true

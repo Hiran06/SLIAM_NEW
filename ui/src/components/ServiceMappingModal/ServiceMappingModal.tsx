@@ -13,6 +13,7 @@ interface ServiceMappingModalProps {
   mappingModal: boolean;
   assetClass: string;
   customerNbr: string;
+  productId: string;
 }
 
 type ServiceMapping = {
@@ -31,21 +32,22 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
   mappingModal,
   assetClass,
   customerNbr,
+  productId,
 }) => {
   const {
     data: serviceMapping,
     isLoading: isLoadingServiceMapping,
     refetch,
-  } = useQuery(['serviceMapping', customerNbr, assetClass], () =>
-    AssetService.getAssetServiceMapping(assetClass, customerNbr!)
+  } = useQuery(['serviceMapping', customerNbr, assetClass, productId], () =>
+    AssetService.getAssetServiceMapping(assetClass, customerNbr!, productId!)
   );
 
   const columns: ColumnsType<ServiceMappingType> = [
-    {
+    /* {
       title: 'Asset Class',
       dataIndex: 'assetClass',
       key: 'assetClass',
-    },
+    }, */
     {
       title: 'Service ID',
       dataIndex: 'serviceId',
@@ -54,26 +56,28 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
         return <span>{service.serviceNbr}</span>;
       },
     },
-
-    {
-      title: 'Annual Rate',
-      dataIndex: 'annualRate',
-      key: 'annualRate',
-      render: (text) => {
-        return <span>{text ? `$${text}` : ''}</span>;
-      },
-    },
-    {
-      title: 'Coverage',
-      dataIndex: 'coverage',
-      key: 'coverage',
-    },
     {
       title: 'Service description',
       dataIndex: 'serviceDescription',
       key: 'serviceDescription',
     },
     {
+      title: 'Annual Rate',
+      dataIndex: 'annualRate',
+      key: 'annualRate',
+      align: 'right',
+      render: (text) => {
+        return <span>{text ? `${text}` : ''}</span>;
+      },
+    },
+    {
+      title: 'Coverage',
+      dataIndex: 'coverage',
+      key: 'coverage',
+      align: 'right',
+    },
+
+    /* {
       title: 'Status',
       dataIndex: 'isactive',
       key: 'isactive',
@@ -84,12 +88,12 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
           </Tag>
         );
       },
-    },
+    }, */
   ];
 
   return (
     <Modal
-      title="Entitlement Mapping"
+      title="Asset Entitlement Mapping"
       open={mappingModal}
       onCancel={() => setMappingModal(false)}
       destroyOnClose

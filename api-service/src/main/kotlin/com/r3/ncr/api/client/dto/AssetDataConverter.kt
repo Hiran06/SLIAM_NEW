@@ -35,8 +35,10 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         evolvedBy = updatedBy
     )
 
-fun AssetState.toAssetDto(): AssetDto =
-    AssetDto(
+fun AssetState.toAssetDto(inactiveSuggestions: List<String> = emptyList()): AssetDto {
+    val addedServicesInView = addedServices - inactiveSuggestions
+    val removedServicesInView = removedServices - inactiveSuggestions
+    return AssetDto(
         id = assetId.toString(),
         itemInstance = itemInstanceNbr,
         manufacturer = null,
@@ -55,24 +57,24 @@ fun AssetState.toAssetDto(): AssetDto =
             EntitlementDto(
                 serviceNbr = it,
                 autoUpdate = autoUpdated,
-                added = addedServices.contains(it),
-                removed = removedServices.contains(it)
+                added = addedServicesInView.contains(it),
+                removed = removedServicesInView.contains(it)
             )
-        } +  addedServices.map{
+        } + addedServicesInView.map {
             EntitlementDto(
                 serviceNbr = it,
                 autoUpdate = autoUpdated,
                 recommendedAction = RecommendedEntitlementAction.ADD.toString()
             )
-        } + removedServices.map{
+        } + removedServicesInView.map {
             EntitlementDto(
                 serviceNbr = it,
                 autoUpdate = autoUpdated,
                 recommendedAction = RecommendedEntitlementAction.REMOVE.toString()
             )
         },
-        addedServices = addedServices,
-        removedServices = removedServices,
+        addedServices = addedServicesInView,
+        removedServices = removedServicesInView,
         contracts = contracts.map { ContractDto(contractNbr = it.contractNbr, contractModifier = it.contractModifier) },
         autoMoved = autoMoved,
         autoUpdated = autoUpdated,
@@ -90,6 +92,7 @@ fun AssetState.toAssetDto(): AssetDto =
         scanLongitude = scanLongitude,
         updatedBy = evolvedBy
     )
+}
 
 fun AssetState.toAssetHistoryDto(historyStateId: String? = null, siteDto: SiteDto? = null, previousSite: SiteDto? = null): AssetHistoryDto =
     AssetHistoryDto(

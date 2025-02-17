@@ -92,9 +92,13 @@ export default class AssetService {
     });
   }
 
-  static async getAssetServiceMapping(assetClass?: string, id?: string) {
+  static async getAssetServiceMapping(
+    assetClass?: string,
+    id?: string,
+    productId?: string
+  ) {
     return axiosPrivate({
-      url: `/assets/asset-class-services-map?customerNbr=${id}&assetClass=${assetClass}`,
+      url: `/assets/asset-class-services-map?customerNbr=${id}&assetClass=${assetClass}&productId=${productId}`,
       method: 'GET',
     });
   }

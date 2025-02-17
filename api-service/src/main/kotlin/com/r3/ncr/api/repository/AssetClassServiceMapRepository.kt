@@ -18,6 +18,10 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
 
     fun findByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): List<AssetClassServiceMap>?
 
+    fun countByCustomerNbrAndAssetClassAndProductId(customerNbr: String, assetClass: String, productId: String): Int
+
+    fun findByCustomerNbrAndAssetClassAndProductId(customerNbr: String, assetClass: String, productId: String): List<AssetClassServiceMap>
+
     fun countByCustomerNbrAndAssetClass(customerNbr: String, assetClass: String): Int
 
     fun findByCustomerNbr(customerNbr: String): List<AssetClassServiceMap>
@@ -39,6 +43,9 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
 
     @Query("select distinct st.service_nbr  from asset_class_service_map asm, service_types st where st.id = asm.SERVICE_ID and is_deleted = false", nativeQuery = true)
     fun findUniqueServices(): List<String>
+
+    @Query("select distinct asm.product_id  from asset_class_service_map asm", nativeQuery = true)
+    fun findUniquePID(): List<String>
 
 }
 

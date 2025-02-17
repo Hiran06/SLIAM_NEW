@@ -54,6 +54,9 @@ data class SuggestedEntitlement(
     @Column(name = "is_active")
     val isactive: Boolean = true,
 
+    @Column(name ="active_in_view")
+    val activeInView: Boolean = true,
+
     @Column(name = "termination_date")
     val terminationDate: LocalDate? = null,
 
@@ -75,6 +78,7 @@ data class SuggestedEntitlement(
         other as SuggestedEntitlement
 
         if (serviceNbr != other.serviceNbr) return false
+        if (recommendedAction != other.recommendedAction) return false
         return true
     }
 

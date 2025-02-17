@@ -112,6 +112,7 @@ open class McnExtractBulkImporter(
                                 val subLineServiceOrderID = csvRecord.get(SubLineServiceOrderID)
                                 val subLineNameProductId = csvRecord.get(SubLineNameProductId)
                                 val serviceNameNbr = csvRecord.get(ServiceNameNbr)
+                                val annualRate = csvRecord.get(SubLineUnitPrice)
 
                                 val contractRecord = ContractRecord(
                                     contractNbr = contractNbr,
@@ -209,10 +210,10 @@ open class McnExtractBulkImporter(
 
                                     var assetServicesRawData = if (assetServicesData != null) {
                                         contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr, serviceStatus =entitlementStatus,
-                                            isProcessed = true)
+                                            isProcessed = true, annualRate = annualRate)
                                     } else {
                                         contractRecord.toAssetServicesRawModel(id = UUID.randomUUID().toString(), quoteNbr = quoteNbr, serviceStatus = entitlementStatus,
-                                            isProcessed = true)
+                                            isProcessed = true, annualRate = annualRate)
                                     }
                                     assetServicesRawRepository.save(assetServicesRawData)
 

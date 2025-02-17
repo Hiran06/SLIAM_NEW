@@ -50,7 +50,7 @@ interface AssetService {
 
     fun manageUpdateFrozenFlag(assetId: String, frozenStatus: Boolean)
 
-    fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap>
+    fun listAssetClassServices(paramMap: MutableMap<String, String>, pageable: Pageable): List<AssetClassServiceMap>
 
     fun getConsolidatedServicesByAssetItemInstances(itemInstances: List<String>): List<String>
 
@@ -113,7 +113,10 @@ open class AssetServiceImpl(
 
         val flowResult = flow.returnValue.getOrThrow()
         return if (flowResult.code == StatusCode.SUCCESS.code && flowResult.result != null) {
-            val assetDto = flowResult.result!!.toAssetDto()
+            val inactiveSuggestionForView =  suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).filter { !it.activeInView }.mapNotNull {
+                it.serviceNbr
+            }
+            val assetDto = flowResult.result!!.toAssetDto(inactiveSuggestionForView)
             val site = flowResult.result!!.siteId?.let { siteId ->
                 siteRepository.findByNcrSiteId(siteId)
             }
@@ -431,12 +434,23 @@ open class AssetServiceImpl(
         assetRepository.updateFrozenStatus(assetId, frozenStatus)
     }
 
-    override fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap> {
-        return assetClassServiceMapRepository.findAll(
-            CriteriaSpecBuilderUtil.buildAssetClassServiceSpecification(
-                paramMap
-            ), pageable
-        )
+    override fun listAssetClassServices(paramMap: MutableMap<String, String>, pageable: Pageable): List<AssetClassServiceMap> {
+        val productId =
+            if(paramMap["productId"].isNullOrEmpty()){
+                ""
+            }else{
+                val count = assetClassServiceMapRepository.countByCustomerNbrAndAssetClassAndProductId(
+                    paramMap["customerNbr"]!!, paramMap["assetClass"]!!, paramMap["productId"]!!
+                )
+                if(count==0){
+                    ""
+                }else{
+                    paramMap["productId"]
+                }
+            }
+        paramMap["productId"] = productId!!;
+
+        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndProductId(paramMap["customerNbr"]!!,paramMap["assetClass"]!!, paramMap["productId"]!!)
     }
 
     override fun getConsolidatedServicesByAssetItemInstances(itemInstances: List<String>): List<String> {
@@ -780,12 +794,23 @@ class StubAssetService(
         assetRepository.updateFrozenStatus(assetId, frozenStatus)
     }
 
-    override fun listAssetClassServices(paramMap: Map<String, String>, pageable: Pageable): Page<AssetClassServiceMap> {
-        return assetClassServiceMapRepository.findAll(
-            CriteriaSpecBuilderUtil.buildAssetClassServiceSpecification(
-                paramMap
-            ), pageable
-        )
+    override fun listAssetClassServices(paramMap: MutableMap<String, String>, pageable: Pageable): List<AssetClassServiceMap> {
+        val productId =
+            if(paramMap["productId"].isNullOrEmpty()){
+                ""
+            }else{
+                val count = assetClassServiceMapRepository.countByCustomerNbrAndAssetClassAndProductId(
+                    paramMap["customerNbr"]!!, paramMap["assetClass"]!!, paramMap["productId"]!!
+                )
+                if(count==0){
+                    ""
+                }else{
+                    paramMap["productId"]
+                }
+            }
+        paramMap["productId"] = productId!!;
+
+        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndProductId(paramMap["customerNbr"]!!,paramMap["assetClass"]!!, paramMap["productId"]!!)
     }
 
     override fun getConsolidatedServicesByAssetItemInstances(itemInstances: List<String>): List<String> {

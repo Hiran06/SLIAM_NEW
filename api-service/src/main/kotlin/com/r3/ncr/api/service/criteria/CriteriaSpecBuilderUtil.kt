@@ -346,28 +346,4 @@ object CriteriaSpecBuilderUtil {
         )
     }
 
-    fun buildAssetClassServiceSpecification(paramMap: Map<String, String>): Specification<AssetClassServiceMap?> {
-        return Specification { root, _, criteriaBuilder ->
-            val predicates = mutableListOf<Predicate>()
-
-            val stringFields = arrayOf("customerNbr", "assetClass")
-            val normalizedMap = paramMap.entries.associate {
-                if (!it.value.isNullOrBlank()) {
-                    it.key to when (it.key) {
-                        in stringFields -> it.value
-                        else -> null
-                    }
-                } else "" to null
-            }
-
-            prepareCriteria(
-                paramMap = normalizedMap,
-                root = root,
-                predicates = predicates,
-                criteriaBuilder = criteriaBuilder
-            )
-            criteriaBuilder.and(*predicates.toTypedArray())
-        }
-    }
-
 }

@@ -1,0 +1,44 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="Ashutosh Meher" id="pid_master">
+        <createTable tableName="pid_master">
+
+            <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+
+            <column name="pid" type="VARCHAR2(30)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="description" type="VARCHAR2(256)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="bucket" type="VARCHAR2(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_by" type="VARCHAR2(36)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="updated_by" type="VARCHAR2(36)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="IS_PROCESSED" type="BOOLEAN" defaultValueBoolean="true" />
+
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

@@ -252,6 +252,7 @@ open class AutomationRuleBase(
      * @param currentActiveEntitlements (current CFS entitlements)
      */
     protected fun constructSuggestedEntitlements(
+        assetClassServiceMapList: List<String>,
         updatedEntitlements: Set<Entitlement>,
         currentActiveEntitlements: MutableSet<Entitlement>,
         warrantyEntitlements:List<Entitlement>,
@@ -280,6 +281,9 @@ open class AutomationRuleBase(
         logger.info("Services to remove: $servicesToRemove")
         addSuggestedEntitlementsToRemove(currentActiveEntitlements, servicesToRemove, suggestedEntitlements)
 
+        // Add Suggestions for Auto-moved Asset
+        addSuggestedEntitlementForAutoMoved(asset.autoMoved, suggestedEntitlements, assetClassServiceMapList, asset.entitlements.toList(), warrantyEntitlements)
+        
         logger.info("Suggested Entitlements excluding NAC Services: ${suggestedEntitlements.mapNotNull { it.serviceNbr }}}")
 
         //Derive NAC Customer MAP services & add to suggested Entitlements
@@ -376,6 +380,26 @@ open class AutomationRuleBase(
     ) {
         currentActiveEntitlements.filter { it.serviceNbr in servicesToRemove }
             .mapTo(suggestedEntitlements) { it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE, false) }
+    }
+
+    private fun addSuggestedEntitlementForAutoMoved(
+        autoMoved: Boolean,
+        suggestedEntitlements: MutableSet<SuggestedEntitlement>,
+        assetClassServiceMapList: List<String>,
+        currentEntitlements: List<Entitlement>,
+        warrantyEntitlements: List<Entitlement>
+    ){
+        if(!autoMoved) return
+
+        val mappedEntitlements = currentEntitlements.filter {
+            it.isactive && !it.serviceNbr.isNullOrBlank()  && assetClassServiceMapList.contains(it.serviceNbr)
+        }
+
+        mappedEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD, false, false)}
+        mappedEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE, false, false)}
+        warrantyEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.ADD, false, false)}
+        warrantyEntitlements.mapTo(suggestedEntitlements) {it.toSuggestedEntitlement(RecommendedEntitlementAction.REMOVE, false, false)}
+
     }
 
 }

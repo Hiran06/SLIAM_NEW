@@ -33,6 +33,10 @@
                 <constraints nullable="true"/>
             </column>
 
+            <column name="ACTIVE_IN_VIEW" type="BOOLEAN" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+
             <column name="CREATED_AT" type="TIMESTAMP">
                 <constraints nullable="false"/>
             </column>

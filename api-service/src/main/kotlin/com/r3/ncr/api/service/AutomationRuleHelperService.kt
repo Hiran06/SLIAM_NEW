@@ -78,7 +78,7 @@ class AutomationRuleHelperServiceImpl(
         logUpdatedEntitlements(existingActiveEntitlements, asset.suggestedEntitlements, updatedEntitlements, asset)
 
         //Derive Suggested Entitlements
-        val suggestedEntitlements =  constructSuggestedEntitlements(updatedEntitlements, existingActiveEntitlements,warrantyEntitlements,asset,assetId)
+        val suggestedEntitlements =  constructSuggestedEntitlements(assetClassServiceMapList, updatedEntitlements, existingActiveEntitlements, warrantyEntitlements,asset,assetId)
         //Delete old suggested entitlements (iactive=false)
         if (asset.suggestedEntitlements.isNotEmpty()) {
             suggestedEntitlementRepository.deleteAssetSuggestedEntitlements(assetId)
@@ -100,7 +100,7 @@ class AutomationRuleHelperServiceImpl(
             suggestedEntitlements = suggestedEntitlements, // Persist Suggested entitlements in new recommended_entitlements table
             suggestedServicesToAdd = suggestedServicesToAdd, //mapped to 'addedServices' column in on-ledger table asset_states
             suggestedServicesToRemove = suggestedServicesToRemove //mapped to 'removedServices' column in on-ledger table asset_states
-            )
+        )
 
         assetMap[asset.itemInstance!!] =
             AssetDataWrapper(asset = asset, isServiceUpdate = true, isContractUpdate = true)
@@ -308,7 +308,7 @@ class AutomationRuleHelperServiceImpl(
             assetClassServiceMapList
         }
 
-        val existingContractAssets = gatherContractAssets(mappedServices, contracts, assetId)
+        val existingContractAssets = gatherContractAssets(mappedServices, contracts, assetId, warrantyEntitlements.mapNotNull { it.serviceNbr })
         val storeExisting = asset.entitlements.filter { mappedServices.contains(it.serviceNbr) }
         val remainingServices = updatedCustomerMap.minus(mappedServices)
 
@@ -416,10 +416,12 @@ class AutomationRuleHelperServiceImpl(
     private fun gatherContractAssets(
         mappedServices: Set<String>,
         contracts: List<ContractDto>,
-        assetId: String
+        assetId: String,
+        warrantyServices: List<String> = emptyList()
     ): MutableList<ContractAssets> {
         val existingContractAssets = mutableListOf<ContractAssets>()
-        mappedServices.forEach { serviceNbr ->
+        val allServices = mappedServices + warrantyServices
+        allServices.forEach { serviceNbr ->
             contracts.forEach { contract ->
                 val contractServices = contract.services.filter { it.serviceNbr == serviceNbr }
                 if (contractServices.isNotEmpty()) {

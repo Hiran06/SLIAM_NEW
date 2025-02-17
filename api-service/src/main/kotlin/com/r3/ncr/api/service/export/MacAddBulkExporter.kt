@@ -313,18 +313,13 @@ open class MacAddBulkExporterImpl(
 
                     pageResult.states.forEach { stateRef ->
                         val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(stateRef.state.data.itemInstanceNbr)
-                        val addedServices = mutableListOf<String>()
-                        val assetState = if (stateRef.state.data.autoMoved) {
-                            addedServices.addAll(stateRef.state.data.services) //CFS services with new siteId
-                            addedServices.addUnique(stateRef.state.data.addedServices) //Suggested to 'Add'
-                            stateRef.state.data.copy(addedServices = addedServices)
-                        } else {
-                            addedServices.addAll(stateRef.state.data.addedServices.distinct())
-                            stateRef.state.data.copy(
-                                addedServices = addedServices,
-                                contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
-                            )
-                        }
+                        val warrantyServicesNbrs = warrantyServices.map { it.serviceNbr }
+                        val addedServices = stateRef.state.data.addedServices.distinct()
+
+                        val assetState = stateRef.state.data.copy(
+                            addedServices = addedServices,
+                            contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
+                        )
 
                         val assetClassServiceMap =
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
@@ -360,14 +355,15 @@ open class MacAddBulkExporterImpl(
                                     minStartDate.format(dateFormatter)
                                 }
 
+                                val isWarrantyServiceForAutoMoved = warrantyServicesNbrs.contains(service) && assetState.autoMoved
                                 //proceeding with record insertion only in cases where assetClassServiceData is not null
-                                assetClassServiceData?.let {
+                                if(assetClassServiceData!=null || isWarrantyServiceForAutoMoved){
                                     val assetServicesRawData =
                                         assetServicesRawRepository.findByItemInstanceAndServiceNbr(
                                             assetState.itemInstanceNbr,
                                             service
                                         )
-                                    val coverageName = assetClassServiceData?.coverage ?: ""
+                                    val coverageName = if(assetClassServiceData ==null) "TBD" else assetClassServiceData.coverage ?: ""
                                     val serviceCoverage = serviceCoverageMap[coverageName]
                                     val weekDayCoverageMap =
                                         serviceCoverage?.serviceCoverageWeekDays?.associateBy({ it.weekDay }, { it })
@@ -451,7 +447,8 @@ open class MacAddBulkExporterImpl(
                                                     ?: assetClassServiceData?.quoteNbr, //Service Order ID *
                                                 "", //Services OM Order/Line
                                                 "", //Invoice Text7
-                                                assetClassServiceData?.annualRate.toString() ?: "", //Annual Net Price *
+                                                if(assetClassServiceData ==null) assetServicesRawData?.annualRate?:"0"
+                                                else assetClassServiceData.annualRate?.toString()?:"",
                                                 "", //Results
                                                 "" //Transaction Status
                                             )
