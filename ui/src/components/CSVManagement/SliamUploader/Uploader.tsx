@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 import { Button, Checkbox, Collapse, Spin } from 'antd';
 
@@ -22,8 +22,8 @@ type PROPS = {
     description: string
   ) => void;
   latestUploads: LogType[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  customerServiceCheckbox: React.RefObject<any>;
+  cmapCheckbox: boolean;
+  setCmapCheckbox: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 const tabs: UploaderTabs[] = [
@@ -113,7 +113,8 @@ const Uploader = ({
   downloadSummaryFile,
   openNotificationWithIcon,
   latestUploads,
-  customerServiceCheckbox,
+  cmapCheckbox,
+  setCmapCheckbox,
 }: PROPS) => {
   const [activeTab, setActiveTab] = React.useState(['1']);
 
@@ -139,6 +140,22 @@ const Uploader = ({
       return false;
     }
     return true;
+  };
+
+  const enableCustomerMapServiceCheckbox = () => {
+    const fileRecord = latestUploads?.find(
+      (lp: LogType) => lp.fileType === tabs[currentStep].fileType
+    );
+    if (
+      currentStep === 3 &&
+      fileRecord?.summaryFile &&
+      fileRecord?.uploadedAt &&
+      (fileRecord.progressStatus === SliamUploaderConstants.STATUS.COMPLETED ||
+        fileRecord.progressStatus === SliamUploaderConstants.STATUS.FAILED)
+    ) {
+      return true;
+    }
+    return false;
   };
 
   const handleDownloadSummaryFile = (
@@ -247,14 +264,20 @@ const Uploader = ({
               key={id}
             >
               {dragable}
-              {currentStep === 3 &&
-                fileSummary.summaryFile &&
-                fileSummary.uploadedAt && (
-                  <Checkbox className="mt-3" ref={customerServiceCheckbox}>
-                    Please note checking this box will be considered as full
-                    refresh
-                  </Checkbox>
-                )}
+              <Checkbox
+                className="mt-3"
+                disabled={!enableCustomerMapServiceCheckbox()}
+                style={{
+                  display:
+                    currentStep === 3 && fileSummary.summaryFile
+                      ? 'flex'
+                      : 'none',
+                }}
+                checked={cmapCheckbox}
+                onChange={(e) => setCmapCheckbox(e.target.checked)}
+              >
+                Please note checking the box will be considered full refresh
+              </Checkbox>
             </Collapse.Panel>
           );
         })}

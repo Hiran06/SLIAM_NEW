@@ -30,7 +30,11 @@ export const lastUploadedFileSummary = (
     return { summaryFile: '', uploadedAt: '' };
   }
   const file = fileLogs?.find((fl) => fl.fileType === fileType);
-  return { summaryFile: file?.summaryFile, uploadedAt: file?.uploadedAt };
+  return {
+    summaryFile: file?.summaryFile,
+    uploadedAt: file?.uploadedAt,
+    progressStatus: file?.progressStatus,
+  };
 };
 
 export const fileDownloadErrorCodes = (errorCode: number) => {

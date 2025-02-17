@@ -83,7 +83,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
 
   const [invalidateLatestUploads, setInvalidateLatestUploads] = useState(false);
 
-  const customerServiceCheckbox = useRef<any>(null);
+  const [cmapCheckbox, setCmapCheckbox] = React.useState(false);
 
   const { Search } = Input;
   const { Option } = Select;
@@ -173,11 +173,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       );
       setInProgress(true);
       setUploadSuccess(null);
+
       axiosPrivate({
         method: 'POST',
         url: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}${
-          uploadFileType === 'asset-class-service-mapping' &&
-          customerServiceCheckbox.current?.input?.checked
+          uploadFileType === 'asset-class-service-mapping' && cmapCheckbox
             ? '?isFullUpload=true'
             : ''
         }`,
@@ -206,10 +206,12 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         refetchRecentUploads();
         refetchLatestUploadsSummary();
         setInProgress(false);
+        setCmapCheckbox(false);
       } else if (status === 'error') {
         refetchRecentUploads();
         refetchLatestUploadsSummary();
         setInProgress(false);
+        setCmapCheckbox(false);
         message.error(`${info.file.name} file upload failed.`);
       }
     },
@@ -522,7 +524,8 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               downloadSummaryFile={downloadSummaryFile}
               openNotificationWithIcon={openNotificationWithIcon}
               latestUploads={latestUploads?.data as LogType[]}
-              customerServiceCheckbox={customerServiceCheckbox}
+              cmapCheckbox={cmapCheckbox}
+              setCmapCheckbox={setCmapCheckbox}
               dragable={
                 <>
                   <Dragger {...props} height={160} disabled={inProgress}>

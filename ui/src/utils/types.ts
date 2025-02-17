@@ -10,4 +10,5 @@ export type LogsResponse = {
   fileType: string;
   summaryFile: string;
   uploadedAt: string;
+  progressStatus: string;
 };
