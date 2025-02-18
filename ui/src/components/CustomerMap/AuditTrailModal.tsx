@@ -1,27 +1,43 @@
 import React, { useState } from 'react';
 
-import { Button, Card, Input, Modal, Select, Table } from 'antd';
+import { Button, Card, Empty, Input, Modal, Select, Table } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
+import { useQuery } from 'react-query';
 
-import auditTrailMap, { AuditTrailType } from './audit-trail-map';
-
+import { AuditTrailType } from './audit-trail-map';
 import './AuditTrail.scss';
+import AuditTrailService from '../../APIServices/AuditTrailService';
+import ClearFilter from '../ClearFilter';
+import { CustomerMapType } from './customer-map';
 
 type AuditTrailModalProps = {
   setAuditTrail: React.Dispatch<React.SetStateAction<boolean>>;
   auditTrail: boolean;
   searchFields?: { id: string; value: string }[];
+  auditRecord: CustomerMapType;
 };
 
 const AuditTrailModal = ({
   auditTrail,
   setAuditTrail,
   searchFields,
+  auditRecord,
 }: AuditTrailModalProps) => {
-  const [auditTrailData, setAuditTrailData] = useState(auditTrailMap);
+  const [searchField, setSearchField] = useState<string>('Select Field');
+  const [searchValue, setSearchValue] = useState<string>('');
+  // const [customerMapData, setCustomerMapData] = useState(customerMap);
   const { Search } = Input;
   const { Option } = Select;
-  const [searchField, setSearchField] = useState<string>('Select Field');
+
+  const [page, setPage] = React.useState(0);
+  const [pageSize, setPageSize] = React.useState(10);
+  const [filters, setFilters] = useState('');
+
+  // fetch data
+  const { data: auditLog, isLoading } = useQuery(
+    ['audit-log-customer-map', page, pageSize, auditRecord, filters],
+    () => AuditTrailService.getAuditLog(page, pageSize, auditRecord, filters)
+  );
 
   const selectBefore = (
     <div>
@@ -44,27 +60,28 @@ const AuditTrailModal = ({
     </div>
   );
 
-  const handleSearch = (e: any) => {
-    const encodedValue = encodeURIComponent(e.trim());
-
-    const filteredData = auditTrailData.filter((item) => {
-      return item[searchField].includes(encodedValue);
-    });
-    setAuditTrailData(filteredData);
+  const tableRefresh = () => {
+    setPage(0);
+    setPageSize(10);
   };
 
-  const handleClear = (value: string) => {
-    if (value === '') {
-      setAuditTrailData(auditTrailMap);
-      setSearchField('Select Field');
-    }
+  const handleSearch = (e: any) => {
+    tableRefresh();
+    const encodedValue = encodeURIComponent(e.trim());
+    setFilters(`${searchField}=${encodedValue}`);
+  };
+  const clearFilters = () => {
+    tableRefresh();
+    setSearchField('Select Field');
+    setSearchValue('');
+    setFilters('');
   };
 
   const columns: ColumnsType<AuditTrailType> = [
     {
       title: 'Class (First 4 digit of Prod ID)',
-      dataIndex: 'classId',
-      key: 'classId',
+      dataIndex: 'assetClass',
+      key: 'assetClass',
     },
     {
       title: 'Product ID',
@@ -75,10 +92,9 @@ const AuditTrailModal = ({
     },
     {
       title: 'Service ID',
-      key: 'serviceId',
-
+      key: 'serviceNbr',
       render: (record: AuditTrailType) => (
-        <span className=" whitespace-nowrap">{record.serviceId}</span>
+        <span className=" whitespace-nowrap">{record.serviceNbr}</span>
       ),
     },
     {
@@ -151,20 +167,41 @@ const AuditTrailModal = ({
         <div className="search-bar">
           <Search
             addonBefore={selectBefore}
-            placeholder="Search for Class, Product ID, Service ID, Coverage, Customer Number, Quote Number, Execution Status, Uploaded By, Uploaded At"
+            placeholder="Search for Coverage, Quote Number, Execution Status, Uploaded By, Uploaded At"
             size="large"
-            allowClear
+            enterButton="Search"
+            disabled={searchField === 'Select Field'}
             onSearch={(e) => handleSearch(e)}
-            onChange={(e) => handleClear(e.target.value)}
+            value={searchValue}
+            prefix={
+              searchField !== 'Select Field' && (
+                <ClearFilter clearFilters={clearFilters} />
+              )
+            }
+            onChange={(e) => setSearchValue(e.target.value)}
           />
         </div>
         <br />
         <Table
           columns={columns}
-          rowKey={(record) => record.productId!}
+          rowKey={(record) => record.id!}
           id="audit-trail"
-          dataSource={auditTrailData}
-          pagination={false}
+          loading={isLoading}
+          dataSource={auditLog?.data}
+          locale={{
+            emptyText: <Empty description="No audit log data" />,
+          }}
+          className="audit-log-table"
+          pagination={{
+            defaultPageSize: 10,
+            current: page + 1,
+            pageSize,
+            total: Number(auditLog?.headers['x-total-count']),
+            pageSizeOptions: ['10', '20', '50', '100'],
+            showSizeChanger: true,
+            hideOnSinglePage:
+              Number(auditLog?.headers['x-total-count']) <= pageSize,
+          }}
         />
       </Card>
     </Modal>
