@@ -703,7 +703,6 @@ const CustomerMapTable = ({
                 clearFilters={clearFilters}
                 setIsDeleted={setIsDeleted}
               />
-
               {/* <div className="search-bar">
               <Search
                 addonBefore={selectBefore}
@@ -793,6 +792,33 @@ const CustomerMapTable = ({
                   ) as HTMLElement
                 }
               />
+            </div>
+            <div className="flex gap-2 justify-start items-center">
+              {multipleFilters &&
+                multipleFilters.map((filter) => {
+                  return (
+                    <Button
+                      type="link"
+                      key={filter.searchKey}
+                      className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
+                    >
+                      <span className="capitalize text-sm">
+                        {filter.searchKey === 'assetClass'
+                          ? 'Class'
+                          : filter.searchKey}
+                        :
+                      </span>
+                      <span className="pl-2 capitalize font-semibold">
+                        {filter.searchValue}
+                      </span>
+                      <CloseCircleOutlined
+                        onClick={() =>
+                          handleClearSingleFilter(filter.searchKey)
+                        }
+                      />
+                    </Button>
+                  );
+                })}
             </div>
           </Card>
         </Col>
