@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
 import org.springframework.stereotype.Service
+import java.lang.NumberFormatException
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -47,7 +48,7 @@ interface AssetAuditService {
 }
 
 enum class GeoTagScanProcessingStatus {
-    SiteGeoTagMissing, GeotagVerifiedSite, AutoMoved, UnknownLocationScanned
+    SiteGeoTagMissing, GeotagVerifiedSite, AutoMoved, UnknownLocationScanned, TaskGeoTagMissing
 }
 
 @Service
@@ -903,10 +904,17 @@ class AssetAuditServiceImpl(
     private fun isScanGeotagWithinPrescribedGeotag(
         siteLatitude: String, siteLongitude: String, scannedLatitude: String, scannedLongitude: String
     ): Boolean {
-        val diffDistance = haversineDistance(
-            siteLatitude.toDouble(), siteLongitude.toDouble(), scannedLatitude.toDouble(), scannedLongitude.toDouble()
-        )
-        return diffDistance <= validAddressRadius.toDouble()
+        try {
+            val diffDistance = haversineDistance(
+                siteLatitude.toDouble(),
+                siteLongitude.toDouble(),
+                scannedLatitude.toDouble(),
+                scannedLongitude.toDouble()
+            )
+            return diffDistance <= validAddressRadius.toDouble()
+        }catch (ne: NumberFormatException){
+            throw NumberFormatException(" ${GeoTagScanProcessingStatus.TaskGeoTagMissing} - Invalid latitude or longitude")
+        }
     }
 
     private fun validateUpdateNewScannedLocation(asset: Asset, scannedLatitude: String, scannedLongitude: String) {
