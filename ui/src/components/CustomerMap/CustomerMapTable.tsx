@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { DeleteFilled, EditFilled, SearchOutlined } from '@ant-design/icons';
+import {
+  CloseCircleOutlined,
+  DeleteFilled,
+  EditFilled,
+  SearchOutlined,
+} from '@ant-design/icons';
 import {
   Button,
   Card,
@@ -142,8 +147,9 @@ const FilterDropdown = (
 ) => {
   const searchInput = useRef<InputRef>(null);
 
-  const handleOnChange = (e: any) => {
-    const encodedValue = encodeURIComponent(e.target.value.trim());
+  const handleOnChange = () => {
+    const encodedValue = searchInput.current?.input?.value || '';
+    // encodeURIComponent(e.target.value.trim());
 
     setMultipleFilters((prevState) => {
       if (encodedValue !== '') {
@@ -185,9 +191,16 @@ const FilterDropdown = (
         ref={searchInput}
         placeholder={`Search ${title}`}
         className="my-1 flex"
-        onChange={(e) => handleOnChange(e)}
         allowClear
       />
+      <Button
+        type="primary"
+        onClick={() => handleOnChange()}
+        size="small"
+        style={{ width: '100%' }}
+      >
+        Search
+      </Button>
     </div>
   );
 };
@@ -389,6 +402,14 @@ const CustomerMapTable = ({
       title: 'Class (First 4 digit of Prod ID)',
       dataIndex: 'assetClass',
       key: 'assetClass',
+      filterDropdown: (props) =>
+        FilterDropdown(
+          props,
+          'assetClass',
+          'Class (First 4 digit of Prod ID)',
+          setMultipleFilters
+        ),
+      filterSearch: true,
       render: (value: string) => (
         /*  !value || updateRecord?.classId === value ? (
           <Form.Item style={{ margin: '-5px', width: 130 }}>
@@ -406,6 +427,9 @@ const CustomerMapTable = ({
     {
       title: 'Product ID',
       key: 'productId',
+      filterDropdown: (props) =>
+        FilterDropdown(props, 'productId', 'Product ID', setMultipleFilters),
+      filterSearch: true,
       render: (record: CustomerMapType) => (
         /* !record.productId || updateRecord?.classId === record.classId ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
@@ -500,6 +524,14 @@ const CustomerMapTable = ({
     {
       title: 'Customer Number',
       key: 'customerNbr',
+      filterDropdown: (props) =>
+        FilterDropdown(
+          props,
+          'customerNbr',
+          'Customer Number',
+          setMultipleFilters
+        ),
+      filterSearch: true,
       render: (record: CustomerMapType) => (
         /* !record.customerNbr || updateRecord?.classId === record.classId ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
@@ -517,6 +549,9 @@ const CustomerMapTable = ({
     {
       title: 'Quote Number',
       key: 'quoteNbr',
+      filterDropdown: (props) =>
+        FilterDropdown(props, 'quoteNbr', 'Quote Number', setMultipleFilters),
+      filterSearch: true,
       render: (record: CustomerMapType) => (
         /* !record.quoteNbr || updateRecord?.classId === record.classId ? (
           <Form.Item style={{ margin: '-5px', width: 130 }}>
@@ -534,6 +569,14 @@ const CustomerMapTable = ({
     {
       title: 'Service Type',
       key: 'serviceType',
+      filterDropdown: (props) =>
+        FilterDropdown(
+          props,
+          'serviceType',
+          'Service Type',
+          setMultipleFilters
+        ),
+      filterSearch: true,
       render: (record: CustomerMapType) => (
         <div className="text-right">{record.serviceId.serviceType}</div>
       ),
@@ -609,6 +652,14 @@ const CustomerMapTable = ({
     setFilters('');
   };
 
+  const handleClearSingleFilter = (searchKey: string) => {
+    const updatedFilters = multipleFilters?.filter(
+      (record) => record.searchKey !== searchKey
+    );
+    tableRefresh();
+    setMultipleFilters(updatedFilters?.length ? updatedFilters : null);
+  };
+
   return (
     <>
       <Row className="h-full">
@@ -626,12 +677,13 @@ const CustomerMapTable = ({
               />
             }
           >
-            <DataFilters
-              tableRefresh={tableRefresh}
-              clearFilters={clearFilters}
-              setIsDeleted={setIsDeleted}
-            />
-            <div className="search-bar">
+            <div className="flex flex-row-reverse justify-between items-center py-3">
+              <DataFilters
+                tableRefresh={tableRefresh}
+                clearFilters={clearFilters}
+                setIsDeleted={setIsDeleted}
+              />
+              {/* <div className="search-bar">
               <Search
                 addonBefore={selectBefore}
                 placeholder="Search for Class, Product ID, Service ID, Coverage, Customer Number, Quote Number, Service Type"
@@ -647,10 +699,37 @@ const CustomerMapTable = ({
                 }
                 onChange={(e) => setSearchValue(e.target.value)}
                 /* onSearch={(e) => handleSearch(e)}
-                onChange={(e) => handleClear(e.target.value)} */
+                onChange={(e) => handleClear(e.target.value)}
               />
+            </div> */}
+              <div className="flex gap-2 justify-start items-center">
+                {multipleFilters &&
+                  multipleFilters.map((filter) => {
+                    return (
+                      <Button
+                        type="link"
+                        key={filter.searchKey}
+                        className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
+                      >
+                        <span className="capitalize text-sm">
+                          {filter.searchKey === 'assetClass'
+                            ? 'Class'
+                            : filter.searchKey}
+                          :
+                        </span>
+                        <span className="pl-2 capitalize font-semibold">
+                          {filter.searchValue}
+                        </span>
+                        <CloseCircleOutlined
+                          onClick={() =>
+                            handleClearSingleFilter(filter.searchKey)
+                          }
+                        />
+                      </Button>
+                    );
+                  })}
+              </div>
             </div>
-            <br />
             <Table
               columns={columns}
               rowKey={(record) => record.id!}

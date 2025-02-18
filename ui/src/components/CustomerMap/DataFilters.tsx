@@ -31,11 +31,7 @@ const DataFilters = ({
   };
 
   return (
-    <Space
-      size="middle"
-      align="baseline"
-      className="pb-4 w-full flex justify-end "
-    >
+    <Space size="middle" align="baseline" className="w-full flex justify-end ">
       <ButtonGroup>
         <Button
           type={active ? 'primary' : 'dashed'}
