@@ -167,23 +167,6 @@ const FilterDropdown = (
     });
   };
 
-  /* const handleReset = () => {
-    const updatedFilters = multipleFilters?.filter(
-      (row) => row.searchKey !== dataIndex
-    );
-    setMultipleFilters((prevState) =>
-      prevState ? [...(updatedFilters ?? [])] : updatedFilters ?? null
-    );
-    handleMultiSearchReset();
-    if (
-      searchInput.current &&
-      searchInput.current &&
-      searchInput.current.input
-    ) {
-      searchInput.current.input.value = '';
-    }
-  }; */
-
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
@@ -660,6 +643,11 @@ const CustomerMapTable = ({
     setMultipleFilters(updatedFilters?.length ? updatedFilters : null);
   };
 
+  const handleClearAll = () => {
+    tableRefresh();
+    setMultipleFilters(null);
+  };
+
   return (
     <>
       <Row className="h-full">
@@ -677,12 +665,13 @@ const CustomerMapTable = ({
               />
             }
           >
-            <div className="flex flex-row-reverse justify-between items-center py-3">
+            <div className="flex flex-row-reverse justify-between items-center py-3 gap-4">
               <DataFilters
                 tableRefresh={tableRefresh}
                 clearFilters={clearFilters}
                 setIsDeleted={setIsDeleted}
               />
+
               {/* <div className="search-bar">
               <Search
                 addonBefore={selectBefore}
@@ -702,7 +691,7 @@ const CustomerMapTable = ({
                 onChange={(e) => handleClear(e.target.value)}
               />
             </div> */}
-              <div className="flex gap-2 justify-start items-center">
+              <div className="flex gap-2 justify-start items-center flex-grow">
                 {multipleFilters &&
                   multipleFilters.map((filter) => {
                     return (
@@ -730,6 +719,20 @@ const CustomerMapTable = ({
                   })}
               </div>
             </div>
+            <div className="flex gap-2 pb-3">
+              {multipleFilters && (
+                <Button
+                  type="link"
+                  className="border border-red-500 rounded-lg hover:border-red-500 text-red-500 hover:text-red-500"
+                  onClick={handleClearAll}
+                >
+                  <span className="capitalize font-semibold text-xs">
+                    Clear All
+                  </span>
+                  <CloseCircleOutlined onClick={() => handleClearAll()} />
+                </Button>
+              )}
+            </div>
             <Table
               columns={columns}
               rowKey={(record) => record.id!}
@@ -740,6 +743,7 @@ const CustomerMapTable = ({
                 emptyText: <Empty description="No customer map data" />,
               }}
               className="customer-map-table"
+              id="customer-map-table"
               pagination={{
                 defaultPageSize: 10,
                 current: page + 1,
@@ -750,6 +754,9 @@ const CustomerMapTable = ({
                 hideOnSinglePage:
                   Number(customerMap?.headers['x-total-count']) <= pageSize,
               }}
+              getPopupContainer={(trigger) =>
+                trigger.parentElement || document.body
+              }
             />
           </Card>
         </Col>
