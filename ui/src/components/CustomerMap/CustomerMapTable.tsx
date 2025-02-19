@@ -703,6 +703,7 @@ const CustomerMapTable = ({
                 clearFilters={clearFilters}
                 setIsDeleted={setIsDeleted}
               />
+
               {/* <div className="search-bar">
               <Search
                 addonBefore={selectBefore}
