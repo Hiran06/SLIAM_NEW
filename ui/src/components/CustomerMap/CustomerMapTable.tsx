@@ -30,13 +30,16 @@ type CustomerMapTableProps = {
 
 type ExportCSVProps = {
   fileName: string;
+  filters: string;
 };
 
-const ExportCSV = ({ fileName }: ExportCSVProps) => {
+const ExportCSV = ({ fileName, filters }: ExportCSVProps) => {
   const axiosPrivate = useAxiosPrivate();
   const downloadCSV = async () => {
     try {
-      const response = await axiosPrivate.get('/customer-map/export');
+      const response = await axiosPrivate.get(
+        `/customer-map/export${filters ? `?${filters}` : ''}`
+      );
       const csvData = await response.data;
       const csvURL = URL.createObjectURL(
         new Blob([csvData], { type: 'text/csv' })
@@ -60,11 +63,13 @@ const ExportCSV = ({ fileName }: ExportCSVProps) => {
 };
 
 const CardActions = ({
-  filteredData,
+  filters,
 }: /* handleAdd,
   entryCount,
   handleSyncConfirm, */
-any) => {
+{
+  filters: string;
+}) => {
   return (
     <div className="flex gap-3 justify-between">
       {/* <Button
@@ -88,7 +93,10 @@ any) => {
         </svg>
         <span>Add</span>
       </Button> */}
-      <ExportCSV fileName={`${new Date().getTime()}_customer_map`} />
+      <ExportCSV
+        fileName={`${new Date().getTime()}_customer_map`}
+        filters={filters}
+      />
       {/* <Popconfirm
         placement="topRight"
         disabled={entryCount === 0}
@@ -513,7 +521,7 @@ const CustomerMapTable = ({
             className="h-full"
             extra={
               <CardActions
-                filteredData={customerMap?.data}
+                filters={filters}
                 /* handleAdd={handleAdd}
                 entryCount={entryCount}
                 handleSyncConfirm={handleSyncConfirm} */
