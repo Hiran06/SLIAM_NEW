@@ -383,7 +383,6 @@ const CustomerMapTable = ({
   const columns: ColumnsType<CustomerMapType> = [
     {
       title: 'Class (First 4 digit of Prod ID)',
-      dataIndex: 'assetClass',
       key: 'assetClass',
       filterDropdown: (props) =>
         FilterDropdown(
@@ -393,7 +392,8 @@ const CustomerMapTable = ({
           setMultipleFilters
         ),
       filterSearch: true,
-      render: (value: string) => (
+      width: '10%',
+      render: (record: CustomerMapType) => (
         /*  !value || updateRecord?.classId === value ? (
           <Form.Item style={{ margin: '-5px', width: 130 }}>
             <Input
@@ -403,7 +403,7 @@ const CustomerMapTable = ({
             />
           </Form.Item>
         ) : ( */
-        <div>{value}</div>
+        <div>{record.assetClass}</div>
       ),
       // ),
     },
@@ -423,7 +423,7 @@ const CustomerMapTable = ({
             />
           </Form.Item>
         ) : ( */
-        <div>{record.productId}</div>
+        <div className="whitespace-nowrap">{record.productId}</div>
       ),
       // ),
     },
@@ -733,31 +733,35 @@ const CustomerMapTable = ({
                 </Button>
               )}
             </div>
-            <Table
-              columns={columns}
-              rowKey={(record) => record.id!}
-              dataSource={customerMap?.data}
-              loading={isLoading}
-              onChange={handleChange}
-              locale={{
-                emptyText: <Empty description="No customer map data" />,
-              }}
-              className="customer-map-table"
-              id="customer-map-table"
-              pagination={{
-                defaultPageSize: 10,
-                current: page + 1,
-                pageSize,
-                total: Number(customerMap?.headers['x-total-count']),
-                pageSizeOptions: ['10', '20', '50', '100'],
-                showSizeChanger: true,
-                hideOnSinglePage:
-                  Number(customerMap?.headers['x-total-count']) <= pageSize,
-              }}
-              getPopupContainer={(trigger) =>
-                trigger.parentElement || document.body
-              }
-            />
+            <div className="customer-map-table-wrapper">
+              <Table
+                columns={columns}
+                rowKey={(record) => record.id!}
+                dataSource={customerMap?.data}
+                loading={isLoading}
+                onChange={handleChange}
+                locale={{
+                  emptyText: <Empty description="No customer map data" />,
+                }}
+                className="customer-map-table"
+                id="customer-map-table"
+                pagination={{
+                  defaultPageSize: 10,
+                  current: page + 1,
+                  pageSize,
+                  total: Number(customerMap?.headers['x-total-count']),
+                  pageSizeOptions: ['10', '20', '50', '100'],
+                  showSizeChanger: true,
+                  hideOnSinglePage:
+                    Number(customerMap?.headers['x-total-count']) <= pageSize,
+                }}
+                getPopupContainer={() =>
+                  document.querySelector(
+                    '.customer-map-table-wrapper'
+                  ) as HTMLElement
+                }
+              />
+            </div>
           </Card>
         </Col>
       </Row>
