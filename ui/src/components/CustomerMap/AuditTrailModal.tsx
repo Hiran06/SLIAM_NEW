@@ -123,11 +123,6 @@ const AuditTrailModal = ({
       dataIndex: 'quoteNbr',
     },
     {
-      title: 'Quote Number',
-      key: 'quoteNbr',
-      dataIndex: 'quoteNbr',
-    },
-    {
       title: 'Execution Status',
       key: 'executionStatus',
       dataIndex: 'executionStatus',
@@ -155,6 +150,7 @@ const AuditTrailModal = ({
       title="Audit Trail"
       open={auditTrail}
       onCancel={() => setAuditTrail(false)}
+      afterClose={() => clearFilters()}
       destroyOnClose
       width="90%"
       footer={[
