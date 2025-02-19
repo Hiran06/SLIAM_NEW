@@ -54,9 +54,22 @@ export const generateSearchQuery = (searchFields: any) => {
   let searchQuery = '';
   searchFields.forEach(
     (element: { searchKey: string; searchValue: string }) => {
-      searchQuery = `${searchQuery}${element.searchKey}=${element.searchValue}&`;
+      const encodedValue = encodeURIComponent(element.searchValue.trim());
+      searchQuery = `${searchQuery}${element.searchKey}=${encodedValue}&`;
     }
   );
-  console.log(searchQuery);
   return searchQuery;
+};
+
+export const checkSearchKeyExists = (
+  searchKey: string,
+  multipleFilters: any
+) => {
+  return (
+    multipleFilters &&
+    multipleFilters.some(
+      (element: { searchKey: string; searchValue: string }) =>
+        element.searchKey === searchKey
+    )
+  );
 };

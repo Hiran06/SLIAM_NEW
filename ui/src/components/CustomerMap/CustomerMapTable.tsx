@@ -28,7 +28,7 @@ import { type CustomerMapType } from './customer-map';
 import DataFilters from './DataFilters';
 import CustomerMapService from '../../APIServices/CustomerMapService';
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
-import { generateSearchQuery } from '../../utils/helpers';
+import { checkSearchKeyExists, generateSearchQuery } from '../../utils/helpers';
 import ClearFilter from '../ClearFilter';
 
 type CustomerMapTableProps = {
@@ -143,21 +143,21 @@ const FilterDropdown = (
   title: string,
   setMultipleFilters: React.Dispatch<
     React.SetStateAction<MultiFilters[] | null>
-  >
+  >,
+  multipleFilters: MultiFilters[] | null
 ) => {
-  const searchInput = useRef<InputRef>(null);
+  const [searchInput, setSearchInput] = useState('');
 
   const handleOnChange = () => {
-    const encodedValue = searchInput.current?.input?.value || '';
     // encodeURIComponent(e.target.value.trim());
 
     setMultipleFilters((prevState) => {
-      if (encodedValue !== '') {
+      if (searchInput !== '') {
         return prevState
-          ? [...prevState, { searchKey: dataIndex, searchValue: encodedValue }]
-          : [{ searchKey: dataIndex, searchValue: encodedValue }];
+          ? [...prevState, { searchKey: dataIndex, searchValue: searchInput }]
+          : [{ searchKey: dataIndex, searchValue: searchInput }];
       }
-      if (encodedValue === '' && prevState) {
+      if (searchInput === '' && prevState) {
         const updatedFilters = prevState?.filter(
           (record) => record.searchKey !== dataIndex
         );
@@ -175,12 +175,17 @@ const FilterDropdown = (
         placeholder={`Search ${title}`}
         className="my-1 flex"
         allowClear
+        prefix={<SearchOutlined />}
+        disabled={checkSearchKeyExists(dataIndex, multipleFilters)}
+        value={searchInput}
+        onChange={(e) => setSearchInput(e.target.value)}
       />
       <Button
         type="primary"
         onClick={() => handleOnChange()}
         size="small"
         style={{ width: '100%' }}
+        disabled={checkSearchKeyExists(dataIndex, multipleFilters)}
       >
         Search
       </Button>
@@ -389,7 +394,8 @@ const CustomerMapTable = ({
           props,
           'assetClass',
           'Class (First 4 digit of Prod ID)',
-          setMultipleFilters
+          setMultipleFilters,
+          multipleFilters
         ),
       filterSearch: true,
       width: '10%',
@@ -411,7 +417,13 @@ const CustomerMapTable = ({
       title: 'Product ID',
       key: 'productId',
       filterDropdown: (props) =>
-        FilterDropdown(props, 'productId', 'Product ID', setMultipleFilters),
+        FilterDropdown(
+          props,
+          'productId',
+          'Product ID',
+          setMultipleFilters,
+          multipleFilters
+        ),
       filterSearch: true,
       render: (record: CustomerMapType) => (
         /* !record.productId || updateRecord?.classId === record.classId ? (
@@ -431,7 +443,13 @@ const CustomerMapTable = ({
       title: 'Service ID',
       key: 'serviceId',
       filterDropdown: (props) =>
-        FilterDropdown(props, 'serviceId', 'Service ID', setMultipleFilters),
+        FilterDropdown(
+          props,
+          'serviceId',
+          'Service ID',
+          setMultipleFilters,
+          multipleFilters
+        ),
       filterSearch: true,
       render: (record: CustomerMapType) => (
         /* !record.serviceId || updateRecord?.classId === record.classId ? (
@@ -488,7 +506,13 @@ const CustomerMapTable = ({
       title: 'Coverage',
       key: 'coverage',
       filterDropdown: (props) =>
-        FilterDropdown(props, 'coverage', 'Coverage', setMultipleFilters),
+        FilterDropdown(
+          props,
+          'coverage',
+          'Coverage',
+          setMultipleFilters,
+          multipleFilters
+        ),
       filterSearch: true,
       render: (record: CustomerMapType) => (
         /* !record.coverage || updateRecord?.classId === record.classId ? (
@@ -512,7 +536,8 @@ const CustomerMapTable = ({
           props,
           'customerNbr',
           'Customer Number',
-          setMultipleFilters
+          setMultipleFilters,
+          multipleFilters
         ),
       filterSearch: true,
       render: (record: CustomerMapType) => (
@@ -533,7 +558,13 @@ const CustomerMapTable = ({
       title: 'Quote Number',
       key: 'quoteNbr',
       filterDropdown: (props) =>
-        FilterDropdown(props, 'quoteNbr', 'Quote Number', setMultipleFilters),
+        FilterDropdown(
+          props,
+          'quoteNbr',
+          'Quote Number',
+          setMultipleFilters,
+          multipleFilters
+        ),
       filterSearch: true,
       render: (record: CustomerMapType) => (
         /* !record.quoteNbr || updateRecord?.classId === record.classId ? (
@@ -557,7 +588,8 @@ const CustomerMapTable = ({
           props,
           'serviceType',
           'Service Type',
-          setMultipleFilters
+          setMultipleFilters,
+          multipleFilters
         ),
       filterSearch: true,
       render: (record: CustomerMapType) => (
