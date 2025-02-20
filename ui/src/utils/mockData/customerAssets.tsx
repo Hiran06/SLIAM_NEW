@@ -23,6 +23,7 @@ const parseCSV = async (customerRole: CustomerRole): Promise<AssetType[]> => {
     return new Promise((resolve, reject) => {
       Papa.parse(csvText, {
         header: true,
+        skipEmptyLines: true,
         complete: (result) => {
           const customerAssets: AssetType[] = result.data
             .filter((asset: any) =>

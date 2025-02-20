@@ -228,7 +228,7 @@ const NCRAssetList = () => {
     'Site Name',
     'Serial Number',
     'Service Tag',
-    'PID (description)',
+    'PID / Model',
     'Install Date',
   ];
 
@@ -330,7 +330,7 @@ const NCRAssetList = () => {
       sorter: (a, b) => a.services[0].id.localeCompare(b.services[0].id),
     },
     {
-      title: `PID`,
+      title: `PID / Model`,
       key: `productId`,
       dataIndex: `productId`,
       sorter: (a, b) => a.productId.localeCompare(b.productId),
@@ -434,7 +434,7 @@ const NCRAssetList = () => {
                   <Option value="site-name">Site Name</Option>
                   <Option value="serialNbr">Serial Number</Option>
                   <Option value="services">Service Tag</Option>
-                  <Option value="productId">PID (description)</Option>
+                  <Option value="productId">PID / Model</Option>
                   <Option value="createdAt">Install Date</Option>
                 </Select>
               </Form.Item>
