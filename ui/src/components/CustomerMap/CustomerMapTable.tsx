@@ -31,14 +31,17 @@ type CustomerMapTableProps = {
 type ExportCSVProps = {
   fileName: string;
   filters: string;
+  isDeleted: string;
 };
 
-const ExportCSV = ({ fileName, filters }: ExportCSVProps) => {
+const ExportCSV = ({ fileName, filters, isDeleted }: ExportCSVProps) => {
   const axiosPrivate = useAxiosPrivate();
   const downloadCSV = async () => {
     try {
       const response = await axiosPrivate.get(
-        `/customer-map/export${filters ? `?${filters}` : ''}`
+        `/customer-map/export?isdeleted=${isDeleted}&${
+          filters ? `${filters}` : ''
+        }`
       );
       const csvData = await response.data;
       const csvURL = URL.createObjectURL(
@@ -64,11 +67,13 @@ const ExportCSV = ({ fileName, filters }: ExportCSVProps) => {
 
 const CardActions = ({
   filters,
+  isDeleted,
 }: /* handleAdd,
   entryCount,
   handleSyncConfirm, */
 {
   filters: string;
+  isDeleted: string;
 }) => {
   return (
     <div className="flex gap-3 justify-between">
@@ -96,6 +101,7 @@ const CardActions = ({
       <ExportCSV
         fileName={`${new Date().getTime()}_customer_map`}
         filters={filters}
+        isDeleted={isDeleted}
       />
       {/* <Popconfirm
         placement="topRight"
@@ -144,7 +150,7 @@ const CustomerMapTable = ({
 
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
-  const [filters, setFilters] = useState('isdeleted=false');
+  const [filters, setFilters] = useState('');
 
   // fetch data
   const { data: customerMap, isLoading } = useQuery(
@@ -522,6 +528,7 @@ const CustomerMapTable = ({
             extra={
               <CardActions
                 filters={filters}
+                isDeleted={isDeleted}
                 /* handleAdd={handleAdd}
                 entryCount={entryCount}
                 handleSyncConfirm={handleSyncConfirm} */
