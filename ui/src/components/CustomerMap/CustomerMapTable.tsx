@@ -147,6 +147,7 @@ const FilterDropdown = (
   multipleFilters: MultiFilters[] | null
 ) => {
   const [searchInput, setSearchInput] = useState('');
+  const { close } = props;
 
   const handleOnChange = () => {
     // encodeURIComponent(e.target.value.trim());
@@ -165,13 +166,25 @@ const FilterDropdown = (
       }
       return prevState;
     });
+    close();
   };
+
+  useEffect(() => {
+    if (multipleFilters && multipleFilters.length > 0) {
+      const exist = multipleFilters.findIndex(
+        (element) => element.searchKey === dataIndex
+      );
+
+      if (exist > -1) {
+        setSearchInput('');
+      }
+    }
+  }, [multipleFilters]);
 
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
       <Input
-        ref={searchInput}
         placeholder={`Search ${title}`}
         className="my-1 flex"
         allowClear
@@ -752,12 +765,8 @@ const CustomerMapTable = ({
               </div>
             </div>
             <div className="flex gap-2 pb-3">
-              {multipleFilters && (
-                <Button
-                  type="link"
-                  className="border border-red-500 rounded-lg hover:border-red-500 text-red-500 hover:text-red-500"
-                  onClick={handleClearAll}
-                >
+              {multipleFilters && multipleFilters.length > 1 && (
+                <Button type="primary" onClick={handleClearAll}>
                   <span className="capitalize font-semibold text-xs">
                     Clear All
                   </span>
