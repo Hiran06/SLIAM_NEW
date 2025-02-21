@@ -286,7 +286,26 @@ const CustomerMapTable = ({
   const handleSearch = (e: any) => {
     tableRefresh();
     const encodedValue = encodeURIComponent(e.trim());
-    setFilters(`${searchField}=${encodedValue}`);
+    setMultipleFilters((prevState) => {
+      if (encodedValue !== '') {
+        return prevState
+          ? [
+              ...prevState,
+              { searchKey: searchField, searchValue: encodedValue },
+            ]
+          : [{ searchKey: searchField, searchValue: encodedValue }];
+      }
+      if (encodedValue === '' && prevState) {
+        const updatedFilters = prevState?.filter(
+          (record) => record.searchKey !== searchField
+        );
+        return updatedFilters.length > 0 ? updatedFilters : null;
+      }
+      return prevState;
+    });
+    setSearchField('Select Field');
+    setSearchValue('');
+    // setFilters(`${searchField}=${encodedValue}`);
   };
 
   const handleChange = (pagination: any) => {
@@ -402,7 +421,7 @@ const CustomerMapTable = ({
     {
       title: 'Class (First 4 digit of Prod ID)',
       key: 'assetClass',
-      filterDropdown: (props) =>
+      /* filterDropdown: (props) =>
         FilterDropdown(
           props,
           'assetClass',
@@ -410,7 +429,7 @@ const CustomerMapTable = ({
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
+      filterSearch: true, */
       width: '10%',
       render: (record: CustomerMapType) => (
         /*  !value || updateRecord?.classId === value ? (
@@ -429,7 +448,7 @@ const CustomerMapTable = ({
     {
       title: 'Product ID',
       key: 'productId',
-      filterDropdown: (props) =>
+      /* filterDropdown: (props) =>
         FilterDropdown(
           props,
           'productId',
@@ -437,7 +456,7 @@ const CustomerMapTable = ({
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
+      filterSearch: true, */
       render: (record: CustomerMapType) => (
         /* !record.productId || updateRecord?.classId === record.classId ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
@@ -455,7 +474,7 @@ const CustomerMapTable = ({
     {
       title: 'Service ID',
       key: 'serviceId',
-      filterDropdown: (props) =>
+      /* filterDropdown: (props) =>
         FilterDropdown(
           props,
           'serviceId',
@@ -463,7 +482,7 @@ const CustomerMapTable = ({
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
+      filterSearch: true, */
       render: (record: CustomerMapType) => (
         /* !record.serviceId || updateRecord?.classId === record.classId ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
@@ -518,7 +537,7 @@ const CustomerMapTable = ({
     {
       title: 'Coverage',
       key: 'coverage',
-      filterDropdown: (props) =>
+      /* filterDropdown: (props) =>
         FilterDropdown(
           props,
           'coverage',
@@ -526,7 +545,7 @@ const CustomerMapTable = ({
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
+      filterSearch: true, */
       render: (record: CustomerMapType) => (
         /* !record.coverage || updateRecord?.classId === record.classId ? (
           <Form.Item style={{ margin: '-5px', width: 110 }}>
@@ -544,7 +563,7 @@ const CustomerMapTable = ({
     {
       title: 'Customer Number',
       key: 'customerNbr',
-      filterDropdown: (props) =>
+      /* filterDropdown: (props) =>
         FilterDropdown(
           props,
           'customerNbr',
@@ -552,7 +571,7 @@ const CustomerMapTable = ({
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
+      filterSearch: true, */
       render: (record: CustomerMapType) => (
         /* !record.customerNbr || updateRecord?.classId === record.classId ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
@@ -570,7 +589,7 @@ const CustomerMapTable = ({
     {
       title: 'Quote Number',
       key: 'quoteNbr',
-      filterDropdown: (props) =>
+      /* filterDropdown: (props) =>
         FilterDropdown(
           props,
           'quoteNbr',
@@ -578,7 +597,7 @@ const CustomerMapTable = ({
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
+      filterSearch: true, */
       render: (record: CustomerMapType) => (
         /* !record.quoteNbr || updateRecord?.classId === record.classId ? (
           <Form.Item style={{ margin: '-5px', width: 130 }}>
@@ -596,7 +615,7 @@ const CustomerMapTable = ({
     {
       title: 'Service Type',
       key: 'serviceType',
-      filterDropdown: (props) =>
+      /* filterDropdown: (props) =>
         FilterDropdown(
           props,
           'serviceType',
@@ -604,7 +623,7 @@ const CustomerMapTable = ({
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
+      filterSearch: true, */
       render: (record: CustomerMapType) => (
         <div className="text-right">{record.serviceId.serviceType}</div>
       ),
@@ -710,32 +729,7 @@ const CustomerMapTable = ({
               />
             }
           >
-            <div className="flex flex-row-reverse justify-between items-center py-3 gap-4">
-              <DataFilters
-                tableRefresh={tableRefresh}
-                clearFilters={clearFilters}
-                setIsDeleted={setIsDeleted}
-              />
-
-              {/* <div className="search-bar">
-              <Search
-                addonBefore={selectBefore}
-                placeholder="Search for Class, Product ID, Service ID, Coverage, Customer Number, Quote Number, Service Type"
-                size="large"
-                enterButton="Search"
-                disabled={searchField === 'Select Field'}
-                onSearch={(e) => handleSearch(e)}
-                value={searchValue}
-                prefix={
-                  searchField !== 'Select Field' && (
-                    <ClearFilter clearFilters={clearFilters} />
-                  )
-                }
-                onChange={(e) => setSearchValue(e.target.value)}
-                /* onSearch={(e) => handleSearch(e)}
-                onChange={(e) => handleClear(e.target.value)}
-              />
-            </div> */}
+            <div className="flex justify-between items-center pt-3 gap-4 h-auto">
               <div className="flex gap-2 justify-start items-center flex-grow">
                 {multipleFilters &&
                   multipleFilters.map((filter) => {
@@ -763,18 +757,42 @@ const CustomerMapTable = ({
                     );
                   })}
               </div>
+              <div className="flex gap-2 pb-3">
+                {multipleFilters && multipleFilters.length > 1 && (
+                  <Button type="primary" onClick={handleClearAll}>
+                    <span className="capitalize font-semibold text-xs">
+                      Clear All
+                    </span>
+                    <CloseCircleOutlined onClick={() => handleClearAll()} />
+                  </Button>
+                )}
+              </div>
             </div>
-            <div className="flex gap-2 pb-3">
-              {multipleFilters && multipleFilters.length > 1 && (
-                <Button type="primary" onClick={handleClearAll}>
-                  <span className="capitalize font-semibold text-xs">
-                    Clear All
-                  </span>
-                  <CloseCircleOutlined onClick={() => handleClearAll()} />
-                </Button>
-              )}
+            <div className="flex flex-row-reverse justify-between items-center py-3 gap-4">
+              <DataFilters
+                tableRefresh={tableRefresh}
+                clearFilters={clearFilters}
+                setIsDeleted={setIsDeleted}
+              />
+              <div className="search-bar w-full">
+                <Search
+                  addonBefore={selectBefore}
+                  placeholder="Search for Class, Product ID, Service ID, Coverage, Customer Number, Quote Number, Service Type"
+                  size="large"
+                  disabled={searchField === 'Select Field'}
+                  onSearch={(e) => handleSearch(e)}
+                  value={searchValue}
+                  /* prefix={
+                    searchField !== 'Select Field' && (
+                      <ClearFilter clearFilters={clearFilters} />
+                    )
+                  } */
+                  onChange={(e) => setSearchValue(e.target.value)}
+                />
+              </div>
             </div>
-            <div className="customer-map-table-wrapper">
+
+            <div className="customer-map-table-wrapper pt-3">
               <Table
                 columns={columns}
                 rowKey={(record) => record.id!}
