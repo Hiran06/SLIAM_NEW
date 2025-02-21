@@ -150,7 +150,7 @@ object CriteriaSpecBuilderUtil {
             val predicates = mutableListOf<Predicate>()
 
             val primaryAttribute = arrayListOf("customerNbr", "assetClass", "serviceNbr")
-            val stringFields = arrayOf("coverage", "quote_nbr", "uploaded_by", "execution_status")
+            val stringFields = arrayOf("coverage", "quoteNbr", "uploadedBy", "executionStatus")
 
             val normalizedEqualsMap = paramMap.entries.associate {
                 it.key to when (it.key) {
@@ -176,6 +176,20 @@ object CriteriaSpecBuilderUtil {
                 )
             )
 
+            if (!paramMap["uploadedAt"].isNullOrBlank()) {
+                predicates.add(
+                    criteriaBuilder.like(
+                        criteriaBuilder.function(
+                            "TO_CHAR",
+                            String::class.java,
+                            root.get<LocalDateTime>("uploadedAt"),
+                            criteriaBuilder.literal("YYYY-MM-DD")
+                        ),
+                        "%${paramMap["uploadedAt"]}%"
+                    )
+                )
+            }
+
             val normalizedLikeMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {
                     it.key to when (it.key) {
@@ -191,28 +205,6 @@ object CriteriaSpecBuilderUtil {
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
             )
-
-            if(paramMap["uploadedAt"]!=null){
-                val uploadedAt = LocalDate.parse(paramMap["uploadedAt"], dateFormatter)
-                predicates.add(
-                    criteriaBuilder.and(
-                        criteriaBuilder.equal(
-                            criteriaBuilder.function("DATE", LocalDate::class.java, root.get<LocalDateTime>("uploadedAt")),
-                            uploadedAt
-                        )
-                    )
-                )
-            }
-
-            predicates.add(
-                criteriaBuilder.and(
-                    criteriaBuilder.equal(
-                        root.get<Any>("productId"),
-                        "$productIdVal"
-                    )
-                )
-            )
-
 
             criteriaBuilder.and(*predicates.toTypedArray())
         }

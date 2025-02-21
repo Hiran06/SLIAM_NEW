@@ -28,8 +28,14 @@ Maintain the Artifactory access credential in global gradle.properties file pres
 cordaArtifactoryUser=<Your Email id>
 cordaArtifactoryPassword=<Generated API Key>
 
-How To Run the API Service
- `./gradlew :api-service:bootRun --args='--spring.profiles.active=dev'`
+How To Run the API Service on local machine
+```
+./gradlew :api-service:bootRun --args='--spring.profiles.active=local'`
+```
+or with Corda profile:
+```
+./gradlew :api-service:bootRun --args='--spring.profiles.active=local,corda'
+```
 
 ### PostMan API Collection
 API Collection available at {Project_Root}}/api-service/postman
@@ -85,6 +91,8 @@ docker-compose -f ./docker-compose/full-network.yml down
 ```
 
 ### Running the nodes(Non-Dockerized Setup):
+Before running the nodes, ensure you have set up the required database schemas as defined in `docker-compose/postgres-initdb/corda_schemas.sql`. This file contains the necessary database users, schemas, and permissions for the Corda nodes.
+
 Open a terminal and navigate to the project root directory and execute below commands: (to deploy the nodes using bootstrapper)
 ```
 ./gradlew clean deployNodes
