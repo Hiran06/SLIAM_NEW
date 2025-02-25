@@ -119,6 +119,24 @@ const MainHeader = () => {
     },
     {
       key: '5',
+      title: 'Customer Map',
+      label: (
+        <Link
+          className={
+            location.pathname.includes(
+              `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMER_MAP}`
+            ) === true
+              ? 'active'
+              : ''
+          }
+          to={ROUTES.CUSTOMER_MAP}
+        >
+          Customer Map
+        </Link>
+      ),
+    },
+    {
+      key: '6',
       title: 'Data Management',
       label: (
         <Link

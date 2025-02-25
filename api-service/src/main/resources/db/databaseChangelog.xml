@@ -45,4 +45,5 @@
   <include file="db/019_1-suggested_entitlements.xml"/>
   <include file="db/016_2-asset-services-raw.xml"/>
   <include file="db/019-pid-master.xml"/>
+  <include file="db/009-file_upload_logs-v3.xml"/>
 </databaseChangeLog>

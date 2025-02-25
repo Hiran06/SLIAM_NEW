@@ -28,6 +28,7 @@ import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { SiteType } from '../../../models/SiteType';
 import { convertDate } from '../../../utils/ConvertDate';
+import ClearFilter from '../../ClearFilter';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -201,6 +202,12 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     </div>
   );
 
+  const clearFilters = () => {
+    setSearchField('Select Field');
+    setSearchValue('');
+    setFilters('');
+  };
+
   return (
     <Row>
       <Col span={24}>
@@ -212,12 +219,15 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
               enterButton="Search"
               value={searchValue}
               size="large"
-              allowClear
+              prefix={
+                searchField !== 'Select Field' && (
+                  <ClearFilter clearFilters={clearFilters} />
+                )
+              }
               onChange={(e) => setSearchValue(e.target.value)}
               onSearch={(e) => handleSearch(e)}
             />
           </div>
-          <br />
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
@@ -227,6 +237,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
             locale={{
               emptyText: <Empty description="No sites" />,
             }}
+            className="mt-8"
             pagination={{
               defaultPageSize: 10,
               current: page + 1,

@@ -47,7 +47,8 @@ open class CustomerSiteDataBulkImporter(
         modifiedBy: String,
         importFile: File,
         summaryFile: File,
-        fileId: String
+        fileId: String,
+        isFullUpload: Boolean
     ): ImportExecutionResponse {
 
         var successCount = 0

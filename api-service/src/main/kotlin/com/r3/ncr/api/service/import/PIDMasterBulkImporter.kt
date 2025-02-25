@@ -45,7 +45,8 @@ class PIDMasterBulkImporter(
         modifiedBy: String,
         importFile: File,
         summaryFile: File,
-        fileId: String
+        fileId: String,
+        isFullUpload: Boolean
     ): ImportExecutionResponse {
         val recordCount = pidMasterRepository.count()
 

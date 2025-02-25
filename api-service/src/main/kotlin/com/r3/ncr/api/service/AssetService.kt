@@ -439,7 +439,7 @@ open class AssetServiceImpl(
             if(paramMap["productId"].isNullOrEmpty()){
                 ""
             }else{
-                val count = assetClassServiceMapRepository.countByCustomerNbrAndAssetClassAndProductId(
+                val count = assetClassServiceMapRepository.countByCustomerNbrAndAssetClassAndProductIdAndIsdeletedFalse(
                     paramMap["customerNbr"]!!, paramMap["assetClass"]!!, paramMap["productId"]!!
                 )
                 if(count==0){
@@ -450,7 +450,7 @@ open class AssetServiceImpl(
             }
         paramMap["productId"] = productId!!;
 
-        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndProductId(paramMap["customerNbr"]!!,paramMap["assetClass"]!!, paramMap["productId"]!!)
+        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndProductIdAndIsdeletedFalse(paramMap["customerNbr"]!!,paramMap["assetClass"]!!, paramMap["productId"]!!)
     }
 
     override fun getConsolidatedServicesByAssetItemInstances(itemInstances: List<String>): List<String> {
@@ -799,7 +799,7 @@ class StubAssetService(
             if(paramMap["productId"].isNullOrEmpty()){
                 ""
             }else{
-                val count = assetClassServiceMapRepository.countByCustomerNbrAndAssetClassAndProductId(
+                val count = assetClassServiceMapRepository.countByCustomerNbrAndAssetClassAndProductIdAndIsdeletedFalse(
                     paramMap["customerNbr"]!!, paramMap["assetClass"]!!, paramMap["productId"]!!
                 )
                 if(count==0){
@@ -810,7 +810,7 @@ class StubAssetService(
             }
         paramMap["productId"] = productId!!;
 
-        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndProductId(paramMap["customerNbr"]!!,paramMap["assetClass"]!!, paramMap["productId"]!!)
+        return assetClassServiceMapRepository.findByCustomerNbrAndAssetClassAndProductIdAndIsdeletedFalse(paramMap["customerNbr"]!!,paramMap["assetClass"]!!, paramMap["productId"]!!)
     }
 
     override fun getConsolidatedServicesByAssetItemInstances(itemInstances: List<String>): List<String> {

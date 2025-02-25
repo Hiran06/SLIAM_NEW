@@ -202,7 +202,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
               onClick={() => openServiceMapping()}
               disabled={isLoadingEntitlements}
             >
-              Entitlement Mapping
+              Asset Entitlement Mapping
             </Button>
           }
         >

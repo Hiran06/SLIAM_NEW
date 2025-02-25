@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
-import { Button, Collapse, Spin } from 'antd';
+import { Button, Checkbox, Collapse, Spin } from 'antd';
 
 import { LogType } from '../../../models/LogType';
 import { SliamUploaderConstants } from '../../../utils/constants';
@@ -22,6 +22,8 @@ type PROPS = {
     description: string
   ) => void;
   latestUploads: LogType[];
+  cmapCheckbox: boolean;
+  setCmapCheckbox: React.Dispatch<React.SetStateAction<boolean>>;
 };
 
 const tabs: UploaderTabs[] = [
@@ -111,6 +113,8 @@ const Uploader = ({
   downloadSummaryFile,
   openNotificationWithIcon,
   latestUploads,
+  cmapCheckbox,
+  setCmapCheckbox,
 }: PROPS) => {
   const [activeTab, setActiveTab] = React.useState(['1']);
 
@@ -136,6 +140,22 @@ const Uploader = ({
       return false;
     }
     return true;
+  };
+
+  const enableCustomerMapServiceCheckbox = () => {
+    const fileRecord = latestUploads?.find(
+      (lp: LogType) => lp.fileType === tabs[currentStep].fileType
+    );
+    if (
+      currentStep === 3 &&
+      fileRecord?.summaryFile &&
+      fileRecord?.uploadedAt &&
+      (fileRecord.progressStatus === SliamUploaderConstants.STATUS.COMPLETED ||
+        fileRecord.progressStatus === SliamUploaderConstants.STATUS.FAILED)
+    ) {
+      return true;
+    }
+    return false;
   };
 
   const handleDownloadSummaryFile = (
@@ -244,6 +264,20 @@ const Uploader = ({
               key={id}
             >
               {dragable}
+              <Checkbox
+                className="mt-3"
+                disabled={!enableCustomerMapServiceCheckbox()}
+                style={{
+                  display:
+                    currentStep === 3 && fileSummary.summaryFile
+                      ? 'flex'
+                      : 'none',
+                }}
+                checked={cmapCheckbox}
+                onChange={(e) => setCmapCheckbox(e.target.checked)}
+              >
+                Please note checking the box will be considered full refresh
+              </Checkbox>
             </Collapse.Panel>
           );
         })}

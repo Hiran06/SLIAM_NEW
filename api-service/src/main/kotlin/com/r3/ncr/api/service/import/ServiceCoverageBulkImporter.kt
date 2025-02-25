@@ -48,7 +48,7 @@ class ServiceCoverageBulkImporter(
     }
 
     override fun processImportFile(
-        modifiedBy: String, importFile: File, summaryFile: File, fileId: String
+        modifiedBy: String, importFile: File, summaryFile: File, fileId: String,isFullUpload: Boolean
     ): ImportExecutionResponse {
         var successCount = 0
         var failedCount = 0

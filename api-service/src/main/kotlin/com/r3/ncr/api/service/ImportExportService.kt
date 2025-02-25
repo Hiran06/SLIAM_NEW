@@ -18,7 +18,8 @@ interface ImportExportService {
         uploadType: FileType,
         importFile: File,
         summaryFile: File,
-        fileId: String
+        fileId: String,
+        isFullUpload:Boolean = false
     ): ImportExecutionResponse
 
     fun performExport(uploadType: FileType, baseFileLocation: String, fileIdentifier: String): File
@@ -46,7 +47,8 @@ class ImportExportServiceImpl(
         uploadType: FileType,
         importFile: File,
         summaryFile: File,
-        fileId: String
+        fileId: String,
+        isFullUpload:Boolean
     ): ImportExecutionResponse {
 
         return when (uploadType) {
@@ -67,7 +69,7 @@ class ImportExportServiceImpl(
             }
 
             FileType.AssetClassServiceMap -> {
-                assetClassServiceMapBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
+                assetClassServiceMapBulkImporter.processImportFile(userId, importFile, summaryFile, fileId,isFullUpload)
             }
 
             FileType.ServiceCoverage -> {
