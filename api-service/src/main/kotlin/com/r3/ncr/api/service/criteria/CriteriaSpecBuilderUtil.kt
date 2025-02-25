@@ -13,6 +13,9 @@ import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.jpa.domain.Specification
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import javax.persistence.criteria.CriteriaBuilder
 import javax.persistence.criteria.Path
 import javax.persistence.criteria.Predicate
@@ -20,6 +23,7 @@ import javax.persistence.criteria.Root
 
 object CriteriaSpecBuilderUtil {
     private const val queryRegex = "[^a-z|^A-Z|^0-9|^\\s]"
+    private val dateFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
 
     fun buildAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
         return Specification { root, _, criteriaBuilder ->
@@ -137,6 +141,79 @@ object CriteriaSpecBuilderUtil {
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
             )
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    fun buildCustomerMapAuditLogSpecification(paramMap: Map<String, String>): Specification<CustomerMapAuditLog?> {
+        return Specification { root, _, criteriaBuilder ->
+            val predicates = mutableListOf<Predicate>()
+
+            val primaryAttribute = arrayListOf("customerNbr", "assetClass", "serviceNbr")
+            val stringFields = arrayOf("coverage", "quote_nbr", "uploaded_by", "execution_status")
+
+            val normalizedEqualsMap = paramMap.entries.associate {
+                it.key to when (it.key) {
+                    in primaryAttribute -> it.value
+                    else -> null
+                }
+            }
+
+            prepareCriteria(
+                paramMap = normalizedEqualsMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            val productIdVal = if(paramMap["productId"].isNullOrBlank()) "" else paramMap["productId"]
+            predicates.add(
+                criteriaBuilder.and(
+                    criteriaBuilder.equal(
+                        root.get<Any>("productId"),
+                        "$productIdVal"
+                    )
+                )
+            )
+
+            val normalizedLikeMap = paramMap.entries.associate {
+                if (!it.value.isNullOrBlank()) {
+                    it.key to when (it.key) {
+                        in stringFields -> it.value
+                        else -> null
+                    }
+                } else "" to null
+            }
+
+            prepareLikeCriteria(
+                paramMap = normalizedLikeMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            if(paramMap["uploadedAt"]!=null){
+                val uploadedAt = LocalDate.parse(paramMap["uploadedAt"], dateFormatter)
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                            criteriaBuilder.function("DATE", LocalDate::class.java, root.get<LocalDateTime>("uploadedAt")),
+                            uploadedAt
+                        )
+                    )
+                )
+            }
+
+            predicates.add(
+                criteriaBuilder.and(
+                    criteriaBuilder.equal(
+                        root.get<Any>("productId"),
+                        "$productIdVal"
+                    )
+                )
+            )
+
+
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }
@@ -377,6 +454,26 @@ object CriteriaSpecBuilderUtil {
                         criteriaBuilder.equal(
                             root.get<Any>(param),
                             paramMap[param]
+                        )
+                    )
+                )
+            }
+        }
+    }
+
+    private fun prepareLikeCriteria(
+        paramMap: Map<String, Any?>,
+        root: Root<*>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (param, paramVal) ->
+            if (paramVal is String && !paramVal.isNullOrBlank()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.like(
+                            root.get(param),
+                            "%${paramVal}%"
                         )
                     )
                 )

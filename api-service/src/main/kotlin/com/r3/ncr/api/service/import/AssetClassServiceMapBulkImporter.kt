@@ -7,6 +7,7 @@ import com.r3.ncr.api.extensions.StringValidity
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.AssetClassServiceMap
+import com.r3.ncr.api.model.CustomerMapAuditLog
 import com.r3.ncr.api.model.PIDMaster
 import com.r3.ncr.api.model.ServiceType
 import com.r3.ncr.api.repository.*
@@ -31,7 +32,8 @@ class AssetClassServiceMapBulkImporter(
     private val assetRepository: AssetRepository,
     private val coverageRepository: ServiceCoverageRepository,
     private val serviceTypeRepository: ServiceTypeRepository,
-    private val pidMasterRepository: PIDMasterRepository
+    private val pidMasterRepository: PIDMasterRepository,
+    private val auditLogRepository: CustomerMapAuditLogRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -49,19 +51,19 @@ class AssetClassServiceMapBulkImporter(
     }
 
     override fun processImportFile(
-        modifiedBy: String, importFile: File, summaryFile: File, fileId: String,isFullUpload: Boolean
+        modifiedBy: String, importFile: File, summaryFile: File, fileId: String, isFullUpload: Boolean
     ): ImportExecutionResponse {
         val recordCount = assetClassServiceMapRepository.count()
 
         if(recordCount == 0L){
-            return processFreshImport(modifiedBy, importFile, summaryFile)
+            return processFreshImport(modifiedBy, importFile, summaryFile, fileId)
         }else{
-            return processUpdateImport(modifiedBy, importFile, summaryFile,isFullUpload)
+            return processUpdateImport(modifiedBy, importFile, summaryFile, fileId, isFullUpload)
         }
     }
 
     private fun processFreshImport(
-        modifiedBy: String, importFile: File, summaryFile: File
+        modifiedBy: String, importFile: File, summaryFile: File, fileId: String
     ): ImportExecutionResponse{
         var successCount = 0
         var failedCount = 0
@@ -134,6 +136,12 @@ class AssetClassServiceMapBulkImporter(
                                 logger.info("Record failed: Cause: " + e.formatMessage())
                             }
 
+                            auditLogRepository.save(toAuditLog(
+                                fileId, modifiedBy, csvRecord,
+                                if(executionStatus) 1 else 0,
+                                executionSummary)
+                            )
+
                             csvPrinter.printRecord(
                                 *csvRecord.toList().map {
                                     if (it == csvRecord.get(AnnualRate)) formatAnnualRate(it) else it
@@ -161,7 +169,7 @@ class AssetClassServiceMapBulkImporter(
     }
 
     private fun processUpdateImport(
-        modifiedBy: String, importFile: File, summaryFile: File,isFullUpload:Boolean
+        modifiedBy: String, importFile: File, summaryFile: File, fileId: String, isFullUpload:Boolean
     ): ImportExecutionResponse{
         var successCount = 0
         var failedCount = 0
@@ -342,6 +350,12 @@ class AssetClassServiceMapBulkImporter(
                                     logger.info("Record failed: Cause: " + e.formatMessage())
                                 }
 
+                            auditLogRepository.save(toAuditLog(
+                                fileId, modifiedBy, csvRecord,
+                                executionStatus,
+                                executionSummary)
+                            )
+
                             csvPrinter.printRecord(
                                 *csvRecord.toList().map {
                                     if (it == csvRecord.get(AnnualRate)) formatAnnualRate(it) else it
@@ -388,6 +402,32 @@ class AssetClassServiceMapBulkImporter(
             FileUploadStatus.Completed.name
         )
     }
+
+    private fun toAuditLog(
+        fileId: String,
+        uploadedBy: String,
+        csvRecord: CSVRecord,
+        executionStatus: Int,
+        executionSummary: String
+    ) = CustomerMapAuditLog(
+        fileId = fileId,
+        customerNbr = csvRecord.get(CustomerNbr),
+        assetClass = csvRecord.get(AssetClass),
+        productId = csvRecord.get(ProductId),
+        serviceNbr = csvRecord.get(ServiceID),
+        serviceDescription = csvRecord.get(ServiceDescription),
+        annualRate = csvRecord.get(AnnualRate),
+        coverage = csvRecord.get(Coverage),
+        quoteNbr = csvRecord.get(QuoteNbr),
+        uploadedBy = uploadedBy,
+        executionStatus = when(executionStatus){
+            0 -> "Fail"
+            1 -> "Success"
+            2 -> "Skipped"
+            else -> ""
+        },
+        executionSummary = executionSummary
+    )
 
     private fun formatAnnualRate(value: String): String {
         return value.replace(",", "")

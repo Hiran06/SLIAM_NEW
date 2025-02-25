@@ -161,7 +161,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   const props: UploadProps = {
     name: 'file',
     multiple: false,
-    accept: '.csv, .xlsx',
+    accept: '.csv',
     showUploadList: false,
     // action: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
     customRequest: (options: any) => {
@@ -184,7 +184,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         data: formData,
       })
         .then((res) => {
-          options.onSuccess(res, options.file);
+          openNotificationWithIcon(
+            'success',
+            'File upload success',
+            `File ${options.file.name} uploaded successfully.`
+          );
           setUploadSuccess(true);
           setRequestId(res.data.logId);
           queryClient.invalidateQueries('recentUploads');
@@ -192,7 +196,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         })
         .catch((err) => {
           setUploadSuccess(false);
-          options.onError(err, options.file);
+          openNotificationWithIcon(
+            'error',
+            'File upload failed',
+            err.response?.data?.message
+          );
           setInProgress(false);
         });
     },

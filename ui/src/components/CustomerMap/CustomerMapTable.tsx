@@ -11,6 +11,7 @@ import {
   Popconfirm,
   Row,
   Select,
+  Space,
   Table,
 } from 'antd';
 import { useQuery } from 'react-query';
@@ -29,13 +30,19 @@ type CustomerMapTableProps = {
 
 type ExportCSVProps = {
   fileName: string;
+  filters: string;
+  isDeleted: string;
 };
 
-const ExportCSV = ({ fileName }: ExportCSVProps) => {
+const ExportCSV = ({ fileName, filters, isDeleted }: ExportCSVProps) => {
   const axiosPrivate = useAxiosPrivate();
   const downloadCSV = async () => {
     try {
-      const response = await axiosPrivate.get('/customer-map/export');
+      const response = await axiosPrivate.get(
+        `/customer-map/export?isdeleted=${isDeleted}&${
+          filters ? `${filters}` : ''
+        }`
+      );
       const csvData = await response.data;
       const csvURL = URL.createObjectURL(
         new Blob([csvData], { type: 'text/csv' })
@@ -59,11 +66,15 @@ const ExportCSV = ({ fileName }: ExportCSVProps) => {
 };
 
 const CardActions = ({
-  filteredData,
+  filters,
+  isDeleted,
 }: /* handleAdd,
   entryCount,
   handleSyncConfirm, */
-any) => {
+{
+  filters: string;
+  isDeleted: string;
+}) => {
   return (
     <div className="flex gap-3 justify-between">
       {/* <Button
@@ -87,7 +98,11 @@ any) => {
         </svg>
         <span>Add</span>
       </Button> */}
-      <ExportCSV fileName={`${new Date().getTime()}_customer_map`} />
+      <ExportCSV
+        fileName={`${new Date().getTime()}_customer_map`}
+        filters={filters}
+        isDeleted={isDeleted}
+      />
       {/* <Popconfirm
         placement="topRight"
         disabled={entryCount === 0}
@@ -120,6 +135,7 @@ const CustomerMapTable = ({
 }: CustomerMapTableProps) => {
   const [auditTrail, setAuditTrail] = useState(false);
   const [isDeleted, setIsDeleted] = useState('false');
+  const [auditRecord, setAuditRecord] = useState<CustomerMapType>(null!);
 
   const [newRecord, setNewRecord] = useState<CustomerMapType>(null!);
   const [updateRecord, setUpdateRecord] = useState<CustomerMapType>(null!);
@@ -134,11 +150,11 @@ const CustomerMapTable = ({
 
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
-  const [filters, setFilters] = useState('isdeleted=false');
+  const [filters, setFilters] = useState('');
 
   // fetch data
   const { data: customerMap, isLoading } = useQuery(
-    ['contracts', page, pageSize, isDeleted, filters],
+    ['customer-map', page, pageSize, isDeleted, filters],
     () => CustomerMapService.getCustomerMap(page, pageSize, isDeleted, filters)
   );
 
@@ -272,6 +288,14 @@ const CustomerMapTable = ({
       'Success',
       'Customer map data successfully synced'
     );
+  };
+
+  const handleAuditLog = (id: string) => {
+    const customerMapRow = customerMap?.data.find(
+      (row: CustomerMapType) => row.id === id
+    );
+    setAuditRecord(customerMapRow);
+    setAuditTrail(true);
   };
 
   // columns for the table
@@ -423,10 +447,10 @@ const CustomerMapTable = ({
         <div className="text-right">{record.serviceId.serviceType}</div>
       ),
     },
-    /* {
+    {
       title: 'Actions',
-      render: (record: CustomerMapType) =>
-        !record.classId || updateRecord?.classId === record.classId ? (
+      render: (record: CustomerMapType) => (
+        /* !record.classId || updateRecord?.classId === record.classId ? (
           <Space size="middle">
             <Button
               type="primary"
@@ -443,25 +467,25 @@ const CustomerMapTable = ({
               Cancel
             </Button>
           </Space>
-        ) : (
-          <Space size="middle" align="center">
-            <Button
-              type="text"
-              size="small"
-              onClick={() => setAuditTrail(true)}
+        ) : ( */
+        <Space size="middle" align="center">
+          <Button
+            type="text"
+            size="small"
+            onClick={() => handleAuditLog(record.id!)}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              className="h-5 w-5"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="h-5 w-5"
-              >
-                <path d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z" />
-                <path d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z" />
-                <path d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
-              </svg>
-            </Button>
-            <Button
+              <path d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z" />
+              <path d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z" />
+              <path d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
+            </svg>
+          </Button>
+          {/* <Button
               type="text"
               size="small"
               onClick={() => setUpdateRecord(record)}
@@ -480,11 +504,11 @@ const CustomerMapTable = ({
                   <DeleteFilled />
                 </Button>
               </Popconfirm>
-            </div>
-          </Space>
-        ),
+            </div> */}
+        </Space>
+      ),
       key: 'actions',
-    }, */
+    },
   ];
 
   const clearFilters = () => {
@@ -503,7 +527,8 @@ const CustomerMapTable = ({
             className="h-full"
             extra={
               <CardActions
-                filteredData={customerMap?.data}
+                filters={filters}
+                isDeleted={isDeleted}
                 /* handleAdd={handleAdd}
                 entryCount={entryCount}
                 handleSyncConfirm={handleSyncConfirm} */
@@ -562,12 +587,9 @@ const CustomerMapTable = ({
       <AuditTrailModal
         auditTrail={auditTrail}
         setAuditTrail={setAuditTrail}
+        auditRecord={auditRecord}
         searchFields={[
-          { id: 'classId', value: 'Class (First 4 digit of Prod ID)' },
-          { id: 'productId', value: 'Product ID' },
-          { id: 'serviceId', value: 'Service ID' },
           { id: 'coverage', value: 'Coverage' },
-          { id: 'customerNbr', value: 'Customer Number' },
           { id: 'quoteNbr', value: 'Quote Number' },
           { id: 'executionStatus', value: 'Execution Status' },
           { id: 'uploadedBy', value: 'Uploaded By' },

@@ -420,12 +420,15 @@ open class ImportExportController(
         return executeImport(principal,importType,file,mutableMapOf())
     }
     private fun executeImport(principal: Principal, importType: FileType, file: MultipartFile,paramMap: MutableMap<String, Any>): ResponseEntity<Any> {
+        // Check both content type and file extension
+        val allowedContentTypes = setOf("text/csv", "application/csv")
+        val fileExtension = FilenameUtils.getExtension(file.originalFilename ?: "")
 
-        if ("text/csv" != file.contentType) {
+        if (file.contentType !in allowedContentTypes || fileExtension.toLowerCase() != "csv") {
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.FILE_UPLOAD_BAD_CONTENT_TYPE,
-                    "Only csv[text/csv] files allowed but received ${file.contentType}"
+                    "Only CSV files are allowed. Received file with extension: .$fileExtension"
                 ),
                 HttpStatus.BAD_REQUEST
             )
