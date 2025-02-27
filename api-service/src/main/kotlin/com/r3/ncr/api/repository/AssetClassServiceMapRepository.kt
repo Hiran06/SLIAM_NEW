@@ -49,5 +49,9 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
    @Query("select distinct asm.product_id  from asset_class_service_map asm where is_deleted = false", nativeQuery = true)
     fun findUniquePID(): List<String>
 
+    @Modifying
+    @Transactional
+    @Query("UPDATE AssetClassServiceMap SET isactive = false, isdeleted = true, updatedAt = CURRENT_TIMESTAMP, updatedBy = :updatedBy WHERE id IN :ids")
+    fun softDeleteByIds(ids: List<String>, updatedBy: String = "system")
 }
 
