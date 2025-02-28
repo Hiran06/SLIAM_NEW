@@ -46,12 +46,18 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
     @Query("select distinct st.service_nbr  from asset_class_service_map asm, service_types st where st.id = asm.SERVICE_ID and is_deleted = false", nativeQuery = true)
     fun findUniqueServices(): List<String>
 
-   @Query("select distinct asm.product_id  from asset_class_service_map asm where is_deleted = false", nativeQuery = true)
+    @Query("select distinct asm.product_id  from asset_class_service_map asm where is_deleted = false", nativeQuery = true)
     fun findUniquePID(): List<String>
 
     @Modifying
     @Transactional
     @Query("UPDATE AssetClassServiceMap SET isactive = false, isdeleted = true, updatedAt = CURRENT_TIMESTAMP, updatedBy = :updatedBy WHERE id IN :ids")
     fun softDeleteByIds(ids: List<String>, updatedBy: String = "system")
+
+    @Query("SELECT DISTINCT a.coverage FROM AssetClassServiceMap a WHERE a.coverage IS NOT NULL AND a.isdeleted = false")
+    fun findDistinctCoverage(): List<String>
+
+    @Query("SELECT DISTINCT a.productId FROM AssetClassServiceMap a WHERE a.productId IS NOT NULL AND a.isdeleted = false")
+    fun findDistinctProductIds(): List<String>
 }
 

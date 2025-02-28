@@ -15,6 +15,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
+import com.r3.ncr.api.dto.CustomerMapLookupDto
 
 interface CustomerMapService {
     fun listCustomerMap(paramMap: Map<String, String>, pageable: Pageable): Page<CustomerMapDto>
@@ -23,6 +24,7 @@ interface CustomerMapService {
     fun updateCustomerMaps(customerMaps: List<CustomerMapDto>): List<CustomerMapDto>
     fun deleteCustomerMaps(customerMaps: List<CustomerMapDto>)
     fun triggerAutomationRulesSync()
+    fun getLookupData(): CustomerMapLookupDto
 }
 
 @Service
@@ -276,5 +278,27 @@ class CustomerMapServiceImpl(
         if (errorMessages.isNotEmpty()) {
             throw IllegalArgumentException(errorMessages.joinToString("; "))
         }
+    }
+
+    override fun getLookupData(): CustomerMapLookupDto {
+        // Get unique coverage codes
+        val coverageCodes = assetClassServiceMapRepository.findDistinctCoverage()
+
+        // Get unique product IDs
+        val productIds = assetClassServiceMapRepository.findDistinctProductIds()
+
+        // Get service ID to service type mapping
+        val serviceTypes = serviceTypeRepository.findAll()
+        val serviceTypesMap = serviceTypes
+            .filter { it.serviceNbr != null }
+            .associate { 
+                it.serviceNbr!! to (it.serviceType ?: "") 
+            }
+
+        return CustomerMapLookupDto(
+            coverageCodes = coverageCodes,
+            productIds = productIds,
+            serviceTypesMap = serviceTypesMap
+        )
     }
 }

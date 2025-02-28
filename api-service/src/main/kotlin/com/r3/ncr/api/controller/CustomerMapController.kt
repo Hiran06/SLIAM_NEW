@@ -142,4 +142,19 @@ class CustomerMapController(
             )
         }
     }
+
+    @GetMapping("/lookup-data")
+    fun getLookupData(): ResponseEntity<Any?> {
+        logger.info("Fetching lookup data for customer map")
+        return try {
+            val lookupData = customerMapService.getLookupData()
+            ResponseEntity(lookupData, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
 }
