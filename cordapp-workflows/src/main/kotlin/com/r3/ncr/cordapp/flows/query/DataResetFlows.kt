@@ -5,6 +5,7 @@ import com.r3.ncr.cordapp.flows.StatusCode
 import net.corda.core.flows.FlowException
 import net.corda.core.flows.FlowLogic
 import net.corda.core.flows.StartableByRPC
+import javax.persistence.*
 
 object DataResetFlows {
 
