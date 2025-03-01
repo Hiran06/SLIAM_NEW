@@ -407,7 +407,7 @@ class AutomationRuleHelperServiceImpl(
      * @return
      */
     private fun isAssetRecentlyScanned(asset: Asset): Boolean {
-        return asset.lastScannedTimeStamp != null && asset.lastScannedTimeStamp!!.isAfter(LocalDate.now()
+        return asset.lastScannedTimeStamp != null && asset.lastScannedTimeStamp.isAfter(LocalDate.now()
             .minusDays(assetScannedIntheLastNdays))
     }
 

@@ -25,7 +25,7 @@ fun ServiceHub.localDateTime(): LocalDateTime = clock.instant().atZone(clock.zon
 
 private val trueValSet = arrayOf("true", "yes", "1")
 fun String.toBooleanVal(): Boolean {
-    return this.toLowerCase() in trueValSet
+    return this.lowercase() in trueValSet
 }
 
 fun Party.counterParty(ncr: Party, client: Party): Party = if (this == ncr) client else ncr

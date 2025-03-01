@@ -63,7 +63,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!status.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::status.equal(AssetStatus.valueOf(status!!)), stateStatus
+                    NcrSchemaV1.PersistentAsset::status.equal(AssetStatus.valueOf(status)), stateStatus
                 )
             )
         }
@@ -90,7 +90,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!atDestination.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::atDestination.equal(atDestination!!.toBooleanVal()), stateStatus
+                    NcrSchemaV1.PersistentAsset::atDestination.equal(atDestination.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -99,7 +99,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!retired.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::retired.equal(retired!!.toBooleanVal()), stateStatus
+                    NcrSchemaV1.PersistentAsset::retired.equal(retired.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -108,7 +108,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!contractUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::contractUpdated.equal(contractUpdated!!.toBooleanVal()), stateStatus
+                    NcrSchemaV1.PersistentAsset::contractUpdated.equal(contractUpdated.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -117,7 +117,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!serviceUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::serviceUpdated.equal(serviceUpdated!!.toBooleanVal()), stateStatus
+                    NcrSchemaV1.PersistentAsset::serviceUpdated.equal(serviceUpdated.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -126,7 +126,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!ownerUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::ownerUpdated.equal(ownerUpdated!!.toBooleanVal()), stateStatus
+                    NcrSchemaV1.PersistentAsset::ownerUpdated.equal(ownerUpdated.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -135,7 +135,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!locationUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::locationUpdated.equal(locationUpdated!!.toBooleanVal()), stateStatus
+                    NcrSchemaV1.PersistentAsset::locationUpdated.equal(locationUpdated.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -181,7 +181,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!status.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::status.equal(AssetStatus.valueOf(status!!))
+                    NcrSchemaV1.PersistentAsset::status.equal(AssetStatus.valueOf(status))
                 )
             )
         }
@@ -190,7 +190,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!ownerUpdated.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::ownerUpdated.equal(ownerUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::ownerUpdated.equal(ownerUpdated.toBooleanVal())
                 )
             )
         }
@@ -199,7 +199,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!contractUpdated.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::contractUpdated.equal(contractUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::contractUpdated.equal(contractUpdated.toBooleanVal())
                 )
             )
         }
@@ -208,7 +208,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!serviceUpdated.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::serviceUpdated.equal(serviceUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::serviceUpdated.equal(serviceUpdated.toBooleanVal())
                 )
             )
         }
@@ -217,7 +217,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!locationUpdated.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::locationUpdated.equal(locationUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::locationUpdated.equal(locationUpdated.toBooleanVal())
                 )
             )
         }
@@ -226,7 +226,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!autoMoved.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::autoMoved.equal(autoMoved!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::autoMoved.equal(autoMoved.toBooleanVal())
                 )
             )
         }
@@ -235,7 +235,7 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         if (!autoUpdated.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentAsset::autoUpdated.equal(autoUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentAsset::autoUpdated.equal(autoUpdated.toBooleanVal())
                 )
             )
         }

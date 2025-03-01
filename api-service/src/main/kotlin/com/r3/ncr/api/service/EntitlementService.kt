@@ -54,7 +54,7 @@ class EntitlementServiceImpl (private val entitlementRepository: EntitlementRepo
         entitlementId: String,
         modifiedEntitlement: Entitlement
     ): Entitlement {
-        val service = entitlementRepository.getOne(entitlementId)
+        val service = entitlementRepository.getReferenceById(entitlementId)
 
         return entitlementRepository.save(
             service.copy(

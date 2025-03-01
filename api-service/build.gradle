@@ -131,8 +131,6 @@ dependencies {
         exclude group: "org.liquibase", module: "liquibase-core"
     }
     implementation("org.liquibase:liquibase-core:3.8.9") // Compatible version
-    //implementation("org.springframework.plugin:spring-plugin-core:1.2.0.RELEASE")
-
 }
 
 task integrationTest(type: Test, dependsOn: []) {

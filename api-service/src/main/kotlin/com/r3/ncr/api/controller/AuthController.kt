@@ -56,7 +56,7 @@ class AuthController(private val loginService: LoginService,
     fun logoutUser(@RequestBody refreshToken: RefreshTokenDto): ResponseEntity<Any?> {
         logger.info("logout session")
         return try {
-            val user = loginService.revokeRefreshToken(refreshToken.refreshToken)
+            loginService.revokeRefreshToken(refreshToken.refreshToken)
             ResponseEntity("RefreshToken Expired", HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(

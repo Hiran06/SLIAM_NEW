@@ -278,9 +278,9 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
         //extraConfig = ['h2Settings.address' : 'localhost:20040']
         extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
-                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5455/postgres_notary",
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'notary_node',
-                "dataSourceProperties.dataSource.password": 'password',
+                "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
     }
@@ -297,9 +297,9 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
         //extraConfig = ['h2Settings.address' : 'localhost:20041']
         extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
-                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5455/postgres_ncr3",
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'ncr_node',
-                "dataSourceProperties.dataSource.password": 'password',
+                "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
     }
@@ -316,9 +316,9 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
         //extraConfig = ['h2Settings.address' : 'localhost:20042']
         extraConfig = [
                 "dataSourceProperties.dataSourceClassName": "org.postgresql.ds.PGSimpleDataSource",
-                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5455/postgres_client",
+                "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'client_node',
-                "dataSourceProperties.dataSource.password": 'password',
+                "dataSourceProperties.dataSource.password": 'test',
                 "jarDirs"                                 : ['../../../postgres/drivers']
         ]
     }

@@ -424,7 +424,7 @@ open class ImportExportController(
         val allowedContentTypes = setOf("text/csv", "application/csv")
         val fileExtension = FilenameUtils.getExtension(file.originalFilename ?: "")
 
-        if (file.contentType !in allowedContentTypes || fileExtension.toLowerCase() != "csv") {
+        if (file.contentType !in allowedContentTypes || fileExtension.lowercase() != "csv") {
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.FILE_UPLOAD_BAD_CONTENT_TYPE,

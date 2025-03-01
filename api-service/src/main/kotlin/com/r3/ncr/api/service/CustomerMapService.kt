@@ -55,7 +55,7 @@ class CustomerMapServiceImpl(
                 item.productId?:"",
                 item.serviceId.serviceNbr,
                 item.serviceDescription?:"",
-                item.annualRate.toString()?:"",
+                item.annualRate.toString(),
                 item.coverage?:"",
                 item.customerNbr,
                 item.quoteNbr?:"",

@@ -129,7 +129,7 @@ object UpdateContractFlow {
                     response.add(FlowResult.Error(
                         statusCode = StatusCode.CONTRACT_VERIFICATION_FAILURE,
                         e = e,
-                        args = *arrayOf("ContractContract", "Update")
+                        args = arrayOf("ContractContract", "Update")
                     ))
                 }
 

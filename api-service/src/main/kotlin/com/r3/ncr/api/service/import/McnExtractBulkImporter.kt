@@ -60,7 +60,7 @@ open class McnExtractBulkImporter(
         val startTimeStamp = LocalDateTime.now()
 
         var previousContractIdentifier: String? = null
-        var currentContractIdentifier: String? = null
+        var currentContractIdentifier: String?
         val contractAssets = mutableSetOf<ContractAssets>()
         val contractEntitlements = mutableSetOf<Entitlement>()
         lateinit var customer: Customer
@@ -88,17 +88,17 @@ open class McnExtractBulkImporter(
                                 val contractCategory = csvRecord.get(HeaderContractCategory)
                                 val contractStartDate = csvRecord.get(HeaderStartDate)
                                 val contractEndDate = csvRecord.get(HeaderEndDate)
-                                val contractStatus = csvRecord.get(HeaderStatus).toUpperCase()
+                                val contractStatus = csvRecord.get(HeaderStatus).uppercase()
                                 val customerNbr = csvRecord.get(HeaderCustomerNumber)
                                 val serviceTerminationDate = csvRecord.get(ServiceTerminationDate)
                                 val serviceNbr = csvRecord.get(ServiceNameNbr)
                                 val serviceLineNbr = csvRecord.get(ServiceLineNumber)
-                                val serviceStatus = csvRecord.get(ServiceStatus).toUpperCase()
+                                val serviceStatus = csvRecord.get(ServiceStatus).uppercase()
 
                                 val subLineProductId = csvRecord.get(SubLineNameProductId)
                                 val subLineNbr = csvRecord.get(SubLineNumber)
                                 val subLineDescription = csvRecord.get(SubLineDescription)
-                                val subLineStatus = csvRecord.get(SubLineStatus).toUpperCase()
+                                val subLineStatus = csvRecord.get(SubLineStatus).uppercase()
                                 val subLineSerialNbr = csvRecord.get(SubLineSerialNumber)
                                 val subLineItemInstanceNbr = csvRecord.get(SubLineItemInstanceNumber)
                                 val subLineExternalRefNbr = csvRecord.get(SubLineExternalReferenceNumber)
@@ -380,7 +380,7 @@ open class McnExtractBulkImporter(
         logger.info("Fetched Contract Asset")
         if (ca.isNotEmpty()) {
             ca.forEach {
-                val a = assetRepository.getOne(it.assetId!!)
+                val a = assetRepository.getReferenceById(it.assetId!!)
                 contractAssets.add(
                     it.copy(itemInstanceNbr = a.itemInstance)
                 )
@@ -514,7 +514,7 @@ open class McnExtractBulkImporter(
             com.r3.ncr.api.model.enum.ServiceStatus.ENTERED -> com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE
             else -> statusFromString
         }
-        val startDateValid = if (startDate.isNullOrEmpty()) true else startDate!!.toLocalDateTime().toLocalDate()
+        val startDateValid = if (startDate.isNullOrEmpty()) true else startDate.toLocalDateTime().toLocalDate()
             .isBefore(LocalDate.now())
         val endDateValid = endDate.toLocalDateTime().toLocalDate().isAfter(LocalDate.now())
         return if (status != com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE) {

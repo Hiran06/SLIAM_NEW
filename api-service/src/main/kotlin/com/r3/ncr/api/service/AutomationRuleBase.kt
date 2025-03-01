@@ -170,7 +170,7 @@ open class AutomationRuleBase(
 
         logger.debug("Multiple contracts found (${contracts.size}): $contracts")
 
-        val maxAssets = contracts.map { it.assetCount }.max() ?: return null
+        val maxAssets = contracts.map { it.assetCount }.max()
         logger.debug("Maximum Number of Assets found in the Contracts: $maxAssets")
 
         val contractsWithMaxAssets = contracts.filter { it.assetCount == maxAssets }
@@ -180,7 +180,7 @@ open class AutomationRuleBase(
         }
 
         val highestContractNumber =
-            contractsWithMaxAssets.map { it.contractNumber.toInt() }.max().toString() ?: return null
+            contractsWithMaxAssets.map { it.contractNumber.toInt() }.max().toString()
         val contractsWithHighestNumber = contractsWithMaxAssets.filter { it.contractNumber == highestContractNumber }
         if (contractsWithHighestNumber.size == 1) {
             logger.debug("Selected contract with the highest number: ${contractsWithHighestNumber.first()}")
