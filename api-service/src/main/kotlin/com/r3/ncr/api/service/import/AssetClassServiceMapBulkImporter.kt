@@ -334,7 +334,12 @@ class AssetClassServiceMapBulkImporter(
                                     // setting executionStatus SKIPPED and isProcessed TRUE for duplicate records with wrong coverage code
                                     if(!isNewRecord && assetClassServiceMap!=null){
                                         if(!isValidCoverageCode){
-                                            executionStatus = 2
+                                            if(isFullUpload) {
+                                                executionStatus = 2
+                                            }else{
+                                                executionStatus = 0
+                                            }
+
                                             assetClassServiceMapRepository.save(
                                                 assetClassServiceMap.copy(
                                                     isProcessed = true
