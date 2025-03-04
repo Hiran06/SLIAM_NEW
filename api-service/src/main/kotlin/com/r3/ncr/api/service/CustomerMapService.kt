@@ -6,6 +6,7 @@ import com.r3.ncr.api.dto.toCustomerMapDto
 import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.CustomerMapAuditLog
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
+import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.CustomerMapAuditLogRepository
 import com.r3.ncr.api.repository.ServiceTypeRepository
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
@@ -16,6 +17,8 @@ import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
 import com.r3.ncr.api.dto.CustomerMapLookupDto
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 
 interface CustomerMapService {
     fun listCustomerMap(paramMap: Map<String, String>, pageable: Pageable): Page<CustomerMapDto>
@@ -32,8 +35,11 @@ class CustomerMapServiceImpl(
     private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
     private val assetAuditService: AssetAuditService,
     private val serviceTypeRepository: ServiceTypeRepository,
-    private val customerMapAuditLogRepository: CustomerMapAuditLogRepository
+    private val customerMapAuditLogRepository: CustomerMapAuditLogRepository,
+    private val assetRepository: AssetRepository
 ) : CustomerMapService {
+
+    private val logger: Logger = LoggerFactory.getLogger(CustomerMapServiceImpl::class.java)
 
     override fun listCustomerMap(paramMap: Map<String, String>, pageable: Pageable): Page<CustomerMapDto> {
         val filter = buildFilter(paramMap)
@@ -145,7 +151,12 @@ class CustomerMapServiceImpl(
         customerMapAuditLogRepository.saveAll(auditLogs)
 
         // Save all entities in a single batch operation
-        return assetClassServiceMapRepository.saveAll(created).map { it.toCustomerMapDto() }
+        val result = assetClassServiceMapRepository.saveAll(created).map { it.toCustomerMapDto() }
+        
+        // Mark affected assets for scan processing
+        markAffectedAssetsForScanProcessing(customerMaps)
+        
+        return result
     }
 
     override fun updateCustomerMaps(customerMaps: List<CustomerMapDto>): List<CustomerMapDto> {
@@ -196,7 +207,12 @@ class CustomerMapServiceImpl(
         customerMapAuditLogRepository.saveAll(auditLogs)
 
         // Save all updates in a single batch operation
-        return assetClassServiceMapRepository.saveAll(updates).map { it.toCustomerMapDto() }
+        val result = assetClassServiceMapRepository.saveAll(updates).map { it.toCustomerMapDto() }
+        
+        // Mark affected assets for scan processing
+        markAffectedAssetsForScanProcessing(customerMaps)
+        
+        return result
     }
 
     override fun deleteCustomerMaps(customerMaps: List<CustomerMapDto>) {
@@ -233,6 +249,9 @@ class CustomerMapServiceImpl(
 
         // Save all audit logs in a single batch operation
         customerMapAuditLogRepository.saveAll(auditLogs)
+        
+        // Mark affected assets for scan processing
+        markAffectedAssetsForScanProcessing(customerMaps)
 
         // Perform the soft delete
         assetClassServiceMapRepository.softDeleteByIds(ids)
@@ -240,6 +259,71 @@ class CustomerMapServiceImpl(
 
     override fun triggerAutomationRulesSync() {
         assetAuditService.auditAssets()
+    }
+
+    override fun getLookupData(): CustomerMapLookupDto {
+        // Get unique coverage codes
+        val coverageCodes = assetClassServiceMapRepository.findDistinctCoverage()
+
+        // Get unique product IDs
+        val productIds = assetClassServiceMapRepository.findDistinctProductIds()
+
+        // Get service ID to service type mapping
+        val serviceTypes = serviceTypeRepository.findAll()
+        val serviceTypesMap = serviceTypes
+            .filter { it.serviceNbr != null }
+            .associate { 
+                it.serviceNbr!! to (it.serviceType ?: "") 
+            }
+
+        return CustomerMapLookupDto(
+            coverageCodes = coverageCodes,
+            productIds = productIds,
+            serviceTypesMap = serviceTypesMap
+        )
+    }
+    
+    /**
+     * Finds assets affected by customer map changes and marks them for scan processing
+     * This ensures that the /sync endpoint will pick up these assets for processing
+     */
+    private fun markAffectedAssetsForScanProcessing(customerMaps: List<CustomerMapDto>) {
+        val assetIdsToProcess = mutableSetOf<String>()
+        
+        customerMaps.forEach { customerMap ->
+            try {
+                // Find assets matching the customer number, asset class, and product ID (if available)
+                val assetIds = if (!customerMap.productId.isNullOrBlank()) {
+                    // If product ID exists
+                    assetRepository.findAssetIdByCustomerAssetClassAndProductId(
+                        customerMap.customerNbr,
+                        customerMap.assetClass,
+                        customerMap.productId!!
+                    )
+                } else {
+                    // Else query with just customer and asset class
+                    assetRepository.findAssetIdByCustomerAndAssetClass(
+                        customerMap.customerNbr,
+                        customerMap.assetClass
+                    )
+                }
+                
+                if (assetIds.isNotEmpty()) {
+                    logger.info("Found ${assetIds.size} assets for customer ${customerMap.customerNbr}, asset class ${customerMap.assetClass}${if (!customerMap.productId.isNullOrBlank()) ", and product ID ${customerMap.productId}" else ""}")
+                    assetIdsToProcess.addAll(assetIds)
+                } else {
+                    logger.info("No assets found for customer ${customerMap.customerNbr}, asset class ${customerMap.assetClass}${if (!customerMap.productId.isNullOrBlank()) ", and product ID ${customerMap.productId}" else ""}")
+                }
+            } catch (e: Exception) {
+                logger.error("Error finding assets for customer ${customerMap.customerNbr}, asset class ${customerMap.assetClass}${if (!customerMap.productId.isNullOrBlank()) ", and product ID ${customerMap.productId}" else ""}: ${e.message}")
+            }
+        }
+        
+        // Mark all found assets for scan processing
+        if (assetIdsToProcess.isNotEmpty()) {
+            logger.info("Marking ${assetIdsToProcess.size} assets for scan processing")
+            assetRepository.markScanProcessRequire(assetIdsToProcess.toList())
+        }
     }
 
     private fun validateCustomerMapFields(customerMap: CustomerMapDto) {
@@ -278,27 +362,5 @@ class CustomerMapServiceImpl(
         if (errorMessages.isNotEmpty()) {
             throw IllegalArgumentException(errorMessages.joinToString("; "))
         }
-    }
-
-    override fun getLookupData(): CustomerMapLookupDto {
-        // Get unique coverage codes
-        val coverageCodes = assetClassServiceMapRepository.findDistinctCoverage()
-
-        // Get unique product IDs
-        val productIds = assetClassServiceMapRepository.findDistinctProductIds()
-
-        // Get service ID to service type mapping
-        val serviceTypes = serviceTypeRepository.findAll()
-        val serviceTypesMap = serviceTypes
-            .filter { it.serviceNbr != null }
-            .associate { 
-                it.serviceNbr!! to (it.serviceType ?: "") 
-            }
-
-        return CustomerMapLookupDto(
-            coverageCodes = coverageCodes,
-            productIds = productIds,
-            serviceTypesMap = serviceTypesMap
-        )
     }
 }
