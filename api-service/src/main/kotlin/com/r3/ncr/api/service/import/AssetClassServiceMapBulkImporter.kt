@@ -342,8 +342,14 @@ class AssetClassServiceMapBulkImporter(
                                             )
                                         }else{
                                             executionSummary =
-                                                "Warning: Record Deleted, " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
-                                                    ?: "")
+                                                if(isFullUpload) {
+                                                    "Warning: Record Deleted, " +
+                                                    e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") } ?: "")
+                                                }
+                                                else {
+                                                    "Warning: " +
+                                                    e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") } ?: "")
+                                                }
                                         }
                                     }
 
