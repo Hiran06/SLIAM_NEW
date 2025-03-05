@@ -382,7 +382,7 @@ class AssetClassServiceMapBulkImporter(
             }
             assetClassServiceMapRepository.deleteUnprocessed()
         }*/
-        processAssetClassService(isFullUpload, modifiedBy,assetIdSet)
+        processAssetClassService(isFullUpload, modifiedBy, assetIdSet, fileId)
         logger.info("isFullUpload :$isFullUpload, assetIdSet :$assetIdSet")
 
         // Update assets for auto rule processing
@@ -419,6 +419,32 @@ class AssetClassServiceMapBulkImporter(
         annualRate = csvRecord.get(AnnualRate),
         coverage = csvRecord.get(Coverage),
         quoteNbr = csvRecord.get(QuoteNbr),
+        uploadedBy = uploadedBy,
+        executionStatus = when(executionStatus){
+            0 -> "Fail"
+            1 -> "Success"
+            2 -> "Skipped"
+            else -> ""
+        },
+        executionSummary = executionSummary
+    )
+
+    private fun toAuditLog(
+        fileId: String,
+        uploadedBy: String,
+        serviceMap: AssetClassServiceMap,
+        executionStatus: Int,
+        executionSummary: String
+    ) = CustomerMapAuditLog(
+        fileId = fileId,
+        customerNbr = serviceMap.customerNbr,
+        assetClass = serviceMap.assetClass,
+        productId = serviceMap.productId,
+        serviceNbr = serviceMap.serviceId?.serviceNbr,
+        serviceDescription = serviceMap.serviceDescription,
+        annualRate = serviceMap.annualRate.toString(),
+        coverage = serviceMap.coverage,
+        quoteNbr = serviceMap.quoteNbr,
         uploadedBy = uploadedBy,
         executionStatus = when(executionStatus){
             0 -> "Fail"
@@ -614,7 +640,7 @@ class AssetClassServiceMapBulkImporter(
      * @param modifiedBy
      * @param assetIdSet
      */
-    private fun processAssetClassService(isFullUpload: Boolean, modifiedBy: String, assetIdSet: MutableSet<String>) {
+    private fun processAssetClassService(isFullUpload: Boolean, modifiedBy: String, assetIdSet: MutableSet<String>, fileId: String) {
         if (isFullUpload) {
             // Fetch assets that need processing
             val customerClassServiceToDelete = assetClassServiceMapRepository.findByIsProcessed(false)
@@ -630,6 +656,13 @@ class AssetClassServiceMapBulkImporter(
 
                     // Update entity properties and save
                     updateAndSaveAssetClassService(serviceMap, currentTime, modifiedBy)
+
+                    //Save to Audit Log
+                    auditLogRepository.save(toAuditLog(
+                        fileId, modifiedBy, serviceMap,
+                        1,
+                        "Deleted as part of full refresh, Timestamp: ${LocalDateTime.now()}")
+                    )
                 }
 
                 // Optionally handle auditing (e.g., uncomment to include hard delete logic)
