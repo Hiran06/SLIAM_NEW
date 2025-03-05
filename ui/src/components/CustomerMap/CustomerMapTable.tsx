@@ -813,8 +813,6 @@ const CustomerMapTable = ({
                   total: Number(customerMap?.headers['x-total-count']),
                   pageSizeOptions: ['10', '20', '50', '100'],
                   showSizeChanger: true,
-                  hideOnSinglePage:
-                    Number(customerMap?.headers['x-total-count']) <= pageSize,
                 }}
                 getPopupContainer={() =>
                   document.querySelector(
