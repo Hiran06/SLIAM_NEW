@@ -278,7 +278,11 @@ class AssetClassServiceMapBulkImporter(
                                                 logger.info("Existing soft-deleted record..")
                                                 assetClassServiceMapRepository.save(
                                                 assetClassServiceMap.copy(
-                                                    isdeleted=false,
+                                                    serviceDescription = serviceDesc,
+                                                    annualRate = annualRate,
+                                                    coverage = coverage,
+                                                    quoteNbr = quoteNbr,
+                                                    isdeleted = false,
                                                     isactive = true,
                                                     isProcessed = true,
                                                     updatedAt = LocalDateTime.now(),
