@@ -267,19 +267,29 @@ class CustomerMapServiceImpl(
 
         // Get unique product IDs
         val productIds = assetClassServiceMapRepository.findDistinctProductIds()
+            .filterNot { it.isBlank() }
 
-        // Get service ID to service type mapping
+        // Get all service types
         val serviceTypes = serviceTypeRepository.findAll()
-        val serviceTypesMap = serviceTypes
             .filter { it.serviceNbr != null }
-            .associate { 
-                it.serviceNbr!! to (it.serviceType ?: "") 
+            
+        // Get distinct service numbers
+        val serviceNbrs = serviceTypes
+            .map { it.serviceNbr!! }
+            .distinct()
+            
+        // Create Service types map - key: serviceNbr, value: list of service types
+        val serviceTypesMap = serviceTypes
+            .groupBy { it.serviceNbr!! }
+            .mapValues { (_, services) -> 
+                services.mapNotNull { it.serviceType }.distinct()
             }
 
         return CustomerMapLookupDto(
             coverageCodes = coverageCodes,
             productIds = productIds,
-            serviceTypesMap = serviceTypesMap
+            serviceNbrs = serviceNbrs,
+            serviceTypes = serviceTypesMap
         )
     }
     
