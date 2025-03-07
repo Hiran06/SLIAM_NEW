@@ -22,3 +22,5 @@ open class InvalidUploadTypeException(message: String? = null, cause: Throwable?
 open class RecordValidationFailedException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
 
 open class InvalidUserRoleException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
+
+open class GeoTagMissingException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)

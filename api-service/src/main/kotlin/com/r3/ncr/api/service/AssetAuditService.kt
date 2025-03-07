@@ -6,6 +6,7 @@ import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.exception.GeoTagMissingException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.MandatoryAssetAttribute
@@ -904,6 +905,9 @@ class AssetAuditServiceImpl(
     private fun isScanGeotagWithinPrescribedGeotag(
         siteLatitude: String, siteLongitude: String, scannedLatitude: String, scannedLongitude: String
     ): Boolean {
+        if(scannedLatitude.isBlank() || scannedLongitude.isBlank()){
+            throw GeoTagMissingException(" ${GeoTagScanProcessingStatus.TaskGeoTagMissing} - Invalid latitude or longitude")
+        }
         try {
             val diffDistance = haversineDistance(
                 siteLatitude.toDouble(),
@@ -913,7 +917,7 @@ class AssetAuditServiceImpl(
             )
             return diffDistance <= validAddressRadius.toDouble()
         }catch (ne: NumberFormatException){
-            throw NumberFormatException(" ${GeoTagScanProcessingStatus.TaskGeoTagMissing} - Invalid latitude or longitude")
+            throw NumberFormatException("Invalid latitude or longitude")
         }
     }
 
