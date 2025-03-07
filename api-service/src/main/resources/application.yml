@@ -173,6 +173,7 @@ server:
 
 keycloak:
   auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL}
+  ssl-required: none
 
 corda-rpc:
   ncr:
