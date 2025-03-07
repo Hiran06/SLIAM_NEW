@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.dto.truncate
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.StringValidity
@@ -424,25 +425,27 @@ class AssetClassServiceMapBulkImporter(
         csvRecord: CSVRecord,
         executionStatus: Int,
         executionSummary: String
-    ) = CustomerMapAuditLog(
-        fileId = fileId,
-        customerNbr = csvRecord.get(CustomerNbr),
-        assetClass = csvRecord.get(AssetClass),
-        productId = csvRecord.get(ProductId),
-        serviceNbr = csvRecord.get(ServiceID),
-        serviceDescription = csvRecord.get(ServiceDescription),
-        annualRate = csvRecord.get(AnnualRate),
-        coverage = csvRecord.get(Coverage),
-        quoteNbr = csvRecord.get(QuoteNbr),
-        uploadedBy = uploadedBy,
-        executionStatus = when(executionStatus){
-            0 -> "Fail"
-            1 -> "Success"
-            2 -> "Skipped"
-            else -> ""
-        },
-        executionSummary = executionSummary
-    )
+    ): CustomerMapAuditLog {
+        return CustomerMapAuditLog(
+            fileId = fileId,
+            customerNbr = csvRecord.get(CustomerNbr),
+            assetClass = csvRecord.get(AssetClass),
+            productId = csvRecord.get(ProductId),
+            serviceNbr = csvRecord.get(ServiceID),
+            serviceDescription = csvRecord.get(ServiceDescription),
+            annualRate = csvRecord.get(AnnualRate),
+            coverage = csvRecord.get(Coverage),
+            quoteNbr = csvRecord.get(QuoteNbr),
+            uploadedBy = uploadedBy,
+            executionStatus = when(executionStatus){
+                0 -> "Fail"
+                1 -> "Success"
+                2 -> "Skipped"
+                else -> ""
+            },
+            executionSummary = executionSummary
+        ).truncate()
+    }
 
     private fun toAuditLog(
         fileId: String,
