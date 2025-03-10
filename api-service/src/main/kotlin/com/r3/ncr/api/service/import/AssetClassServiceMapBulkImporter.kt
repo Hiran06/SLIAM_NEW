@@ -471,7 +471,7 @@ class AssetClassServiceMapBulkImporter(
             else -> ""
         },
         executionSummary = executionSummary
-    )
+    ).truncate()
 
     private fun formatAnnualRate(value: String): String {
         return value.replace(",", "")
