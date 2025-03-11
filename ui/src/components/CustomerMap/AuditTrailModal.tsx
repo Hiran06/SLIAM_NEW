@@ -4,11 +4,11 @@ import { Button, Card, Empty, Input, Modal, Select, Table } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { useQuery } from 'react-query';
 
-import { AuditTrailType } from './audit-trail-map';
 import './AuditTrail.scss';
 import AuditTrailService from '../../APIServices/AuditTrailService';
+import { type AuditTrailType } from '../../models/AuditTrailMap';
+import { type CustomerMapType } from '../../models/CustomerMap';
 import ClearFilter from '../ClearFilter';
-import { CustomerMapType } from './customer-map';
 
 type AuditTrailModalProps = {
   setAuditTrail: React.Dispatch<React.SetStateAction<boolean>>;

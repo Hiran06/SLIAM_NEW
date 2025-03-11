@@ -1,5 +1,5 @@
 import { axiosPrivate } from '../api/axios';
-import { CustomerMapType } from '../components/CustomerMap/customer-map';
+import { type CustomerMapType } from '../models/CustomerMap';
 
 export default class AuditTrailService {
   static async getAuditLog(
