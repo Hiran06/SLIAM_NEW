@@ -91,6 +91,7 @@ class CustomerMapServiceImpl(
         CustomerMapFilter(
             assetClass = paramMap["assetClass"],
             productId = paramMap["productId"],
+            hasProductId = paramMap["hasProductId"],
             serviceId = paramMap["serviceId"],
             coverage = paramMap["coverage"],
             customerNbr = paramMap["customerNbr"],

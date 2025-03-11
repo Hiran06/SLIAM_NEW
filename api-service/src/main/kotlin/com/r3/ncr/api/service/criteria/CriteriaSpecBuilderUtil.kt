@@ -297,6 +297,21 @@ object CriteriaSpecBuilderUtil {
                     )
                 )
             }
+            if (customerMapFilter.hasProductId != null) {
+                predicates.add(
+                    if (customerMapFilter.hasProductId == "false") {
+                        criteriaBuilder.or(
+                            criteriaBuilder.isNull(root.get<String>("productId")),
+                            criteriaBuilder.equal(root.get<String>("productId"), "")
+                        )
+                    } else {
+                        criteriaBuilder.and(
+                            criteriaBuilder.isNotNull(root.get<String>("productId")),
+                            criteriaBuilder.notEqual(root.get<String>("productId"), "")
+                        )
+                    }
+                )
+            }
             if (!customerMapFilter.coverage.isNullOrEmpty()) {
                 predicates.add(
                     criteriaBuilder.and(

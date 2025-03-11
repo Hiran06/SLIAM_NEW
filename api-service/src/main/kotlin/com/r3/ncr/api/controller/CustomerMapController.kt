@@ -16,6 +16,7 @@ import org.springframework.core.io.ByteArrayResource
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -40,12 +41,20 @@ class CustomerMapController(
     @GetMapping
     fun listCustomerMap(
         @RequestParam paramMap: MutableMap<String, String>,
+        @RequestParam(required = false) hasProductId: String?,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
         logger.info("getting customer map list")
         return try {
-            val pageable: Pageable = PageRequest.of(page, size)
+            val pageable: Pageable = PageRequest.of(
+                page, 
+                size, 
+                Sort.by(Sort.Direction.DESC, "updatedAt")
+            )
+
+            if (hasProductId != null) paramMap["hasProductId"] = hasProductId
+            
             val cMapPage = customerMapService.listCustomerMap(paramMap, pageable)
 
             val headers = HttpHeaders()
