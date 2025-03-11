@@ -314,7 +314,12 @@ const CustomerMapTable = ({
     // add the above entry at the top of the array
   };
 
-  const handleValueChange = (key: string, value: string, uniqueId?: string) => {
+  const handleValueChange = (
+    key: string,
+    value: string,
+    uniqueId?: string,
+    uniqueKey?: string
+  ) => {
     if (key.includes('.')) {
       const [parentKey, childKey] = key.split('.');
       // eslint-disable-next-line no-prototype-builtins
@@ -323,14 +328,14 @@ const CustomerMapTable = ({
           ...newRecord,
           [parentKey]: {
             ...newRecord[parentKey],
-            id: uniqueId,
+            [uniqueKey as string]: uniqueId,
             [childKey]: value,
           },
         });
       } else {
         setNewRecord({
           ...newRecord,
-          [parentKey]: { [childKey]: value, id: uniqueId },
+          [parentKey]: { [childKey]: value, [uniqueKey as string]: uniqueId },
         });
       }
     } else {
@@ -358,7 +363,7 @@ const CustomerMapTable = ({
           return openNotificationWithIcon(
             'error',
             'Error',
-            `Failed to add customer map entry: ${axiosError.message}`
+            `Failed to update customer map entry: ${axiosError.response?.data?.message}`
           );
         },
       }
@@ -389,7 +394,7 @@ const CustomerMapTable = ({
         return openNotificationWithIcon(
           'error',
           'Error',
-          `Failed to update customer map entry: ${axiosError.message}`
+          `Failed to update customer map entry: ${axiosError.response?.data?.message}`
         );
       },
     });
@@ -505,7 +510,8 @@ const CustomerMapTable = ({
                 handleValueChange(
                   'serviceId.serviceNbr',
                   e.target.value,
-                  record.serviceId.id
+                  record.serviceId.serviceType,
+                  'serviceType'
                 )
               }
             />
@@ -642,7 +648,12 @@ const CustomerMapTable = ({
               placeholder="Enter Service Type"
               defaultValue={record.serviceId.serviceType}
               onChange={(e) =>
-                handleValueChange('serviceId.serviceType', e.target.value)
+                handleValueChange(
+                  'serviceId.serviceType',
+                  e.target.value,
+                  record.serviceId.serviceNbr,
+                  'serviceNbr'
+                )
               }
             />
           </Form.Item>
@@ -712,8 +723,6 @@ const CustomerMapTable = ({
       key: 'actions',
     },
   ];
-
-  console.log(customerMapData);
 
   const handleClearSingleFilter = (searchKey: string) => {
     const updatedFilters = multipleFilters?.filter(
