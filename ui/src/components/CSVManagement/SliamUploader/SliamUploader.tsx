@@ -173,7 +173,6 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       );
       setInProgress(true);
       setUploadSuccess(null);
-
       axiosPrivate({
         method: 'POST',
         url: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}${
@@ -224,7 +223,17 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       }
     },
     onDrop(e) {
-      console.log('Dropped files', e.dataTransfer.files);
+      if (
+        e.dataTransfer.files[0].type ===
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      ) {
+        openNotificationWithIcon(
+          'error',
+          'File upload failed',
+          'Only CSV files are allowed. Received file with extension: .xlsx'
+        );
+        e.preventDefault();
+      }
     },
   };
 
