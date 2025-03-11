@@ -314,12 +314,7 @@ const CustomerMapTable = ({
     // add the above entry at the top of the array
   };
 
-  const handleValueChange = (
-    key: string,
-    value: string,
-    uniqueId?: string,
-    uniqueKey?: string
-  ) => {
+  const handleValueChange = (key: string, value: string) => {
     if (key.includes('.')) {
       const [parentKey, childKey] = key.split('.');
       // eslint-disable-next-line no-prototype-builtins
@@ -328,14 +323,13 @@ const CustomerMapTable = ({
           ...newRecord,
           [parentKey]: {
             ...newRecord[parentKey],
-            [uniqueKey as string]: uniqueId,
             [childKey]: value,
           },
         });
       } else {
         setNewRecord({
           ...newRecord,
-          [parentKey]: { [childKey]: value, [uniqueKey as string]: uniqueId },
+          [parentKey]: { ...newRecord[parentKey], [childKey]: value },
         });
       }
     } else {
@@ -507,12 +501,7 @@ const CustomerMapTable = ({
               placeholder="Enter Service ID"
               defaultValue={record.serviceId.serviceNbr}
               onChange={(e) =>
-                handleValueChange(
-                  'serviceId.serviceNbr',
-                  e.target.value,
-                  record.serviceId.serviceType,
-                  'serviceType'
-                )
+                handleValueChange('serviceId.serviceNbr', e.target.value)
               }
             />
           </Form.Item>
@@ -648,12 +637,7 @@ const CustomerMapTable = ({
               placeholder="Enter Service Type"
               defaultValue={record.serviceId.serviceType}
               onChange={(e) =>
-                handleValueChange(
-                  'serviceId.serviceType',
-                  e.target.value,
-                  record.serviceId.serviceNbr,
-                  'serviceNbr'
-                )
+                handleValueChange('serviceId.serviceType', e.target.value)
               }
             />
           </Form.Item>
