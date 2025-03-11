@@ -24,7 +24,8 @@ import {
 } from 'antd';
 import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType, ColumnType } from 'antd/es/table';
-import { useQuery } from 'react-query';
+import { AxiosError } from 'axios';
+import { useMutation, useQuery } from 'react-query';
 
 import AuditTrailModal from './AuditTrailModal';
 import { type CustomerMapType } from './customer-map';
@@ -79,16 +80,18 @@ const ExportCSV = ({ fileName, filters, isDeleted }: ExportCSVProps) => {
 const CardActions = ({
   filters,
   isDeleted,
+  handleAdd,
 }: /* handleAdd,
   entryCount,
   handleSyncConfirm, */
 {
   filters: string;
   isDeleted: string;
+  handleAdd: () => void;
 }) => {
   return (
     <div className="flex gap-3 justify-between">
-      {/* <Button
+      <Button
         type="primary"
         className="flex items-center justify-between gap-1 px-4"
         onClick={() => handleAdd()}
@@ -108,7 +111,7 @@ const CardActions = ({
           />
         </svg>
         <span>Add</span>
-      </Button> */}
+      </Button>
       <ExportCSV
         fileName={`${new Date().getTime()}_customer_map`}
         filters={filters}
@@ -243,10 +246,14 @@ const CustomerMapTable = ({
   openNotificationWithIcon,
 }: CustomerMapTableProps) => {
   const [auditTrail, setAuditTrail] = useState(false);
+  const updateMutation = useMutation(CustomerMapService.update);
+  const deleteMutation = useMutation(CustomerMapService.delete);
   const [isDeleted, setIsDeleted] = useState('false');
   const [auditRecord, setAuditRecord] = useState<CustomerMapType>(null!);
 
-  const [newRecord, setNewRecord] = useState<CustomerMapType>(null!);
+  const [newRecord, setNewRecord] = useState<CustomerMapType>(
+    {} as CustomerMapType
+  );
   const [updateRecord, setUpdateRecord] = useState<CustomerMapType>(null!);
 
   const [entryCount, setEntryCount] = useState(0);
@@ -265,9 +272,12 @@ const CustomerMapTable = ({
   );
 
   // fetch data
-  const { data: customerMap, isLoading } = useQuery(
-    ['customer-map', page, pageSize, isDeleted, filters],
-    () => CustomerMapService.getCustomerMap(page, pageSize, isDeleted, filters)
+  const {
+    data: customerMap,
+    isLoading,
+    refetch,
+  } = useQuery(['customer-map', page, pageSize, isDeleted, filters], () =>
+    CustomerMapService.getCustomerMap(page, pageSize, isDeleted, filters)
   );
 
   const selectBefore = (
@@ -355,76 +365,119 @@ const CustomerMapTable = ({
     }
   }; */
 
-  /* const confirmDelete = (classId: string) => {
-    const updatedData = customerMapData.filter(
-      (item) => item.classId !== classId
-    );
-    setCustomerMapData(updatedData);
-    setEntryCount(entryCount + 1);
-    openNotificationWithIcon(
-      'success',
-      'Success',
-      'Customer map entry successfully deleted'
-    );
-  }; */
+  const confirmDelete = (record: CustomerMapType) => {
+    deleteMutation.mutate(record, {
+      onSuccess: () => {
+        refetch();
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Customer map entry successfully deleted'
+        );
+      },
+      onError: (error) => {
+        const axiosError = error as AxiosError;
+        return openNotificationWithIcon(
+          'error',
+          'Error',
+          `Failed to delete customer map entry: ${axiosError.message}`
+        );
+      },
+    });
+  };
 
-  /* const handleAdd = () => {
-    const newEntry: CustomerMapType = {
-      classId: '',
+  const handleAdd = () => {
+    setNewRecord({
+      id: '',
+      assetClass: '',
       productId: '',
-      serviceId: '',
+      serviceId: {
+        serviceNbr: '',
+        serviceType: '',
+      },
       serviceDescription: '',
-      annualRate: '',
+      annualRate: 0,
       coverage: '',
       customerNbr: '',
       quoteNbr: '',
       serviceType: '',
-      deletedAt: '',
-    };
+    });
+
     // add the above entry at the top of the array
-    setCustomerMapData([newEntry, ...customerMapData]);
-  }; */
+  };
 
-  /* const handleValueChange = (key: string, value: string) => {
-    setNewRecord({ ...newRecord, [key]: value });
-  }; */
+  const handleValueChange = (key: string, value: string, uniqueId?: string) => {
+    if (key.includes('.')) {
+      const [parentKey, childKey] = key.split('.');
+      // eslint-disable-next-line no-prototype-builtins
+      if (Object.prototype.hasOwnProperty.call(newRecord, parentKey)) {
+        setNewRecord({
+          ...newRecord,
+          [parentKey]: {
+            ...newRecord[parentKey],
+            id: uniqueId,
+            [childKey]: value,
+          },
+        });
+      } else {
+        setNewRecord({
+          ...newRecord,
+          [parentKey]: { [childKey]: value, id: uniqueId },
+        });
+      }
+    } else {
+      setNewRecord({ ...newRecord, [key]: value });
+    }
+  };
 
-  /* const handleSave = () => {
-    const updatedData = customerMapData.filter((item) => item.classId !== '');
+  const handleSave = () => {
+    /* const updatedData = customerMapData.filter((item) => item.classId !== '');
     setCustomerMapData([newRecord, ...updatedData]);
     setNewRecord(null!);
-    setEntryCount(entryCount + 1);
+    setEntryCount(entryCount + 1); */
     openNotificationWithIcon(
       'success',
       'Success',
       'Customer map entry successfully added'
     );
-  }; */
+  };
 
-  /* const handleUpdate = (classId: string) => {
-    const existingEntry = customerMapData.find(
-      (item) => item.classId === updateRecord.classId
+  const handleUpdate = (id: string) => {
+    const existingEntry = customerMap?.data.find(
+      (item: CustomerMapType) => item.id === updateRecord.id
     );
-    const updatedEntry = { ...existingEntry, ...newRecord };
-    const updatedData = customerMapData.filter(
-      (item) => item.classId !== updateRecord.classId
-    );
-    setCustomerMapData([updatedEntry, ...updatedData]);
-    setNewRecord(null!);
-    setUpdateRecord(null!);
-    setEntryCount(entryCount + 1);
-    openNotificationWithIcon(
-      'success',
-      'Success',
-      'Customer map entry successfully updated'
-    );
-  }; */
 
-  /* const handleCancel = () => {
-    const updatedData = customerMapData.filter((item) => item.classId !== '');
+    const updatedEntry: CustomerMapType = { ...existingEntry, ...newRecord };
+
+    updateMutation.mutate(updatedEntry, {
+      onSuccess: () => {
+        setNewRecord({} as CustomerMapType);
+        setUpdateRecord(null!);
+        refetch();
+        setEntryCount(entryCount + 1);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Customer map entry successfully updated'
+        );
+      },
+      onError: (error) => {
+        const axiosError = error as AxiosError;
+        return openNotificationWithIcon(
+          'error',
+          'Error',
+          `Failed to update customer map entry: ${axiosError.message}`
+        );
+      },
+    });
+  };
+
+  const handleCancel = () => {
+    /* const updatedData = customerMapData.filter((item) => item.classId !== '');
     setCustomerMapData(updatedData);
+     */
     setUpdateRecord(null!);
-  }; */
+  };
 
   const handleSyncConfirm = () => {
     setEntryCount(0);
@@ -458,18 +511,18 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       width: '10%',
-      render: (record: CustomerMapType) => (
-        /*  !value || updateRecord?.classId === value ? (
+      render: (record: CustomerMapType) =>
+        !record.assetClass || updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 130 }}>
             <Input
               placeholder="Enter Class"
-              defaultValue={value}
-              onChange={(e) => handleValueChange('classId', e.target.value)}
+              defaultValue={record.assetClass}
+              onChange={(e) => handleValueChange('assetClass', e.target.value)}
             />
           </Form.Item>
-        ) : ( */
-        <div>{record.assetClass}</div>
-      ),
+        ) : (
+          <div>{record.assetClass}</div>
+        ),
       // ),
     },
     {
@@ -484,8 +537,8 @@ const CustomerMapTable = ({
           multipleFilters
         ),
       filterSearch: true,
-      render: (record: CustomerMapType) => (
-        /* !record.productId || updateRecord?.classId === record.classId ? (
+      render: (record: CustomerMapType) =>
+        updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
               placeholder="Enter Product ID"
@@ -493,10 +546,9 @@ const CustomerMapTable = ({
               onChange={(e) => handleValueChange('productId', e.target.value)}
             />
           </Form.Item>
-        ) : ( */
-        <div className="whitespace-nowrap">{record.productId}</div>
-      ),
-      // ),
+        ) : (
+          <div className="whitespace-nowrap">{record.productId}</div>
+        ),
     },
     {
       title: 'Service ID',
@@ -510,26 +562,30 @@ const CustomerMapTable = ({
           multipleFilters
         ),
       filterSearch: true,
-      render: (record: CustomerMapType) => (
-        /* !record.serviceId || updateRecord?.classId === record.classId ? (
+      render: (record: CustomerMapType) =>
+        !record.serviceId?.serviceNbr || updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
               placeholder="Enter Service ID"
-              defaultValue={record.serviceId}
-              onChange={(e) => handleValueChange('serviceId', e.target.value)}
+              defaultValue={record.serviceId.serviceNbr}
+              onChange={(e) =>
+                handleValueChange(
+                  'serviceId.serviceNbr',
+                  e.target.value,
+                  record.serviceId.id
+                )
+              }
             />
           </Form.Item>
-        ) : ( */
-        <div className="whitespace-nowrap">{record.serviceId.serviceNbr}</div>
-      ),
-      // ),
+        ) : (
+          <div className="whitespace-nowrap">{record.serviceId.serviceNbr}</div>
+        ),
     },
     {
       title: 'Service Description',
       key: 'serviceDescription',
-      render: (record: CustomerMapType) => (
-        /* !record.serviceDescription ||
-        updateRecord?.classId === record.classId ? (
+      render: (record: CustomerMapType) =>
+        !record.serviceDescription || updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 200 }}>
             <Input
               placeholder="Enter Service Description"
@@ -539,16 +595,15 @@ const CustomerMapTable = ({
               }
             />
           </Form.Item>
-        ) : ( */
-        <div>{record.serviceDescription}</div>
-      ),
-      // ),
+        ) : (
+          <div>{record.serviceDescription}</div>
+        ),
     },
     {
       title: 'Annual Rate',
       key: 'annualRate',
-      render: (record: CustomerMapType) => (
-        /* !record.annualRate || updateRecord?.classId === record.classId ? (
+      render: (record: CustomerMapType) =>
+        !record.annualRate || updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 140 }}>
             <Input
               placeholder="Enter Annual Rate"
@@ -556,10 +611,9 @@ const CustomerMapTable = ({
               onChange={(e) => handleValueChange('annualRate', e.target.value)}
             />
           </Form.Item>
-        ) : ( */
-        <div className="text-right">{record.annualRate}</div>
-      ),
-      // ),
+        ) : (
+          <div className="text-right">{record.annualRate}</div>
+        ),
     },
     {
       title: 'Coverage',
@@ -573,8 +627,8 @@ const CustomerMapTable = ({
           multipleFilters
         ),
       filterSearch: true,
-      render: (record: CustomerMapType) => (
-        /* !record.coverage || updateRecord?.classId === record.classId ? (
+      render: (record: CustomerMapType) =>
+        !record.coverage || updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 110 }}>
             <Input
               placeholder="Enter Coverage"
@@ -582,10 +636,9 @@ const CustomerMapTable = ({
               onChange={(e) => handleValueChange('coverage', e.target.value)}
             />
           </Form.Item>
-        ) : ( */
-        <div className="text-right">{record.coverage}</div>
-      ),
-      // ),
+        ) : (
+          <div className="text-right">{record.coverage}</div>
+        ),
     },
     {
       title: 'Customer Number',
@@ -599,8 +652,8 @@ const CustomerMapTable = ({
           multipleFilters
         ),
       filterSearch: true,
-      render: (record: CustomerMapType) => (
-        /* !record.customerNbr || updateRecord?.classId === record.classId ? (
+      render: (record: CustomerMapType) =>
+        !record.customerNbr || updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
               placeholder="Enter Customer Number"
@@ -608,10 +661,9 @@ const CustomerMapTable = ({
               onChange={(e) => handleValueChange('customerNbr', e.target.value)}
             />
           </Form.Item>
-        ) : ( */
-        <div className="text-right">{record.customerNbr}</div>
-      ),
-      // ),
+        ) : (
+          <div className="text-right">{record.customerNbr}</div>
+        ),
     },
     {
       title: 'Quote Number',
@@ -625,8 +677,8 @@ const CustomerMapTable = ({
           multipleFilters
         ),
       filterSearch: true,
-      render: (record: CustomerMapType) => (
-        /* !record.quoteNbr || updateRecord?.classId === record.classId ? (
+      render: (record: CustomerMapType) =>
+        !record.quoteNbr || updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 130 }}>
             <Input
               placeholder="Enter Quote Number"
@@ -634,10 +686,9 @@ const CustomerMapTable = ({
               onChange={(e) => handleValueChange('quoteNbr', e.target.value)}
             />
           </Form.Item>
-        ) : ( */
-        <div className="text-right">{record.quoteNbr}</div>
-      ),
-      // ),
+        ) : (
+          <div className="text-right">{record.quoteNbr}</div>
+        ),
     },
     {
       title: 'Service Type',
@@ -651,49 +702,56 @@ const CustomerMapTable = ({
           multipleFilters
         ),
       filterSearch: true,
-      render: (record: CustomerMapType) => (
-        <div className="text-right">{record.serviceId.serviceType}</div>
-      ),
+      render: (record: CustomerMapType) =>
+        !record.serviceId.serviceType || updateRecord?.id === record.id ? (
+          <Form.Item style={{ margin: '-5px', width: 130 }}>
+            <Input
+              placeholder="Enter Service Type"
+              defaultValue={record.serviceId.serviceType}
+              onChange={(e) => handleValueChange('servicType', e.target.value)}
+            />
+          </Form.Item>
+        ) : (
+          <div className="text-right">{record.serviceId.serviceType}</div>
+        ),
     },
     {
       title: 'Actions',
-      render: (record: CustomerMapType) => (
-        /* !record.classId || updateRecord?.classId === record.classId ? (
-          <Space size="middle">
+      render: (record: CustomerMapType) => {
+        return !record.id || updateRecord?.id === record.id ? (
+          <Space size="middle" align="center">
             <Button
               type="primary"
               size="small"
               onClick={
-                updateRecord?.classId
-                  ? () => handleUpdate(record.classId!)
-                  : handleSave
+                updateRecord?.id ? () => handleUpdate(record.id!) : handleSave
               }
             >
-              {updateRecord?.classId ? 'Update' : 'Save'}
+              {updateRecord?.id ? 'Update' : 'Save'}
             </Button>
             <Button type="text" size="small" onClick={handleCancel}>
               Cancel
             </Button>
           </Space>
-        ) : ( */
-        <Space size="middle" align="center">
-          <Button
-            type="text"
-            size="small"
-            onClick={() => handleAuditLog(record.id!)}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="h-5 w-5"
+        ) : (
+          <Space size="middle" align="center">
+            <Button
+              type="text"
+              size="small"
+              onClick={() => handleAuditLog(record.id!)}
             >
-              <path d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z" />
-              <path d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z" />
-              <path d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
-            </svg>
-          </Button>
-          {/* <Button
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-5 w-5"
+              >
+                <path d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z" />
+                <path d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z" />
+                <path d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
+              </svg>
+            </Button>
+            <Button
               type="text"
               size="small"
               onClick={() => setUpdateRecord(record)}
@@ -704,7 +762,7 @@ const CustomerMapTable = ({
               <Popconfirm
                 placement="topRight"
                 title="Are you sure to delete this entry?"
-                onConfirm={() => confirmDelete(record.classId!)}
+                onConfirm={() => confirmDelete(record)}
                 okText="Yes"
                 cancelText="No"
               >
@@ -712,9 +770,10 @@ const CustomerMapTable = ({
                   <DeleteFilled />
                 </Button>
               </Popconfirm>
-            </div> */}
-        </Space>
-      ),
+            </div>
+          </Space>
+        );
+      },
       key: 'actions',
     },
   ];
@@ -750,6 +809,7 @@ const CustomerMapTable = ({
               <CardActions
                 filters={filters}
                 isDeleted={isDeleted}
+                handleAdd={handleAdd}
                 /* handleAdd={handleAdd}
                 entryCount={entryCount}
                 handleSyncConfirm={handleSyncConfirm} */
