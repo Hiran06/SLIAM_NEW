@@ -641,7 +641,9 @@ const CustomerMapTable = ({
             <Input
               placeholder="Enter Service Type"
               defaultValue={record.serviceId.serviceType}
-              onChange={(e) => handleValueChange('servicType', e.target.value)}
+              onChange={(e) =>
+                handleValueChange('serviceId.serviceType', e.target.value)
+              }
             />
           </Form.Item>
         ) : (
