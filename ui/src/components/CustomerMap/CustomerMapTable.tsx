@@ -145,6 +145,7 @@ const CustomerMapTable = ({
   const [auditTrail, setAuditTrail] = useState(false);
   const updateMutation = useMutation(CustomerMapService.update);
   const deleteMutation = useMutation(CustomerMapService.delete);
+  const addMutation = useMutation(CustomerMapService.add);
   const [isDeleted, setIsDeleted] = useState('false');
   const [auditRecord, setAuditRecord] = useState<CustomerMapType>(null!);
 
@@ -157,7 +158,9 @@ const CustomerMapTable = ({
 
   const [searchField, setSearchField] = useState<string>('Select Field');
   const [searchValue, setSearchValue] = useState<string>('');
-  // const [customerMapData, setCustomerMapData] = useState(customerMap);
+  const [customerMapData, setCustomerMapData] = useState<CustomerMapType[]>(
+    [] as CustomerMapType[]
+  );
   const { Search } = Input;
   const { Option } = Select;
 
@@ -176,6 +179,12 @@ const CustomerMapTable = ({
   } = useQuery(['customer-map', page, pageSize, isDeleted, filters], () =>
     CustomerMapService.getCustomerMap(page, pageSize, isDeleted, filters)
   );
+
+  React.useEffect(() => {
+    if (customerMap?.data) {
+      setCustomerMapData(customerMap.data);
+    }
+  }, [customerMap]);
 
   const selectBefore = (
     <div>
@@ -284,7 +293,7 @@ const CustomerMapTable = ({
   };
 
   const handleAdd = () => {
-    setNewRecord({
+    const newEntry = {
       id: '',
       assetClass: '',
       productId: '',
@@ -298,7 +307,9 @@ const CustomerMapTable = ({
       customerNbr: '',
       quoteNbr: '',
       serviceType: '',
-    });
+    };
+
+    setCustomerMapData([newEntry, ...customerMapData]);
 
     // add the above entry at the top of the array
   };
@@ -328,14 +339,29 @@ const CustomerMapTable = ({
   };
 
   const handleSave = () => {
-    /* const updatedData = customerMapData.filter((item) => item.classId !== '');
-    setCustomerMapData([newRecord, ...updatedData]);
-    setNewRecord(null!);
-    setEntryCount(entryCount + 1); */
-    openNotificationWithIcon(
-      'success',
-      'Success',
-      'Customer map entry successfully added'
+    addMutation.mutate(
+      { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
+      {
+        onSuccess: () => {
+          setNewRecord({} as CustomerMapType);
+          setUpdateRecord(null!);
+          refetch();
+          setEntryCount(entryCount + 1);
+          openNotificationWithIcon(
+            'success',
+            'Success',
+            'Customer map entry successfully added'
+          );
+        },
+        onError: (error) => {
+          const axiosError = error as AxiosError;
+          return openNotificationWithIcon(
+            'error',
+            'Error',
+            `Failed to add customer map entry: ${axiosError.message}`
+          );
+        },
+      }
     );
   };
 
@@ -374,6 +400,8 @@ const CustomerMapTable = ({
     setCustomerMapData(updatedData);
      */
     setUpdateRecord(null!);
+    const customerMapRow = customerMapData.filter((row) => row.id !== '');
+    setCustomerMapData(customerMapRow);
   };
 
   const handleSyncConfirm = () => {
@@ -391,6 +419,13 @@ const CustomerMapTable = ({
     );
     setAuditRecord(customerMapRow);
     setAuditTrail(true);
+  };
+
+  const clearFilters = () => {
+    tableRefresh();
+    setSearchField('Select Field');
+    setSearchValue('');
+    setFilters('');
   };
 
   // columns for the table
@@ -435,6 +470,7 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
+        (!record.assetClass && !record.productId) ||
         updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
@@ -675,12 +711,7 @@ const CustomerMapTable = ({
     },
   ];
 
-  const clearFilters = () => {
-    tableRefresh();
-    setSearchField('Select Field');
-    setSearchValue('');
-    setFilters('');
-  };
+  console.log(customerMapData);
 
   const handleClearSingleFilter = (searchKey: string) => {
     const updatedFilters = multipleFilters?.filter(

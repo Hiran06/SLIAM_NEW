@@ -29,7 +29,7 @@ export default class CustomerMapService {
     });
   }
 
-  static async post(customerMap: CustomerMapType) {
+  static async add(customerMap: CustomerMapType) {
     return axiosPrivate.post(`/customer-map`, [customerMap]);
   }
 }
