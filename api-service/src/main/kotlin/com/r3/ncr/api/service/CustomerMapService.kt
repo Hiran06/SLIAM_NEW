@@ -100,24 +100,46 @@ class CustomerMapServiceImpl(
         )
 
     override fun createCustomerMaps(customerMaps: List<CustomerMapDto>): List<CustomerMapDto> {
-        // Validate service IDs first
-        customerMaps.forEach { customerMap ->
-            if (!serviceTypeRepository.existsById(customerMap.serviceId.id!!)) {
-                throw IllegalArgumentException("Service ID ${customerMap.serviceId.serviceNbr} does not exist")
-            }
-
+        // First validate all maps and fetch corresponding ServiceType entities
+        val customerMapsWithServiceTypes = customerMaps.map { customerMap ->
             // Validate fields based on ImportFieldValidation rules
             validateCustomerMapFields(customerMap)
+
+            // Find the corresponding ServiceType
+            val serviceType = serviceTypeRepository.findByServiceNbrAndServiceType(
+                customerMap.serviceId.serviceNbr!!,
+                customerMap.serviceId.serviceType!!
+            ) ?: throw IllegalArgumentException(
+                "Service Type not found for service number ${customerMap.serviceId.serviceNbr} " +
+                "and service type ${customerMap.serviceId.serviceType}"
+            )
+
+            // Check for duplicate combination
+            if (assetClassServiceMapRepository.existsByCustomerNbrAndAssetClassAndProductIdAndServiceNbr(
+                customerNbr = customerMap.customerNbr,
+                assetClass = customerMap.assetClass,
+                productId = customerMap.productId ?: "",
+                serviceNbr = customerMap.serviceId.serviceNbr
+            )) {
+                throw IllegalArgumentException(
+                    "Duplicate record exists for customer ${customerMap.customerNbr}, " +
+                    "asset class ${customerMap.assetClass}, " +
+                    "product ID ${customerMap.productId}, " +
+                    "and service number ${customerMap.serviceId.serviceNbr}"
+                )
+            }
+
+            customerMap to serviceType
         }
 
         // Prepare entities to be created
-        val created = customerMaps.map { customerMap ->
+        val created = customerMapsWithServiceTypes.map { (customerMap, serviceType) ->
             AssetClassServiceMap(
                 id = null,
                 customerNbr = customerMap.customerNbr,
                 assetClass = customerMap.assetClass,
                 productId = customerMap.productId,
-                serviceId = customerMap.serviceId,
+                serviceId = serviceType,
                 serviceDescription = customerMap.serviceDescription,
                 annualRate = customerMap.annualRate,
                 coverage = customerMap.coverage,
@@ -130,7 +152,7 @@ class CustomerMapServiceImpl(
         }
 
         // Prepare audit logs in batch
-        val auditLogs = customerMaps.map { customerMap ->
+        val auditLogs = customerMapsWithServiceTypes.map { (customerMap, _) ->
             CustomerMapAuditLog(
                 customerNbr = customerMap.customerNbr,
                 assetClass = customerMap.assetClass,
@@ -160,22 +182,50 @@ class CustomerMapServiceImpl(
     }
 
     override fun updateCustomerMaps(customerMaps: List<CustomerMapDto>): List<CustomerMapDto> {
-        // Validate service IDs and existence of customer maps
-        val updates = customerMaps.map { customerMap ->
-            if (!serviceTypeRepository.existsById(customerMap.serviceId.id!!)) {
-                throw IllegalArgumentException("Service ID ${customerMap.serviceId.serviceNbr} does not exist")
-            }
-
+        // Validate all maps and fetch corresponding ServiceType entities
+        val customerMapsWithServiceTypes = customerMaps.map { customerMap ->
             // Validate fields based on ImportFieldValidation rules
             validateCustomerMapFields(customerMap)
 
+            // Find the corresponding ServiceType
+            val serviceType = serviceTypeRepository.findByServiceNbrAndServiceType(
+                customerMap.serviceId.serviceNbr!!,
+                customerMap.serviceId.serviceType!!
+            ) ?: throw IllegalArgumentException(
+                "Service Type not found for service number ${customerMap.serviceId.serviceNbr} " +
+                "and service type ${customerMap.serviceId.serviceType}"
+            )
+
+            // Check if the customer map exists
             val existing = assetClassServiceMapRepository.findById(customerMap.id!!)
                 .orElseThrow { Exception("Customer map not found for id: ${customerMap.id}") }
 
+            // Check for duplicate combination (excluding the current record)
+            val duplicateExists = assetClassServiceMapRepository.existsByCustomerNbrAndAssetClassAndProductIdAndServiceNbr(
+                customerNbr = customerMap.customerNbr,
+                assetClass = customerMap.assetClass,
+                productId = customerMap.productId ?: "",
+                serviceNbr = customerMap.serviceId.serviceNbr
+            )
+
+            if (duplicateExists && existing.id != customerMap.id) {
+                throw IllegalArgumentException(
+                    "Duplicate record exists for customer ${customerMap.customerNbr}, " +
+                    "asset class ${customerMap.assetClass}, " +
+                    "product ID ${customerMap.productId}, " +
+                    "and service number ${customerMap.serviceId.serviceNbr}"
+                )
+            }
+
+            Triple(customerMap, serviceType, existing)
+        }
+
+        // Prepare updates
+        val updates = customerMapsWithServiceTypes.map { (customerMap, serviceType, existing) ->
             existing.copy(
                 assetClass = customerMap.assetClass,
                 productId = customerMap.productId,
-                serviceId = customerMap.serviceId,
+                serviceId = serviceType,
                 serviceDescription = customerMap.serviceDescription,
                 annualRate = customerMap.annualRate,
                 coverage = customerMap.coverage,
@@ -186,7 +236,7 @@ class CustomerMapServiceImpl(
         }
 
         // Prepare audit logs in batch
-        val auditLogs = customerMaps.map { customerMap ->
+        val auditLogs = customerMapsWithServiceTypes.map { (customerMap, _, _) ->
             CustomerMapAuditLog(
                 customerNbr = customerMap.customerNbr,
                 assetClass = customerMap.assetClass,
@@ -209,8 +259,28 @@ class CustomerMapServiceImpl(
         // Save all updates in a single batch operation
         val result = assetClassServiceMapRepository.saveAll(updates).map { it.toCustomerMapDto() }
         
-        // Mark affected assets for scan processing
-        markAffectedAssetsForScanProcessing(customerMaps)
+        // Mark affected assets for scan processing for both old and new values
+        customerMapsWithServiceTypes.forEach { (newMap, _, existingMap) ->
+            // Mark assets affected by old values
+            markAffectedAssetsForScanProcessing(listOf(CustomerMapDto(
+                id = existingMap.id,
+                customerNbr = existingMap.customerNbr,
+                assetClass = existingMap.assetClass,
+                productId = existingMap.productId,
+                serviceId = existingMap.serviceId!!,
+                serviceDescription = existingMap.serviceDescription,
+                annualRate = existingMap.annualRate,
+                coverage = existingMap.coverage,
+                quoteNbr = existingMap.quoteNbr,
+                createdBy = existingMap.createdBy,
+                updatedBy = existingMap.updatedBy,
+                createdAt = existingMap.createdAt,
+                updatedAt = existingMap.updatedAt
+            )))
+            
+            // Mark assets affected by new values
+            markAffectedAssetsForScanProcessing(listOf(newMap))
+        }
         
         return result
     }

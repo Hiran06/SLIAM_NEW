@@ -86,6 +86,7 @@ class CustomerMapController(
 
     @PostMapping()
     fun createCustomerMaps(@RequestBody customerMaps: List<CustomerMapDto>): ResponseEntity<Any?> {
+        logger.info("Creating new customer maps")
         return try {
             val created = customerMapService.createCustomerMaps(customerMaps)
             ResponseEntity(created, HttpStatus.CREATED)
@@ -102,6 +103,7 @@ class CustomerMapController(
     fun updateCustomerMaps(
         @RequestBody customerMaps: List<CustomerMapDto>
     ): ResponseEntity<Any?> {
+        logger.info("Updating existing customer maps")
         return try {
             val updated = customerMapService.updateCustomerMaps(customerMaps)
             ResponseEntity(updated, HttpStatus.OK)
@@ -116,6 +118,7 @@ class CustomerMapController(
 
     @DeleteMapping()
     fun deleteCustomerMaps(@RequestBody customerMaps: List<CustomerMapDto>): ResponseEntity<Any?> {
+        logger.info("Deleting provided customer maps")
         return try {
             customerMapService.deleteCustomerMaps(customerMaps)
             ResponseEntity(null, HttpStatus.NO_CONTENT)
