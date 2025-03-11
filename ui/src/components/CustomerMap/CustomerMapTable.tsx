@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/no-static-element-interactions */
 import React, { useEffect, useRef, useState } from 'react';
 
 import {
@@ -19,6 +20,7 @@ import {
   Select,
   Space,
   Table,
+  Checkbox,
 } from 'antd';
 import type { ColumnsType, ColumnType } from 'antd/es/table';
 import { useQuery } from 'react-query';
@@ -181,9 +183,21 @@ const FilterDropdown = (
     }
   }, [multipleFilters]);
 
+  const onProductIdEmptyChange = () => {
+    setMultipleFilters((prevState) => {
+      return prevState
+        ? [...prevState, { searchKey: dataIndex, searchValue: 'empty' }]
+        : [{ searchKey: dataIndex, searchValue: 'empty' }];
+    });
+    close();
+  };
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
+      {dataIndex === 'productId' && (
+        <Checkbox onChange={onProductIdEmptyChange} style={{ padding: 8 }}>
+          Check this to filter empty Product ID
+        </Checkbox>
+      )}
       <Input
         placeholder={`Search ${title}`}
         className="my-1 flex"
