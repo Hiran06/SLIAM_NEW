@@ -22,6 +22,7 @@ import {
   Table,
   Checkbox,
 } from 'antd';
+import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType, ColumnType } from 'antd/es/table';
 import { useQuery } from 'react-query';
 
@@ -149,6 +150,7 @@ const FilterDropdown = (
   multipleFilters: MultiFilters[] | null
 ) => {
   const [searchInput, setSearchInput] = useState('');
+  const [blankProductId, setBlankProductId] = useState(false);
   const { close } = props;
 
   const handleOnChange = () => {
@@ -176,26 +178,37 @@ const FilterDropdown = (
       const exist = multipleFilters.findIndex(
         (element) => element.searchKey === dataIndex
       );
-
       if (exist > -1) {
         setSearchInput('');
       }
+      if (exist === -1 && dataIndex === 'productId') {
+        setBlankProductId(false);
+      }
+    } else {
+      setSearchInput('');
+      setBlankProductId(false);
     }
   }, [multipleFilters]);
 
-  const onProductIdEmptyChange = () => {
+  const onProductIdEmptyChange = (e: CheckboxChangeEvent) => {
     setMultipleFilters((prevState) => {
       return prevState
-        ? [...prevState, { searchKey: dataIndex, searchValue: 'empty' }]
-        : [{ searchKey: dataIndex, searchValue: 'empty' }];
+        ? [...prevState, { searchKey: dataIndex, searchValue: 'false' }]
+        : [{ searchKey: dataIndex, searchValue: 'false' }];
     });
+    setBlankProductId(true);
     close();
   };
   return (
     <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
       {dataIndex === 'productId' && (
-        <Checkbox onChange={onProductIdEmptyChange} style={{ padding: 8 }}>
-          Check this to filter empty Product ID
+        <Checkbox
+          checked={blankProductId}
+          onChange={onProductIdEmptyChange}
+          style={{ padding: 8 }}
+          disabled={searchInput !== ''}
+        >
+          Show blank PID entries
         </Checkbox>
       )}
       <Input
@@ -784,7 +797,9 @@ const CustomerMapTable = ({
                             :
                           </span>
                           <span className="pl-2 capitalize font-semibold">
-                            {filter.searchValue}
+                            {filter.searchValue === 'false'
+                              ? 'Blank '
+                              : filter.searchValue}
                           </span>
                           <CloseCircleOutlined
                             onClick={() =>
