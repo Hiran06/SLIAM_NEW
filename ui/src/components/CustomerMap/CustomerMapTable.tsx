@@ -810,7 +810,7 @@ const CustomerMapTable = ({
               <Table
                 columns={columns}
                 rowKey={(record) => record.id!}
-                dataSource={customerMap?.data}
+                dataSource={customerMapData}
                 loading={isLoading}
                 onChange={handleChange}
                 locale={{
