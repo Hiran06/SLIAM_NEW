@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   CloseCircleOutlined,
@@ -14,29 +14,30 @@ import {
   Empty,
   Form,
   Input,
-  InputRef,
   Popconfirm,
   Row,
-  Select,
   Space,
   Table,
   Checkbox,
 } from 'antd';
 import { CheckboxChangeEvent } from 'antd/es/checkbox';
-import type { ColumnsType, ColumnType } from 'antd/es/table';
+import type { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
 import { useMutation, useQuery } from 'react-query';
+import { z, ZodError } from 'zod';
 
 import AuditTrailModal from './AuditTrailModal';
 import DataFilters from './DataFilters';
-import CustomerMapService from '../../APIServices/CustomerMapService';
-import { checkSearchKeyExists, generateSearchQuery } from '../../utils/helpers';
-import ClearFilter from '../ClearFilter';
 import TableActions from './TableActions';
+import CustomerMapService from '../../APIServices/CustomerMapService';
 import { type CustomerMapType } from '../../models/CustomerMap';
+import {
+  checkSearchKeyExists,
+  generateSearchQuery,
+  isEmpty,
+} from '../../utils/helpers';
 
 type CustomerMapTableProps = {
-  searchFields?: { id: string; value: string }[];
   openNotificationWithIcon: any;
 };
 
@@ -139,7 +140,6 @@ type MultiFilters = {
 };
 
 const CustomerMapTable = ({
-  searchFields,
   openNotificationWithIcon,
 }: CustomerMapTableProps) => {
   const [auditTrail, setAuditTrail] = useState(false);
@@ -148,28 +148,67 @@ const CustomerMapTable = ({
   const addMutation = useMutation(CustomerMapService.add);
   const [isDeleted, setIsDeleted] = useState('false');
   const [auditRecord, setAuditRecord] = useState<CustomerMapType>(null!);
-
   const [newRecord, setNewRecord] = useState<CustomerMapType>(
     {} as CustomerMapType
   );
   const [updateRecord, setUpdateRecord] = useState<CustomerMapType>(null!);
-
   const [entryCount, setEntryCount] = useState(0);
-
-  const [searchField, setSearchField] = useState<string>('Select Field');
-  const [searchValue, setSearchValue] = useState<string>('');
   const [customerMapData, setCustomerMapData] = useState<CustomerMapType[]>(
     [] as CustomerMapType[]
   );
-  const { Search } = Input;
-  const { Option } = Select;
-
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
   const [filters, setFilters] = useState('');
   const [multipleFilters, setMultipleFilters] = useState<MultiFilters[] | null>(
     null
   );
+  const [validationsErr, setValidationErr] = useState<{
+    [key: string]: string;
+  }>();
+  // validations
+  const customerMapValidation = z.object({
+    id: z.string().optional(),
+    assetClass: z.string({ message: 'Asset class is required' }),
+    productId: z.string({ message: 'Product ID is required' }),
+    serviceNbr: z.string({ message: 'Service ID is required' }),
+    serviceType: z.string({ message: 'Service Type is required' }),
+    serviceDescription: z.string({
+      message: 'Service Description is required',
+    }),
+    annualRate: z.number({ message: 'Annual Rate is required' }),
+    coverage: z.string({ message: 'Coverage is required' }),
+    customerNbr: z.string({ message: 'Customer Nbr is required' }),
+    quoteNbr: z.string({ message: 'Quote Nbr is required' }),
+  });
+
+  const handleValidation = () => {
+    const validateInputs = { ...newRecord, ...newRecord.serviceId };
+    const validationResult = customerMapValidation.safeParse(validateInputs);
+    const invalidFields: { [key: string]: string } = {};
+    if (!validationResult.success && validationResult.error) {
+      Object.keys(validationResult.error.format()).forEach((key) => {
+        const formattedError = validationResult.error.format();
+        const error = formattedError[key as keyof typeof formattedError];
+        if (error && '_errors' in error) {
+          // eslint-disable-next-line no-underscore-dangle
+          invalidFields[key] = error._errors.join(', ');
+        }
+      });
+    }
+    setValidationErr(invalidFields);
+    if (isEmpty(invalidFields)) {
+      return true;
+    }
+    return false;
+  };
+
+  const handleValidationUpdate = (key: string) => {
+    setValidationErr((prevData) => {
+      const newData = { ...prevData };
+      delete newData[key];
+      return newData;
+    });
+  };
 
   // fetch data
   const {
@@ -186,27 +225,6 @@ const CustomerMapTable = ({
     }
   }, [customerMap]);
 
-  const selectBefore = (
-    <div>
-      <Select
-        defaultValue="Select Field"
-        placeholder="Select Field"
-        value={searchField}
-        onChange={(e) => setSearchField(e)}
-        style={{ width: 200 }}
-        getPopupContainer={(trigger) => trigger.parentElement}
-      >
-        {searchFields?.map((item: { id: string; value: string }) => {
-          return (
-            <Option key={item.id} value={item.id}>
-              {item.value}
-            </Option>
-          );
-        })}
-      </Select>
-    </div>
-  );
-
   const tableRefresh = () => {
     setPage(0);
     setPageSize(10);
@@ -214,7 +232,6 @@ const CustomerMapTable = ({
 
   const handleMultiSearch = () => {
     tableRefresh();
-    // const encodedValue = encodeURIComponent(searchInput.trim());
     multipleFilters && setFilters(generateSearchQuery(multipleFilters));
   };
 
@@ -226,50 +243,10 @@ const CustomerMapTable = ({
     }
   }, [multipleFilters]);
 
-  const handleSearch = (e: any) => {
-    tableRefresh();
-    const encodedValue = encodeURIComponent(e.trim());
-    setMultipleFilters((prevState) => {
-      if (encodedValue !== '') {
-        return prevState
-          ? [
-              ...prevState,
-              { searchKey: searchField, searchValue: encodedValue },
-            ]
-          : [{ searchKey: searchField, searchValue: encodedValue }];
-      }
-      if (encodedValue === '' && prevState) {
-        const updatedFilters = prevState?.filter(
-          (record) => record.searchKey !== searchField
-        );
-        return updatedFilters.length > 0 ? updatedFilters : null;
-      }
-      return prevState;
-    });
-    setSearchField('Select Field');
-    setSearchValue('');
-    // setFilters(`${searchField}=${encodedValue}`);
-  };
-
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
   };
-  /* const handleSearch = (e: any) => {
-    const encodedValue = encodeURIComponent(e.trim());
-
-    const filteredData = customerMap.filter((item) => {
-      return item[searchField].includes(encodedValue);
-    });
-    setCustomerMapData(filteredData);
-  };
-
-  const handleClear = (value: string) => {
-    if (value === '') {
-      setCustomerMapData(customerMap);
-      setSearchField('Select Field');
-    }
-  }; */
 
   const confirmDelete = (record: CustomerMapType) => {
     deleteMutation.mutate(record, {
@@ -293,6 +270,7 @@ const CustomerMapTable = ({
   };
 
   const handleAdd = () => {
+    setValidationErr({});
     const newEntry = {
       id: '',
       assetClass: '',
@@ -310,8 +288,6 @@ const CustomerMapTable = ({
     };
 
     setCustomerMapData([newEntry, ...customerMapData]);
-
-    // add the above entry at the top of the array
   };
 
   const handleValueChange = (key: string, value: string) => {
@@ -335,9 +311,13 @@ const CustomerMapTable = ({
     } else {
       setNewRecord({ ...newRecord, [key]: value });
     }
+    handleValidationUpdate(key);
   };
 
   const handleSave = () => {
+    if (!handleValidation()) {
+      return;
+    }
     addMutation.mutate(
       { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
       {
@@ -365,10 +345,12 @@ const CustomerMapTable = ({
   };
 
   const handleUpdate = (id: string) => {
+    if (!handleValidation()) {
+      return;
+    }
     const existingEntry = customerMap?.data.find(
       (item: CustomerMapType) => item.id === updateRecord.id
     );
-
     const updatedEntry: CustomerMapType = { ...existingEntry, ...newRecord };
 
     updateMutation.mutate(updatedEntry, {
@@ -395,10 +377,8 @@ const CustomerMapTable = ({
   };
 
   const handleCancel = () => {
-    /* const updatedData = customerMapData.filter((item) => item.classId !== '');
-    setCustomerMapData(updatedData);
-     */
     setUpdateRecord(null!);
+    setValidationErr({});
     const customerMapRow = customerMapData.filter((row) => row.id !== '');
     setCustomerMapData(customerMapRow);
   };
@@ -422,9 +402,20 @@ const CustomerMapTable = ({
 
   const clearFilters = () => {
     tableRefresh();
-    setSearchField('Select Field');
-    setSearchValue('');
     setFilters('');
+  };
+
+  const handleClearSingleFilter = (searchKey: string) => {
+    const updatedFilters = multipleFilters?.filter(
+      (record) => record.searchKey !== searchKey
+    );
+    tableRefresh();
+    setMultipleFilters(updatedFilters?.length ? updatedFilters : null);
+  };
+
+  const handleClearAll = () => {
+    tableRefresh();
+    setMultipleFilters(null);
   };
 
   // columns for the table
@@ -444,12 +435,18 @@ const CustomerMapTable = ({
       width: '10%',
       render: (record: CustomerMapType) =>
         !record.assetClass || updateRecord?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', width: 130 }}>
+          <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
+              status={validationsErr?.assetClass ? 'error' : ''}
               placeholder="Enter Class"
               defaultValue={record.assetClass}
               onChange={(e) => handleValueChange('assetClass', e.target.value)}
             />
+            {validationsErr?.assetClass && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.assetClass}
+              </span>
+            )}
           </Form.Item>
         ) : (
           <div>{record.assetClass}</div>
@@ -473,10 +470,16 @@ const CustomerMapTable = ({
         updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
+              status={validationsErr?.productId ? 'error' : ''}
               placeholder="Enter Product ID"
               defaultValue={record.productId}
               onChange={(e) => handleValueChange('productId', e.target.value)}
             />
+            {validationsErr?.productId && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.productId}
+              </span>
+            )}
           </Form.Item>
         ) : (
           <div className="whitespace-nowrap">{record.productId}</div>
@@ -498,12 +501,18 @@ const CustomerMapTable = ({
         !record.serviceId?.serviceNbr || updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
+              status={validationsErr?.serviceNbr ? 'error' : ''}
               placeholder="Enter Service ID"
               defaultValue={record.serviceId.serviceNbr}
               onChange={(e) =>
                 handleValueChange('serviceId.serviceNbr', e.target.value)
               }
             />
+            {validationsErr?.serviceNbr && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.serviceNbr}
+              </span>
+            )}
           </Form.Item>
         ) : (
           <div className="whitespace-nowrap">{record.serviceId.serviceNbr}</div>
@@ -516,12 +525,18 @@ const CustomerMapTable = ({
         !record.serviceDescription || updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 200 }}>
             <Input
+              status={validationsErr?.serviceDescription ? 'error' : ''}
               placeholder="Enter Service Description"
               defaultValue={record.serviceDescription}
               onChange={(e) =>
                 handleValueChange('serviceDescription', e.target.value)
               }
             />
+            {validationsErr?.serviceDescription && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.serviceDescription}
+              </span>
+            )}
           </Form.Item>
         ) : (
           <div>{record.serviceDescription}</div>
@@ -532,12 +547,18 @@ const CustomerMapTable = ({
       key: 'annualRate',
       render: (record: CustomerMapType) =>
         !record.annualRate || updateRecord?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', width: 140 }}>
+          <Form.Item style={{ margin: '-5px', width: 160 }}>
             <Input
+              status={validationsErr?.annualRate ? 'error' : ''}
               placeholder="Enter Annual Rate"
               defaultValue={record.annualRate}
               onChange={(e) => handleValueChange('annualRate', e.target.value)}
             />
+            {validationsErr?.annualRate && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.annualRate}
+              </span>
+            )}
           </Form.Item>
         ) : (
           <div className="text-right">{record.annualRate}</div>
@@ -557,19 +578,25 @@ const CustomerMapTable = ({
       filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.coverage || updateRecord?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', width: 110 }}>
+          <Form.Item style={{ margin: '-5px', width: 160 }}>
             <Input
+              status={validationsErr?.coverage ? 'error' : ''}
               placeholder="Enter Coverage"
               defaultValue={record.coverage}
               onChange={(e) => handleValueChange('coverage', e.target.value)}
             />
+            {validationsErr?.coverage && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.coverage}
+              </span>
+            )}
           </Form.Item>
         ) : (
           <div className="text-right">{record.coverage}</div>
         ),
     },
     {
-      title: 'Customer Number',
+      title: 'Customer Nbr',
       key: 'customerNbr',
       filterDropdown: (props) =>
         FilterDropdown(
@@ -582,19 +609,30 @@ const CustomerMapTable = ({
       filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.customerNbr || updateRecord?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', width: 150 }}>
+          <Form.Item
+            style={{
+              margin: '-5px',
+              width: 160,
+            }}
+          >
             <Input
+              status={validationsErr?.customerNbr ? 'error' : ''}
               placeholder="Enter Customer Number"
               defaultValue={record.customerNbr}
               onChange={(e) => handleValueChange('customerNbr', e.target.value)}
             />
+            {validationsErr?.customerNbr && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.customerNbr}
+              </span>
+            )}
           </Form.Item>
         ) : (
           <div className="text-right">{record.customerNbr}</div>
         ),
     },
     {
-      title: 'Quote Number',
+      title: 'Quote Nbr',
       key: 'quoteNbr',
       filterDropdown: (props) =>
         FilterDropdown(
@@ -607,15 +645,21 @@ const CustomerMapTable = ({
       filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.quoteNbr || updateRecord?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', width: 130 }}>
+          <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
+              status={validationsErr?.quoteNbr ? 'error' : ''}
               placeholder="Enter Quote Number"
               defaultValue={record.quoteNbr}
               onChange={(e) => handleValueChange('quoteNbr', e.target.value)}
             />
+            {validationsErr?.quoteNbr && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.quoteNbr}
+              </span>
+            )}
           </Form.Item>
         ) : (
-          <div className="text-right">{record.quoteNbr}</div>
+          <div className="text-right whitespace-nowrap">{record.quoteNbr}</div>
         ),
     },
     {
@@ -632,14 +676,20 @@ const CustomerMapTable = ({
       filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.serviceId.serviceType || updateRecord?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', width: 130 }}>
+          <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
+              status={validationsErr?.serviceType ? 'error' : ''}
               placeholder="Enter Service Type"
               defaultValue={record.serviceId.serviceType}
               onChange={(e) =>
                 handleValueChange('serviceId.serviceType', e.target.value)
               }
             />
+            {validationsErr?.serviceType && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.serviceType}
+              </span>
+            )}
           </Form.Item>
         ) : (
           <div className="text-right">{record.serviceId.serviceType}</div>
@@ -708,19 +758,6 @@ const CustomerMapTable = ({
     },
   ];
 
-  const handleClearSingleFilter = (searchKey: string) => {
-    const updatedFilters = multipleFilters?.filter(
-      (record) => record.searchKey !== searchKey
-    );
-    tableRefresh();
-    setMultipleFilters(updatedFilters?.length ? updatedFilters : null);
-  };
-
-  const handleClearAll = () => {
-    tableRefresh();
-    setMultipleFilters(null);
-  };
-
   return (
     <>
       <Row className="h-full">
@@ -746,63 +783,46 @@ const CustomerMapTable = ({
                 setIsDeleted={setIsDeleted}
               />
             </div>
-            <div className="flex justify-between items-center py-3 gap-4">
-              {/* <div className="search-bar w-full">
-                <Search
-                  addonBefore={selectBefore}
-                  placeholder="Search for Class, Product ID, Service ID, Coverage, Customer Number, Quote Number, Service Type"
-                  size="large"
-                  disabled={searchField === 'Select Field'}
-                  onSearch={(e) => handleSearch(e)}
-                  value={searchValue}
-                  prefix={
-                    searchField !== 'Select Field' && (
-                      <ClearFilter clearFilters={clearFilters} />
-                    )
-                  }
-                  onChange={(e) => setSearchValue(e.target.value)}
-                />
-              </div> */}
-              <div className="flex justify-between items-center pt-3 gap-4 h-auto">
-                <div className="flex gap-2 justify-start items-center flex-grow">
-                  {multipleFilters &&
-                    multipleFilters.map((filter) => {
-                      return (
-                        <Button
-                          type="link"
-                          key={filter.searchKey}
-                          className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
-                        >
-                          <span className="capitalize text-sm">
-                            {filter.searchKey === 'assetClass'
-                              ? 'Class'
-                              : filter.searchKey}
-                            :
-                          </span>
-                          <span className="pl-2 capitalize font-semibold">
-                            {filter.searchValue === 'false'
-                              ? 'Blank '
-                              : filter.searchValue}
-                          </span>
-                          <CloseCircleOutlined
-                            onClick={() =>
-                              handleClearSingleFilter(filter.searchKey)
-                            }
-                          />
-                        </Button>
-                      );
-                    })}
-                </div>
-                <div className="flex gap-2 self-center">
-                  {multipleFilters && multipleFilters.length > 1 && (
-                    <Button type="primary" onClick={handleClearAll}>
-                      <span className="capitalize font-semibold text-xs">
-                        Clear All
-                      </span>
-                      <CloseCircleOutlined onClick={() => handleClearAll()} />
-                    </Button>
-                  )}
-                </div>
+
+            <div className="flex justify-start items-center pt-3 gap-4 h-auto">
+              <div className="flex gap-2 justify-start items-center">
+                {multipleFilters &&
+                  multipleFilters.map((filter) => {
+                    return (
+                      <Button
+                        type="link"
+                        key={filter.searchKey}
+                        className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
+                      >
+                        <span className="capitalize text-sm">
+                          {filter.searchKey === 'assetClass'
+                            ? 'Class'
+                            : filter.searchKey}
+                          :
+                        </span>
+                        <span className="pl-2 capitalize font-semibold">
+                          {filter.searchValue === 'false'
+                            ? 'Blank '
+                            : filter.searchValue}
+                        </span>
+                        <CloseCircleOutlined
+                          onClick={() =>
+                            handleClearSingleFilter(filter.searchKey)
+                          }
+                        />
+                      </Button>
+                    );
+                  })}
+              </div>
+              <div className="flex gap-2 self-center">
+                {multipleFilters && multipleFilters.length > 1 && (
+                  <Button type="primary" onClick={handleClearAll}>
+                    <span className="capitalize font-semibold text-xs">
+                      Clear All
+                    </span>
+                    <CloseCircleOutlined onClick={() => handleClearAll()} />
+                  </Button>
+                )}
               </div>
             </div>
 
@@ -818,6 +838,7 @@ const CustomerMapTable = ({
                 }}
                 className="customer-map-table"
                 id="customer-map-table"
+                size="large"
                 pagination={{
                   defaultPageSize: 10,
                   current: page + 1,

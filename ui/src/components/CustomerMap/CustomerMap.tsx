@@ -23,18 +23,7 @@ const CustomerMap = () => {
     <Row gutter={16}>
       {contextHolder}
       <Col span={24}>
-        <CustomerMapTable
-          openNotificationWithIcon={openNotificationWithIcon}
-          searchFields={[
-            { id: 'assetClass', value: 'Class (First 4 digit of Prod ID)' },
-            { id: 'productId', value: 'Product ID' },
-            { id: 'serviceId', value: 'Service ID' },
-            { id: 'coverage', value: 'Coverage' },
-            { id: 'customerNbr', value: 'Customer Number' },
-            { id: 'quoteNbr', value: 'Quote Number' },
-            { id: 'serviceType', value: 'Service Type' },
-          ]}
-        />
+        <CustomerMapTable openNotificationWithIcon={openNotificationWithIcon} />
       </Col>
     </Row>
   );
