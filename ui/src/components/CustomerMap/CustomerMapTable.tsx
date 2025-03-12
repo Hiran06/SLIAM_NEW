@@ -19,6 +19,7 @@ import {
   Space,
   Table,
   Checkbox,
+  AutoComplete,
 } from 'antd';
 import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
@@ -169,9 +170,6 @@ const CustomerMapTable = ({
   const customerMapValidation = z.object({
     id: z.string().optional(),
     assetClass: z.string({ message: 'Asset class is required' }),
-    productId: z.string({ message: 'Product ID is required' }),
-    serviceNbr: z.string({ message: 'Service ID is required' }),
-    serviceType: z.string({ message: 'Service Type is required' }),
     serviceDescription: z.string({
       message: 'Service Description is required',
     }),
@@ -217,6 +215,10 @@ const CustomerMapTable = ({
     refetch,
   } = useQuery(['customer-map', page, pageSize, isDeleted, filters], () =>
     CustomerMapService.getCustomerMap(page, pageSize, isDeleted, filters)
+  );
+
+  const { data: customerMapLookup } = useQuery(['customer-map-lookup'], () =>
+    CustomerMapService.getCustomerMapLookup()
   );
 
   React.useEffect(() => {
@@ -468,13 +470,23 @@ const CustomerMapTable = ({
       render: (record: CustomerMapType) =>
         (!record.assetClass && !record.productId) ||
         updateRecord?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', width: 150 }}>
-            <Input
+          <Form.Item style={{ margin: '-5px', width: 160 }}>
+            <AutoComplete
+              options={Array.from(
+                customerMapLookup?.data?.productIds || [],
+                (x) => ({ label: x, value: x })
+              )}
+              filterOption
+              notFoundContent="No Product ID's found"
+              placeholder="Enter Product ID"
+              getPopupContainer={(trigger) => trigger.parentElement}
+            />
+            {/*  <Input
               status={validationsErr?.productId ? 'error' : ''}
               placeholder="Enter Product ID"
               defaultValue={record.productId}
               onChange={(e) => handleValueChange('productId', e.target.value)}
-            />
+            /> */}
             {validationsErr?.productId && (
               <span className="text-red-500 text-xs">
                 {validationsErr.productId}
@@ -499,15 +511,25 @@ const CustomerMapTable = ({
       filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.serviceId?.serviceNbr || updateRecord?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', width: 150 }}>
-            <Input
+          <Form.Item style={{ margin: '-5px', width: 160 }}>
+            <AutoComplete
+              filterOption
+              notFoundContent="No Service ID's found"
+              options={Array.from(
+                customerMapLookup?.data?.serviceNbrs || [],
+                (x) => ({ label: x, value: x })
+              )}
+              placeholder="Enter Service ID"
+              getPopupContainer={(trigger) => trigger.parentElement}
+            />
+            {/* <Input
               status={validationsErr?.serviceNbr ? 'error' : ''}
               placeholder="Enter Service ID"
               defaultValue={record.serviceId.serviceNbr}
               onChange={(e) =>
                 handleValueChange('serviceId.serviceNbr', e.target.value)
               }
-            />
+            /> */}
             {validationsErr?.serviceNbr && (
               <span className="text-red-500 text-xs">
                 {validationsErr.serviceNbr}
@@ -579,12 +601,23 @@ const CustomerMapTable = ({
       render: (record: CustomerMapType) =>
         !record.coverage || updateRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
-            <Input
+            <AutoComplete
+              status={validationsErr?.coverage ? 'error' : ''}
+              filterOption
+              options={Array.from(
+                customerMapLookup?.data?.coverageCodes || [],
+                (x) => ({ label: x, value: x })
+              )}
+              placeholder="Enter Coverage"
+              notFoundContent="No Coverage Codes found"
+              getPopupContainer={(trigger) => trigger.parentElement}
+            />
+            {/* <Input
               status={validationsErr?.coverage ? 'error' : ''}
               placeholder="Enter Coverage"
               defaultValue={record.coverage}
               onChange={(e) => handleValueChange('coverage', e.target.value)}
-            />
+            /> */}
             {validationsErr?.coverage && (
               <span className="text-red-500 text-xs">
                 {validationsErr.coverage}

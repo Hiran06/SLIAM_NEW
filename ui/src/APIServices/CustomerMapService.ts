@@ -32,4 +32,8 @@ export default class CustomerMapService {
   static async add(customerMap: CustomerMapType) {
     return axiosPrivate.post(`/customer-map`, [customerMap]);
   }
+
+  static async getCustomerMapLookup() {
+    return axiosPrivate.get('/customer-map/lookup-data');
+  }
 }
