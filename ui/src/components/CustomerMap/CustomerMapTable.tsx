@@ -855,14 +855,16 @@ const CustomerMapTable = ({
                         className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
                       >
                         <span className="capitalize text-sm">
-                          {filter.searchKey === 'assetClass'
-                            ? 'Class'
-                            : filter.searchKey}
+                          {filter.searchKey === 'assetClass' && 'Class'}
+                          {filter.searchKey === 'hasProductId' && 'ProductId'}
+                          {filter.searchKey !== 'assetClass' &&
+                            filter.searchKey !== 'hasProductId' &&
+                            filter.searchKey}
                           :
                         </span>
                         <span className="pl-2 capitalize font-semibold">
                           {filter.searchValue === 'false'
-                            ? 'Blank '
+                            ? 'Blank'
                             : filter.searchValue}
                         </span>
                         <CloseCircleOutlined
