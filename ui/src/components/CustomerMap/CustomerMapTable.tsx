@@ -193,8 +193,8 @@ const FilterDropdown = (
   const onProductIdEmptyChange = (e: CheckboxChangeEvent) => {
     setMultipleFilters((prevState) => {
       return prevState
-        ? [...prevState, { searchKey: dataIndex, searchValue: 'false' }]
-        : [{ searchKey: dataIndex, searchValue: 'false' }];
+        ? [...prevState, { searchKey: 'hasProductId', searchValue: 'false' }]
+        : [{ searchKey: 'hasProductId', searchValue: 'false' }];
     });
     setBlankProductId(true);
     close();
