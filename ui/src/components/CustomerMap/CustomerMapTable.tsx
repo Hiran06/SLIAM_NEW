@@ -502,7 +502,7 @@ const CustomerMapTable = ({
                 (x) => ({ label: x, value: x })
               )}
               filterOption
-              notFoundContent="No Product ID's found"
+              notFoundContent="No suggestions available"
               placeholder="Enter Product ID"
               defaultValue={newRecord.productId}
               getPopupContainer={(trigger) => trigger.parentElement}
@@ -541,7 +541,7 @@ const CustomerMapTable = ({
           <Form.Item style={{ margin: '-5px', width: 160 }}>
             <AutoComplete
               filterOption
-              notFoundContent="No Service ID's found"
+              notFoundContent="No suggestions available"
               options={Array.from(
                 customerMapLookup?.data?.serviceNbrs || [],
                 (x) => ({ label: x, value: x })
@@ -639,7 +639,7 @@ const CustomerMapTable = ({
                 (x) => ({ label: x, value: x })
               )}
               placeholder="Enter Coverage"
-              notFoundContent="No Coverage Codes found"
+              notFoundContent="No suggestions available"
               getPopupContainer={(trigger) => trigger.parentElement}
               onChange={(value) => handleValueChange(value, 'coverage')}
               defaultValue={newRecord.coverage}
