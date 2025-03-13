@@ -3,6 +3,8 @@ import React from 'react';
 import { Button } from 'antd';
 
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
+import { CustomerMapType } from '../../models/CustomerMap';
+import { isEmpty } from '../../utils/helpers';
 
 type ExportCSVProps = {
   fileName: string;
@@ -45,6 +47,7 @@ const TableActions = ({
   filters,
   isDeleted,
   handleAdd,
+  newRecord,
 }: /* handleAdd,
     entryCount,
     handleSyncConfirm, */
@@ -52,6 +55,7 @@ const TableActions = ({
   filters: string;
   isDeleted: string;
   handleAdd: () => void;
+  newRecord: CustomerMapType;
 }) => {
   return (
     <div className="flex gap-3 justify-between">
@@ -59,6 +63,7 @@ const TableActions = ({
         type="primary"
         className="flex items-center justify-between gap-1 px-4"
         onClick={() => handleAdd()}
+        disabled={!isEmpty(newRecord)}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"

@@ -25,7 +25,7 @@ import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
 import { useMutation, useQuery } from 'react-query';
-import { z, ZodError } from 'zod';
+import { z } from 'zod';
 
 import AuditTrailModal from './AuditTrailModal';
 import DataFilters from './DataFilters';
@@ -152,11 +152,11 @@ const CustomerMapTable = ({
   const [newRecord, setNewRecord] = useState<CustomerMapType>(
     {} as CustomerMapType
   );
-  const [updateRecord, setUpdateRecord] = useState<CustomerMapType>(null!);
   const [entryCount, setEntryCount] = useState(0);
   const [customerMapData, setCustomerMapData] = useState<CustomerMapType[]>(
     [] as CustomerMapType[]
   );
+
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
   const [filters, setFilters] = useState('');
@@ -169,19 +169,25 @@ const CustomerMapTable = ({
   // validations
   const customerMapValidation = z.object({
     id: z.string().optional(),
-    assetClass: z.string({ message: 'Asset class is required' }),
-    serviceDescription: z.string({
-      message: 'Service Description is required',
+    assetClass: z.string().nonempty({ message: 'Asset class is required' }),
+    serviceId: z.object({
+      serviceNbr: z.string().nonempty({ message: 'Service ID is required' }),
     }),
-    annualRate: z.number({ message: 'Annual Rate is required' }),
-    coverage: z.string({ message: 'Coverage is required' }),
-    customerNbr: z.string({ message: 'Customer Nbr is required' }),
-    quoteNbr: z.string({ message: 'Quote Nbr is required' }),
+    serviceDescription: z
+      .string()
+      .nonempty({ message: 'Service Description is required' }),
+    annualRate: z
+      .number({ message: 'Annual Rate must be a positive number' })
+      .nonnegative({ message: 'Annual Rate must be a positive number' })
+      .gt(0, { message: 'Annual Rate should be greater than zero' }),
+    coverage: z.string().nonempty({ message: 'Coverage is required' }),
+    customerNbr: z.string().nonempty({ message: 'Customer Nbr is required' }),
+    quoteNbr: z.string().nonempty({ message: 'Quote Nbr is required' }),
   });
 
-  const handleValidation = () => {
-    const validateInputs = { ...newRecord, ...newRecord.serviceId };
-    const validationResult = customerMapValidation.safeParse(validateInputs);
+  const handleValidation = (formObjectValues: CustomerMapType) => {
+    const validationResult = customerMapValidation.safeParse(formObjectValues);
+
     const invalidFields: { [key: string]: string } = {};
     if (!validationResult.success && validationResult.error) {
       Object.keys(validationResult.error.format()).forEach((key) => {
@@ -190,6 +196,12 @@ const CustomerMapTable = ({
         if (error && '_errors' in error) {
           // eslint-disable-next-line no-underscore-dangle
           invalidFields[key] = error._errors.join(', ');
+        }
+        if (error && 'serviceNbr' in error) {
+          if (error.serviceNbr) {
+            // eslint-disable-next-line no-underscore-dangle
+            invalidFields.serviceNbr = error.serviceNbr._errors.join(', ');
+          }
         }
       });
     }
@@ -286,14 +298,14 @@ const CustomerMapTable = ({
       coverage: '',
       customerNbr: '',
       quoteNbr: '',
-      serviceType: '',
     };
 
+    setNewRecord(newEntry);
     setCustomerMapData([newEntry, ...customerMapData]);
   };
 
-  const handleValueChange = (key: string, value: string) => {
-    if (key.includes('.')) {
+  const handleValueChange = (value: string, key: string) => {
+    /* if (key.includes('.')) {
       const [parentKey, childKey] = key.split('.');
       // eslint-disable-next-line no-prototype-builtins
       if (Object.prototype.hasOwnProperty.call(newRecord, parentKey)) {
@@ -312,12 +324,29 @@ const CustomerMapTable = ({
       }
     } else {
       setNewRecord({ ...newRecord, [key]: value });
+    } */
+
+    if (key !== 'serviceNbr') {
+      setNewRecord({
+        ...newRecord,
+        [key]: key === 'annualRate' ? parseInt(value, 10) : value,
+      });
     }
+    if (key === 'serviceNbr') {
+      const serviceType = value
+        ? customerMapLookup?.data.serviceTypes[value][0]
+        : '';
+      setNewRecord({
+        ...newRecord,
+        serviceId: { serviceNbr: value, serviceType },
+      });
+    }
+
     handleValidationUpdate(key);
   };
 
   const handleSave = () => {
-    if (!handleValidation()) {
+    if (!handleValidation(newRecord)) {
       return;
     }
     addMutation.mutate(
@@ -325,7 +354,6 @@ const CustomerMapTable = ({
       {
         onSuccess: () => {
           setNewRecord({} as CustomerMapType);
-          setUpdateRecord(null!);
           refetch();
           setEntryCount(entryCount + 1);
           openNotificationWithIcon(
@@ -347,39 +375,36 @@ const CustomerMapTable = ({
   };
 
   const handleUpdate = (id: string) => {
-    if (!handleValidation()) {
+    if (!handleValidation(newRecord)) {
       return;
     }
-    const existingEntry = customerMap?.data.find(
-      (item: CustomerMapType) => item.id === updateRecord.id
+    updateMutation.mutate(
+      { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
+      {
+        onSuccess: () => {
+          setNewRecord({} as CustomerMapType);
+          refetch();
+          setEntryCount(entryCount + 1);
+          openNotificationWithIcon(
+            'success',
+            'Success',
+            'Customer map entry successfully updated'
+          );
+        },
+        onError: (error) => {
+          const axiosError = error as AxiosError;
+          return openNotificationWithIcon(
+            'error',
+            'Error',
+            `Failed to update customer map entry: ${axiosError.response?.data?.message}`
+          );
+        },
+      }
     );
-    const updatedEntry: CustomerMapType = { ...existingEntry, ...newRecord };
-
-    updateMutation.mutate(updatedEntry, {
-      onSuccess: () => {
-        setNewRecord({} as CustomerMapType);
-        setUpdateRecord(null!);
-        refetch();
-        setEntryCount(entryCount + 1);
-        openNotificationWithIcon(
-          'success',
-          'Success',
-          'Customer map entry successfully updated'
-        );
-      },
-      onError: (error) => {
-        const axiosError = error as AxiosError;
-        return openNotificationWithIcon(
-          'error',
-          'Error',
-          `Failed to update customer map entry: ${axiosError.response?.data?.message}`
-        );
-      },
-    });
   };
 
   const handleCancel = () => {
-    setUpdateRecord(null!);
+    setNewRecord({} as CustomerMapType);
     setValidationErr({});
     const customerMapRow = customerMapData.filter((row) => row.id !== '');
     setCustomerMapData(customerMapRow);
@@ -436,13 +461,13 @@ const CustomerMapTable = ({
       filterSearch: true,
       width: '10%',
       render: (record: CustomerMapType) =>
-        !record.assetClass || updateRecord?.id === record.id ? (
+        !record.assetClass || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
               status={validationsErr?.assetClass ? 'error' : ''}
               placeholder="Enter Class"
-              defaultValue={record.assetClass}
-              onChange={(e) => handleValueChange('assetClass', e.target.value)}
+              defaultValue={newRecord.assetClass}
+              onChange={(e) => handleValueChange(e.target.value, 'assetClass')}
             />
             {validationsErr?.assetClass && (
               <span className="text-red-500 text-xs">
@@ -469,7 +494,7 @@ const CustomerMapTable = ({
       filterSearch: true,
       render: (record: CustomerMapType) =>
         (!record.assetClass && !record.productId) ||
-        updateRecord?.id === record.id ? (
+        newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
             <AutoComplete
               options={Array.from(
@@ -479,7 +504,9 @@ const CustomerMapTable = ({
               filterOption
               notFoundContent="No Product ID's found"
               placeholder="Enter Product ID"
+              defaultValue={newRecord.productId}
               getPopupContainer={(trigger) => trigger.parentElement}
+              onChange={(value) => handleValueChange(value, 'productId')}
             />
             {/*  <Input
               status={validationsErr?.productId ? 'error' : ''}
@@ -510,7 +537,7 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
-        !record.serviceId?.serviceNbr || updateRecord?.id === record.id ? (
+        !record.serviceId?.serviceNbr || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
             <AutoComplete
               filterOption
@@ -520,7 +547,9 @@ const CustomerMapTable = ({
                 (x) => ({ label: x, value: x })
               )}
               placeholder="Enter Service ID"
+              defaultValue={newRecord.serviceId.serviceNbr}
               getPopupContainer={(trigger) => trigger.parentElement}
+              onChange={(value) => handleValueChange(value, 'serviceNbr')}
             />
             {/* <Input
               status={validationsErr?.serviceNbr ? 'error' : ''}
@@ -544,14 +573,14 @@ const CustomerMapTable = ({
       title: 'Service Description',
       key: 'serviceDescription',
       render: (record: CustomerMapType) =>
-        !record.serviceDescription || updateRecord?.id === record.id ? (
+        !record.serviceDescription || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 200 }}>
             <Input
               status={validationsErr?.serviceDescription ? 'error' : ''}
               placeholder="Enter Service Description"
-              defaultValue={record.serviceDescription}
+              defaultValue={newRecord.serviceDescription}
               onChange={(e) =>
-                handleValueChange('serviceDescription', e.target.value)
+                handleValueChange(e.target.value, 'serviceDescription')
               }
             />
             {validationsErr?.serviceDescription && (
@@ -568,13 +597,14 @@ const CustomerMapTable = ({
       title: 'Annual Rate',
       key: 'annualRate',
       render: (record: CustomerMapType) =>
-        !record.annualRate || updateRecord?.id === record.id ? (
+        !record.annualRate || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
             <Input
+              type="number"
               status={validationsErr?.annualRate ? 'error' : ''}
               placeholder="Enter Annual Rate"
-              defaultValue={record.annualRate}
-              onChange={(e) => handleValueChange('annualRate', e.target.value)}
+              defaultValue={newRecord.annualRate}
+              onChange={(e) => handleValueChange(e.target.value, 'annualRate')}
             />
             {validationsErr?.annualRate && (
               <span className="text-red-500 text-xs">
@@ -599,7 +629,7 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
-        !record.coverage || updateRecord?.id === record.id ? (
+        !record.coverage || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
             <AutoComplete
               status={validationsErr?.coverage ? 'error' : ''}
@@ -611,6 +641,8 @@ const CustomerMapTable = ({
               placeholder="Enter Coverage"
               notFoundContent="No Coverage Codes found"
               getPopupContainer={(trigger) => trigger.parentElement}
+              onChange={(value) => handleValueChange(value, 'coverage')}
+              defaultValue={newRecord.coverage}
             />
             {/* <Input
               status={validationsErr?.coverage ? 'error' : ''}
@@ -641,7 +673,7 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
-        !record.customerNbr || updateRecord?.id === record.id ? (
+        !record.customerNbr || newRecord?.id === record.id ? (
           <Form.Item
             style={{
               margin: '-5px',
@@ -651,8 +683,8 @@ const CustomerMapTable = ({
             <Input
               status={validationsErr?.customerNbr ? 'error' : ''}
               placeholder="Enter Customer Number"
-              defaultValue={record.customerNbr}
-              onChange={(e) => handleValueChange('customerNbr', e.target.value)}
+              defaultValue={newRecord.customerNbr}
+              onChange={(e) => handleValueChange(e.target.value, 'customerNbr')}
             />
             {validationsErr?.customerNbr && (
               <span className="text-red-500 text-xs">
@@ -677,13 +709,13 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
-        !record.quoteNbr || updateRecord?.id === record.id ? (
+        !record.quoteNbr || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
               status={validationsErr?.quoteNbr ? 'error' : ''}
               placeholder="Enter Quote Number"
-              defaultValue={record.quoteNbr}
-              onChange={(e) => handleValueChange('quoteNbr', e.target.value)}
+              defaultValue={newRecord.quoteNbr}
+              onChange={(e) => handleValueChange(e.target.value, 'quoteNbr')}
             />
             {validationsErr?.quoteNbr && (
               <span className="text-red-500 text-xs">
@@ -708,21 +740,14 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
-        !record.serviceId.serviceType || updateRecord?.id === record.id ? (
+        !record.serviceId.serviceType || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
               status={validationsErr?.serviceType ? 'error' : ''}
-              placeholder="Enter Service Type"
-              defaultValue={record.serviceId.serviceType}
-              onChange={(e) =>
-                handleValueChange('serviceId.serviceType', e.target.value)
-              }
+              placeholder="Autofill based on Service ID"
+              value={newRecord.serviceId.serviceType}
+              readOnly
             />
-            {validationsErr?.serviceType && (
-              <span className="text-red-500 text-xs">
-                {validationsErr.serviceType}
-              </span>
-            )}
           </Form.Item>
         ) : (
           <div className="text-right">{record.serviceId.serviceType}</div>
@@ -731,16 +756,16 @@ const CustomerMapTable = ({
     {
       title: 'Actions',
       render: (record: CustomerMapType) => {
-        return !record.id || updateRecord?.id === record.id ? (
+        return !record.id || newRecord?.id === record.id ? (
           <Space size="middle" align="center">
             <Button
               type="primary"
               size="small"
               onClick={
-                updateRecord?.id ? () => handleUpdate(record.id!) : handleSave
+                newRecord?.id ? () => handleUpdate(newRecord.id!) : handleSave
               }
             >
-              {updateRecord?.id ? 'Update' : 'Save'}
+              {newRecord?.id ? 'Update' : 'Save'}
             </Button>
             <Button type="text" size="small" onClick={handleCancel}>
               Cancel
@@ -767,7 +792,8 @@ const CustomerMapTable = ({
             <Button
               type="text"
               size="small"
-              onClick={() => setUpdateRecord(record)}
+              disabled={!isEmpty(newRecord)}
+              onClick={() => setNewRecord(record)}
             >
               <EditFilled />
             </Button>
@@ -779,7 +805,7 @@ const CustomerMapTable = ({
                 okText="Yes"
                 cancelText="No"
               >
-                <Button type="text" size="small">
+                <Button type="text" size="small" disabled={!isEmpty(newRecord)}>
                   <DeleteFilled />
                 </Button>
               </Popconfirm>
@@ -802,6 +828,7 @@ const CustomerMapTable = ({
               <TableActions
                 filters={filters}
                 isDeleted={isDeleted}
+                newRecord={newRecord}
                 handleAdd={handleAdd}
                 /* handleAdd={handleAdd}
                 entryCount={entryCount}
