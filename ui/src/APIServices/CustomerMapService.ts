@@ -36,4 +36,8 @@ export default class CustomerMapService {
   static async getCustomerMapLookup() {
     return axiosPrivate.get('/customer-map/lookup-data');
   }
+
+  static async postAutomationRule(confirm: boolean) {
+    return axiosPrivate.post('/customer-map/sync');
+  }
 }

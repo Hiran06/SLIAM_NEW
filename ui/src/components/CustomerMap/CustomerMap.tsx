@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Button, Col, Row, Space, notification } from 'antd';
+import { Col, Row, notification } from 'antd';
 
 import CustomerMapTable from './CustomerMapTable';
 
@@ -11,7 +11,7 @@ const CustomerMap = () => {
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
-    description: string
+    description: React.ReactNode
   ) => {
     api[type]({
       message: title,

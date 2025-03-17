@@ -10,10 +10,10 @@ export default class AuditTrailService {
   ) {
     return axiosPrivate({
       url: `/audit-log/customer-map?customerNbr=${
-        auditRecord.customerNbr
-      }&productId=${auditRecord.productId}&assetClass=${
-        auditRecord.assetClass
-      }&serviceNbr=${auditRecord.serviceId.serviceNbr}${
+        auditRecord?.customerNbr
+      }&productId=${auditRecord?.productId}&assetClass=${
+        auditRecord?.assetClass
+      }&serviceNbr=${auditRecord?.serviceId.serviceNbr}${
         filters ? `&${filters}` : ''
       }`,
       method: 'GET',

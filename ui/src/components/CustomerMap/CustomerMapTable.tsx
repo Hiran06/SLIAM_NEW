@@ -25,6 +25,7 @@ import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
 import { useMutation, useQuery } from 'react-query';
+import { Link } from 'react-router-dom';
 import { z } from 'zod';
 
 import AuditTrailModal from './AuditTrailModal';
@@ -32,6 +33,7 @@ import DataFilters from './DataFilters';
 import TableActions from './TableActions';
 import CustomerMapService from '../../APIServices/CustomerMapService';
 import { type CustomerMapType } from '../../models/CustomerMap';
+import * as ROUTES from '../../Routes/Routes';
 import {
   checkSearchKeyExists,
   generateSearchQuery,
@@ -147,6 +149,7 @@ const CustomerMapTable = ({
   const updateMutation = useMutation(CustomerMapService.update);
   const deleteMutation = useMutation(CustomerMapService.delete);
   const addMutation = useMutation(CustomerMapService.add);
+  const syncMutation = useMutation(CustomerMapService.postAutomationRule);
   const [isDeleted, setIsDeleted] = useState('false');
   const [auditRecord, setAuditRecord] = useState<CustomerMapType>(null!);
   const [newRecord, setNewRecord] = useState<CustomerMapType>(
@@ -411,12 +414,28 @@ const CustomerMapTable = ({
   };
 
   const handleSyncConfirm = () => {
-    setEntryCount(0);
-    openNotificationWithIcon(
-      'success',
-      'Success',
-      'Customer map data successfully synced'
-    );
+    syncMutation.mutate(true, {
+      onSuccess: () => {
+        refetch();
+        setEntryCount(0);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          <span>
+            Customer map data successfully synced. Please visit{' '}
+            <b>Data Management</b> page to see the progress of sync
+          </span>
+        );
+      },
+      onError: (error) => {
+        const axiosError = error as AxiosError;
+        return openNotificationWithIcon(
+          'error',
+          'Error',
+          `Failed to sync customer map entry: ${axiosError.response?.data?.message}`
+        );
+      },
+    });
   };
 
   const handleAuditLog = (id: string) => {
@@ -817,6 +836,8 @@ const CustomerMapTable = ({
     },
   ];
 
+  console.log(entryCount);
+
   return (
     <>
       <Row className="h-full">
@@ -830,6 +851,8 @@ const CustomerMapTable = ({
                 isDeleted={isDeleted}
                 newRecord={newRecord}
                 handleAdd={handleAdd}
+                entryCount={entryCount}
+                handleSyncConfirm={handleSyncConfirm}
                 /* handleAdd={handleAdd}
                 entryCount={entryCount}
                 handleSyncConfirm={handleSyncConfirm} */

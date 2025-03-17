@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Button } from 'antd';
+import { Button, Popconfirm } from 'antd';
 
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import { CustomerMapType } from '../../models/CustomerMap';
@@ -48,6 +48,8 @@ const TableActions = ({
   isDeleted,
   handleAdd,
   newRecord,
+  entryCount,
+  handleSyncConfirm,
 }: /* handleAdd,
     entryCount,
     handleSyncConfirm, */
@@ -56,6 +58,8 @@ const TableActions = ({
   isDeleted: string;
   handleAdd: () => void;
   newRecord: CustomerMapType;
+  entryCount: number;
+  handleSyncConfirm: () => void;
 }) => {
   return (
     <div className="flex gap-3 justify-between">
@@ -86,28 +90,28 @@ const TableActions = ({
         filters={filters}
         isDeleted={isDeleted}
       />
-      {/* <Popconfirm
-          placement="topRight"
+      <Popconfirm
+        placement="topRight"
+        disabled={entryCount === 0}
+        title={
+          <span>
+            There is unsynced data. Please confirm by pressing&nbsp;
+            <br />
+            <b>YES</b> or <b>NO</b> to sync on platform?
+          </span>
+        }
+        onConfirm={() => handleSyncConfirm()}
+        okText="Yes"
+        cancelText="No"
+      >
+        <Button
+          type="primary"
+          className={entryCount === 0 ? '' : 'px-4'}
           disabled={entryCount === 0}
-          title={
-            <span>
-              There is unsynced data. Please confirm by pressing&nbsp;
-              <br />
-              <b>YES</b> or <b>NO</b> to sync on platform?
-            </span>
-          }
-          onConfirm={() => handleSyncConfirm()}
-          okText="Yes"
-          cancelText="No"
         >
-          <Button
-            type="primary"
-            className={entryCount === 0 ? '' : 'px-4'}
-            disabled={entryCount === 0}
-          >
-            Sync {entryCount === 0 ? '' : `(${entryCount})`}
-          </Button>
-        </Popconfirm> */}
+          Sync {entryCount === 0 ? '' : `(${entryCount})`}
+        </Button>
+      </Popconfirm>
     </div>
   );
 };
