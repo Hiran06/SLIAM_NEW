@@ -167,7 +167,7 @@ object UpdateAssetFlow {
             val suggestedServicesUpdated = assetData.isServiceUpdate &&
                     (!inputAssetState.addedServices.distinct().equalsIgnoreOrder(assetData.suggestedServicesToAdd?.distinct()?:emptyList() ) ||
                             !inputAssetState.removedServices?.distinct()
-                                .equalsIgnoreOrder(assetData.suggestedServicesToRemove?.distinct()?:emptyList()))
+                                !!.equalsIgnoreOrder(assetData.suggestedServicesToRemove?.distinct()?:emptyList()))
 
            // val suggestedNACServicesUpdated = assetData.isServiceUpdate && (!inputAssetState.suggestedNACServicesToAdd.distinct().equalsIgnoreOrder(assetData.suggestedNACServicesToAdd?.distinct()))
 

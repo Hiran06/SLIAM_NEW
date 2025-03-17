@@ -726,7 +726,7 @@ class StubAssetService(
 
         val status = filterMap["status"]
         if (!status.isNullOrBlank()) {
-            historicalStates = historicalStates.filter { it.status == AssetStatus.valueOf(status!!) }.toList()
+            historicalStates = historicalStates.filter { it.status == AssetStatus.valueOf(status) }.toList()
         }
 
         val serviceProviderId = filterMap["serviceProviderId"]
@@ -746,34 +746,34 @@ class StubAssetService(
 
         val atDestination = filterMap["atDestination"]
         if (!atDestination.isNullOrBlank()) {
-            historicalStates = historicalStates.filter { it.atDestination == atDestination!!.toBooleanVal() }.toList()
+            historicalStates = historicalStates.filter { it.atDestination == atDestination.toBooleanVal() }.toList()
         }
 
         val retired = filterMap["retired"]
         if (!retired.isNullOrBlank()) {
-            historicalStates = historicalStates.filter { it.retired == retired!!.toBooleanVal() }.toList()
+            historicalStates = historicalStates.filter { it.retired == retired.toBooleanVal() }.toList()
         }
 
         val contractUpdated = filterMap["contractUpdated"]
         if (!contractUpdated.isNullOrBlank()) {
             historicalStates =
-                historicalStates.filter { it.contractUpdated == contractUpdated!!.toBooleanVal() }.toList()
+                historicalStates.filter { it.contractUpdated == contractUpdated.toBooleanVal() }.toList()
         }
 
         val serviceUpdated = filterMap["serviceUpdated"]
         if (!serviceUpdated.isNullOrBlank()) {
-            historicalStates = historicalStates.filter { it.serviceUpdated == serviceUpdated!!.toBooleanVal() }.toList()
+            historicalStates = historicalStates.filter { it.serviceUpdated == serviceUpdated.toBooleanVal() }.toList()
         }
 
         val ownerUpdated = filterMap["ownerUpdated"]
         if (!ownerUpdated.isNullOrBlank()) {
-            historicalStates = historicalStates.filter { it.ownerUpdated == ownerUpdated!!.toBooleanVal() }.toList()
+            historicalStates = historicalStates.filter { it.ownerUpdated == ownerUpdated.toBooleanVal() }.toList()
         }
 
         val locationUpdated = filterMap["locationUpdated"]
         if (!locationUpdated.isNullOrBlank()) {
             historicalStates =
-                historicalStates.filter { it.locationUpdated == locationUpdated!!.toBooleanVal() }.toList()
+                historicalStates.filter { it.locationUpdated == locationUpdated.toBooleanVal() }.toList()
         }
 
         val totalItems: Int = historicalStates.count()

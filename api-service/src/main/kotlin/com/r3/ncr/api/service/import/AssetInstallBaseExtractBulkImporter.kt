@@ -111,13 +111,13 @@ class AssetInstallBaseExtractBulkImporter(
 
                                 if (validateRecord(assetRecord)) {
                                     val customer = if (!assetRecord.customerNbr.isNullOrBlank()) {
-                                        assetRecord.customerNbr?.let { customerRepository.findByCustomerNbr(assetRecord.customerNbr) }
+                                        assetRecord.customerNbr.let { customerRepository.findByCustomerNbr(assetRecord.customerNbr) }
                                     } else null
 
                                     val site = if (!assetRecord.customerNbr.isNullOrBlank()) {
                                         assetRecord.siteNbr?.let {
                                             siteRepository.findByNcrSiteIdAndCustomerNbr(
-                                                assetRecord.siteNbr, assetRecord.customerNbr!!
+                                                assetRecord.siteNbr, assetRecord.customerNbr
                                             )
                                         }
                                     } else null
@@ -279,11 +279,11 @@ class AssetInstallBaseExtractBulkImporter(
                 )
             ).filter { it.message.isNotEmpty() }.joinToString { it.message })
 
-            if (!assetRecord.customerNbr.isNullOrBlank() && customerRepository.findByCustomerNbr(assetRecord.customerNbr!!) == null) {
+            if (!assetRecord.customerNbr.isNullOrBlank() && customerRepository.findByCustomerNbr(assetRecord.customerNbr) == null) {
                 errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
             }
 
-            if (!assetRecord.siteNbr.isNullOrBlank() && siteRepository.findByNcrSiteId(assetRecord.siteNbr!!) == null) {
+            if (!assetRecord.siteNbr.isNullOrBlank() && siteRepository.findByNcrSiteId(assetRecord.siteNbr) == null) {
                 errorMessage.append(" # NCR Site Id ${assetRecord.siteNbr} is not available. Try uploading Site datasheet first")
             }
 

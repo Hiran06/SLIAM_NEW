@@ -75,7 +75,7 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         if (!status.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::status.equal(ContractStatus.valueOf(status!!))
+                    NcrSchemaV1.PersistentContract::status.equal(ContractStatus.valueOf(status))
                 )
             )
         }
@@ -84,7 +84,7 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         if (!serviceUpdated.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::serviceUpdated.equal(serviceUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentContract::serviceUpdated.equal(serviceUpdated.toBooleanVal())
                 )
             )
         }
@@ -93,7 +93,7 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         if (!assetUpdated.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::assetUpdated.equal(assetUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentContract::assetUpdated.equal(assetUpdated.toBooleanVal())
                 )
             )
         }
@@ -102,7 +102,7 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         if (!autoUpdated.isNullOrBlank()) {
             criteria = criteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::autoUpdated.equal(autoUpdated!!.toBooleanVal())
+                    NcrSchemaV1.PersistentContract::autoUpdated.equal(autoUpdated.toBooleanVal())
                 )
             )
         }
@@ -142,7 +142,7 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         if (!status.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::status.equal(ContractStatus.valueOf(status!!)), stateStatus
+                    NcrSchemaV1.PersistentContract::status.equal(ContractStatus.valueOf(status)), stateStatus
                 )
             )
         }
@@ -151,7 +151,7 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         if (!serviceUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::serviceUpdated.equal(serviceUpdated!!.toBooleanVal()), stateStatus
+                    NcrSchemaV1.PersistentContract::serviceUpdated.equal(serviceUpdated.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -160,7 +160,7 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         if (!assetUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::assetUpdated.equal(assetUpdated!!.toBooleanVal()), stateStatus
+                    NcrSchemaV1.PersistentContract::assetUpdated.equal(assetUpdated.toBooleanVal()), stateStatus
                 )
             )
         }
@@ -169,7 +169,7 @@ class ContractFinderService(private val serviceHub: AppServiceHub) : SingletonSe
         if (!autoUpdated.isNullOrBlank()) {
             customQueryCriteria = customQueryCriteria.and(
                 VaultCustomQueryCriteria(
-                    NcrSchemaV1.PersistentContract::autoUpdated.equal(autoUpdated!!.toBooleanVal()), stateStatus
+                    NcrSchemaV1.PersistentContract::autoUpdated.equal(autoUpdated.toBooleanVal()), stateStatus
                 )
             )
         }

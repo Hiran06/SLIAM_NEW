@@ -57,11 +57,11 @@ fun String?.validate(
         message.append("$fieldName field is mandatory.")
     }
 
-    if ((maxLen > 0) && (!this.isNullOrBlank() && (this!!.length > maxLen))) {
+    if ((maxLen > 0) && (!this.isNullOrBlank() && (this.length > maxLen))) {
         message.append("$fieldName field length(${this.length}) should be less than $maxLen.")
     }
 
-    if ((minLen > 0) && (!this.isNullOrBlank() && (this!!.length < minLen))) {
+    if ((minLen > 0) && (!this.isNullOrBlank() && (this.length < minLen))) {
         message.append("$fieldName field length(${this.length}) should be greater than $minLen.")
     }
 
@@ -74,7 +74,7 @@ fun String?.validate(
     }
 
     if (!this.isNullOrBlank() && rules != null) rules.forEach { rule ->
-        val dataVal = this!!
+        val dataVal = this
         when (rule) {
             Email -> if (!EmailRegEx.toRegex().matches(dataVal)) {
                 message.append("$fieldName is not valid Email Address.")

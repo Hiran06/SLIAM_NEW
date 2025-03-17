@@ -246,8 +246,8 @@ object CriteriaSpecBuilderUtil {
                     criteriaBuilder.like(
                         criteriaBuilder.function("lower", String::class.java, regexReplace),
                         "%${
-                            customerRequestFilter.customerName?.toLowerCase()
-                                ?.replace(Regex(queryRegex), "")
+                            customerRequestFilter.customerName.lowercase()
+                                .replace(Regex(queryRegex), "")
                         }%"
                     )
                 )
@@ -300,7 +300,7 @@ object CriteriaSpecBuilderUtil {
                     criteriaBuilder.and(
                         criteriaBuilder.like(
                             criteriaBuilder.lower(root.get("productId")),
-                            "%" + customerMapFilter.productId!!.toLowerCase() + "%"
+                            "%" + customerMapFilter.productId.lowercase() + "%"
                         )
                     )
                 )
@@ -310,7 +310,7 @@ object CriteriaSpecBuilderUtil {
                     criteriaBuilder.and(
                         criteriaBuilder.like(
                             criteriaBuilder.lower(root.get("coverage")),
-                            "%" + customerMapFilter.coverage!!.toLowerCase() + "%"
+                            "%" + customerMapFilter.coverage.lowercase() + "%"
                         )
                     )
                 )
@@ -330,7 +330,7 @@ object CriteriaSpecBuilderUtil {
                     criteriaBuilder.and(
                         criteriaBuilder.like(
                             criteriaBuilder.lower(root.get("quoteNbr")),
-                            "%" + customerMapFilter.quoteNbr!!.toLowerCase() + "%"
+                            "%" + customerMapFilter.quoteNbr.lowercase() + "%"
                         )
                     )
                 )
@@ -515,7 +515,7 @@ object CriteriaSpecBuilderUtil {
                     criteriaBuilder.and(
                         criteriaBuilder.like(
                             criteriaBuilder.lower(root.join<P, C>(primaryAttribute).get<String>(paramKey)),
-                            "%${paramVal.toLowerCase()}%"
+                            "%${paramVal.lowercase()}%"
                         )
                     )
                 )
@@ -539,7 +539,7 @@ object CriteriaSpecBuilderUtil {
         return criteriaBuilder.like(
             criteriaBuilder.function("lower", String::class.java, regexReplace),
             "%${
-                searchFor?.toLowerCase()?.replace(Regex(queryRegex), "")
+                searchFor?.lowercase()?.replace(Regex(queryRegex), "")
             }%"
         )
     }

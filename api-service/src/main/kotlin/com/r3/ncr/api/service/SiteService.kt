@@ -58,7 +58,7 @@ class SiteServiceImpl(private val siteRepository: SiteRepository,
     }
 
     override fun updateSite(siteId: String, modifiedSite: Site): Site {
-        val site = siteRepository.getOne(siteId);
+        val site = siteRepository.getReferenceById(siteId);
 
         val updatedSite = siteRepository.save(
             site.copy(

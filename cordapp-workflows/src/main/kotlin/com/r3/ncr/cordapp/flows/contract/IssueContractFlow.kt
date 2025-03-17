@@ -42,7 +42,7 @@ object IssueContractFlow {
                     response.add(
                         FlowResult.Error(
                             statusCode = StatusCode.DUPLICATE_CONTRACT,
-                            args = *arrayOf(contractStateRef.state.data.linearId.id.toString())
+                            args = arrayOf(contractStateRef.state.data.linearId.id.toString())
                         )
                     )
                 }else{
@@ -81,7 +81,7 @@ object IssueContractFlow {
                         FlowResult.Error(
                             statusCode = StatusCode.CONTRACT_VERIFICATION_FAILURE,
                             e = e,
-                            args = *arrayOf("ContractContract", "Initialized")
+                            args = arrayOf("ContractContract", "Initialized")
                         )
                     )
                 }
