@@ -176,6 +176,7 @@ class AssetClassServiceMapBulkImporter(
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
         val assetIdSet = mutableSetOf<String>()
+        val deletedEntriesInFullRefresh = mutableSetOf<String>()
 
         assetClassServiceMapRepository.updateProcessedStatus(false)
         serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()
@@ -332,16 +333,14 @@ class AssetClassServiceMapBulkImporter(
                                     failedCount++
                                 }
                                 } catch (e: Exception) {
-                                    failedCount++
-                                    executionSummary =
-                                        "Warning: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
-                                            ?: "")
                                     // setting executionStatus SKIPPED and isProcessed TRUE for duplicate records with wrong coverage code
                                     if(!isNewRecord && assetClassServiceMap!=null){
                                         if(!isValidCoverageCode){
                                             if(isFullUpload) {
+                                                successCount++;
                                                 executionStatus = 2
                                             }else{
+                                                failedCount++;
                                                 executionStatus = 0
                                             }
 
@@ -351,6 +350,7 @@ class AssetClassServiceMapBulkImporter(
                                                 )
                                             )
                                         }else{
+                                            failedCount++
                                             executionSummary =
                                                 if(isFullUpload) {
                                                     "Warning: Record Deleted, " +
@@ -360,8 +360,18 @@ class AssetClassServiceMapBulkImporter(
                                                     "Warning: " +
                                                     e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") } ?: "")
                                                 }
+                                            if(assetClassServiceMap.id!=null) deletedEntriesInFullRefresh.add(assetClassServiceMap.id!!)
+                                        }
+                                    }else{
+                                        executionSummary =
+                                            "Warning: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
+                                                ?: "")
+                                        failedCount++;
+                                        if( assetClassServiceMap!= null) {
+                                            if(assetClassServiceMap.id!=null) deletedEntriesInFullRefresh.add(assetClassServiceMap.id!!)
                                         }
                                     }
+
 
                                     logger.info("Record failed: Cause: " + e.formatMessage())
                                 }
@@ -398,7 +408,7 @@ class AssetClassServiceMapBulkImporter(
             }
             assetClassServiceMapRepository.deleteUnprocessed()
         }*/
-        processAssetClassService(isFullUpload, modifiedBy, assetIdSet, fileId)
+        processAssetClassService(isFullUpload, modifiedBy, assetIdSet, deletedEntriesInFullRefresh, fileId)
         logger.info("isFullUpload :$isFullUpload, assetIdSet :$assetIdSet")
 
         // Update assets for auto rule processing
@@ -658,7 +668,7 @@ class AssetClassServiceMapBulkImporter(
      * @param modifiedBy
      * @param assetIdSet
      */
-    private fun processAssetClassService(isFullUpload: Boolean, modifiedBy: String, assetIdSet: MutableSet<String>, fileId: String) {
+    private fun processAssetClassService(isFullUpload: Boolean, modifiedBy: String, assetIdSet: MutableSet<String>, deletedEntriesInFullRefresh: MutableSet<String>, fileId: String) {
         if (isFullUpload) {
             // Fetch assets that need processing
             val customerClassServiceToDelete = assetClassServiceMapRepository.findByIsProcessed(false)
@@ -676,11 +686,16 @@ class AssetClassServiceMapBulkImporter(
                     updateAndSaveAssetClassService(serviceMap, currentTime, modifiedBy)
 
                     //Save to Audit Log
-                    auditLogRepository.save(toAuditLog(
-                        fileId, modifiedBy, serviceMap,
-                        1,
-                        "Deleted as part of full refresh, Timestamp: ${LocalDateTime.now()}")
-                    )
+
+                    if(!deletedEntriesInFullRefresh.contains(serviceMap.id)) {
+                        auditLogRepository.save(
+                            toAuditLog(
+                                fileId, modifiedBy, serviceMap,
+                                1,
+                                "Deleted as part of full refresh, Timestamp: ${LocalDateTime.now()}"
+                            )
+                        )
+                    }
                 }
 
                 // Optionally handle auditing (e.g., uncomment to include hard delete logic)
