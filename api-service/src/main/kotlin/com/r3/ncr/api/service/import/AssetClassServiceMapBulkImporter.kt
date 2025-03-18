@@ -333,6 +333,9 @@ class AssetClassServiceMapBulkImporter(
                                     failedCount++
                                 }
                                 } catch (e: Exception) {
+                                    executionSummary =
+                                    "Warning: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
+                                        ?: "")
                                     // setting executionStatus SKIPPED and isProcessed TRUE for duplicate records with wrong coverage code
                                     if(!isNewRecord && assetClassServiceMap!=null){
                                         if(!isValidCoverageCode){
@@ -363,9 +366,6 @@ class AssetClassServiceMapBulkImporter(
                                             if(assetClassServiceMap.id!=null) deletedEntriesInFullRefresh.add(assetClassServiceMap.id!!)
                                         }
                                     }else{
-                                        executionSummary =
-                                            "Warning: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
-                                                ?: "")
                                         failedCount++;
                                         if( assetClassServiceMap!= null) {
                                             if(assetClassServiceMap.id!=null) deletedEntriesInFullRefresh.add(assetClassServiceMap.id!!)
