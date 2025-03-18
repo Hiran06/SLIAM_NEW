@@ -92,10 +92,10 @@ const TableActions = ({
       />
       <Popconfirm
         placement="topRight"
-        disabled={entryCount === 0}
+        // disabled={entryCount === 0}
         title={
           <span>
-            There is unsynced data. Please confirm by pressing&nbsp;
+            Please confirm by pressing&nbsp;
             <br />
             <b>YES</b> or <b>NO</b> to sync on platform?
           </span>
@@ -107,7 +107,7 @@ const TableActions = ({
         <Button
           type="primary"
           className={entryCount === 0 ? '' : 'px-4'}
-          disabled={entryCount === 0}
+          // disabled={entryCount === 0}
         >
           Sync {entryCount === 0 ? '' : `(${entryCount})`}
         </Button>

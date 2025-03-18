@@ -24,8 +24,7 @@ import {
 import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
-import { useMutation, useQuery } from 'react-query';
-import { Link } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { z } from 'zod';
 
 import AuditTrailModal from './AuditTrailModal';
@@ -33,7 +32,6 @@ import DataFilters from './DataFilters';
 import TableActions from './TableActions';
 import CustomerMapService from '../../APIServices/CustomerMapService';
 import { type CustomerMapType } from '../../models/CustomerMap';
-import * as ROUTES from '../../Routes/Routes';
 import {
   checkSearchKeyExists,
   generateSearchQuery,
@@ -159,7 +157,7 @@ const CustomerMapTable = ({
   const [customerMapData, setCustomerMapData] = useState<CustomerMapType[]>(
     [] as CustomerMapType[]
   );
-
+  const queryClient = useQueryClient();
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
   const [filters, setFilters] = useState('');
@@ -169,6 +167,7 @@ const CustomerMapTable = ({
   const [validationsErr, setValidationErr] = useState<{
     [key: string]: string;
   }>();
+
   // validations
   const customerMapValidation = z.object({
     id: z.string().optional(),
@@ -269,6 +268,7 @@ const CustomerMapTable = ({
     deleteMutation.mutate(record, {
       onSuccess: () => {
         refetch();
+        setEntryCount(entryCount + 1);
         openNotificationWithIcon(
           'success',
           'Success',
@@ -418,6 +418,7 @@ const CustomerMapTable = ({
       onSuccess: () => {
         refetch();
         setEntryCount(0);
+        queryClient.invalidateQueries('recentUploads');
         openNotificationWithIcon(
           'success',
           'Success',
