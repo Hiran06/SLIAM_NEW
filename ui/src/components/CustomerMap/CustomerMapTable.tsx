@@ -264,10 +264,18 @@ const CustomerMapTable = ({
     setPageSize(pagination.pageSize);
   };
 
+  const clearFilters = () => {
+    queryClient.invalidateQueries('customer-map');
+    tableRefresh();
+    setFilters('');
+    setMultipleFilters(null);
+    refetch();
+  };
+
   const confirmDelete = (record: CustomerMapType) => {
     deleteMutation.mutate(record, {
       onSuccess: () => {
-        refetch();
+        clearFilters();
         setEntryCount(entryCount + 1);
         openNotificationWithIcon(
           'success',
@@ -357,7 +365,7 @@ const CustomerMapTable = ({
       {
         onSuccess: () => {
           setNewRecord({} as CustomerMapType);
-          refetch();
+          clearFilters();
           setEntryCount(entryCount + 1);
           openNotificationWithIcon(
             'success',
@@ -386,7 +394,7 @@ const CustomerMapTable = ({
       {
         onSuccess: () => {
           setNewRecord({} as CustomerMapType);
-          refetch();
+          clearFilters();
           setEntryCount(entryCount + 1);
           openNotificationWithIcon(
             'success',
@@ -445,11 +453,6 @@ const CustomerMapTable = ({
     );
     setAuditRecord(customerMapRow);
     setAuditTrail(true);
-  };
-
-  const clearFilters = () => {
-    tableRefresh();
-    setFilters('');
   };
 
   const handleClearSingleFilter = (searchKey: string) => {
@@ -809,35 +812,41 @@ const CustomerMapTable = ({
                 <path d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
               </svg>
             </Button>
-            <Button
-              type="text"
-              size="small"
-              disabled={!isEmpty(newRecord)}
-              onClick={() => setNewRecord(record)}
-            >
-              <EditFilled />
-            </Button>
-            <div>
-              <Popconfirm
-                placement="topRight"
-                title="Are you sure to delete this entry?"
-                onConfirm={() => confirmDelete(record)}
-                okText="Yes"
-                cancelText="No"
-              >
-                <Button type="text" size="small" disabled={!isEmpty(newRecord)}>
-                  <DeleteFilled />
+            {!record.isdeleted && (
+              <>
+                <Button
+                  type="text"
+                  size="small"
+                  disabled={!isEmpty(newRecord)}
+                  onClick={() => setNewRecord(record)}
+                >
+                  <EditFilled />
                 </Button>
-              </Popconfirm>
-            </div>
+                <div>
+                  <Popconfirm
+                    placement="topRight"
+                    title="Are you sure to delete this entry?"
+                    onConfirm={() => confirmDelete(record)}
+                    okText="Yes"
+                    cancelText="No"
+                  >
+                    <Button
+                      type="text"
+                      size="small"
+                      disabled={!isEmpty(newRecord)}
+                    >
+                      <DeleteFilled />
+                    </Button>
+                  </Popconfirm>
+                </div>
+              </>
+            )}
           </Space>
         );
       },
       key: 'actions',
     },
   ];
-
-  console.log(entryCount);
 
   return (
     <>

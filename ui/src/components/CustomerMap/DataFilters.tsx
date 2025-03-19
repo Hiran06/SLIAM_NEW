@@ -17,16 +17,14 @@ const DataFilters = ({
   const [active, setActive] = React.useState(true);
 
   const handleActive = () => {
-    tableRefresh();
-    clearFilters();
     setIsDeleted('false');
+    clearFilters();
     setActive(true);
   };
 
   const handleInActive = () => {
-    tableRefresh();
-    clearFilters();
     setIsDeleted('true');
+    clearFilters();
     setActive(false);
   };
 
