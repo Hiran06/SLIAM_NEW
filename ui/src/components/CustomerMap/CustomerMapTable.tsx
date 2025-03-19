@@ -340,7 +340,7 @@ const CustomerMapTable = ({
     if (key !== 'serviceNbr') {
       setNewRecord({
         ...newRecord,
-        [key]: key === 'annualRate' ? parseInt(value, 10) : value,
+        [key]: key === 'annualRate' ? parseFloat(value) : value,
       });
     }
     if (key === 'serviceNbr') {
