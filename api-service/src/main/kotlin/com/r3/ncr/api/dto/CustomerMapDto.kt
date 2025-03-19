@@ -2,8 +2,6 @@ package com.r3.ncr.api.dto
 
 import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.ServiceType
-import org.apache.commons.csv.CSVRecord
-import java.math.BigDecimal
 import java.time.LocalDateTime
 
 class CustomerMapDto(
@@ -12,7 +10,6 @@ class CustomerMapDto(
     val assetClass: String,
     val productId: String?,
     val serviceId: ServiceType,
-    val serviceDescription: String?,
     val annualRate: String?,
     val coverage: String?,
     val quoteNbr: String?,
@@ -30,7 +27,6 @@ fun AssetClassServiceMap.toCustomerMapDto() = CustomerMapDto(
     assetClass = assetClass,
     productId = productId,
     serviceId = serviceId!!,
-    serviceDescription = serviceDescription,
     annualRate = annualRate?.toPlainString(),
     coverage = coverage,
     quoteNbr = quoteNbr,

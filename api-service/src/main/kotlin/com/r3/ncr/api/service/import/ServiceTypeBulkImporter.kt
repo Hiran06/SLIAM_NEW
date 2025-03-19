@@ -7,7 +7,6 @@ import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.ServiceType
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
-import com.r3.ncr.api.repository.AssetRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.ServiceTypeRepository
 import org.apache.commons.csv.CSVFormat
@@ -80,6 +79,7 @@ class ServiceTypeBulkImporter(
                             try {
                                 val serviceId = csvRecord.get(ServiceTypeHeader.ServiceID)
                                 val serviceCategory = csvRecord.get(ServiceTypeHeader.ServiceCategory)
+                                val serviceDescription = csvRecord.get(ServiceTypeHeader.ServiceDescription)
 
                                 if (validateRecord(csvRecord)) {
                                     val serviceType = serviceTypeRepository.findByServiceNbr(serviceId)
@@ -88,6 +88,7 @@ class ServiceTypeBulkImporter(
                                             ServiceType(
                                                 serviceNbr = serviceId,
                                                 serviceType = serviceCategory,
+                                                serviceDescription = serviceDescription,
                                                 createdBy = modifiedBy,
                                                 updatedBy = modifiedBy
                                             )
@@ -172,6 +173,7 @@ class ServiceTypeBulkImporter(
                                 try {
                                     val serviceId = csvRecord.get(ServiceTypeHeader.ServiceID)
                                     val serviceCategory = csvRecord.get(ServiceTypeHeader.ServiceCategory)
+                                    val serviceDescription = csvRecord.get(ServiceTypeHeader.ServiceDescription)
 
                                     serviceType = serviceTypeRepository.findByServiceNbr(serviceId)
                                     if(serviceType == null) {
@@ -185,17 +187,19 @@ class ServiceTypeBulkImporter(
                                                 ServiceType(
                                                     serviceNbr = serviceId,
                                                     serviceType = serviceCategory,
+                                                    serviceDescription = serviceDescription,
                                                     isProcessed = true,
                                                     createdBy = modifiedBy,
                                                     updatedBy = modifiedBy
                                                 )
                                             )
 
-                                           executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
+                                            executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
                                             executionStatus = ExecutionStatus.SUCCESS
                                         }else{
                                             // Duplicate Record
-                                            if(serviceType.serviceType.equals(serviceCategory)){
+                                            if(serviceType.serviceType.equals(serviceCategory) &&
+                                                serviceType.serviceDescription.equals(serviceDescription)){
                                                 executionSummary = "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
                                                 executionStatus = ExecutionStatus.SKIPPED
 
@@ -213,7 +217,8 @@ class ServiceTypeBulkImporter(
                                                         updatedBy = modifiedBy
                                                     )
                                                 )
-                                                val changes = "FIELDS CHANGED: Service Category: ${serviceType.serviceType} --> $serviceCategory "
+
+                                                val changes = getUpdates(csvRecord, serviceType)
                                                 executionSummary = "Record Updated, $changes Timestamp: ${LocalDateTime.now()}"
                                                 executionStatus = ExecutionStatus.SUCCESS
                                             }
@@ -289,6 +294,17 @@ class ServiceTypeBulkImporter(
         }
     }
 
+    private fun getUpdates(csvRecord: CSVRecord, serviceType: ServiceType): String{
+        var changes = "FIELDS CHANGED: "
+        if(!csvRecord.get(ServiceTypeHeader.ServiceID).equals(serviceType.serviceNbr)){
+            changes+="ServiceID: ${serviceType.serviceNbr} --> ${csvRecord.get(ServiceTypeHeader.ServiceID)}; "
+        }
+        if(!csvRecord.get(ServiceTypeHeader.ServiceCategory).equals(serviceType.serviceType)){
+            changes+="Service Category: ${serviceType.serviceType} --> ${csvRecord.get(ServiceTypeHeader.ServiceCategory)}; "
+        }
+        return changes;
+    }
+
     private fun validateUpdateImport(
         importFile: File, summaryFile: File
     ): Boolean{
@@ -337,6 +353,11 @@ class ServiceTypeBulkImporter(
                     fieldName = "ServiceCategory",
                     mandatory = true,
                     maxLen = ImportFieldValidation.ServiceCategoryValidation.maxLength
+                ),
+                csvRecord.get(ServiceTypeHeader.ServiceDescription).validate(
+                    fieldName = "ServiceDescription",
+                    mandatory = true,
+                    maxLen = ImportFieldValidation.ServiceDescriptionValidation.maxLength
                 )
             ).filter { it.message.isNotEmpty() }.joinToString { it.message })
         }catch (e: Exception) {
