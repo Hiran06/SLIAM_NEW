@@ -191,6 +191,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
           setUploadSuccess(true);
           setRequestId(res.data.logId);
           queryClient.invalidateQueries('recentUploads');
+          queryClient.invalidateQueries('last-latest-uploads');
           setInProgress(false);
         })
         .catch((err) => {
