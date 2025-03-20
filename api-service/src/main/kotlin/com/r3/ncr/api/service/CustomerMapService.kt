@@ -1,9 +1,7 @@
 package com.r3.ncr.api.service
 
-import com.r3.ncr.api.dto.CustomerMapDto
-import com.r3.ncr.api.dto.CustomerMapLookupDto
+import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.CustomerMapFilter
-import com.r3.ncr.api.dto.toCustomerMapDto
 import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.CustomerMapAuditLog
 import com.r3.ncr.api.repository.*
@@ -24,6 +22,7 @@ interface CustomerMapService {
     fun deleteCustomerMaps(customerMaps: List<CustomerMapDto>)
     fun triggerAutomationRulesSync()
     fun getLookupData(): CustomerMapLookupDto
+    fun getServiceLookupData(serviceNbr: String): ServiceTypeDto
 }
 
 @Service
@@ -283,7 +282,7 @@ class CustomerMapServiceImpl(
                 customerNbr = existingMap.customerNbr,
                 assetClass = existingMap.assetClass,
                 productId = existingMap.productId,
-                serviceId = existingMap.serviceId!!,
+                serviceId = existingMap.serviceId?.toDto()!!,
                 annualRate = existingMap.annualRate?.toPlainString(),
                 coverage = existingMap.coverage,
                 quoteNbr = existingMap.quoteNbr,
@@ -362,22 +361,20 @@ class CustomerMapServiceImpl(
         val serviceNbrs = serviceTypes
             .map { it.serviceNbr!! }
             .distinct()
-            
-        // Create Service types map - key: serviceNbr, value: list of service types
-        val serviceTypesMap = serviceTypes
-            .groupBy { it.serviceNbr!! }
-            .mapValues { (_, services) -> 
-                services.mapNotNull { it.serviceType }.distinct()
-            }
 
         return CustomerMapLookupDto(
             coverageCodes = coverageCodes,
             productIds = productIds,
-            serviceNbrs = serviceNbrs,
-            serviceTypes = serviceTypesMap
+            serviceNbrs = serviceNbrs
         )
     }
-    
+
+    override fun getServiceLookupData(serviceNbr: String): ServiceTypeDto {
+        val serviceType =  serviceTypeRepository.findByServiceNbr(serviceNbr)
+            ?: throw IllegalStateException("Service Number $serviceNbr does not exist")
+        return serviceType.toDto()
+    }
+
     /**
      * Finds assets affected by customer map changes and marks them for scan processing
      * This ensures that the /sync endpoint will pick up these assets for processing

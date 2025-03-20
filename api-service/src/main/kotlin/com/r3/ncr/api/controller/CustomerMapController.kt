@@ -23,6 +23,7 @@ import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
@@ -160,6 +161,21 @@ class CustomerMapController(
         logger.info("Fetching lookup data for customer map")
         return try {
             val lookupData = customerMapService.getLookupData()
+            ResponseEntity(lookupData, HttpStatus.OK)
+        } catch (e: Exception) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    @GetMapping("/lookup-data/{serviceNbr}")
+    fun getServiceLookupData(@PathVariable serviceNbr: String): ResponseEntity<Any?> {
+        logger.info("Fetching lookup data for service number $serviceNbr")
+        return try {
+            val lookupData = customerMapService.getServiceLookupData(serviceNbr)
             ResponseEntity(lookupData, HttpStatus.OK)
         } catch (e: Exception) {
             ResponseEntity(
