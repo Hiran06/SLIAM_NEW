@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import React, { useEffect, useState } from 'react';
 
@@ -190,16 +191,17 @@ const CustomerMapTable = ({
         .max(15, {
           message: 'Service ID should not exceed 15 characters long',
         }),
+      serviceDescription: z
+        .string()
+        .nonempty({ message: 'Service Description is required' })
+        .min(1, {
+          message: 'Service Description should atleast be 1 characters long',
+        })
+        .max(32, {
+          message: 'Service Description should not exceed 15 characters long',
+        }),
     }),
-    serviceDescription: z
-      .string()
-      .nonempty({ message: 'Service Description is required' })
-      .min(1, {
-        message: 'Service Description should atleast be 1 characters long',
-      })
-      .max(32, {
-        message: 'Service Description should not exceed 15 characters long',
-      }),
+
     annualRate: z
       .number({ message: 'Annual Rate must be a positive number' })
       .nonnegative({ message: 'Annual Rate must be a positive number' })
@@ -249,6 +251,11 @@ const CustomerMapTable = ({
           if (error.serviceNbr) {
             // eslint-disable-next-line no-underscore-dangle
             invalidFields.serviceNbr = error.serviceNbr._errors.join(', ');
+          }
+          if (error.serviceDescription) {
+            // eslint-disable-next-line no-underscore-dangle
+            invalidFields.serviceDescription =
+              error.serviceDescription._errors.join(', ');
           }
         }
       });
@@ -351,8 +358,8 @@ const CustomerMapTable = ({
       serviceId: {
         serviceNbr: '',
         serviceType: '',
+        serviceDescription: '',
       },
-      serviceDescription: '',
       annualRate: 0,
       coverage: '',
       customerNbr: '',
@@ -397,9 +404,12 @@ const CustomerMapTable = ({
       const serviceType = trimedValue
         ? customerMapLookup?.data.serviceTypes[trimedValue][0]
         : '';
+      const serviceDescription = trimedValue
+        ? customerMapLookup?.data.serviceTypes[trimedValue][0]
+        : '';
       setNewRecord({
         ...newRecord,
-        serviceId: { serviceNbr: trimedValue, serviceType },
+        serviceId: { serviceNbr: trimedValue, serviceType, serviceDescription },
       });
     }
 
@@ -646,12 +656,12 @@ const CustomerMapTable = ({
       title: 'Service Description',
       key: 'serviceDescription',
       render: (record: CustomerMapType) =>
-        !record.serviceDescription || newRecord?.id === record.id ? (
+        !record.serviceId.serviceDescription || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 200 }}>
             <Input
               status={validationsErr?.serviceDescription ? 'error' : ''}
               placeholder="Enter Service Description"
-              defaultValue={newRecord.serviceDescription}
+              defaultValue={newRecord?.serviceId?.serviceDescription}
               onChange={(e) =>
                 handleValueChange(e.target.value, 'serviceDescription')
               }
@@ -663,7 +673,7 @@ const CustomerMapTable = ({
             )}
           </Form.Item>
         ) : (
-          <div>{record.serviceDescription}</div>
+          <div>{record.serviceId.serviceDescription}</div>
         ),
     },
     {

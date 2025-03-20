@@ -12,8 +12,8 @@ export type CustomerMapType = {
     updatedAt?: string;
     updatedBy?: string;
     processed?: boolean;
+    serviceDescription: string;
   };
-  serviceDescription: string;
   annualRate: number;
   coverage: string;
   quoteNbr: string;
