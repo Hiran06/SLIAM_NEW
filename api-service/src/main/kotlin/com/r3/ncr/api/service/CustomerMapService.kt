@@ -1,24 +1,20 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.CustomerMapDto
+import com.r3.ncr.api.dto.CustomerMapLookupDto
 import com.r3.ncr.api.dto.filter.CustomerMapFilter
 import com.r3.ncr.api.dto.toCustomerMapDto
 import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.CustomerMapAuditLog
-import com.r3.ncr.api.repository.AssetClassServiceMapRepository
-import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.CustomerMapAuditLogRepository
-import com.r3.ncr.api.repository.ServiceTypeRepository
+import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.api.service.import.ImportFieldValidation
-import org.springframework.core.io.ByteArrayResource
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import java.time.LocalDateTime
-import com.r3.ncr.api.dto.CustomerMapLookupDto
-import org.slf4j.Logger
-import org.slf4j.LoggerFactory
 
 interface CustomerMapService {
     fun listCustomerMap(paramMap: Map<String, String>, pageable: Pageable): Page<CustomerMapDto>
@@ -36,7 +32,9 @@ class CustomerMapServiceImpl(
     private val assetAuditService: AssetAuditService,
     private val serviceTypeRepository: ServiceTypeRepository,
     private val customerMapAuditLogRepository: CustomerMapAuditLogRepository,
-    private val assetRepository: AssetRepository
+    private val assetRepository: AssetRepository,
+    private val pidRepository: PIDMasterRepository,
+    private val coverageRepository: ServiceCoverageRepository,
 ) : CustomerMapService {
 
     private val logger: Logger = LoggerFactory.getLogger(CustomerMapServiceImpl::class.java)
@@ -76,7 +74,7 @@ class CustomerMapServiceImpl(
                 item.productId?:"",
                 item.serviceId.serviceNbr,
                 item.serviceDescription?:"",
-                item.annualRate.toString(),
+                item.annualRate,
                 item.coverage?:"",
                 item.customerNbr,
                 item.quoteNbr?:"",
@@ -101,10 +99,14 @@ class CustomerMapServiceImpl(
         )
 
     override fun createCustomerMaps(customerMaps: List<CustomerMapDto>): List<CustomerMapDto> {
+        val serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()
+        val pidSet = pidRepository.findAll().associateBy({ it.productId!! }, { it }).toMutableMap()
+        val coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
+
         // First validate all maps and fetch corresponding ServiceType entities
         val customerMapsWithServiceTypes = customerMaps.map { customerMap ->
             // Validate fields based on ImportFieldValidation rules
-            validateCustomerMapFields(customerMap)
+            CustomerMapValidator.validate(customerMap, pidSet, serviceSet, coverageSet)
 
             // Find the corresponding ServiceType
             val serviceType = serviceTypeRepository.findByServiceNbrAndServiceType(
@@ -129,6 +131,16 @@ class CustomerMapServiceImpl(
                     "and service number ${customerMap.serviceId.serviceNbr}"
                 )
             }
+            // Reactivate Deleted Record if exist
+            val deletedEntry = assetClassServiceMapRepository.findDeletedCustomerMapRecord(
+                customerNbr = customerMap.customerNbr,
+                assetClass = customerMap.assetClass,
+                productId = customerMap.productId ?: "",
+                serviceNbr = customerMap.serviceId.serviceNbr
+            )
+            if(deletedEntry!=null){
+                customerMap.id = deletedEntry.id
+            }
 
             customerMap to serviceType
         }
@@ -136,13 +148,13 @@ class CustomerMapServiceImpl(
         // Prepare entities to be created
         val created = customerMapsWithServiceTypes.map { (customerMap, serviceType) ->
             AssetClassServiceMap(
-                id = null,
+                id = customerMap.id,
                 customerNbr = customerMap.customerNbr,
                 assetClass = customerMap.assetClass,
                 productId = customerMap.productId,
                 serviceId = serviceType,
                 serviceDescription = customerMap.serviceDescription,
-                annualRate = customerMap.annualRate,
+                annualRate = CustomerMapValidator.formatAnnualRate(customerMap.annualRate!!).toBigDecimal(),
                 coverage = customerMap.coverage,
                 quoteNbr = customerMap.quoteNbr,
                 createdBy = "ncr-admin",
@@ -160,7 +172,7 @@ class CustomerMapServiceImpl(
                 productId = customerMap.productId,
                 serviceNbr = customerMap.serviceId.serviceNbr,
                 serviceDescription = customerMap.serviceDescription,
-                annualRate = customerMap.annualRate.toString(),
+                annualRate = customerMap.annualRate,
                 coverage = customerMap.coverage,
                 quoteNbr = customerMap.quoteNbr,
                 uploadedBy = "ncr-admin",
@@ -183,10 +195,14 @@ class CustomerMapServiceImpl(
     }
 
     override fun updateCustomerMaps(customerMaps: List<CustomerMapDto>): List<CustomerMapDto> {
+        val serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()
+        val pidSet = pidRepository.findAll().associateBy({ it.productId!! }, { it }).toMutableMap()
+        val coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
+
         // Validate all maps and fetch corresponding ServiceType entities
         val customerMapsWithServiceTypes = customerMaps.map { customerMap ->
             // Validate fields based on ImportFieldValidation rules
-            validateCustomerMapFields(customerMap)
+            CustomerMapValidator.validate(customerMap, pidSet, serviceSet, coverageSet)
 
             // Find the corresponding ServiceType
             val serviceType = serviceTypeRepository.findByServiceNbrAndServiceType(
@@ -202,14 +218,15 @@ class CustomerMapServiceImpl(
                 .orElseThrow { Exception("Customer map not found for id: ${customerMap.id}") }
 
             // Check for duplicate combination (excluding the current record)
-            val duplicateExists = assetClassServiceMapRepository.existsByCustomerNbrAndAssetClassAndProductIdAndServiceNbr(
+            val duplicateExists = assetClassServiceMapRepository.existsByCustomerNbrAndAssetClassAndProductIdAndServiceNbrId(
                 customerNbr = customerMap.customerNbr,
                 assetClass = customerMap.assetClass,
                 productId = customerMap.productId ?: "",
-                serviceNbr = customerMap.serviceId.serviceNbr
+                serviceNbr = customerMap.serviceId.serviceNbr,
+                id = customerMap.id!!
             )
 
-            if (duplicateExists && existing.id != customerMap.id) {
+            if (duplicateExists) {
                 throw IllegalArgumentException(
                     "Duplicate record exists for customer ${customerMap.customerNbr}, " +
                     "asset class ${customerMap.assetClass}, " +
@@ -228,7 +245,7 @@ class CustomerMapServiceImpl(
                 productId = customerMap.productId,
                 serviceId = serviceType,
                 serviceDescription = customerMap.serviceDescription,
-                annualRate = customerMap.annualRate,
+                annualRate = CustomerMapValidator.formatAnnualRate(customerMap.annualRate!!).toBigDecimal(),
                 coverage = customerMap.coverage,
                 quoteNbr = customerMap.quoteNbr,
                 updatedBy = "ncr-admin",
@@ -244,7 +261,7 @@ class CustomerMapServiceImpl(
                 productId = customerMap.productId,
                 serviceNbr = customerMap.serviceId.serviceNbr,
                 serviceDescription = customerMap.serviceDescription,
-                annualRate = customerMap.annualRate.toString(),
+                annualRate = customerMap.annualRate,
                 coverage = customerMap.coverage,
                 quoteNbr = customerMap.quoteNbr,
                 uploadedBy = "ncr-admin",
@@ -270,7 +287,7 @@ class CustomerMapServiceImpl(
                 productId = existingMap.productId,
                 serviceId = existingMap.serviceId!!,
                 serviceDescription = existingMap.serviceDescription,
-                annualRate = existingMap.annualRate,
+                annualRate = existingMap.annualRate?.toPlainString(),
                 coverage = existingMap.coverage,
                 quoteNbr = existingMap.quoteNbr,
                 createdBy = existingMap.createdBy,
@@ -308,7 +325,7 @@ class CustomerMapServiceImpl(
                 productId = existing.productId,
                 serviceNbr = existing.serviceId?.serviceNbr,
                 serviceDescription = existing.serviceDescription,
-                annualRate = existing.annualRate.toString(),
+                annualRate = existing.annualRate?.toPlainString(),
                 coverage = existing.coverage,
                 quoteNbr = existing.quoteNbr,
                 uploadedBy = "ncr-admin",

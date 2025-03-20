@@ -60,6 +60,20 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
     @Query("SELECT DISTINCT a.productId FROM AssetClassServiceMap a WHERE a.productId IS NOT NULL AND a.isdeleted = false")
     fun findDistinctProductIds(): List<String>
 
+    @Query("""FROM AssetClassServiceMap acsm 
+        INNER JOIN ServiceType st ON acsm.serviceId = st 
+        WHERE acsm.customerNbr = :customerNbr 
+        AND acsm.assetClass = :assetClass 
+        AND acsm.productId = :productId 
+        AND st.serviceNbr = :serviceNbr 
+        AND acsm.isdeleted = true""")
+    fun findDeletedCustomerMapRecord(
+        customerNbr: String,
+        assetClass: String,
+        productId: String,
+        serviceNbr: String
+    ): AssetClassServiceMap?
+
     @Query("""
         SELECT COUNT(acsm) > 0 FROM AssetClassServiceMap acsm 
         INNER JOIN ServiceType st ON acsm.serviceId = st 
@@ -74,6 +88,24 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
         assetClass: String,
         productId: String,
         serviceNbr: String
+    ): Boolean
+
+    @Query("""
+        SELECT COUNT(acsm) > 0 FROM AssetClassServiceMap acsm 
+        INNER JOIN ServiceType st ON acsm.serviceId = st 
+        WHERE acsm.customerNbr = :customerNbr 
+        AND acsm.assetClass = :assetClass 
+        AND acsm.productId = :productId 
+        AND st.serviceNbr = :serviceNbr 
+        AND acsm.isdeleted = false
+        AND acsm.id <> :id
+    """)
+    fun existsByCustomerNbrAndAssetClassAndProductIdAndServiceNbrId(
+        customerNbr: String,
+        assetClass: String,
+        productId: String,
+        serviceNbr: String,
+        id: String
     ): Boolean
 }
 

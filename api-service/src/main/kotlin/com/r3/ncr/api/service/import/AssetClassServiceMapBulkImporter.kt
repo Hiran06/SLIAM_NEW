@@ -1,5 +1,6 @@
 package com.r3.ncr.api.service.import
 
+import com.r3.ncr.api.dto.CustomerMapDto
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.dto.truncate
 import com.r3.ncr.api.enums.FileUploadStatus
@@ -12,6 +13,7 @@ import com.r3.ncr.api.model.CustomerMapAuditLog
 import com.r3.ncr.api.model.PIDMaster
 import com.r3.ncr.api.model.ServiceType
 import com.r3.ncr.api.repository.*
+import com.r3.ncr.api.service.CustomerMapValidator
 import com.r3.ncr.api.service.import.AssetClassServiceMapBulkImporter.AssetClassServiceMapHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import org.apache.commons.csv.CSVFormat
@@ -46,7 +48,7 @@ class AssetClassServiceMapBulkImporter(
     private var serviceSet = mutableMapOf<String, ServiceType>()
     private var pidSet = mutableMapOf<String, PIDMaster>()
 
-    private var isValidCoverageCode = false
+    //private var isValidCoverageCode = false
     companion object {
         const val ACTION_RECORD_DELETION = "D"
     }
@@ -72,6 +74,7 @@ class AssetClassServiceMapBulkImporter(
 
         serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()
         pidSet = pidMasterRepository.findAll().associateBy({ it.productId!! }, { it }).toMutableMap()
+        coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -91,13 +94,16 @@ class AssetClassServiceMapBulkImporter(
                                 val productId = csvRecord.get(ProductId)
                                 val serviceID = csvRecord.get(ServiceID)
                                 val serviceDesc = csvRecord.get(ServiceDescription)
-                                val annualRateString = formatAnnualRate(csvRecord.get(AnnualRate))
+                                val annualRateString = CustomerMapValidator.formatAnnualRate(csvRecord.get(AnnualRate))
                                 val coverage = csvRecord.get(Coverage)
                                 val customerNbr = csvRecord.get(CustomerNbr)
                                 val quoteNbr = csvRecord.get(QuoteNbr)
 
 
-                                if (validateRecord(csvRecord)) {
+                                if (CustomerMapValidator.validate(
+                                        csvRecord.toCustomerMapDto(modifiedBy),
+                                        pidSet, serviceSet, coverageSet
+                                    )) {
                                     val annualRate = annualRateString.toBigDecimal()
                                     var customerClassServiceRecord = findAssetClassServiceMap(customerNbr, assetClass, serviceSet[serviceID], productId)
 
@@ -145,7 +151,7 @@ class AssetClassServiceMapBulkImporter(
 
                             csvPrinter.printRecord(
                                 *csvRecord.toList().map {
-                                    if (it == csvRecord.get(AnnualRate)) formatAnnualRate(it) else it
+                                    if (it == csvRecord.get(AnnualRate)) CustomerMapValidator.formatAnnualRate(it) else it
                                 }.toTypedArray(),
                                 (if (executionStatus) "Success" else "Fail"),
                                 executionSummary
@@ -181,6 +187,7 @@ class AssetClassServiceMapBulkImporter(
         assetClassServiceMapRepository.updateProcessedStatus(false)
         serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()
         pidSet = pidMasterRepository.findAll().associateBy({ it.productId!! }, { it }).toMutableMap()
+        coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -197,14 +204,13 @@ class AssetClassServiceMapBulkImporter(
                             var executionSummary = "N/A"
                             var isNewRecord = false
                             var isMarkedDeletionAndRecordNotExists = false
-                            isValidCoverageCode = false
                             var assetClassServiceMap : AssetClassServiceMap? = null
                             try {
                                 val assetClass = csvRecord.get(AssetClass)
                                 val productId = csvRecord.get(ProductId)
                                 val serviceID = csvRecord.get(ServiceID)
                                 val serviceDesc = csvRecord.get(ServiceDescription)
-                                val annualRateString = formatAnnualRate(csvRecord.get(AnnualRate))
+                                val annualRateString = CustomerMapValidator.formatAnnualRate(csvRecord.get(AnnualRate))
                                 val coverage = csvRecord.get(Coverage)
                                 val customerNbr = csvRecord.get(CustomerNbr)
                                 val quoteNbr = csvRecord.get(QuoteNbr)
@@ -222,7 +228,10 @@ class AssetClassServiceMapBulkImporter(
                                     isNewRecord = true // setting flag to true for new record
                                 }
 
-                                if (validateRecord(csvRecord)) {
+                                if (CustomerMapValidator.validate(
+                                        csvRecord.toCustomerMapDto(modifiedBy),
+                                        pidSet, serviceSet, coverageSet
+                                    )) {
                                     // Persist new Record
                                     val annualRate = annualRateString.toBigDecimal()
                                     if (assetClassServiceMap == null) {
@@ -338,7 +347,7 @@ class AssetClassServiceMapBulkImporter(
                                         ?: "")
                                     // setting executionStatus SKIPPED and isProcessed TRUE for duplicate records with wrong coverage code
                                     if(!isNewRecord && assetClassServiceMap!=null){
-                                        if(!isValidCoverageCode){
+                                        if(!CustomerMapValidator.isValidCoverageCode(csvRecord.get(Coverage), coverageSet)){
                                             if(isFullUpload) {
                                                 successCount++;
                                                 executionStatus = 2
@@ -384,7 +393,7 @@ class AssetClassServiceMapBulkImporter(
 
                             csvPrinter.printRecord(
                                 *csvRecord.toList().map {
-                                    if (it == csvRecord.get(AnnualRate)) formatAnnualRate(it) else it
+                                    if (it == csvRecord.get(AnnualRate)) CustomerMapValidator.formatAnnualRate(it) else it
                                 }.toTypedArray(),
                                 (when(executionStatus){
                                     0 -> "Fail"
@@ -400,14 +409,6 @@ class AssetClassServiceMapBulkImporter(
             }
         }
 
-        // Records to be deleted
-      /*  val customerClassServiceToDelete = assetClassServiceMapRepository.findByIsProcessed(false)
-        if(customerClassServiceToDelete.isNotEmpty()){
-            customerClassServiceToDelete.map {
-                assetIdSet.addAll(getAssetIdsToProcess(it))
-            }
-            assetClassServiceMapRepository.deleteUnprocessed()
-        }*/
         processAssetClassService(isFullUpload, modifiedBy, assetIdSet, deletedEntriesInFullRefresh, fileId)
         logger.info("isFullUpload :$isFullUpload, assetIdSet :$assetIdSet")
 
@@ -470,7 +471,7 @@ class AssetClassServiceMapBulkImporter(
         productId = serviceMap.productId,
         serviceNbr = serviceMap.serviceId?.serviceNbr,
         serviceDescription = serviceMap.serviceDescription,
-        annualRate = serviceMap.annualRate.toString(),
+        annualRate = serviceMap.annualRate?.toPlainString(),
         coverage = serviceMap.coverage,
         quoteNbr = serviceMap.quoteNbr,
         uploadedBy = uploadedBy,
@@ -483,9 +484,6 @@ class AssetClassServiceMapBulkImporter(
         executionSummary = executionSummary
     ).truncate()
 
-    private fun formatAnnualRate(value: String): String {
-        return value.replace(",", "")
-    }
 
     private fun findAssetClassServiceMap(
         customerNbr: String, assetClass: String, serviceID: ServiceType?, productId: String): AssetClassServiceMap? {
@@ -540,126 +538,6 @@ class AssetClassServiceMapBulkImporter(
         }
         return false
     }
-
-    private fun validateRecord(csvRecord: CSVRecord): Boolean {
-        val errorMessage = StringBuilder()
-        try {
-            errorMessage.append(listOf(
-                csvRecord.get(AssetClass).validate(
-                    fieldName = "Class", mandatory = true, maxLen = 4
-                ), csvRecord.get(AnnualRate).validate(
-                    fieldName = "Annual Rate", mandatory = true
-                ),validateAnnualRate(csvRecord)
-                , csvRecord.get(ProductId).validate(
-                    fieldName = "Product Id",
-                    maxLen = ProductIdValidation.maxLength,
-                    minLen = ProductIdValidation.minLength
-                ), validateProductID(csvRecord),
-                csvRecord.get(ServiceID).validate(
-                    fieldName = "ServiceID",
-                    mandatory = true,
-                    maxLen = ServiceNbrValidation.maxLength,
-                    minLen = ServiceNbrValidation.minLength
-                ), validateServiceID(csvRecord),
-                csvRecord.get(ServiceDescription).validate(
-                    fieldName = "ServiceDescription", mandatory = true, maxLen = 132
-                ), csvRecord.get(CustomerNbr).validate(
-                    fieldName = "Customer Nbr",
-                    mandatory = true,
-                    maxLen = CustomerNbrValidation.maxLength,
-                    minLen = CustomerNbrValidation.minLength,
-                    rules = CustomerNbrValidation.rules
-                ), csvRecord.get(Coverage).validate(
-                    fieldName = "Coverage", mandatory = false, maxLen = 15
-                ), validateCoverage(csvRecord)
-                 ,csvRecord.get(QuoteNbr).validate(
-                    fieldName = "Quote Number", mandatory = true , maxLen = 16
-                ),validateQuoteNumber(csvRecord)
-            ).filter { it.message.isNotEmpty() }.joinToString { it.message })
-        } catch (e: Exception) {
-            throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())
-        }
-        if (errorMessage.isNotBlank()) {
-            throw RecordValidationFailedException(errorMessage.toString())
-        }
-        return true
-    }
-
-    private fun validateQuoteNumber(csvRecord: CSVRecord): StringValidity {
-        val quoteNbr = csvRecord.get(QuoteNbr)
-        if(quoteNbr.isNullOrBlank()) {
-            return StringValidity(false, "")
-        }
-        val quoteNumberPattern = Regex("^\\d+-\\d+$")
-        return if(quoteNbr.matches(quoteNumberPattern)) {
-            StringValidity(true, "")
-        }else{
-            StringValidity(false ," # Quote Number is not in the correct format.")
-        }
-    }
-
-    private fun validateAnnualRate(csvRecord: CSVRecord): StringValidity {
-        return try {
-            val annualRate = formatAnnualRate(csvRecord.get(AnnualRate))
-            if(annualRate.isNullOrBlank()) {
-                return StringValidity(false, "")
-            }
-            // Checking if the number contains a decimal point
-            val hasDecimalPoint = annualRate.contains(".")
-
-            // For numbers with decimal point, setting maxLen to 41 chars (40 digits + 1 decimal point)
-            // For numbers without decimal point, setting it to only 40 chars
-            val maxLength = if (hasDecimalPoint) 41 else 40
-
-            if (annualRate.length > maxLength) {
-                return StringValidity(false, " # Annual Rate cannot exceed 40 characters in total length.")
-            }
-            val rate = annualRate.toBigDecimal()
-            //checking if annualRate value is a positive number with at most 29 decimal places
-            if (rate < BigDecimal.ZERO) {
-                StringValidity(false, " # Annual Rate value cannot be negative ")
-            } else if(rate.scale() > 29) {
-                StringValidity(false, " # Annual Rate cannot have more than 29 decimal places.")
-            } else {
-                StringValidity(true, "")
-            }
-        }catch (e: Exception) {
-            StringValidity(false, " # Annual Rate must be a valid number.")
-        }
-    }
-
-    private fun validateServiceID(csvRecord: CSVRecord): StringValidity {
-        val serviceId = csvRecord.get(ServiceID)
-        if(serviceSet.contains(serviceId)){
-            return StringValidity(true,"")
-        }else{
-            return StringValidity(false," # Service ID $serviceId not found.")
-        }
-    }
-
-    private fun validateProductID(csvRecord: CSVRecord): StringValidity {
-        val productId = csvRecord.get(ProductId)
-
-        if(productId.trim().isBlank() || pidSet.contains(productId)){
-            return StringValidity(true,"")
-        }else{
-            return StringValidity(false," # ProductId ID $productId not found.")
-        }
-    }
-
-    private fun validateCoverage(csvRecord: CSVRecord): StringValidity {
-        if(coverageSet.isEmpty()){
-            coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
-        }
-        val coverage = csvRecord.get(Coverage)
-        if(coverageSet.contains(coverage)){
-            isValidCoverageCode = true
-            return StringValidity(true,"")
-        }else{
-            return StringValidity(false," # Coverage $coverage not found in Coverage Map.")
-        }
-    }
-
 
     /**
      * Func to handle soft-deletion in case of CMAP Full Upload
@@ -718,5 +596,24 @@ class AssetClassServiceMapBulkImporter(
             updatedBy = modifiedBy
         ))
     }
+
+    private fun CSVRecord.toCustomerMapDto(
+        createdBy: String,
+    ) = CustomerMapDto(
+        customerNbr = get(CustomerNbr),
+        assetClass = get(AssetClass),
+        productId = get(ProductId),
+        serviceId = ServiceType(serviceNbr = get(ServiceID)),
+        serviceDescription = get(ServiceDescription),
+        annualRate = CustomerMapValidator.formatAnnualRate(get(AnnualRate)),
+        coverage = get(Coverage),
+        quoteNbr = get(QuoteNbr),
+        createdBy = createdBy,
+        updatedBy = createdBy,
+        createdAt = LocalDateTime.now(),
+        updatedAt = LocalDateTime.now(),
+        isactive = true,
+        isdeleted = false
+    )
 
 }
