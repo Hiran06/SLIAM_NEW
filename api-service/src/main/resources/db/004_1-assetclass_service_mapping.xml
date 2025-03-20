@@ -10,7 +10,6 @@
             <column name="CUSTOMER_NBR" type="VARCHAR2(50)" />
             <column name="ASSET_CLASS" type="VARCHAR2(10)" />
             <column name="SERVICE_ID" type="VARCHAR2(20)" />
-            <column name="SERVICE_DESC" type="VARCHAR2(132)" />
             <column name="ANNUAL_RATE" type="VARCHAR2(20)" />
             <column name="COVERAGE" type="VARCHAR2(15)" />
 

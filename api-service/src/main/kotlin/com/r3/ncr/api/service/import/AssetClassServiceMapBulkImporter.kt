@@ -48,7 +48,6 @@ class AssetClassServiceMapBulkImporter(
     private var serviceSet = mutableMapOf<String, ServiceType>()
     private var pidSet = mutableMapOf<String, PIDMaster>()
 
-    //private var isValidCoverageCode = false
     companion object {
         const val ACTION_RECORD_DELETION = "D"
     }
@@ -93,7 +92,6 @@ class AssetClassServiceMapBulkImporter(
                                 val assetClass = csvRecord.get(AssetClass)
                                 val productId = csvRecord.get(ProductId)
                                 val serviceID = csvRecord.get(ServiceID)
-                                val serviceDesc = csvRecord.get(ServiceDescription)
                                 val annualRateString = CustomerMapValidator.formatAnnualRate(csvRecord.get(AnnualRate))
                                 val coverage = csvRecord.get(Coverage)
                                 val customerNbr = csvRecord.get(CustomerNbr)
@@ -113,7 +111,6 @@ class AssetClassServiceMapBulkImporter(
                                             assetClass = assetClass,
                                             productId = productId,
                                             serviceId = serviceSet[serviceID],
-                                            serviceDescription = serviceDesc,
                                             annualRate = annualRate,
                                             coverage = coverage,
                                             quoteNbr = quoteNbr,
@@ -240,7 +237,6 @@ class AssetClassServiceMapBulkImporter(
                                             assetClass = assetClass,
                                             productId = productId,
                                             serviceId = serviceSet[serviceID]!!,
-                                            serviceDescription = serviceDesc,
                                             annualRate = annualRate,
                                             coverage = coverage,
                                             quoteNbr = quoteNbr,
@@ -289,7 +285,6 @@ class AssetClassServiceMapBulkImporter(
                                                 logger.info("Existing soft-deleted record..")
                                                 assetClassServiceMapRepository.save(
                                                 assetClassServiceMap.copy(
-                                                    serviceDescription = serviceDesc,
                                                     annualRate = annualRate,
                                                     coverage = coverage,
                                                     quoteNbr = quoteNbr,
@@ -321,7 +316,6 @@ class AssetClassServiceMapBulkImporter(
                                             val changes = getChanges(assetClassServiceMap, serviceDesc,annualRate,coverage,quoteNbr)
                                             assetClassServiceMapRepository.save(
                                                 assetClassServiceMap.copy(
-                                                    serviceDescription = serviceDesc,
                                                     annualRate = annualRate,
                                                     coverage = coverage,
                                                     quoteNbr = quoteNbr,
@@ -470,7 +464,7 @@ class AssetClassServiceMapBulkImporter(
         assetClass = serviceMap.assetClass,
         productId = serviceMap.productId,
         serviceNbr = serviceMap.serviceId?.serviceNbr,
-        serviceDescription = serviceMap.serviceDescription,
+        serviceDescription = serviceMap.serviceId?.serviceDescription,
         annualRate = serviceMap.annualRate?.toPlainString(),
         coverage = serviceMap.coverage,
         quoteNbr = serviceMap.quoteNbr,
@@ -507,9 +501,6 @@ class AssetClassServiceMapBulkImporter(
         quoteNbr: String
     ): String {
         var changes = "FIELDS CHANGED: "
-        if(!assetClassServiceMap.serviceDescription.equals(serviceDesc)){
-            changes += "Service Description: ${assetClassServiceMap.serviceDescription} --> $serviceDesc, "
-        }
         if(!assetClassServiceMap.annualRate!!.equals(annualRate)){
             changes += "Annual Rate: ${assetClassServiceMap.annualRate} --> $annualRate, "
         }
@@ -529,8 +520,7 @@ class AssetClassServiceMapBulkImporter(
         coverage: String,
         quoteNbr: String
     ): Boolean{
-        if(assetClassServiceMap.serviceDescription.equals(serviceDesc)
-            && assetClassServiceMap.annualRate!!.equals(annualRate)
+        if( assetClassServiceMap.annualRate!!.equals(annualRate)
             && assetClassServiceMap.coverage.equals(coverage)
             && assetClassServiceMap.quoteNbr.equals(quoteNbr)
         ){
