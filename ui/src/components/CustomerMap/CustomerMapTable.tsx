@@ -171,20 +171,66 @@ const CustomerMapTable = ({
   // validations
   const customerMapValidation = z.object({
     id: z.string().optional(),
-    assetClass: z.string().nonempty({ message: 'Asset class is required' }),
+    assetClass: z
+      .string()
+      .nonempty({ message: 'Asset class is required' })
+      .min(1, { message: 'Asset class should atleast have 1 characters' })
+      .max(4, {
+        message: 'Asset class should not exceed 4 characters long',
+      }),
+    productId: z
+      .string()
+      .min(5, { message: 'Product ID should atleast be 5 characters long' })
+      .max(15, { message: 'Product ID should not exceed 15 characters long' }),
     serviceId: z.object({
-      serviceNbr: z.string().nonempty({ message: 'Service ID is required' }),
+      serviceNbr: z
+        .string()
+        .nonempty({ message: 'Service ID is required' })
+        .min(5, { message: 'Service ID should atleast be 5 characters long' })
+        .max(15, {
+          message: 'Service ID should not exceed 15 characters long',
+        }),
     }),
     serviceDescription: z
       .string()
-      .nonempty({ message: 'Service Description is required' }),
+      .nonempty({ message: 'Service Description is required' })
+      .min(1, {
+        message: 'Service Description should atleast be 1 characters long',
+      })
+      .max(32, {
+        message: 'Service Description should not exceed 15 characters long',
+      }),
     annualRate: z
       .number({ message: 'Annual Rate must be a positive number' })
       .nonnegative({ message: 'Annual Rate must be a positive number' })
       .gt(0, { message: 'Annual Rate should be greater than zero' }),
-    coverage: z.string().nonempty({ message: 'Coverage is required' }),
-    customerNbr: z.string().nonempty({ message: 'Customer Nbr is required' }),
-    quoteNbr: z.string().nonempty({ message: 'Quote Nbr is required' }),
+    coverage: z
+      .string()
+      .nonempty({ message: 'Coverage is required' })
+      .min(1, {
+        message: 'Coverage should atleast be 1 characters long',
+      })
+      .max(15, {
+        message: 'Coverage should not exceed 15 characters long',
+      }),
+    customerNbr: z
+      .string()
+      .nonempty({ message: 'Customer Nbr is required' })
+      .min(2, {
+        message: 'Customer Nbr should atleast be 2 characters long',
+      })
+      .max(15, {
+        message: 'Customer Nbr should not exceed 15 characters long',
+      }),
+    quoteNbr: z
+      .string()
+      .nonempty({ message: 'Quote Nbr is required' })
+      .min(1, {
+        message: 'Quote Nbr should atleast be 1 characters long',
+      })
+      .max(15, {
+        message: 'Quote Nbr should not exceed 16 characters long',
+      }),
   });
 
   const handleValidation = (formObjectValues: CustomerMapType) => {
@@ -269,6 +315,8 @@ const CustomerMapTable = ({
     tableRefresh();
     setFilters('');
     setMultipleFilters(null);
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
     refetch();
   };
 
@@ -337,19 +385,21 @@ const CustomerMapTable = ({
       setNewRecord({ ...newRecord, [key]: value });
     } */
 
+    const trimedValue = value.trim();
+
     if (key !== 'serviceNbr') {
       setNewRecord({
         ...newRecord,
-        [key]: key === 'annualRate' ? parseFloat(value) : value,
+        [key]: key === 'annualRate' ? parseFloat(trimedValue) : trimedValue,
       });
     }
     if (key === 'serviceNbr') {
-      const serviceType = value
-        ? customerMapLookup?.data.serviceTypes[value][0]
+      const serviceType = trimedValue
+        ? customerMapLookup?.data.serviceTypes[trimedValue][0]
         : '';
       setNewRecord({
         ...newRecord,
-        serviceId: { serviceNbr: value, serviceType },
+        serviceId: { serviceNbr: trimedValue, serviceType },
       });
     }
 
@@ -570,7 +620,7 @@ const CustomerMapTable = ({
                 (x) => ({ label: x, value: x })
               )}
               placeholder="Enter Service ID"
-              defaultValue={newRecord.serviceId.serviceNbr}
+              defaultValue={newRecord?.serviceId?.serviceNbr}
               getPopupContainer={(trigger) => trigger.parentElement}
               onChange={(value) => handleValueChange(value, 'serviceNbr')}
             />
@@ -768,7 +818,7 @@ const CustomerMapTable = ({
             <Input
               status={validationsErr?.serviceType ? 'error' : ''}
               placeholder="Autofill based on Service ID"
-              value={newRecord.serviceId.serviceType}
+              value={newRecord?.serviceId?.serviceType}
               readOnly
             />
           </Form.Item>

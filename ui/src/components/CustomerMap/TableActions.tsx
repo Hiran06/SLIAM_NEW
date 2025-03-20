@@ -65,7 +65,9 @@ const TableActions = ({
     <div className="flex gap-3 justify-between">
       <Button
         type="primary"
-        className="flex items-center justify-between gap-1 px-4"
+        className={`flex items-center justify-between gap-1 px-4 ${
+          isDeleted === 'true' ? 'hidden' : ''
+        }`}
         onClick={() => handleAdd()}
         disabled={!isEmpty(newRecord)}
       >
@@ -106,7 +108,9 @@ const TableActions = ({
       >
         <Button
           type="primary"
-          className={entryCount === 0 ? '' : 'px-4'}
+          className={`${entryCount === 0 ? '' : 'px-4'} ${
+            isDeleted === 'true' ? 'hidden' : ''
+          }`}
           // disabled={entryCount === 0}
         >
           Sync {entryCount === 0 ? '' : `(${entryCount})`}
