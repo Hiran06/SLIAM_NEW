@@ -245,8 +245,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
               total: Number(clientSites?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
-              hideOnSinglePage:
-                Number(clientSites?.headers['x-total-count']) <= size,
             }}
           />
         </Card>

@@ -307,7 +307,6 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
               total: Number(total),
               pageSizeOptions: ['5', '10', '20', '50', '100'],
               showSizeChanger: true,
-              hideOnSinglePage: Number(total) <= pageSize,
             }}
           />
         </Card>

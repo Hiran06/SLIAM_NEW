@@ -403,8 +403,6 @@ const AssetTable: React.FC<tableDataProps> = ({
               total: tableData?.length,
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: true,
-              // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
-              hideOnSinglePage: tableData?.length! <= size,
             }}
             locale={{
               emptyText: <Empty description="No assets" />,
