@@ -17,7 +17,7 @@
                 <constraints nullable="false"/>
             </column>
 
-            <column name="service_desc" type="VARCHAR2(132)">
+            <column name="service_description" type="VARCHAR2(132)">
                 <constraints nullable="true"/>
             </column>
 
