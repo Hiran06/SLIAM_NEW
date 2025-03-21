@@ -51,9 +51,6 @@ class CustomerMapValidator {
                     validateServiceID(
                         customerMapDto.serviceId.serviceNbr!!, serviceSet
                     ),
-                    customerMapDto.serviceDescription.validate(
-                        fieldName = "ServiceDescription", mandatory = true, maxLen = 132
-                    ),
                     customerMapDto.customerNbr.validate(
                         fieldName = "Customer Nbr",
                         mandatory = true,

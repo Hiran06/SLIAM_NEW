@@ -2,6 +2,7 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.CustomerMapDto
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.dto.toDto
 import com.r3.ncr.api.dto.truncate
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
@@ -593,8 +594,7 @@ class AssetClassServiceMapBulkImporter(
         customerNbr = get(CustomerNbr),
         assetClass = get(AssetClass),
         productId = get(ProductId),
-        serviceId = ServiceType(serviceNbr = get(ServiceID)),
-        serviceDescription = get(ServiceDescription),
+        serviceId = ServiceType(serviceNbr = get(ServiceID)).toDto(),
         annualRate = CustomerMapValidator.formatAnnualRate(get(AnnualRate)),
         coverage = get(Coverage),
         quoteNbr = get(QuoteNbr),
