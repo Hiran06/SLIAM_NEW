@@ -241,7 +241,7 @@ class CustomerMapServiceImpl(
             existing.copy(
                 assetClass = customerMap.assetClass,
                 productId = customerMap.productId,
-                serviceId = serviceType.copy(serviceDescription = customerMap.serviceId.serviceDescription),
+                serviceId = serviceType,
                 annualRate = CustomerMapValidator.formatAnnualRate(customerMap.annualRate!!).toBigDecimal(),
                 coverage = customerMap.coverage,
                 quoteNbr = customerMap.quoteNbr,
