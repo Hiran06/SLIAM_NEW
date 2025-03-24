@@ -40,4 +40,15 @@ export default class CustomerMapService {
   static async postAutomationRule(confirm: boolean) {
     return axiosPrivate.post('/customer-map/sync');
   }
+
+  static async getServiceMapByServiceNbr(serviceNbr: string | undefined) {
+    if (!serviceNbr) {
+      return Promise.resolve({
+        data: [],
+      });
+    }
+    return axiosPrivate.get(
+      `/customer-map/lookup-data/${serviceNbr as string}`
+    );
+  }
 }

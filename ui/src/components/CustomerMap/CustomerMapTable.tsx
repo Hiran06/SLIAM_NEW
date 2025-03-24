@@ -169,6 +169,8 @@ const CustomerMapTable = ({
     [key: string]: string;
   }>();
 
+  const [serviceNbr, setServiceNbr] = useState<string | undefined>();
+
   // validations
   const customerMapValidation = z.object({
     id: z.string().optional(),
@@ -190,15 +192,6 @@ const CustomerMapTable = ({
         .min(5, { message: 'Service ID should atleast be 5 characters long' })
         .max(15, {
           message: 'Service ID should not exceed 15 characters long',
-        }),
-      serviceDescription: z
-        .string()
-        .nonempty({ message: 'Service Description is required' })
-        .min(1, {
-          message: 'Service Description should atleast be 1 characters long',
-        })
-        .max(32, {
-          message: 'Service Description should not exceed 15 characters long',
         }),
     }),
 
@@ -252,11 +245,11 @@ const CustomerMapTable = ({
             // eslint-disable-next-line no-underscore-dangle
             invalidFields.serviceNbr = error.serviceNbr._errors.join(', ');
           }
-          if (error.serviceDescription) {
+          /* if (error.serviceDescription) {
             // eslint-disable-next-line no-underscore-dangle
             invalidFields.serviceDescription =
               error.serviceDescription._errors.join(', ');
-          }
+          } */
         }
       });
     }
@@ -288,11 +281,34 @@ const CustomerMapTable = ({
     CustomerMapService.getCustomerMapLookup()
   );
 
+  const {
+    data: serviceRowLookup,
+    refetch: serviceLookupRefetch,
+    isLoading: serviceLookupLoading,
+  } = useQuery(
+    ['service-row-lookup', serviceNbr],
+    () => CustomerMapService.getServiceMapByServiceNbr(serviceNbr),
+    { enabled: !!serviceNbr }
+  );
+
   React.useEffect(() => {
     if (customerMap?.data) {
       setCustomerMapData(customerMap.data);
     }
   }, [customerMap]);
+
+  React.useEffect(() => {
+    if (serviceRowLookup?.data) {
+      setNewRecord({
+        ...newRecord,
+        serviceId: {
+          ...newRecord.serviceId,
+          serviceType: serviceRowLookup.data.serviceType,
+          serviceDescription: serviceRowLookup.data.serviceDescription,
+        },
+      });
+    }
+  }, [serviceRowLookup]);
 
   const tableRefresh = () => {
     setPage(0);
@@ -370,7 +386,7 @@ const CustomerMapTable = ({
     setCustomerMapData([newEntry, ...customerMapData]);
   };
 
-  const handleValueChange = (value: string, key: string) => {
+  const handleValueChange = async (value: string, key: string) => {
     /* if (key.includes('.')) {
       const [parentKey, childKey] = key.split('.');
       // eslint-disable-next-line no-prototype-builtins
@@ -401,15 +417,14 @@ const CustomerMapTable = ({
       });
     }
     if (key === 'serviceNbr') {
-      const serviceType = trimedValue
-        ? customerMapLookup?.data.serviceTypes[trimedValue][0]
-        : '';
-      const serviceDescription = trimedValue
-        ? customerMapLookup?.data.serviceTypes[trimedValue][0]
-        : '';
+      setServiceNbr(trimedValue);
       setNewRecord({
         ...newRecord,
-        serviceId: { serviceNbr: trimedValue, serviceType, serviceDescription },
+        serviceId: {
+          serviceNbr: trimedValue,
+          serviceType: '',
+          serviceDescription: '',
+        },
       });
     }
 
@@ -659,18 +674,10 @@ const CustomerMapTable = ({
         !record.serviceId.serviceDescription || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 200 }}>
             <Input
-              status={validationsErr?.serviceDescription ? 'error' : ''}
-              placeholder="Enter Service Description"
+              placeholder="Autofill based on Service ID"
               defaultValue={newRecord?.serviceId?.serviceDescription}
-              onChange={(e) =>
-                handleValueChange(e.target.value, 'serviceDescription')
-              }
+              readOnly
             />
-            {validationsErr?.serviceDescription && (
-              <span className="text-red-500 text-xs">
-                {validationsErr.serviceDescription}
-              </span>
-            )}
           </Form.Item>
         ) : (
           <div>{record.serviceId.serviceDescription}</div>
@@ -826,7 +833,6 @@ const CustomerMapTable = ({
         !record.serviceId.serviceType || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
-              status={validationsErr?.serviceType ? 'error' : ''}
               placeholder="Autofill based on Service ID"
               value={newRecord?.serviceId?.serviceType}
               readOnly
