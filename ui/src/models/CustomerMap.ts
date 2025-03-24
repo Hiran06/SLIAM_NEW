@@ -7,11 +7,6 @@ export type CustomerMapType = {
     id?: string;
     serviceNbr: string;
     serviceType: string;
-    createdAt?: string;
-    createdBy?: string;
-    updatedAt?: string;
-    updatedBy?: string;
-    processed?: boolean;
     serviceDescription: string;
   };
   annualRate: number;

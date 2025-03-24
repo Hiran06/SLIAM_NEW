@@ -181,10 +181,17 @@ const CustomerMapTable = ({
       .max(4, {
         message: 'Asset class should not exceed 4 characters long',
       }),
-    productId: z
-      .string()
-      .min(5, { message: 'Product ID should atleast be 5 characters long' })
-      .max(15, { message: 'Product ID should not exceed 15 characters long' }),
+    productId: z.union([
+      z
+        .string()
+        .min(5, {
+          message: 'Product ID should atleast be 5 characters long',
+        })
+        .max(15, {
+          message: 'Product ID should not exceed 15 characters long',
+        }),
+      z.literal(''),
+    ]),
     serviceId: z.object({
       serviceNbr: z
         .string()
@@ -253,6 +260,7 @@ const CustomerMapTable = ({
         }
       });
     }
+
     setValidationErr(invalidFields);
     if (isEmpty(invalidFields)) {
       return true;
@@ -417,7 +425,6 @@ const CustomerMapTable = ({
       });
     }
     if (key === 'serviceNbr') {
-      setServiceNbr(trimedValue);
       setNewRecord({
         ...newRecord,
         serviceId: {
@@ -426,6 +433,7 @@ const CustomerMapTable = ({
           serviceDescription: '',
         },
       });
+      setServiceNbr(trimedValue);
     }
 
     handleValidationUpdate(key);
@@ -559,13 +567,14 @@ const CustomerMapTable = ({
       filterSearch: true,
       width: '10%',
       render: (record: CustomerMapType) =>
-        !record.assetClass || newRecord?.id === record.id ? (
+        !record.assetClass ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
               status={validationsErr?.assetClass ? 'error' : ''}
               placeholder="Enter Class"
               defaultValue={newRecord.assetClass}
               onChange={(e) => handleValueChange(e.target.value, 'assetClass')}
+              autoFocus
             />
             {validationsErr?.assetClass && (
               <span className="text-red-500 text-xs">
@@ -591,8 +600,7 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
-        (!record.assetClass && !record.productId) ||
-        newRecord?.id === record.id ? (
+        !record.assetClass && !record.productId ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
             <AutoComplete
               options={Array.from(
@@ -635,7 +643,7 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
-        !record.serviceId?.serviceNbr || newRecord?.id === record.id ? (
+        !record.serviceId?.serviceNbr ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
             <AutoComplete
               filterOption
@@ -671,16 +679,18 @@ const CustomerMapTable = ({
       title: 'Service Description',
       key: 'serviceDescription',
       render: (record: CustomerMapType) =>
-        !record.serviceId.serviceDescription || newRecord?.id === record.id ? (
+        !record.serviceId.serviceDescription ? (
           <Form.Item style={{ margin: '-5px', width: 200 }}>
             <Input
               placeholder="Autofill based on Service ID"
-              defaultValue={newRecord?.serviceId?.serviceDescription}
+              value={newRecord?.serviceId?.serviceDescription}
               readOnly
             />
           </Form.Item>
         ) : (
-          <div>{record.serviceId.serviceDescription}</div>
+          <div className="w-64 whitespace-break-spaces">
+            {record.serviceId.serviceDescription}
+          </div>
         ),
     },
     {
@@ -695,6 +705,7 @@ const CustomerMapTable = ({
               placeholder="Enter Annual Rate"
               defaultValue={newRecord.annualRate}
               onChange={(e) => handleValueChange(e.target.value, 'annualRate')}
+              autoFocus={!!record.annualRate}
             />
             {validationsErr?.annualRate && (
               <span className="text-red-500 text-xs">
@@ -763,7 +774,7 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
-        !record.customerNbr || newRecord?.id === record.id ? (
+        !record.customerNbr ? (
           <Form.Item
             style={{
               margin: '-5px',
@@ -830,7 +841,7 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
-        !record.serviceId.serviceType || newRecord?.id === record.id ? (
+        !record.serviceId.serviceType ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
               placeholder="Autofill based on Service ID"

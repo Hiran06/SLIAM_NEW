@@ -100,7 +100,11 @@ const AuditTrailModal = ({
     {
       title: 'Service Description',
       key: 'serviceDescription',
-      dataIndex: 'serviceDescription',
+      render: (record: AuditTrailType) => (
+        <span className="flex w-72 whitespace-break-spaces">
+          {record.serviceDescription}
+        </span>
+      ),
     },
     {
       title: 'Annual Rate',
@@ -142,7 +146,12 @@ const AuditTrailModal = ({
     {
       title: 'Execution Summary',
       key: 'executionSummary',
-      dataIndex: 'executionSummary',
+      render: (record: AuditTrailType) => (
+        <div className="flex flex-col w-72">
+          <span>{record.executionSummary.split(',')[0].trim()}</span>
+          <span>{record.executionSummary.split(',')[1].trim()}</span>
+        </div>
+      ),
     },
   ];
   return (
