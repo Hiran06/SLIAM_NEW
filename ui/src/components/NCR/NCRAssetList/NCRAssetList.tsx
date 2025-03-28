@@ -68,6 +68,26 @@ const NCRAssetList = () => {
         return 'Valley National Bank';
       case CustomerRole.gecuUser:
         return 'GECU';
+      case CustomerRole.dollarbankUser:
+        return 'DOLLAR BANK';
+      case CustomerRole.eslUser:
+        return 'ESL Federal Credit Union';
+      case CustomerRole.eastwestbankUser:
+        return 'East West Bank';
+      case CustomerRole.plainscapitalUser:
+        return 'PLAINSCAPITAL BANK';
+      case CustomerRole.santanderUser:
+        return 'SANTANDER BANK';
+      case CustomerRole.deltaUser:
+        return 'DELTA COMMUNITY CREDIT UNION';
+      case CustomerRole.becuUser:
+        return 'BECU';
+      case CustomerRole.arvestUser:
+        return 'ARVEST BANK OPERATIONS INC.';
+      case CustomerRole.empeopleUser:
+        return 'Empeople Credit Union';
+      case CustomerRole.southcarolinaUser:
+        return 'SOUTH CAROLINA FEDERAL CREDIT UNION';
       default:
         return 'NCR Atleos User';
     }

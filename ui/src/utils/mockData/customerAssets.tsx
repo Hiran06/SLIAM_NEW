@@ -11,6 +11,26 @@ const getMatchingCustomerNbr = (customerRole: CustomerRole): string => {
       return '28137';
     case CustomerRole.gecuUser:
       return '6466970';
+    case CustomerRole.dollarbankUser:
+      return '58494';
+    case CustomerRole.eslUser:
+      return '42886';
+    case CustomerRole.eastwestbankUser:
+      return '4576637';
+    case CustomerRole.plainscapitalUser:
+      return '165673';
+    case CustomerRole.santanderUser:
+      return '38353';
+    case CustomerRole.deltaUser:
+      return '168866';
+    case CustomerRole.becuUser: // BECU
+      return '7059';
+    case CustomerRole.arvestUser:
+      return '14413';
+    case CustomerRole.empeopleUser:
+      return '155985';
+    case CustomerRole.southcarolinaUser:
+      return '1935985'; // South Carolina
     default:
       return '000000';
   }
