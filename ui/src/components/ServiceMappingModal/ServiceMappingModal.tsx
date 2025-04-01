@@ -25,6 +25,7 @@ type ServiceMapping = {
   updatedAt: string;
   updatedBy: string;
   processed: boolean;
+  serviceDescription: string;
 };
 
 const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
@@ -60,6 +61,9 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
       title: 'Service description',
       dataIndex: 'serviceDescription',
       key: 'serviceDescription',
+      render: (service: ServiceMapping) => {
+        return <span>{service.serviceDescription}</span>;
+      },
     },
     {
       title: 'Annual Rate',
