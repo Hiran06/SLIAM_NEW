@@ -54,7 +54,7 @@ open class McnExtractBulkImporter(
 
     override fun processImportFile(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String,isFullUpload: Boolean
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
@@ -78,6 +78,8 @@ open class McnExtractBulkImporter(
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
 
                         for (csvRecord in csvParser) {
+                            if(isResetRequested) return null
+
                             var executionStatus = false
                             val executionSummary = StringBuilder()
                             try {

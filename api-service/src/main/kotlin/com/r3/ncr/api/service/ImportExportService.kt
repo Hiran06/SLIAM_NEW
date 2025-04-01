@@ -6,6 +6,7 @@ import com.r3.ncr.api.service.export.CompleteBulkExporter
 import com.r3.ncr.api.service.export.UnknownSiteReportExporter
 import com.r3.ncr.api.service.import.*
 import com.r3.ncr.api.service.support.CachingService
+import com.r3.ncr.api.service.support.DataResetService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Service
@@ -20,7 +21,7 @@ interface ImportExportService {
         summaryFile: File,
         fileId: String,
         isFullUpload:Boolean = false
-    ): ImportExecutionResponse
+    ): ImportExecutionResponse?
 
     fun performExport(uploadType: FileType, baseFileLocation: String, fileIdentifier: String): File
 }
@@ -37,7 +38,8 @@ class ImportExportServiceImpl(
     private val serviceTypeBulkImporter: ServiceTypeBulkImporter,
     private val pidMasterBulkImporter: PIDMasterBulkImporter,
     private val completeBulkExporter: CompleteBulkExporter,
-    private val unknownSiteReportExporter: UnknownSiteReportExporter
+    private val unknownSiteReportExporter: UnknownSiteReportExporter,
+    private val dataResetService: DataResetService
 ) : ImportExportService {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -49,45 +51,14 @@ class ImportExportServiceImpl(
         summaryFile: File,
         fileId: String,
         isFullUpload:Boolean
-    ): ImportExecutionResponse {
-
-        return when (uploadType) {
-            FileType.customer_site -> {
-                customerSiteDataBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            FileType.asset_ib_extract -> {
-                assetInstallBaseExtractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            FileType.service_contract -> {
-                mcnExtractBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            FileType.asset_geotag_scan -> {
-                assetGeotagScanBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            FileType.AssetClassServiceMap -> {
-                assetClassServiceMapBulkImporter.processImportFile(userId, importFile, summaryFile, fileId,isFullUpload)
-            }
-
-            FileType.ServiceCoverage -> {
-                serviceCoverageBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            FileType.ServiceType -> {
-                serviceTypeBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            FileType.PIDMaster -> {
-                pidMasterBulkImporter.processImportFile(userId, importFile, summaryFile, fileId)
-            }
-
-            else -> {
-                logger.info("Unknown file type")
-                throw IllegalStateException("Unknown file type")
-            }
+    ): ImportExecutionResponse? {
+        val importer = uploadType.getImporter()
+        try {
+            dataResetService.setActiveImporter(importer)
+            importer.startProcessing()
+            return importer.processImportFile(userId, importFile, summaryFile, fileId, isFullUpload)
+        }finally {
+            importer.stopProcessing()
         }
     }
 
@@ -116,4 +87,18 @@ class ImportExportServiceImpl(
         }
     }
 
+    private fun FileType.getImporter(): BaseBulkImporter {
+        return when (this) {
+            FileType.customer_site -> customerSiteDataBulkImporter
+            FileType.asset_ib_extract -> assetInstallBaseExtractBulkImporter
+            FileType.service_contract -> mcnExtractBulkImporter
+            FileType.asset_geotag_scan -> assetGeotagScanBulkImporter
+            FileType.AssetClassServiceMap -> assetClassServiceMapBulkImporter
+            FileType.ServiceCoverage -> serviceCoverageBulkImporter
+            FileType.ServiceType -> serviceTypeBulkImporter
+            FileType.PIDMaster -> pidMasterBulkImporter
+            else -> throw IllegalStateException("Unknown file type")
+        }
+    }
 }
+

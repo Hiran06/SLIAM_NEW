@@ -105,16 +105,19 @@ open class ProcessPersistedImportEventListener(
 
 
         logger.info("File Import[${uploadFileLog.fileType}] Execution Response: $executionResponse")
-        fileUploadLogRepository.saveAndFlush(
-            uploadFileLog.copy(
-                progressStatus = executionResponse.status,
-                successCount = executionResponse.successCount,
-                failedCount = executionResponse.failedCount,
-                executionTime = executionResponse.executionTime,
-                summaryCheckSum = if(summaryFile.exists()) summaryFile.inputStream().checkSum() else null,
-                remark = executionResponse.description
+
+        if(executionResponse!=null) {
+            fileUploadLogRepository.saveAndFlush(
+                uploadFileLog.copy(
+                    progressStatus = executionResponse.status,
+                    successCount = executionResponse.successCount,
+                    failedCount = executionResponse.failedCount,
+                    executionTime = executionResponse.executionTime,
+                    summaryCheckSum = if (summaryFile.exists()) summaryFile.inputStream().checkSum() else null,
+                    remark = executionResponse.description
+                )
             )
-        )
+        }
     }
 
 }

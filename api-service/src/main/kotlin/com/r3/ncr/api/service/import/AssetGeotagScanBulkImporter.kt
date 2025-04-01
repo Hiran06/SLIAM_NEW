@@ -53,7 +53,7 @@ class AssetGeotagScanBulkImporter(
         summaryFile: File,
         fileId: String,
         isFullUpload: Boolean
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
@@ -71,6 +71,11 @@ class AssetGeotagScanBulkImporter(
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
 
                         for (csvRecord in csvParser) {
+                            if(isResetRequested){
+                                assetAuditService.waitForFlushAssets()
+                                return null
+                            }
+
                             var executionStatus = false
                             var executionSummary = "N/A"
                             try {

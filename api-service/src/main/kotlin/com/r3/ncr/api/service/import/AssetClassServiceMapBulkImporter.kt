@@ -55,7 +55,7 @@ class AssetClassServiceMapBulkImporter(
 
     override fun processImportFile(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String, isFullUpload: Boolean
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         val recordCount = assetClassServiceMapRepository.count()
 
         if(recordCount == 0L){
@@ -67,7 +67,7 @@ class AssetClassServiceMapBulkImporter(
 
     private fun processFreshImport(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String
-    ): ImportExecutionResponse{
+    ): ImportExecutionResponse?{
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
@@ -87,6 +87,12 @@ class AssetClassServiceMapBulkImporter(
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
 
                         for (csvRecord in csvParser) {
+                            // Terminate processing if data reset is requested
+                            if(isResetRequested){
+                                reset()
+                                return null
+                            }
+
                             var executionStatus = false
                             var executionSummary = "N/A"
                             try {
@@ -160,9 +166,7 @@ class AssetClassServiceMapBulkImporter(
             }
         }
 
-        coverageSet.clear()
-        serviceSet.clear()
-        pidSet.clear()
+        reset()
         return ImportExecutionResponse(
             FileUploadStatus.Completed,
             successCount,
@@ -173,9 +177,15 @@ class AssetClassServiceMapBulkImporter(
         )
     }
 
+    private fun reset(){
+        coverageSet.clear()
+        serviceSet.clear()
+        pidSet.clear()
+    }
+
     private fun processUpdateImport(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String, isFullUpload:Boolean
-    ): ImportExecutionResponse{
+    ): ImportExecutionResponse?{
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
@@ -198,6 +208,12 @@ class AssetClassServiceMapBulkImporter(
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
 
                         for (csvRecord in csvParser) {
+                            // Terminate processing if data reset is requested
+                            if(isResetRequested){
+                                reset()
+                                return null
+                            }
+
                             var executionStatus = 0
                             var executionSummary = "N/A"
                             var isNewRecord = false

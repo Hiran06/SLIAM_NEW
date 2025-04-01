@@ -1,13 +1,28 @@
 package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.io.BufferedReader
 import java.io.BufferedWriter
 import java.io.File
+import java.util.concurrent.locks.Condition
+import java.util.concurrent.locks.ReentrantLock
 
 abstract class BaseBulkImporter {
 
-    abstract fun processImportFile(modifiedBy: String, importFile: File, summaryFile: File, fileId: String,isFullUpload: Boolean =false): ImportExecutionResponse
+    protected val lock = ReentrantLock()
+    protected var isProcessing = false
+    protected var isResetRequested = false
+    private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    abstract fun processImportFile(
+        modifiedBy: String,
+        importFile: File,
+        summaryFile: File,
+        fileId: String,
+        isFullUpload: Boolean = false
+    ): ImportExecutionResponse?
 
     fun prepareSummaryHeader(inReader: BufferedReader, outWriter: BufferedWriter, skipLine: Int){
         var i = 0
@@ -19,6 +34,29 @@ abstract class BaseBulkImporter {
             outWriter.write(System.lineSeparator())
             i++
         }
+    }
+
+    fun terminateImport() {
+        if(!isProcessing) return
+        try{
+            isResetRequested = true
+            logger.info("Waiting for import to finish termination")
+            lock.lock()
+            logger.info("Data Import terminated")
+            isResetRequested = false
+        }finally {
+            lock.unlock()
+        }
+    }
+
+    fun startProcessing(){
+        lock.lock()
+        isProcessing = true
+    }
+
+    fun stopProcessing(){
+        isProcessing = false
+        lock.unlock()
     }
 
 }

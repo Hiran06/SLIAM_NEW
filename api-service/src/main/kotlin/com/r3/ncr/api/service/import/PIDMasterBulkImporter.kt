@@ -47,7 +47,7 @@ class PIDMasterBulkImporter(
         summaryFile: File,
         fileId: String,
         isFullUpload: Boolean
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         val recordCount = pidMasterRepository.count()
 
         return if(recordCount == 0L){
@@ -59,7 +59,7 @@ class PIDMasterBulkImporter(
 
     private fun processFreshImport(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
@@ -75,6 +75,8 @@ class PIDMasterBulkImporter(
                 ).use { csvParser ->
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                         for (csvRecord in csvParser) {
+                            if(isResetRequested) return null
+
                             var executionStatus = ExecutionStatus.FAILED
                             var executionSummary = "N/A"
 
@@ -148,7 +150,7 @@ class PIDMasterBulkImporter(
 
     private fun processUpdateImport(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
@@ -167,6 +169,8 @@ class PIDMasterBulkImporter(
                     ).use { csvParser ->
                         CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                             for (csvRecord in csvParser) {
+                                if(isResetRequested) return null
+
                                 var executionStatus = ExecutionStatus.FAILED
                                 var executionSummary = "N/A"
                                 var isNewRecord = false
