@@ -31,6 +31,7 @@ open class DataResetServiceImpl(
     companion object {
         val logger: Logger = LoggerFactory.getLogger(DataResetServiceImpl::class.java)
     }
+    private var activeImporter :BaseBulkImporter? = null
 
     private fun getNodeRpcConnection(isCustomerInitiated: Boolean = false): CordaRPCConnection {
         return if (isCustomerInitiated) {
@@ -66,7 +67,7 @@ open class DataResetServiceImpl(
     }
 
     override fun setActiveImporter(importer: BaseBulkImporter) {
-        TODO("Not yet implemented")
+        activeImporter = importer
     }
 
     private fun fetchTruncateTableNames(): String {
