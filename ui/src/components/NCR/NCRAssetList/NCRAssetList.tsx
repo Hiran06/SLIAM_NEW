@@ -12,6 +12,7 @@ import {
   Modal,
   Select,
   message,
+  Alert,
 } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import { CSVLink } from 'react-csv';
@@ -22,6 +23,15 @@ import parseCSV from '../../../utils/mockData/customerAssets';
 import './NCRAssetList.scss';
 import { mockAssets } from '../../../utils/mockData/mockAssets';
 import ClearFilter from '../../ClearFilter';
+
+const AssetListCardTitle = (customerName: string) => {
+  return (
+    <div className="flex justify-between items-center">
+      <h2>Asset List</h2>
+      <h2>{customerName}</h2>
+    </div>
+  );
+};
 
 const NCRAssetList = () => {
   interface SearchCriteria {
@@ -420,10 +430,18 @@ const NCRAssetList = () => {
 
   return (
     <Col span={24}>
-      <h2 className="customer-name">
-        {getCustomerName(parsedUser.preferred_username)}
-      </h2>
-      <Card title="Asset List" className="h-full asset-list-card">
+      <Alert
+        message="This demo environment will reset all changes upon logout."
+        type="warning"
+        style={{ textAlign: 'center', marginBottom: '10px', fontSize: '16px' }}
+      />
+
+      <Card
+        title={AssetListCardTitle(
+          getCustomerName(parsedUser.preferred_username)
+        )}
+        className="h-full asset-list-card"
+      >
         <div>
           <Search
             value={searchValue}
