@@ -59,7 +59,7 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
     },
     {
       title: 'Service description',
-      dataIndex: 'serviceDescription',
+      dataIndex: 'serviceId',
       key: 'serviceDescription',
       render: (service: ServiceMapping) => {
         return <span>{service.serviceDescription}</span>;
