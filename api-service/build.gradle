@@ -129,9 +129,24 @@ dependencies {
 
     implementation("net.corda:corda-node-api:$corda_release_version") {
         exclude group: "org.liquibase", module: "liquibase-core"
+        exclude group: "com.fasterxml.jackson.core", module: "jackson-databind"
+        exclude group: "com.fasterxml.jackson.core", module: "jackson-core"
+        exclude group: "com.fasterxml.jackson.core", module: "jackson-annotations"
     }
     implementation("org.liquibase:liquibase-core:3.8.9") // Compatible version
 }
+
+configurations
+        {
+            all {
+                resolutionStrategy {
+                    force 'com.fasterxml.jackson:jackson-bom:2.12.1'
+                    force 'com.fasterxml.jackson.core:jackson-core:2.12.1'
+                    force 'com.fasterxml.jackson.core:jackson-databind:2.12.1'
+                    force 'com.fasterxml.jackson.core:jackson-annotations:2.12.1'
+                }
+            }
+    }
 
 task integrationTest(type: Test, dependsOn: []) {
     testClassesDirs = sourceSets.integrationTest.output.classesDirs
