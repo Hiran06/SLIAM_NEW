@@ -8,6 +8,7 @@ import com.r3.ncr.api.dto.toCustomerDto
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.model.enum.SortOrder
 import com.r3.ncr.api.service.CustomerMapService
 import com.r3.ncr.api.service.CustomerService
 import org.slf4j.Logger
@@ -44,18 +45,20 @@ class CustomerMapController(
         @RequestParam paramMap: MutableMap<String, String>,
         @RequestParam(required = false) hasProductId: String?,
         @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "50") size: Int
+        @RequestParam(defaultValue = "50") size: Int,
+        @RequestParam(defaultValue = "updatedAt") sortBy: String,
+        @RequestParam(defaultValue = "asc") sortOrder : String
     ): ResponseEntity<Any?> {
         logger.info("getting customer map list")
         return try {
-            val pageable: Pageable = PageRequest.of(
-                page, 
-                size, 
-                Sort.by(Sort.Direction.DESC, "updatedAt")
-            )
-
+            val sort = if(sortOrder == SortOrder.ASCENDING.value){
+                Sort.by(sortBy).ascending()
+            }else{
+                Sort.by(sortBy).descending()
+            }
+            val pageable: Pageable = PageRequest.of(page, size, sort)
             if (hasProductId != null) paramMap["hasProductId"] = hasProductId
-            
+
             val cMapPage = customerMapService.listCustomerMap(paramMap, pageable)
 
             val headers = HttpHeaders()
@@ -74,11 +77,18 @@ class CustomerMapController(
 
     @GetMapping("/export")
     fun exportCustomerMap(
-        @RequestParam paramMap: MutableMap<String, String>
+        @RequestParam paramMap: MutableMap<String, String>,
+        @RequestParam(defaultValue = "updatedAt") sortBy: String,
+        @RequestParam(defaultValue = "asc") sortOrder : String
     ): ResponseEntity<Any?> {
         logger.info("getting customer map list")
         return try {
-            val cMapExport = customerMapService.exportCustomerMap(paramMap)
+            val sort = if(sortOrder == SortOrder.ASCENDING.value){
+                Sort.by(sortBy).ascending()
+            }else{
+                Sort.by(sortBy).descending()
+            }
+            val cMapExport = customerMapService.exportCustomerMap(paramMap, sort)
             val resource = ByteArrayResource(cMapExport.toByteArray())
 
             ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)

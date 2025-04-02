@@ -11,13 +11,14 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.time.LocalDateTime
 
 interface CustomerMapService {
     fun listCustomerMap(paramMap: Map<String, String>, pageable: Pageable): Page<CustomerMapDto>
-    fun exportCustomerMap(paramMap: Map<String, String>): String
+    fun exportCustomerMap(paramMap: Map<String, String>, sort: Sort): String
     fun createCustomerMaps(customerMaps: List<CustomerMapDto>): List<CustomerMapDto>
     fun updateCustomerMaps(customerMaps: List<CustomerMapDto>): List<CustomerMapDto>
     fun deleteCustomerMaps(customerMaps: List<CustomerMapDto>)
@@ -46,10 +47,10 @@ class CustomerMapServiceImpl(
         return mapList.map { it.toCustomerMapDto() }
     }
 
-    override fun exportCustomerMap(paramMap: Map<String, String>): String {
+    override fun exportCustomerMap(paramMap: Map<String, String>, sort: Sort): String {
         val filter = buildFilter(paramMap)
         val mapList =  assetClassServiceMapRepository
-            .findAll(CriteriaSpecBuilderUtil.buildCustomerMapSpecification(filter))
+            .findAll(CriteriaSpecBuilderUtil.buildCustomerMapSpecification(filter), sort)
         return convertToCSV(mapList.map { it.toCustomerMapDto() })
     }
 
@@ -186,10 +187,10 @@ class CustomerMapServiceImpl(
 
         // Save all entities in a single batch operation
         val result = assetClassServiceMapRepository.saveAll(created).map { it.toCustomerMapDto() }
-        
+
         // Mark affected assets for scan processing
         markAffectedAssetsForScanProcessing(customerMaps)
-        
+
         return result
     }
 
@@ -280,7 +281,7 @@ class CustomerMapServiceImpl(
 
         // Save all updates in a single batch operation
         val result = assetClassServiceMapRepository.saveAll(updates).map { it.toCustomerMapDto() }
-        
+
         // Mark affected assets for scan processing for both old and new values
         customerMapsWithServiceTypes.forEach { (newMap, _, existingMap) ->
             // Mark assets affected by old values
@@ -298,11 +299,11 @@ class CustomerMapServiceImpl(
                 createdAt = existingMap.createdAt,
                 updatedAt = existingMap.updatedAt
             )))
-            
+
             // Mark assets affected by new values
             markAffectedAssetsForScanProcessing(listOf(newMap))
         }
-        
+
         return result
     }
 
@@ -340,7 +341,7 @@ class CustomerMapServiceImpl(
 
         // Save all audit logs in a single batch operation
         customerMapAuditLogRepository.saveAll(auditLogs)
-        
+
         // Mark affected assets for scan processing
         markAffectedAssetsForScanProcessing(customerMaps)
 
@@ -363,7 +364,7 @@ class CustomerMapServiceImpl(
         // Get all service types
         val serviceTypes = serviceTypeRepository.findAll()
             .filter { it.serviceNbr != null }
-            
+
         // Get distinct service numbers
         val serviceNbrs = serviceTypes
             .map { it.serviceNbr!! }
@@ -388,7 +389,7 @@ class CustomerMapServiceImpl(
      */
     private fun markAffectedAssetsForScanProcessing(customerMaps: List<CustomerMapDto>) {
         val assetIdsToProcess = mutableSetOf<String>()
-        
+
         customerMaps.forEach { customerMap ->
             try {
                 // Find assets matching the customer number, asset class, and product ID (if available)
@@ -406,7 +407,7 @@ class CustomerMapServiceImpl(
                         customerMap.assetClass
                     )
                 }
-                
+
                 if (assetIds.isNotEmpty()) {
                     logger.info("Found ${assetIds.size} assets for customer ${customerMap.customerNbr}, asset class ${customerMap.assetClass}${if (!customerMap.productId.isNullOrBlank()) ", and product ID ${customerMap.productId}" else ""}")
                     assetIdsToProcess.addAll(assetIds)
@@ -417,7 +418,7 @@ class CustomerMapServiceImpl(
                 logger.error("Error finding assets for customer ${customerMap.customerNbr}, asset class ${customerMap.assetClass}${if (!customerMap.productId.isNullOrBlank()) ", and product ID ${customerMap.productId}" else ""}: ${e.message}")
             }
         }
-        
+
         // Mark all found assets for scan processing
         if (assetIdsToProcess.isNotEmpty()) {
             logger.info("Marking ${assetIdsToProcess.size} assets for scan processing")
