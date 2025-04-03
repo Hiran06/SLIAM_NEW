@@ -153,6 +153,10 @@ const AuditTrailModal = ({
       ),
     },
   ];
+  const handleChange = (pagination: any) => {
+    setPage(pagination.current - 1);
+    setPageSize(pagination.pageSize);
+  };
   return (
     <Modal
       title="Audit Trail"
@@ -195,6 +199,7 @@ const AuditTrailModal = ({
           locale={{
             emptyText: <Empty description="No audit log data" />,
           }}
+          onChange={handleChange}
           className="audit-log-table"
           pagination={{
             defaultPageSize: 10,
