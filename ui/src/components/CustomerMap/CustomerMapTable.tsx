@@ -895,7 +895,12 @@ const CustomerMapTable = ({
                   type="text"
                   size="small"
                   disabled={!isEmpty(newRecord)}
-                  onClick={() => setNewRecord(record)}
+                  onClick={() =>
+                    setNewRecord({
+                      ...record,
+                      annualRate: Number(record.annualRate),
+                    })
+                  }
                 >
                   <EditFilled />
                 </Button>
