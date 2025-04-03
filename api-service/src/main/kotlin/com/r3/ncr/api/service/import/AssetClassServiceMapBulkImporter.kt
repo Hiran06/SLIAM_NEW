@@ -314,7 +314,7 @@ class AssetClassServiceMapBulkImporter(
                                         }
                                         // Update Existing Record
                                         else{
-                                            val changes = getChanges(assetClassServiceMap, serviceDesc,annualRate,coverage,quoteNbr)
+                                            val changes = getChanges(assetClassServiceMap,annualRate,coverage,quoteNbr)
                                             assetClassServiceMapRepository.save(
                                                 assetClassServiceMap.copy(
                                                     annualRate = annualRate,
@@ -496,7 +496,6 @@ class AssetClassServiceMapBulkImporter(
 
     private fun getChanges(
         assetClassServiceMap: AssetClassServiceMap,
-        serviceDesc: String,
         annualRate: BigDecimal,
         coverage: String,
         quoteNbr: String

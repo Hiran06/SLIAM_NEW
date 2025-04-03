@@ -12,6 +12,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import java.math.BigDecimal
 import java.time.LocalDateTime
 
 interface CustomerMapService {
@@ -251,19 +252,25 @@ class CustomerMapServiceImpl(
         }
 
         // Prepare audit logs in batch
-        val auditLogs = customerMapsWithServiceTypes.map { (customerMap, _, _) ->
+        val auditLogs = customerMapsWithServiceTypes.map { (customerMapDto, _, model) ->
+            val changes = getChanges(
+                model,
+                CustomerMapValidator.formatAnnualRate(customerMapDto.annualRate?:"0").toBigDecimal(),
+                customerMapDto.coverage?:"",
+                customerMapDto.quoteNbr?:""
+            )
             CustomerMapAuditLog(
-                customerNbr = customerMap.customerNbr,
-                assetClass = customerMap.assetClass,
-                productId = customerMap.productId,
-                serviceNbr = customerMap.serviceId.serviceNbr,
-                serviceDescription = customerMap.serviceId.serviceDescription,
-                annualRate = customerMap.annualRate,
-                coverage = customerMap.coverage,
-                quoteNbr = customerMap.quoteNbr,
+                customerNbr = customerMapDto.customerNbr,
+                assetClass = customerMapDto.assetClass,
+                productId = customerMapDto.productId,
+                serviceNbr = customerMapDto.serviceId.serviceNbr,
+                serviceDescription = customerMapDto.serviceId.serviceDescription,
+                annualRate = customerMapDto.annualRate,
+                coverage = customerMapDto.coverage,
+                quoteNbr = customerMapDto.quoteNbr,
                 uploadedBy = "ncr-admin",
                 uploadedAt = LocalDateTime.now(),
-                executionSummary = "Record Updated, Timestamp: ${LocalDateTime.now()}",
+                executionSummary = "Record Updated, $changes Timestamp: ${LocalDateTime.now()}",
                 executionStatus = "Success"
             )
         }
@@ -418,41 +425,24 @@ class CustomerMapServiceImpl(
         }
     }
 
-    private fun validateCustomerMapFields(customerMap: CustomerMapDto) {
-        val errorMessages = mutableListOf<String>()
-
-        // Validate customerNbr
-        if (customerMap.customerNbr.isBlank()) {
-            errorMessages.add("Customer Number is required")
-        } else if (customerMap.customerNbr.length < ImportFieldValidation.CustomerNbrValidation.minLength ||
-            customerMap.customerNbr.length > ImportFieldValidation.CustomerNbrValidation.maxLength) {
-            errorMessages.add("Customer Number must be between ${ImportFieldValidation.CustomerNbrValidation.minLength} and ${ImportFieldValidation.CustomerNbrValidation.maxLength} characters")
+    private fun getChanges(
+        assetClassServiceMap: AssetClassServiceMap,
+        annualRate: BigDecimal,
+        coverage: String,
+        quoteNbr: String
+    ): String {
+        var changes = "FIELDS CHANGED: "
+        if(!assetClassServiceMap.annualRate!!.equals(annualRate)){
+            changes += "Annual Rate: ${assetClassServiceMap.annualRate} --> $annualRate, "
         }
-
-        // Validate assetClass
-        if (customerMap.assetClass.isBlank()) {
-            errorMessages.add("Asset Class is required")
+        if(!assetClassServiceMap.coverage.equals(coverage)){
+            changes += "Coverage: ${assetClassServiceMap.coverage} --> $coverage, "
         }
-
-        // Validate productId if present
-        customerMap.productId?.let {
-            if (it.isNotBlank() && (it.length < ImportFieldValidation.ProductIdValidation.minLength ||
-                        it.length > ImportFieldValidation.ProductIdValidation.maxLength)) {
-                errorMessages.add("Product ID must be between ${ImportFieldValidation.ProductIdValidation.minLength} and ${ImportFieldValidation.ProductIdValidation.maxLength} characters")
-            }
+        if(!assetClassServiceMap.quoteNbr.equals(quoteNbr)){
+            changes += "Quote Number: ${assetClassServiceMap.quoteNbr} --> $quoteNbr, "
         }
-
-        // Validate serviceId
-        if (customerMap.serviceId.serviceNbr!!.isBlank()) {
-            errorMessages.add("Service Number is required")
-        } else if (customerMap.serviceId.serviceNbr.length < ImportFieldValidation.ServiceNbrValidation.minLength ||
-            customerMap.serviceId.serviceNbr.length > ImportFieldValidation.ServiceNbrValidation.maxLength) {
-            errorMessages.add("Service Number must be between ${ImportFieldValidation.ServiceNbrValidation.minLength} and ${ImportFieldValidation.ServiceNbrValidation.maxLength} characters")
-        }
-
-        // Throw exception if any validation errors
-        if (errorMessages.isNotEmpty()) {
-            throw IllegalArgumentException(errorMessages.joinToString("; "))
-        }
+        return changes
     }
+
+
 }
