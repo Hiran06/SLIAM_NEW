@@ -147,9 +147,8 @@ const AuditTrailModal = ({
       title: 'Execution Summary',
       key: 'executionSummary',
       render: (record: AuditTrailType) => (
-        <div className="flex flex-col w-72">
-          <span>{record.executionSummary.split(',')[0].trim()}</span>
-          <span>{record.executionSummary.split(',')[1].trim()}</span>
+        <div className="flex flex-col w-72 whitespace-pre-wrap">
+          <span>{record.executionSummary}</span>
         </div>
       ),
     },
