@@ -469,6 +469,17 @@ const CustomerMapTable = ({
   };
 
   const handleUpdate = (id: string) => {
+    const customerMapRow = customerMapData.find((row) => row.id === id);
+    if (
+      Number(customerMapRow?.annualRate) === Number(newRecord.annualRate) &&
+      String(customerMapRow?.coverage).trim() ===
+        String(newRecord.coverage).trim() &&
+      String(customerMapRow?.quoteNbr).trim() ===
+        String(newRecord.quoteNbr).trim()
+    ) {
+      openNotificationWithIcon('info', 'Info', 'No changes detected to update');
+      return;
+    }
     if (!handleValidation(newRecord)) {
       return;
     }
