@@ -42,7 +42,7 @@ class CustomerServiceImpl(private val customerRepository: CustomerRepository) : 
     }
 
     override fun updateCustomer(customerId: String, modifiedCustomer: Customer): Customer {
-        val customer = customerRepository.getOne(customerId);
+        val customer = customerRepository.getReferenceById(customerId);
         return customerRepository.save(
             customer.copy(
                 customerName = modifiedCustomer.customerName,

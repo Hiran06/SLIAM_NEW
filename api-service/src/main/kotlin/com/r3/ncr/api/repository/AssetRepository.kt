@@ -22,10 +22,10 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
 
     @Override
-    @Cacheable(value = "assets", cacheManager = "assetCacheManager", key = "#id")
+    @Cacheable(value = ["assets"], cacheManager = "assetCacheManager", key = "#id")
     fun findById(id: String): Optional<Asset>
 
-    @Cacheable(value = "assetsByItemInstance", cacheManager = "assetCacheManager", key = "#itemInstance")
+    @Cacheable(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
     fun findByItemInstance(itemInstance: String): Asset?
 
     // Used by StubContractService - NCR-1064
@@ -142,16 +142,16 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Modifying
     @Transactional
     @Caching( evict = [
-        CacheEvict(value = "assets", cacheManager = "assetCacheManager", key = "#p0.getId()"),
-        CacheEvict(value = "assetsByItemInstance", cacheManager = "assetCacheManager", key = "#p0.getItemInstance()")
+        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#p0.getId()"),
+        CacheEvict(value =["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#p0.getItemInstance()")
     ])
     override fun <S : Asset?> save(entity: S): S
 
     @Modifying
     @Transactional
     @Caching( evict = [
-        CacheEvict(value = "assets", cacheManager = "assetCacheManager", key = "#p0.getId()"),
-        CacheEvict(value = "assetsByItemInstance", cacheManager = "assetCacheManager", key = "#p0.getItemInstance()")
+        CacheEvict(value = ["assets"], cacheManager = "assetCacheManager", key = "#p0.getId()"),
+        CacheEvict(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#p0.getItemInstance()")
     ])
     override fun <S : Asset?> saveAndFlush(entity: S): S
 

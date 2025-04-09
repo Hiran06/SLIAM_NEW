@@ -77,7 +77,7 @@ open class SecurityConfig : KeycloakWebSecurityConfigurerAdapter() {
     open fun corsConfigurationSource(): CorsConfigurationSource {
         val source = UrlBasedCorsConfigurationSource()
         val config = CorsConfiguration()
-        config.allowedOrigins = listOf ("localhost:3000","*");
+        config.allowedOriginPatterns = listOf ("localhost:3000","*");
         config.allowCredentials = true
         config.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With","Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count", "Authorization")
         config.exposedHeaders = listOf<String> ("Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count")

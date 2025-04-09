@@ -18,7 +18,7 @@ import java.util.*
 @Repository
 interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecutor<Site> {
 
-    @Cacheable(value = "sites", cacheManager = "siteCacheManager", key = "#ncrSiteId")
+    @Cacheable(value = ["sites"], cacheManager = "siteCacheManager", key = "#ncrSiteId")
     fun findByNcrSiteId(ncrSiteId: String): Site?
 
     @Query("from Site u where u.customer.customerNbr=:customerNbr and u.ncrSiteId = :ncrSiteId")
@@ -36,19 +36,19 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
     @Modifying
     @Transactional
     @Query("update Site set isactive = false, isdeleted = true where id = :siteId")
-    @CacheEvict(value = "sites", cacheManager = "siteCacheManager", allEntries = true)
+    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", allEntries = true)
     fun deleteSite(siteId: String)
 
     @Modifying
     @Transactional
     @Query("update Site set siteStatus = :siteStatus ,suggestedAddress = :suggestedAddress, suggestedGeotag = :suggestedGeotag where id = :siteId")
-    @CacheEvict(value = "sites", cacheManager = "siteCacheManager", allEntries = true)
+    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", allEntries = true)
     fun setSiteStatusSuggestedAddressAndGeotag(siteId: String, siteStatus: SiteStatus, suggestedAddress: String?, suggestedGeotag: String?)
 
     @Modifying
     @Transactional
     @Query("update Site set siteStatus = :siteStatus where id = :siteId")
-    @CacheEvict(value = "sites", cacheManager = "siteCacheManager", allEntries = true)
+    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", allEntries = true)
     fun setSiteStatus(siteId: String, siteStatus: SiteStatus)
 
     @Query("from Site u where u.customer.customerNbr=:customerNbr and u.isactive = true and isdeleted = false")
@@ -58,17 +58,17 @@ interface SiteRepository : JpaRepository<Site, String?>, JpaSpecificationExecuto
 
     @Modifying
     @Transactional
-    @CacheEvict(value = "sites", cacheManager = "siteCacheManager", key = "#p0.ncrSiteId")
+    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", key = "#p0.ncrSiteId")
     override fun <S : Site?> save(entity: S): S
 
     @Modifying
     @Transactional
-    @CacheEvict(value = "sites", cacheManager = "siteCacheManager", key = "#p0.ncrSiteId")
+    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", key = "#p0.ncrSiteId")
     override fun <S : Site?> saveAndFlush(entity: S): S
 
     @Modifying
     @Transactional
-    @CacheEvict(value = "sites", cacheManager = "siteCacheManager", allEntries = true)
+    @CacheEvict(value = ["sites"], cacheManager = "siteCacheManager", allEntries = true)
     override fun <S : Site?> saveAll(entities: Iterable<S>?): MutableList<S?>?
 
 }

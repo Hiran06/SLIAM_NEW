@@ -76,7 +76,7 @@ object ZipManager {
     private fun extractFile(inputStream: InputStream, destinationFilePath: Path) {
         BufferedOutputStream(FileOutputStream(destinationFilePath.toFile())).use { bos ->
             val bytesIn = ByteArray(BUFFER_SIZE)
-            var read = 0
+            var read: Int
             while (inputStream.read(bytesIn).also { read = it } != -1) {
                 bos.write(bytesIn, 0, read)
             }

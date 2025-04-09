@@ -17,13 +17,13 @@ import java.util.*
 @Repository
 interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificationExecutor<Customer> {
 
-    @Cacheable(value = "customers", cacheManager = "customerCacheManager", key = "#customerNbr")
+    @Cacheable(value = ["customers"], cacheManager = "customerCacheManager", key = "#customerNbr")
     fun findByCustomerNbr(customerNbr: String): Customer?
 
     @Modifying
     @Transactional
     @Query("update Customer set isactive = false, isdeleted = true where id = :customerId")
-    @CacheEvict(value = "customers", cacheManager = "customerCacheManager", allEntries = true)
+    @CacheEvict(value = ["customers"], cacheManager = "customerCacheManager", allEntries = true)
     fun deleteCustomer(customerId: String)
 
     @Query(
@@ -48,17 +48,17 @@ interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificatio
 
     @Modifying
     @Transactional
-    @CacheEvict(value = "customers", cacheManager = "customerCacheManager", key = "#p0.customerNbr")
+    @CacheEvict(value = ["customers"], cacheManager = "customerCacheManager", key = "#p0.customerNbr")
     override fun <S : Customer?> save(entity: S): S
 
     @Modifying
     @Transactional
-    @CacheEvict(value = "customers", cacheManager = "customerCacheManager", key = "#p0.customerNbr")
+    @CacheEvict(value = ["customers"], cacheManager = "customerCacheManager", key = "#p0.customerNbr")
     override fun <S : Customer?> saveAndFlush(entity: S): S
 
     @Modifying
     @Transactional
-    @CacheEvict(value = "customers", cacheManager = "customerCacheManager", allEntries = true)
+    @CacheEvict(value = ["customers"], cacheManager = "customerCacheManager", allEntries = true)
     override fun <S : Customer?> saveAll(entities: Iterable<S>?): MutableList<S?>?
 
 }

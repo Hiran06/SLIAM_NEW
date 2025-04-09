@@ -559,12 +559,12 @@ class StubContractService(
 
         val status = filterMap["status"]
         if (!status.isNullOrBlank()) {
-            history = history.filter { it.status == ContractStatus.valueOf(status!!) }.toList()
+            history = history.filter { it.status == ContractStatus.valueOf(status) }.toList()
         }
 
         val serviceUpdated = filterMap["serviceUpdated"]
         if (!serviceUpdated.isNullOrBlank()) {
-            history = history.filter { it.serviceUpdated == serviceUpdated!!.toBooleanVal() }.toList()
+            history = history.filter { it.serviceUpdated == serviceUpdated.toBooleanVal() }.toList()
         }
 
         val totalItems: Int = history.count()
