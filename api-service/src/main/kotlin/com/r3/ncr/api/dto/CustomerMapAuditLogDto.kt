@@ -2,7 +2,6 @@ package com.r3.ncr.api.dto
 
 import com.r3.ncr.api.model.CustomerMapAuditLog
 import java.time.LocalDateTime
-import javax.persistence.Column
 
 data class CustomerMapAuditLogDto (
     val id: String?,
@@ -37,3 +36,26 @@ fun CustomerMapAuditLog.toDto() = CustomerMapAuditLogDto(
     executionStatus = executionStatus,
     executionSummary = executionSummary
 )
+
+
+fun CustomerMapAuditLog.truncate() = this.copy(
+    customerNbr = customerNbr.truncate(50),
+    assetClass = assetClass.truncate(10),
+    productId = productId?.truncate(20),
+    serviceNbr = serviceNbr?.truncate(20),
+    serviceDescription = serviceDescription?.truncate(132),
+    annualRate = annualRate?.truncate(20),
+    coverage = coverage?.truncate(15),
+    quoteNbr = quoteNbr?.truncate(50),
+    uploadedBy = uploadedBy.truncate(36),
+    executionSummary = executionSummary.truncate(512)
+)
+
+
+private fun String.truncate(maxLength: Int): String {
+    return if (this.length <= maxLength) {
+        this
+    } else {
+        this.substring(0, maxLength)
+    }
+}

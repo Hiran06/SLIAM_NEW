@@ -29,4 +29,6 @@ interface ServiceTypeRepository : JpaRepository<ServiceType, String?> {
     @Transactional
     @Query("delete from ServiceType where isProcessed = false")
     fun deleteUnprocessed()
+
+    fun findByServiceNbrAndServiceType(serviceNbr: String, serviceType: String): ServiceType?
 }

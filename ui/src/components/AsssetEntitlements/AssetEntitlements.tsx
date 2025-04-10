@@ -236,9 +236,6 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                     setPage(pageList - 1);
                     setPageSize(pageSizeList);
                   },
-                  hideOnSinglePage:
-                    Number(entitlementsHistory?.headers['x-total-count']) <=
-                    pageSize,
                 }}
               >
                 {entitlementsHistory?.data?.map(

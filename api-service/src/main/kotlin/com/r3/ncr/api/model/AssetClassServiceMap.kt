@@ -28,9 +28,6 @@ data class AssetClassServiceMap(
     @JoinColumn(name = "service_id", referencedColumnName = "id", nullable = false)
     val serviceId: ServiceType?,
 
-    @Column(name = "service_desc")
-    val serviceDescription: String?,
-
     @Column(name = "annual_rate")
     val annualRate: BigDecimal?,
 

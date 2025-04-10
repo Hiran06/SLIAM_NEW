@@ -20,6 +20,9 @@ data class ServiceType(
     @Column(name = "service_type")
     val serviceType: String? = null,
 
+    @Column(name = "service_description")
+    val serviceDescription: String? = null,
+
     @Column(name = "is_processed")
     val isProcessed: Boolean = true,
 

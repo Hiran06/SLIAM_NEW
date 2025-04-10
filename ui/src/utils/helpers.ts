@@ -48,3 +48,32 @@ export const fileDownloadErrorCodes = (errorCode: number) => {
 
   return 'File download failed';
 };
+
+export const generateSearchQuery = (searchFields: any) => {
+  // eslint-disable-next-line prefer-const
+  let searchQuery = '';
+  searchFields.forEach(
+    (element: { searchKey: string; searchValue: string }) => {
+      const encodedValue = encodeURIComponent(element.searchValue.trim());
+      searchQuery = `${searchQuery}${element.searchKey}=${encodedValue}&`;
+    }
+  );
+  return searchQuery;
+};
+
+export const checkSearchKeyExists = (
+  searchKey: string,
+  multipleFilters: any
+) => {
+  return (
+    multipleFilters &&
+    multipleFilters.some(
+      (element: { searchKey: string; searchValue: string }) =>
+        element.searchKey === searchKey
+    )
+  );
+};
+
+export const isEmpty = <T extends object>(obj: T) => {
+  return Object.keys(obj).length === 0;
+};
