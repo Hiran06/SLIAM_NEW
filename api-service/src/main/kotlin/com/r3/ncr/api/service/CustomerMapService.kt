@@ -6,7 +6,6 @@ import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.CustomerMapAuditLog
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
-import com.r3.ncr.api.service.import.ImportFieldValidation
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.data.domain.Page

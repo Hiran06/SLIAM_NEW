@@ -448,13 +448,14 @@ class AssetClassServiceMapBulkImporter(
         executionStatus: Int,
         executionSummary: String
     ): CustomerMapAuditLog {
+        val serviceDesc = serviceTypeRepository.findByServiceNbr(csvRecord.get(ServiceID))?.serviceDescription
         return CustomerMapAuditLog(
             fileId = fileId,
             customerNbr = csvRecord.get(CustomerNbr),
             assetClass = csvRecord.get(AssetClass),
             productId = csvRecord.get(ProductId),
             serviceNbr = csvRecord.get(ServiceID),
-            serviceDescription = csvRecord.get(ServiceDescription),
+            serviceDescription = serviceDesc,
             annualRate = csvRecord.get(AnnualRate),
             coverage = csvRecord.get(Coverage),
             quoteNbr = csvRecord.get(QuoteNbr),
