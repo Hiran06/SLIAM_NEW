@@ -6,7 +6,7 @@
   "dependencies": {
     "@ant-design/icons": "^4.7.0",
     "@craco/craco": "^6.0.0",
-    "@react-keycloak/web": "3.4.0",
+    "@react-keycloak/web": "^3.4.0",
     "@testing-library/jest-dom": "^5.16.3",
     "@testing-library/react": "^12.1.4",
     "@testing-library/user-event": "^13.5.0",
@@ -21,7 +21,6 @@
     "currency.js": "^2.0.4",
     "js-cookie": "^3.0.1",
     "jwt-decode": "^3.1.2",
-    "keycloak-js": "^21.0.1",
     "leaflet": "^1.9.3",
     "moment": "^2.29.3",
     "papaparse": "^5.4.1",

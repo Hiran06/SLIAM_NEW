@@ -36,7 +36,7 @@ const MainHeader = () => {
   }, [auth]);
 
   const items: MenuProps['items'] = [
-    {
+    /* {
       key: '1',
       label: (
         <Link
@@ -48,7 +48,7 @@ const MainHeader = () => {
           My Account
         </Link>
       ),
-    },
+    }, */
     {
       key: '3',
       label: (

@@ -9,15 +9,19 @@ import AuthServices from '../../APIServices/AuthServices';
 import smallLogo from '../../assets/images/ncr-green-logo-small.png';
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
+<<<<<<< HEAD
 import { CustomerRole } from '../../auth/AuthProvider';
 import { useClient } from '../../Context/ClientContextProvider';
+=======
+// import { useClient } from '../../Context/ClientContextProvider';
+>>>>>>> d7410eef (keyclock removal code)
 import useAuth from '../../hooks/useAuth';
 
 const Login = () => {
   const userRef = useRef<any>(null);
   const errRef = useRef<HTMLParagraphElement>(null);
   const navigate = useNavigate();
-  const { setSingleClient, getClientById } = useClient();
+  // const { setSingleClient, getClientById } = useClient();
   const [showRegister, setShowRegister] = useState<boolean>(false);
   const authData = useAuth();
   const { setAuth } = authData || {};
@@ -103,6 +107,18 @@ const Login = () => {
       // } else {
       //   navigate('/dashboard');
       // }
+      if (roles.includes('ncr-admin')) {
+        if (sessionStorage.getItem('lastLocation') !== '') {
+          navigate(sessionStorage.getItem('lastLocation') || '/ncr');
+        } else {
+          navigate('/ncr');
+        }
+      } else if (sessionStorage.getItem('lastLocation') !== '') {
+        navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
+        // getClientById(customerId);
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err: any) {
       console.error(err);
       if (!err?.response) {
