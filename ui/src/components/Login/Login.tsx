@@ -9,12 +9,7 @@ import AuthServices from '../../APIServices/AuthServices';
 import smallLogo from '../../assets/images/ncr-green-logo-small.png';
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
-<<<<<<< HEAD
-import { CustomerRole } from '../../auth/AuthProvider';
-import { useClient } from '../../Context/ClientContextProvider';
-=======
 // import { useClient } from '../../Context/ClientContextProvider';
->>>>>>> d7410eef (keyclock removal code)
 import useAuth from '../../hooks/useAuth';
 
 const Login = () => {
