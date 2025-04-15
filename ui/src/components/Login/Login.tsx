@@ -9,7 +9,7 @@ import AuthServices from '../../APIServices/AuthServices';
 import smallLogo from '../../assets/images/ncr-green-logo-small.png';
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
-// import { useClient } from '../../Context/ClientContextProvider';
+import { useClient } from '../../Context/ClientContextProvider';
 import useAuth from '../../hooks/useAuth';
 
 const Login = () => {
@@ -90,6 +90,10 @@ const Login = () => {
       setUsername('');
       setPassword('');
       navigate('/ncr/asset-list');
+      if (roles.includes('ncr-client') && roles.includes('ncr-admin')) {
+        navigate('/ncr/asset-list');
+        return;
+      }
       // if (roles.includes('ncr-admin')) {
       //   if (sessionStorage.getItem('lastLocation') !== '') {
       //     navigate(sessionStorage.getItem('lastLocation') || '/ncr');
