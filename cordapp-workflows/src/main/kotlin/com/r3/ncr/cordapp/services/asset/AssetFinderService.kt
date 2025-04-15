@@ -241,7 +241,17 @@ class AssetFinderService(private val serviceHub: AppServiceHub) : SingletonSeria
         }
 
         return serviceHub.vaultService.queryBy(
-            criteria = criteria, paging = pageSpecification
+            criteria = criteria, paging = pageSpecification,
+            sorting = Sort(
+                listOf(
+                    Sort.SortColumn(
+                        sortAttribute = SortAttribute.Custom(
+                            NcrSchemaV1.PersistentAsset::class.java,
+                            NcrSchemaV1.PersistentAsset::serialNbr.name
+                        ), direction = Sort.Direction.ASC
+                    )
+                )
+            )
         )
     }
 
