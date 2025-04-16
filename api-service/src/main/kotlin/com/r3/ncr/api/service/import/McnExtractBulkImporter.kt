@@ -509,7 +509,7 @@ open class McnExtractBulkImporter(
         startDate: String?,
         endDate: String
     ): com.r3.ncr.api.model.enum.ServiceStatus {
-        val statusFromString = enumValueOfOrNull(serviceStatusString, com.r3.ncr.api.model.enum.ServiceStatus.OTHER)
+        val statusFromString = enumStatusValueOfOrNull(serviceStatusString, com.r3.ncr.api.model.enum.ServiceStatus.OTHER)
         val status = when (statusFromString) {
             com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE -> com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE
             com.r3.ncr.api.model.enum.ServiceStatus.HOLD -> com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE
@@ -517,8 +517,8 @@ open class McnExtractBulkImporter(
             else -> statusFromString
         }
         val startDateValid = if (startDate.isNullOrEmpty()) true else startDate.toLocalDateTime().toLocalDate()
-            .isBefore(LocalDate.now())
-        val endDateValid = endDate.toLocalDateTime().toLocalDate().isAfter(LocalDate.now())
+            .isBeforeOrEqual(LocalDate.now())
+        val endDateValid = endDate.toLocalDateTime().toLocalDate().isAfterOrEqual(LocalDate.now())
         return if (status != com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE) {
             status!!
         } else if (!startDateValid) {
@@ -533,7 +533,7 @@ open class McnExtractBulkImporter(
     private fun determineContractStatus(
         contractStatusString: String
     ): ContractStatus {
-        val status = when (enumValueOfOrNull(contractStatusString, ContractStatus.OTHER)) {
+        val status = when (enumStatusValueOfOrNull(contractStatusString, ContractStatus.OTHER)) {
             ContractStatus.ACTIVE -> ContractStatus.ACTIVE
             ContractStatus.HOLD -> ContractStatus.ACTIVE
             ContractStatus.QA_HOLD -> ContractStatus.ACTIVE
