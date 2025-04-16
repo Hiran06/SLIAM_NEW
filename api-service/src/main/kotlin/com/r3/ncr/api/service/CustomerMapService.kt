@@ -14,6 +14,7 @@ import org.springframework.data.domain.Sort
 import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.time.LocalDateTime
+import com.r3.ncr.api.utils.CsvUtils
 
 interface CustomerMapService {
     fun listCustomerMap(paramMap: Map<String, String>, pageable: Pageable): Page<CustomerMapDto>
@@ -73,7 +74,7 @@ class CustomerMapServiceImpl(
                 item.assetClass,
                 item.productId?:"",
                 item.serviceId.serviceNbr,
-                item.serviceId.serviceDescription?:"",
+                CsvUtils.escapeCsvField(item.serviceId.serviceDescription)?:"",
                 item.annualRate,
                 item.coverage?:"",
                 item.customerNbr,
