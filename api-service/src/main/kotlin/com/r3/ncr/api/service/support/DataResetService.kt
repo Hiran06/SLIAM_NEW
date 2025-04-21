@@ -50,6 +50,8 @@ open class DataResetServiceImpl(
     * Hence double spend scenario won't occur*/
     @Transactional
     override fun dataReset() {
+        // Step 0 : Terminate Active Import
+        activeImporter?.terminateImport()
         //Step 1
         var truncateTableNames = fetchTruncateTableNames()
         logger.info("List of Tables to Truncate :$truncateTableNames")
