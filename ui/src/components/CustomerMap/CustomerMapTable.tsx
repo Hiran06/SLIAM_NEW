@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
 import React, { useEffect, useState } from 'react';
@@ -26,7 +27,7 @@ import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
 import { AxiosError } from 'axios';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { z } from 'zod';
+import { set, z } from 'zod';
 
 import AuditTrailModal from './AuditTrailModal';
 import DataFilters from './DataFilters';
@@ -136,6 +137,73 @@ const FilterDropdown = (
   );
 };
 
+const TableHeader = ({
+  title,
+  sortOrder,
+  column,
+  sortBy,
+}: {
+  title: string;
+  sortOrder: string;
+  column: string;
+  sortBy: string;
+}) => {
+  return (
+    <div className="flex items-center">
+      <span className="select-none">{title}</span>
+      <span
+        title="Click to sort by Ascending or Descending"
+        role="button"
+        tabIndex={0}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        }}
+        className="ant-table-column-sorter-inner ml-2 text-gray-400"
+      >
+        <span
+          role="presentation"
+          aria-label="caret-up"
+          className={`anticon anticon-caret-up ant-table-column-sorter-up ${
+            sortOrder === 'asc' && sortBy === column ? 'active' : ''
+          }`}
+        >
+          <svg
+            viewBox="0 0 1024 1024"
+            focusable="false"
+            data-icon="caret-up"
+            width="1em"
+            height="1em"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z" />
+          </svg>
+        </span>
+        <span
+          role="presentation"
+          aria-label="caret-down"
+          className={`anticon anticon-caret-up ant-table-column-sorter-down ${
+            sortOrder === 'desc' && sortBy === column ? 'active' : ''
+          }`}
+        >
+          <svg
+            viewBox="0 0 1024 1024"
+            focusable="false"
+            data-icon="caret-down"
+            width="1em"
+            height="1em"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z" />
+          </svg>
+        </span>
+      </span>
+    </div>
+  );
+};
+
 type MultiFilters = {
   searchKey: string;
   searchValue: string;
@@ -170,6 +238,8 @@ const CustomerMapTable = ({
   }>();
 
   const [serviceNbr, setServiceNbr] = useState<string | undefined>();
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<string>('');
 
   // validations
   const customerMapValidation = z.object({
@@ -201,7 +271,6 @@ const CustomerMapTable = ({
           message: 'Service ID should not exceed 15 characters long',
         }),
     }),
-
     annualRate: z
       .number({ message: 'Annual Rate must be a positive number' })
       .nonnegative({ message: 'Annual Rate must be a positive number' })
@@ -281,8 +350,17 @@ const CustomerMapTable = ({
     data: customerMap,
     isLoading,
     refetch,
-  } = useQuery(['customer-map', page, pageSize, isDeleted, filters], () =>
-    CustomerMapService.getCustomerMap(page, pageSize, isDeleted, filters)
+  } = useQuery(
+    ['customer-map', page, pageSize, isDeleted, filters, sortBy, sortOrder],
+    () =>
+      CustomerMapService.getCustomerMap(
+        page,
+        pageSize,
+        isDeleted,
+        filters,
+        sortBy,
+        sortOrder
+      )
   );
 
   const { data: customerMapLookup } = useQuery(['customer-map-lookup'], () =>
@@ -562,10 +640,31 @@ const CustomerMapTable = ({
     setMultipleFilters(null);
   };
 
+  const handleSort = (column: string) => {
+    setSortBy(column);
+    setSortOrder((prevSortOrder) =>
+      prevSortOrder === 'asc' || prevSortOrder === '' ? 'desc' : 'asc'
+    );
+  };
+
   // columns for the table
   const columns: ColumnsType<CustomerMapType> = [
     {
-      title: 'Class (First 4 digit of Prod ID)',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('assetClass')}
+          title="Click to sort by ASC or DESC. Default is DESC"
+        >
+          <TableHeader
+            title="Class (First 4 digit of Prod ID)"
+            sortOrder={sortOrder}
+            column="assetClass"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'assetClass',
       filterDropdown: (props) =>
         FilterDropdown(
@@ -599,7 +698,21 @@ const CustomerMapTable = ({
       // ),
     },
     {
-      title: 'Product ID',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('productId')}
+          title="Click to sort by ASC or DESC. Default is DESC"
+        >
+          <TableHeader
+            title="Product ID"
+            sortOrder={sortOrder}
+            column="productId"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'productId',
       filterDropdown: (props) =>
         FilterDropdown(
@@ -668,14 +781,6 @@ const CustomerMapTable = ({
               getPopupContainer={(trigger) => trigger.parentElement}
               onChange={(value) => handleValueChange(value, 'serviceNbr')}
             />
-            {/* <Input
-              status={validationsErr?.serviceNbr ? 'error' : ''}
-              placeholder="Enter Service ID"
-              defaultValue={record.serviceId.serviceNbr}
-              onChange={(e) =>
-                handleValueChange('serviceId.serviceNbr', e.target.value)
-              }
-            /> */}
             {validationsErr?.serviceNbr && (
               <span className="text-red-500 text-xs">
                 {validationsErr.serviceNbr}
@@ -705,7 +810,21 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: 'Annual Rate',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('annualRate')}
+          title="Click to sort by ASC or DESC. Default is DESC"
+        >
+          <TableHeader
+            title="Annual Rate"
+            sortOrder={sortOrder}
+            column="annualRate"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'annualRate',
       render: (record: CustomerMapType) =>
         !record.annualRate || newRecord?.id === record.id ? (
@@ -729,7 +848,21 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: 'Coverage',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('coverage')}
+          title="Click to sort by ASC or DESC. Default is DESC"
+        >
+          <TableHeader
+            title="Coverage"
+            sortOrder={sortOrder}
+            column="coverage"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'coverage',
       filterDropdown: (props) =>
         FilterDropdown(
@@ -773,7 +906,21 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: 'Customer Nbr',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('customerNbr')}
+          title="Click to sort by ASC or DESC. Default is DESC"
+        >
+          <TableHeader
+            title="Customer Nbr"
+            sortOrder={sortOrder}
+            column="customerNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'customerNbr',
       filterDropdown: (props) =>
         FilterDropdown(
@@ -809,7 +956,21 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: 'Quote Nbr',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('quoteNbr')}
+          title="Click to sort by ASC or DESC. Default is DESC"
+        >
+          <TableHeader
+            title="Quote Nbr"
+            sortOrder={sortOrder}
+            column="quoteNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'quoteNbr',
       filterDropdown: (props) =>
         FilterDropdown(
@@ -840,7 +1001,21 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: 'Service Type',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('serviceType')}
+          title="Click to sort by ASC or DESC. Default is DESC"
+        >
+          <TableHeader
+            title="Service Type"
+            sortOrder={sortOrder}
+            column="serviceType"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'serviceType',
       filterDropdown: (props) =>
         FilterDropdown(
