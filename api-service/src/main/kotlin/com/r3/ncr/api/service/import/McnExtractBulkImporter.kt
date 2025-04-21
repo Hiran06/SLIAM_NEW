@@ -1,6 +1,5 @@
 package com.r3.ncr.api.service.import
 
-import com.r3.ncr.api.client.dto.AssetDataWrapper
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
@@ -12,7 +11,6 @@ import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.McnExtractBulkImporter.MCNHeaders.*
 import com.r3.ncr.api.service.import.data.ContractRecord
-import com.r3.ncr.api.service.import.data.toAssetModel
 import com.r3.ncr.api.service.import.data.toAssetServicesRawModel
 import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.support.CachingService
@@ -183,7 +181,7 @@ open class McnExtractBulkImporter(
                                     }
 
                                     //Individual Record Processing Starts Here
-                                    val asset = findOrCreateAsset(contractRecord, customer, modifiedBy, fileId).copy(autoUpdated = false)
+                                    val asset = findAsset(contractRecord, customer, modifiedBy, fileId).copy(autoUpdated = false)
                                     assetRepository.resetAutoUpdated(asset.id!!)
                                     asset.site?.let { assetSite ->
                                         if (assetSite.ncrSiteId != subLineInstalledSiteNbr) {
@@ -346,29 +344,11 @@ open class McnExtractBulkImporter(
         }
     }
 
-    private fun findOrCreateAsset(
+    private fun findAsset(
         contractRecord: ContractRecord, customer: Customer, modifiedBy: String, fileId: String
     ): Asset {
-        return assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr!!) ?: run {
-            val site = siteRepository.findByNcrSiteId(contractRecord.subLineInstalledSiteNbr!!)
-            val tAsset = contractRecord.toAssetModel(
-                createdBy = modifiedBy, customer = customer, site = site, fileId = fileId
-            )
-
-            assetService.onLedgerAssetCreateUpdate(
-                mapOf(
-                    Pair(
-                        tAsset.itemInstance!!, AssetDataWrapper(
-                            asset = tAsset,
-                            isServiceUpdate = false,
-                            isContractUpdate = false
-                        )
-                    )
-                ), true
-            )
-            assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr)
-                ?: throw DataIntegrityViolationException("Couldn't finding Asset: Instance Nbr[${contractRecord.subLineItemInstanceNbr}]")
-        }
+        return assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr!!)
+            ?: throw DataIntegrityViolationException("Couldn't finding Asset: Instance Nbr[${contractRecord.subLineItemInstanceNbr}]")
     }
 
     private fun persistContractAndCleanupContractSpace(
