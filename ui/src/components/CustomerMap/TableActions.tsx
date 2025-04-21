@@ -10,15 +10,25 @@ type ExportCSVProps = {
   fileName: string;
   filters: string;
   isDeleted: string;
+  sortBy?: string;
+  sortOrder?: string;
 };
 
-const ExportCSV = ({ fileName, filters, isDeleted }: ExportCSVProps) => {
+const ExportCSV = ({
+  fileName,
+  filters,
+  isDeleted,
+  sortBy,
+  sortOrder,
+}: ExportCSVProps) => {
   const axiosPrivate = useAxiosPrivate();
   const downloadCSV = async () => {
     try {
       const response = await axiosPrivate.get(
         `/customer-map/export?isdeleted=${isDeleted}&${
           filters ? `${filters}` : ''
+        }${sortBy ? `sortBy=${sortBy}` : ''}${
+          sortOrder ? `&sortOrder=${sortOrder}` : ''
         }`
       );
       const csvData = await response.data;
@@ -50,6 +60,8 @@ const TableActions = ({
   newRecord,
   entryCount,
   handleSyncConfirm,
+  sortBy,
+  sortOrder,
 }: /* handleAdd,
     entryCount,
     handleSyncConfirm, */
@@ -60,6 +72,8 @@ const TableActions = ({
   newRecord: CustomerMapType;
   entryCount: number;
   handleSyncConfirm: () => void;
+  sortBy: string;
+  sortOrder: string;
 }) => {
   return (
     <div className="flex gap-3 justify-between">
@@ -91,6 +105,8 @@ const TableActions = ({
         fileName={`${new Date().getTime()}_customer_map`}
         filters={filters}
         isDeleted={isDeleted}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
       />
       <Popconfirm
         placement="topRight"
