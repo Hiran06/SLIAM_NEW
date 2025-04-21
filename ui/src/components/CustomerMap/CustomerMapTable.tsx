@@ -645,6 +645,9 @@ const CustomerMapTable = ({
     setSortOrder((prevSortOrder) =>
       prevSortOrder === 'asc' || prevSortOrder === '' ? 'desc' : 'asc'
     );
+    if (multipleFilters === null) {
+      tableRefresh();
+    }
   };
 
   // columns for the table
