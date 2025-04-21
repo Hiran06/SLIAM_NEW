@@ -755,7 +755,21 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: 'Service ID',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('serviceId.serviceNbr')}
+          title="Click to sort by ASC or DESC. Default is DESC"
+        >
+          <TableHeader
+            title="Service ID"
+            sortOrder={sortOrder}
+            column="serviceId.serviceNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'serviceId',
       filterDropdown: (props) =>
         FilterDropdown(
@@ -792,7 +806,21 @@ const CustomerMapTable = ({
         ),
     },
     {
-      title: 'Service Description',
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('serviceId.serviceDescription')}
+          title="Click to sort by ASC or DESC. Default is DESC"
+        >
+          <TableHeader
+            title="Service Description"
+            sortOrder={sortOrder}
+            column="serviceId.serviceDescription"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: 'serviceDescription',
       render: (record: CustomerMapType) =>
         !record.serviceId.serviceDescription ? (
@@ -1005,13 +1033,13 @@ const CustomerMapTable = ({
         <div
           role="button"
           tabIndex={0}
-          onClick={() => handleSort('serviceType')}
+          onClick={() => handleSort('serviceId.serviceType')}
           title="Click to sort by ASC or DESC. Default is DESC"
         >
           <TableHeader
             title="Service Type"
             sortOrder={sortOrder}
-            column="serviceType"
+            column="serviceId.serviceType"
             sortBy={sortBy}
           />
         </div>
