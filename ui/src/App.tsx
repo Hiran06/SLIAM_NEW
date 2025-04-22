@@ -9,7 +9,7 @@ import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDas
 import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
 import NotFoundPage from './components/NotFoundPage/NotFoundPage';
 import { ScrollToTop } from './components/ScrollToTop/ScrollToTop';
-// import { ClientProvider } from './Context/ClientContextProvider';
+import { ClientProvider } from './Context/ClientContextProvider';
 import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
 import * as ROUTES from './Routes/Routes';
 
@@ -30,52 +30,54 @@ const App = () => {
       <main>
         <Router>
           <QueryClientProvider client={queryClient}>
-            <ScrollToTop />
-            <Routes>
-              <Route path="/" element={<Login />} />
-              <Route path="*" element={<NotFoundPage />} />
-              <Route path="/ncr" element={<DashboardNCR />}>
-                {NCRRoutes.map((route) => {
-                  if (route.routeType === routeType.ncr)
-                    return (
-                      <Route
-                        key={routeType.ncr}
-                        path={route.path}
-                        element={route.element}
-                      />
-                    );
-                })}
-                {/* NESTED PROJECT ROUTES */}
-
-                <Route
-                  path={ROUTES.CLIENT_PROFILE}
-                  element={<NCRClientDashboard />}
-                >
+            <ClientProvider>
+              <ScrollToTop />
+              <Routes>
+                <Route path="/" element={<Login />} />
+                <Route path="*" element={<NotFoundPage />} />
+                <Route path="/ncr" element={<DashboardNCR />}>
                   {NCRRoutes.map((route) => {
-                    if (route.routeType === routeType.client)
+                    if (route.routeType === routeType.ncr)
                       return (
                         <Route
-                          key={routeType.client}
+                          key={routeType.ncr}
+                          path={route.path}
+                          element={route.element}
+                        />
+                      );
+                  })}
+                  {/* NESTED PROJECT ROUTES */}
+
+                  <Route
+                    path={ROUTES.CLIENT_PROFILE}
+                    element={<NCRClientDashboard />}
+                  >
+                    {NCRRoutes.map((route) => {
+                      if (route.routeType === routeType.client)
+                        return (
+                          <Route
+                            key={routeType.client}
+                            path={route.path}
+                            element={route.element}
+                          />
+                        );
+                    })}
+                  </Route>
+                </Route>
+                <Route path="/dashboard" element={<DashboardNCRClient />}>
+                  {NCRClientRoutes.map((route) => {
+                    if (route.routeType === routeType.ncrClient)
+                      return (
+                        <Route
+                          key={routeType.ncrClient}
                           path={route.path}
                           element={route.element}
                         />
                       );
                   })}
                 </Route>
-              </Route>
-              <Route path="/dashboard" element={<DashboardNCRClient />}>
-                {NCRClientRoutes.map((route) => {
-                  if (route.routeType === routeType.ncrClient)
-                    return (
-                      <Route
-                        key={routeType.ncrClient}
-                        path={route.path}
-                        element={route.element}
-                      />
-                    );
-                })}
-              </Route>
-            </Routes>
+              </Routes>
+            </ClientProvider>
           </QueryClientProvider>
         </Router>
       </main>
