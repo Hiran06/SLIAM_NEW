@@ -151,16 +151,7 @@ const TableHeader = ({
   return (
     <div className="flex items-center">
       <span className="select-none">{title}</span>
-      <span
-        title="Click to sort by Ascending or Descending"
-        role="button"
-        tabIndex={0}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-        }}
-        className="ant-table-column-sorter-inner ml-2 text-gray-400"
-      >
+      <span className="ant-table-column-sorter-inner ml-2 text-gray-400">
         <span
           role="presentation"
           aria-label="caret-up"
@@ -658,7 +649,7 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('assetClass')}
-          title="Click to sort by ASC or DESC. Default is DESC"
+          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Class (First 4 digit of Prod ID)"
@@ -706,7 +697,7 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('productId')}
-          title="Click to sort by ASC or DESC. Default is DESC"
+          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Product ID"
@@ -763,7 +754,7 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('serviceId.serviceNbr')}
-          title="Click to sort by ASC or DESC. Default is DESC"
+          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Service ID"
@@ -814,7 +805,7 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('serviceId.serviceDescription')}
-          title="Click to sort by ASC or DESC. Default is DESC"
+          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Service Description"
@@ -846,7 +837,7 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('annualRate')}
-          title="Click to sort by ASC or DESC. Default is DESC"
+          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Annual Rate"
@@ -884,7 +875,7 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('coverage')}
-          title="Click to sort by ASC or DESC. Default is DESC"
+          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Coverage"
@@ -942,7 +933,7 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('customerNbr')}
-          title="Click to sort by ASC or DESC. Default is DESC"
+          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Customer Nbr"
@@ -992,7 +983,7 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('quoteNbr')}
-          title="Click to sort by ASC or DESC. Default is DESC"
+          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Quote Nbr"
@@ -1037,7 +1028,7 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('serviceId.serviceType')}
-          title="Click to sort by ASC or DESC. Default is DESC"
+          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Service Type"
