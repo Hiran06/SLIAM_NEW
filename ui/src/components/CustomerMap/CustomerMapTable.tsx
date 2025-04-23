@@ -590,6 +590,9 @@ const CustomerMapTable = ({
         refetch();
         setEntryCount(0);
         queryClient.invalidateQueries('recentUploads');
+        // to update values in asset entitlement service mapping modal
+        queryClient.invalidateQueries('serviceMapping');
+        queryClient.invalidateQueries('singleAsset');
         openNotificationWithIcon(
           'success',
           'Success',
