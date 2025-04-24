@@ -16,15 +16,18 @@ const Login = () => {
   const userRef = useRef<any>(null);
   const errRef = useRef<HTMLParagraphElement>(null);
   const navigate = useNavigate();
-  const { setSingleClient, getClientById } = useClient();
+  // const { setSingleClient, getClientById } = useClient();
   const [showRegister, setShowRegister] = useState<boolean>(false);
   const authData = useAuth();
-  const { setAuth } = authData || {}; // Handle null authData
+  const { setAuth } = authData || {};
   const [username, setUsername] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [errMsg, setErrMsg] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
+  const [preferredUsername, setPreferredUsername] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     const userInputNode = userRef.current;
@@ -34,6 +37,14 @@ const Login = () => {
   useEffect(() => {
     setErrMsg('');
   }, [username, password]);
+
+  useEffect(() => {
+    const user = sessionStorage.getItem('user');
+    if (user) {
+      const parsedUser = JSON.parse(user);
+      setPreferredUsername(parsedUser.preferred_username);
+    }
+  }, [authData]);
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -78,6 +89,23 @@ const Login = () => {
       notification.close('token-expired');
       setUsername('');
       setPassword('');
+      navigate('/ncr/asset-list');
+      if (roles.includes('ncr-client') && roles.includes('ncr-admin')) {
+        navigate('/ncr/asset-list');
+        return;
+      }
+      // if (roles.includes('ncr-admin')) {
+      //   if (sessionStorage.getItem('lastLocation') !== '') {
+      //     navigate(sessionStorage.getItem('lastLocation') || '/ncr');
+      //   } else {
+      //     navigate('/ncr');
+      //   }
+      // } else if (sessionStorage.getItem('lastLocation') !== '') {
+      //   navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
+      //   getClientById(customerId);
+      // } else {
+      //   navigate('/dashboard');
+      // }
       if (roles.includes('ncr-admin')) {
         if (sessionStorage.getItem('lastLocation') !== '') {
           navigate(sessionStorage.getItem('lastLocation') || '/ncr');
@@ -86,7 +114,7 @@ const Login = () => {
         }
       } else if (sessionStorage.getItem('lastLocation') !== '') {
         navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
-        getClientById(customerId);
+        // getClientById(customerId);
       } else {
         navigate('/dashboard');
       }

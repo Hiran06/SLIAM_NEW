@@ -8,6 +8,7 @@ import './AuditTrail.scss';
 import AuditTrailService from '../../APIServices/AuditTrailService';
 import { type AuditTrailType } from '../../models/AuditTrailMap';
 import { type CustomerMapType } from '../../models/CustomerMap';
+import { convertDate } from '../../utils/ConvertDate';
 import ClearFilter from '../ClearFilter';
 
 type AuditTrailModalProps = {
@@ -140,7 +141,9 @@ const AuditTrailModal = ({
       title: 'Uploaded At',
       key: 'uploadedAt',
       render: (record: AuditTrailType) => (
-        <span className=" whitespace-nowrap">{record.uploadedAt}</span>
+        <span className="whitespace-nowrap">
+          {convertDate(record.uploadedAt)}
+        </span>
       ),
     },
     {

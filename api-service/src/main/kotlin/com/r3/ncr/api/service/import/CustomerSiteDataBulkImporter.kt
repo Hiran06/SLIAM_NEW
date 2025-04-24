@@ -49,7 +49,7 @@ open class CustomerSiteDataBulkImporter(
         summaryFile: File,
         fileId: String,
         isFullUpload: Boolean
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
 
         var successCount = 0
         var failedCount = 0
@@ -66,6 +66,8 @@ open class CustomerSiteDataBulkImporter(
                 ).use { csvParser ->
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                         for (csvRecord in csvParser) {
+                            if(isResetRequested) return null
+
                             var executionStatus = false
                             var executionSummary = "N/A"
                             try {

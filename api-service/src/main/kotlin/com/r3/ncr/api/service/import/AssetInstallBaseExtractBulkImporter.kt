@@ -55,7 +55,7 @@ class AssetInstallBaseExtractBulkImporter(
 
     override fun processImportFile(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String,isFullUpload: Boolean
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         var totalSuccessCount = 0
         var totalFailedCount = 0
         var successCount = 0
@@ -73,6 +73,16 @@ class AssetInstallBaseExtractBulkImporter(
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                         val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
                         for (csvRecord in csvParser) {
+                            if(isResetRequested){
+                                // Wait for all async tasks to complete
+                                try{
+                                    futures.forEach { it.get() }
+                                }catch (e: Exception){
+                                    logger.error("Something went wrong while flushing Asset to ledger" + e.message)
+                                }
+                                return null
+                            }
+
                             var executionStatus = false
                             var executionSummary = "N/A"
                             try {

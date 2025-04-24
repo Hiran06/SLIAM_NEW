@@ -6,7 +6,9 @@ export default class CustomerMapService {
     page: number,
     size: number,
     isDeleted: string,
-    filters?: string
+    filters?: string,
+    sortBy?: string,
+    sortOrder?: string
   ) {
     return axiosPrivate({
       url: `/customer-map${filters ? `?${filters}` : ''}`,
@@ -15,6 +17,8 @@ export default class CustomerMapService {
         page,
         size,
         isdeleted: isDeleted,
+        sortBy: sortBy || 'updatedAt',
+        sortOrder: sortOrder || 'desc',
       },
     });
   }
