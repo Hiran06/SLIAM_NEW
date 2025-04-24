@@ -125,7 +125,7 @@ open class CustomerSiteDataBulkImporter(
                                         } else {
                                             val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
                                             customerMap[customerRecord] = savedCustomer
-                                            savedCustomer.id?.let {
+                                       /*     savedCustomer.id?.let {
                                                 try {
                                                     userService.createCustomerSubGroup(
                                                         savedCustomer.customerNbr!!,
@@ -135,7 +135,7 @@ open class CustomerSiteDataBulkImporter(
                                                 }catch (e: Exception){
                                                     logger.error("Error in creation of Keycloak Customer User Group. CustomerNbr ${savedCustomer.customerNbr} "+ e.formatMessage())
                                                 }
-                                            }
+                                            }*/
                                         }
                                     }
                                 }

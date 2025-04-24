@@ -1,6 +1,13 @@
-import React, { useState } from 'react';
+/* eslint-disable no-underscore-dangle */
+/* eslint-disable jsx-a11y/no-static-element-interactions */
+import React, { useEffect, useState } from 'react';
 
-import { DeleteFilled, EditFilled } from '@ant-design/icons';
+import {
+  CloseCircleOutlined,
+  DeleteFilled,
+  EditFilled,
+  SearchOutlined,
+} from '@ant-design/icons';
 import {
   Button,
   Card,
@@ -10,284 +17,528 @@ import {
   Input,
   Popconfirm,
   Row,
-  Select,
   Space,
   Table,
+  Checkbox,
+  AutoComplete,
 } from 'antd';
-import { useQuery } from 'react-query';
+import { CheckboxChangeEvent } from 'antd/es/checkbox';
+import type { ColumnsType } from 'antd/es/table';
+import { AxiosError } from 'axios';
+import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { z } from 'zod';
 
 import AuditTrailModal from './AuditTrailModal';
-import { type CustomerMapType } from './customer-map';
 import DataFilters from './DataFilters';
+import TableActions from './TableActions';
 import CustomerMapService from '../../APIServices/CustomerMapService';
-import useAxiosPrivate from '../../hooks/useAxiosPrivate';
-import ClearFilter from '../ClearFilter';
+import { type CustomerMapType } from '../../models/CustomerMap';
+import {
+  checkSearchKeyExists,
+  generateSearchQuery,
+  isEmpty,
+} from '../../utils/helpers';
 
 type CustomerMapTableProps = {
-  searchFields?: { id: string; value: string }[];
   openNotificationWithIcon: any;
 };
 
-type ExportCSVProps = {
-  fileName: string;
-  filters: string;
-  isDeleted: string;
-};
+const FilterDropdown = (
+  props: any,
+  dataIndex: string,
+  title: string,
+  setMultipleFilters: React.Dispatch<
+    React.SetStateAction<MultiFilters[] | null>
+  >,
+  multipleFilters: MultiFilters[] | null
+) => {
+  const [searchInput, setSearchInput] = useState('');
+  const [blankProductId, setBlankProductId] = useState(false);
+  const { close } = props;
 
-const ExportCSV = ({ fileName, filters, isDeleted }: ExportCSVProps) => {
-  const axiosPrivate = useAxiosPrivate();
-  const downloadCSV = async () => {
-    try {
-      const response = await axiosPrivate.get(
-        `/customer-map/export?isdeleted=${isDeleted}&${
-          filters ? `${filters}` : ''
-        }`
-      );
-      const csvData = await response.data;
-      const csvURL = URL.createObjectURL(
-        new Blob([csvData], { type: 'text/csv' })
-      );
-      const link = document.createElement('a');
-      link.href = csvURL;
-      link.download = `${fileName}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (error) {
-      console.error('Error downloading CSV:', error);
-    }
+  const handleOnChange = () => {
+    // encodeURIComponent(e.target.value.trim());
+
+    setMultipleFilters((prevState) => {
+      if (searchInput !== '') {
+        return prevState
+          ? [...prevState, { searchKey: dataIndex, searchValue: searchInput }]
+          : [{ searchKey: dataIndex, searchValue: searchInput }];
+      }
+      if (searchInput === '' && prevState) {
+        const updatedFilters = prevState?.filter(
+          (record) => record.searchKey !== dataIndex
+        );
+        return updatedFilters.length > 0 ? updatedFilters : null;
+      }
+      return prevState;
+    });
+    close();
   };
 
+  useEffect(() => {
+    if (multipleFilters && multipleFilters.length > 0) {
+      const exist = multipleFilters.findIndex(
+        (element) => element.searchKey === dataIndex
+      );
+      if (exist > -1) {
+        setSearchInput('');
+      }
+      if (exist === -1 && dataIndex === 'productId') {
+        setBlankProductId(false);
+      }
+    } else {
+      setSearchInput('');
+      setBlankProductId(false);
+    }
+  }, [multipleFilters]);
+
+  const onProductIdEmptyChange = (e: CheckboxChangeEvent) => {
+    setMultipleFilters((prevState) => {
+      return prevState
+        ? [...prevState, { searchKey: 'hasProductId', searchValue: 'false' }]
+        : [{ searchKey: 'hasProductId', searchValue: 'false' }];
+    });
+    setBlankProductId(true);
+    close();
+  };
   return (
-    <Button type="primary" className="px-4" onClick={downloadCSV}>
-      Export
-    </Button>
+    <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
+      {dataIndex === 'productId' && (
+        <Checkbox
+          checked={blankProductId}
+          onChange={onProductIdEmptyChange}
+          style={{ padding: 8 }}
+          disabled={searchInput !== ''}
+        >
+          Show blank PID entries
+        </Checkbox>
+      )}
+      <Input
+        placeholder={`Search ${title}`}
+        className="my-1 flex"
+        allowClear
+        prefix={<SearchOutlined />}
+        disabled={checkSearchKeyExists(dataIndex, multipleFilters)}
+        value={searchInput}
+        onChange={(e) => setSearchInput(e.target.value)}
+      />
+      <Button
+        type="primary"
+        onClick={() => handleOnChange()}
+        size="small"
+        style={{ width: '100%' }}
+        disabled={checkSearchKeyExists(dataIndex, multipleFilters)}
+      >
+        Search
+      </Button>
+    </div>
   );
 };
 
-const CardActions = ({
-  filters,
-  isDeleted,
-}: /* handleAdd,
-  entryCount,
-  handleSyncConfirm, */
-{
-  filters: string;
-  isDeleted: string;
-}) => {
-  return (
-    <div className="flex gap-3 justify-between">
-      {/* <Button
-        type="primary"
-        className="flex items-center justify-between gap-1 px-4"
-        onClick={() => handleAdd()}
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-          strokeWidth="1.5"
-          stroke="currentColor"
-          className="w-5 h-5"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-          />
-        </svg>
-        <span>Add</span>
-      </Button> */}
-      <ExportCSV
-        fileName={`${new Date().getTime()}_customer_map`}
-        filters={filters}
-        isDeleted={isDeleted}
-      />
-      {/* <Popconfirm
-        placement="topRight"
-        disabled={entryCount === 0}
-        title={
-          <span>
-            There is unsynced data. Please confirm by pressing&nbsp;
-            <br />
-            <b>YES</b> or <b>NO</b> to sync on platform?
-          </span>
-        }
-        onConfirm={() => handleSyncConfirm()}
-        okText="Yes"
-        cancelText="No"
-      >
-        <Button
-          type="primary"
-          className={entryCount === 0 ? '' : 'px-4'}
-          disabled={entryCount === 0}
-        >
-          Sync {entryCount === 0 ? '' : `(${entryCount})`}
-        </Button>
-      </Popconfirm> */}
-    </div>
-  );
+type MultiFilters = {
+  searchKey: string;
+  searchValue: string;
 };
 
 const CustomerMapTable = ({
-  searchFields,
   openNotificationWithIcon,
 }: CustomerMapTableProps) => {
   const [auditTrail, setAuditTrail] = useState(false);
+  const updateMutation = useMutation(CustomerMapService.update);
+  const deleteMutation = useMutation(CustomerMapService.delete);
+  const addMutation = useMutation(CustomerMapService.add);
+  const syncMutation = useMutation(CustomerMapService.postAutomationRule);
   const [isDeleted, setIsDeleted] = useState('false');
   const [auditRecord, setAuditRecord] = useState<CustomerMapType>(null!);
-
-  const [newRecord, setNewRecord] = useState<CustomerMapType>(null!);
-  const [updateRecord, setUpdateRecord] = useState<CustomerMapType>(null!);
-
+  const [newRecord, setNewRecord] = useState<CustomerMapType>(
+    {} as CustomerMapType
+  );
   const [entryCount, setEntryCount] = useState(0);
-
-  const [searchField, setSearchField] = useState<string>('Select Field');
-  const [searchValue, setSearchValue] = useState<string>('');
-  // const [customerMapData, setCustomerMapData] = useState(customerMap);
-  const { Search } = Input;
-  const { Option } = Select;
-
+  const [customerMapData, setCustomerMapData] = useState<CustomerMapType[]>(
+    [] as CustomerMapType[]
+  );
+  const queryClient = useQueryClient();
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
   const [filters, setFilters] = useState('');
+  const [multipleFilters, setMultipleFilters] = useState<MultiFilters[] | null>(
+    null
+  );
+  const [validationsErr, setValidationErr] = useState<{
+    [key: string]: string;
+  }>();
+
+  const [serviceNbr, setServiceNbr] = useState<string | undefined>();
+
+  // validations
+  const customerMapValidation = z.object({
+    id: z.string().optional(),
+    assetClass: z
+      .string()
+      .nonempty({ message: 'Asset class is required' })
+      .min(1, { message: 'Asset class should atleast have 1 characters' })
+      .max(4, {
+        message: 'Asset class should not exceed 4 characters long',
+      }),
+    productId: z.union([
+      z
+        .string()
+        .min(5, {
+          message: 'Product ID should atleast be 5 characters long',
+        })
+        .max(15, {
+          message: 'Product ID should not exceed 15 characters long',
+        }),
+      z.literal(''),
+    ]),
+    serviceId: z.object({
+      serviceNbr: z
+        .string()
+        .nonempty({ message: 'Service ID is required' })
+        .min(5, { message: 'Service ID should atleast be 5 characters long' })
+        .max(15, {
+          message: 'Service ID should not exceed 15 characters long',
+        }),
+    }),
+
+    annualRate: z
+      .number({ message: 'Annual Rate must be a positive number' })
+      .nonnegative({ message: 'Annual Rate must be a positive number' })
+      .gt(0, { message: 'Annual Rate should be greater than zero' }),
+    coverage: z
+      .string()
+      .nonempty({ message: 'Coverage is required' })
+      .min(1, {
+        message: 'Coverage should atleast be 1 characters long',
+      })
+      .max(15, {
+        message: 'Coverage should not exceed 15 characters long',
+      }),
+    customerNbr: z
+      .string()
+      .nonempty({ message: 'Customer Nbr is required' })
+      .min(2, {
+        message: 'Customer Nbr should atleast be 2 characters long',
+      })
+      .max(15, {
+        message: 'Customer Nbr should not exceed 15 characters long',
+      }),
+    quoteNbr: z
+      .string()
+      .nonempty({ message: 'Quote Nbr is required' })
+      .min(1, {
+        message: 'Quote Nbr should atleast be 1 characters long',
+      })
+      .max(15, {
+        message: 'Quote Nbr should not exceed 16 characters long',
+      }),
+  });
+
+  const handleValidation = (formObjectValues: CustomerMapType) => {
+    const validationResult = customerMapValidation.safeParse(formObjectValues);
+
+    const invalidFields: { [key: string]: string } = {};
+    if (!validationResult.success && validationResult.error) {
+      Object.keys(validationResult.error.format()).forEach((key) => {
+        const formattedError = validationResult.error.format();
+        const error = formattedError[key as keyof typeof formattedError];
+        if (error && '_errors' in error) {
+          // eslint-disable-next-line no-underscore-dangle
+          invalidFields[key] = error._errors.join(', ');
+        }
+        if (error && 'serviceNbr' in error) {
+          if (error.serviceNbr) {
+            // eslint-disable-next-line no-underscore-dangle
+            invalidFields.serviceNbr = error.serviceNbr._errors.join(', ');
+          }
+          /* if (error.serviceDescription) {
+            // eslint-disable-next-line no-underscore-dangle
+            invalidFields.serviceDescription =
+              error.serviceDescription._errors.join(', ');
+          } */
+        }
+      });
+    }
+
+    setValidationErr(invalidFields);
+    if (isEmpty(invalidFields)) {
+      return true;
+    }
+    return false;
+  };
+
+  const handleValidationUpdate = (key: string) => {
+    setValidationErr((prevData) => {
+      const newData = { ...prevData };
+      delete newData[key];
+      return newData;
+    });
+  };
 
   // fetch data
-  const { data: customerMap, isLoading } = useQuery(
-    ['customer-map', page, pageSize, isDeleted, filters],
-    () => CustomerMapService.getCustomerMap(page, pageSize, isDeleted, filters)
+  const {
+    data: customerMap,
+    isLoading,
+    refetch,
+  } = useQuery(['customer-map', page, pageSize, isDeleted, filters], () =>
+    CustomerMapService.getCustomerMap(page, pageSize, isDeleted, filters)
   );
 
-  const selectBefore = (
-    <div>
-      <Select
-        defaultValue="Select Field"
-        placeholder="Select Field"
-        value={searchField}
-        onChange={(e) => setSearchField(e)}
-        style={{ width: 200 }}
-        getPopupContainer={(trigger) => trigger.parentElement}
-      >
-        {searchFields?.map((item: { id: string; value: string }) => {
-          return (
-            <Option key={item.id} value={item.id}>
-              {item.value}
-            </Option>
-          );
-        })}
-      </Select>
-    </div>
+  const { data: customerMapLookup } = useQuery(['customer-map-lookup'], () =>
+    CustomerMapService.getCustomerMapLookup()
   );
+
+  const {
+    data: serviceRowLookup,
+    refetch: serviceLookupRefetch,
+    isLoading: serviceLookupLoading,
+  } = useQuery(
+    ['service-row-lookup', serviceNbr],
+    () => CustomerMapService.getServiceMapByServiceNbr(serviceNbr),
+    { enabled: !!serviceNbr }
+  );
+
+  React.useEffect(() => {
+    if (customerMap?.data) {
+      setCustomerMapData(customerMap.data);
+    }
+  }, [customerMap]);
+
+  React.useEffect(() => {
+    if (serviceRowLookup?.data) {
+      setNewRecord({
+        ...newRecord,
+        serviceId: {
+          ...newRecord.serviceId,
+          serviceType: serviceRowLookup.data.serviceType,
+          serviceDescription: serviceRowLookup.data.serviceDescription,
+        },
+      });
+    }
+  }, [serviceRowLookup]);
 
   const tableRefresh = () => {
     setPage(0);
     setPageSize(10);
   };
 
-  const handleSearch = (e: any) => {
+  const handleMultiSearch = () => {
     tableRefresh();
-    const encodedValue = encodeURIComponent(e.trim());
-    setFilters(`${searchField}=${encodedValue}`);
+    multipleFilters && setFilters(generateSearchQuery(multipleFilters));
   };
+
+  useEffect(() => {
+    if (multipleFilters) {
+      handleMultiSearch();
+    } else {
+      setFilters('');
+    }
+  }, [multipleFilters]);
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
   };
-  /* const handleSearch = (e: any) => {
-    const encodedValue = encodeURIComponent(e.trim());
 
-    const filteredData = customerMap.filter((item) => {
-      return item[searchField].includes(encodedValue);
-    });
-    setCustomerMapData(filteredData);
+  const clearFilters = () => {
+    queryClient.invalidateQueries('customer-map');
+    tableRefresh();
+    setFilters('');
+    setMultipleFilters(null);
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
+    refetch();
   };
 
-  const handleClear = (value: string) => {
-    if (value === '') {
-      setCustomerMapData(customerMap);
-      setSearchField('Select Field');
-    }
-  }; */
+  const confirmDelete = (record: CustomerMapType) => {
+    deleteMutation.mutate(record, {
+      onSuccess: () => {
+        clearFilters();
+        setEntryCount(entryCount + 1);
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          'Customer map entry successfully deleted'
+        );
+      },
+      onError: (error) => {
+        const axiosError = error as AxiosError;
+        return openNotificationWithIcon(
+          'error',
+          'Error',
+          `Failed to delete customer map entry: ${axiosError.message}`
+        );
+      },
+    });
+  };
 
-  /* const confirmDelete = (classId: string) => {
-    const updatedData = customerMapData.filter(
-      (item) => item.classId !== classId
-    );
-    setCustomerMapData(updatedData);
-    setEntryCount(entryCount + 1);
-    openNotificationWithIcon(
-      'success',
-      'Success',
-      'Customer map entry successfully deleted'
-    );
-  }; */
-
-  /* const handleAdd = () => {
-    const newEntry: CustomerMapType = {
-      classId: '',
+  const handleAdd = () => {
+    setValidationErr({});
+    const newEntry = {
+      id: '',
+      assetClass: '',
       productId: '',
-      serviceId: '',
-      serviceDescription: '',
-      annualRate: '',
+      serviceId: {
+        serviceNbr: '',
+        serviceType: '',
+        serviceDescription: '',
+      },
+      annualRate: 0,
       coverage: '',
       customerNbr: '',
       quoteNbr: '',
-      serviceType: '',
-      deletedAt: '',
     };
-    // add the above entry at the top of the array
+
+    setNewRecord(newEntry);
     setCustomerMapData([newEntry, ...customerMapData]);
-  }; */
+  };
 
-  /* const handleValueChange = (key: string, value: string) => {
-    setNewRecord({ ...newRecord, [key]: value });
-  }; */
+  const handleValueChange = async (value: string, key: string) => {
+    /* if (key.includes('.')) {
+      const [parentKey, childKey] = key.split('.');
+      // eslint-disable-next-line no-prototype-builtins
+      if (Object.prototype.hasOwnProperty.call(newRecord, parentKey)) {
+        setNewRecord({
+          ...newRecord,
+          [parentKey]: {
+            ...newRecord[parentKey],
+            [childKey]: value,
+          },
+        });
+      } else {
+        setNewRecord({
+          ...newRecord,
+          [parentKey]: { ...newRecord[parentKey], [childKey]: value },
+        });
+      }
+    } else {
+      setNewRecord({ ...newRecord, [key]: value });
+    } */
 
-  /* const handleSave = () => {
-    const updatedData = customerMapData.filter((item) => item.classId !== '');
-    setCustomerMapData([newRecord, ...updatedData]);
-    setNewRecord(null!);
-    setEntryCount(entryCount + 1);
-    openNotificationWithIcon(
-      'success',
-      'Success',
-      'Customer map entry successfully added'
-    );
-  }; */
+    const trimedValue = value.trim();
 
-  /* const handleUpdate = (classId: string) => {
-    const existingEntry = customerMapData.find(
-      (item) => item.classId === updateRecord.classId
-    );
-    const updatedEntry = { ...existingEntry, ...newRecord };
-    const updatedData = customerMapData.filter(
-      (item) => item.classId !== updateRecord.classId
-    );
-    setCustomerMapData([updatedEntry, ...updatedData]);
-    setNewRecord(null!);
-    setUpdateRecord(null!);
-    setEntryCount(entryCount + 1);
-    openNotificationWithIcon(
-      'success',
-      'Success',
-      'Customer map entry successfully updated'
-    );
-  }; */
+    if (key !== 'serviceNbr') {
+      setNewRecord({
+        ...newRecord,
+        [key]: key === 'annualRate' ? parseFloat(trimedValue) : trimedValue,
+      });
+    }
+    if (key === 'serviceNbr') {
+      setNewRecord({
+        ...newRecord,
+        serviceId: {
+          serviceNbr: trimedValue,
+          serviceType: '',
+          serviceDescription: '',
+        },
+      });
+      setServiceNbr(trimedValue);
+    }
 
-  /* const handleCancel = () => {
-    const updatedData = customerMapData.filter((item) => item.classId !== '');
-    setCustomerMapData(updatedData);
-    setUpdateRecord(null!);
-  }; */
+    handleValidationUpdate(key);
+  };
+
+  const handleSave = () => {
+    if (!handleValidation(newRecord)) {
+      return;
+    }
+    addMutation.mutate(
+      { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
+      {
+        onSuccess: () => {
+          setNewRecord({} as CustomerMapType);
+          clearFilters();
+          setEntryCount(entryCount + 1);
+          openNotificationWithIcon(
+            'success',
+            'Success',
+            'Customer map entry successfully added'
+          );
+        },
+        onError: (error) => {
+          const axiosError = error as AxiosError;
+          return openNotificationWithIcon(
+            'error',
+            'Error',
+            `Failed to update customer map entry: ${axiosError.response?.data?.message}`
+          );
+        },
+      }
+    );
+  };
+
+  const handleUpdate = (id: string) => {
+    const customerMapRow = customerMapData.find((row) => row.id === id);
+    if (
+      Number(customerMapRow?.annualRate) === Number(newRecord.annualRate) &&
+      String(customerMapRow?.coverage).trim() ===
+        String(newRecord.coverage).trim() &&
+      String(customerMapRow?.quoteNbr).trim() ===
+        String(newRecord.quoteNbr).trim()
+    ) {
+      openNotificationWithIcon('info', 'Info', 'No changes detected to update');
+      return;
+    }
+    if (!handleValidation(newRecord)) {
+      return;
+    }
+    updateMutation.mutate(
+      { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
+      {
+        onSuccess: () => {
+          setNewRecord({} as CustomerMapType);
+          clearFilters();
+          setEntryCount(entryCount + 1);
+          openNotificationWithIcon(
+            'success',
+            'Success',
+            'Customer map entry successfully updated'
+          );
+        },
+        onError: (error) => {
+          const axiosError = error as AxiosError;
+          return openNotificationWithIcon(
+            'error',
+            'Error',
+            `Failed to update customer map entry: ${axiosError.response?.data?.message}`
+          );
+        },
+      }
+    );
+  };
+
+  const handleCancel = () => {
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
+    const customerMapRow = customerMapData.filter((row) => row.id !== '');
+    setCustomerMapData(customerMapRow);
+  };
 
   const handleSyncConfirm = () => {
-    setEntryCount(0);
-    openNotificationWithIcon(
-      'success',
-      'Success',
-      'Customer map data successfully synced'
-    );
+    syncMutation.mutate(true, {
+      onSuccess: () => {
+        refetch();
+        setEntryCount(0);
+        queryClient.invalidateQueries('recentUploads');
+        openNotificationWithIcon(
+          'success',
+          'Success',
+          <span>
+            Customer map data successfully synced. Please visit{' '}
+            <b>Data Management</b> page to see the progress of sync
+          </span>
+        );
+      },
+      onError: (error) => {
+        const axiosError = error as AxiosError;
+        return openNotificationWithIcon(
+          'error',
+          'Error',
+          `Failed to sync customer map entry: ${axiosError.response?.data?.message}`
+        );
+      },
+    });
   };
 
   const handleAuditLog = (id: string) => {
@@ -298,225 +549,397 @@ const CustomerMapTable = ({
     setAuditTrail(true);
   };
 
+  const handleClearSingleFilter = (searchKey: string) => {
+    const updatedFilters = multipleFilters?.filter(
+      (record) => record.searchKey !== searchKey
+    );
+    tableRefresh();
+    setMultipleFilters(updatedFilters?.length ? updatedFilters : null);
+  };
+
+  const handleClearAll = () => {
+    tableRefresh();
+    setMultipleFilters(null);
+  };
+
   // columns for the table
-  const columns = [
+  const columns: ColumnsType<CustomerMapType> = [
     {
       title: 'Class (First 4 digit of Prod ID)',
-      dataIndex: 'assetClass',
       key: 'assetClass',
-      render: (value: string) => (
-        /*  !value || updateRecord?.classId === value ? (
-          <Form.Item style={{ margin: '-5px', width: 130 }}>
+      filterDropdown: (props) =>
+        FilterDropdown(
+          props,
+          'assetClass',
+          'Class (First 4 digit of Prod ID)',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      filterSearch: true,
+      width: '10%',
+      render: (record: CustomerMapType) =>
+        !record.assetClass ? (
+          <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
+              status={validationsErr?.assetClass ? 'error' : ''}
               placeholder="Enter Class"
-              defaultValue={value}
-              onChange={(e) => handleValueChange('classId', e.target.value)}
+              defaultValue={newRecord.assetClass}
+              onChange={(e) => handleValueChange(e.target.value, 'assetClass')}
+              autoFocus
             />
+            {validationsErr?.assetClass && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.assetClass}
+              </span>
+            )}
           </Form.Item>
-        ) : ( */
-        <div>{value}</div>
-      ),
+        ) : (
+          <div>{record.assetClass}</div>
+        ),
       // ),
     },
     {
       title: 'Product ID',
       key: 'productId',
-      render: (record: CustomerMapType) => (
-        /* !record.productId || updateRecord?.classId === record.classId ? (
-          <Form.Item style={{ margin: '-5px', width: 150 }}>
-            <Input
+      filterDropdown: (props) =>
+        FilterDropdown(
+          props,
+          'productId',
+          'Product ID',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      filterSearch: true,
+      render: (record: CustomerMapType) =>
+        !record.assetClass && !record.productId ? (
+          <Form.Item style={{ margin: '-5px', width: 160 }}>
+            <AutoComplete
+              options={Array.from(
+                customerMapLookup?.data?.productIds || [],
+                (x) => ({ label: x, value: x })
+              )}
+              filterOption
+              notFoundContent="No suggestions available"
+              placeholder="Enter Product ID"
+              defaultValue={newRecord.productId}
+              getPopupContainer={(trigger) => trigger.parentElement}
+              onChange={(value) => handleValueChange(value, 'productId')}
+            />
+            {/*  <Input
+              status={validationsErr?.productId ? 'error' : ''}
               placeholder="Enter Product ID"
               defaultValue={record.productId}
               onChange={(e) => handleValueChange('productId', e.target.value)}
-            />
+            /> */}
+            {validationsErr?.productId && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.productId}
+              </span>
+            )}
           </Form.Item>
-        ) : ( */
-        <div>{record.productId}</div>
-      ),
-      // ),
+        ) : (
+          <div className="whitespace-nowrap">{record.productId}</div>
+        ),
     },
     {
       title: 'Service ID',
       key: 'serviceId',
-      render: (record: CustomerMapType) => (
-        /* !record.serviceId || updateRecord?.classId === record.classId ? (
-          <Form.Item style={{ margin: '-5px', width: 150 }}>
-            <Input
+      filterDropdown: (props) =>
+        FilterDropdown(
+          props,
+          'serviceId',
+          'Service ID',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      filterSearch: true,
+      render: (record: CustomerMapType) =>
+        !record.serviceId?.serviceNbr ? (
+          <Form.Item style={{ margin: '-5px', width: 160 }}>
+            <AutoComplete
+              filterOption
+              notFoundContent="No suggestions available"
+              options={Array.from(
+                customerMapLookup?.data?.serviceNbrs || [],
+                (x) => ({ label: x, value: x })
+              )}
               placeholder="Enter Service ID"
-              defaultValue={record.serviceId}
-              onChange={(e) => handleValueChange('serviceId', e.target.value)}
+              defaultValue={newRecord?.serviceId?.serviceNbr}
+              getPopupContainer={(trigger) => trigger.parentElement}
+              onChange={(value) => handleValueChange(value, 'serviceNbr')}
             />
+            {/* <Input
+              status={validationsErr?.serviceNbr ? 'error' : ''}
+              placeholder="Enter Service ID"
+              defaultValue={record.serviceId.serviceNbr}
+              onChange={(e) =>
+                handleValueChange('serviceId.serviceNbr', e.target.value)
+              }
+            /> */}
+            {validationsErr?.serviceNbr && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.serviceNbr}
+              </span>
+            )}
           </Form.Item>
-        ) : ( */
-        <div className="whitespace-nowrap">{record.serviceId.serviceNbr}</div>
-      ),
-      // ),
+        ) : (
+          <div className="whitespace-nowrap">{record.serviceId.serviceNbr}</div>
+        ),
     },
     {
       title: 'Service Description',
       key: 'serviceDescription',
-      render: (record: CustomerMapType) => (
-        /* !record.serviceDescription ||
-        updateRecord?.classId === record.classId ? (
+      render: (record: CustomerMapType) =>
+        !record.serviceId.serviceDescription ? (
           <Form.Item style={{ margin: '-5px', width: 200 }}>
             <Input
-              placeholder="Enter Service Description"
-              defaultValue={record.serviceDescription}
-              onChange={(e) =>
-                handleValueChange('serviceDescription', e.target.value)
-              }
+              placeholder="Autofill based on Service ID"
+              value={newRecord?.serviceId?.serviceDescription}
+              readOnly
             />
           </Form.Item>
-        ) : ( */
-        <div>{record.serviceDescription}</div>
-      ),
-      // ),
+        ) : (
+          <div className="w-64 whitespace-break-spaces">
+            {record.serviceId.serviceDescription}
+          </div>
+        ),
     },
     {
       title: 'Annual Rate',
       key: 'annualRate',
-      render: (record: CustomerMapType) => (
-        /* !record.annualRate || updateRecord?.classId === record.classId ? (
-          <Form.Item style={{ margin: '-5px', width: 140 }}>
+      render: (record: CustomerMapType) =>
+        !record.annualRate || newRecord?.id === record.id ? (
+          <Form.Item style={{ margin: '-5px', width: 160 }}>
             <Input
+              type="number"
+              status={validationsErr?.annualRate ? 'error' : ''}
               placeholder="Enter Annual Rate"
-              defaultValue={record.annualRate}
-              onChange={(e) => handleValueChange('annualRate', e.target.value)}
+              defaultValue={newRecord.annualRate}
+              onChange={(e) => handleValueChange(e.target.value, 'annualRate')}
+              autoFocus={!!record.annualRate}
             />
+            {validationsErr?.annualRate && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.annualRate}
+              </span>
+            )}
           </Form.Item>
-        ) : ( */
-        <div className="text-right">{record.annualRate}</div>
-      ),
-      // ),
+        ) : (
+          <div className="text-right">{record.annualRate}</div>
+        ),
     },
     {
       title: 'Coverage',
       key: 'coverage',
-      render: (record: CustomerMapType) => (
-        /* !record.coverage || updateRecord?.classId === record.classId ? (
-          <Form.Item style={{ margin: '-5px', width: 110 }}>
-            <Input
+      filterDropdown: (props) =>
+        FilterDropdown(
+          props,
+          'coverage',
+          'Coverage',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      filterSearch: true,
+      render: (record: CustomerMapType) =>
+        !record.coverage || newRecord?.id === record.id ? (
+          <Form.Item style={{ margin: '-5px', width: 160 }}>
+            <AutoComplete
+              status={validationsErr?.coverage ? 'error' : ''}
+              filterOption
+              options={Array.from(
+                customerMapLookup?.data?.coverageCodes || [],
+                (x) => ({ label: x, value: x })
+              )}
+              placeholder="Enter Coverage"
+              notFoundContent="No suggestions available"
+              getPopupContainer={(trigger) => trigger.parentElement}
+              onChange={(value) => handleValueChange(value, 'coverage')}
+              defaultValue={newRecord.coverage}
+            />
+            {/* <Input
+              status={validationsErr?.coverage ? 'error' : ''}
               placeholder="Enter Coverage"
               defaultValue={record.coverage}
               onChange={(e) => handleValueChange('coverage', e.target.value)}
-            />
+            /> */}
+            {validationsErr?.coverage && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.coverage}
+              </span>
+            )}
           </Form.Item>
-        ) : ( */
-        <div className="text-right">{record.coverage}</div>
-      ),
-      // ),
+        ) : (
+          <div className="text-right">{record.coverage}</div>
+        ),
     },
     {
-      title: 'Customer Number',
+      title: 'Customer Nbr',
       key: 'customerNbr',
-      render: (record: CustomerMapType) => (
-        /* !record.customerNbr || updateRecord?.classId === record.classId ? (
+      filterDropdown: (props) =>
+        FilterDropdown(
+          props,
+          'customerNbr',
+          'Customer Number',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      filterSearch: true,
+      render: (record: CustomerMapType) =>
+        !record.customerNbr ? (
+          <Form.Item
+            style={{
+              margin: '-5px',
+              width: 160,
+            }}
+          >
+            <Input
+              status={validationsErr?.customerNbr ? 'error' : ''}
+              placeholder="Enter Customer Number"
+              defaultValue={newRecord.customerNbr}
+              onChange={(e) => handleValueChange(e.target.value, 'customerNbr')}
+            />
+            {validationsErr?.customerNbr && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.customerNbr}
+              </span>
+            )}
+          </Form.Item>
+        ) : (
+          <div className="text-right">{record.customerNbr}</div>
+        ),
+    },
+    {
+      title: 'Quote Nbr',
+      key: 'quoteNbr',
+      filterDropdown: (props) =>
+        FilterDropdown(
+          props,
+          'quoteNbr',
+          'Quote Number',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      filterSearch: true,
+      render: (record: CustomerMapType) =>
+        !record.quoteNbr || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
-              placeholder="Enter Customer Number"
-              defaultValue={record.customerNbr}
-              onChange={(e) => handleValueChange('customerNbr', e.target.value)}
-            />
-          </Form.Item>
-        ) : ( */
-        <div className="text-right">{record.customerNbr}</div>
-      ),
-      // ),
-    },
-    {
-      title: 'Quote Number',
-      key: 'quoteNbr',
-      render: (record: CustomerMapType) => (
-        /* !record.quoteNbr || updateRecord?.classId === record.classId ? (
-          <Form.Item style={{ margin: '-5px', width: 130 }}>
-            <Input
+              status={validationsErr?.quoteNbr ? 'error' : ''}
               placeholder="Enter Quote Number"
-              defaultValue={record.quoteNbr}
-              onChange={(e) => handleValueChange('quoteNbr', e.target.value)}
+              defaultValue={newRecord.quoteNbr}
+              onChange={(e) => handleValueChange(e.target.value, 'quoteNbr')}
             />
+            {validationsErr?.quoteNbr && (
+              <span className="text-red-500 text-xs">
+                {validationsErr.quoteNbr}
+              </span>
+            )}
           </Form.Item>
-        ) : ( */
-        <div className="text-right">{record.quoteNbr}</div>
-      ),
-      // ),
+        ) : (
+          <div className="text-right whitespace-nowrap">{record.quoteNbr}</div>
+        ),
     },
     {
       title: 'Service Type',
       key: 'serviceType',
-      render: (record: CustomerMapType) => (
-        <div className="text-right">{record.serviceId.serviceType}</div>
-      ),
+      filterDropdown: (props) =>
+        FilterDropdown(
+          props,
+          'serviceType',
+          'Service Type',
+          setMultipleFilters,
+          multipleFilters
+        ),
+      filterSearch: true,
+      render: (record: CustomerMapType) =>
+        !record.serviceId.serviceType ? (
+          <Form.Item style={{ margin: '-5px', width: 150 }}>
+            <Input
+              placeholder="Autofill based on Service ID"
+              value={newRecord?.serviceId?.serviceType}
+              readOnly
+            />
+          </Form.Item>
+        ) : (
+          <div className="text-right">{record.serviceId.serviceType}</div>
+        ),
     },
     {
       title: 'Actions',
-      render: (record: CustomerMapType) => (
-        /* !record.classId || updateRecord?.classId === record.classId ? (
-          <Space size="middle">
+      render: (record: CustomerMapType) => {
+        return !record.id || newRecord?.id === record.id ? (
+          <Space size="middle" align="center">
             <Button
               type="primary"
               size="small"
               onClick={
-                updateRecord?.classId
-                  ? () => handleUpdate(record.classId!)
-                  : handleSave
+                newRecord?.id ? () => handleUpdate(newRecord.id!) : handleSave
               }
             >
-              {updateRecord?.classId ? 'Update' : 'Save'}
+              {newRecord?.id ? 'Update' : 'Save'}
             </Button>
             <Button type="text" size="small" onClick={handleCancel}>
               Cancel
             </Button>
           </Space>
-        ) : ( */
-        <Space size="middle" align="center">
-          <Button
-            type="text"
-            size="small"
-            onClick={() => handleAuditLog(record.id!)}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="h-5 w-5"
-            >
-              <path d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z" />
-              <path d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z" />
-              <path d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
-            </svg>
-          </Button>
-          {/* <Button
+        ) : (
+          <Space size="middle" align="center">
+            <Button
               type="text"
               size="small"
-              onClick={() => setUpdateRecord(record)}
+              onClick={() => handleAuditLog(record.id!)}
             >
-              <EditFilled />
-            </Button>
-            <div>
-              <Popconfirm
-                placement="topRight"
-                title="Are you sure to delete this entry?"
-                onConfirm={() => confirmDelete(record.classId!)}
-                okText="Yes"
-                cancelText="No"
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                className="h-5 w-5"
               >
-                <Button type="text" size="small">
-                  <DeleteFilled />
+                <path d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z" />
+                <path d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13 1.37.739a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.71 0l-9.75-5.25a.75.75 0 0 1 0-1.32l1.37-.738Z" />
+                <path d="m10.933 19.231-7.668-4.13-1.37.739a.75.75 0 0 0 0 1.32l9.75 5.25c.221.12.489.12.71 0l9.75-5.25a.75.75 0 0 0 0-1.32l-1.37-.738-7.668 4.13a2.25 2.25 0 0 1-2.134-.001Z" />
+              </svg>
+            </Button>
+            {!record.isdeleted && (
+              <>
+                <Button
+                  type="text"
+                  size="small"
+                  disabled={!isEmpty(newRecord)}
+                  onClick={() =>
+                    setNewRecord({
+                      ...record,
+                      annualRate: Number(record.annualRate),
+                    })
+                  }
+                >
+                  <EditFilled />
                 </Button>
-              </Popconfirm>
-            </div> */}
-        </Space>
-      ),
+                <div>
+                  <Popconfirm
+                    placement="topRight"
+                    title="Are you sure to delete this entry?"
+                    onConfirm={() => confirmDelete(record)}
+                    okText="Yes"
+                    cancelText="No"
+                  >
+                    <Button
+                      type="text"
+                      size="small"
+                      disabled={!isEmpty(newRecord)}
+                    >
+                      <DeleteFilled />
+                    </Button>
+                  </Popconfirm>
+                </div>
+              </>
+            )}
+          </Space>
+        );
+      },
       key: 'actions',
     },
   ];
-
-  const clearFilters = () => {
-    tableRefresh();
-    setSearchField('Select Field');
-    setSearchValue('');
-    setFilters('');
-  };
 
   return (
     <>
@@ -526,61 +949,99 @@ const CustomerMapTable = ({
             title="Customer Map"
             className="h-full"
             extra={
-              <CardActions
+              <TableActions
                 filters={filters}
                 isDeleted={isDeleted}
+                newRecord={newRecord}
+                handleAdd={handleAdd}
+                entryCount={entryCount}
+                handleSyncConfirm={handleSyncConfirm}
                 /* handleAdd={handleAdd}
                 entryCount={entryCount}
                 handleSyncConfirm={handleSyncConfirm} */
               />
             }
           >
-            <DataFilters
-              tableRefresh={tableRefresh}
-              clearFilters={clearFilters}
-              setIsDeleted={setIsDeleted}
-            />
-            <div className="search-bar">
-              <Search
-                addonBefore={selectBefore}
-                placeholder="Search for Class, Product ID, Service ID, Coverage, Customer Number, Quote Number, Service Type"
-                size="large"
-                enterButton="Search"
-                disabled={searchField === 'Select Field'}
-                onSearch={(e) => handleSearch(e)}
-                value={searchValue}
-                prefix={
-                  searchField !== 'Select Field' && (
-                    <ClearFilter clearFilters={clearFilters} />
-                  )
-                }
-                onChange={(e) => setSearchValue(e.target.value)}
-                /* onSearch={(e) => handleSearch(e)}
-                onChange={(e) => handleClear(e.target.value)} */
+            <div className="flex justify-end">
+              <DataFilters
+                tableRefresh={tableRefresh}
+                clearFilters={clearFilters}
+                setIsDeleted={setIsDeleted}
               />
             </div>
-            <br />
-            <Table
-              columns={columns}
-              rowKey={(record) => record.id!}
-              dataSource={customerMap?.data}
-              loading={isLoading}
-              onChange={handleChange}
-              locale={{
-                emptyText: <Empty description="No customer map data" />,
-              }}
-              className="customer-map-table"
-              pagination={{
-                defaultPageSize: 10,
-                current: page + 1,
-                pageSize,
-                total: Number(customerMap?.headers['x-total-count']),
-                pageSizeOptions: ['10', '20', '50', '100'],
-                showSizeChanger: true,
-                hideOnSinglePage:
-                  Number(customerMap?.headers['x-total-count']) <= pageSize,
-              }}
-            />
+
+            <div className="flex justify-start items-center pt-3 gap-4 h-auto">
+              <div className="flex gap-2 justify-start items-center">
+                {multipleFilters &&
+                  multipleFilters.map((filter) => {
+                    return (
+                      <Button
+                        type="link"
+                        key={filter.searchKey}
+                        className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
+                      >
+                        <span className="capitalize text-sm">
+                          {filter.searchKey === 'assetClass' && 'Class'}
+                          {filter.searchKey === 'hasProductId' && 'ProductId'}
+                          {filter.searchKey !== 'assetClass' &&
+                            filter.searchKey !== 'hasProductId' &&
+                            filter.searchKey}
+                          :
+                        </span>
+                        <span className="pl-2 capitalize font-semibold">
+                          {filter.searchValue === 'false'
+                            ? 'Blank'
+                            : filter.searchValue}
+                        </span>
+                        <CloseCircleOutlined
+                          onClick={() =>
+                            handleClearSingleFilter(filter.searchKey)
+                          }
+                        />
+                      </Button>
+                    );
+                  })}
+              </div>
+              <div className="flex gap-2 self-center">
+                {multipleFilters && multipleFilters.length > 1 && (
+                  <Button type="primary" onClick={handleClearAll}>
+                    <span className="capitalize font-semibold text-xs">
+                      Clear All
+                    </span>
+                    <CloseCircleOutlined onClick={() => handleClearAll()} />
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <div className="customer-map-table-wrapper pt-3">
+              <Table
+                columns={columns}
+                rowKey={(record) => record.id!}
+                dataSource={customerMapData}
+                loading={isLoading}
+                onChange={handleChange}
+                locale={{
+                  emptyText: <Empty description="No customer map data" />,
+                }}
+                className="customer-map-table"
+                id="customer-map-table"
+                size="large"
+                pagination={{
+                  defaultPageSize: 10,
+                  current: page + 1,
+                  pageSize,
+                  total: Number(customerMap?.headers['x-total-count']),
+                  pageSizeOptions: ['10', '20', '50', '100'],
+                  showSizeChanger: true,
+                }}
+                getPopupContainer={() =>
+                  document.querySelector(
+                    '.customer-map-table-wrapper'
+                  ) as HTMLElement
+                }
+              />
+            </div>
           </Card>
         </Col>
       </Row>

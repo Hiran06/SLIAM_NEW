@@ -2,6 +2,7 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.exception.GeoTagMissingException
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.ValidationRule
 import com.r3.ncr.api.extensions.formatMessage
@@ -144,6 +145,13 @@ class AssetGeotagScanBulkImporter(
                                     )
                                     logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
+                            } catch (ge: GeoTagMissingException){
+                                executionStatus = true
+                                successCount++
+                                executionSummary =
+                                    "Warning: " + ge.message + " # " + (ge.cause?.let { it.toString() + (it.cause ?: "") }
+                                        ?: "")
+                                logger.info("Record processed with error: Cause: " + ge.formatMessage())
                             } catch (e: Exception) {
                                 failedCount++
                                 executionSummary =

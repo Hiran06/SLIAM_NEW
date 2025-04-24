@@ -17,25 +17,19 @@ const DataFilters = ({
   const [active, setActive] = React.useState(true);
 
   const handleActive = () => {
-    tableRefresh();
-    clearFilters();
     setIsDeleted('false');
+    clearFilters();
     setActive(true);
   };
 
   const handleInActive = () => {
-    tableRefresh();
-    clearFilters();
     setIsDeleted('true');
+    clearFilters();
     setActive(false);
   };
 
   return (
-    <Space
-      size="middle"
-      align="baseline"
-      className="pb-4 w-full flex justify-end "
-    >
+    <Space size="middle" align="baseline" className="w-fit flex justify-end">
       <ButtonGroup>
         <Button
           type={active ? 'primary' : 'dashed'}

@@ -133,6 +133,12 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true)
     fun findAssetIdByCustomerAndAssetClass(customer: String, assetClass: String): List<String>
 
+    @Query(value= """SELECT DISTINCT a.ID FROM Assets a
+        JOIN Customers c ON c.ID = a.CUSTOMER_ID
+        WHERE a.ASSET_CLASS = :assetClass AND a.PRODUCT_ID = :productId AND c.CUSTOMER_NBR = :customer""",
+        nativeQuery = true)
+    fun findAssetIdByCustomerAssetClassAndProductId(customer: String, assetClass: String, productId: String): List<String>
+
     @Modifying
     @Transactional
     @Query("update Asset set autoUpdated = false where id = :assetId")

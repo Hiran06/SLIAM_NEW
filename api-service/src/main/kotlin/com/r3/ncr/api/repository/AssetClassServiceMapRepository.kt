@@ -46,8 +46,66 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
     @Query("select distinct st.service_nbr  from asset_class_service_map asm, service_types st where st.id = asm.SERVICE_ID and is_deleted = false", nativeQuery = true)
     fun findUniqueServices(): List<String>
 
-   @Query("select distinct asm.product_id  from asset_class_service_map asm where is_deleted = false", nativeQuery = true)
+    @Query("select distinct asm.product_id  from asset_class_service_map asm where is_deleted = false", nativeQuery = true)
     fun findUniquePID(): List<String>
 
+    @Modifying
+    @Transactional
+    @Query("UPDATE AssetClassServiceMap SET isactive = false, isdeleted = true, updatedAt = CURRENT_TIMESTAMP, updatedBy = :updatedBy WHERE id IN :ids")
+    fun softDeleteByIds(ids: List<String>, updatedBy: String = "ncr-admin")
+
+    @Query("SELECT DISTINCT a.coverage FROM AssetClassServiceMap a WHERE a.coverage IS NOT NULL AND a.isdeleted = false")
+    fun findDistinctCoverage(): List<String>
+
+    @Query("SELECT DISTINCT a.productId FROM AssetClassServiceMap a WHERE a.productId IS NOT NULL AND a.isdeleted = false")
+    fun findDistinctProductIds(): List<String>
+
+    @Query("""FROM AssetClassServiceMap acsm 
+        INNER JOIN ServiceType st ON acsm.serviceId = st 
+        WHERE acsm.customerNbr = :customerNbr 
+        AND acsm.assetClass = :assetClass 
+        AND acsm.productId = :productId 
+        AND st.serviceNbr = :serviceNbr 
+        AND acsm.isdeleted = true""")
+    fun findDeletedCustomerMapRecord(
+        customerNbr: String,
+        assetClass: String,
+        productId: String,
+        serviceNbr: String
+    ): AssetClassServiceMap?
+
+    @Query("""
+        SELECT COUNT(acsm) > 0 FROM AssetClassServiceMap acsm 
+        INNER JOIN ServiceType st ON acsm.serviceId = st 
+        WHERE acsm.customerNbr = :customerNbr 
+        AND acsm.assetClass = :assetClass 
+        AND acsm.productId = :productId 
+        AND st.serviceNbr = :serviceNbr 
+        AND acsm.isdeleted = false
+    """)
+    fun existsByCustomerNbrAndAssetClassAndProductIdAndServiceNbr(
+        customerNbr: String,
+        assetClass: String,
+        productId: String,
+        serviceNbr: String
+    ): Boolean
+
+    @Query("""
+        SELECT COUNT(acsm) > 0 FROM AssetClassServiceMap acsm 
+        INNER JOIN ServiceType st ON acsm.serviceId = st 
+        WHERE acsm.customerNbr = :customerNbr 
+        AND acsm.assetClass = :assetClass 
+        AND acsm.productId = :productId 
+        AND st.serviceNbr = :serviceNbr 
+        AND acsm.isdeleted = false
+        AND acsm.id <> :id
+    """)
+    fun existsByCustomerNbrAndAssetClassAndProductIdAndServiceNbrId(
+        customerNbr: String,
+        assetClass: String,
+        productId: String,
+        serviceNbr: String,
+        id: String
+    ): Boolean
 }
 

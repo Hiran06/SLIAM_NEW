@@ -19,6 +19,6 @@ interface SuggestedEntitlementRepository : JpaRepository<SuggestedEntitlement, S
     fun deleteAssetSuggestedEntitlements(assetId: String)
 
 
-    @Query("select e from SuggestedEntitlement e where e.assetId =:assetId")
+    @Query("select e from SuggestedEntitlement e where e.assetId =:assetId and e.isactive = true")
     fun findSuggestedServicesByAssetId(assetId: String): List<SuggestedEntitlement>
 }

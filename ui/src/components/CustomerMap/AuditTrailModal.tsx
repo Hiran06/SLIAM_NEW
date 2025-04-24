@@ -4,11 +4,11 @@ import { Button, Card, Empty, Input, Modal, Select, Table } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { useQuery } from 'react-query';
 
-import { AuditTrailType } from './audit-trail-map';
 import './AuditTrail.scss';
 import AuditTrailService from '../../APIServices/AuditTrailService';
+import { type AuditTrailType } from '../../models/AuditTrailMap';
+import { type CustomerMapType } from '../../models/CustomerMap';
 import ClearFilter from '../ClearFilter';
-import { CustomerMapType } from './customer-map';
 
 type AuditTrailModalProps = {
   setAuditTrail: React.Dispatch<React.SetStateAction<boolean>>;
@@ -100,7 +100,11 @@ const AuditTrailModal = ({
     {
       title: 'Service Description',
       key: 'serviceDescription',
-      dataIndex: 'serviceDescription',
+      render: (record: AuditTrailType) => (
+        <span className="flex w-72 whitespace-break-spaces">
+          {record.serviceDescription}
+        </span>
+      ),
     },
     {
       title: 'Annual Rate',
@@ -142,9 +146,17 @@ const AuditTrailModal = ({
     {
       title: 'Execution Summary',
       key: 'executionSummary',
-      dataIndex: 'executionSummary',
+      render: (record: AuditTrailType) => (
+        <div className="flex flex-col w-72 whitespace-pre-wrap">
+          <span>{record.executionSummary}</span>
+        </div>
+      ),
     },
   ];
+  const handleChange = (pagination: any) => {
+    setPage(pagination.current - 1);
+    setPageSize(pagination.pageSize);
+  };
   return (
     <Modal
       title="Audit Trail"
@@ -187,6 +199,7 @@ const AuditTrailModal = ({
           locale={{
             emptyText: <Empty description="No audit log data" />,
           }}
+          onChange={handleChange}
           className="audit-log-table"
           pagination={{
             defaultPageSize: 10,
@@ -195,8 +208,6 @@ const AuditTrailModal = ({
             total: Number(auditLog?.headers['x-total-count']),
             pageSizeOptions: ['10', '20', '50', '100'],
             showSizeChanger: true,
-            hideOnSinglePage:
-              Number(auditLog?.headers['x-total-count']) <= pageSize,
           }}
         />
       </Card>
