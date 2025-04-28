@@ -371,14 +371,6 @@ const NCRAssetList = () => {
       dataIndex: `createdAt`,
       sorter: (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
     },
-    /* {
-      title: `Site ID`,
-      key: `id`,
-      dataIndex: `site`,
-      render: (site: any) => {
-        return <span>{site.id}</span>;
-      },
-    }, */
     {
       title: `Actions`,
       key: `actions`,
