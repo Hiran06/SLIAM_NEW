@@ -52,7 +52,7 @@ fun ContractDto.toModel(updatedBy: String, assets: MutableSet<ContractAssets>) =
     isdeleted = false,
     customer = if (customer?.id != null) Customer(id = customer.id) else null,
     assets = assets,
-    entitlements = services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, contractId = id) }.toMutableSet()
+    entitlements = services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, contractId = id, subLineNbr = it.subLineNbr) }.toMutableSet()
 )
 
 fun Contract.toContractDto(): ContractDto {

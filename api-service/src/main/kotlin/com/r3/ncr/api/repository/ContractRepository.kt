@@ -29,5 +29,4 @@ interface ContractRepository : JpaRepository<Contract, String?>, JpaSpecificatio
     // Used by StubContractService - NCR-1064
     @Query("select cn from Contract cn join fetch cn.assets where cn.id = :contractId")
     fun findContractAssetsServicesByContractId(contractId: String): Contract?
-
 }

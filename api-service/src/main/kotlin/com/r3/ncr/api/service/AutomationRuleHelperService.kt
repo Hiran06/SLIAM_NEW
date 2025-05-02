@@ -203,7 +203,7 @@ class AutomationRuleHelperServiceImpl(
                     populateContractMap(contract)
                 }
             }
-            Entitlement(serviceNbr = warrantyService.serviceNbr, assetId = assetId, autoUpdate = true)
+            Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr, assetId = assetId, autoUpdate = true)
         }.toMutableSet()
     }
 
@@ -234,6 +234,7 @@ class AutomationRuleHelperServiceImpl(
                     populateContractMap(contract)
                 }
             }
+            // TODO: Add SubLine number
             Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true)
         }
 

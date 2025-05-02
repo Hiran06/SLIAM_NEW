@@ -17,8 +17,11 @@ data class Entitlement(
     @GenericGenerator(name = "system-uuid", strategy = "uuid2")
     val id: String? = null,
 
+    @Column(name = "subline_nbr")
+    val subLineNbr: String? = null,
+
     @Column(name = "service_nbr")
-    val serviceNbr: String?,
+    val serviceNbr: String? = null,
 
     @Column(name = "service_category")
     val serviceCategory: ServiceCategory? = ServiceCategory.SERVICE,

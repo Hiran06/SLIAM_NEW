@@ -111,6 +111,7 @@ open class AutomationRuleBase(
                 val identifier = "${contract.contractNumber}-${contract.contractModifier}"
                 val updatedContract = updateContractWithAsset(identifier, contract, assetId, assetItemInstance)
                 contractMap[identifier] = updatedContract
+                // TODO: Add SubLine number
                 entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true))
             }
         }
@@ -354,6 +355,7 @@ open class AutomationRuleBase(
         // Exclude CFS + SLM services
         val nacCMAPServicesToBeAdded = mappedServices - servicesToBeExcluded.toSet()
         logger.info("nacCMAPServicesToBeAdded ..$nacCMAPServicesToBeAdded")
+        // TODO: Add SubLine number
         return nacCMAPServicesToBeAdded.mapTo(mutableSetOf()) { serviceNbr ->
             Entitlement(
                 serviceNbr = serviceNbr,

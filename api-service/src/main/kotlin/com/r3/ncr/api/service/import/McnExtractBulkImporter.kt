@@ -2,11 +2,11 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.exception.DuplicateCFSLineException
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.repository.*
-import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.McnExtractBulkImporter.MCNHeaders.*
@@ -16,11 +16,12 @@ import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
-import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
+import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
+import org.apache.commons.csv.CSVRecord
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -37,14 +38,18 @@ open class McnExtractBulkImporter(
     private val contractService: ContractService,
     private val contractRepository: ContractRepository,
     private val customerRepository: CustomerRepository,
-    private val siteRepository: SiteRepository,
     private val contractAssetsRepository: ContractAssetsRepository,
-    private val assetService: AssetService,
     private val assetRepository: AssetRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
-    private val cachingService: CachingService
+    private val cachingService: CachingService,
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    private enum class ExecutionStatus(val value: String) {
+        SUCCESS("Success"),
+        FAILED("Fail"),
+        SKIPPED("Skipped")
+    }
 
     private enum class MCNHeaders {
         SelectionCheck, HeaderFlexField1, HeaderFlexField2, HeaderAgreementStartDate, HeaderAgreementEndDate, HeaderHoldReason, HeaderContractSubType, HeaderAgreementID, HeaderNewForNewDuration, HeaderGSACODE, HeaderFinalPriceModifier, HeaderMigrationContractNumber, HeaderTerminationReasonApproval, HeaderOfferPortfolio, InvoiceZeroAmounts, HeaderSuspendCredits, HeaderCountryCode, HeaderContractCategory, HeaderContractNumber, HeaderContractModifier, HeaderStartDate, HeaderEndDate, HeaderExtendedAmount, HeaderCurrency, HeaderStatus, HeaderShortDescription, HeaderCustomerNumber, HeaderCustomerName, HeaderContactRole, HeaderContactName, HeaderBillTo, HeaderPriceList, HeaderPaymentTerms, HeaderInvoicingRule, HeaderBillingPeriod, HeaderBillingStreamDuration, HeaderBillingStreamPeriod, HeaderOffset, HeaderTransactionType, HeaderARInterfaced, HeaderHoldBilling, HeaderPONumber, HeaderConversionRateType, IsHeaderTaxExempt, HeaderRenewalProcess, HeaderRenewalPricingMethod, HeaderRenewalRenewUpTo, HeaderRenewalMarkUp, HeaderTerminationDate, HeaderDateRenewed, HeaderContractGroup, HeaderDescription, HeaderComments, ServiceTerminationDate, ServicePackageId, ServiceSubPackageId, ServiceLevelFlexField6, ServiceLevelFlexField7, ServiceLevelFlexField8, ServiceLevelFlexField9, ServiceLevelFlexField10, ServiceLevelFlexField11, ServiceLevelFlexField12, ServiceLevelFlexField14, ServiceLevelFlexField15, ServiceTerminationReasonApproval, ServiceLineNumber, ServiceType, IsServiceExempt, ServiceNameNbr, ServiceLineRefPO, ServiceBillTo, ServiceShipTo, ServiceShipToName, ServiceShipToAddress, ServiceCity, Routing, ReverseLogistics, SourcingLocation, ServiceState, ServiceZip, ServiceStoreNumber, ServiceCustomerContactRole, ServiceCustomerContactName, ServiceInvoiceText, ServiceStatus, ServiceStartDate, ServiceEndDate, ServiceRenewalType, ServiceRevenueDistribution1, ServicePercent1, ServiceRevenueDistribution2, ServicePercent2, MDMProductIdentifier, MDMProductDescription, MDMSolutionIdentifier, MDMSolutionDescription, SubLineDescriptiveFlexField1, SubLineDescriptiveFlexField2, SubLineDescriptiveFlexField3, SubLineDescriptiveFlexField4, SubLineWarrantyExpirationReasonCode, SubLineDescriptiveFlexField6, SubLineDescriptiveFlexField7, SubLineDescriptiveFlexField8, SubLineDescriptiveFlexField9, ServicedQuantity, SubLineDescriptiveFlexField11, SubLineDescriptiveFlexField12, SubLineTerminationReasonApproval, SubLineServiceOrderID, SubLineServicesOMOrderLine, SubLineNumber, SubLineCoveredLevel, SubLinePreviousProductID, SubLineNameProductId, SubLineStatus, SubLinePreviousSerialNumber, SubLineSerialNumber, SubLineDescription, SubLineItemInstanceNumber, SubLineIBProductStatus, SubLineExternalReferenceNumber, SubLineInstalledAtInIB, SubLineWOTQuoteNumber, SubLineSalesOrderNumber, SubLineSPOTIDFromIB, SubLineSecurityRiskFromIB, SubLineServiceTagFromIB, SubLinePONumber, SubLineStartDate, SubLineEndDate, SubLineTerminationDate, SubLineRenewalType, SubLineInvoiceText, SubLineMoveToSite, SubLineMoveToCustomer, SubLineMoveToDate, SubLinePreviousCustomerNumber, SubLinePreviousSiteNumber, SubLineUnitPrice, SubLineSubtotal, ServiceTaxStatus, ServiceTaxCode, SubLineInvoicingRule, SubLineAccountingRule, SubLineBillFrom1, SubLineBillTo1, SubLineInterfaceDate1, SubLineAmount1, SubLineBillFrom2, SubLineBillTo2, SubLineInterfaceDate2, SubLineAmount2, SubLineBillFrom3, SubLineBillTo3, SubLineInterfaceDate3, SubLineAmount3, SubLineBillFrom4, SubLineBillTo4, SubLineInterfaceDate4, SubLineAmount4, SubLineBillFrom5, SubLineBillTo5, SubLineInterfaceDate5, SubLineAmount5, SubLineBillFrom6, SubLineBillTo6, SubLineInterfaceDate6, SubLineAmount6, SubLineBillFrom7, SubLineBillTo7, SubLineInterfaceDate7, SubLineAmount7, SubLineBillFrom8, SubLineBillTo8, SubLineInterfaceDate8, SubLineAmount8, SubLineBillFrom9, SubLineBillTo9, SubLineInterfaceDate9, SubLineAmount9, SubLineBillFrom10, SubLineBillTo10, SubLineInterfaceDate10, SubLineAmount10, SubLineBillFrom11, SubLineBillTo11, SubLineInterfaceDate11, SubLineAmount11, SubLineBillFrom12, SubLineBillTo12, SubLineInterfaceDate12, SubLineAmount12, SoftwareKey, SoftwareKeyEffectiveDate, SoftwareKeyExpirationDate, EntitlementExpirationDate, RQSID, ESDLFlag, MediaType, LicenseModel, LicenseStartDate, LicenseEndDate, CITVendor, MDMProductIdentifier1, MDMProductDescriptionX, MDMSolutionIdentifierX, MDMSolutionDescriptionX, CRBReferenceNumber, CLEID, IBPackageID, IBSubpackageID, PriceChangeReasonCode, PriceChangeDateQLID
@@ -65,7 +70,8 @@ open class McnExtractBulkImporter(
         var contract: Contract? = null
         val assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>> = HashMap()
         val assetsProcessed: MutableSet<String> = mutableSetOf()
-        assetServicesRawRepository.updateProcessedStatus(false)
+        val assetItemInstances: MutableSet<String> = mutableSetOf()
+
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
                 prepareSummaryHeader(inBufferedReader, outBufferedWriter, 1) //To Skip Source Headers & write
@@ -78,86 +84,37 @@ open class McnExtractBulkImporter(
                         for (csvRecord in csvParser) {
                             if(isResetRequested) return null
 
-                            var executionStatus = false
+                            var executionStatus = ExecutionStatus.FAILED
                             val executionSummary = StringBuilder()
                             try {
-                                val headerAgreementId = csvRecord.get(HeaderAgreementID)
-                                val country = csvRecord.get(HeaderCountryCode)
-                                val contractNbr = csvRecord.get(HeaderContractNumber)
-                                val contractModifier = csvRecord.get(HeaderContractModifier)
-                                val contractCategory = csvRecord.get(HeaderContractCategory)
-                                val contractStartDate = csvRecord.get(HeaderStartDate)
-                                val contractEndDate = csvRecord.get(HeaderEndDate)
-                                val contractStatus = csvRecord.get(HeaderStatus).uppercase()
-                                val customerNbr = csvRecord.get(HeaderCustomerNumber)
-                                val serviceTerminationDate = csvRecord.get(ServiceTerminationDate)
-                                val serviceNbr = csvRecord.get(ServiceNameNbr)
-                                val serviceLineNbr = csvRecord.get(ServiceLineNumber)
-                                val serviceStatus = csvRecord.get(ServiceStatus).uppercase()
+                                val contractRecord = createContractRecord(csvRecord)
 
-                                val subLineProductId = csvRecord.get(SubLineNameProductId)
-                                val subLineNbr = csvRecord.get(SubLineNumber)
-                                val subLineDescription = csvRecord.get(SubLineDescription)
-                                val subLineStatus = csvRecord.get(SubLineStatus).uppercase()
-                                val subLineSerialNbr = csvRecord.get(SubLineSerialNumber)
-                                val subLineItemInstanceNbr = csvRecord.get(SubLineItemInstanceNumber)
-                                val subLineExternalRefNbr = csvRecord.get(SubLineExternalReferenceNumber)
-                                val subLineInstalledSiteNbr = csvRecord.get(SubLineInstalledAtInIB)
-                                val subLineStartDate = csvRecord.get(SubLineStartDate)
-                                val subLineEndDate = csvRecord.get(SubLineEndDate)
-                                val subLineTerminationDate = csvRecord.get(SubLineTerminationDate)
-                                val subLinePreviousCustomerNbr = csvRecord.get(SubLinePreviousCustomerNumber)
-                                val subLinePreviousSiteNbr = csvRecord.get(SubLinePreviousSiteNumber)
-                                val softwareKeyId = csvRecord.get(SoftwareKey)
-                                val subLineServiceOrderID = csvRecord.get(SubLineServiceOrderID)
-                                val subLineNameProductId = csvRecord.get(SubLineNameProductId)
-                                val serviceNameNbr = csvRecord.get(ServiceNameNbr)
-                                val annualRate = csvRecord.get(SubLineUnitPrice)
-
-                                val contractRecord = ContractRecord(
-                                    contractNbr = contractNbr,
-                                    contractModifier = contractModifier,
-                                    category = resolveContractCategory(contractCategory),
-                                    ncrId = headerAgreementId,
-                                    customerNbr = customerNbr,
-                                    contractStatus = contractStatus,
-                                    contractStartDate = contractStartDate,
-                                    contractEndDate = contractEndDate,
-                                    serviceNbr = serviceNbr,
-                                    serviceLineNbr = serviceLineNbr,
-                                    serviceStatus = serviceStatus,
-                                    subLineProductId = subLineProductId,
-                                    subLineNbr = subLineNbr,
-                                    subLineDescription = subLineDescription,
-                                    subLineStatus = subLineStatus,
-                                    subLineSerialNbr = subLineSerialNbr,
-                                    subLineItemInstanceNbr = subLineItemInstanceNbr,
-                                    subLineExternalRefNbr = subLineExternalRefNbr,
-                                    subLineInstalledSiteNbr = subLineInstalledSiteNbr,
-                                    subLineStartDate = subLineStartDate,
-                                    subLineEndDate = subLineEndDate,
-                                    subLineTerminationDate = subLineTerminationDate,
-                                    subLinePreviousCustomerNbr = subLinePreviousCustomerNbr,
-                                    subLinePreviousSiteNbr = subLinePreviousSiteNbr,
-                                    softwareKeyId = softwareKeyId,
-                                    country = country
-                                )
-
-                                currentContractIdentifier = "$contractNbr-$contractModifier"
+                                currentContractIdentifier = "${contractRecord.contractNbr}-${contractRecord.contractModifier}"
+                                var uploadedContractStatus: ContractStatus? = null
                                 if (validateRecord(contractRecord)) {
                                     if (previousContractIdentifier == null || previousContractIdentifier != currentContractIdentifier) {
                                         if (previousContractIdentifier != null) {
                                             persistContractAndCleanupContractSpace(
-                                                contractAssets, contractEntitlements, contract!!, assetEntitlementsMap
+                                                contractAssets, contractEntitlements, contract!!, assetEntitlementsMap, assetItemInstances
                                             )
                                         }
                                         previousContractIdentifier = currentContractIdentifier
+
+                                        if (isExistingCFSLine(contractRecord)) {
+                                            contract = contractRepository.findByContractNbrAndContractModifier(
+                                                contractRecord.contractNbr!!, contractRecord.contractModifier!!
+                                            )
+                                           val changes = getChanges(contractRecord)
+                                            if(changes!=null){
+                                                assetItemInstances.add(contractRecord.subLineItemInstanceNbr!!)
+                                            }
+                                        }
 
                                         // Initialize Customer & Contract for New Contract Processing
                                         customer = customerRepository.findByCustomerNbr(contractRecord.customerNbr!!)
                                             ?: throw DataIntegrityViolationException("Customer ${contractRecord.customerNbr} either deleted or doesn't exists")
 
-                                        val uploadedContractStatus = determineContractStatus(contractRecord.contractStatus!!)
+                                        uploadedContractStatus = determineContractStatus(contractRecord.contractStatus!!)
 
                                         contract = contractRepository.findByContractNbrAndContractModifier(
                                             contractRecord.contractNbr!!, contractRecord.contractModifier!!
@@ -184,18 +141,18 @@ open class McnExtractBulkImporter(
                                     val asset = findAsset(contractRecord, customer, modifiedBy, fileId).copy(autoUpdated = false)
                                     assetRepository.resetAutoUpdated(asset.id!!)
                                     asset.site?.let { assetSite ->
-                                        if (assetSite.ncrSiteId != subLineInstalledSiteNbr) {
-                                            logger.debug("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than Site[$subLineInstalledSiteNbr] in MCN extract")
-                                            executionSummary.append(" Info: Asset[${contractRecord.subLineItemInstanceNbr}]] existing InstalledSite(${assetSite.ncrSiteId}) differs $subLineInstalledSiteNbr")
+                                        if (assetSite.ncrSiteId != contractRecord.subLineInstalledSiteNbr) {
+                                            logger.debug("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than Site[${contractRecord.subLineInstalledSiteNbr}] in MCN extract")
+                                            executionSummary.append(" Info: Asset[${contractRecord.subLineItemInstanceNbr}]] existing InstalledSite(${assetSite.ncrSiteId}) differs ${contractRecord.subLineInstalledSiteNbr}")
                                         }
                                     }
 
-                                    val assetClassServiceMap = customerNbr?.let { cachingService.getCustomerAssetClassServiceCache(it) }
-                                    val assetClassServiceData = assetClassServiceMap?.get("${subLineNameProductId.substring(0, 4)}_$serviceNameNbr")
-                                    val quoteNbr = if (subLineServiceOrderID == "10001-1") {
+                                    val assetClassServiceMap = contractRecord.customerNbr?.let { cachingService.getCustomerAssetClassServiceCache(it) }
+                                    val assetClassServiceData = assetClassServiceMap?.get("${contractRecord.subLineProductId?.substring(0, 4)}_${contractRecord.serviceNbr}")
+                                    val quoteNbr = if (contractRecord.subLineServiceOrderId == "10001-1") {
                                         assetClassServiceData?.quoteNbr
                                     } else {
-                                        subLineServiceOrderID
+                                        contractRecord.subLineServiceOrderId
                                     }
 
                                     // Store the contract and sub-line details required for the Mac Terminate Report
@@ -209,22 +166,23 @@ open class McnExtractBulkImporter(
                                     logger.debug("determined entitlementStatus is: {}", entitlementStatus)
 
                                     var assetServicesRawData = if (assetServicesData != null) {
-                                        contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr, serviceStatus =entitlementStatus,
-                                            isProcessed = true, annualRate = annualRate)
+                                        contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr, serviceStatus = entitlementStatus,
+                                            isProcessed = true, annualRate = contractRecord.annualRate, contractStatus = uploadedContractStatus!!, sublineStatus = entitlementStatus)
                                     } else {
                                         contractRecord.toAssetServicesRawModel(id = UUID.randomUUID().toString(), quoteNbr = quoteNbr, serviceStatus = entitlementStatus,
-                                            isProcessed = true, annualRate = annualRate)
+                                            isProcessed = true, annualRate = contractRecord.annualRate, contractStatus = uploadedContractStatus!!, sublineStatus = entitlementStatus)
                                     }
                                     assetServicesRawRepository.save(assetServicesRawData)
 
                                     val entitlement = Entitlement(
+                                        subLineNbr = contractRecord.subLineNbr,
                                         serviceNbr = contractRecord.serviceNbr,
                                         serviceCategory = if (contractRecord.category == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE,
                                         serviceStatus = entitlementStatus,
                                         isactive = entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE,
                                         createdBy = modifiedBy,
                                         updatedBy = modifiedBy,
-                                        terminationDate = if (!serviceTerminationDate.isNullOrBlank()) serviceTerminationDate.toLocalDateTime()
+                                        terminationDate = if (!contractRecord.serviceTerminationDate.isNullOrBlank()) contractRecord.serviceTerminationDate.toLocalDateTime()
                                             .toLocalDate() else null,
                                         recent = true
                                     )
@@ -264,15 +222,15 @@ open class McnExtractBulkImporter(
                                                     entitlementStatus.name,
                                                     AssetServiceStatus.OTHER
                                                 ),
-                                                endDate = subLineEndDate?.toLocalDateTime()?.toLocalDate(),
+                                                endDate = contractRecord.subLineEndDate?.toLocalDateTime()?.toLocalDate(),
                                                 fileId = fileId,
                                                 recent = true,
-                                                isactive = (entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE)
+                                                isactive = true
                                             )
                                         )
                                     }
 
-                                    executionStatus = true
+                                    executionStatus = ExecutionStatus.SUCCESS
                                     successCount++
                                 }
                                 val totalCount = successCount + failedCount
@@ -286,7 +244,8 @@ open class McnExtractBulkImporter(
                                     )
                                     logger.info("$totalCount Record processed successCount: $successCount failedCount: $failedCount")
                                 }
-                            } catch (e: Exception) {
+                            }
+                            catch (e: Exception) {
                                 failedCount++
                                 executionSummary.append(
                                     "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
@@ -296,7 +255,7 @@ open class McnExtractBulkImporter(
                             }
                             csvPrinter.printRecord(
                                 *csvRecord.toList().toTypedArray(),
-                                (if (executionStatus) "Record Accepted" else "Fail"),
+                                executionStatus.value,
                                 executionSummary
                             )
                         }
@@ -308,14 +267,8 @@ open class McnExtractBulkImporter(
         //To Process Last remaining Contract from the imported file
         if(contract!=null) {
             persistContractAndCleanupContractSpace(
-                contractAssets, contractEntitlements, contract!!, assetEntitlementsMap
+                contractAssets, contractEntitlements, contract!!, assetEntitlementsMap, assetItemInstances
             )
-        }
-
-        //hard delete delta records after latest CFS file upload
-        val assetServicesRawToDelete = assetServicesRawRepository.findByIsProcessed(false)
-        if(assetServicesRawToDelete.isNotEmpty()){
-            assetServicesRawRepository.deleteUnprocessed()
         }
 
         assetsProcessed.clear()
@@ -328,6 +281,167 @@ open class McnExtractBulkImporter(
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             FileUploadStatus.Completed.name
         )
+    }
+
+    private fun createContractRecord(csvRecord: CSVRecord): ContractRecord{
+        val headerAgreementId = csvRecord.get(HeaderAgreementID)
+        val country = csvRecord.get(HeaderCountryCode)
+        val contractNbr = csvRecord.get(HeaderContractNumber)
+        val contractModifier = csvRecord.get(HeaderContractModifier)
+        val contractCategory = csvRecord.get(HeaderContractCategory)
+        val contractStartDate = csvRecord.get(HeaderStartDate)
+        val contractEndDate = csvRecord.get(HeaderEndDate)
+        val contractStatus = csvRecord.get(HeaderStatus).uppercase()
+        val customerNbr = csvRecord.get(HeaderCustomerNumber)
+        val serviceNbr = csvRecord.get(ServiceNameNbr)
+        val serviceLineNbr = csvRecord.get(ServiceLineNumber)
+        val serviceStatus = csvRecord.get(ServiceStatus).uppercase()
+
+        val subLineProductId = csvRecord.get(SubLineNameProductId)
+        val subLineNbr = csvRecord.get(SubLineNumber)
+        val subLineDescription = csvRecord.get(SubLineDescription)
+        val subLineStatus = csvRecord.get(SubLineStatus).uppercase()
+        val subLineSerialNbr = csvRecord.get(SubLineSerialNumber)
+        val subLineItemInstanceNbr = csvRecord.get(SubLineItemInstanceNumber)
+        val subLineExternalRefNbr = csvRecord.get(SubLineExternalReferenceNumber)
+        val subLineInstalledSiteNbr = csvRecord.get(SubLineInstalledAtInIB)
+        val subLineStartDate = csvRecord.get(SubLineStartDate)
+        val subLineEndDate = csvRecord.get(SubLineEndDate)
+        val subLineTerminationDate = csvRecord.get(SubLineTerminationDate)
+        val subLinePreviousCustomerNbr = csvRecord.get(SubLinePreviousCustomerNumber)
+        val subLinePreviousSiteNbr = csvRecord.get(SubLinePreviousSiteNumber)
+        val softwareKeyId = csvRecord.get(SoftwareKey)
+        val serviceTerminationDate = csvRecord.get(ServiceTerminationDate)
+        val subLineServiceOrderID = csvRecord.get(SubLineServiceOrderID)
+        val annualRate = csvRecord.get(SubLineUnitPrice)
+
+        val contractRecord = ContractRecord(
+            contractNbr = contractNbr,
+            contractModifier = contractModifier,
+            category = resolveContractCategory(contractCategory),
+            customerNbr = customerNbr,
+            ncrId = headerAgreementId,
+            contractStatus = contractStatus,
+            contractStartDate = contractStartDate,
+            contractEndDate = contractEndDate,
+            country = country,
+
+            serviceNbr = serviceNbr,
+            serviceLineNbr = serviceLineNbr,
+            serviceStatus = serviceStatus,
+            serviceTerminationDate = serviceTerminationDate,
+
+            subLineProductId = subLineProductId,
+            subLineNbr = subLineNbr,
+            subLineDescription = subLineDescription,
+            subLineStatus = subLineStatus,
+            subLineServiceOrderId = subLineServiceOrderID ,
+            subLineSerialNbr = subLineSerialNbr,
+            subLineItemInstanceNbr = subLineItemInstanceNbr,
+            subLineExternalRefNbr = subLineExternalRefNbr,
+            subLineInstalledSiteNbr = subLineInstalledSiteNbr,
+            subLineStartDate = subLineStartDate,
+            subLineEndDate = subLineEndDate,
+            subLineTerminationDate = subLineTerminationDate,
+            subLinePreviousCustomerNbr = subLinePreviousCustomerNbr,
+            subLinePreviousSiteNbr = subLinePreviousSiteNbr,
+            annualRate = annualRate,
+            softwareKeyId = softwareKeyId
+        )
+        return contractRecord
+    }
+
+    private fun isExistingCFSLine(contractRecord: ContractRecord): Boolean{
+        return assetServicesRawRepository.findByContractNbrAndContractModifierAndSublineNbr(
+            contractRecord.contractNbr!!, contractRecord.contractModifier!!, contractRecord.subLineNbr!!
+        ) != null
+    }
+
+    private fun getChanges(contractRecord: ContractRecord): String? {
+        val asr = assetServicesRawRepository.findByContractNbrAndContractModifierAndSublineNbr(
+            contractRecord.contractNbr!!, contractRecord.contractModifier!!, contractRecord.subLineNbr!!
+        )!!
+
+        // Contract Changes
+        val changes = StringBuilder("Changes: ")
+        if(asr.agreementId != contractRecord.ncrId){
+            changes.append("Header Agreement ID: ${asr.agreementId} -> ${contractRecord.ncrId} ")
+        }
+        if(asr.country != contractRecord.country){
+            changes.append("Header Country Code: ${asr.country} -> ${contractRecord.country} ")
+        }
+        if(asr.contractCategory != contractRecord.category){
+            changes.append("Header Contract Category: ${asr.contractCategory} -> ${contractRecord.category} ")
+        }
+        if(asr.headerStartDate != contractRecord.contractStartDate?.toLocalDateTime()?.toLocalDate()){
+            changes.append("Header Start Date: ${asr.headerStartDate} -> ${contractRecord.contractStartDate} ")
+        }
+        if(asr.headerEndDate != contractRecord.contractEndDate?.toLocalDateTime()?.toLocalDate()){
+            changes.append("Header End Date: ${asr.headerEndDate} -> ${contractRecord.contractEndDate} ")
+        }
+        val contractStatus = determineContractStatus(contractRecord.contractStatus!!)
+        if(asr.contractStatus != contractStatus){
+            changes.append("Header Status: ${asr.contractStatus} -> $contractStatus ")
+        }
+        if(asr.customerNbr != contractRecord.customerNbr){
+            changes.append("Header Customer Number: ${asr.customerNbr} -> ${contractRecord.customerNbr} ")
+        }
+
+        // Service/ Subline Changes
+        if(asr.serviceTerminationDate != contractRecord.serviceTerminationDate?.toLocalDateTime()?.toLocalDate()){
+            changes.append("Service Termination Date: ${asr.serviceTerminationDate} -> ${contractRecord.serviceTerminationDate} ")
+        }
+        if(asr.serviceLineNbr != contractRecord.serviceLineNbr){
+            changes.append("Service Line Number: ${asr.serviceLineNbr} -> ${contractRecord.serviceLineNbr} ")
+        }
+        if(asr.sublineServiceOrderId != contractRecord.subLineServiceOrderId){
+            changes.append("SubLine Service Order ID : ${asr.sublineServiceOrderId} -> ${contractRecord.subLineServiceOrderId} ")
+        }
+        val incomingServiceStatus = determineServiceStatus(
+            contractRecord.subLineStatus!!, contractRecord.subLineStartDate, contractRecord.subLineEndDate!!
+        )
+        if(asr.sublineStatus != incomingServiceStatus){
+            changes.append("SubLine Status: ${asr.sublineStatus} -> $incomingServiceStatus ")
+        }
+        if(asr.serialNbr != contractRecord.subLineSerialNbr){
+            changes.append("SubLine Serial Number: ${asr.sublineStatus} -> ${contractRecord.subLineSerialNbr} ")
+        }
+        if(asr.serialNbr != contractRecord.subLineSerialNbr){
+            changes.append("SubLine Serial Number: ${asr.sublineStatus} -> ${contractRecord.subLineSerialNbr} ")
+        }
+        if(asr.externalReferenceNumber != contractRecord.subLineExternalRefNbr){
+            changes.append("SubLine External Reference Number: ${asr.externalReferenceNumber} -> ${contractRecord.subLineExternalRefNbr} ")
+        }
+        if(asr.ncrSiteId != contractRecord.subLineInstalledSiteNbr){
+            changes.append("SubLine Installed at in IB: ${asr.ncrSiteId} -> ${contractRecord.subLineInstalledSiteNbr} ")
+        }
+        if(asr.subLineStartDate != contractRecord.subLineStartDate?.toLocalDateTime()?.toLocalDate()){
+            changes.append("SubLine Start Date: ${asr.subLineStartDate} -> ${contractRecord.subLineStartDate} ")
+        }
+        if(asr.subLineEndDate != contractRecord.subLineEndDate?.toLocalDateTime()?.toLocalDate()){
+            changes.append("SubLine End Date: ${asr.subLineEndDate} -> ${contractRecord.subLineEndDate} ")
+        }
+        if(asr.subLineTerminationDate != contractRecord.subLineTerminationDate?.toLocalDateTime()?.toLocalDate()){
+            changes.append("SubLine Termination Date: ${asr.subLineTerminationDate} -> ${contractRecord.subLineTerminationDate} ")
+        }
+        if(asr.prevCustomerNbr != contractRecord.subLinePreviousCustomerNbr){
+            changes.append("SubLine Prev Customer Number: ${asr.prevCustomerNbr} -> ${contractRecord.subLinePreviousCustomerNbr} ")
+        }
+        if(asr.prevSiteNbr != contractRecord.subLinePreviousSiteNbr){
+            changes.append("SubLine Prev Site Number: ${asr.prevSiteNbr} -> ${contractRecord.subLinePreviousSiteNbr} ")
+        }
+        if(asr.annualRate != contractRecord.annualRate){
+            changes.append("SubLine Unit Price: ${asr.annualRate} -> ${contractRecord.annualRate} ")
+        }
+        if(asr.softwareKey != contractRecord.softwareKeyId){
+            changes.append("SubLine Unit Price: ${asr.softwareKey} -> ${contractRecord.softwareKeyId} ")
+        }
+
+        return if(changes.equals("Changes: ")){
+            null
+        }else{
+            changes.toString()
+        }
     }
 
     private fun resolveContractCategory(contractCategory: String): ContractCategory {
@@ -355,7 +469,8 @@ open class McnExtractBulkImporter(
         contractAssets: MutableSet<ContractAssets>,
         contractEntitlements: MutableSet<Entitlement>,
         contract: Contract,
-        assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>>
+        assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>>,
+        assetItemInstances: MutableSet<String>,
     ) {
         logger.info("Start Persisting Contract")
         val ca = contractAssetsRepository.findContractAssetsByContractId(contract.id!!)
@@ -394,19 +509,22 @@ open class McnExtractBulkImporter(
             )), assetEntitlementsMap
         )
 
-        val assetItemInstances = assetEntitlementsMap.filter {
+        val activeItemInstances = assetEntitlementsMap.filter {
             val activeServices = it.value.filter { service -> service.serviceStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE }.count()
             activeServices > 0
         }.keys
 
+        val itemInstanceToProcess = assetItemInstances.intersect(activeItemInstances)
+
         if(assetItemInstances.isNotEmpty()) {
-            assetRepository.markScanProcessRequireByItemInstance(assetItemInstances.toList())
+            assetRepository.markScanProcessRequireByItemInstance(itemInstanceToProcess.toList())
         }
 
         //clean-up all the In-memory Details related to previous Contract
         contractAssets.clear()
         assetEntitlementsMap.clear()
         contractEntitlements.clear()
+        assetItemInstances.clear()
     }
 
     private fun validateRecord(contractRecord: ContractRecord): Boolean {

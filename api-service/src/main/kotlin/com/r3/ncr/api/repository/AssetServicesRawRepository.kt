@@ -16,17 +16,11 @@ interface AssetServicesRawRepository : JpaRepository<AssetServicesRaw, String?>,
     @Query("from AssetServicesRaw asr where asr.contractCategory = 'WARRANTY' and serviceStatus = 'ACTIVE' and itemInstance = :itemInstance")
     fun findWarrantyContractForAsset(itemInstance: String): List<AssetServicesRaw>
 
-    fun findByItemInstance(itemInstance: String): List<AssetServicesRaw>
-
     @Modifying
     @Transactional
     @Query("update AssetServicesRaw set isProcessed = :status")
     fun updateProcessedStatus(status: Boolean)
 
-    fun findByIsProcessed(isProcessed: Boolean): List<AssetServicesRaw>
+    fun findByContractNbrAndContractModifierAndSublineNbr(contractNbr: String, contractModifier: String, sublineNbr: String): AssetServicesRaw?
 
-    @Modifying
-    @Transactional
-    @Query("delete from AssetServicesRaw where isProcessed = false")
-    fun deleteUnprocessed()
 }
