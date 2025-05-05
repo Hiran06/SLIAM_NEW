@@ -105,6 +105,9 @@ data class AssetServicesRaw(
     @Column(name = "software_key")
     var softwareKey: String?,
 
+    @Column(name = "coverage_code")
+    var coverageCode: String?,
+
     @Column(name = "created_at")
     val createdAt: LocalDateTime,
 

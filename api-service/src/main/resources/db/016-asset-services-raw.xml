@@ -40,6 +40,7 @@
             <column name="PREV_CUSTOMER_NBR" type="VARCHAR2(50)" />
             <column name="PREV_SITE_NBR" type="VARCHAR2(20)" />
             <column name="SOFTWARE_KEY" type="VARCHAR2(50)" />
+            <column name="COVERAGE_CODE" type="VARCHAR2(20)" />
 
             <column name="CREATED_AT" type="TIMESTAMP">
                 <constraints nullable="false"/>

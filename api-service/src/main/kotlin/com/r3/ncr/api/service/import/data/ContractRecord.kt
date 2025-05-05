@@ -44,6 +44,7 @@ data class ContractRecord(
     val subLinePreviousSiteNbr: String? = null,
     val annualRate: String? = null,
     val softwareKeyId: String? = null,
+    val coverageCode: String? = null,
 
     val assets: List<String> = emptyList(),
     val services: List<String> = emptyList()
@@ -139,6 +140,7 @@ fun ContractRecord.toAssetServicesRawModel(
         prevCustomerNbr = subLinePreviousCustomerNbr,
         prevSiteNbr = subLinePreviousSiteNbr,
         softwareKey = softwareKeyId,
+        coverageCode = coverageCode,
         annualRate = annualRate,
         createdAt = createdAt ?: LocalDateTime.now(),
         updatedAt = LocalDateTime.now(),
