@@ -1,12 +1,14 @@
 package com.r3.ncr.api.service.import.data
 
 import com.r3.ncr.api.extensions.toAssetClass
+import com.r3.ncr.api.extensions.toDate
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import net.corda.core.context.Actor
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 data class ContractRecord(
@@ -115,25 +117,25 @@ fun ContractRecord.toAssetServicesRawModel(
         contractCategory = category,
         contractNbr = contractNbr,
         contractModifier = contractModifier,
-        headerStartDate = contractStartDate?.toLocalDateTime()?.toLocalDate(),
-        headerEndDate = contractEndDate?.toLocalDateTime()?.toLocalDate(),
+        headerStartDate = contractStartDate?.toDate(),
+        headerEndDate = contractEndDate?.toDate(),
         contractStatus = contractStatus,
         customerNbr = customerNbr,
-        serviceTerminationDate = serviceTerminationDate?.toLocalDateTime()?.toLocalDate(),
+        serviceTerminationDate = serviceTerminationDate?.toDate(),
         serviceLineNbr = serviceLineNbr,
         serviceNbr = serviceNbr,
         serviceStatus = serviceStatus,
         sublineServiceOrderId = subLineServiceOrderId,
         sublineNbr = subLineNbr,
-        productId = subLineProductId!!,
+        productId = subLineProductId,
         sublineStatus = sublineStatus,
         serialNbr = subLineSerialNbr,
         itemInstance = subLineItemInstanceNbr,
         externalReferenceNumber = subLineExternalRefNbr,
         ncrSiteId = subLineInstalledSiteNbr,
-        subLineStartDate = subLineStartDate?.toLocalDateTime()?.toLocalDate(),
-        subLineEndDate = subLineEndDate?.toLocalDateTime()?.toLocalDate(),
-        subLineTerminationDate = subLineTerminationDate?.toLocalDateTime()?.toLocalDate(),
+        subLineStartDate = subLineStartDate?.toDate(),
+        subLineEndDate = subLineEndDate?.toDate(),
+        subLineTerminationDate = subLineTerminationDate?.toDate(),
         prevCustomerNbr = subLinePreviousCustomerNbr,
         prevSiteNbr = subLinePreviousSiteNbr,
         softwareKey = softwareKeyId,

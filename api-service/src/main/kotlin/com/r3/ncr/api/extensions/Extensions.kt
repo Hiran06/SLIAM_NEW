@@ -97,3 +97,11 @@ fun LocalDate.isBeforeOrEqual(date: LocalDate): Boolean {
 fun LocalDate.isAfterOrEqual(date: LocalDate): Boolean {
     return this.isAfter(date) || this.isEqual(date)
 }
+
+fun String.toDate(): LocalDate?{
+    return if(this.isNotBlank()){
+        this.toLocalDateTime().toLocalDate()
+    }else{
+        null
+    }
+}

@@ -24,5 +24,3 @@ open class RecordValidationFailedException(message: String? = null, cause: Throw
 open class InvalidUserRoleException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
 
 open class GeoTagMissingException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
-
-open class DuplicateCFSLineException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)

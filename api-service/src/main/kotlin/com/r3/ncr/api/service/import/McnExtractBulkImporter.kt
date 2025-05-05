@@ -2,7 +2,6 @@ package com.r3.ncr.api.service.import
 
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
-import com.r3.ncr.api.exception.DuplicateCFSLineException
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
@@ -71,6 +70,7 @@ open class McnExtractBulkImporter(
         val assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>> = HashMap()
         val assetsProcessed: MutableSet<String> = mutableSetOf()
         val assetItemInstances: MutableSet<String> = mutableSetOf()
+        var uploadedContractStatus: ContractStatus? = null
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -90,7 +90,6 @@ open class McnExtractBulkImporter(
                                 val contractRecord = createContractRecord(csvRecord)
 
                                 currentContractIdentifier = "${contractRecord.contractNbr}-${contractRecord.contractModifier}"
-                                var uploadedContractStatus: ContractStatus? = null
                                 if (validateRecord(contractRecord)) {
                                     if (previousContractIdentifier == null || previousContractIdentifier != currentContractIdentifier) {
                                         if (previousContractIdentifier != null) {
@@ -119,14 +118,14 @@ open class McnExtractBulkImporter(
                                         contract = contractRepository.findByContractNbrAndContractModifier(
                                             contractRecord.contractNbr!!, contractRecord.contractModifier!!
                                         )?.copy(
-                                            status = uploadedContractStatus,
+                                            status = uploadedContractStatus!!,
                                             fileId = fileId,
                                             recent = true,
                                             updatedBy = modifiedBy,
                                             updatedAt = LocalDateTime.now()
                                         ) ?: contractRecord.toModel(
                                             id = UUID.randomUUID().toString(),
-                                            status = uploadedContractStatus,
+                                            status = uploadedContractStatus!!,
                                             createdBy = modifiedBy,
                                             customer = customer,
                                             fileId = fileId
@@ -156,16 +155,17 @@ open class McnExtractBulkImporter(
                                     }
 
                                     // Store the contract and sub-line details required for the Mac Terminate Report
-                                    val assetServicesData = assetServicesRawRepository.findByItemInstanceAndServiceNbr(
-                                        contractRecord.subLineItemInstanceNbr!!,
-                                        contractRecord.serviceNbr!!
+                                    val assetServicesData = assetServicesRawRepository.findByContractNbrAndContractModifierAndSublineNbr(
+                                        contractRecord.contractNbr!!,
+                                        contractRecord.contractModifier!!,
+                                        contractRecord.subLineNbr!!
                                     )
 
                                     val entitlementStatus = determineServiceStatus(contractRecord.subLineStatus!!, contractRecord.subLineStartDate, contractRecord.subLineEndDate!!)
                                     logger.debug("subLineStatus: ${contractRecord.subLineStatus} subLineStartDate: ${contractRecord.subLineStartDate} subLineEndDate: ${contractRecord.subLineEndDate}")
                                     logger.debug("determined entitlementStatus is: {}", entitlementStatus)
 
-                                    var assetServicesRawData = if (assetServicesData != null) {
+                                    val assetServicesRawData = if (assetServicesData != null) {
                                         contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr, serviceStatus = entitlementStatus,
                                             isProcessed = true, annualRate = contractRecord.annualRate, contractStatus = uploadedContractStatus!!, sublineStatus = entitlementStatus)
                                     } else {
@@ -373,10 +373,10 @@ open class McnExtractBulkImporter(
         if(asr.contractCategory != contractRecord.category){
             changes.append("Header Contract Category: ${asr.contractCategory} -> ${contractRecord.category} ")
         }
-        if(asr.headerStartDate != contractRecord.contractStartDate?.toLocalDateTime()?.toLocalDate()){
+        if(asr.headerStartDate != contractRecord.contractStartDate?.toDate()){
             changes.append("Header Start Date: ${asr.headerStartDate} -> ${contractRecord.contractStartDate} ")
         }
-        if(asr.headerEndDate != contractRecord.contractEndDate?.toLocalDateTime()?.toLocalDate()){
+        if(asr.headerEndDate != contractRecord.contractEndDate?.toDate()){
             changes.append("Header End Date: ${asr.headerEndDate} -> ${contractRecord.contractEndDate} ")
         }
         val contractStatus = determineContractStatus(contractRecord.contractStatus!!)
@@ -388,7 +388,7 @@ open class McnExtractBulkImporter(
         }
 
         // Service/ Subline Changes
-        if(asr.serviceTerminationDate != contractRecord.serviceTerminationDate?.toLocalDateTime()?.toLocalDate()){
+        if(asr.serviceTerminationDate != contractRecord.serviceTerminationDate?.toDate()){
             changes.append("Service Termination Date: ${asr.serviceTerminationDate} -> ${contractRecord.serviceTerminationDate} ")
         }
         if(asr.serviceLineNbr != contractRecord.serviceLineNbr){
@@ -415,13 +415,13 @@ open class McnExtractBulkImporter(
         if(asr.ncrSiteId != contractRecord.subLineInstalledSiteNbr){
             changes.append("SubLine Installed at in IB: ${asr.ncrSiteId} -> ${contractRecord.subLineInstalledSiteNbr} ")
         }
-        if(asr.subLineStartDate != contractRecord.subLineStartDate?.toLocalDateTime()?.toLocalDate()){
+        if(asr.subLineStartDate != contractRecord.subLineStartDate?.toDate()){
             changes.append("SubLine Start Date: ${asr.subLineStartDate} -> ${contractRecord.subLineStartDate} ")
         }
-        if(asr.subLineEndDate != contractRecord.subLineEndDate?.toLocalDateTime()?.toLocalDate()){
+        if(asr.subLineEndDate != contractRecord.subLineEndDate?.toDate()){
             changes.append("SubLine End Date: ${asr.subLineEndDate} -> ${contractRecord.subLineEndDate} ")
         }
-        if(asr.subLineTerminationDate != contractRecord.subLineTerminationDate?.toLocalDateTime()?.toLocalDate()){
+        if(asr.subLineTerminationDate != contractRecord.subLineTerminationDate?.toDate()){
             changes.append("SubLine Termination Date: ${asr.subLineTerminationDate} -> ${contractRecord.subLineTerminationDate} ")
         }
         if(asr.prevCustomerNbr != contractRecord.subLinePreviousCustomerNbr){
@@ -437,7 +437,7 @@ open class McnExtractBulkImporter(
             changes.append("SubLine Unit Price: ${asr.softwareKey} -> ${contractRecord.softwareKeyId} ")
         }
 
-        return if(changes.equals("Changes: ")){
+        return if(changes.toString().equals("Changes: ")){
             null
         }else{
             changes.toString()
