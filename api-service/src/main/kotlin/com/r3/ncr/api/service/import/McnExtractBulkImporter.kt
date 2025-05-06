@@ -474,17 +474,38 @@ open class McnExtractBulkImporter(
         assetItemInstances: MutableSet<String>,
     ) {
         logger.info("Start Persisting Contract")
-        val ca = contractAssetsRepository.findContractAssetsByContractId(contract.id!!)
-        logger.info("Fetched Contract Asset")
-        if (ca.isNotEmpty()) {
-            ca.forEach {
-                val a = assetRepository.getReferenceById(it.assetId!!)
-                contractAssets.add(
-                    it.copy(itemInstanceNbr = a.itemInstance)
-                )
+        val updatedContractAssets = mutableSetOf<ContractAssets>()
+        val existingContractAssets = contractAssetsRepository.findContractAssetsByContractId(contract.id!!).toMutableSet()
+        val assetIdItemInstanceMap = contractAssets.associateBy({it.assetId}, {it.itemInstanceNbr})
+        logger.info("Populate Contract Assets")
+        // Add existing contract assets and any new contract assets fetched from input csv
+        if(existingContractAssets.isNotEmpty()){
+            existingContractAssets.forEach {
+                if(assetIdItemInstanceMap.containsKey(it.assetId)){
+                    updatedContractAssets.add(it.copy(itemInstanceNbr = assetIdItemInstanceMap[it.assetId]))
+                }else{
+                    val a = assetRepository.getReferenceById(it.assetId!!)
+                    updatedContractAssets.add(it.copy(itemInstanceNbr = a.itemInstance))
+                }
             }
+
+            contractAssets.forEach { ca->
+                var found = false;
+                existingContractAssets.forEach { eca ->
+                    if(eca.assetId == ca.assetId){
+                        found = true;
+                    }
+                }
+                if(!found){
+                    updatedContractAssets.add(ca)
+                }
+            }
+        }else{
+            updatedContractAssets.addAll(contractAssets)
         }
-        logger.info("Populate Contract Asset")
+
+
+        logger.info("Populate Entitlements")
         val existingEntitlements = contract.entitlements
         if (existingEntitlements.isNotEmpty()) {
             contractEntitlements.forEach {
@@ -506,12 +527,13 @@ open class McnExtractBulkImporter(
 
         contractService.onLedgerContractCreateUpdate(
             listOf(contract.copy(
-                entitlements = updatedEntitlements, assets = contractAssets
+                entitlements = updatedEntitlements, assets = updatedContractAssets
             )), assetEntitlementsMap
         )
 
         val activeItemInstances = assetEntitlementsMap.filter {
-            val activeServices = it.value.filter { service -> service.serviceStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE }.count()
+            val activeServices =
+                it.value.count { service -> service.serviceStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE }
             activeServices > 0
         }.keys
 
