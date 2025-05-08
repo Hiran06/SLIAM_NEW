@@ -45,9 +45,10 @@ open class McnExtractBulkImporter(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     private enum class ExecutionStatus(val value: String) {
-        SUCCESS("Success"),
-        FAILED("Fail"),
-        SKIPPED("Skipped")
+        INSERTED("Record Accepted"),
+        UPDATE("Record Updated"),
+        FAILED("Record Fail"),
+        SKIPPED("Record Skipped")
     }
 
     private enum class MCNHeaders {
@@ -85,6 +86,7 @@ open class McnExtractBulkImporter(
                             if(isResetRequested) return null
 
                             var executionStatus = ExecutionStatus.FAILED
+                            var isUpdate = false
                             val executionSummary = StringBuilder()
                             try {
                                 val contractRecord = createContractRecord(csvRecord)
@@ -127,9 +129,14 @@ open class McnExtractBulkImporter(
                                     }
 
                                     if (isExistingCFSLine(contractRecord)) {
+                                        isUpdate = true
                                         val changes = getChanges(contractRecord)
-                                        if(changes!=null){
+                                        if(changes.first){
                                             assetItemInstances.add(contractRecord.subLineItemInstanceNbr!!)
+                                            executionStatus = ExecutionStatus.UPDATE
+                                            executionSummary.append(changes.second)
+                                        }else{
+                                            executionStatus = ExecutionStatus.SKIPPED
                                         }
                                     }else{
                                         assetItemInstances.add(contractRecord.subLineItemInstanceNbr!!)
@@ -229,7 +236,9 @@ open class McnExtractBulkImporter(
                                         )
                                     }
 
-                                    executionStatus = ExecutionStatus.SUCCESS
+                                    if(!isUpdate) {
+                                        executionStatus = ExecutionStatus.INSERTED
+                                    }
                                     successCount++
                                 }
                                 val totalCount = successCount + failedCount
@@ -245,6 +254,7 @@ open class McnExtractBulkImporter(
                                 }
                             }
                             catch (e: Exception) {
+                                executionStatus = ExecutionStatus.FAILED
                                 failedCount++
                                 executionSummary.append(
                                     "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
@@ -358,91 +368,61 @@ open class McnExtractBulkImporter(
         ) != null
     }
 
-    private fun getChanges(contractRecord: ContractRecord): String? {
+    private fun getChanges(contractRecord: ContractRecord): Pair<Boolean, String> {
+        var isUpdate = false;
         val asr = assetServicesRawRepository.findByContractNbrAndContractModifierAndSublineNbr(
             contractRecord.contractNbr!!, contractRecord.contractModifier!!, contractRecord.subLineNbr!!
         )!!
 
-        // Contract Changes
-        val changes = StringBuilder("Changes: ")
-        if(asr.agreementId != contractRecord.ncrId){
-            changes.append("Header Agreement ID: ${asr.agreementId} -> ${contractRecord.ncrId} ")
-        }
-        if(asr.country != contractRecord.country){
-            changes.append("Header Country Code: ${asr.country} -> ${contractRecord.country} ")
-        }
-        if(asr.contractCategory != contractRecord.category){
-            changes.append("Header Contract Category: ${asr.contractCategory} -> ${contractRecord.category} ")
-        }
-        if(asr.headerStartDate != contractRecord.contractStartDate?.toDate()){
-            changes.append("Header Start Date: ${asr.headerStartDate} -> ${contractRecord.contractStartDate} ")
-        }
-        if(asr.headerEndDate != contractRecord.contractEndDate?.toDate()){
-            changes.append("Header End Date: ${asr.headerEndDate} -> ${contractRecord.contractEndDate} ")
-        }
-        val contractStatus = determineContractStatus(contractRecord.contractStatus!!)
-        if(asr.contractStatus != contractStatus){
-            changes.append("Header Status: ${asr.contractStatus} -> $contractStatus ")
-        }
-        if(asr.customerNbr != contractRecord.customerNbr){
-            changes.append("Header Customer Number: ${asr.customerNbr} -> ${contractRecord.customerNbr} ")
+        if(asr.agreementId != contractRecord.ncrId || asr.country != contractRecord.country ||
+            asr.contractCategory != contractRecord.category || asr.headerStartDate != contractRecord.contractStartDate?.toDate() ||
+            asr.headerEndDate != contractRecord.contractEndDate?.toDate() || asr.customerNbr != contractRecord.customerNbr ||
+            asr.serviceLineNbr != contractRecord.serviceLineNbr || asr.sublineServiceOrderId != contractRecord.subLineServiceOrderId ||
+            asr.serialNbr != contractRecord.subLineSerialNbr || asr.externalReferenceNumber != contractRecord.subLineExternalRefNbr ||
+            asr.ncrSiteId != contractRecord.subLineInstalledSiteNbr || asr.prevCustomerNbr != contractRecord.subLinePreviousCustomerNbr ||
+            asr.prevSiteNbr != contractRecord.subLinePreviousSiteNbr || asr.softwareKey != contractRecord.softwareKeyId){
+            isUpdate = true
         }
 
-        // Service/ Subline Changes
+        val changes = StringBuilder("Line has been updated. ")
+        val contractStatus = determineContractStatus(contractRecord.contractStatus!!)
+        if(asr.contractStatus != contractStatus){
+            isUpdate = true
+            changes.append("Header Status: ${asr.contractStatus} -> $contractStatus ")
+        }
         if(asr.serviceTerminationDate != contractRecord.serviceTerminationDate?.toDate()){
+            isUpdate = true
             changes.append("Service Termination Date: ${asr.serviceTerminationDate} -> ${contractRecord.serviceTerminationDate} ")
-        }
-        if(asr.serviceLineNbr != contractRecord.serviceLineNbr){
-            changes.append("Service Line Number: ${asr.serviceLineNbr} -> ${contractRecord.serviceLineNbr} ")
-        }
-        if(asr.sublineServiceOrderId != contractRecord.subLineServiceOrderId){
-            changes.append("SubLine Service Order ID : ${asr.sublineServiceOrderId} -> ${contractRecord.subLineServiceOrderId} ")
         }
         val incomingServiceStatus = determineServiceStatus(
             contractRecord.subLineStatus!!, contractRecord.subLineStartDate, contractRecord.subLineEndDate!!
         )
         if(asr.sublineStatus != incomingServiceStatus){
+            isUpdate = true
             changes.append("SubLine Status: ${asr.sublineStatus} -> $incomingServiceStatus ")
         }
-        if(asr.serialNbr != contractRecord.subLineSerialNbr){
-            changes.append("SubLine Serial Number: ${asr.sublineStatus} -> ${contractRecord.subLineSerialNbr} ")
-        }
-        if(asr.serialNbr != contractRecord.subLineSerialNbr){
-            changes.append("SubLine Serial Number: ${asr.sublineStatus} -> ${contractRecord.subLineSerialNbr} ")
-        }
-        if(asr.externalReferenceNumber != contractRecord.subLineExternalRefNbr){
-            changes.append("SubLine External Reference Number: ${asr.externalReferenceNumber} -> ${contractRecord.subLineExternalRefNbr} ")
-        }
-        if(asr.ncrSiteId != contractRecord.subLineInstalledSiteNbr){
-            changes.append("SubLine Installed at in IB: ${asr.ncrSiteId} -> ${contractRecord.subLineInstalledSiteNbr} ")
-        }
         if(asr.subLineStartDate != contractRecord.subLineStartDate?.toDate()){
+            isUpdate = true
             changes.append("SubLine Start Date: ${asr.subLineStartDate} -> ${contractRecord.subLineStartDate} ")
         }
         if(asr.subLineEndDate != contractRecord.subLineEndDate?.toDate()){
+            isUpdate = true
             changes.append("SubLine End Date: ${asr.subLineEndDate} -> ${contractRecord.subLineEndDate} ")
         }
         if(asr.subLineTerminationDate != contractRecord.subLineTerminationDate?.toDate()){
+            isUpdate = true
             changes.append("SubLine Termination Date: ${asr.subLineTerminationDate} -> ${contractRecord.subLineTerminationDate} ")
         }
-        if(asr.prevCustomerNbr != contractRecord.subLinePreviousCustomerNbr){
-            changes.append("SubLine Prev Customer Number: ${asr.prevCustomerNbr} -> ${contractRecord.subLinePreviousCustomerNbr} ")
-        }
-        if(asr.prevSiteNbr != contractRecord.subLinePreviousSiteNbr){
-            changes.append("SubLine Prev Site Number: ${asr.prevSiteNbr} -> ${contractRecord.subLinePreviousSiteNbr} ")
-        }
+
         if(asr.annualRate != contractRecord.annualRate){
+            isUpdate = true
             changes.append("SubLine Unit Price: ${asr.annualRate} -> ${contractRecord.annualRate} ")
         }
-        if(asr.softwareKey != contractRecord.softwareKeyId){
-            changes.append("SubLine Unit Price: ${asr.softwareKey} -> ${contractRecord.softwareKeyId} ")
+        if(asr.coverageCode != contractRecord.coverageCode){
+            isUpdate = true
+            changes.append("Coverage Code: ${asr.coverageCode} -> ${contractRecord.coverageCode} ")
         }
-
-        return if(changes.toString().equals("Changes: ")){
-            null
-        }else{
-            changes.toString()
-        }
+        return Pair(isUpdate, changes.toString())
     }
 
     private fun resolveContractCategory(contractCategory: String): ContractCategory {
