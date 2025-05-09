@@ -355,7 +355,6 @@ open class AutomationRuleBase(
         // Exclude CFS + SLM services
         val nacCMAPServicesToBeAdded = mappedServices - servicesToBeExcluded.toSet()
         logger.info("nacCMAPServicesToBeAdded ..$nacCMAPServicesToBeAdded")
-        // TODO: Add SubLine number
         return nacCMAPServicesToBeAdded.mapTo(mutableSetOf()) { serviceNbr ->
             Entitlement(
                 serviceNbr = serviceNbr,

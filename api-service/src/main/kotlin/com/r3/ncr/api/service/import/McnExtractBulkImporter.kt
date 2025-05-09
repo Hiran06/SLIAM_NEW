@@ -41,6 +41,7 @@ open class McnExtractBulkImporter(
     private val assetRepository: AssetRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
     private val cachingService: CachingService,
+    private val coverageRepository: ServiceCoverageRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -72,6 +73,7 @@ open class McnExtractBulkImporter(
         val assetsProcessed: MutableSet<String> = mutableSetOf()
         val assetItemInstances: MutableSet<String> = mutableSetOf()
         var uploadedContractStatus: ContractStatus? = null
+        val coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -126,6 +128,9 @@ open class McnExtractBulkImporter(
                                         if (contract!!.customer!!.customerNbr != contractRecord.customerNbr) {
                                             throw DataIntegrityViolationException("Customer mismatch: Existing - New[${contract!!.customer!!.customerNbr} - ${contractRecord.customerNbr}] ")
                                         }
+                                    }
+                                    if((!contractRecord.coverageCode.isNullOrBlank()) && (!coverageSet.contains(contractRecord.coverageCode))){
+                                       executionSummary.append("Warning: Coverage Code ${contractRecord.coverageCode} does not exist")
                                     }
 
                                     if (isExistingCFSLine(contractRecord)) {

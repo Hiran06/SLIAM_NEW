@@ -462,7 +462,6 @@ class AssetAuditServiceImpl(
                             populateContractMap(it)
                         }
                     }
-                    // TODO: Add SubLine number
                     Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true)
                 }.toMutableSet()
 
@@ -686,7 +685,6 @@ class AssetAuditServiceImpl(
                         endDate = LocalDate.now().plusYears(1)
                     )
                 )
-                // TODO: Add SubLine number
                 contractMap[identifier] = newContract.copy(assets = updatedAssetList, assetUpdated = true)
                 entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true))
             }
