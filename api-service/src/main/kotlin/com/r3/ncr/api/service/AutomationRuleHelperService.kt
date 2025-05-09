@@ -234,7 +234,6 @@ class AutomationRuleHelperServiceImpl(
                     populateContractMap(contract)
                 }
             }
-            // TODO: Add SubLine number
             Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true)
         }
 
