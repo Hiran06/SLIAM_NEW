@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
+      integrity="sha256-kLaT2GOSpHechhsozzB+flnD+zUyjE2LlfWPgU04xyI="
+      crossorigin=""
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta
+      name="description"
+      content="NCR Atleos - Digital Banking, POS Systems, Payment Solutions"
+    />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <title>NCR Atleos - Digital Banking, POS Systems, Payment Solutions</title>
+    <script>
+      window.ENV = {
+        VITE_APP_REDIRECT_URI: "__VITE_APP_REDIRECT_URI__",
+        VITE_APP_API_URL: "__VITE_APP_API_URL__",
+        /* VITE_APP_KEYCLOAK_URL: "__VITE_APP_KEYCLOAK_URL__",
+        VITE_APP_KEYCLOAK_REALM: "__VITE_APP_KEYCLOAK_REALM__",
+        VITE_APP_KEYCLOAK_CLIENTID: "__VITE_APP_KEYCLOAK_CLIENTID__" */
+      };
+    </script>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+      <script type="module" src="/src/index.tsx"></script>
+      <script
+        src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"
+        integrity="sha256-WBkoXOwTeyKclOHuWtc+i2uENFpDZ9YPdf5Hf+D7ewM="
+        crossorigin=""
+      ></script>
+  </body>
+</html>

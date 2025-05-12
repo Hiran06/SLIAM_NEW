@@ -86,7 +86,6 @@ const Login = () => {
       sessionStorage.setItem('customer', customerId);
       sessionStorage.getItem('lastLocation');
 
-      notification.close('token-expired');
       setUsername('');
       setPassword('');
       navigate('/ncr/asset-list');

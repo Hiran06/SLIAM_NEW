@@ -193,95 +193,101 @@ const Uploader = ({
         expandIconPosition="end"
         activeKey={activeTab}
         className="sliamuploader-collapse"
-      >
-        {tabs.map(({ title, fileType }, i) => {
+        items={tabs.map(({ title, fileType }, i) => {
           const id = String(i + 1);
           const fileSummary = lastUploadedFileSummary(fileType, latestUploads);
           const fileRecord = latestUploads?.find(
             (lp: LogType) => lp.fileType === fileType
           ) as LogType;
-          return (
-            <Collapse.Panel
-              collapsible={currentStep === i ? 'header' : 'disabled'}
-              header={
-                <div className="flex justify-start space-x-2">
-                  <CollapsibleHeader
-                    activeTab={activeTab[0]}
-                    id={id}
-                    inProgress={inProgress}
-                    uploadSuccess={uploadSuccess}
-                  />
-
-                  <div className="flex flex-col self-center">
-                    <span className="self-start">{title}</span>
-                    <div className="self-start text-xs flex space-x-1">
-                      {!fileSummary.summaryFile && !fileSummary.uploadedAt && (
-                        <span className="text-black/25">No file uploaded</span>
-                      )}
-                      {fileSummary.summaryFile && fileSummary.uploadedAt && (
-                        <>
-                          {currentStep === i && (
-                            <>
-                              <Button
-                                type="link"
-                                className="self-center text-xs p-0"
-                                disabled={currentStep !== i}
-                                onClick={() =>
-                                  handleDownloadSummaryFile(
-                                    fileRecord,
-                                    fileSummary.summaryFile as string
-                                  )
-                                }
-                              >
-                                Download
-                              </Button>
-                              <span
-                                className={`rounded-full ${
-                                  currentStep === i
-                                    ? `bg-ncr-brand-dark-teal`
-                                    : `bg-black/25`
-                                }  h-1 w-1 self-center`}
-                              >
-                                &nbsp;
-                              </span>
-                            </>
-                          )}
-                          <span
-                            className={`self-center ${
-                              currentStep === i
-                                ? `text-ncr-brand-dark-teal`
-                                : `text-black/25`
-                            }`}
-                          >
-                            Last Uploaded: {convertDate(fileSummary.uploadedAt)}
-                          </span>
-                        </>
-                      )}
-                    </div>
+          return {
+            key: id,
+            label: (
+              <div className="flex justify-start space-x-2">
+                <CollapsibleHeader
+                  activeTab={activeTab[0]}
+                  id={id}
+                  inProgress={inProgress}
+                  uploadSuccess={uploadSuccess}
+                />
+                <div className="flex flex-col self-center">
+                  <span
+                    className={`self-start ${
+                      currentStep !== i && `text-black/25`
+                    }`}
+                  >
+                    {title}
+                  </span>
+                  <div className="self-start text-xs flex space-x-1">
+                    {!fileSummary.summaryFile && !fileSummary.uploadedAt && (
+                      <span className="text-black/25">No file uploaded</span>
+                    )}
+                    {fileSummary.summaryFile && fileSummary.uploadedAt && (
+                      <>
+                        {currentStep === i && (
+                          <>
+                            <Button
+                              type="link"
+                              color="primary"
+                              className="self-center text-xs p-0"
+                              disabled={currentStep !== i}
+                              onClick={() =>
+                                handleDownloadSummaryFile(
+                                  fileRecord,
+                                  fileSummary.summaryFile as string
+                                )
+                              }
+                            >
+                              Download
+                            </Button>
+                            <span
+                              className={`rounded-full ${
+                                currentStep === i
+                                  ? `bg-ncr-brand-dark-teal`
+                                  : `bg-black/25`
+                              }  h-1 w-1 self-center`}
+                            >
+                              &nbsp;
+                            </span>
+                          </>
+                        )}
+                        <span
+                          className={`self-center ${
+                            currentStep === i
+                              ? `text-ncr-brand-dark-teal`
+                              : `text-black/25`
+                          }`}
+                        >
+                          Last Uploaded: {convertDate(fileSummary.uploadedAt)}
+                        </span>
+                      </>
+                    )}
                   </div>
                 </div>
-              }
-              key={id}
-            >
-              {dragable}
-              <Checkbox
-                className="mt-3"
-                disabled={!enableCustomerMapServiceCheckbox()}
-                style={{
-                  display:
-                    currentStep === 3 && fileSummary.summaryFile
-                      ? 'flex'
-                      : 'none',
-                }}
-                checked={cmapCheckbox}
-                onChange={(e) => setCmapCheckbox(e.target.checked)}
-              >
-                Please note checking the box will be considered full refresh
-              </Checkbox>
-            </Collapse.Panel>
-          );
+              </div>
+            ),
+            showArrow: false,
+            children: (
+              <>
+                {dragable}
+                <Checkbox
+                  className="mt-3"
+                  disabled={!enableCustomerMapServiceCheckbox()}
+                  style={{
+                    display:
+                      currentStep === 3 && fileSummary.summaryFile
+                        ? 'flex'
+                        : 'none',
+                  }}
+                  checked={cmapCheckbox}
+                  onChange={(e) => setCmapCheckbox(e.target.checked)}
+                >
+                  Please note checking the box will be considered full refresh
+                </Checkbox>
+              </>
+            ),
+          };
         })}
-      </Collapse>
+      />
       <br />
       <div
         className={`flex ${

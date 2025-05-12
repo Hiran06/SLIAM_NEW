@@ -15,6 +15,7 @@ import {
   Alert,
 } from 'antd';
 import { ColumnsType } from 'antd/es/table';
+import TextArea from 'antd/lib/input/TextArea';
 import { CSVLink } from 'react-csv';
 
 import { CustomerRole } from '../../../auth/AuthProvider';
@@ -421,7 +422,14 @@ const NCRAssetList = () => {
       );
     }
     if (updatedServiceTag && !updatedSiteName) {
-      return <p>Update the Service Tag for this asset?</p>;
+      return (
+        <div className="flex flex-col space-y-1">
+          <p>Update the Service Tag for this asset?</p>
+          <p>
+            Service Tag is already in use by Serial Number <b>30-49761331</b>
+          </p>
+        </div>
+      );
     }
     if (!updatedServiceTag && updatedSiteName) {
       return <p>Update the Site Name for all assets with the same Site ID?</p>;
@@ -502,7 +510,9 @@ const NCRAssetList = () => {
             pageSize,
             total: filteredData.length,
             pageSizeOptions: ['10', '20', '50', '100'],
-            showSizeChanger: true,
+            showSizeChanger: {
+              showSearch: false,
+            },
             hideOnSinglePage: false,
           }}
         />
@@ -528,6 +538,12 @@ const NCRAssetList = () => {
           onCancel={handleCancel}
         >
           {getModalMessage()}
+          <br />
+          <span className="font-semibold">Note:</span>
+          <TextArea
+            rows={4}
+            placeholder="Please add a note on changes added if required"
+          />
         </Modal>
         <p className="results-counter">Total: {filteredData.length} assets</p>
       </Card>

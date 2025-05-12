@@ -175,17 +175,6 @@ const ClientAssets = () => {
       {/* eslint-disable-next-line no-restricted-globals */}
       <Col span={24}>
         <>
-          <Col span={24}>
-            <div className="cta-toolbar">
-              <Button
-                type="primary"
-                onClick={() => setAddNewAssetOpen(!addNewAssetOpen)}
-                hidden
-              >
-                Create New Asset
-              </Button>
-            </div>
-          </Col>
           {auth.roles.includes('ncr-admin') ? (
             <NCRAssetTable
               tableAction={getSingleAssetView}
@@ -204,7 +193,7 @@ const ClientAssets = () => {
       <Drawer
         title="Create New Asset"
         placement="right"
-        destroyOnClose
+        destroyOnHidden
         closable
         onClose={() => setAddNewAssetOpen(!addNewAssetOpen)}
         size="large"

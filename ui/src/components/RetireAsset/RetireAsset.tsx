@@ -63,17 +63,6 @@ const RetireAsset: React.FC<RetireAssetProps> = ({
         >
           Cancel
         </Button>,
-        <Button
-          key="submit"
-          type="primary"
-          size="large"
-          danger
-          loading={setRetireAsset.isLoading}
-          onClick={() => setRetireAsset.mutate(singleAsset.id)}
-          hidden
-        >
-          Retire Asset
-        </Button>,
       ]}
     >
       <div>

@@ -145,7 +145,9 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
       formData.append('file', options.file);
       axiosPrivate({
         method: 'POST',
-        url: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}`,
+        url: `${
+          import.meta.env.VITE_APP_API_URL
+        }impex/import/${uploadFileType}`,
         data: formData,
       })
         .then((res) => {
@@ -564,7 +566,9 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
                 current: page + 1,
                 total: Number(recentUploads?.headers['x-total-count']),
                 pageSizeOptions: ['10', '20', '50', '100'],
-                showSizeChanger: true,
+                showSizeChanger: {
+                  showSearch: false,
+                },
               }}
             />
           </Card>

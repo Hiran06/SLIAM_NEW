@@ -1,4 +1,3 @@
-/* eslint-disable jest/no-conditional-expect */
 /* eslint-disable import/no-extraneous-dependencies */
 import React from 'react';
 

@@ -1,8 +1,7 @@
 {
   "env": {
     "browser": true,
-    "es2021": true,
-    "jest": true
+    "es2021": true
   },
   "extends": [
     "airbnb",
@@ -11,7 +10,6 @@
     "plugin:react/recommended",
     "plugin:import/typescript",
     "plugin:@typescript-eslint/recommended",
-    "plugin:jest/recommended",
     "plugin:import/warnings",
     "plugin:jsx-a11y/recommended",
     "plugin:prettier/recommended"
@@ -24,12 +22,23 @@
     "ecmaVersion": "latest",
     "sourceType": "module"
   },
-  "plugins": ["react", "@typescript-eslint", "jest"],
+  "plugins": [
+    "react",
+    "@typescript-eslint"
+  ],
   "settings": {
     "import/resolver": {
       "node": {
-        "paths": ["src"],
-        "extensions": [".js", ".ts", ".d.ts", ".tsx", ".jsx"]
+        "paths": [
+          "src"
+        ],
+        "extensions": [
+          ".js",
+          ".ts",
+          ".d.ts",
+          ".tsx",
+          ".jsx"
+        ]
       }
     }
   },
@@ -37,7 +46,11 @@
     "import/order": [
       "error",
       {
-        "groups": ["builtin", "external", "internal"],
+        "groups": [
+          "builtin",
+          "external",
+          "internal"
+        ],
         "pathGroups": [
           {
             "pattern": "react",
@@ -45,7 +58,9 @@
             "position": "before"
           }
         ],
-        "pathGroupsExcludedImportTypes": ["react"],
+        "pathGroupsExcludedImportTypes": [
+          "react"
+        ],
         "newlines-between": "always",
         "alphabetize": {
           "order": "asc",
@@ -54,13 +69,18 @@
       }
     ],
     "import/no-cycle": "off",
-    "react/prop-types": [0, {}],
+    "react/prop-types": [
+      0,
+      {}
+    ],
     "no-shadow": "off",
     "@typescript-eslint/no-shadow": [
       "error",
       {
         "hoist": "all",
-        "allow": ["example"]
+        "allow": [
+          "example"
+        ]
       }
     ],
     "linebreak-style": "off",
@@ -91,7 +111,10 @@
       "error",
       {
         "required": {
-          "some": ["nesting", "id"]
+          "some": [
+            "nesting",
+            "id"
+          ]
         }
       }
     ],
@@ -99,12 +122,19 @@
       "error",
       {
         "required": {
-          "some": ["nesting", "id"]
+          "some": [
+            "nesting",
+            "id"
+          ]
         }
       }
     ],
-    "no-param-reassign": ["warn"],
-    "react/jsx-no-useless-fragment": ["off"],
+    "no-param-reassign": [
+      "warn"
+    ],
+    "react/jsx-no-useless-fragment": [
+      "off"
+    ],
     "no-unused-expressions": [
       "warn",
       {

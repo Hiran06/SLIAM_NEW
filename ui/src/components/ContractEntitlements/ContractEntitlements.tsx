@@ -170,7 +170,9 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                   defaultPageSize: 10,
                   total: Number(entitlementsHistory?.headers['x-total-count']),
                   pageSizeOptions: ['10', '20', '50', '100'],
-                  showSizeChanger: true,
+                  showSizeChanger: {
+                    showSearch: false,
+                  },
                   onChange: (pageList: any, pageSizeList: any) => {
                     setPage(pageList - 1);
                     setPageSize(pageSizeList);

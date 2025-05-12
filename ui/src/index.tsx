@@ -5,7 +5,7 @@ import ReactDOM from 'react-dom';
 import App from './App';
 import { AuthProvider } from './auth/AuthProvider';
 import reportWebVitals from './reportWebVitals';
-import 'antd/dist/antd.less';
+// import 'antd/dist/antd.less';
 import './index.scss';
 
 ReactDOM.render(

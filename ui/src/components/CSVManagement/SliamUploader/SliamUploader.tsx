@@ -175,7 +175,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       setUploadSuccess(null);
       axiosPrivate({
         method: 'POST',
-        url: `${process.env.REACT_APP_API_URL}impex/import/${uploadFileType}${
+        url: `${
+          import.meta.env.VITE_APP_API_URL
+        }impex/import/${uploadFileType}${
           uploadFileType === 'asset-class-service-mapping' && cmapCheckbox
             ? '?isFullUpload=true'
             : ''
@@ -338,7 +340,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       dataIndex: 'fileType',
       key: 'fileType',
       render: (_, { fileType }) => {
-        return sliamUploaderFileType(fileType);
+        return (
+          <span className="whitespace-nowrap">
+            {sliamUploaderFileType(fileType)}
+          </span>
+        );
       },
     },
     {
@@ -347,7 +353,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       key: 'uploadedAt',
       sortDirections: ['descend', 'ascend'],
       render: (time) => {
-        return convertDate(time);
+        return <span className="whitespace-nowrap">{convertDate(time)}</span>;
       },
       sorter: (a, b) =>
         convertDateToNumber(a.uploadedAt!) - convertDateToNumber(b.uploadedAt!),
@@ -375,7 +381,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             </Space>
           );
         }
-        return <>Not Currently Available</>;
+        return (
+          <span className="whitespace-nowrap">Not Currently Available</span>
+        );
       },
     },
   ];
@@ -545,23 +553,19 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               cmapCheckbox={cmapCheckbox}
               setCmapCheckbox={setCmapCheckbox}
               dragable={
-                <>
-                  <Dragger {...props} height={160} disabled={inProgress}>
-                    <p className="ant-upload-drag-icon !mb-3">
-                      <InboxOutlined />
-                    </p>
-                    <p className="ant-upload-text !text-sm">
-                      <span className="font-semibold">
-                        {uploadFileTypeTitle}
-                      </span>
-                      <br />
-                      Click or drag file to this area to upload
-                    </p>
-                    <p className="ant-upload-hint !text-sm">
-                      Support for a single upload.
-                    </p>
-                  </Dragger>
-                </>
+                <Dragger {...props} height={160} disabled={inProgress}>
+                  <p className="ant-upload-drag-icon !mb-3">
+                    <InboxOutlined />
+                  </p>
+                  <p className="ant-upload-text !text-sm">
+                    <span className="font-semibold">{uploadFileTypeTitle}</span>
+                    <br />
+                    Click or drag file to this area to upload
+                  </p>
+                  <p className="ant-upload-hint !text-sm">
+                    Support for a single upload.
+                  </p>
+                </Dragger>
               }
             />
             <br />
@@ -618,7 +622,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
                 pageSize,
                 total: Number(recentUploads?.headers['x-total-count']),
                 pageSizeOptions: ['5', '10', '20', '50', '100'],
-                showSizeChanger: true,
+                showSizeChanger: {
+                  showSearch: false,
+                },
               }}
             />
           </Card>

@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
 
 import { Button, Space } from 'antd';
-import ButtonGroup from 'antd/lib/button/button-group';
 
 type DataFiltersProps = {
   tableRefresh: () => void;
@@ -30,7 +29,7 @@ const DataFilters = ({
 
   return (
     <Space size="middle" align="baseline" className="w-fit flex justify-end">
-      <ButtonGroup>
+      <Space.Compact>
         <Button
           type={active ? 'primary' : 'dashed'}
           size="large"
@@ -48,7 +47,7 @@ const DataFilters = ({
         >
           Inactive
         </Button>
-      </ButtonGroup>
+      </Space.Compact>
     </Space>
   );
 };
