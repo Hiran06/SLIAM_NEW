@@ -226,16 +226,11 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
       }
     },
     onDrop(e) {
-      if (
-        e.dataTransfer.files[0].type ===
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-      ) {
-        openNotificationWithIcon(
-          'error',
-          'File upload failed',
-          'Only CSV files are allowed. Received file with extension: .xlsx'
+      const fileExtension = e.dataTransfer.files[0].name.split('.').pop();
+      if (e.dataTransfer.files[0].type !== 'text/csv') {
+        throw new Error(
+          `Only CSV files are allowed. Received file with extension: .${fileExtension}`
         );
-        e.preventDefault();
       }
     },
   };

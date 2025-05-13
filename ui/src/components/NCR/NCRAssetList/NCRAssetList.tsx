@@ -538,12 +538,12 @@ const NCRAssetList = () => {
           onCancel={handleCancel}
         >
           {getModalMessage()}
-          <br />
+          {/* <br />
           <span className="font-semibold">Note:</span>
           <TextArea
             rows={4}
             placeholder="Please add a note on changes added if required"
-          />
+          /> */}
         </Modal>
         <p className="results-counter">Total: {filteredData.length} assets</p>
       </Card>
