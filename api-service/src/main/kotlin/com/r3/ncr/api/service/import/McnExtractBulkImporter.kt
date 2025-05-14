@@ -130,7 +130,7 @@ open class McnExtractBulkImporter(
                                         }
                                     }
                                     if((!contractRecord.coverageCode.isNullOrBlank()) && (!coverageSet.contains(contractRecord.coverageCode))){
-                                       executionSummary.append("Warning: Coverage Code ${contractRecord.coverageCode} does not exist. A")
+                                       executionSummary.append("Warning: Coverage Code ${contractRecord.coverageCode} does not exist. ")
                                     }
 
                                     if (isExistingCFSLine(contractRecord)) {
