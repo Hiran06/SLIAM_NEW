@@ -50,6 +50,7 @@ interface ContractService {
     fun getContractFromOffLedgerById(contractId: String): Contract?
 
     fun listContract(paramMap: Map<String, String>, pageable: Pageable): Page<ContractDto>
+
     fun onLedgerContractCreateUpdate(
         contracts: List<Contract>, assetEntitlementsMap: Map<String, MutableSet<Entitlement>> = emptyMap()
     )

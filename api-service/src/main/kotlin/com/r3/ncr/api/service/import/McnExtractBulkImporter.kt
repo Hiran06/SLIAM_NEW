@@ -130,7 +130,7 @@ open class McnExtractBulkImporter(
                                         }
                                     }
                                     if((!contractRecord.coverageCode.isNullOrBlank()) && (!coverageSet.contains(contractRecord.coverageCode))){
-                                       executionSummary.append("Warning: Coverage Code ${contractRecord.coverageCode} does not exist")
+                                       executionSummary.append("Warning: Coverage Code ${contractRecord.coverageCode} does not exist. A")
                                     }
 
                                     if (isExistingCFSLine(contractRecord)) {
@@ -509,6 +509,9 @@ open class McnExtractBulkImporter(
         val updatedEntitlements = if (existingEntitlements.isNotEmpty()) {
             existingEntitlements
         } else contractEntitlements
+
+        val skippedItemInstances = assetEntitlementsMap.keys - assetItemInstances
+        skippedItemInstances.forEach { assetEntitlementsMap.remove(it) }
 
         contractService.onLedgerContractCreateUpdate(
             listOf(contract.copy(
