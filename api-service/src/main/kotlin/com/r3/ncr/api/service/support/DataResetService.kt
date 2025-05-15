@@ -1,6 +1,9 @@
 package com.r3.ncr.api.service.support
 
 import com.r3.ncr.api.repository.DateResetRepository
+import com.r3.ncr.api.service.import.AssetClassServiceMapBulkImporter
+import com.r3.ncr.api.service.import.BaseBulkImporter
+import com.r3.ncr.api.service.import.ServiceTypeBulkImporter
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.query.DataResetFlows
 import net.corda.client.rpc.CordaRPCConnection
@@ -12,8 +15,8 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.transaction.annotation.Transactional
 
 interface DataResetService {
-
     fun dataReset()
+    fun setActiveImporter(importer: BaseBulkImporter)
 }
 
 open class DataResetServiceImpl(
@@ -28,6 +31,7 @@ open class DataResetServiceImpl(
     companion object {
         val logger: Logger = LoggerFactory.getLogger(DataResetServiceImpl::class.java)
     }
+    private var activeImporter :BaseBulkImporter? = null
 
     private fun getNodeRpcConnection(isCustomerInitiated: Boolean = false): CordaRPCConnection {
         return if (isCustomerInitiated) {
@@ -46,6 +50,8 @@ open class DataResetServiceImpl(
     * Hence double spend scenario won't occur*/
     @Transactional
     override fun dataReset() {
+        // Step 0 : Terminate Active Import
+        activeImporter?.terminateImport()
         //Step 1
         var truncateTableNames = fetchTruncateTableNames()
         logger.info("List of Tables to Truncate :$truncateTableNames")
@@ -60,6 +66,10 @@ open class DataResetServiceImpl(
 
         //Step 3
         cachingService.purgeAllCache()
+    }
+
+    override fun setActiveImporter(importer: BaseBulkImporter) {
+        activeImporter = importer
     }
 
     private fun fetchTruncateTableNames(): String {
@@ -99,8 +109,12 @@ open class StubDataResetService(
         val logger: Logger = LoggerFactory.getLogger(DataResetServiceImpl::class.java)
     }
 
+    private var activeImporter :BaseBulkImporter? = null
+
     @Transactional
     override fun dataReset() {
+        // Step 0 : Terminate Active Import
+        activeImporter?.terminateImport()
         //Step 1
         var truncateTableNames = fetchTruncateTableNames()
         DataResetServiceImpl.logger.info("List of Tables to Truncate :$truncateTableNames")
@@ -111,6 +125,10 @@ open class StubDataResetService(
         }
         //Step 2
         cachingService.purgeAllCache()
+    }
+
+    override fun setActiveImporter(importer: BaseBulkImporter) {
+        activeImporter = importer
     }
 
     private fun fetchTruncateTableNames(): String {

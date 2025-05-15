@@ -12,6 +12,7 @@ import com.r3.ncr.api.model.enum.CoverageWeekDay
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.ServiceCoverageRepository
 import com.r3.ncr.api.service.import.ServiceCoverageBulkImporter.ServiceCoverageHeader.*
+import com.r3.ncr.api.service.support.DataResetService
 import net.corda.core.messaging.StateMachineUpdate
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
@@ -49,7 +50,7 @@ class ServiceCoverageBulkImporter(
 
     override fun processImportFile(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String,isFullUpload: Boolean
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         var successCount = 0
         var failedCount = 0
         var recordCount = 0
@@ -78,6 +79,8 @@ class ServiceCoverageBulkImporter(
                         CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
 
                         for (csvRecord in csvParser) {
+                            if(isResetRequested) return null
+
                             var executionStatus = 0
                             var executionSummary = "N/A"
                             var isUpdate = false

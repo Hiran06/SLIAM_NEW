@@ -28,7 +28,7 @@ class BulkImportEventListener(
         val persistImportFile = File(Paths.get(fileUploadLog.fileLocation!!, fileUploadLog.srcFile).toUri())
         val summaryFile = File(Paths.get(fileUploadLog.fileLocation, fileUploadLog.summaryFile).toUri())
 
-        val executionResponse: ImportExecutionResponse = importExportService.performImport(
+        val executionResponse: ImportExecutionResponse? = importExportService.performImport(
             fileUploadLog.uploadedBy,
             event.importFileType,
             persistImportFile,
@@ -39,9 +39,9 @@ class BulkImportEventListener(
         fileUploadLogService.updateProgressStatus(
             event.fileLogId,
             FileUploadStatus.Completed,
-            executionResponse.successCount,
-            executionResponse.failedCount,
-            executionResponse.executionTime,
+            executionResponse?.successCount?:0,
+            executionResponse?.failedCount?:0,
+            executionResponse?.executionTime?:0,
             summaryFile.inputStream().checkSum()
         )
     }

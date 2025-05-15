@@ -124,6 +124,7 @@ const SingleClientContract = () => {
       className="h-full"
       style={{ display: 'flex', flexWrap: 'wrap' }}
     >
+      {contextHolder}
       <Col xs={24} xl={4}>
         <Card id="ContractProps" title="Contract Information">
           {isLoading ? (

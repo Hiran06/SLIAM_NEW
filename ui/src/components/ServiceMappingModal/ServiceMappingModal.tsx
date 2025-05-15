@@ -6,7 +6,6 @@ import { useQuery } from 'react-query';
 
 import AssetService from '../../APIServices/AssetService';
 import { ServiceMappingType } from '../../models/ServiceMappingType';
-import SingleAsset from '../NCR/SingleAsset/SingleAsset';
 
 interface ServiceMappingModalProps {
   setMappingModal: (value: boolean) => void;
@@ -35,12 +34,10 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
   customerNbr,
   productId,
 }) => {
-  const {
-    data: serviceMapping,
-    isLoading: isLoadingServiceMapping,
-    refetch,
-  } = useQuery(['serviceMapping', customerNbr, assetClass, productId], () =>
-    AssetService.getAssetServiceMapping(assetClass, customerNbr!, productId!)
+  const { data: serviceMapping, isLoading: isLoadingServiceMapping } = useQuery(
+    ['serviceMapping', customerNbr, assetClass, productId],
+    () =>
+      AssetService.getAssetServiceMapping(assetClass, customerNbr!, productId!)
   );
 
   const columns: ColumnsType<ServiceMappingType> = [

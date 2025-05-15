@@ -45,7 +45,7 @@ class ServiceTypeBulkImporter(
         summaryFile: File,
         fileId: String,
         isFullUpload: Boolean
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         val recordCount = serviceTypeRepository.count()
 
         return if(recordCount == 0L){
@@ -57,7 +57,7 @@ class ServiceTypeBulkImporter(
 
     private fun processFreshImport(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
@@ -73,6 +73,9 @@ class ServiceTypeBulkImporter(
                 ).use { csvParser ->
                     CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                         for (csvRecord in csvParser) {
+                            // Terminate processing if data reset is requested
+                            if(isResetRequested) return null
+
                             var executionStatus = ExecutionStatus.FAILED
                             var executionSummary = "N/A"
 
@@ -146,7 +149,7 @@ class ServiceTypeBulkImporter(
 
     private fun processUpdateImport(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String
-    ): ImportExecutionResponse {
+    ): ImportExecutionResponse? {
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
@@ -165,6 +168,10 @@ class ServiceTypeBulkImporter(
                     ).use { csvParser ->
                         CSVPrinter(outBufferedWriter, CSVFormat.Builder.create().build()).use { csvPrinter ->
                             for (csvRecord in csvParser) {
+                                // Terminate processing if data reset is requested
+                                // Terminate processing if data reset is requested
+                                if(isResetRequested) return null
+
                                 var executionStatus = ExecutionStatus.FAILED
                                 var executionSummary = "N/A"
                                 var isNewRecord = false

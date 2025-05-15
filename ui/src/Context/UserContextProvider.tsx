@@ -1,6 +1,5 @@
 /* eslint-disable react-hooks/exhaustive-deps */
-import React from 'react';
-import {
+import React, {
   createContext,
   useContext,
   useEffect,
