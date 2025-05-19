@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.support
 
 import com.r3.ncr.api.repository.DateResetRepository
+import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.import.AssetClassServiceMapBulkImporter
 import com.r3.ncr.api.service.import.BaseBulkImporter
 import com.r3.ncr.api.service.import.ServiceTypeBulkImporter
@@ -25,6 +26,7 @@ open class DataResetServiceImpl(
     private val ncrRpcConnection: CordaRPCConnection,
     private val customerRpcConnection: CordaRPCConnection,
     private val cachingService: CachingService,
+    private val assetAuditService: AssetAuditService,
     @Value("\${onledger-truncate-tablenames}") private val onLedgerTruncateTableNames: String
 
 ) : DataResetService {
@@ -53,6 +55,7 @@ open class DataResetServiceImpl(
     override fun dataReset() {
         // Step 0 : Terminate Active Import
         activeImporter?.terminateImport()
+        assetAuditService.terminateAutomation();
         //Step 1
         var truncateTableNames = fetchTruncateTableNames()
         logger.info("List of Tables to Truncate :$truncateTableNames")
