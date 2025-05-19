@@ -185,16 +185,26 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         data: formData,
       })
         .then((res) => {
-          openNotificationWithIcon(
-            'success',
-            'File upload success',
-            `File ${options.file.name} uploaded successfully.`
-          );
           setUploadSuccess(true);
           setRequestId(res.data.logId);
           queryClient.invalidateQueries('recentUploads');
           queryClient.invalidateQueries('last-latest-uploads');
           setInProgress(false);
+          tableRefresh();
+          let additionalMessage = '';
+          if (
+            uploadFileType === 'mcn-data-extract' &&
+            latestUploads?.data.find(
+              (ll: LogType) => ll.fileType === 'service_contract'
+            )
+          ) {
+            additionalMessage = 'It will be consisdered as incremental load.';
+          }
+          openNotificationWithIcon(
+            'success',
+            'File upload success',
+            `File ${options.file.name} uploaded successfully. ${additionalMessage}`
+          );
         })
         .catch((err) => {
           setUploadSuccess(false);

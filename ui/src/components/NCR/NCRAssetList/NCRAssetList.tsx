@@ -425,9 +425,6 @@ const NCRAssetList = () => {
       return (
         <div className="flex flex-col space-y-1">
           <p>Update the Service Tag for this asset?</p>
-          <p>
-            Service Tag is already in use by Serial Number <b>30-49761331</b>
-          </p>
         </div>
       );
     }
