@@ -25,14 +25,10 @@ const MainHeader = () => {
   };
 
   useEffect(() => {
-    const user = sessionStorage.getItem('user');
-    if (user) {
-      const parsedUser = JSON.parse(user);
-      setPreferredUsername(parsedUser.preferred_username);
-    }
-    if (auth.roles?.includes('ncr-admin')) {
-      setAdmin(true);
-    }
+    setPreferredUsername(auth.username);
+    // if (auth.roles?.includes('ncr-admin')) {
+    setAdmin(true);
+    // }
   }, [auth]);
 
   const items: MenuProps['items'] = [

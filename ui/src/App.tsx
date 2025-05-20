@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { PublicClientApplication } from '@azure/msal-browser';
+import { MsalProvider } from '@azure/msal-react';
 import { ConfigProvider } from 'antd';
 import { QueryClient, QueryClientProvider } from 'react-query';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
@@ -13,6 +15,9 @@ import { ScrollToTop } from './components/ScrollToTop/ScrollToTop';
 import { ClientProvider } from './Context/ClientContextProvider';
 import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
 import * as ROUTES from './Routes/Routes';
+import { msalConfig } from './utils/authConfig';
+
+const msalInstance = new PublicClientApplication(msalConfig);
 
 const App = () => {
   const queryClient = new QueryClient({
@@ -28,73 +33,75 @@ const App = () => {
 
   return (
     <>
-      <ConfigProvider
-        theme={{
-          token: {
-            // Seed Token
-            colorPrimary: '#004E42',
-            colorLink: '#004E42',
-            fontFamily: 'Sora, sans-serif',
-            fontSize: 14,
-            colorLinkHover: '#004E42',
-          },
-        }}
-      >
-        <main>
-          <Router>
-            <QueryClientProvider client={queryClient}>
-              <ClientProvider>
-                <ScrollToTop />
-                <Routes>
-                  <Route path="/" element={<Login />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                  <Route path="/ncr" element={<DashboardNCR />}>
-                    {NCRRoutes.map((route) => {
-                      if (route.routeType === routeType.ncr)
-                        return (
-                          <Route
-                            key={routeType.ncr}
-                            path={route.path}
-                            element={route.element}
-                          />
-                        );
-                    })}
-                    {/* NESTED PROJECT ROUTES */}
-
-                    <Route
-                      path={ROUTES.CLIENT_PROFILE}
-                      element={<NCRClientDashboard />}
-                    >
+      <main>
+        <Router>
+          <MsalProvider instance={msalInstance}>
+            <ConfigProvider
+              theme={{
+                token: {
+                  // Seed Token
+                  colorPrimary: '#004E42',
+                  colorLink: '#004E42',
+                  fontFamily: 'Sora, sans-serif',
+                  fontSize: 14,
+                  colorLinkHover: '#004E42',
+                },
+              }}
+            >
+              <QueryClientProvider client={queryClient}>
+                <ClientProvider>
+                  <ScrollToTop />
+                  <Routes>
+                    <Route path="/" element={<Login />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                    <Route path="/ncr" element={<DashboardNCR />}>
                       {NCRRoutes.map((route) => {
-                        if (route.routeType === routeType.client)
+                        if (route.routeType === routeType.ncr)
                           return (
                             <Route
-                              key={routeType.client}
+                              key={routeType.ncr}
+                              path={route.path}
+                              element={route.element}
+                            />
+                          );
+                      })}
+                      {/* NESTED PROJECT ROUTES */}
+
+                      <Route
+                        path={ROUTES.CLIENT_PROFILE}
+                        element={<NCRClientDashboard />}
+                      >
+                        {NCRRoutes.map((route) => {
+                          if (route.routeType === routeType.client)
+                            return (
+                              <Route
+                                key={routeType.client}
+                                path={route.path}
+                                element={route.element}
+                              />
+                            );
+                        })}
+                      </Route>
+                    </Route>
+                    <Route path="/" element={<DashboardNCRClient />}>
+                      {NCRClientRoutes.map((route) => {
+                        if (route.routeType === routeType.ncrClient)
+                          return (
+                            <Route
+                              key={routeType.ncrClient}
                               path={route.path}
                               element={route.element}
                             />
                           );
                       })}
                     </Route>
-                  </Route>
-                  <Route path="/dashboard" element={<DashboardNCRClient />}>
-                    {NCRClientRoutes.map((route) => {
-                      if (route.routeType === routeType.ncrClient)
-                        return (
-                          <Route
-                            key={routeType.ncrClient}
-                            path={route.path}
-                            element={route.element}
-                          />
-                        );
-                    })}
-                  </Route>
-                </Routes>
-              </ClientProvider>
-            </QueryClientProvider>
-          </Router>
-        </main>
-      </ConfigProvider>
+                  </Routes>
+                </ClientProvider>
+              </QueryClientProvider>
+            </ConfigProvider>
+          </MsalProvider>
+        </Router>
+      </main>
     </>
   );
 };

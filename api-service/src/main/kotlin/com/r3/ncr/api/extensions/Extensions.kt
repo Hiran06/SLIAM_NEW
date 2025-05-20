@@ -7,6 +7,7 @@ import org.keycloak.KeycloakPrincipal
 import org.keycloak.adapters.springsecurity.token.KeycloakAuthenticationToken
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.util.DigestUtils
 import java.io.InputStream
 import java.security.Principal
@@ -24,9 +25,24 @@ fun Principal.getOrganisation(): String {
         ?: "unknown") as String
 }
 
+/*
 fun Principal.loginId(): String {
     return ((this as KeycloakAuthenticationToken).principal as KeycloakPrincipal<*>).keycloakSecurityContext.token?.preferredUsername
         ?: this.name
+}
+*/
+
+fun Principal.loginId(): String {
+    return when (this) {
+        is JwtAuthenticationToken -> {
+            this.token.getClaimAsString("name") ?: this.name
+        }
+        is KeycloakAuthenticationToken -> {
+            val principal = this.principal as KeycloakPrincipal<*>
+            principal.keycloakSecurityContext.token?.preferredUsername ?: this.name
+        }
+        else -> this.name
+    }
 }
 
 fun isCustomerUser(): Boolean {

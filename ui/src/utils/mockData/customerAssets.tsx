@@ -60,7 +60,7 @@ const parseCSV = async (customerRole: CustomerRole): Promise<AssetType[]> => {
         complete: (result) => {
           const customerAssets: AssetType[] = result.data
             .filter((asset: any) =>
-              customerRole === 'ncr-customer'
+              customerRole === CustomerRole.customer
                 ? !!asset.customerNbr
                 : asset.customerNbr === getMatchingCustomerNbr(customerRole)
             )

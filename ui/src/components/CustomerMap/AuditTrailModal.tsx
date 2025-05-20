@@ -166,7 +166,7 @@ const AuditTrailModal = ({
       open={auditTrail}
       onCancel={() => setAuditTrail(false)}
       afterClose={() => clearFilters()}
-      destroyOnClose
+      destroyOnHidden
       width="90%"
       footer={[
         <Button key="back" size="large" onClick={() => setAuditTrail(false)}>

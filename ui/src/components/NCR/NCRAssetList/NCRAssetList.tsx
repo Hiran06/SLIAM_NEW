@@ -68,8 +68,8 @@ const NCRAssetList = () => {
   const [editingAsset, setEditingAsset] = useState<{ id: string } | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
-  const user = sessionStorage.getItem('user');
-  const parsedUser = JSON.parse(user!);
+  const auth = sessionStorage.getItem('auth');
+  const parsedUser = JSON.parse(auth!);
 
   const getCustomerName = (preferredUsername: string) => {
     switch (preferredUsername) {
@@ -105,10 +105,10 @@ const NCRAssetList = () => {
   };
 
   useEffect(() => {
-    if (parsedUser.preferred_username) {
+    if (parsedUser.username) {
       const fetchData = async () => {
         try {
-          const data = await parseCSV(parsedUser.preferred_username);
+          const data = await parseCSV(parsedUser.username);
           setInitialCustomerData(data);
           setFilteredData(data);
         } catch (error) {
@@ -442,9 +442,7 @@ const NCRAssetList = () => {
       />
 
       <Card
-        title={AssetListCardTitle(
-          getCustomerName(parsedUser.preferred_username)
-        )}
+        title={AssetListCardTitle(getCustomerName(parsedUser.username))}
         className="h-full asset-list-card"
       >
         <div>

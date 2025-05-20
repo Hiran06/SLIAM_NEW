@@ -1,16 +1,14 @@
 import React, { useEffect, useState } from 'react';
 
+import { useIsAuthenticated } from '@azure/msal-react';
 import { Spin } from 'antd';
 
-import useAuth from '../hooks/useAuth';
-import useLogout from '../hooks/useLogout';
 import useRefreshToken from '../hooks/useRefreshToken';
 
 const PersistLogin = ({ children }: any) => {
   const [isLoading, setIsLoading] = useState(true);
+  const isAuthenticated = useIsAuthenticated();
   const refresh = useRefreshToken();
-  const { auth } = useAuth();
-  const logout = useLogout();
 
   useEffect(() => {
     let isMounted = true;
@@ -23,12 +21,16 @@ const PersistLogin = ({ children }: any) => {
       }
     };
 
-    !auth?.accessToken ? verifyRefreshToken() : setIsLoading(false);
+    if (!isAuthenticated) {
+      verifyRefreshToken();
+    } else {
+      setIsLoading(false);
+    }
 
     return () => {
       isMounted = false;
     };
-  }, [auth?.accessToken, refresh, logout]);
+  }, [isAuthenticated, refresh]);
 
   return (
     <>

@@ -1,4 +1,4 @@
-import React, { createContext, useMemo, useState } from 'react';
+import React, { createContext, useEffect, useMemo, useState } from 'react';
 
 // TODO: move this to more appropriate place
 export enum UserRole {
@@ -7,20 +7,20 @@ export enum UserRole {
 }
 
 export enum CustomerRole {
-  cadenceUser = 'cadence-user',
-  valleyNationalBankUser = 'valleynationalbank-user',
-  gecuUser = 'gecu-user',
-  customer = 'ncr-customer',
-  dollarbankUser = 'dollarbank-user',
-  eslUser = 'esl-user',
-  eastwestbankUser = 'eastwestbank-user',
-  plainscapitalUser = 'plainscapital-user',
-  santanderUser = 'santander-user',
-  deltaUser = 'delta-user',
-  becuUser = 'becu-user',
-  arvestUser = 'arvest-user',
-  empeopleUser = 'empeople-user',
-  southcarolinaUser = 'southcarolina-user',
+  cadenceUser = 'cadence-user@r3ncrorg.onmicrosoft.com',
+  valleyNationalBankUser = 'valleynationalbank-user@r3ncrorg.onmicrosoft.com',
+  gecuUser = 'gecu-user@r3ncrorg.onmicrosoft.com',
+  customer = 'ncr-customer@r3ncrorg.onmicrosoft.com',
+  dollarbankUser = 'dollarbank-user@r3ncrorg.onmicrosoft.com',
+  eslUser = 'esl-user@r3ncrorg.onmicrosoft.com',
+  eastwestbankUser = 'eastwestbank-user@r3ncrorg.onmicrosoft.com',
+  plainscapitalUser = 'plainscapital-user@r3ncrorg.onmicrosoft.com',
+  santanderUser = 'santander-user@r3ncrorg.onmicrosoft.com',
+  deltaUser = 'delta-user@r3ncrorg.onmicrosoft.com',
+  becuUser = 'becu-user@r3ncrorg.onmicrosoft.com',
+  arvestUser = 'arvest-user@r3ncrorg.onmicrosoft.com',
+  empeopleUser = 'empeople-user@r3ncrorg.onmicrosoft.com',
+  southcarolinaUser = 'southcarolina-user@r3ncrorg.onmicrosoft.com',
 }
 
 type AuthContextType = {
@@ -32,7 +32,18 @@ const AuthContext = createContext<any | null>(null);
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore next-line
 export const AuthProvider: React.FC = ({ children }): JSX.Element => {
-  const [auth, setAuth] = useState<AuthContextType>();
+  const [auth, setAuth] = useState(() => {
+    const savedAuth = sessionStorage.getItem('auth');
+    return savedAuth ? JSON.parse(savedAuth) : null;
+  });
+
+  useEffect(() => {
+    if (auth) {
+      sessionStorage.setItem('auth', JSON.stringify(auth));
+    } else {
+      sessionStorage.removeItem('auth');
+    }
+  }, [auth]);
 
   const value = useMemo(() => {
     return { auth, setAuth };
