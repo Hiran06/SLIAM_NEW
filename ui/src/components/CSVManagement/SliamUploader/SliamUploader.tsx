@@ -198,7 +198,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               (ll: LogType) => ll.fileType === 'service_contract'
             )
           ) {
-            additionalMessage = 'It will be consisdered as incremental load.';
+            additionalMessage = 'It will be considered as incremental load.';
           }
           openNotificationWithIcon(
             'success',
