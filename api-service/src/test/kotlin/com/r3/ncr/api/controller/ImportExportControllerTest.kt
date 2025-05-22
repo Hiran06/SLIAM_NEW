@@ -241,7 +241,7 @@ class ImportExportControllerTest : BaseController() {
 
         //When
         val importAssetIBdataExtractFile = File("src/test/resources/import/IB-Data-Extract.csv")
-        importAssetIBdataExtractFile.exists()
+        assertThat(importAssetIBdataExtractFile.exists())
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(
@@ -328,7 +328,7 @@ class ImportExportControllerTest : BaseController() {
 
         //When
         val importAssetGeoScanFile = File("src/test/resources/import/Asset-Geotag-scan-Sample.csv")
-        importAssetGeoScanFile.exists()
+        assertThat(importAssetGeoScanFile.exists())
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(
