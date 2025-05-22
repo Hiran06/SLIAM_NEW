@@ -45,10 +45,14 @@ open class CustomerRepositoryTest : BaseRepository(){
     @Test
     @DirtiesContext
     fun testGetInvalidCustomer() {
-        val exception: Exception = assertThrows {
-            customerRepository.findById(UUID.randomUUID().toString()).get()
-            NoSuchElementException::class.java
+        val invalidId = UUID.randomUUID().toString()
+        val optional = customerRepository.findById(invalidId)
+        assertThat(optional).isEmpty()
+
+        val exception = assertThrows<NoSuchElementException> {
+            optional.get()
         }
+
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
         assertThat(exception.message).isEqualTo("No value present")
