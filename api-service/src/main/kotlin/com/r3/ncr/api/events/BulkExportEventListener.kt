@@ -38,7 +38,7 @@ class BulkExportEventListener(
                 summaryFile = persistExportFile.name,
                 progressStatus = FileUploadStatus.Completed,
                 executionTime = totalTimeTaken,
-                srcCheckSum = persistExportFile.inputStream().checkSum()
+                srcCheckSum = persistExportFile.inputStream().use { it.checkSum() }
             )
         )
     }

@@ -489,7 +489,7 @@ open class ImportExportController(
             FileUploadLog(
                 fileLocation = fileStorageLocation.toString(),
                 srcFile = newFileName,
-                srcCheckSum = persistImportFile.inputStream().checkSum(),
+                srcCheckSum = persistImportFile.inputStream().use { it.checkSum() },
                 fileType = importType,
                 summaryFile = summaryFileName,
                 uploadedBy = principal.loginId(),
