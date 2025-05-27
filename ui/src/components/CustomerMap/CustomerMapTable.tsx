@@ -25,6 +25,7 @@ import {
 } from 'antd';
 import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
+import Tooltip from 'antd/es/tooltip';
 import { AxiosError } from 'axios';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { set, z } from 'zod';
@@ -148,50 +149,58 @@ const TableHeader = ({
   column: string;
   sortBy: string;
 }) => {
+  const tooltipTitle = () => {
+    if (sortOrder === '' || sortBy !== column) return 'sort descending';
+    if (sortOrder === 'desc' && sortBy === column) return 'sort ascending';
+    if (sortOrder === 'asc' && sortBy === column) return 'cancel sort';
+  };
+
   return (
-    <div className="flex items-center">
-      <span className="select-none">{title}</span>
-      <span className="ant-table-column-sorter-inner ml-2 text-gray-400">
-        <span
-          role="presentation"
-          aria-label="caret-up"
-          className={`anticon anticon-caret-up ant-table-column-sorter-up ${
-            sortOrder === 'asc' && sortBy === column ? 'active' : ''
-          }`}
-        >
-          <svg
-            viewBox="0 0 1024 1024"
-            focusable="false"
-            data-icon="caret-up"
-            width="1em"
-            height="1em"
-            fill="currentColor"
-            aria-hidden="true"
+    <Tooltip title={`Click to ${tooltipTitle()}`}>
+      <div className="flex items-center">
+        <span className="select-none">{title}</span>
+        <span className="ant-table-column-sorter-inner ml-2 text-gray-400">
+          <span
+            role="presentation"
+            aria-label="caret-up"
+            className={`anticon anticon-caret-up ant-table-column-sorter-up ${
+              sortOrder === 'asc' && sortBy === column ? 'active' : ''
+            }`}
           >
-            <path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z" />
-          </svg>
-        </span>
-        <span
-          role="presentation"
-          aria-label="caret-down"
-          className={`anticon anticon-caret-up ant-table-column-sorter-down ${
-            sortOrder === 'desc' && sortBy === column ? 'active' : ''
-          }`}
-        >
-          <svg
-            viewBox="0 0 1024 1024"
-            focusable="false"
-            data-icon="caret-down"
-            width="1em"
-            height="1em"
-            fill="currentColor"
-            aria-hidden="true"
+            <svg
+              viewBox="0 0 1024 1024"
+              focusable="false"
+              data-icon="caret-up"
+              width="1em"
+              height="1em"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z" />
+            </svg>
+          </span>
+          <span
+            role="presentation"
+            aria-label="caret-down"
+            className={`anticon anticon-caret-up ant-table-column-sorter-down ${
+              sortOrder === 'desc' && sortBy === column ? 'active' : ''
+            }`}
           >
-            <path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z" />
-          </svg>
+            <svg
+              viewBox="0 0 1024 1024"
+              focusable="false"
+              data-icon="caret-down"
+              width="1em"
+              height="1em"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z" />
+            </svg>
+          </span>
         </span>
-      </span>
-    </div>
+      </div>
+    </Tooltip>
   );
 };
 
@@ -635,10 +644,17 @@ const CustomerMapTable = ({
   };
 
   const handleSort = (column: string) => {
-    setSortBy(column);
-    setSortOrder((prevSortOrder) =>
-      prevSortOrder === 'asc' || prevSortOrder === '' ? 'desc' : 'asc'
-    );
+    setSortBy((prevSortBy) => {
+      if (prevSortBy !== column) {
+        setSortOrder('');
+      }
+      return column;
+    });
+    setSortOrder((prevSortOrder) => {
+      if (prevSortOrder === '') return 'desc';
+      if (prevSortOrder === 'desc') return 'asc';
+      return '';
+    });
     if (multipleFilters === null) {
       tableRefresh();
     }
@@ -652,7 +668,6 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('assetClass')}
-          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Class (First 4 digit of Prod ID)"
@@ -696,12 +711,7 @@ const CustomerMapTable = ({
     },
     {
       title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('productId')}
-          title="Click to sort by ASC or DESC."
-        >
+        <div role="button" tabIndex={0} onClick={() => handleSort('productId')}>
           <TableHeader
             title="Product ID"
             sortOrder={sortOrder}
@@ -757,7 +767,6 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('serviceId.serviceNbr')}
-          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Service ID"
@@ -808,7 +817,6 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('serviceId.serviceDescription')}
-          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Service Description"
@@ -840,7 +848,6 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('annualRate')}
-          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Annual Rate"
@@ -874,12 +881,7 @@ const CustomerMapTable = ({
     },
     {
       title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('coverage')}
-          title="Click to sort by ASC or DESC."
-        >
+        <div role="button" tabIndex={0} onClick={() => handleSort('coverage')}>
           <TableHeader
             title="Coverage"
             sortOrder={sortOrder}
@@ -936,7 +938,6 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('customerNbr')}
-          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Customer Nbr"
@@ -982,12 +983,7 @@ const CustomerMapTable = ({
     },
     {
       title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('quoteNbr')}
-          title="Click to sort by ASC or DESC."
-        >
+        <div role="button" tabIndex={0} onClick={() => handleSort('quoteNbr')}>
           <TableHeader
             title="Quote Nbr"
             sortOrder={sortOrder}
@@ -1031,7 +1027,6 @@ const CustomerMapTable = ({
           role="button"
           tabIndex={0}
           onClick={() => handleSort('serviceId.serviceType')}
-          title="Click to sort by ASC or DESC."
         >
           <TableHeader
             title="Service Type"
