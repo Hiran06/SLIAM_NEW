@@ -513,6 +513,16 @@ open class McnExtractBulkImporter(
         val skippedItemInstances = assetEntitlementsMap.keys - assetItemInstances
         skippedItemInstances.forEach { assetEntitlementsMap.remove(it) }
 
+        assetEntitlementsMap.keys.forEach{ itemInstance ->
+            val asset = assetRepository.findByItemInstance(itemInstance)!!
+            val updated = assetEntitlementsMap[itemInstance]?: mutableSetOf()
+            asset.entitlements.forEach{ entitlement ->
+                if(!updated.contains(entitlement)){
+                    updated.add(entitlement)
+                }
+            }
+        }
+
         contractService.onLedgerContractCreateUpdate(
             listOf(contract.copy(
                 entitlements = updatedEntitlements, assets = updatedContractAssets
