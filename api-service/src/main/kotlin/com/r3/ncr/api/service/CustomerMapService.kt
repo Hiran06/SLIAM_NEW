@@ -2,6 +2,8 @@ package com.r3.ncr.api.service
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.CustomerMapFilter
+import com.r3.ncr.api.exception.DuplicateCustomerMapException
+import com.r3.ncr.api.exception.ServiceTypeMissing
 import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.CustomerMapAuditLog
 import com.r3.ncr.api.repository.*
@@ -113,9 +115,9 @@ class CustomerMapServiceImpl(
             val serviceType = serviceTypeRepository.findByServiceNbrAndServiceType(
                 customerMap.serviceId.serviceNbr!!,
                 customerMap.serviceId.serviceType!!
-            ) ?: throw IllegalArgumentException(
-                "Service Type not found for service number ${customerMap.serviceId.serviceNbr} " +
-                "and service type ${customerMap.serviceId.serviceType}"
+            ) ?: throw ServiceTypeMissing(
+                serviceType = customerMap.serviceId.serviceType,
+                serviceNumber = customerMap.serviceId.serviceNbr
             )
 
             // Check for duplicate combination
@@ -125,11 +127,11 @@ class CustomerMapServiceImpl(
                 productId = customerMap.productId ?: "",
                 serviceNbr = customerMap.serviceId.serviceNbr
             )) {
-                throw IllegalArgumentException(
-                    "Duplicate record exists for customer ${customerMap.customerNbr}, " +
-                    "asset class ${customerMap.assetClass}, " +
-                    "product ID ${customerMap.productId}, " +
-                    "and service number ${customerMap.serviceId.serviceNbr}"
+                throw DuplicateCustomerMapException(
+                    customerNbr = customerMap.customerNbr,
+                    assetClass = customerMap.assetClass,
+                    productId = customerMap.productId?: "blank",
+                    serviceNumber = customerMap.serviceId.serviceNbr
                 )
             }
             // Reactivate Deleted Record if exist

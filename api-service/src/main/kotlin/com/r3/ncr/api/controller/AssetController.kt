@@ -12,6 +12,7 @@ import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.TRY_AGAIN
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
+import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isCustomerUser
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
@@ -69,7 +70,7 @@ class AssetController(
                 it.toAssetDto().copy(contracts = contractDtos)
             }, headers, HttpStatus.OK)
         } catch (e: Exception) {
-            logger.error("$ASSET_FETCH_FAILED ${e.message}")
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
                 HttpStatus.INTERNAL_SERVER_ERROR
@@ -84,7 +85,7 @@ class AssetController(
             val asset = assetService.getAssetById(assetId)
             ResponseEntity(asset, HttpStatus.OK)
         } catch (e: Exception) {
-            logger.error("$ASSET_FETCH_FAILED ${e.message}}")
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
                 HttpStatus.NOT_FOUND
@@ -109,7 +110,7 @@ class AssetController(
             headers.add(HEADER_PAGINATION_PAGE_COUNT, assetHistoryPage.totalPages.toString())
             ResponseEntity(assetHistoryPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
-            logger.error("$ASSET_HISTORY_FETCH_FAILED ${e.message}")
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, "$ASSET_HISTORY_FETCH_FAILED $TRY_AGAIN"),
                 HttpStatus.BAD_REQUEST
@@ -123,7 +124,7 @@ class AssetController(
         return try {
             ResponseEntity(assetAuditService.auditAssets(), HttpStatus.OK)
         } catch (e: Exception) {
-            logger.error("$AUTOMATION_RULE_FAILED ${e.message}");
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "$AUTOMATION_RULE_FAILED $TRY_AGAIN"),
                 HttpStatus.INTERNAL_SERVER_ERROR
@@ -146,7 +147,7 @@ class AssetController(
                 )
             }
         } catch (e: Exception) {
-            logger.error("Manage Freeze Asset Failed. ${e.message}");
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, INTERNAL_ERROR), HttpStatus.NOT_FOUND
             )
@@ -171,7 +172,7 @@ class AssetController(
 
             ResponseEntity(assetClassServices, HttpStatus.OK)
         } catch (e: Exception) {
-            logger.error("$CUSTOMER_MAP_FETCH_FAILED ${e.message}")
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "$CUSTOMER_MAP_FETCH_FAILED $TRY_AGAIN"),
                 HttpStatus.INTERNAL_SERVER_ERROR
