@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional
 
 @Repository
 interface AssetServicesRawRepository : JpaRepository<AssetServicesRaw, String?>, JpaSpecificationExecutor<AssetServicesRaw> {
+    @Query("from AssetServicesRaw asr where serviceStatus = 'ACTIVE' and itemInstance = :itemInstance and serviceNbr= :serviceNbr")
     fun findByItemInstanceAndServiceNbr(itemInstance: String, serviceNbr: String): AssetServicesRaw?
 
     @Query("from AssetServicesRaw asr where asr.contractCategory = 'WARRANTY' and serviceStatus = 'ACTIVE' and itemInstance = :itemInstance")

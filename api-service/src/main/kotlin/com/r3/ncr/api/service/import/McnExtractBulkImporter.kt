@@ -199,47 +199,42 @@ open class McnExtractBulkImporter(
                                     )
 
                                     //Allow update to entitlements for an Asset of Active Contract provided asset is not marked as frozen OR Asset moved to any new Active Contract
-                                    if (contract!!.status == ContractStatus.ACTIVE && !asset.updateFrozen) {
-                                        val entitlements = if (assetsProcessed.contains(asset.id)) {
-                                            assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
-                                                ?: asset.entitlements
-                                        } else {
-                                            assetsProcessed.add(asset.id)
-                                            mutableSetOf()
-                                        }
-
-                                        if (entitlementStatus ==  com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE) {
-                                            val existing = entitlements.filter {
-                                                it.serviceNbr == entitlement.serviceNbr
-                                            }
-                                            if (existing.isNotEmpty()) {
-                                                entitlements.remove(existing.first())
-                                            }
-                                            entitlements.add(entitlement)
-                                        }
-                                        assetEntitlementsMap[asset.itemInstance!!] = entitlements
+                                    val entitlements = if (assetsProcessed.contains(asset.id)) {
+                                        assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
+                                            ?: asset.entitlements
                                     } else {
-                                        executionSummary.append(" Info: No update to Asset services for Contract in Non-Active[Hold/Expired/Terminate...] Status")
+                                        assetsProcessed.add(asset.id)
+                                        mutableSetOf()
                                     }
 
-                                    if (entitlementStatus ==  com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE) {
-                                        contractEntitlements.add(entitlement)
 
-                                        contractAssets.add(
-                                            ContractAssets(
-                                                assetId = asset.id,
-                                                itemInstanceNbr = asset.itemInstance,
-                                                status = enumValueOfOrNull(
-                                                    entitlementStatus.name,
-                                                    AssetServiceStatus.OTHER
-                                                ),
-                                                endDate = contractRecord.subLineEndDate?.toLocalDateTime()?.toLocalDate(),
-                                                fileId = fileId,
-                                                recent = true,
-                                                isactive = true
-                                            )
+                                    val existing = entitlements.filter {
+                                        it.serviceNbr == entitlement.serviceNbr
+                                    }
+                                    if (existing.isNotEmpty()) {
+                                        entitlements.remove(existing.first())
+                                    }
+                                    entitlements.add(entitlement)
+                                    assetEntitlementsMap[asset.itemInstance!!] = entitlements
+
+
+
+                                    contractEntitlements.add(entitlement)
+                                    contractAssets.add(
+                                        ContractAssets(
+                                            assetId = asset.id,
+                                            itemInstanceNbr = asset.itemInstance,
+                                            status = enumValueOfOrNull(
+                                                entitlementStatus.name,
+                                                AssetServiceStatus.OTHER
+                                            ),
+                                            endDate = contractRecord.subLineEndDate?.toLocalDateTime()?.toLocalDate(),
+                                            fileId = fileId,
+                                            recent = true,
+                                            isactive = true
                                         )
-                                    }
+                                    )
+
 
                                     if(!isUpdate) {
                                         executionStatus = ExecutionStatus.INSERTED
@@ -490,29 +485,16 @@ open class McnExtractBulkImporter(
         }
 
 
-        logger.info("Populate Entitlements")
-        val existingEntitlements = contract.entitlements
-        if (existingEntitlements.isNotEmpty()) {
-            contractEntitlements.forEach {
-                val j = existingEntitlements.filter { ee ->
-                    ee.serviceNbr == it.serviceNbr
-                }
-                if (j.isEmpty()) {
-                    logger.debug("ADDING SERVICE : ${it.serviceNbr}")
-                    existingEntitlements.add(it)
-                } else {
-                    logger.debug("SKIPPING SERVICE : ${it.serviceNbr}")
-                }
+        logger.info("Populate Contract Entitlements")
+        contract.entitlements.forEach{ ce ->
+            if(!contractEntitlements.contains(ce)){
+                contractEntitlements.add(ce)
             }
         }
-        logger.info("Populate Entitlements")
-        val updatedEntitlements = if (existingEntitlements.isNotEmpty()) {
-            existingEntitlements
-        } else contractEntitlements
 
+        logger.info("Populate Asset Entitlements")
         val skippedItemInstances = assetEntitlementsMap.keys - assetItemInstances
         skippedItemInstances.forEach { assetEntitlementsMap.remove(it) }
-
         assetEntitlementsMap.keys.forEach{ itemInstance ->
             val asset = assetRepository.findByItemInstance(itemInstance)!!
             val updated = assetEntitlementsMap[itemInstance]?: mutableSetOf()
@@ -525,7 +507,7 @@ open class McnExtractBulkImporter(
 
         contractService.onLedgerContractCreateUpdate(
             listOf(contract.copy(
-                entitlements = updatedEntitlements, assets = updatedContractAssets
+                entitlements = contractEntitlements, assets = updatedContractAssets
             )), assetEntitlementsMap
         )
 

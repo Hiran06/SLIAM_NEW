@@ -3,6 +3,7 @@ package com.r3.ncr.api.client.dto
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
+import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.asset.AssetData
 import com.r3.ncr.cordapp.states.asset.AssetState
 
@@ -29,7 +30,7 @@ fun Asset.toAssetData(isServiceUpdate: Boolean = true, isContractUpdate: Boolean
         locationVerificationStatus = locationVerificationStatus,
         scanLatitude = scanLatitude,
         scanLongitude = scanLongitude,
-        services = entitlements.mapNotNull { it.serviceNbr },
+        services = entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.mapNotNull { it.serviceNbr },
         suggestedServicesToAdd = suggestedServicesToAdd ?: emptyList(),
         suggestedServicesToRemove =suggestedServicesToRemove ?: emptyList(),
         evolvedBy = updatedBy

@@ -2,6 +2,7 @@ package com.r3.ncr.api.client.dto
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.model.Contract
+import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.contract.*
 import net.corda.core.contracts.StateAndRef
 
@@ -20,7 +21,7 @@ fun Contract.toContractData(): ContractData =
                 status = it.status
             )
         },
-        services = entitlements.map { it.serviceNbr!! },
+        services = entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.map { it.serviceNbr!! },
         evolvedBy = updatedBy
     )
 
