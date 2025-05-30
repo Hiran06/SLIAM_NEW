@@ -77,4 +77,4 @@ steps:
           --account-name $(AZ_STORAGE_ACCOUNT_NAME) \
           --account-key $(AZ_STORAGE_ACCOUNT_KEY_SECRET) \
           --destination $(AZ_STORAGE_ACCOUNT_UI_SHARE)-${{ parameters.WORKSPACE }}/${{ parameters.CORDA_ENV }}-environment \
-          --source ui/build
+          --source ui/dist
