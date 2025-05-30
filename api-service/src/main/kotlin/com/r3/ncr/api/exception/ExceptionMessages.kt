@@ -14,6 +14,8 @@ class ExceptionMessages {
         const val RECORD_NOT_FOUND = "No Data Found"
         const val SERVICE_TYPE_MISSING = "Service Type Entry missing for Service Type: {0} and Service Number: {1}"
         const val DUPLICATE_CUSTOMER_MAP = "Duplicate record exists for customer: {0} ;asset class: {1} ;product ID {2} ;service number {3}";
+        const val CUSTOMER_MAP_NOT_FOUND = "Customer map not found for id: {0}"
+        const val
     }
 }
 

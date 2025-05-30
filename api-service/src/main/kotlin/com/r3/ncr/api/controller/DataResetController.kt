@@ -26,7 +26,8 @@ class DataResetController(
             dataResetService.dataReset()
             ResponseEntity("Data Reset successfully", HttpStatus.OK)
         } catch (e: Exception) {
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "Data Reset Failed", e.formatMessage()),
+            logger.error(e.formatMessage())
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "Data Reset Failed"),
                 HttpStatus.INTERNAL_SERVER_ERROR)
         }
     }

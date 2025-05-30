@@ -3,11 +3,13 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.dto.CustomerMapDto
 import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
+import com.r3.ncr.api.exception.CustomerMapNotFoundException
 import com.r3.ncr.api.exception.DuplicateCustomerMapException
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.CUSTOMER_MAP_NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.DUPLICATE_CUSTOMER_MAP
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.SERVICE_TYPE_MISSING
-import com.r3.ncr.api.exception.ServiceTypeMissing
+import com.r3.ncr.api.exception.ServiceTypeMissingException
 import com.r3.ncr.api.exception.buildErrorMessage
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
@@ -106,7 +108,7 @@ class CustomerMapController(
         return try {
             val created = customerMapService.createCustomerMaps(customerMaps)
             ResponseEntity(created, HttpStatus.CREATED)
-        } catch (se: ServiceTypeMissing) {
+        } catch (se: ServiceTypeMissingException) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR,
@@ -138,10 +140,32 @@ class CustomerMapController(
         return try {
             val updated = customerMapService.updateCustomerMaps(customerMaps)
             ResponseEntity(updated, HttpStatus.OK)
-        } catch (e: Exception) {
+        } catch (se: ServiceTypeMissingException) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR,
+                    SERVICE_TYPE_MISSING.buildErrorMessage(listOf(se.serviceType, se.serviceNumber))
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (de: DuplicateCustomerMapException){
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR,
+                    DUPLICATE_CUSTOMER_MAP.buildErrorMessage(listOf(de.customerNbr, de.assetClass, de.productId, de.serviceNumber))
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (ce: CustomerMapNotFoundException){
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR,
+                    CUSTOMER_MAP_NOT_FOUND.buildErrorMessage(listOf(ce.id?:""))
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -153,10 +177,18 @@ class CustomerMapController(
         return try {
             customerMapService.deleteCustomerMaps(customerMaps)
             ResponseEntity(null, HttpStatus.NO_CONTENT)
-        } catch (e: Exception) {
+        } catch (ce: CustomerMapNotFoundException){
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR,
+                    CUSTOMER_MAP_NOT_FOUND.buildErrorMessage(listOf(ce.id?:""))
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -169,9 +201,10 @@ class CustomerMapController(
             customerMapService.triggerAutomationRulesSync()
             ResponseEntity(null, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -184,9 +217,10 @@ class CustomerMapController(
             val lookupData = customerMapService.getLookupData()
             ResponseEntity(lookupData, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -199,9 +233,10 @@ class CustomerMapController(
             val lookupData = customerMapService.getServiceLookupData(serviceNbr)
             ResponseEntity(lookupData, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
         }
