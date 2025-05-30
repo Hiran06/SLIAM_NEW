@@ -23,7 +23,7 @@ parameters:
 steps:
   - task: NodeTool@0
     inputs:
-      versionSpec: '16.16.x'
+      versionSpec: '22.16.x'
     displayName: 'Install Node.js'
     condition: and(succeeded(), eq(variables.ENABLE_UI_DEPLOYMENT, true))
 
