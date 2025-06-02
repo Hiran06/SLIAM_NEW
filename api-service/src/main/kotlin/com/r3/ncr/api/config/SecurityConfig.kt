@@ -46,9 +46,8 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
         converter.setJwtGrantedAuthoritiesConverter { jwt ->
             val authorities = mutableListOf<GrantedAuthority>()
             val roles = jwt.getClaimAsStringList("roles")
-            logger.info("Extracted roles from JWT: {}", roles)
+            logger.debug("Extracted roles from JWT: {}", roles)
             roles?.forEach { role ->
-                logger.info("role iteration--$role")
                  authorities.add(SimpleGrantedAuthority(role))
             }
             authorities
@@ -64,7 +63,7 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
             .headers { it.frameOptions { frame -> frame.sameOrigin() } }
             .authorizeHttpRequests { authorize ->
                 authorize
-                    .requestMatchers(AntPathRequestMatcher("/login"), AntPathRequestMatcher("/refreshAccessToken"), AntPathRequestMatcher("/logout"), AntPathRequestMatcher("/h2-console/**"),AntPathRequestMatcher("/actuator/health")).permitAll()
+                    .requestMatchers(AntPathRequestMatcher("/login"), AntPathRequestMatcher("/refreshAccessToken"), AntPathRequestMatcher("/logout"), AntPathRequestMatcher("/h2-console/**"),AntPathRequestMatcher("/actuator/health"),AntPathRequestMatcher("/api/userinfo")).permitAll()
                     .antMatchers(HttpMethod.GET, "/customers**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
                     .antMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
                     .antMatchers(HttpMethod.GET, "/users/profile**","/users/reset-credential**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)

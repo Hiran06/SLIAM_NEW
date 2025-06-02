@@ -17,6 +17,8 @@ import {
   REQUIRED_ROLES,
 } from '../../utils/authConfig';
 import { NotificationType } from '../../utils/types';
+import { axiosPrivate } from '../../api/axios';
+import UserServices from '../../APIServices/UserServices';
 
 const Login = () => {
   const navigate = useNavigate();
@@ -146,9 +148,10 @@ const Login = () => {
       };
       axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       sessionStorage.setItem('accessToken', accessToken || '');
-      const decodedToken = jwt<DecodedToken>(response.accessToken);
-      sessionStorage.setItem('user', JSON.stringify(decodedToken));
-      const roles = decodedToken.roles || [];
+      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
+      const user = await UserServices.getUser();
+      sessionStorage.setItem('user', JSON.stringify(user));
+      const roles = user.roles || [];
       const hasRequiredRole = roles.some((role) =>
         REQUIRED_ROLES.includes(role)
       );
