@@ -141,20 +141,11 @@ const ClientAssets = () => {
         setAddNewAssetOpen(!addNewAssetOpen);
       })
       .catch((error) => {
-        console.log(error?.response.data);
-        if (error.response.data.status === 400) {
-          openNotificationWithIcon(
-            'error',
-            `Error please check your form fields`,
-            'Asset creation failed'
-          );
-        } else {
-          openNotificationWithIcon(
-            'error',
-            `${error?.response.data.message}`,
-            'Asset creation failed'
-          );
-        }
+        openNotificationWithIcon(
+          'error',
+          `${error ? error.response.data.message : 'Something went wrong'}`,
+          'Asset creation failed'
+        );
         setCreateLoading(false);
       });
   };

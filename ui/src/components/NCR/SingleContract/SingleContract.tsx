@@ -128,10 +128,6 @@ const SingleContract = () => {
     return <Tag color="default">Other</Tag>;
   };
 
-  if (isLoading) {
-    return <Spin />;
-  }
-
   return (
     <Row
       gutter={20}
@@ -169,7 +165,13 @@ const SingleContract = () => {
               <li className="view-customer">
                 <p>
                   <span>Customer Number: </span>
-                  <Tooltip title={singleContract?.customer?.customerName}>
+                  <Tooltip
+                    title={
+                      singleContract &&
+                      singleContract.customer &&
+                      singleContract.customer.customerName
+                    }
+                  >
                     <Button
                       type="link"
                       size="small"

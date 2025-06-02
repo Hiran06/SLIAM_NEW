@@ -1027,12 +1027,12 @@ const CustomerMapTable = ({
         ),
       filterSearch: true,
       render: (record: CustomerMapType) =>
-        !record.quoteNbr || newRecord?.id === record.id ? (
+        !record.quoteNbr || (newRecord && newRecord.id === record.id) ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
             <Input
               status={validationsErr?.quoteNbr ? 'error' : ''}
               placeholder="Enter Quote Number"
-              defaultValue={newRecord.quoteNbr}
+              defaultValue={newRecord.quoteNbr || ''}
               onChange={(e) => handleValueChange(e.target.value, 'quoteNbr')}
             />
             {validationsErr?.quoteNbr && (

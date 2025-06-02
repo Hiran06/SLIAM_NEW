@@ -270,9 +270,9 @@ const AssetTable: React.FC<tableDataProps> = ({
               size="small"
               onClick={() =>
                 openViewContracts(
-                  record?.contracts!,
-                  record.id!,
-                  record.customer?.id!
+                  record.contracts || [],
+                  record.id || '',
+                  record.customer?.id || ''
                 )
               }
             >
@@ -604,7 +604,9 @@ const AssetTable: React.FC<tableDataProps> = ({
         </Card>
       </Col>
       <Modal
-        title={`Action Required - Asset Item Instance Number: ${singleAsset?.itemInstance}`}
+        title={`Action Required - Asset Item Instance Number: ${
+          singleAsset && singleAsset.itemInstance
+        }`}
         open={openActionModal}
         onCancel={() => setOpenActionModal(false)}
         width="80%"
@@ -629,8 +631,8 @@ const AssetTable: React.FC<tableDataProps> = ({
         ]}
       >
         <AssetActions
-          assetID={singleAsset.id!}
-          singleAsset={singleAsset!}
+          assetID={singleAsset?.id || ''}
+          singleAsset={singleAsset || ({} as AssetType)}
           isLoading={singleAssetLoading}
         />
       </Modal>
