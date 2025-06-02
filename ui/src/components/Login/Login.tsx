@@ -7,6 +7,7 @@ import jwt from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
 
 import { axiosPrivate } from '../../api/axios';
+import UserServices from '../../APIServices/UserServices';
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
 import useAuth from '../../hooks/useAuth';
@@ -17,8 +18,6 @@ import {
   REQUIRED_ROLES,
 } from '../../utils/authConfig';
 import { NotificationType } from '../../utils/types';
-import { axiosPrivate } from '../../api/axios';
-import UserServices from '../../APIServices/UserServices';
 
 const Login = () => {
   const navigate = useNavigate();
