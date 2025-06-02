@@ -11,43 +11,28 @@ import {
   Row,
   Tabs,
   notification,
-  TablePaginationConfig,
   TabsProps,
   Tag,
   Tooltip,
   Spin,
   Skeleton,
 } from 'antd';
-import { FilterValue } from 'antd/lib/table/interface';
 import './SingleContract.scss';
 import { useNavigate } from 'react-router-dom';
 
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { ContractType } from '../../../models/ContractType';
 import { convertDate } from '../../../utils/ConvertDate';
 import ContractEntitlements from '../../ContractEntitlements/ContractEntitlements';
 import ContractAssets from '../../NCRClient/ContractAssets/ContractAssets';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
-}
-
 const SingleContract = () => {
-  // const [singleContract, setSingleContract] = useState<ContractType>()!;
-  const contractID: string = window.location.pathname.split('/').pop()!;
+  const contractID: string = window.location.pathname.split('/').pop() || '';
   const [api, contextHolder] = notification.useNotification();
-
-  const [current, setCurrent] = useState('');
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
-
-  const onChange = (e: any) => {
-    setCurrent(e.key);
-  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -71,18 +56,15 @@ const SingleContract = () => {
         method: 'GET',
         url: `/contracts/${contractID}`,
       })
-        .then((res) => {
-          return res.data;
-        })
-        .catch((error) => {
-          openNotificationWithIcon(
-            'error',
-            'Failed to get single contract',
-            'Something  went wrong please try again later or contact support'
-          );
-          console.log(error);
-        }),
-  });
+      .catch((error) => {
+        openNotificationWithIcon(
+          'error',
+          'Failed to get single contract',
+          'Something  went wrong please try again later or contact support'
+        );
+        // Error is handled by notification, no need for console.log
+      })
+  );
 
   useEffect(() => {
     refetch();
@@ -221,7 +203,6 @@ const SingleContract = () => {
           id="singleClientContractTabs"
           className="custom-tabs"
           items={items}
-          onChange={(e) => onChange}
         />
         <br />
       </Col>

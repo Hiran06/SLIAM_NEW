@@ -10,7 +10,9 @@ const setStatusStyle = (status: string) => {
       return <Tag color="blue">{status}</Tag>;
     case 'PendingApproval':
       return <Tag color="blue">Pending Approval</Tag>;
-    case 'Initialized' || 'Initialised':
+    case 'Initialized':
+      return <Tag color="blue">{status}</Tag>;
+    case 'Initialised':
       return <Tag color="blue">{status}</Tag>;
     default:
       return '';
