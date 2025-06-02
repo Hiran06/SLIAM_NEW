@@ -51,20 +51,23 @@ const SingleContract = () => {
     refetch,
   } = useQuery({
     queryKey: ['singleContract', contractID],
-    queryFn: () =>
-      axiosPrivate({
-        method: 'GET',
-        url: `/contracts/${contractID}`,
-      })
-      .catch((error) => {
+    queryFn: async () => {
+      try {
+        const response = await axiosPrivate({
+          method: 'GET',
+          url: `/contracts/${contractID}`,
+        });
+        return response.data;
+      } catch (error) {
         openNotificationWithIcon(
           'error',
           'Failed to get single contract',
-          'Something  went wrong please try again later or contact support'
+          'Something went wrong please try again later or contact support'
         );
-        // Error is handled by notification, no need for console.log
-      })
-  );
+        throw error; // Rethrow to let React Query handle it
+      }
+    },
+  });
 
   useEffect(() => {
     refetch();
@@ -116,6 +119,7 @@ const SingleContract = () => {
       className="h-full"
       style={{ display: 'flex', flexWrap: 'wrap' }}
     >
+      {contextHolder}
       <Col xs={24} xl={5}>
         <Card id="ContractProps" title="Contract Information">
           {isLoading ? (
@@ -125,7 +129,7 @@ const SingleContract = () => {
               <li>
                 <p>
                   <span>Contract Status: </span>
-                  {contractStatus(singleContract?.status!)}
+                  {contractStatus(singleContract?.status)}
                 </p>
               </li>
               <li>
@@ -182,8 +186,7 @@ const SingleContract = () => {
               </li>
               <li>
                 <p>
-                  <span>End Date:</span> {}
-                  {convertDate(singleContract?.endDate)}
+                  <span>End Date:</span> {convertDate(singleContract?.endDate)}
                 </p>
               </li>
 
