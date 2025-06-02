@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 import {
-  Button,
   Row,
   Col,
   Card,
@@ -13,10 +12,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useQuery } from 'react-query';
-import { useNavigate } from 'react-router-dom';
 
-import ContractService from '../../../APIServices/ContractService';
 import { ServiceType } from '../../../models/ServiceType';
 
 interface TableParams {

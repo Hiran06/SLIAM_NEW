@@ -5,6 +5,7 @@ import {
   CloseCircleOutlined,
   ExclamationCircleOutlined,
 } from '@ant-design/icons/lib/icons';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Row,
@@ -21,7 +22,6 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
-import { useQuery, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import NCRAssetsContractsTable from './NCRAssetContractsTable';
@@ -422,20 +422,24 @@ const AssetTable: React.FC<tableDataProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchField]);
 
+  const invalidateAssets = () => {
+    queryClient.invalidateQueries({ queryKey: ['assets'] });
+  };
+
   useEffect(() => {
     setIsSubField(false);
     setSearchFieldSub('Select Field');
     setSearchField('Select Field');
     setSelectSearchTerms('');
-    queryClient.invalidateQueries('assets');
+    invalidateAssets();
   }, [tableFilter]);
 
   useEffect(() => {
-    queryClient.invalidateQueries('assets');
+    invalidateAssets();
   }, [filters]);
 
-  const { data: assets, isLoading } = useQuery(
-    [
+  const { data: assets, isLoading } = useQuery({
+    queryKey: [
       'assets',
       page,
       pageSize,
@@ -444,15 +448,15 @@ const AssetTable: React.FC<tableDataProps> = ({
       clientId,
       sessionStorage.getItem('customer'),
     ],
-    () =>
+    queryFn: () =>
       AssetService.getAssets(
         page,
         pageSize,
         filters || tableFilter,
         sessionStorage.getItem('customer')!,
         isCustomer
-      )
-  );
+      ),
+  });
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);

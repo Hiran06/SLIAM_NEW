@@ -3,8 +3,8 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
 import {
-  Breadcrumb,
   Button,
   Card,
   Col,
@@ -20,18 +20,12 @@ import {
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 import './SingleContract.scss';
-import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
-import ContractService from '../../../APIServices/ContractService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
-import { AssetType } from '../../../models/AssetType';
-import { ContractType } from '../../../models/ContractType';
-import { ServiceType } from '../../../models/ServiceType';
 import { convertDate } from '../../../utils/ConvertDate';
 import ContractEntitlements from '../../ContractEntitlements/ContractEntitlements';
 import ContractAssets from '../../NCRClient/ContractAssets/ContractAssets';
-import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -70,23 +64,25 @@ const SingleContract = () => {
     data: singleContract,
     isLoading,
     refetch,
-  } = useQuery(['singleContract', contractID], () =>
-    axiosPrivate({
-      method: 'GET',
-      url: `/contracts/${contractID}`,
-    })
-      .then((res) => {
-        return res.data;
+  } = useQuery({
+    queryKey: ['singleContract', contractID],
+    queryFn: () =>
+      axiosPrivate({
+        method: 'GET',
+        url: `/contracts/${contractID}`,
       })
-      .catch((error) => {
-        openNotificationWithIcon(
-          'error',
-          'Failed to get single contract',
-          'Something  went wrong please try again later or contact support'
-        );
-        console.log(error);
-      })
-  );
+        .then((res) => {
+          return res.data;
+        })
+        .catch((error) => {
+          openNotificationWithIcon(
+            'error',
+            'Failed to get single contract',
+            'Something  went wrong please try again later or contact support'
+          );
+          console.log(error);
+        }),
+  });
 
   useEffect(() => {
     refetch();

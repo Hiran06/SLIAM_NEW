@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
 import { Button, Card, Empty, Input, Modal, Select, Table } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
-import { useQuery } from 'react-query';
 
 import './AuditTrail.scss';
 import AuditTrailService from '../../APIServices/AuditTrailService';
@@ -35,10 +35,11 @@ const AuditTrailModal = ({
   const [filters, setFilters] = useState('');
 
   // fetch data
-  const { data: auditLog, isLoading } = useQuery(
-    ['audit-log-customer-map', page, pageSize, auditRecord, filters],
-    () => AuditTrailService.getAuditLog(page, pageSize, auditRecord, filters)
-  );
+  const { data: auditLog, isLoading } = useQuery({
+    queryKey: ['audit-log-customer-map', page, pageSize, auditRecord, filters],
+    queryFn: () =>
+      AuditTrailService.getAuditLog(page, pageSize, auditRecord, filters),
+  });
 
   const selectBefore = (
     <div>

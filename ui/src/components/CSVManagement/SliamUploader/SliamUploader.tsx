@@ -1,7 +1,8 @@
 /* eslint-disable react/jsx-props-no-spreading */
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import { InboxOutlined } from '@ant-design/icons';
+import { useQueryClient, useQuery, useMutation } from '@tanstack/react-query';
 import {
   UploadProps,
   message,
@@ -18,11 +19,9 @@ import {
   notification,
   Alert,
   Empty,
-  Checkbox,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import Dragger from 'antd/lib/upload/Dragger';
-import { useQueryClient, useQuery, useMutation } from 'react-query';
 
 import './SliamUploader.scss';
 
@@ -80,8 +79,6 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
 
   const [inProgress, setInProgress] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState<boolean | null>(null);
-
-  const [invalidateLatestUploads, setInvalidateLatestUploads] = useState(false);
 
   const [cmapCheckbox, setCmapCheckbox] = React.useState(false);
 
@@ -145,13 +142,19 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     isLoading,
     refetch: refetchRecentUploads,
     error,
-  } = useQuery(['recentUploads', page, pageSize, filters], () =>
-    CSVService.getUploadLogs(page, pageSize, filters)
-  );
+  } = useQuery({
+    queryKey: ['recentUploads', page, pageSize, filters],
+    queryFn: () => CSVService.getUploadLogs(page, pageSize, filters),
+    staleTime: 0,
+  });
 
   // fetch recent uploads summary
   const { data: latestUploads, refetch: refetchLatestUploadsSummary } =
-    useQuery(['last-latest-uploads'], () => CSVService.getLastUploadLogs());
+    useQuery({
+      queryKey: ['last-latest-uploads'],
+      queryFn: () => CSVService.getLastUploadLogs(),
+      staleTime: 0,
+    });
 
   const tableRefresh = () => {
     refetchLatestUploadsSummary();
@@ -187,8 +190,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
         .then((res) => {
           setUploadSuccess(true);
           setRequestId(res.data.logId);
-          queryClient.invalidateQueries('recentUploads');
-          queryClient.invalidateQueries('last-latest-uploads');
+          queryClient.invalidateQueries({
+            queryKey: ['recentUploads', 'last-latest-uploads'],
+          });
           setInProgress(false);
           tableRefresh();
           let additionalMessage = '';
@@ -456,7 +460,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
     setPage(0);
     setPageSize(10);
     setFilters(`${searchField}=${encodedValue}`);
-    queryClient.invalidateQueries('recentUploads');
+    queryClient.invalidateQueries({ queryKey: ['recentUploads'] });
   };
 
   const processUploads = useMutation({

@@ -4,6 +4,7 @@ import { type } from 'os';
 import React, { useState, useEffect } from 'react';
 
 import { ClockCircleOutlined, FormOutlined } from '@ant-design/icons';
+import { useQuery } from '@tanstack/react-query';
 import {
   Card,
   Col,
@@ -18,7 +19,6 @@ import {
 } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
 import { FilterValue } from 'antd/lib/table/interface';
-import { useQuery } from 'react-query';
 
 import AssetService from '../../APIServices/AssetService';
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
@@ -72,10 +72,11 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
 
-  const { data: assetHistory, isLoading } = useQuery(
-    ['assetHistory', page, pageSize, singleAsset?.id],
-    () => AssetService.getAssetHistory(singleAsset.id!, page, pageSize)
-  );
+  const { data: assetHistory, isLoading } = useQuery({
+    queryKey: ['assetHistory', singleAsset?.id, page, pageSize],
+    queryFn: () =>
+      AssetService.getAssetHistory(singleAsset.id!, page, pageSize),
+  });
 
   const onChange = (key: string | string[]) => {
     // console.log(key);

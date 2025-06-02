@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { CloseCircleOutlined } from '@ant-design/icons';
+import { useQueryClient, useQuery } from '@tanstack/react-query';
 import {
   Button,
   Row,
@@ -18,7 +19,6 @@ import {
   notification,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { useQueryClient, useQuery } from 'react-query';
 
 import CSVService from '../../../APIServices/CSVService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
@@ -182,9 +182,10 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
     data: recentUploads,
     isLoading,
     refetch: recallRecentUploads,
-  } = useQuery(['uploadHistory', page, pageSize, filters], () =>
-    CSVService.getUploadLogs(page, pageSize, filters)
-  );
+  } = useQuery({
+    queryKey: ['uploadHistory', page, pageSize, filters],
+    queryFn: () => CSVService.getUploadLogs(page, pageSize, filters),
+  });
 
   const downloadSourceFile = (log: LogType, fileName: string) => {
     axiosPrivate({
@@ -519,7 +520,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const handleSearch = (e: any) => {
     setPage(0);
     setPageSize(10);
-    queryClient.invalidateQueries('uploadHistory');
+    queryClient.invalidateQueries({ queryKey: ['uploadHistory'] });
     const encodedValue = encodeURIComponent(e.trim());
     setFilters(`${searchField}=${encodedValue}`);
   };

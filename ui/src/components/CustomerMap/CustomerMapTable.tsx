@@ -9,6 +9,7 @@ import {
   EditFilled,
   SearchOutlined,
 } from '@ant-design/icons';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Card,
@@ -27,8 +28,7 @@ import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
 import Tooltip from 'antd/es/tooltip';
 import { AxiosError } from 'axios';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
-import { set, z } from 'zod';
+import { z } from 'zod';
 
 import AuditTrailModal from './AuditTrailModal';
 import DataFilters from './DataFilters';
@@ -213,10 +213,23 @@ const CustomerMapTable = ({
   openNotificationWithIcon,
 }: CustomerMapTableProps) => {
   const [auditTrail, setAuditTrail] = useState(false);
-  const updateMutation = useMutation(CustomerMapService.update);
-  const deleteMutation = useMutation(CustomerMapService.delete);
-  const addMutation = useMutation(CustomerMapService.add);
-  const syncMutation = useMutation(CustomerMapService.postAutomationRule);
+  const updateMutation = useMutation({
+    mutationKey: ['customer-map-update'],
+    mutationFn: CustomerMapService.update,
+  });
+  const deleteMutation = useMutation({
+    mutationKey: ['customer-map-delete'],
+    mutationFn: CustomerMapService.delete,
+  });
+
+  const addMutation = useMutation({
+    mutationKey: ['customer-map-add'],
+    mutationFn: CustomerMapService.add,
+  });
+  const syncMutation = useMutation({
+    mutationKey: ['customer-map-sync'],
+    mutationFn: CustomerMapService.postAutomationRule,
+  });
   const [isDeleted, setIsDeleted] = useState('false');
   const [auditRecord, setAuditRecord] = useState<CustomerMapType>(null!);
   const [newRecord, setNewRecord] = useState<CustomerMapType>(
@@ -350,9 +363,17 @@ const CustomerMapTable = ({
     data: customerMap,
     isLoading,
     refetch,
-  } = useQuery(
-    ['customer-map', page, pageSize, isDeleted, filters, sortBy, sortOrder],
-    () =>
+  } = useQuery({
+    queryKey: [
+      'customer-map',
+      page,
+      pageSize,
+      isDeleted,
+      filters,
+      sortBy,
+      sortOrder,
+    ],
+    queryFn: () =>
       CustomerMapService.getCustomerMap(
         page,
         pageSize,
@@ -360,22 +381,25 @@ const CustomerMapTable = ({
         filters,
         sortBy,
         sortOrder
-      )
-  );
+      ),
+  });
 
-  const { data: customerMapLookup } = useQuery(['customer-map-lookup'], () =>
-    CustomerMapService.getCustomerMapLookup()
-  );
+  const { data: customerMapLookup } = useQuery({
+    queryKey: ['customer-map-lookup'],
+    queryFn: () => CustomerMapService.getCustomerMapLookup(),
+    staleTime: 0,
+  });
 
   const {
     data: serviceRowLookup,
     refetch: serviceLookupRefetch,
     isLoading: serviceLookupLoading,
-  } = useQuery(
-    ['service-row-lookup', serviceNbr],
-    () => CustomerMapService.getServiceMapByServiceNbr(serviceNbr),
-    { enabled: !!serviceNbr }
-  );
+  } = useQuery({
+    queryKey: ['service-row-lookup', serviceNbr],
+    queryFn: () => CustomerMapService.getServiceMapByServiceNbr(serviceNbr),
+    enabled: !!serviceNbr,
+    staleTime: 0,
+  });
 
   React.useEffect(() => {
     if (customerMap?.data) {
@@ -420,7 +444,7 @@ const CustomerMapTable = ({
   };
 
   const clearFilters = () => {
-    queryClient.invalidateQueries('customer-map');
+    queryClient.invalidateQueries({ queryKey: ['customer-map'] });
     tableRefresh();
     setFilters('');
     setMultipleFilters(null);
@@ -598,10 +622,10 @@ const CustomerMapTable = ({
       onSuccess: () => {
         refetch();
         setEntryCount(0);
-        queryClient.invalidateQueries('recentUploads');
         // to update values in asset entitlement service mapping modal
-        queryClient.invalidateQueries('serviceMapping');
-        queryClient.invalidateQueries('singleAsset');
+        queryClient.invalidateQueries({
+          queryKey: ['recentUploads', 'serviceMapping', 'singleAsset'],
+        });
         openNotificationWithIcon(
           'success',
           'Success',

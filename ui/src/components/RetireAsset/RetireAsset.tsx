@@ -1,14 +1,7 @@
 import React from 'react';
 
-import {
-  ExclamationCircleOutlined,
-  CheckCircleOutlined,
-} from '@ant-design/icons';
+import { ExclamationCircleOutlined } from '@ant-design/icons';
 import { Button, Modal, notification } from 'antd';
-import { useMutation, useQueryClient } from 'react-query';
-
-import AssetService from '../../APIServices/AssetService';
-import AssetPendingTasks from '../AssetsPendingTasks/AssetsPendingTasks';
 
 interface RetireAssetProps {
   singleAsset?: any;
@@ -17,39 +10,12 @@ interface RetireAssetProps {
   pendingItems?: any;
 }
 
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
-
 const RetireAsset: React.FC<RetireAssetProps> = ({
   singleAsset,
   openRetireAssetModal,
   setOpenRetireAssetModal,
   pendingItems,
 }) => {
-  const [api, contextHolder] = notification.useNotification();
-  const queryClient = useQueryClient();
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
-
-  const setRetireAsset = useMutation({
-    mutationFn: () => AssetService.retireAsset(singleAsset.id),
-    onSuccess: () => {
-      openNotificationWithIcon('success', 'Success', 'Asset retire successful');
-      setOpenRetireAssetModal(false);
-      queryClient.clear();
-    },
-    onError: () => {
-      openNotificationWithIcon('error', 'Failed', 'Asset retire failed');
-    },
-  });
-
   return (
     <Modal
       title="Retire Asset"

@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
 import { Modal, Button, Table, Tag, Card, Empty } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
-import { useQuery } from 'react-query';
 
 import AssetService from '../../APIServices/AssetService';
 import { ServiceMappingType } from '../../models/ServiceMappingType';
@@ -35,9 +35,15 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
   productId,
 }) => {
   const { data: serviceMapping, isLoading: isLoadingServiceMapping } = useQuery(
-    ['serviceMapping', customerNbr, assetClass, productId],
-    () =>
-      AssetService.getAssetServiceMapping(assetClass, customerNbr!, productId!)
+    {
+      queryKey: ['serviceMapping', customerNbr, assetClass, productId],
+      queryFn: () =>
+        AssetService.getAssetServiceMapping(assetClass, customerNbr, productId),
+      retryOnMount: true,
+      staleTime: 0,
+      throwOnError: true,
+      enabled: mappingModal && !!customerNbr && !!assetClass && !!productId,
+    }
   );
 
   const columns: ColumnsType<ServiceMappingType> = [
@@ -97,7 +103,7 @@ const ServiceMappingModal: React.FC<ServiceMappingModalProps> = ({
       title="Asset Entitlement Mapping"
       open={mappingModal}
       onCancel={() => setMappingModal(false)}
-      destroyOnClose
+      destroyOnHidden
       width="90%"
       footer={[
         <Button key="back" size="large" onClick={() => setMappingModal(false)}>

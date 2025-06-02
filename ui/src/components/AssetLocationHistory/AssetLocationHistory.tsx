@@ -4,8 +4,8 @@
 
 import React, { useEffect, useState } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
 import { Card, Col, Tabs, Row, TabsProps, notification } from 'antd';
-import { useQuery } from 'react-query';
 
 import AssetService from '../../APIServices/AssetService';
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
@@ -45,18 +45,20 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
     data: moveHistory,
     isLoading,
     refetch,
-  } = useQuery(['assetHistory', page, pageSize, singleAsset], () =>
-    AssetService.getAssetHistory(
-      singleAsset?.id,
-      page,
-      pageSize,
-      'locationUpdated=true'
-    )
-      .then((res) => res.data)
-      .catch((err) => {
-        openNotificationWithIcon('error', 'Failed', 'Contract revert failed');
-      })
-  );
+  } = useQuery({
+    queryKey: ['assetHistory', page, pageSize, singleAsset],
+    queryFn: () =>
+      AssetService.getAssetHistory(
+        singleAsset?.id,
+        page,
+        pageSize,
+        'locationUpdated=true'
+      )
+        .then((res) => res.data)
+        .catch((err) => {
+          openNotificationWithIcon('error', 'Failed', 'Contract revert failed');
+        }),
+  });
 
   useEffect(() => {
     refetch();

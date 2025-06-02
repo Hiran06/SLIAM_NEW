@@ -6,6 +6,7 @@ import {
   CloseCircleOutlined,
   DollarCircleOutlined,
 } from '@ant-design/icons/lib/icons';
+import { useQuery } from '@tanstack/react-query';
 import {
   Button,
   Row,
@@ -22,7 +23,6 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
-import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import ClientAssetsContractsTable from './ClientAssetContractsTable';
@@ -362,9 +362,9 @@ const AssetTable: React.FC<tableDataProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchField]);
 
-  const { data: assets, isLoading } = useQuery(
-    ['clientAssets', page, size, filters, tableFilter],
-    () =>
+  const { data: assets, isLoading } = useQuery({
+    queryKey: ['clientAssets', page, size, filters, tableFilter],
+    queryFn: () =>
       axiosPrivate({
         method: 'GET',
         url: `/assets?customerId=${sessionStorage.getItem('customer')}&${
@@ -374,8 +374,8 @@ const AssetTable: React.FC<tableDataProps> = ({
           page,
           size,
         },
-      })
-  );
+      }),
+  });
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setSize(pagination.pageSize);

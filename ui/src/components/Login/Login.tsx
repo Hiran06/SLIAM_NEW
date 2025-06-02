@@ -6,6 +6,7 @@ import { Button, notification } from 'antd';
 import jwt from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
 
+import { axiosPrivate } from '../../api/axios';
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
 import useAuth from '../../hooks/useAuth';
@@ -143,6 +144,7 @@ const Login = () => {
         accessToken: string;
         idTokenClaims: CustomIdTokenClaims;
       };
+      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       sessionStorage.setItem('accessToken', accessToken || '');
       const decodedToken = jwt<DecodedToken>(response.accessToken);
       sessionStorage.setItem('user', JSON.stringify(decodedToken));

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { ClockCircleOutlined } from '@ant-design/icons';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Card,
@@ -19,7 +19,6 @@ import {
   notification,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
 
 import ContractService from '../../APIServices/ContractService';
 import { ServiceType } from '../../models/ServiceType';
@@ -101,9 +100,11 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
   ];
 
   const { data: entitlementsHistory, isLoading: isLoadingEntitlements } =
-    useQuery(['currentEntitlements', contractID, page, pageSize, filter], () =>
-      ContractService.getContractHistory(contractID, page, pageSize, filter)
-    );
+    useQuery({
+      queryKey: ['currentEntitlements', contractID, page, pageSize, filter],
+      queryFn: () =>
+        ContractService.getContractHistory(contractID, page, pageSize, filter),
+    });
 
   const onChange = (key: string | string[]) => {
     console.log(key);
@@ -124,7 +125,9 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
         'Contract revert successful'
       );
       setRevertModal(false);
-      queryClient.invalidateQueries(['contracts', 'singleContract']);
+      queryClient.invalidateQueries({
+        queryKey: ['contracts', 'singleContract'],
+      });
     },
     onError: () => {
       openNotificationWithIcon('error', 'Failed', 'Contract revert failed');
@@ -290,7 +293,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
         ]}
       >
         <p>Are you sure you want to revert this contract to this snapshot?</p>
-        {setRevertSnapshot.isLoading && <Spin />}
+        {setRevertSnapshot.isPending && <Spin />}
       </Modal>
     </Row>
   );

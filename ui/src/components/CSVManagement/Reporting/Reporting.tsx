@@ -5,6 +5,7 @@ import {
   FileTextOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Card,
   Button,
@@ -18,7 +19,6 @@ import {
   Empty,
 } from 'antd';
 import { ColumnsType } from 'antd/lib/table';
-import { useQuery, useQueryClient } from 'react-query';
 
 import CSVService from '../../../APIServices/CSVService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
@@ -63,18 +63,24 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
     data: recentReports,
     isLoading,
     refetch: recallRecentReports,
-  } = useQuery(['recentReports', page, pageSize], () =>
-    CSVService.getDownloadLogs(page, pageSize, '&fileType=new_scan_site_report')
-      .then((response) => {
-        setTotal(response.headers['x-total-count']);
-        return response.data.filter((log: LogType) => {
-          return log.id !== requestId.logId;
-        });
-      })
-      .then((response) => {
-        return response;
-      })
-  );
+  } = useQuery({
+    queryKey: ['recentReports', page, pageSize],
+    queryFn: () =>
+      CSVService.getDownloadLogs(
+        page,
+        pageSize,
+        '&fileType=new_scan_site_report'
+      )
+        .then((response) => {
+          setTotal(response.headers['x-total-count']);
+          return response.data.filter((log: LogType) => {
+            return log.id !== requestId.logId;
+          });
+        })
+        .then((response) => {
+          return response;
+        }),
+  });
 
   const requestExtract = () => {
     axiosPrivate({
