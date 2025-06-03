@@ -40,15 +40,12 @@ const StatusColum = ({ record }: Props) => {
   }
   if (record.progressStatus === SliamUploaderConstants.STATUS.FAILED) {
     return (
-      <>
-        {' '}
-        <Tooltip title={record?.remark}>
-          <Tag color="red" icon={<CloseCircleOutlined />}>
-            Failed
-          </Tag>
-          {record.failedCount > 0 && <Tag color="red">Failed with Errors</Tag>}
-        </Tooltip>
-      </>
+      <Tooltip title={record.remark}>
+        <Tag color="red" icon={<CloseCircleOutlined />}>
+          Failed
+        </Tag>
+        {record.failedCount > 0 && <Tag color="red">Failed with Errors</Tag>}
+      </Tooltip>
     );
   }
   if (record.progressStatus === SliamUploaderConstants.STATUS.PAUSED) {

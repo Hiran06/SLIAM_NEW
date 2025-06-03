@@ -143,7 +143,7 @@ const ClientAssets = () => {
       .catch((error) => {
         openNotificationWithIcon(
           'error',
-          `${error ? error.response.data.message : 'Something went wrong'}`,
+          `${error?.response.data.message || 'Something went wrong'}`,
           'Asset creation failed'
         );
         setCreateLoading(false);

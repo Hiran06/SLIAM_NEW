@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { AuthProvider } from './auth/AuthProvider';
 import './index.scss';
+import '@ant-design/v5-patch-for-react-19';
 
 // Create a root
 const container = document.getElementById('root');

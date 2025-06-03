@@ -318,7 +318,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                                   />
                                 </div>
                               )}
-                              {entitlements?.services.length !== 0 && (
+                              {entitlements.services.length !== 0 && (
                                 <div className="service-list">
                                   <List
                                     header={<div>Active</div>}

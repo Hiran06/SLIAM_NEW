@@ -143,8 +143,8 @@ const AssetMap: React.FC<Props> = ({
 
           id: assetsList[i]?.id!,
           coords: [
-            Number(assetsList[i].scanLatitude!),
-            Number(assetsList[i].scanLongitude!),
+            Number(assetsList[i]?.scanLatitude!),
+            Number(assetsList[i]?.scanLongitude!),
           ],
           siteId: assetsList[i]?.site?.ncrSiteId!,
         });

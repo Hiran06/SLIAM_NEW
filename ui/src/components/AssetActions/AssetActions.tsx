@@ -25,17 +25,19 @@ const AssetActions: React.FC<AssetActionsProps> = ({
 
   const handleActions = () => {
     const data: any = [];
-    if (singleAsset?.missingAttributes) {
+    if (!singleAsset) return data;
+
+    if (singleAsset.missingAttributes) {
       data.push({
         id: '1',
         title: 'Missing Attributes',
         description: 'The following mandatory fields are missing data.',
-        data: singleAsset?.missingAttributes,
+        data: singleAsset.missingAttributes,
       });
     }
     if (
-      singleAsset?.locationMismatched &&
-      singleAsset?.newLocationScan === false
+      singleAsset.locationMismatched &&
+      singleAsset.newLocationScan === false
     ) {
       data.push({
         id: '2',
@@ -43,14 +45,14 @@ const AssetActions: React.FC<AssetActionsProps> = ({
         description: 'Issue in Geo-Coordinate.',
       });
     }
-    if (singleAsset?.requireContract) {
+    if (singleAsset.requireContract) {
       data.push({
         id: '2',
         title: 'Require New Contract',
         description: 'The following asset requires a new contract.',
       });
     }
-    if (singleAsset?.noAvailableContract) {
+    if (singleAsset.noAvailableContract) {
       data.push({
         id: '2',
         title: 'No Available Contract',
@@ -59,13 +61,17 @@ const AssetActions: React.FC<AssetActionsProps> = ({
       });
     }
 
-    if (singleAsset?.newLocationScan && singleAsset?.locationMismatched) {
+    if (singleAsset.newLocationScan && singleAsset.locationMismatched) {
       data.push({
         id: '4',
         title: 'New Location Scanned',
-        description: `Lat: ${singleAsset?.scanLatitude} Lng: ${
-          singleAsset?.scanLongitude
-        } at ${convertDate(singleAsset?.lastScannedTimeStamp)}`,
+        description: `Lat: ${singleAsset.scanLatitude} Lng: ${
+          singleAsset.scanLongitude
+        } at ${
+          singleAsset.lastScannedTimeStamp
+            ? convertDate(singleAsset.lastScannedTimeStamp)
+            : 'Unknown time'
+        }`,
       });
     }
     return data;
