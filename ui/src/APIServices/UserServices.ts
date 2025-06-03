@@ -5,7 +5,7 @@ import { UserType } from '../models/UserType';
 const UserServices = {
   getUser: async (): Promise<UserType> => {
     try {
-      const response = await axiosPrivate.get<UserType>(`/api/userinfo`);
+      const response = await axiosPrivate.get<UserType>(`/userinfo`);
       return response.data;
     } catch (error) {
       throw error; // Re-throw the error for handling in the calling function
