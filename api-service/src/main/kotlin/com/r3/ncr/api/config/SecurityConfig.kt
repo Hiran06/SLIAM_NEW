@@ -84,7 +84,7 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
         logger.info("CORSAllowedOrigins -->${corsConfig.allowedOrigins}")
         //configuration.allowedOrigins = listOf("http://localhost:3000", "https://ui.ncr-staging.r3-ps.com","https://ui.ncr-uat.r3-ps.com","https://ui.ncr-preprod.r3-ps.co.uk")
         configuration.allowedOrigins = corsConfig.allowedOrigins
-        configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE")
+        configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE","OPTIONS")
         configuration.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With","Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count", "Authorization","x-xsrf-token")
         configuration.allowCredentials = true
         configuration.exposedHeaders = listOf<String> ("Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count","Authorization")
