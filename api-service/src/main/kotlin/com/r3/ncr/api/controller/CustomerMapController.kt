@@ -3,14 +3,11 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.dto.CustomerMapDto
 import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
-import com.r3.ncr.api.exception.CustomerMapNotFoundException
-import com.r3.ncr.api.exception.DuplicateCustomerMapException
+import com.r3.ncr.api.exception.*
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.CUSTOMER_MAP_NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.DUPLICATE_CUSTOMER_MAP
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.SERVICE_TYPE_MISSING
-import com.r3.ncr.api.exception.ServiceTypeMissingException
-import com.r3.ncr.api.exception.buildErrorMessage
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
@@ -108,7 +105,15 @@ class CustomerMapController(
         return try {
             val created = customerMapService.createCustomerMaps(customerMaps)
             ResponseEntity(created, HttpStatus.CREATED)
-        } catch (se: ServiceTypeMissingException) {
+        } catch (re: RecordValidationFailedException){
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR,
+                    re.message
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+        catch (se: ServiceTypeMissingException) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR,
@@ -140,7 +145,15 @@ class CustomerMapController(
         return try {
             val updated = customerMapService.updateCustomerMaps(customerMaps)
             ResponseEntity(updated, HttpStatus.OK)
-        } catch (se: ServiceTypeMissingException) {
+        } catch (re: RecordValidationFailedException){
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR,
+                    re.message
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+        catch (se: ServiceTypeMissingException) {
             ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.INVALID_REQUEST_ERROR,
