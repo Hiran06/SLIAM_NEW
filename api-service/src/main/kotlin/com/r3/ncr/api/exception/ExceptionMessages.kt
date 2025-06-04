@@ -13,7 +13,7 @@ class ExceptionMessages {
         const val DUPLICATE_RECORD = "Duplicate Record"
         const val RECORD_NOT_FOUND = "No Data Found"
         const val SERVICE_TYPE_MISSING = "Service Type Entry missing for Service Type: {0} and Service Number: {1}"
-        const val DUPLICATE_CUSTOMER_MAP = "Duplicate record exists for customer: {0} ;asset class: {1} ;product ID {2} ;service number {3}";
+        const val DUPLICATE_CUSTOMER_MAP = "Duplicate record exists for customer: {0}, asset class: {1}, product ID: {2}, service number {3}";
         const val CUSTOMER_MAP_NOT_FOUND = "Customer map not found for id: {0}"
         const val FILE_LOCATION_NOT_FOUND = "File location not found"
         const val FILE__NOT_FOUND = "File not found"
@@ -21,8 +21,9 @@ class ExceptionMessages {
 }
 
 fun String.buildErrorMessage(params: List<String>): String{
+    var msg = StringBuilder(this)
     params.forEachIndexed { index, param ->
-        this.replace("{$index}", param)
+        msg = StringBuilder(msg.replace(Regex("\\{$index\\}"), param))
     }
-    return this
+    return msg.toString()
 }
