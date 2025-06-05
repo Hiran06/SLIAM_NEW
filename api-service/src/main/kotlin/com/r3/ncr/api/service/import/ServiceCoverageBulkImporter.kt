@@ -20,6 +20,7 @@ import org.apache.commons.csv.CSVPrinter
 import org.apache.commons.csv.CSVRecord
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
@@ -32,6 +33,9 @@ class ServiceCoverageBulkImporter(
 ) : BaseBulkImporter() {
     private val coverageFileEmptyLine = ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    @Value("\${uploads-dir}")
+    private val downloadDir = "uploads"
 
     private enum class ServiceCoverageHeader {
         CoverageName, CoverageDescription, CeMeet,
@@ -55,6 +59,12 @@ class ServiceCoverageBulkImporter(
         var failedCount = 0
         var recordCount = 0
         val startTimeStamp = LocalDateTime.now()
+
+        val safeBaseDir = File(downloadDir).canonicalFile
+        val requestedFile = File(downloadDir, importFile.name).canonicalFile
+        if (!requestedFile.path.startsWith(safeBaseDir.path)) {
+            throw SecurityException("Invalid file path access attempt: ${importFile.path}")
+        }
 
         // Validate if coverage codes in database customer map are present
         if(!isValidCoveragesFromCustomerMap(importFile, summaryFile)) {
