@@ -12,8 +12,6 @@ import com.r3.ncr.api.model.enum.CoverageWeekDay
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.ServiceCoverageRepository
 import com.r3.ncr.api.service.import.ServiceCoverageBulkImporter.ServiceCoverageHeader.*
-import com.r3.ncr.api.service.support.DataResetService
-import net.corda.core.messaging.StateMachineUpdate
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -35,7 +33,7 @@ class ServiceCoverageBulkImporter(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     @Value("\${uploads-dir}")
-    private val downloadDir = "uploads"
+    private val uploadDir = "uploads"
 
     private enum class ServiceCoverageHeader {
         CoverageName, CoverageDescription, CeMeet,
@@ -60,11 +58,7 @@ class ServiceCoverageBulkImporter(
         var recordCount = 0
         val startTimeStamp = LocalDateTime.now()
 
-        val safeBaseDir = File(downloadDir).canonicalFile
-        val requestedFile = File(downloadDir, importFile.name).canonicalFile
-        if (!requestedFile.path.startsWith(safeBaseDir.path)) {
-            throw SecurityException("Invalid file path access attempt: ${importFile.path}")
-        }
+        validateImportFileLocation(uploadDir, importFile)
 
         // Validate if coverage codes in database customer map are present
         if(!isValidCoveragesFromCustomerMap(importFile, summaryFile)) {

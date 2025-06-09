@@ -304,6 +304,7 @@ open class ImportExportController(
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
             if(!fileUploadLog.fileLocation.isNullOrEmpty()){
+                validateFileLocation(fileUploadLog.fileLocation)
                 val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
                 val targetLocation = fileStorageLocation.resolve(fileUploadLog.srcFile)
                 val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
@@ -469,6 +470,7 @@ open class ImportExportController(
         // Copy file to the target location (Replacing existing file with the same name)
         val targetLocation = fileStorageLocation.resolve(newFileName)
         val persistImportFile = File(targetLocation.toString())
+        validateFileLocation(persistImportFile.path)
         file.transferTo(persistImportFile)
 
         val summaryFileName =
@@ -538,6 +540,13 @@ open class ImportExportController(
                 description = "Under-Process"
             ), HttpStatus.OK
         )
+    }
+
+    private fun validateFileLocation(filePath: String){
+        val baseDir = File(downloadDir).canonicalFile
+        if (!filePath.startsWith(baseDir.path)) {
+            throw SecurityException("Invalid file path access attempt: $filePath")
+        }
     }
 
 }

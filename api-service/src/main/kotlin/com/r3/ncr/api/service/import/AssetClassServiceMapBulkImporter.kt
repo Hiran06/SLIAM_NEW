@@ -23,6 +23,7 @@ import org.apache.commons.csv.CSVPrinter
 import org.apache.commons.csv.CSVRecord
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.io.File
 import java.math.BigDecimal
@@ -44,6 +45,9 @@ class AssetClassServiceMapBulkImporter(
     private enum class AssetClassServiceMapHeader {
         AssetClass, ProductId, ServiceID, ServiceDescription, AnnualRate, Coverage, CustomerNbr, QuoteNbr, Action
     }
+
+    @Value("\${uploads-dir}")
+    private val uploadDir = "uploads"
 
     private var coverageSet = mutableSetOf<String>()
     private var serviceSet = mutableMapOf<String, ServiceType>()
@@ -72,9 +76,12 @@ class AssetClassServiceMapBulkImporter(
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
 
+        validateImportFileLocation(uploadDir, importFile)
+
         serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()
         pidSet = pidMasterRepository.findAll().associateBy({ it.productId!! }, { it }).toMutableMap()
         coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
+
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -191,6 +198,8 @@ class AssetClassServiceMapBulkImporter(
         val startTimeStamp = LocalDateTime.now()
         val assetIdSet = mutableSetOf<String>()
         val deletedEntriesInFullRefresh = mutableSetOf<String>()
+
+        validateImportFileLocation(uploadDir, importFile)
 
         assetClassServiceMapRepository.updateProcessedStatus(false)
         serviceSet = serviceTypeRepository.findAll().associateBy({ it.serviceNbr!! }, { it }).toMutableMap()

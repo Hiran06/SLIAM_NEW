@@ -47,6 +47,9 @@ class AssetGeotagScanBulkImporter(
         SvcAddressLine1, SvcAddressLine2, SvcCityName, SvcPostalCode, SvcCountryCode, SvcCountyName, SvcStateName, CoverageCode
     }
 
+    @Value("\${uploads-dir}")
+    private val uploadDir = "uploads"
+
     override fun processImportFile(
         modifiedBy: String,
         importFile: File,
@@ -59,6 +62,8 @@ class AssetGeotagScanBulkImporter(
         val startTimeStamp = LocalDateTime.now()
         val assetSerialSet = hashSetOf<String>()
         val assetScanMap = mutableMapOf<LocalDate, MutableList<String>>()
+
+        validateImportFileLocation(uploadDir, importFile)
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->

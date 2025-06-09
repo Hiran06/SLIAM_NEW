@@ -53,6 +53,9 @@ class AssetInstallBaseExtractBulkImporter(
 
     }
 
+    @Value("\${uploads-dir}")
+    private val uploadDir = "uploads"
+
     override fun processImportFile(
         modifiedBy: String, importFile: File, summaryFile: File, fileId: String,isFullUpload: Boolean
     ): ImportExecutionResponse? {
@@ -62,6 +65,8 @@ class AssetInstallBaseExtractBulkImporter(
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
         val futures = mutableListOf<Future<*>>()
+
+        validateImportFileLocation(uploadDir, importFile)
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->

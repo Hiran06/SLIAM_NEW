@@ -36,6 +36,15 @@ abstract class BaseBulkImporter {
         }
     }
 
+    fun validateImportFileLocation(uploadDir: String, importFile: File){
+        val baseDir = File(uploadDir).canonicalFile
+        val requestedFile = File(uploadDir, importFile.name).canonicalFile
+        if (!requestedFile.path.startsWith(baseDir.path)) {
+            throw SecurityException("Invalid file path access attempt: ${importFile.path}")
+        }
+    }
+
+
     fun terminateImport() {
         if(!isProcessing) return
         try{
