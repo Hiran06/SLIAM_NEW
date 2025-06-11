@@ -290,6 +290,7 @@ open class MacAddBulkExporterImpl(
 
                 var pageNumber = 1
                 val pageSize = 100
+                var count = 1
                 do {
                     val serviceCoverageMap = populateServiceCoverageMap()
                     val pageSpec = PageSpecification(pageNumber = pageNumber, pageSize = pageSize)
@@ -319,7 +320,7 @@ open class MacAddBulkExporterImpl(
                             addedServices = addedServices,
                             contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
                         )
-                        logger.info("Processing MacAddBulkExport for Asset: ${assetState.itemInstanceNbr}")
+                        logger.info("Processing MacAddBulkExport for Asset: ${assetState.itemInstanceNbr}. Progress: ${count}/${pageResult.totalStatesAvailable}")
 
                         val assetClassServiceMap =
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
@@ -472,6 +473,7 @@ open class MacAddBulkExporterImpl(
                             }
                         }
                         csvPrinter.flush()
+                        count++
                     }
                     pageNumber++
                 } while ((pageSpec.pageSize * (pageNumber - 1)) <= (pageResult.totalStatesAvailable))
