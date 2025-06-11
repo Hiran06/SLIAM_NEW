@@ -361,7 +361,7 @@ open class MacAddBulkExporterImpl(
                                         assetServicesRawRepository.findByItemInstanceAndServiceNbr(
                                             assetState.itemInstanceNbr,
                                             service
-                                        )
+                                        )?.firstOrNull()
                                     val coverageName = if(isWarrantyServiceForAutoMoved){
                                         if(assetServicesRawData == null ) { "TBD" }
                                         else if(assetServicesRawData.coverageCode.isNullOrBlank()){ "TBD" }
