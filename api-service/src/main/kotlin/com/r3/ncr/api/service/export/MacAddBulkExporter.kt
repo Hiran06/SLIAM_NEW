@@ -319,11 +319,13 @@ open class MacAddBulkExporterImpl(
                             addedServices = addedServices,
                             contracts = if (stateRef.state.data.contracts.isNotEmpty()) stateRef.state.data.contracts else listOf(invalidContract)
                         )
+                        logger.info("Processing MacAddBulkExport for Asset: ${assetState.itemInstanceNbr}")
 
                         val assetClassServiceMap =
                             assetState.customerId?.let { cachingService.getCustomerAssetClassServiceCache(assetState.customerId!!) }
                         if (assetState.contracts.isNotEmpty()) {
                             assetState.addedServices.forEach { service ->
+                                logger.info("Processing Service : $service")
                                 val contractUniqueId = if(isNacEntitlement(assetState.assetId.toString(),service)){
                                     invalidContract
                                 } else {
