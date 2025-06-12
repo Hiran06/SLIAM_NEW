@@ -1,6 +1,8 @@
 package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.RECORD_NOT_FOUND
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.SiteService
@@ -37,10 +39,10 @@ class SiteController(private var siteService: SiteService,
             val siteId = siteService.createSite(siteDto.toModel(principal.loginId(), customerId!!))
             ResponseEntity(siteService.getSiteById(siteId).toSiteDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message,
-                    e.formatMessage()
+                    ErrorCodes.DUPLICATE_RECORD_ERROR, INTERNAL_ERROR
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -66,10 +68,10 @@ class SiteController(private var siteService: SiteService,
             headers.add(HEADER_PAGINATION_PAGE_COUNT, sitePage.totalPages.toString())
             ResponseEntity(sitePage.content.map { it.toSiteDto() }.toMutableList(), headers, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -83,10 +85,10 @@ class SiteController(private var siteService: SiteService,
             val site = siteService.getSiteById(siteId)
             ResponseEntity(site.toSiteDto(), HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message,
-                    e.formatMessage()
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, INTERNAL_ERROR
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -111,19 +113,20 @@ class SiteController(private var siteService: SiteService,
         } catch (ex: Exception) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
+                    logger.error(ex.formatMessage())
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, RECORD_NOT_FOUND),
                         HttpStatus.NOT_FOUND
                     )
                 }
 
-                else -> ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.INVALID_REQUEST_ERROR,
-                        ex.message,
-                        ex.formatMessage()
-                    ), HttpStatus.BAD_REQUEST
-                )
+                else -> {
+                    logger.error(ex.formatMessage())
+                    ResponseEntity(
+                        ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR),
+                        HttpStatus.BAD_REQUEST
+                    )
+                }
             }
         }
     }

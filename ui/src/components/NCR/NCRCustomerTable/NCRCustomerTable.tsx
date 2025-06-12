@@ -3,12 +3,12 @@
 import React, { LegacyRef, useRef, useState } from 'react';
 
 import {
-  CloseCircleOutlined,
   ExclamationCircleOutlined,
   FileExclamationOutlined,
   RedoOutlined,
   RightSquareOutlined,
 } from '@ant-design/icons';
+import { useQuery } from '@tanstack/react-query';
 import {
   Button,
   Row,
@@ -22,7 +22,6 @@ import {
   Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import CustomerService from '../../../APIServices/CustomerService';
@@ -195,10 +194,10 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     },
   ];
 
-  const { data: customers, isLoading } = useQuery(
-    ['customers', page, pageSize, filters],
-    () => CustomerService.getCustomers(page, pageSize, filters)
-  );
+  const { data: customers, isLoading } = useQuery({
+    queryKey: ['customers', page, pageSize, filters],
+    queryFn: () => CustomerService.getCustomers(page, pageSize, filters),
+  });
 
   const handleSearch = (e: any) => {
     setPage(0);

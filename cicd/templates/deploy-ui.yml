@@ -9,11 +9,21 @@ parameters:
     type: string
   - name: UI_BUILD_PREFIX
     type: string
+  - name: VITE_APP_API_URL
+    type: string
+  - name: VITE_APP_AZUREAD_CLIENTID
+    type: string
+  - name: VITE_APP_AZUREAD_AUTHORITY
+    type: string
+  - name: VITE_APP_AZUREAD_REDIRECT_URL
+    type: string
+  - name: VITE_APP_AZUREAD_SCOPES
+    type: string
 
 steps:
   - task: NodeTool@0
     inputs:
-      versionSpec: "22.15.x"
+      versionSpec: "22.x.x"
     displayName: "Install Node.js"
     condition: and(succeeded(), eq(variables.ENABLE_UI_DEPLOYMENT, true))
 
@@ -29,14 +39,20 @@ steps:
   - script: |
       cd ui/
       npm install --legacy-peer-deps
-    displayName: "npm install --legacy-peer-deps"
+    displayName: 'npm install --legacy-peer-deps'
     condition: and(succeeded(), eq(variables.ENABLE_UI_DEPLOYMENT, true))
 
   - script: |
       cd ui/
       npm run ${{ parameters.UI_BUILD_PREFIX }}-${{ parameters.CORDA_ENV }}
-    displayName: "npm run ${{ parameters.UI_BUILD_PREFIX }}-${{ parameters.CORDA_ENV }}"
+    displayName: 'npm run ${{ parameters.UI_BUILD_PREFIX }}-${{ parameters.CORDA_ENV }}'
     condition: and(succeeded(), eq(variables.ENABLE_UI_DEPLOYMENT, true))
+    env:
+      VITE_APP_API_URL: $(VITE_APP_API_URL)
+      VITE_APP_AZUREAD_CLIENTID: $(VITE_APP_AZUREAD_CLIENTID)
+      VITE_APP_AZUREAD_AUTHORITY: $(VITE_APP_AZUREAD_AUTHORITY)
+      VITE_APP_AZUREAD_REDIRECT_URL: $(VITE_APP_AZUREAD_REDIRECT_URL)
+      VITE_APP_AZUREAD_SCOPES: $(VITE_APP_AZUREAD_SCOPES)
 
   - task: AzureCLI@2
     displayName: Upload UI to Azure Storage

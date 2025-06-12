@@ -1,0 +1,87 @@
+# Perform Mend Unified Agent for repo
+# Includes Java dependencies
+name: Mend Scanning
+
+on:
+  pull_request:
+    branches:
+      - Staging
+  workflow_dispatch:
+
+jobs:
+  # Cancels previous run performed by user if running
+  cancel-previous-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel Previous Runs
+        uses: styfle/cancel-workflow-action@0.12.1
+
+  scan-cordapp:
+    name: Scan Cordapp
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout cordapp code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'corretto'
+
+      - name: Build Cordapp
+        run: ./gradlew :cordapp-workflows:build
+
+      - name: Check appPath Exists
+        run: ls -l ./cordapp-workflows/build.gradle
+
+      - name: Mend Scan Cordapp
+        working-directory: ./cordapp-workflows
+        env:
+          WS_APIKEY: ${{ secrets.NCR_ATLEOS_MEND_ORG_TOKEN }}
+          WS_USERKEY: ${{ secrets.NCR_ATLEOS_MEND_USER_KEY }}
+          MEND_PRODUCT: BAPP0003021_SLIAM_V1.0
+          MEND_PROJECT: SLIAM-Preprod
+        run: |
+          echo Downloading Mend Unified Agent
+          curl -LJO https://unified-agent.s3.amazonaws.com/wss-unified-agent.jar
+          java -jar wss-unified-agent.jar \
+          -c ../mend-unified-agent-kotlin.config \
+          -d .  \
+          -appPath build/libs/ncr-cordapp-workflows-*.jar \
+          -product "${{ env.MEND_PRODUCT }}"  \
+          -project "${{ env.MEND_PROJECT }}"
+
+
+  scan-api-service:
+    name: Scan API Service
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout api service code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'corretto'
+
+      - name: Build API Service
+        run: ./gradlew :api-service:build -x test
+
+      - name: Mend Scan API Service
+        working-directory: ./api-service
+        env:
+          WS_APIKEY: ${{ secrets.NCR_ATLEOS_MEND_ORG_TOKEN }}
+          WS_USERKEY: ${{ secrets.NCR_ATLEOS_MEND_USER_KEY }}
+          MEND_PRODUCT: BAPP0003021_SLIAM_V1.0
+          MEND_PROJECT: SLIAM-Preprod
+        run: |
+          echo Downloading Mend Unified Agent
+          curl -LJO https://unified-agent.s3.amazonaws.com/wss-unified-agent.jar
+          java -jar wss-unified-agent.jar \
+          -c ../mend-unified-agent-kotlin.config \
+          -d .  \
+          -appPath build/libs/ncr-api-service-*.jar \
+          -product "${{ env.MEND_PRODUCT }}"  \
+          -project "${{ env.MEND_PROJECT }}"

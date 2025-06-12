@@ -5,17 +5,13 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import React, { useEffect, useState } from 'react';
 
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Card,
   Col,
   Row,
   Modal,
-  Form,
-  Input,
-  Radio,
-  Select,
-  Drawer,
   Tabs,
   TabsProps,
   notification,
@@ -27,8 +23,7 @@ import {
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { Controller, useForm } from 'react-hook-form';
-import { Mutation, useMutation, useQuery, useQueryClient } from 'react-query';
+import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 import './SingleAsset.scss';
@@ -101,9 +96,9 @@ const SingleAsset = () => {
     });
   };
 
-  const { data: singleAsset, isLoading } = useQuery(
-    ['singleAsset', assetID],
-    () =>
+  const { data: singleAsset, isLoading } = useQuery({
+    queryKey: ['singleAsset', assetID],
+    queryFn: () =>
       axiosPrivate({
         method: 'GET',
         url: `/assets/${assetID}`,
@@ -118,8 +113,9 @@ const SingleAsset = () => {
             'Something went wrong please try again later or contact support'
           );
           console.log(error);
-        })
-  );
+        }),
+    staleTime: 0,
+  });
 
   const tags = useTagsWithColors(singleAsset);
 
@@ -133,7 +129,7 @@ const SingleAsset = () => {
     {
       label: 'Entitlements',
       key: 'asset-services',
-      children: <AssetEntitlements singleAsset={singleAsset!} />,
+      children: <AssetEntitlements singleAsset={singleAsset} />,
     },
     {
       label: 'Action Required',
@@ -150,12 +146,12 @@ const SingleAsset = () => {
     {
       label: 'Asset History',
       key: 'asset-history',
-      children: <AssetActionHistory singleAsset={singleAsset!} />,
+      children: <AssetActionHistory singleAsset={singleAsset} />,
     },
     {
       label: 'Location History',
       key: 'location-history',
-      children: <AssetLocationHistory singleAsset={singleAsset!} />,
+      children: <AssetLocationHistory singleAsset={singleAsset} />,
     },
   ];
 

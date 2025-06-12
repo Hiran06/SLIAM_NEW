@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable
 import org.springframework.test.annotation.DirtiesContext
 import org.springframework.test.context.junit.jupiter.SpringExtension
 import java.util.*
+import kotlin.NoSuchElementException
 
 
 open class ContractRepositoryTest: BaseRepository() {
@@ -58,9 +59,12 @@ open class ContractRepositoryTest: BaseRepository() {
     @Test
     @DirtiesContext
     fun should_get_invalid_contract() {
-        val exception: Exception = assertThrows {
-            contractRepository.findById(UUID.randomUUID().toString()).get()
-            NoSuchElementException::class.java
+        val invalidId = UUID.randomUUID().toString()
+        val optional = contractRepository.findById(invalidId)
+        assertThat(optional).isEmpty()
+
+        val exception = assertThrows<NoSuchElementException> {
+            optional.get()
         }
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
@@ -86,8 +90,12 @@ open class ContractRepositoryTest: BaseRepository() {
         val saved = createSampleContractModel(customer)
         contractRepository.save(saved)
         contractRepository.delete(saved)
-        val exception: NoSuchElementException = assertThrows {
-            contractRepository.findById(saved.id!!).get()
+
+        val optional = contractRepository.findById(saved.id!!)
+        assertThat(optional).isEmpty()
+
+        val exception: NoSuchElementException = assertThrows<NoSuchElementException> {
+            optional.get()
         }
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)

@@ -6,6 +6,8 @@ import { Button, notification } from 'antd';
 import jwt from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
 
+import { axiosPrivate } from '../../api/axios';
+import UserServices from '../../APIServices/UserServices';
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
 import useAuth from '../../hooks/useAuth';
@@ -17,10 +19,16 @@ import {
 } from '../../utils/authConfig';
 import { NotificationType } from '../../utils/types';
 
+interface LoginResponse {
+  accessToken: string;
+  idTokenClaims: CustomIdTokenClaims;
+}
+
 const Login = () => {
   const navigate = useNavigate();
   const authData = useAuth();
   const { setAuth } = authData || {};
+  const [loginResponse, setLoginResponse] = React.useState<LoginResponse>();
 
   const [api, contextHolder] = notification.useNotification();
 
@@ -126,27 +134,15 @@ const Login = () => {
 
   const { instance, inProgress } = useMsal();
 
-  const handleLogin = async () => {
+  const handleRedirect = async () => {
     try {
-      await instance.initialize();
-      const response = await instance.acquireTokenPopup(loginRequest);
-      /* const activeAccount = instance.getActiveAccount();
-      const accounts = instance.getAllAccounts();
-      if (!activeAccount && accounts.length === 0) {
-        openNotificationWithIcon(
-          'error',
-          'Something went wrong',
-          'User not logged in'
-        );
-      } */
-      const { accessToken, idTokenClaims } = response as {
-        accessToken: string;
-        idTokenClaims: CustomIdTokenClaims;
-      };
+      const { accessToken, idTokenClaims } = loginResponse as LoginResponse;
+      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       sessionStorage.setItem('accessToken', accessToken || '');
-      const decodedToken = jwt<DecodedToken>(response.accessToken);
-      sessionStorage.setItem('user', JSON.stringify(decodedToken));
-      const roles = decodedToken.roles || [];
+      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
+      const user = await UserServices.getUser();
+      sessionStorage.setItem('user', JSON.stringify(user));
+      const roles = user.roles || [];
       const hasRequiredRole = roles.some((role) =>
         REQUIRED_ROLES.includes(role)
       );
@@ -174,6 +170,76 @@ const Login = () => {
       } else {
         navigate('/asset-list');
       }
+    } catch (error) {
+      // console.error('Error during redirect:', error);
+      openNotificationWithIcon(
+        'error',
+        'Something went wrong',
+        'Error redirecting after login.'
+      );
+    }
+  };
+
+  React.useEffect(() => {
+    if (loginResponse) {
+      handleRedirect();
+    }
+  }, [loginResponse]);
+
+  const handleLogin = async () => {
+    try {
+      await instance.initialize();
+      const response: {
+        accessToken: string;
+        idTokenClaims: CustomIdTokenClaims;
+      } = await instance.acquireTokenPopup(loginRequest);
+      setLoginResponse(response);
+      /* const activeAccount = instance.getActiveAccount();
+      const accounts = instance.getAllAccounts();
+      if (!activeAccount && accounts.length === 0) {
+        openNotificationWithIcon(
+          'error',
+          'Something went wrong',
+          'User not logged in'
+        );
+      } */
+      /* const { accessToken, idTokenClaims } = response as {
+        accessToken: string;
+        idTokenClaims: CustomIdTokenClaims;
+      };
+      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
+      sessionStorage.setItem('accessToken', accessToken || '');
+      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
+      const user = await UserServices.getUser();
+      sessionStorage.setItem('user', JSON.stringify(user));
+      const roles = user.roles || [];
+      const hasRequiredRole = roles.some((role) =>
+        REQUIRED_ROLES.includes(role)
+      );
+      if (!hasRequiredRole) {
+        openNotificationWithIcon(
+          'error',
+          'Access Denied',
+          'You do not have the required roles to access this application.'
+        );
+      }
+      setAuth({
+        username: idTokenClaims.preferred_username,
+        roles,
+        accessToken,
+      });
+      if (roles.includes('ncr-admin')) {
+        if (sessionStorage.getItem('lastLocation') !== '') {
+          navigate(sessionStorage.getItem('lastLocation') || '/ncr');
+        } else {
+          navigate('/ncr');
+        }
+      } else if (sessionStorage.getItem('lastLocation') !== '') {
+        navigate(sessionStorage.getItem('lastLocation') || '/asset-list');
+        // getClientById(customerId);
+      } else {
+        navigate('/asset-list');
+      } */
     } catch (e) {
       openNotificationWithIcon(
         'error',
@@ -200,7 +266,10 @@ const Login = () => {
               htmlType="submit"
               size="large"
               className="w-full"
-              loading={inProgress === InteractionStatus.Login}
+              loading={
+                inProgress === InteractionStatus.Login ||
+                (loginResponse && !loginResponse.accessToken)
+              }
               onClick={() => handleLogin()}
             >
               Sign In

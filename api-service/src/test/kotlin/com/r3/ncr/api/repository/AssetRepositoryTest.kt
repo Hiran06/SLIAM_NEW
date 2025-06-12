@@ -3,6 +3,7 @@ package com.r3.ncr.api.repository
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.assertj.core.api.Assertions
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -43,19 +44,23 @@ open class AssetRepositoryTest: BaseRepository() {
         val pageable: Pageable = PageRequest.of(0, 50)
         val assetPage: Page<Asset> = assetRepository.listActiveAssetWithPagination(pageable)
         //Then
-        Assertions.assertThat(assetPage.content.size).isEqualTo(2)
+        assertThat(assetPage.content.size).isEqualTo(2)
     }
 
     @Test
     @DirtiesContext
     fun should_get_invalid_asset() {
-        val exception: Exception = assertThrows {
-            assetRepository.findById(UUID.randomUUID().toString()).get()
-            NoSuchElementException::class.java
+        val invalidId = UUID.randomUUID().toString()
+        val optional = assetRepository.findById(invalidId)
+        assertThat(optional).isEmpty()
+
+        val exception = assertThrows<NoSuchElementException> {
+            optional.get()
         }
-        Assertions.assertThat(exception).isNotNull()
-        Assertions.assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
-        Assertions.assertThat(exception.message).isEqualTo("No value present")
+
+        assertThat(exception).isNotNull()
+        assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
+        assertThat(exception.message).isEqualTo("No value present")
     }
 
     @Test
@@ -80,10 +85,10 @@ open class AssetRepositoryTest: BaseRepository() {
         )
             .copy(customer = customer)
         val returned: Asset = assetRepository.save(saved)
-        Assertions.assertThat(returned).isNotNull
-        Assertions.assertThat(returned.id).isEqualTo(assetId)
-        Assertions.assertThat(returned.serialNbr).isNotEmpty()
-        Assertions.assertThat(returned.customer).isNotNull
+        assertThat(returned).isNotNull
+        assertThat(returned.id).isEqualTo(assetId)
+        assertThat(returned.serialNbr).isNotEmpty()
+        assertThat(returned.customer).isNotNull
     }
 
     @Test
@@ -95,12 +100,16 @@ open class AssetRepositoryTest: BaseRepository() {
         val assetId = saved.id
         assetRepository.save(saved)
         assetRepository.delete(saved)
-        val exception: NoSuchElementException = assertThrows {
-            assetRepository.findById(assetId!!).get()
+
+        val optional = assetRepository.findById(assetId!!)
+        assertThat(optional).isEmpty()
+
+        val exception: NoSuchElementException = assertThrows<NoSuchElementException> {
+            optional.get()
         }
-        Assertions.assertThat(exception).isNotNull()
-        Assertions.assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
-        Assertions.assertThat(exception.message).isEqualTo("No value present")
+        assertThat(exception).isNotNull()
+        assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)
+        assertThat(exception.message).isEqualTo("No value present")
     }
 
 }

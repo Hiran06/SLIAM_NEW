@@ -64,7 +64,7 @@ class AutomationRuleHelperServiceImpl(
 
         val customerNbr = fetchCustomerNbr(asset)
         val assetClass = fetchAssetClass(asset)
-        val existingActiveEntitlements = asset.entitlements
+        val existingActiveEntitlements = asset.entitlements.filter { it.serviceStatus == ServiceStatus.ACTIVE }.toMutableSet()
         val assetClassServiceMapList = getAssetClassServiceMap(customerNbr, assetClass, asset.productId!!)
 
         // Fetch entitlements and log details

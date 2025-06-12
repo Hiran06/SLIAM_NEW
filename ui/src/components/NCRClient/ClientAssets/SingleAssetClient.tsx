@@ -4,6 +4,7 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import React, { useEffect, useState } from 'react';
 
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Card,
@@ -23,7 +24,6 @@ import {
 } from 'antd';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { Controller, useForm } from 'react-hook-form';
-import { useQuery, useQueryClient } from 'react-query';
 import { Link, useNavigate } from 'react-router-dom';
 
 import './SingleAssetClient.scss';
@@ -98,9 +98,9 @@ const SingleAssetClient = () => {
     setCurrent(e.key);
   };
 
-  const { data: singleAsset, isLoading } = useQuery(
-    ['singleAsset', assetID],
-    () =>
+  const { data: singleAsset, isLoading } = useQuery({
+    queryKey: ['singleAsset', assetID],
+    queryFn: () =>
       axiosPrivate({
         method: 'GET',
         url: `/assets/${assetID}`,
@@ -115,8 +115,8 @@ const SingleAssetClient = () => {
             'Something went wrong please try again later or contact support'
           );
           console.log(error);
-        })
-  );
+        }),
+  });
   const tags = useTagsWithColors(singleAsset);
   const items: TabsProps['items'] = [
     {

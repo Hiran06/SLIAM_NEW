@@ -3,57 +3,36 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
 import {
-  Breadcrumb,
   Button,
   Card,
   Col,
   Row,
   Tabs,
   notification,
-  TablePaginationConfig,
   TabsProps,
   Tag,
   Tooltip,
   Spin,
   Skeleton,
 } from 'antd';
-import { FilterValue } from 'antd/lib/table/interface';
 import './SingleContract.scss';
-import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
-import ContractService from '../../../APIServices/ContractService';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
-import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
-import { ServiceType } from '../../../models/ServiceType';
 import { convertDate } from '../../../utils/ConvertDate';
 import ContractEntitlements from '../../ContractEntitlements/ContractEntitlements';
 import ContractAssets from '../../NCRClient/ContractAssets/ContractAssets';
-import NCRServicesTable from '../NCRServicesTable/NCRServicesTable';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
-interface TableParams {
-  pagination?: TablePaginationConfig;
-  sortField?: string;
-  sortOrder?: string;
-  filters?: Record<string, FilterValue>;
-}
-
 const SingleContract = () => {
-  // const [singleContract, setSingleContract] = useState<ContractType>()!;
-  const contractID: string = window.location.pathname.split('/').pop()!;
+  const contractID: string = window.location.pathname.split('/').pop() || '';
   const [api, contextHolder] = notification.useNotification();
-
-  const [current, setCurrent] = useState('');
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
-
-  const onChange = (e: any) => {
-    setCurrent(e.key);
-  };
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -70,23 +49,25 @@ const SingleContract = () => {
     data: singleContract,
     isLoading,
     refetch,
-  } = useQuery(['singleContract', contractID], () =>
-    axiosPrivate({
-      method: 'GET',
-      url: `/contracts/${contractID}`,
-    })
-      .then((res) => {
-        return res.data;
-      })
-      .catch((error) => {
+  } = useQuery({
+    queryKey: ['singleContract', contractID],
+    queryFn: async () => {
+      try {
+        const response = await axiosPrivate({
+          method: 'GET',
+          url: `/contracts/${contractID}`,
+        });
+        return response.data;
+      } catch (error) {
         openNotificationWithIcon(
           'error',
           'Failed to get single contract',
-          'Something  went wrong please try again later or contact support'
+          'Something went wrong please try again later or contact support'
         );
-        console.log(error);
-      })
-  );
+        throw error; // Rethrow to let React Query handle it
+      }
+    },
+  });
 
   useEffect(() => {
     refetch();
@@ -132,16 +113,13 @@ const SingleContract = () => {
     return <Tag color="default">Other</Tag>;
   };
 
-  if (isLoading) {
-    return <Spin />;
-  }
-
   return (
     <Row
       gutter={20}
       className="h-full"
       style={{ display: 'flex', flexWrap: 'wrap' }}
     >
+      {contextHolder}
       <Col xs={24} xl={5}>
         <Card id="ContractProps" title="Contract Information">
           {isLoading ? (
@@ -151,7 +129,7 @@ const SingleContract = () => {
               <li>
                 <p>
                   <span>Contract Status: </span>
-                  {contractStatus(singleContract?.status!)}
+                  {contractStatus(singleContract?.status)}
                 </p>
               </li>
               <li>
@@ -173,7 +151,13 @@ const SingleContract = () => {
               <li className="view-customer">
                 <p>
                   <span>Customer Number: </span>
-                  <Tooltip title={singleContract?.customer?.customerName}>
+                  <Tooltip
+                    title={
+                      singleContract &&
+                      singleContract.customer &&
+                      singleContract.customer.customerName
+                    }
+                  >
                     <Button
                       type="link"
                       size="small"
@@ -202,8 +186,7 @@ const SingleContract = () => {
               </li>
               <li>
                 <p>
-                  <span>End Date:</span> {}
-                  {convertDate(singleContract?.endDate)}
+                  <span>End Date:</span> {convertDate(singleContract?.endDate)}
                 </p>
               </li>
 
@@ -223,7 +206,6 @@ const SingleContract = () => {
           id="singleClientContractTabs"
           className="custom-tabs"
           items={items}
-          onChange={(e) => onChange}
         />
         <br />
       </Col>

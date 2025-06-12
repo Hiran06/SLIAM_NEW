@@ -19,7 +19,7 @@ class ImportExportControllerTest : BaseController() {
     fun test_should_upload_customer_batch_file() {
         //Given & When
         val importFile = File("src/test/resources/import/cdm-sample.csv")
-        importFile.exists()
+        assertThat(importFile.exists()).isTrue()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(
@@ -41,7 +41,7 @@ class ImportExportControllerTest : BaseController() {
     fun listUploadLogDetailById() {
         //Given
         val importFile = File("src/test/resources/import/cdm-sample.csv")
-        importFile.exists()
+        assertThat(importFile.exists()).isTrue()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(
@@ -77,7 +77,7 @@ class ImportExportControllerTest : BaseController() {
     fun listUploadLog() {
         //Given
         val importFile = File("src/test/resources/import/cdm-sample.csv")
-        importFile.exists()
+        assertThat(importFile.exists()).isTrue()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(
@@ -112,7 +112,7 @@ class ImportExportControllerTest : BaseController() {
     fun test_download_source_file() {
         //Given
         val importFile = File("src/test/resources/import/cdm-sample.csv")
-        importFile.exists()
+        assertThat(importFile.exists()).isTrue()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(
@@ -161,7 +161,7 @@ class ImportExportControllerTest : BaseController() {
     fun test_download_summary_file() {
         //Given
         val importFile = File("src/test/resources/import/cdm-sample.csv")
-        importFile.exists()
+        assertThat(importFile.exists()).isTrue()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(
@@ -210,7 +210,7 @@ class ImportExportControllerTest : BaseController() {
     fun test_should_upload_customer_site_cdm_batch_file() {
         //Given & When
         val importFile = File("src/test/resources/import/cdm-sample.csv")
-        importFile.exists()
+        assertThat(importFile.exists()).isTrue()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(
@@ -241,7 +241,7 @@ class ImportExportControllerTest : BaseController() {
 
         //When
         val importAssetIBdataExtractFile = File("src/test/resources/import/IB-Data-Extract.csv")
-        importAssetIBdataExtractFile.exists()
+        assertThat(importAssetIBdataExtractFile.exists())
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(
@@ -328,7 +328,7 @@ class ImportExportControllerTest : BaseController() {
 
         //When
         val importAssetGeoScanFile = File("src/test/resources/import/Asset-Geotag-scan-Sample.csv")
-        importAssetGeoScanFile.exists()
+        assertThat(importAssetGeoScanFile.exists())
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(
@@ -351,7 +351,7 @@ class ImportExportControllerTest : BaseController() {
     fun test_should_upload_mcn_data_extract_file() {
         //Given & When
         val importFile = File("src/test/resources/import/MCN_data_extract_sample.csv")
-        importFile.exists()
+        assertThat(importFile.exists()).isTrue()
         val executionResponse = RestAssured.given()
             .auth().preemptive().oauth2(
                 mock.getAccessToken(

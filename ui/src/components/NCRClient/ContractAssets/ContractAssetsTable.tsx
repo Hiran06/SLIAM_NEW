@@ -413,7 +413,7 @@ const AssetTable: React.FC<tableDataProps> = ({
         </Card>
       </Col>
       <Modal
-        title={`Revenue Leakage: Serial Number ${asset?.serial}`}
+        title={`Revenue Leakage: Serial Number ${asset && asset.serial}`}
         open={openActionModal}
         onCancel={() => setOpenActionModal(false)}
         width="80%"
@@ -432,7 +432,10 @@ const AssetTable: React.FC<tableDataProps> = ({
           </>,
         ]}
       >
-        <AssetActions assetID={asset.ID!} singleAsset={singleAsset!} />
+        <AssetActions
+          assetID={asset.ID || ''}
+          singleAsset={singleAsset || ({} as AssetType)}
+        />
       </Modal>
       {/* <Modal */}
       {/*  title={`Asset: Serial Number ${asset?.serial}`} */}

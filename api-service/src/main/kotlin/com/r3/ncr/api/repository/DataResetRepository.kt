@@ -22,10 +22,35 @@ open class DateResetRepositoryImpl : DateResetRepository {
     @PersistenceContext
     lateinit var entityManager: EntityManager
 
-    @Transactional
+   /* @Transactional
     override fun truncateTables(truncateTableNames: String) {
         val sql = "TRUNCATE TABLE $truncateTableNames CASCADE"
         entityManager.createNativeQuery(sql).executeUpdate()
+    }*/
+
+    @Transactional
+    override fun truncateTables(tableNames: String) {
+        //Requested tables to truncate
+        val requestedTables = tableNames
+            .split(",")
+            .map { it.trim().lowercase() }
+
+        val truncateTableNames = fetchTruncateTableNames()
+        //Whitelisted tables for truncation
+        val allowedTables: Set<String> = truncateTableNames
+            .split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+
+        for (table in requestedTables) {
+            if (table !in allowedTables) {
+                throw IllegalArgumentException("Unauthorized table name: $table")
+            }
+
+            val sql = "TRUNCATE TABLE $table CASCADE"
+            entityManager.createNativeQuery(sql).executeUpdate()
+        }
     }
 
     @Transactional

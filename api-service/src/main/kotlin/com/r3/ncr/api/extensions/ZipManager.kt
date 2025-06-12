@@ -1,5 +1,7 @@
 package com.r3.ncr.api.extensions
 
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.stereotype.Component
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -13,14 +15,20 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
-object ZipManager {
+@Component
+class ZipManager {
+    companion object {
+        /**
+         * Size of the buffer to read/write data
+         */
+        private const val BUFFER_SIZE = 4096
+    }
 
-    /**
-     * Size of the buffer to read/write data
-     */
-    private const val BUFFER_SIZE = 4096
+    @Value("\${uploads-dir}")
+    private val safeDir = "uploads"
 
     fun zip(files: List<File>, zipFile: File) {
+        validateFileLocation(zipFile.path)
         ZipOutputStream(BufferedOutputStream(FileOutputStream(zipFile))).use { output ->
             files.forEach { file ->
                 if (file.length() > 1) {
@@ -48,7 +56,7 @@ object ZipManager {
                 mkdirs()
             }
         }
-
+        validateFileLocation(zipFilePath.path)
         ZipFile(zipFilePath).use { zip ->
             zip.entries().asSequence().forEach { entry ->
                 zip.getInputStream(entry).use { input ->
@@ -75,11 +83,18 @@ object ZipManager {
     @Throws(IOException::class)
     private fun extractFile(inputStream: InputStream, destinationFilePath: Path) {
         BufferedOutputStream(FileOutputStream(destinationFilePath.toFile())).use { bos ->
-            val bytesIn = ByteArray(BUFFER_SIZE)
+            val bytesIn = ByteArray(Companion.BUFFER_SIZE)
             var read: Int
             while (inputStream.read(bytesIn).also { read = it } != -1) {
                 bos.write(bytesIn, 0, read)
             }
+        }
+    }
+
+    private fun validateFileLocation(filePath: String){
+        val baseDir = File(safeDir).canonicalFile
+        if (!filePath.startsWith(baseDir.path)) {
+            throw SecurityException("Invalid file path access attempt: $filePath")
         }
     }
 

@@ -52,9 +52,11 @@ open class SiteRepositoryTest: BaseRepository() {
     @DirtiesContext
     fun should_fail_to_get_not_existing_Site() {
         val uuid = UUID.randomUUID().toString()
-        val exception: Exception = assertThrows {
-            siteRepository.findById(uuid).get()
-            NoSuchElementException::class.java
+        val optional = siteRepository.findById(uuid)
+        assertThat(optional).isEmpty()
+
+        val exception: Exception = assertThrows<NoSuchElementException> {
+            optional.get()
         }
         assertThat(exception).isNotNull()
         assertThat(exception.javaClass).isEqualTo(NoSuchElementException::class.java)

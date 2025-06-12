@@ -4,6 +4,7 @@
 /* eslint-disable no-nested-ternary */
 import React, { useEffect, useState } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
 import {
   Button,
   Row,
@@ -20,7 +21,6 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import SiteService from '../../../APIServices/SiteService';
@@ -165,16 +165,16 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     setFilters(`${searchField}=${encodedValue}`);
   };
 
-  const { data: clientSites, isLoading } = useQuery(
-    ['client-sites', page, size, filters],
-    () =>
+  const { data: clientSites, isLoading } = useQuery({
+    queryKey: ['client-sites', page, size, filters],
+    queryFn: () =>
       SiteService.getSites(
         page,
         size,
         filters,
         sessionStorage.getItem('customer')!
-      )
-  );
+      ),
+  });
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);

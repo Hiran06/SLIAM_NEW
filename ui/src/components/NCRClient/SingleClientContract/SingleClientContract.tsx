@@ -3,8 +3,8 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 import React, { useEffect, useState } from 'react';
 
+import { useQuery } from '@tanstack/react-query';
 import {
-  Breadcrumb,
   Button,
   Card,
   Col,
@@ -18,7 +18,6 @@ import {
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 import './SingleClientContract.scss';
-import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import ContractService from '../../../APIServices/ContractService';
@@ -92,15 +91,21 @@ const SingleClientContract = () => {
     },
   ];
 
-  const { refetch, isLoading, error } = useQuery(
-    ['singleContract', contractID, singleContract],
-    () => ContractService.getContractById(contractID),
-    {
-      onSuccess: (res) => {
-        setSingleContract(res.data);
-      },
+  const {
+    refetch,
+    isLoading,
+    error,
+    data: singleContractAPIResponse,
+  } = useQuery({
+    queryKey: ['singleContract', contractID, singleContract],
+    queryFn: () => ContractService.getContractById(contractID),
+  });
+
+  useEffect(() => {
+    if (singleContractAPIResponse) {
+      setSingleContract(singleContractAPIResponse.data);
     }
-  );
+  }, [singleContractAPIResponse]);
 
   if (error) {
     openNotificationWithIcon(

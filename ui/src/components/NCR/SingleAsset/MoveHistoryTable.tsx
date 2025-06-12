@@ -80,45 +80,51 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Location Status',
       dataIndex: 'siteStatus',
       key: 'siteStatus',
-      render: (text, record) => {
+      render: (_text, record) => {
         let color = 'gray';
-        text = 'NO STATUS';
-        if (record?.locationVerificationStatus === 'Verified') {
+        let displayText = 'NO STATUS';
+        if (
+          record.locationVerificationStatus &&
+          record.locationVerificationStatus === 'Verified'
+        ) {
           color = 'green';
-          text = 'Verified';
-        } else if (record?.locationVerificationStatus === 'UnVerified') {
+          displayText = 'Verified';
+        } else if (
+          record.locationVerificationStatus &&
+          record.locationVerificationStatus === 'UnVerified'
+        ) {
           color = 'volcano';
-          text = 'UnVerified';
+          displayText = 'UnVerified';
         } else {
           color = 'volcano';
-          text = 'UnVerified';
+          displayText = 'UnVerified';
         }
-        return <Tag color={color}>{text}</Tag>;
+        return <Tag color={color}>{displayText}</Tag>;
       },
     },
     {
       title: 'Site Address',
       dataIndex: 'addressLine1',
       key: 'addressLine1',
-      render: (text, record) => {
-        return record?.site?.addressLine1;
+      render: (_text, record) => {
+        return record.site.addressLine1;
       },
     },
     {
       title: 'NCR Site ID',
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
-      render: (text, record) => {
-        return record?.site?.ncrSiteId;
+      render: (_text, record) => {
+        return record.site.ncrSiteId;
       },
     },
     {
       title: 'Site Coordinates',
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
-      render: (text, record) => {
-        if (record?.site?.geotag) {
-          return record?.site?.geotag[0]?.concat(', ', record?.site?.geotag[1]);
+      render: (_text, record) => {
+        if (record.site.geotag) {
+          return record.site.geotag[0]?.concat(', ', record.site.geotag[1]);
         }
         return 'no data';
       },
@@ -128,7 +134,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'lastScannedTimeStamp',
       key: 'lastScannedTimeStamp',
       render: (text, record) => {
-        if (record?.lastScannedTimeStamp === undefined) {
+        if (record.lastScannedTimeStamp === undefined) {
           return <span>Updated At: {convertDate(record?.updatedAt)}</span>;
         }
         return <span>Scan Date: {text}</span>;
@@ -141,74 +147,86 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Location Status',
       dataIndex: 'siteStatus',
       key: 'siteStatus',
-      render: (text, record) => {
+      render: (_text, record) => {
         let color = 'gray';
-        text = 'NO STATUS';
+        let displayText = 'NO STATUS';
         if (record.hasOwnProperty('isPreviousSite')) {
-          if (record?.locationVerificationStatus === 'Verified') {
+          if (
+            record.locationVerificationStatus &&
+            record.locationVerificationStatus === 'Verified'
+          ) {
             color = 'green';
-            text = 'Verified';
-          } else if (record?.locationVerificationStatus === 'UnVerified') {
+            displayText = 'Verified';
+          } else if (
+            record.locationVerificationStatus &&
+            record.locationVerificationStatus === 'UnVerified'
+          ) {
             color = 'volcano';
-            text = 'UnVerified';
+            displayText = 'UnVerified';
           } else {
             color = 'volcano';
-            text = 'UnVerified';
+            displayText = 'UnVerified';
           }
+          return <Tag color={color}>{displayText}</Tag>;
         }
 
-        if (record?.locationVerificationStatus === 'Verified') {
+        if (
+          record.locationVerificationStatus &&
+          record.locationVerificationStatus === 'Verified'
+        ) {
           color = 'green';
-          text = 'Verified';
-        } else if (record?.locationVerificationStatus === 'UnVerified') {
+          displayText = 'Verified';
+        } else if (
+          record.locationVerificationStatus &&
+          record.locationVerificationStatus === 'UnVerified'
+        ) {
           color = 'volcano';
-          text = 'UnVerified';
+          displayText = 'UnVerified';
         } else {
           color = 'volcano';
-          text = 'UnVerified';
+          displayText = 'UnVerified';
         }
 
-        return <Tag color={color}>{text}</Tag>;
+        return <Tag color={color}>{displayText}</Tag>;
       },
     },
     {
       title: 'Site Address',
       dataIndex: 'addressLine1',
       key: 'addressLine1',
-      render: (text, record) => {
+      render: (_text, record) => {
         if (record.hasOwnProperty('isPreviousSite')) {
-          return record?.isPreviousSite?.addressLine1;
+          return record.isPreviousSite.addressLine1;
         }
-        return record?.site?.addressLine1;
+        return record.site.addressLine1;
       },
     },
     {
       title: 'NCR Site ID',
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
-      render: (text, record) => {
+      render: (_text, record) => {
         if (record.hasOwnProperty('isPreviousSite')) {
-          return record?.isPreviousSite?.ncrSiteId;
+          return record.isPreviousSite.ncrSiteId;
         }
-        return record?.site?.ncrSiteId;
+        return record.site.ncrSiteId;
       },
     },
     {
       title: 'Site Coordinates',
       dataIndex: 'postalCode',
       key: 'postalCode',
-      render: (text, record) => {
+      render: (_text, record) => {
         if (record.hasOwnProperty('isPreviousSite')) {
-          if (record?.isPreviousSite?.geotag) {
-            return record?.isPreviousSite?.geotag[0]?.concat(
+          if (record.isPreviousSite.geotag) {
+            return record.isPreviousSite.geotag[0].concat(
               ', ',
-              record.isPreviousSite?.geotag[1]
+              record.isPreviousSite.geotag[1]
             );
           }
         }
-
-        if (record?.site?.geotag) {
-          return record?.site?.geotag[0]?.concat(', ', record?.site?.geotag[1]);
+        if (record.site.geotag) {
+          return record.site.geotag[0].concat(', ', record.site.geotag[1]);
         }
         return 'No Site Coordinates';
       },
@@ -217,21 +235,21 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       title: 'Scan / Update Date',
       dataIndex: 'lastScannedTimeStamp',
       key: 'lastScannedTimeStamp',
-      render: (text, record) => {
+      render: (_text, record) => {
         if (record.hasOwnProperty('isPreviousSite')) {
-          if (record?.lastScannedTimeStamp === undefined) {
+          if (record.lastScannedTimeStamp === undefined) {
             return (
               <span>
-                Updated At: {convertDate(record?.isPreviousSite?.updatedAt)}
+                Updated At: {convertDate(record.isPreviousSite.updatedAt)}
               </span>
             );
           }
-          return <span>Scan Date: {record?.lastScannedTimeStamp}</span>;
+          return <span>Scan Date: {record.lastScannedTimeStamp}</span>;
         }
         if (record.lastScannedTimeStamp === undefined) {
-          return <span>Updated At: {convertDate(record?.updatedAt)}</span>;
+          return <span>Updated At: {convertDate(record.updatedAt)}</span>;
         }
-        return <span>Scan Date: {record?.lastScannedTimeStamp}</span>;
+        return <span>Scan Date: {record.lastScannedTimeStamp}</span>;
       },
     },
   ];
@@ -242,7 +260,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         <Card title="Current Location">
           <Table
             columns={columnParams || columns}
-            rowKey={(record) => record?.ncrSiteId}
+            rowKey={(record) => record.id}
             dataSource={[currentTableData]}
             pagination={false}
             loading={isLoading}

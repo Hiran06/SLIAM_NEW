@@ -1,10 +1,11 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.dto.ErrorCodes
+import com.r3.ncr.api.dto.ErrorResponse
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
@@ -14,7 +15,6 @@ import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
-import java.util.*
 
 
 @RestController
@@ -41,9 +41,10 @@ class ContractController(
             headers.add(HEADER_PAGINATION_PAGE_COUNT, contractPage.totalPages.toString())
             ResponseEntity(contractPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -57,9 +58,10 @@ class ContractController(
             val contract = contractService.getContractById(contractId)
             ResponseEntity(contract, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, INTERNAL_ERROR
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -82,8 +84,9 @@ class ContractController(
             headers.add(HEADER_PAGINATION_PAGE_COUNT, contractHistoryPage.totalPages.toString())
             ResponseEntity(contractHistoryPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
-                ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()),
+                ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR),
                 HttpStatus.BAD_REQUEST
             )
         }
