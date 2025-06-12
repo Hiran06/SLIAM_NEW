@@ -21,7 +21,7 @@ export const ClientProvider = ({ children }: any) => {
   const id = sessionStorage.getItem('customer');
   const [singleClient, setSingleClient] = useState<CustomerType>();
   const location = useLocation();
-  const token = sessionStorage.getItem('refreshToken');
+  const token = sessionStorage.getItem('accessToken');
 
   const axiosPrivate = useAxiosPrivate();
 
@@ -46,7 +46,6 @@ export const ClientProvider = ({ children }: any) => {
     if (location.pathname !== '/ncr' && token !== null) {
       getClientById(id!);
     }
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -62,6 +61,7 @@ export const ClientProvider = ({ children }: any) => {
 
 export const useClient = () => {
   const context = useContext(ClientContext);
+
   if (context === undefined) {
     throw new Error('useClient must be used within a Client Provider');
   }

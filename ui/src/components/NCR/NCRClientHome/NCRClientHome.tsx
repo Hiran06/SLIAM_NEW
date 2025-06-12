@@ -12,7 +12,7 @@ import {
   AreaChartOutlined,
   RedoOutlined,
 } from '@ant-design/icons/lib/icons';
-import { Button, Card, Tag } from 'antd';
+import { Button, Card, Space, Tag } from 'antd';
 import ButtonGroup from 'antd/lib/button/button-group';
 import { useNavigate, useLocation } from 'react-router-dom';
 
@@ -192,7 +192,7 @@ const NCRClientHome = () => {
         </Card>
       </div> */}
       <div className="mt-4 mb-2 customer-overview flex justify-end">
-        <ButtonGroup>
+        <Space.Compact>
           <Button
             size="large"
             className={`flex justify-start align-middle !rounded-l-md ${
@@ -279,7 +279,7 @@ const NCRClientHome = () => {
               {singleClient?.assetCount || 0}
             </span>
           </Button>
-        </ButtonGroup>
+        </Space.Compact>
       </div>
       <NCRAssetTable
         tableTitle={tableTitle}

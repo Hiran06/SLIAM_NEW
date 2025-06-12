@@ -402,7 +402,9 @@ const AssetTable: React.FC<tableDataProps> = ({
               defaultPageSize: 10,
               total: tableData?.length,
               pageSizeOptions: ['10', '20', '50', '100'],
-              showSizeChanger: true,
+              showSizeChanger: {
+                showSearch: false,
+              },
             }}
             locale={{
               emptyText: <Empty description="No assets" />,

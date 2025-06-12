@@ -125,7 +125,7 @@ const SingleClientContract = () => {
       style={{ display: 'flex', flexWrap: 'wrap' }}
     >
       {contextHolder}
-      <Col xs={24} xl={4}>
+      <Col xs={24} xl={5}>
         <Card id="ContractProps" title="Contract Information">
           {isLoading ? (
             <Skeleton />
@@ -201,7 +201,7 @@ const SingleClientContract = () => {
           )}
         </Card>
       </Col>
-      <Col xs={24} xl={20}>
+      <Col xs={24} xl={19}>
         <Tabs
           defaultActiveKey="1"
           id="singleClientContractTabs"

@@ -24,7 +24,7 @@ data class ContractAssets(
     val assetId: String? = null,
 
     @Transient
-    val itemInstanceNbr: String? = null,
+    var itemInstanceNbr: String? = null,
 
     @Column(name = "asset_status", length = 10)
     @Enumerated(EnumType.STRING)

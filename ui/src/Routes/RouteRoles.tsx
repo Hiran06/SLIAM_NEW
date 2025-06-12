@@ -89,11 +89,6 @@ export const NCRRoutes: Routes[] = [
     routeType: routeType.ncr,
   },
   {
-    path: ROUTES.ASSET_LIST,
-    element: <NCRAssetList />,
-    routeType: routeType.ncr,
-  },
-  {
     path: ROUTES.CONTRACTS,
     element: <NCRContracts />,
     routeType: routeType.ncr,
@@ -159,6 +154,11 @@ export const NCRClientRoutes: Routes[] = [
   {
     path: ROUTES.SINGLE_SITE,
     element: <ClientSingleSite />,
+    routeType: routeType.ncrClient,
+  },
+  {
+    path: ROUTES.ASSET_LIST,
+    element: <NCRAssetList />,
     routeType: routeType.ncrClient,
   },
 ];

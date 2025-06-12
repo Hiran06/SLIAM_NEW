@@ -15,6 +15,7 @@ import {
   Alert,
 } from 'antd';
 import { ColumnsType } from 'antd/es/table';
+import TextArea from 'antd/lib/input/TextArea';
 import { CSVLink } from 'react-csv';
 
 import { CustomerRole } from '../../../auth/AuthProvider';
@@ -67,8 +68,8 @@ const NCRAssetList = () => {
   const [editingAsset, setEditingAsset] = useState<{ id: string } | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
-  const user = sessionStorage.getItem('user');
-  const parsedUser = JSON.parse(user!);
+  const auth = sessionStorage.getItem('auth');
+  const parsedUser = JSON.parse(auth!);
 
   const getCustomerName = (preferredUsername: string) => {
     switch (preferredUsername) {
@@ -104,10 +105,10 @@ const NCRAssetList = () => {
   };
 
   useEffect(() => {
-    if (parsedUser.preferred_username) {
+    if (parsedUser.username) {
       const fetchData = async () => {
         try {
-          const data = await parseCSV(parsedUser.preferred_username);
+          const data = await parseCSV(parsedUser.username);
           setInitialCustomerData(data);
           setFilteredData(data);
         } catch (error) {
@@ -421,7 +422,11 @@ const NCRAssetList = () => {
       );
     }
     if (updatedServiceTag && !updatedSiteName) {
-      return <p>Update the Service Tag for this asset?</p>;
+      return (
+        <div className="flex flex-col space-y-1">
+          <p>Update the Service Tag for this asset?</p>
+        </div>
+      );
     }
     if (!updatedServiceTag && updatedSiteName) {
       return <p>Update the Site Name for all assets with the same Site ID?</p>;
@@ -437,9 +442,7 @@ const NCRAssetList = () => {
       />
 
       <Card
-        title={AssetListCardTitle(
-          getCustomerName(parsedUser.preferred_username)
-        )}
+        title={AssetListCardTitle(getCustomerName(parsedUser.username))}
         className="h-full asset-list-card"
       >
         <div>
@@ -502,7 +505,9 @@ const NCRAssetList = () => {
             pageSize,
             total: filteredData.length,
             pageSizeOptions: ['10', '20', '50', '100'],
-            showSizeChanger: true,
+            showSizeChanger: {
+              showSearch: false,
+            },
             hideOnSinglePage: false,
           }}
         />
@@ -528,6 +533,12 @@ const NCRAssetList = () => {
           onCancel={handleCancel}
         >
           {getModalMessage()}
+          {/* <br />
+          <span className="font-semibold">Note:</span>
+          <TextArea
+            rows={4}
+            placeholder="Please add a note on changes added if required"
+          /> */}
         </Modal>
         <p className="results-counter">Total: {filteredData.length} assets</p>
       </Card>

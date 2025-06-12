@@ -6,6 +6,13 @@ spring:
     max-file-size: 2GB
     max-request-size: 2GB
 
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://sts.windows.net/b3394b67-dbe7-4a0e-930c-64d716f14b1b/
+          audiences: api://a0dae3f1-6103-4d24-b77a-2ee0f70ff912
+
   profiles:
     active: ##local, corda
 
@@ -77,6 +84,8 @@ management:
           status:
             http-mapping:
               down: 200
+  security:
+    enabled: false
 
 uploads-dir: ./csv-files/
 validate-address-apikey: AIzaSyBSzVn91cuiBRLLwKFsattgSlJ3mmPd0Pw
@@ -86,9 +95,17 @@ asset-geo-tag-batch-size: 100
 asset_scanned_in_the_last_number_of_days: 60
 asset_audit_service_use_on_ledger_asset_query: false
 onledger-truncate-tablenames: asset_states,contract_states,contract_states_asset,node_transactions,vault_linear_states_parts,vault_linear_states,vault_states,state_party
+cors:
+  allowed-origins:
+    - https://ui.ncr-staging.r3-ps.com
+    - https://ui.ncr-uat.r3-ps.com
+    - https://ui.ncr-preprod.r3-ps.co.uk
+    - http://localhost:3000
 ---
 spring:
-  profiles: local
+  config:
+    activate:
+      on-profile: local
 
   liquibase:
     contexts: postgres
@@ -128,7 +145,9 @@ spring:
 development: true
 ---
 spring:
-  profiles: cloud
+  config:
+    activate:
+      on-profile: cloud
 
   liquibase:
     enabled: true
@@ -194,3 +213,9 @@ corda-rpc:
 uploads-dir: ${CSV_FILES_PATH}
 validate-address-apikey: ${GOOGLE_MAPS_API_KEY}
 onledger-truncate-tablenames: asset_states,contract_states,contract_states_asset,node_transactions,vault_linear_states_parts,vault_linear_states,vault_states,state_party
+cors:
+  allowed-origins:
+    - https://ui.ncr-staging.r3-ps.com
+    - https://ui.ncr-uat.r3-ps.com
+    - https://ui.ncr-preprod.r3-ps.co.uk
+    - http://localhost:3000

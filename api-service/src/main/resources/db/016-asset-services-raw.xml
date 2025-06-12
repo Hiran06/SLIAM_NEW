@@ -7,28 +7,40 @@
             <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
                 <constraints nullable="false" primaryKey="true"/>
             </column>
-
-            <column name="ITEM_INSTANCE" type="VARCHAR2(20)">
-                <constraints nullable="false"/>
-            </column>
-
+            <column name="AGREEMENT_ID" type="VARCHAR2(20)" />
+            <column name="COUNTRY" type="VARCHAR2(64)" />
+            <column name="CONTRACT_CATEGORY" type="VARCHAR2(20)" />
             <column name="CONTRACT_NBR" type="VARCHAR2(20)">
                 <constraints nullable="false"/>
             </column>
             <column name="CONTRACT_MODIFIER" type="VARCHAR2(5)" />
-            <column name="SERVICE_LINE_NUMBER" type="VARCHAR2(32)" />
-            <column name="CONTRACT_CATEGORY" type="VARCHAR2(20)" />
-            <column name="SERVICE_STATUS" type="VARCHAR2(20)" />
-            <column name="SERVICE_NBR" type="VARCHAR2(20)" />
-            <column name="NCR_SITE_ID" type="VARCHAR2(20)" />
-            <column name="SUBLINE_NBR" type="VARCHAR2(20)" />
-            <column name="PRODUCT_ID" type="VARCHAR2(20)" />
-            <column name="SERIAL_NBR" type="VARCHAR2(20)" />
-            <column name="COUNTRY" type="VARCHAR2(64)" />
+            <column name="HEADER_START_DATE" type="DATE" />
+            <column name="HEADER_END_DATE" type="DATE" />
+            <column name="HEADER_STATUS" type="VARCHAR2(20)" />
             <column name="CUSTOMER_NBR" type="VARCHAR2(50)">
                 <constraints nullable="false"/>
             </column>
+            <column name="SERVICE_TERMINATION_DATE" type="DATE" />
+            <column name="SERVICE_LINE_NUMBER" type="VARCHAR2(32)" />
+            <column name="SERVICE_NBR" type="VARCHAR2(20)" />
+            <column name="SERVICE_STATUS" type="VARCHAR2(20)" />
+            <column name="SUBLINE_SERVICE_ORDER_ID" type="VARCHAR2(20)" />
+            <column name="SUBLINE_NBR" type="VARCHAR2(20)" />
+            <column name="PRODUCT_ID" type="VARCHAR2(20)" />
+            <column name="SUBLINE_STATUS" type="VARCHAR2(20)" />
+            <column name="SERIAL_NBR" type="VARCHAR2(20)" />
+            <column name="ITEM_INSTANCE" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="EXT_REF_NBR" type="VARCHAR2(20)" />
+            <column name="NCR_SITE_ID" type="VARCHAR2(20)" />
             <column name="SUBLINE_START_DATE" type="DATE" />
+            <column name="SUBLINE_END_DATE" type="DATE" />
+            <column name="SUBLINE_TERMINATION_DATE" type="DATE" />
+            <column name="PREV_CUSTOMER_NBR" type="VARCHAR2(50)" />
+            <column name="PREV_SITE_NBR" type="VARCHAR2(20)" />
+            <column name="SOFTWARE_KEY" type="VARCHAR2(50)" />
+            <column name="COVERAGE_CODE" type="VARCHAR2(20)" />
 
             <column name="CREATED_AT" type="TIMESTAMP">
                 <constraints nullable="false"/>

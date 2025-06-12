@@ -268,7 +268,6 @@ open class MacAddBulkExporterImpl(
     private val entitlementRepository: EntitlementRepository,
     private val contractRepository: ContractRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
-    private val serviceTypeRepository: ServiceTypeRepository,
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository
 ) : MacAddBulkExporter() {
 
@@ -363,7 +362,15 @@ open class MacAddBulkExporterImpl(
                                             assetState.itemInstanceNbr,
                                             service
                                         )
-                                    val coverageName = if(assetClassServiceData ==null) "TBD" else assetClassServiceData.coverage ?: ""
+                                    val coverageName = if(isWarrantyServiceForAutoMoved){
+                                        if(assetServicesRawData == null ) { "TBD" }
+                                        else if(assetServicesRawData.coverageCode.isNullOrBlank()){ "TBD" }
+                                        else{ assetServicesRawData.coverageCode }
+                                    }else {
+                                        if (assetClassServiceData == null) "TBD" else assetClassServiceData.coverage
+                                            ?: ""
+                                    }
+
                                     val serviceCoverage = serviceCoverageMap[coverageName]
                                     val weekDayCoverageMap =
                                         serviceCoverage?.serviceCoverageWeekDays?.associateBy({ it.weekDay }, { it })

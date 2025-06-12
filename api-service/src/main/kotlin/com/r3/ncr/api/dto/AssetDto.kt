@@ -105,7 +105,7 @@ fun AssetDto.toModel(createdBy: String) = Asset(
     } else {
         site?.toModel(createdBy, customer?.id!!)
     },
-    entitlements = services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, assetId = id) }.toMutableSet()
+    entitlements = services.map { Entitlement(id = it.id, serviceNbr = it.serviceNbr, assetId = id, subLineNbr = it.subLineNbr) }.toMutableSet()
 )
 
 fun Asset.toAssetDto(assetServiceStatus: AssetServiceStatus? = null): AssetDto {

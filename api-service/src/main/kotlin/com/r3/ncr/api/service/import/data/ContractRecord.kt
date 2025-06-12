@@ -1,11 +1,14 @@
 package com.r3.ncr.api.service.import.data
 
 import com.r3.ncr.api.extensions.toAssetClass
+import com.r3.ncr.api.extensions.toDate
 import com.r3.ncr.api.extensions.toLocalDateTime
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
+import net.corda.core.context.Actor
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 data class ContractRecord(
@@ -18,15 +21,18 @@ data class ContractRecord(
     val contractStatus: String? = null,
     val contractStartDate: String? = null,
     val contractEndDate: String? = null,
+    val country: String? = null,
 
     val serviceNbr: String? = null,
     val serviceLineNbr: String? = null,
     val serviceStatus: String? = null,
+    val serviceTerminationDate: String? = null,
 
     val subLineProductId: String? = null,
     val subLineNbr: String? = null,
     val subLineDescription: String? = null,
     val subLineStatus: String? = null,
+    val subLineServiceOrderId: String? =null,
     val subLineSerialNbr: String? = null,
     val subLineItemInstanceNbr: String? = null,
     val subLineExternalRefNbr: String? = null,
@@ -36,8 +42,9 @@ data class ContractRecord(
     val subLineTerminationDate: String? = null,
     val subLinePreviousCustomerNbr: String? = null,
     val subLinePreviousSiteNbr: String? = null,
+    val annualRate: String? = null,
     val softwareKeyId: String? = null,
-    val country: String? = null,
+    val coverageCode: String? = null,
 
     val assets: List<String> = emptyList(),
     val services: List<String> = emptyList()
@@ -101,27 +108,45 @@ fun ContractRecord.toAssetModel(
 
 fun ContractRecord.toAssetServicesRawModel(
     id: String, createdAt: LocalDateTime? = null , quoteNbr: String?=null,
-    serviceStatus: ServiceStatus, isProcessed: Boolean, annualRate: String? = null
-) = AssetServicesRaw(
-    id = id,
-    itemInstance = subLineItemInstanceNbr,
-    contractNbr = contractNbr,
-    contractModifier = contractModifier,
-    contractCategory = category,
-    serviceStatus = serviceStatus,
-    customerNbr = customerNbr,
-    country = country,
-    serviceLineNbr = serviceLineNbr,
-    serviceNbr = serviceNbr,
-    ncrSiteId = subLineInstalledSiteNbr,
-    productId =  subLineProductId!!,
-    sublineNbr = subLineNbr,
-    serialNbr = subLineSerialNbr,
-    subLineStartDate = subLineStartDate?.toLocalDateTime()?.toLocalDate(),
-    createdAt = createdAt ?: LocalDateTime.now(),
-    updatedAt = LocalDateTime.now(),
-    quoteNbr = quoteNbr,
-    isProcessed =isProcessed,
-    annualRate = annualRate
-)
+    contractStatus: ContractStatus, serviceStatus: ServiceStatus, isProcessed: Boolean,
+    annualRate: String? = null, sublineStatus: ServiceStatus
+): AssetServicesRaw {
+    val assetServicesRaw = AssetServicesRaw(
+        id = id,
+        agreementId = ncrId,
+        country = country,
+        contractCategory = category,
+        contractNbr = contractNbr,
+        contractModifier = contractModifier,
+        headerStartDate = contractStartDate?.toDate(),
+        headerEndDate = contractEndDate?.toDate(),
+        contractStatus = contractStatus,
+        customerNbr = customerNbr,
+        serviceTerminationDate = serviceTerminationDate?.toDate(),
+        serviceLineNbr = serviceLineNbr,
+        serviceNbr = serviceNbr,
+        serviceStatus = serviceStatus,
+        sublineServiceOrderId = subLineServiceOrderId,
+        sublineNbr = subLineNbr,
+        productId = subLineProductId,
+        sublineStatus = sublineStatus,
+        serialNbr = subLineSerialNbr,
+        itemInstance = subLineItemInstanceNbr,
+        externalReferenceNumber = subLineExternalRefNbr,
+        ncrSiteId = subLineInstalledSiteNbr,
+        subLineStartDate = subLineStartDate?.toDate(),
+        subLineEndDate = subLineEndDate?.toDate(),
+        subLineTerminationDate = subLineTerminationDate?.toDate(),
+        prevCustomerNbr = subLinePreviousCustomerNbr,
+        prevSiteNbr = subLinePreviousSiteNbr,
+        softwareKey = softwareKeyId,
+        coverageCode = coverageCode,
+        annualRate = annualRate,
+        createdAt = createdAt ?: LocalDateTime.now(),
+        updatedAt = LocalDateTime.now(),
+        quoteNbr = quoteNbr,
+        isProcessed = isProcessed
+    )
+    return assetServicesRaw
+}
 

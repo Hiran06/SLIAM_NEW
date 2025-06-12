@@ -13,6 +13,7 @@ import java.time.LocalDateTime
 data class EntitlementDto(
 
     val id: String? = null,
+    val subLineNbr: String? = null,
     val serviceNbr: String? = null,
     val serviceCategory: ServiceCategory? = null,
     val serviceStatus: ServiceStatus? = null,
@@ -34,6 +35,7 @@ data class EntitlementDto(
 
 fun EntitlementDto.toModel(createdBy: String, assetId: String? = null, contractId: String? = null) = Entitlement(
     id = id,
+    subLineNbr = subLineNbr,
     serviceNbr = serviceNbr,
     serviceCategory = serviceCategory,
     serviceStatus = serviceStatus,

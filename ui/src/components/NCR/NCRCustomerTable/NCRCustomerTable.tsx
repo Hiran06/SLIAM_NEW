@@ -42,8 +42,8 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   const navigate = useNavigate();
   const axiosPrivate = useAxiosPrivate();
   const getSingleCustomerView = (customerID: string) => {
-    navigate(`/ncr/customers/${customerID}/overview`);
     sessionStorage.setItem('customer', customerID);
+    navigate(`/ncr/customers/${customerID}/overview`);
   };
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
@@ -275,7 +275,9 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
               pageSize,
               total: Number(customers?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
-              showSizeChanger: true,
+              showSizeChanger: {
+                showSearch: false,
+              },
             }}
           />
         </Card>

@@ -178,30 +178,6 @@ const ClientSingleSite = () => {
       style={{ display: 'flex', flexWrap: 'wrap' }}
     >
       {contextHolder}
-      <Col span={24}>
-        <div className="asset-cta-toolbar">
-          <div className="asset-action-buttons">
-            <Button
-              className="updateSiteButton"
-              type="primary"
-              size="large"
-              onClick={() => setOpenUpdateSiteModal(true)}
-              hidden
-            >
-              Update Site
-            </Button>
-            <Button
-              className="updateSiteButton"
-              type="primary"
-              size="large"
-              onClick={() => setOpenRetireSiteModal(true)}
-              hidden
-            >
-              Retire Site
-            </Button>
-          </div>
-        </div>
-      </Col>
       <Col xs={24} xl={8}>
         <Card title="Site Information">
           <ul className="SitePropsList">

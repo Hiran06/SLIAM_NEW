@@ -36,6 +36,19 @@ const getMatchingCustomerNbr = (customerRole: CustomerRole): string => {
   }
 };
 
+/* const SITE_ID = [
+  '8188324',
+  '7809704',
+  '1077039',
+  '6158936',
+  '5913517',
+  '4737442',
+  '8930073',
+  '7823895',
+  '9752989',
+  '8395768',
+]; */
+
 const parseCSV = async (customerRole: CustomerRole): Promise<AssetType[]> => {
   try {
     const response = await fetch('/customer_asset_list.csv');
@@ -47,7 +60,7 @@ const parseCSV = async (customerRole: CustomerRole): Promise<AssetType[]> => {
         complete: (result) => {
           const customerAssets: AssetType[] = result.data
             .filter((asset: any) =>
-              customerRole === 'ncr-customer'
+              customerRole === CustomerRole.customer
                 ? !!asset.customerNbr
                 : asset.customerNbr === getMatchingCustomerNbr(customerRole)
             )

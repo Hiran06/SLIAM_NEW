@@ -144,19 +144,19 @@ const DashboardNCRClient: React.FC = () => {
   ];
 
   return (
-    <PersistLogin>
-      <RequireAuth allowedRoles={[UserRole.client]}>
-        <div className="site-layout">
+    <div className="site-layout">
+      <PersistLogin>
+        <RequireAuth allowedRoles={[UserRole.client]}>
           <Header>
             <Row>
               <Col span={24}>
                 <MainHeader />
-                <Menu
+                {/* <Menu
                   mode="horizontal"
                   theme="light"
                   className="main-nav client-nav"
                   items={mainMenuItems}
-                />
+                /> */}
               </Col>
             </Row>
           </Header>
@@ -164,9 +164,9 @@ const DashboardNCRClient: React.FC = () => {
             <Outlet />
           </section>
           <Footer />
-        </div>
-      </RequireAuth>
-    </PersistLogin>
+        </RequireAuth>
+      </PersistLogin>
+    </div>
   );
 };
 

@@ -8,7 +8,6 @@ import React, {
 } from 'react';
 
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { useKeycloak } from '@react-keycloak/web';
 import { useLocation } from 'react-router-dom';
 
 import UserService from '../APIServices/UserServices';
@@ -25,8 +24,6 @@ export const UserAccountContext = createContext<UserAccountContextType | any>(
 
 export const UserAccountProvider = ({ children }: any) => {
   const location = useLocation();
-  const { keycloak } = useKeycloak();
-  const isLoggedIn = keycloak.authenticated;
 
   const [currentPath, setCurrentPath] = useState<string>('');
   const [previousPath, setPreviousPath] = useState<string>('');
@@ -38,7 +35,7 @@ export const UserAccountProvider = ({ children }: any) => {
       setCurrentPath(location.pathname);
       sessionStorage.setItem('PREVIOUS_LOCATION', currentPath);
     }
-  }, [location.pathname, currentPath, isLoggedIn]);
+  }, [location.pathname, currentPath]);
 
   return (
     <UserAccountContext.Provider

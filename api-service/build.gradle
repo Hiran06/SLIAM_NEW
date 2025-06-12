@@ -86,7 +86,6 @@ dependencies {
     //implementation "io.springfox:springfox-swagger-ui:3.0.0"
     implementation 'org.apache.commons:commons-csv:1.9.0'
     //implementation 'joda-time:joda-time:2.3'
-
     runtimeOnly 'com.h2database:h2:2.1.210'
     runtimeOnly 'org.postgresql:postgresql:42.7.1'
 
@@ -123,9 +122,9 @@ dependencies {
     integrationTestCompile "org.springframework.boot:spring-boot-starter-actuator"
     integrationTestCompile "org.springframework.boot:spring-boot-starter-security"
     //integrationTestCompile 'joda-time:joda-time:2.3'
-
     //implementation 'org.hibernate:hibernate-core:5.6.0.Final'
-    implementation("org.apache.commons:commons-lang3:3.0")
+    //implementation("org.apache.commons:commons-lang3:3.0")
+    implementation("org.apache.commons:commons-lang3:3.12.0")
 
     implementation("net.corda:corda-node-api:$corda_release_version") {
         exclude group: "org.liquibase", module: "liquibase-core"

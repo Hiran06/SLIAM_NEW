@@ -1,10 +1,12 @@
 .SitePropsList {
-  font-size: 1rem;
   color: #5a5a5a;
   background: #ffffff;
   border: none;
   span {
     font-weight: bold;
+  }
+  li {
+    margin-bottom: 0.5rem;
   }
 }
 .updateSiteButton {

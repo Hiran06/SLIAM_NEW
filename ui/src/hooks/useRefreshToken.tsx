@@ -1,52 +1,83 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import { useMsal } from '@azure/msal-react';
 import { notification } from 'antd';
-import Cookies from 'js-cookie';
 import jwt from 'jwt-decode';
-import { useQueryClient } from 'react-query';
 import { useLocation } from 'react-router-dom';
 
 import useAuth from './useAuth';
 import useLogout from './useLogout';
-import { axiosDefault } from '../api/axios';
+import {
+  CustomIdTokenClaims,
+  DecodedToken,
+  loginRequest,
+  REQUIRED_ROLES,
+} from '../utils/authConfig';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const useRefreshToken = () => {
+  const { instance } = useMsal();
   const authData = useAuth();
   const { setAuth } = authData || {}; // Handle null authData
   const location = useLocation();
   const logout = useLogout();
+
   const refresh = async () => {
     try {
-      const response = await axiosDefault({
-        method: 'POST',
-        url: '/refreshAccessToken',
-        data: { refreshToken: sessionStorage.getItem('refreshToken') },
-      });
-      const accessToken = response?.data?.access_token;
-      const refreshToken = response?.data?.refresh_token;
-      const decodedUser = jwt(accessToken);
-      const roles = (decodedUser as any)?.realm_access.roles;
-      setAuth({
-        accessToken,
-        refreshToken,
-        roles,
+      await instance.initialize();
+      const accounts = instance.getAllAccounts();
+      if (accounts.length === 0) {
+        throw new Error('No accounts found');
+      }
+
+      const response = await instance.acquireTokenSilent({
+        ...loginRequest,
+        account: accounts[0],
       });
 
-      return response.data.access_token;
-    } catch (error) {
-      sessionStorage.setItem('lastLocation', location.pathname);
-      logout();
-      notification.open({
-        message: 'Session Expired',
-        key: 'token-expired',
-        type: 'warning',
-        duration: 10000,
-        description: 'Your session has expired. Please login again.',
+      const { accessToken, idTokenClaims } = response as {
+        accessToken: string;
+        idTokenClaims: CustomIdTokenClaims;
+      };
+      sessionStorage.setItem('accessToken', accessToken || '');
+
+      const decodedToken = jwt<DecodedToken>(response.accessToken);
+      sessionStorage.setItem('user', JSON.stringify(decodedToken));
+      const roles = decodedToken.roles || [];
+      const hasRequiredRole = roles.some((role) =>
+        REQUIRED_ROLES.includes(role)
+      );
+      if (!hasRequiredRole) {
+        notification.open({
+          message: 'Access Denied',
+          key: 'access-denied',
+          type: 'warning',
+          duration: 10000,
+          description: 'Access Denied.',
+        });
+      }
+      setAuth({
+        username: idTokenClaims.preferred_username,
+        roles,
+        accessToken,
       });
+      return accessToken;
+    } catch (error) {
+      // sessionStorage.setItem('lastLocation', location.pathname);
+      // logout();
+      if (authData?.accessToken) {
+        notification.open({
+          message: 'Session Expired',
+          key: 'token-expired',
+          type: 'warning',
+          duration: 1000,
+          description: 'Your session has expired. Please login again.',
+        });
+      }
     }
   };
+
   return refresh;
 };
 

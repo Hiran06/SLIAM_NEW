@@ -189,6 +189,7 @@ class AssetAuditServiceImpl(
                         if (e.isPresent) {
                             Entitlement(
                                 serviceNbr = serviceNbr,
+                                subLineNbr = e.get().subLineNbr,
                                 contractId = contractDto.id,
                                 serviceCategory = e.get().serviceCategory
                             )
@@ -434,7 +435,7 @@ class AssetAuditServiceImpl(
                         populateContractMap(it)
                     }
                 }
-                Entitlement(serviceNbr = warrantyService.serviceNbr, assetId = assetId, autoUpdate = true)
+                Entitlement(serviceNbr = warrantyService.serviceNbr, assetId = assetId, autoUpdate = true, subLineNbr = warrantyService.subLineNbr)
             }.toMutableSet()
 
             asset = asset.copy(
@@ -474,7 +475,7 @@ class AssetAuditServiceImpl(
                                 populateContractMap(it)
                             }
                         }
-                        Entitlement(serviceNbr = warrantyService.serviceNbr, assetId = assetId, autoUpdate = true)
+                        Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr, assetId = assetId, autoUpdate = true)
                     }.toMutableSet()
                     mappedServices.addAll(updatedWarrantyEntitlements)
                 }
@@ -537,7 +538,7 @@ class AssetAuditServiceImpl(
                                     populateContractMap(it)
                                 }
                             }
-                            Entitlement(serviceNbr = warrantyService.serviceNbr, assetId = assetId, autoUpdate = true)
+                            Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr, assetId = assetId, autoUpdate = true)
                         }.toMutableSet()
                         entitlements.addAll(updatedWarrantyEntitlements)
                     }
@@ -586,7 +587,7 @@ class AssetAuditServiceImpl(
                                         populateContractMap(it)
                                     }
                                 }
-                                Entitlement(serviceNbr = warrantyService.serviceNbr, assetId = assetId, autoUpdate = true)
+                                Entitlement(serviceNbr = warrantyService.serviceNbr, subLineNbr = warrantyService.subLineNbr, assetId = assetId, autoUpdate = true)
                             }.toMutableSet()
                             entitlements.addAll(updatedWarrantyEntitlements)
                         }

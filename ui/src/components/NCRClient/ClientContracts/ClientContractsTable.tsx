@@ -372,7 +372,9 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
               pageSize: size,
               total: Number(contracts?.headers['x-total-count']),
               pageSizeOptions: ['10', '20', '50', '100'],
-              showSizeChanger: true,
+              showSizeChanger: {
+                showSearch: false,
+              },
             }}
           />
         </Card>

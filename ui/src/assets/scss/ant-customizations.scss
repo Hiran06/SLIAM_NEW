@@ -12,6 +12,7 @@
   @apply bg-ncr-brand-dark-teal;
   border-radius: 5px;
   border: none;
+  box-shadow: none !important;
 }
 
 .ant-btn-default {
@@ -72,6 +73,10 @@ section.ant-layout {
 .ant-alert-info {
   @apply border border-ncr-darker;
   background-color: #eaebee;
+}
+.ant-alert-info .ant-alert-icon {
+  color: #004e42;
+  margin-right: 8px;
 }
 
 .ant-btn > span.hidden {
@@ -425,8 +430,13 @@ tr.ant-table-row.ant-table-row-level-0 {
   padding: 2rem;
 }
 
-.ant-card-head-title {
+.ant-card .ant-card-head-title {
+  display: inline-block;
+  flex: 1;
+  overflow: hidden;
   white-space: pre-wrap;
+  text-overflow: ellipsis;
+  padding: 16px 0;
 }
 
 .ant-select-dropdown {
@@ -468,4 +478,18 @@ tr.ant-table-row.ant-table-row-level-0 {
 
 .ant-select-item-empty {
   @apply text-xs;
+}
+
+.ant-upload.ant-upload-drag p.ant-upload-drag-icon .anticon {
+  color: #0f5c4e;
+  font-size: 48px;
+}
+
+.ant-card .ant-card-head {
+  color: rgba(0, 0, 0, 0.88);
+  font-weight: 500;
+}
+
+.ant-upload-wrapper .ant-upload-drag:not(.ant-upload-disabled):hover {
+  border-color: #004e42;
 }

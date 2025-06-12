@@ -166,7 +166,7 @@ const AuditTrailModal = ({
       open={auditTrail}
       onCancel={() => setAuditTrail(false)}
       afterClose={() => clearFilters()}
-      destroyOnClose
+      destroyOnHidden
       width="90%"
       footer={[
         <Button key="back" size="large" onClick={() => setAuditTrail(false)}>
@@ -210,7 +210,9 @@ const AuditTrailModal = ({
             pageSize,
             total: Number(auditLog?.headers['x-total-count']),
             pageSizeOptions: ['10', '20', '50', '100'],
-            showSizeChanger: true,
+            showSizeChanger: {
+              showSearch: false,
+            },
           }}
         />
       </Card>

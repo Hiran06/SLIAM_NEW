@@ -7,9 +7,11 @@ import org.keycloak.KeycloakPrincipal
 import org.keycloak.adapters.springsecurity.token.KeycloakAuthenticationToken
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.util.DigestUtils
 import java.io.InputStream
 import java.security.Principal
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.*
@@ -23,9 +25,24 @@ fun Principal.getOrganisation(): String {
         ?: "unknown") as String
 }
 
+/*
 fun Principal.loginId(): String {
     return ((this as KeycloakAuthenticationToken).principal as KeycloakPrincipal<*>).keycloakSecurityContext.token?.preferredUsername
         ?: this.name
+}
+*/
+
+fun Principal.loginId(): String {
+    return when (this) {
+        is JwtAuthenticationToken -> {
+            this.token.getClaimAsString("name") ?: this.name
+        }
+        is KeycloakAuthenticationToken -> {
+            val principal = this.principal as KeycloakPrincipal<*>
+            principal.keycloakSecurityContext.token?.preferredUsername ?: this.name
+        }
+        else -> this.name
+    }
 }
 
 fun isCustomerUser(): Boolean {
@@ -74,6 +91,10 @@ inline fun <reified T : Enum<T>> enumValueOfOrNull(name: String?, default: T? = 
     return enumValues<T>().find { it.name == name } ?: default
 }
 
+inline fun <reified T : Enum<T>> enumStatusValueOfOrNull(name: String?, default: T? = null): T? {
+    return enumValues<T>().find { it.name.replace("_", " ") == name } ?: default
+}
+
 fun InputStream.checkSum(): String {
     return DigestUtils.md5DigestAsHex(this)
 }
@@ -83,3 +104,20 @@ fun String.splitToArray(delimiter: String = ","): Array<String> = this.split(del
 fun String.splitToList(delimiter: String = ","): List<String> = this.split(delimiter)
 
 fun String.toAssetClass(delimiter: String = "-"): String = this.split(delimiter)[0]
+
+
+fun LocalDate.isBeforeOrEqual(date: LocalDate): Boolean {
+    return this.isBefore(date) || this.isEqual(date)
+}
+
+fun LocalDate.isAfterOrEqual(date: LocalDate): Boolean {
+    return this.isAfter(date) || this.isEqual(date)
+}
+
+fun String.toDate(): LocalDate?{
+    return if(this.isNotBlank()){
+        this.toLocalDateTime().toLocalDate()
+    }else{
+        null
+    }
+}

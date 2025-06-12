@@ -8,6 +8,10 @@
                 <constraints nullable="false" primaryKey="true"/>
             </column>
 
+            <column name="SUBLINE_NBR" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
             <column name="SERVICE_NBR" type="VARCHAR2(20)">
                 <constraints nullable="true"/>
             </column>
