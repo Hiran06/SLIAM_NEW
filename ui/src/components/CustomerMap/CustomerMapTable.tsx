@@ -28,7 +28,7 @@ import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
 import Tooltip from 'antd/es/tooltip';
 import { AxiosError } from 'axios';
-import { z } from 'zod';
+import { z } from 'zod/v4';
 
 import AuditTrailModal from './AuditTrailModal';
 import DataFilters from './DataFilters';
@@ -41,12 +41,22 @@ import {
   isEmpty,
 } from '../../utils/helpers';
 
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
 type CustomerMapTableProps = {
-  openNotificationWithIcon: any;
+  openNotificationWithIcon: (
+    type: NotificationType,
+    title: string,
+    description: React.ReactNode
+  ) => void;
+};
+
+type FilterDropdownProps = {
+  close: () => void;
 };
 
 const FilterDropdown = (
-  props: any,
+  props: FilterDropdownProps,
   dataIndex: string,
   title: string,
   setMultipleFilters: React.Dispatch<
@@ -285,9 +295,24 @@ const CustomerMapTable = ({
         }),
     }),
     annualRate: z
-      .number({ message: 'Annual Rate must be a positive number' })
-      .nonnegative({ message: 'Annual Rate must be a positive number' })
-      .gt(0, { message: 'Annual Rate should be greater than zero' }),
+      .string()
+      .refine(
+        (val) => {
+          // Check if not empty and is a valid positive number format
+          return (
+            val.trim() !== '' &&
+            !/[eE]/.test(val) &&
+            !/^-/.test(val) &&
+            (val === '0' || !/^0\d/.test(val)) &&
+            /^(0|[1-9]\d*)(\.\d+)?$/.test(val)
+          );
+        },
+        {
+          message:
+            'Annual Rate must be a non-empty, positive number without leading zeros or scientific notation',
+        }
+      )
+      .transform((val) => Number(val)),
     coverage: z
       .string()
       .nonempty({ message: 'Coverage is required' })
@@ -486,7 +511,7 @@ const CustomerMapTable = ({
         serviceType: '',
         serviceDescription: '',
       },
-      annualRate: 0,
+      annualRate: '',
       coverage: '',
       customerNbr: '',
       quoteNbr: '',
@@ -523,7 +548,7 @@ const CustomerMapTable = ({
     if (key !== 'serviceNbr') {
       setNewRecord({
         ...newRecord,
-        [key]: key === 'annualRate' ? parseFloat(trimedValue) : trimedValue,
+        [key]: trimedValue, // Store all values as strings for proper validation
       });
     }
     if (key === 'serviceNbr') {
@@ -545,6 +570,7 @@ const CustomerMapTable = ({
     if (!handleValidation(newRecord)) {
       return;
     }
+
     addMutation.mutate(
       { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
       {
@@ -582,9 +608,11 @@ const CustomerMapTable = ({
       openNotificationWithIcon('info', 'Info', 'No changes detected to update');
       return;
     }
+
     if (!handleValidation(newRecord)) {
       return;
     }
+    console.log('newRecord', newRecord);
     updateMutation.mutate(
       { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
       {
@@ -890,7 +918,8 @@ const CustomerMapTable = ({
         !record.annualRate || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
             <Input
-              type="number"
+              type="text"
+              pattern="^(0|[1-9]\d*)(\.\d+)?$"
               status={validationsErr?.annualRate ? 'error' : ''}
               placeholder="Enter Annual Rate"
               defaultValue={newRecord.annualRate}
@@ -1132,7 +1161,7 @@ const CustomerMapTable = ({
                   onClick={() =>
                     setNewRecord({
                       ...record,
-                      annualRate: Number(record.annualRate),
+                      // No need for explicit conversion since annualRate can be number or string
                     })
                   }
                 >
