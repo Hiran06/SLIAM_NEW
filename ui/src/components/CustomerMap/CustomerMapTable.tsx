@@ -660,11 +660,15 @@ const CustomerMapTable = ({
     );
     tableRefresh();
     setMultipleFilters(updatedFilters?.length ? updatedFilters : null);
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
   };
 
   const handleClearAll = () => {
     tableRefresh();
     setMultipleFilters(null);
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
   };
 
   const handleSort = (column: string) => {
