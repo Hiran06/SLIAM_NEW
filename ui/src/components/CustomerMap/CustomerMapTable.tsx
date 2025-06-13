@@ -7,6 +7,7 @@ import {
   CloseCircleOutlined,
   DeleteFilled,
   EditFilled,
+  ExclamationCircleFilled,
   SearchOutlined,
 } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,11 +24,14 @@ import {
   Table,
   Checkbox,
   AutoComplete,
+  Modal,
 } from 'antd';
 import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
 import Tooltip from 'antd/es/tooltip';
 import { AxiosError } from 'axios';
+
+import { useBlocker } from 'react-router-dom';
 import { z } from 'zod/v4';
 
 import AuditTrailModal from './AuditTrailModal';
@@ -263,6 +267,13 @@ const CustomerMapTable = ({
   const [serviceNbr, setServiceNbr] = useState<string | undefined>();
   const [sortBy, setSortBy] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<string>('');
+
+  // prevent navagation when there are unsaved changes
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      entryCount > 0 && currentLocation.pathname !== nextLocation.pathname
+  );
+  const [modal, contextHolder] = Modal.useModal();
 
   // validations
   const customerMapValidation = z.object({
@@ -672,6 +683,9 @@ const CustomerMapTable = ({
         );
       },
     });
+    if (blocker.state === 'blocked') {
+      blocker.reset();
+    }
   };
 
   const handleAuditLog = (id: string) => {
@@ -715,6 +729,34 @@ const CustomerMapTable = ({
       tableRefresh();
     }
   };
+
+  const showConfirm = () => {
+    modal.confirm({
+      title: 'Unsync changed detected',
+      icon: <ExclamationCircleFilled />,
+      content: (
+        <p>
+          You have unsynced changes. <br />
+          Please click <b>Sync</b> before navigating to different page?
+        </p>
+      ),
+      okCancel: true,
+      okText: `Sync${entryCount > 0 ? ` (${entryCount})` : ''}`,
+      onOk: () => handleSyncConfirm(),
+      onCancel: () => {
+        if (blocker.state === 'blocked') {
+          blocker.reset();
+          blocker.state = 'blocked';
+        }
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (blocker.state === 'blocked' && entryCount > 0) {
+      showConfirm();
+    }
+  }, [blocker.state, entryCount]);
 
   // columns for the table
   const columns: ColumnsType<CustomerMapType> = [
@@ -1195,6 +1237,7 @@ const CustomerMapTable = ({
 
   return (
     <>
+      {contextHolder}
       <Row className="h-full">
         <Col span={24}>
           <Card

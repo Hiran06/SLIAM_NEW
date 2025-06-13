@@ -8,7 +8,7 @@ import { Button } from 'antd';
 import L, { LatLngExpression, LatLngLiteral, LatLngTuple } from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import { blueIcon, greenIcon, redIcon } from './PinMarkerIcons';
 import { useClient } from '../../Context/ClientContextProvider';
@@ -39,7 +39,7 @@ const AssetMap: React.FC<Props> = ({
 }) => {
   const navigate = useNavigate();
   const { singleClient } = useClient();
-  const origLocation = useLocation().pathname;
+  const { pathname: origLocation } = window.location;
   const customerID = singleClient?.id;
 
   const convertGeotagData = (geotagPoint: string[] = ['0', '0']) => {

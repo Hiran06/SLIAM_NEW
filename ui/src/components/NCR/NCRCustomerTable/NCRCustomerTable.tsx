@@ -42,7 +42,10 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   const axiosPrivate = useAxiosPrivate();
   const getSingleCustomerView = (customerID: string) => {
     sessionStorage.setItem('customer', customerID);
-    navigate(`/ncr/customers/${customerID}/overview`);
+    navigate(`/ncr/customers/${customerID}/overview`, {
+      replace: true,
+      state: { customerID },
+    });
   };
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);

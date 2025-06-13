@@ -16,8 +16,8 @@ import {
   Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { FilterValue } from 'antd/lib/table/interface';
+import { useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
 import useAuth from '../../../hooks/useAuth';
@@ -50,7 +50,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   const [data, setData] = useState<ContractType[]>(tableData!);
   const { auth } = useAuth();
   const [addNewContractOpen, setAddNewContractOpen] = useState(false);
-  const location = useLocation();
+  const { location } = window;
   const [searchField, setSearchField] = useState('Select Field');
   const [loadingTable, setLoadingTable] = useState(false);
   const { Search } = Input;

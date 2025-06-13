@@ -1,12 +1,12 @@
 import React from 'react';
 
-import { useLocation, Navigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 
 import useAuth from '../hooks/useAuth';
 
 const RequireAuth = ({ allowedRoles, children }: any) => {
   const { auth } = useAuth();
-  const location = useLocation();
+  const { location } = window;
 
   // eslint-disable-next-line no-nested-ternary
   return auth?.roles?.find((role: string) => allowedRoles?.includes(role)) ? (

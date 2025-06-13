@@ -7,9 +7,21 @@ const useLogout = () => {
   const authData = useAuth();
   const { setAuth } = authData || {}; // Handle null authData
   const navigate = useNavigate();
-  const { instance: msalInstance } = useMsal(); // Handle null authData
+  const { instance: msalInstance } = useMsal();
 
   const logout = async () => {
+    // Clear all local state first
+    if (setAuth) setAuth({});
+    sessionStorage.removeItem('refreshToken');
+    sessionStorage.removeItem('accessToken');
+    sessionStorage.removeItem('customer');
+    sessionStorage.removeItem('user');
+    sessionStorage.removeItem('auth');
+
+    // Use navigate to redirect to login page
+    navigate('/', { replace: true });
+
+    // Then handle MSAL logout
     await msalInstance.initialize();
     const accounts = msalInstance.getAllAccounts();
     if (accounts.length > 0) {
@@ -17,11 +29,6 @@ const useLogout = () => {
         account: accounts[0],
       });
     }
-    setAuth({});
-    sessionStorage.removeItem('refreshToken');
-    sessionStorage.removeItem('accessToken');
-    sessionStorage.removeItem('customer');
-    sessionStorage.removeItem('user');
   };
 
   return logout;

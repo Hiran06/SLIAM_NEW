@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { useMsal } from '@azure/msal-react';
 import { notification } from 'antd';
 import jwt from 'jwt-decode';
-import { useLocation } from 'react-router-dom';
 
 import useAuth from './useAuth';
 import useLogout from './useLogout';
@@ -21,9 +20,6 @@ const useRefreshToken = () => {
   const { instance } = useMsal();
   const authData = useAuth();
   const { setAuth } = authData || {}; // Handle null authData
-  const location = useLocation();
-  const logout = useLogout();
-
   const refresh = async () => {
     try {
       await instance.initialize();

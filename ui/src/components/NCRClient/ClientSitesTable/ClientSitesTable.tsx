@@ -62,7 +62,6 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const { Option } = Select;
   const { Search } = Input;
   const client = sessionStorage.getItem('customer');
-  const axiosPrivate = useAxiosPrivate();
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'ncrSiteId', value: 'NCR Site ID' },
     { id: 'branchNo', value: 'Branch Number' },
@@ -207,6 +206,10 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     setSearchValue('');
     setFilters('');
   };
+
+  if (isLoading) {
+    return <Empty description="Loading sites..." />;
+  }
 
   return (
     <Row>

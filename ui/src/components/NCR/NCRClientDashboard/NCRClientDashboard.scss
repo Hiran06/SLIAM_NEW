@@ -55,4 +55,13 @@
       display: none;
     }
   }
+
+  .client-home-menu {
+    a.active {
+      @apply border-b-2 border-ncr-brand-dark-teal;
+    }
+    a:hover {
+      @apply border-b-2 border-ncr-brand-dark-teal;
+    }
+  }
 }
