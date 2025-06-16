@@ -2,11 +2,13 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.r3.ncr.api.config.SYSTEM_USER
+import com.r3.ncr.api.model.AssetServicesRaw
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.SuggestedEntitlement
 import com.r3.ncr.api.model.enum.RecommendedEntitlementAction
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.ServiceCategory
+import com.r3.ncr.cordapp.states.contract.ContractCategory
 import java.time.LocalDateTime
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -64,6 +66,13 @@ fun Entitlement.toEntitlementDto(): EntitlementDto = EntitlementDto (
     assetId = assetId,
     contractId = contractId
 )
+
+fun AssetServicesRaw.toEntitlementDto(): EntitlementDto = EntitlementDto (
+    serviceNbr = serviceNbr!!,
+    contractIdentifier = "$contractNbr-$contractModifier",
+    serviceCategory = if(contractCategory == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE
+)
+
 
 //
 /**

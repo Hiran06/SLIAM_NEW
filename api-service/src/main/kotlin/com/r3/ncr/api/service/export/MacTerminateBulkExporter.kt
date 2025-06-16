@@ -63,6 +63,7 @@ open class MacTerminateBulkExporterImpl(
                 csvPrinter.printRecord((1..macTerminateHeaderArray.size).toList())
                 csvPrinter.printRecord("Terminate", "Date", LocalDateTime.now())
                 csvPrinter.printRecord(*macTerminateHeaderArray)
+                val assetsWithDuplicateServices = assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
 
                 var pageNumber = 1
                 val pageSize = 100
@@ -84,7 +85,7 @@ open class MacTerminateBulkExporterImpl(
                             )
                         )
                     )
-                    pageResult.states.forEach { stateRef ->
+                    pageResult.states.filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) }.forEach { stateRef ->
                         val removedServices = stateRef.state.data.removedServices.toMutableSet();
                         if (removedServices.isNotEmpty()) {
                             val assetState = stateRef.state.data

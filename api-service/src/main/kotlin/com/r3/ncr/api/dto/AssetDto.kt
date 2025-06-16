@@ -75,7 +75,8 @@ data class AssetDto(
     val updateFrozen: Boolean = false,
     val requireContract: Boolean = false,
     val noAvailableContract: Boolean = false,
-    val locationVerificationStatus: AssetLocationVerificationStatus? = null
+    val locationVerificationStatus: AssetLocationVerificationStatus? = null,
+    val isAutomationSkipped: Boolean = false
 
 )
 

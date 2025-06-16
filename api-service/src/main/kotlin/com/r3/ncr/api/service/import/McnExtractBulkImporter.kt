@@ -428,6 +428,10 @@ open class McnExtractBulkImporter(
             isUpdate = true
             changes.append("Coverage Code: ${asr.coverageCode} -> ${contractRecord.coverageCode} ")
         }
+        if(asr.serviceNbr != contractRecord.serviceNbr){
+            isUpdate = true
+            changes.append("Service Nbr: ${asr.serviceNbr} -> ${contractRecord.serviceNbr} ")
+        }
         return Pair(isUpdate, changes.toString())
     }
 
