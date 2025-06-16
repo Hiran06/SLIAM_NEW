@@ -492,7 +492,8 @@ const CustomerMapTable = ({
   const confirmDelete = (record: CustomerMapType) => {
     deleteMutation.mutate(record, {
       onSuccess: () => {
-        clearFilters();
+        queryClient.invalidateQueries({ queryKey: ['customer-map'] });
+        tableRefresh();
         setEntryCount(entryCount + 1);
         openNotificationWithIcon(
           'success',
