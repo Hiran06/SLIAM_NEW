@@ -59,6 +59,11 @@ type FilterDropdownProps = {
   close: () => void;
 };
 
+type MultiFilters = {
+  searchKey: string;
+  searchValue: string;
+};
+
 const FilterDropdown = (
   props: FilterDropdownProps,
   dataIndex: string,
@@ -216,11 +221,6 @@ const TableHeader = ({
       </div>
     </Tooltip>
   );
-};
-
-type MultiFilters = {
-  searchKey: string;
-  searchValue: string;
 };
 
 const CustomerMapTable = ({
@@ -454,7 +454,7 @@ const CustomerMapTable = ({
         },
       });
     }
-  }, [serviceRowLookup]);
+  }, [serviceNbr, serviceRowLookup]);
 
   const tableRefresh = () => {
     setPage(0);
