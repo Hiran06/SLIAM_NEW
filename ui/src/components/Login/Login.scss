@@ -27,49 +27,6 @@
     @media screen and (max-width: 1024px) {
       width: 100%;
     }
-
-    .logo-banner {
-      position: absolute;
-      bottom: 1rem;
-      right: 2rem;
-      width: 4rem;
-      height: 4rem;
-    }
-    .banner-content {
-      background-color: white;
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      bottom: 0;
-      margin: auto;
-      width: fit-content;
-      max-width: 50%;
-      height: fit-content;
-      margin: auto;
-      border-radius: 10px;
-      padding: 2rem;
-      @media screen and (max-width: 1024px) {
-        display: none;
-      }
-
-      h1 {
-        font-size: 3.2rem;
-        width: 80%;
-        line-height: normal;
-        &::after {
-          content: '';
-          display: block;
-          width: 30%;
-          height: 0.8rem;
-          background-color: #54b948;
-          margin-top: 1rem;
-        }
-      }
-      h2 {
-        font-size: 1rem;
-      }
-    }
   }
   .container {
     display: flex;
