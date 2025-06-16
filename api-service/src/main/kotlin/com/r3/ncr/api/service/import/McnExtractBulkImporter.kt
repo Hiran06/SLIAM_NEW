@@ -263,7 +263,7 @@ open class McnExtractBulkImporter(
                                 executionStatus = ExecutionStatus.FAILED
                                 failedCount++
                                 executionSummary.append(
-                                    "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
+                                    "Cause: " + e.message + (e.cause?.let { " # " + it.toString() + (it.cause ?: "") }
                                         ?: "")
                                 )
                                 logger.info("Record failed: Cause: " + e.formatMessage())
@@ -453,7 +453,7 @@ open class McnExtractBulkImporter(
         contractRecord: ContractRecord, customer: Customer, modifiedBy: String, fileId: String
     ): Asset {
         return assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr!!)
-            ?: throw DataIntegrityViolationException("Couldn't finding Asset: Instance Nbr[${contractRecord.subLineItemInstanceNbr}]")
+            ?: throw DataIntegrityViolationException("Could not find Asset: Instance Nbr[${contractRecord.subLineItemInstanceNbr}].")
     }
 
     private fun persistContractAndCleanupContractSpace(
