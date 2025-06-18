@@ -11,7 +11,11 @@ import java.time.LocalDateTime
 
 abstract class SkippedAssetsExporter: BaseBulkExporter() {
     protected val skippedAssetsHeaderArray = arrayOf(
-        "Item Instance",
+        "Item Instance Number",
+        "Serial Number",
+        "Product ID",
+        "Customer Number",
+        "Customer Site Number",
         "Duplicate Service",
         "Count"
     )
@@ -41,6 +45,10 @@ open class SkippedAssetsExporterImpl(
                     recordCounter++
                     csvPrinter.printRecord(
                         it.get("item_instance"),
+                        it.get("serial_nbr"),
+                        it.get("product_id"),
+                        it.get("customer_nbr"),
+                        it.get("ncr_site_id"),
                         it.get("service_nbr"),
                         it.get("count"),
                     )
