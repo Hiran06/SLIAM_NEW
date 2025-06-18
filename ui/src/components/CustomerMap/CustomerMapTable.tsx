@@ -485,6 +485,8 @@ const CustomerMapTable = ({
   }, [multipleFilters]);
 
   const handleChange = (pagination: any) => {
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
   };
