@@ -30,6 +30,7 @@ interface AssetServicesRawRepository : JpaRepository<AssetServicesRaw, String?>,
     @Query("SELECT item_instance FROM asset_services_raw where subline_status = 'ACTIVE' GROUP BY item_instance, service_nbr HAVING COUNT(*) > 1;", nativeQuery = true)
     fun findAssetItemInstancesWithDuplicateServices(): List<String>
 
-    @Query("SELECT item_instance, serial_nbr, product_id, customer_nbr, ncr_site_id, service_nbr, COUNT(*) AS count FROM asset_services_raw where subline_status = 'ACTIVE' GROUP BY item_instance, serial_nbr, product_id, customer_nbr, ncr_site_id, service_nbr HAVING COUNT(*) > 1;", nativeQuery = true)
+    @Query("SELECT asr.item_instance, asr.serial_nbr, asr.product_id, asr.customer_nbr, s.ncr_site_id, asr.service_nbr, COUNT(*) AS count FROM asset_services_raw asr, assets a, sites s" +
+            " where asr.item_instance = a.item_instance and a.site_id = s.id and asr.subline_status = 'ACTIVE' GROUP BY asr.item_instance, asr.serial_nbr, asr.product_id, asr.customer_nbr, s.ncr_site_id, asr.service_nbr HAVING COUNT(*) > 1;", nativeQuery = true)
     fun findSkippedAssets(): List<Tuple>
 }
