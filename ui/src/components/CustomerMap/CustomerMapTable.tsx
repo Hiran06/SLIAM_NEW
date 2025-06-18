@@ -30,7 +30,6 @@ import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
 import Tooltip from 'antd/es/tooltip';
 import { AxiosError } from 'axios';
-
 import { useBlocker } from 'react-router-dom';
 import { z } from 'zod/v4';
 
@@ -123,6 +122,7 @@ const FilterDropdown = (
     setBlankProductId(true);
     close();
   };
+
   return (
     <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
       {dataIndex === 'productId' && (
@@ -130,7 +130,11 @@ const FilterDropdown = (
           checked={blankProductId}
           onChange={onProductIdEmptyChange}
           style={{ padding: 8 }}
-          disabled={searchInput !== ''}
+          disabled={
+            searchInput !== '' ||
+            checkSearchKeyExists(dataIndex, multipleFilters) ||
+            checkSearchKeyExists('hasProductId', multipleFilters)
+          }
         >
           Show blank PID entries
         </Checkbox>
@@ -140,7 +144,10 @@ const FilterDropdown = (
         className="my-1 flex"
         allowClear
         prefix={<SearchOutlined />}
-        disabled={checkSearchKeyExists(dataIndex, multipleFilters)}
+        disabled={
+          checkSearchKeyExists(dataIndex, multipleFilters) ||
+          checkSearchKeyExists('hasProductId', multipleFilters)
+        }
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
       />
@@ -149,7 +156,10 @@ const FilterDropdown = (
         onClick={() => handleOnChange()}
         size="small"
         style={{ width: '100%' }}
-        disabled={checkSearchKeyExists(dataIndex, multipleFilters)}
+        disabled={
+          checkSearchKeyExists(dataIndex, multipleFilters) ||
+          checkSearchKeyExists('hasProductId', multipleFilters)
+        }
       >
         Search
       </Button>
