@@ -245,10 +245,13 @@ object UpdateAssetFlow {
                 }
 
                 if (contractUpdated) {
+                    logger.info("Inside contractUpdated true ..")
+                    logger.info("asset autoUpdated flag => ${assetData.autoUpdated}")
+                    logger.info("asset CFS services => ${assetData.services}")
                     outputAssetState = outputAssetState.copy(
                         contracts = assetData.contracts.distinct(),
                         services = assetData.services.distinct(),
-                        addedServices = if(assetData.autoUpdated) assetData.services.distinct() else emptyList(),
+                        //addedServices = if(assetData.autoUpdated) assetData.services.distinct() else emptyList(),
                         removedServices = emptyList()
                     )
                 }
