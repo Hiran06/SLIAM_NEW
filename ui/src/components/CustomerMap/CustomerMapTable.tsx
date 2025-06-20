@@ -727,17 +727,24 @@ const CustomerMapTable = ({
   };
 
   const handleSort = (column: string) => {
-    setSortBy((prevSortBy) => {
-      if (prevSortBy !== column) {
-        setSortOrder('');
-      }
-      return column;
-    });
-    setSortOrder((prevSortOrder) => {
-      if (prevSortOrder === '') return 'desc';
-      if (prevSortOrder === 'desc') return 'asc';
-      return '';
-    });
+    if (sortBy === column && sortOrder === '') {
+      setSortOrder('desc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'desc') {
+      setSortOrder('asc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'asc') {
+      setSortBy('');
+      setSortOrder('');
+      return;
+    }
+    if (sortBy !== column && sortOrder === '') {
+      setSortBy(column);
+      setSortOrder('desc');
+      return;
+    }
     if (multipleFilters === null) {
       tableRefresh();
     }
