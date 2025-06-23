@@ -40,8 +40,8 @@ const CardHeader = () => {
   };
 
   const handleConfirm = async () => {
+    setResetLoader(true);
     try {
-      setResetLoader(true);
       const response = await resetDataSerivce();
       if (response.status === 200) {
         openNotificationWithIcon(
@@ -62,6 +62,7 @@ const CardHeader = () => {
         'Something went wrong, please try again'
       );
       setIsModalOpen(false);
+      setResetLoader(false);
     }
   };
 
