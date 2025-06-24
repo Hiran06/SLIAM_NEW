@@ -101,6 +101,8 @@ cors:
     - https://ui.ncr-uat.r3-ps.com
     - https://ui.ncr-preprod.r3-ps.co.uk
     - http://localhost:3000
+    - https://ui-dev-dev.ncr-non-prod.r3-ps.com/
+    - https://ui.ncr-perf.r3-ps.co.uk
 ---
 spring:
   config:
@@ -220,3 +222,4 @@ cors:
     - https://ui.ncr-preprod.r3-ps.co.uk
     - http://localhost:3000
     - https://ui-dev-dev.ncr-non-prod.r3-ps.com/
+    - https://ui.ncr-perf.r3-ps.co.uk
