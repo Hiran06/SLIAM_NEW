@@ -58,7 +58,7 @@ type FilterDropdownProps = {
   close: () => void;
 };
 
-type MultiFilters = {
+export type MultiFilters = {
   searchKey: string;
   searchValue: string;
 };
@@ -122,7 +122,6 @@ const FilterDropdown = (
     setBlankProductId(true);
     close();
   };
-
   return (
     <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
       {dataIndex === 'productId' && (
@@ -132,8 +131,7 @@ const FilterDropdown = (
           style={{ padding: 8 }}
           disabled={
             searchInput !== '' ||
-            checkSearchKeyExists(dataIndex, multipleFilters) ||
-            checkSearchKeyExists('hasProductId', multipleFilters)
+            checkSearchKeyExists(dataIndex, multipleFilters as MultiFilters[])
           }
         >
           Show blank PID entries
@@ -144,10 +142,10 @@ const FilterDropdown = (
         className="my-1 flex"
         allowClear
         prefix={<SearchOutlined />}
-        disabled={
-          checkSearchKeyExists(dataIndex, multipleFilters) ||
-          checkSearchKeyExists('hasProductId', multipleFilters)
-        }
+        disabled={checkSearchKeyExists(
+          dataIndex,
+          multipleFilters as MultiFilters[]
+        )}
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
       />
@@ -156,10 +154,10 @@ const FilterDropdown = (
         onClick={() => handleOnChange()}
         size="small"
         style={{ width: '100%' }}
-        disabled={
-          checkSearchKeyExists(dataIndex, multipleFilters) ||
-          checkSearchKeyExists('hasProductId', multipleFilters)
-        }
+        disabled={checkSearchKeyExists(
+          dataIndex,
+          multipleFilters as MultiFilters[]
+        )}
       >
         Search
       </Button>
