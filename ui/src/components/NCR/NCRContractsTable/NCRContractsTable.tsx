@@ -19,6 +19,7 @@ import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import ContractService from '../../../APIServices/ContractService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
@@ -49,7 +50,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const { Search } = Input;
   const { Option } = Select;
-  const clientID = sessionStorage.getItem('customer');
+  const { id: clientID } = useClient();
   const [searchValue, setSearchValue] = useState('');
   const { auth } = useAuth();
   const navigate = useNavigate();

@@ -25,7 +25,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useNavigate } from 'react-router-dom';
 
 import CustomerService from '../../../APIServices/CustomerService';
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { useClient } from '../../../Context/ClientContextProvider';
 import { CustomerType } from '../../../models/CustomerType';
 import ClearFilter from '../../ClearFilter';
 
@@ -36,12 +36,12 @@ interface tableData {
 const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   const [searchField, setSearchField] = useState<string>('Select Field');
   const [searchValue, setSearchValue] = useState<string>('');
+  const { setId } = useClient();
   const { Search } = Input;
   const { Option } = Select;
   const navigate = useNavigate();
-  const axiosPrivate = useAxiosPrivate();
   const getSingleCustomerView = (customerID: string) => {
-    sessionStorage.setItem('customer', customerID);
+    setId(customerID);
     navigate(`/ncr/customers/${customerID}/overview`, {
       replace: true,
       state: { customerID },

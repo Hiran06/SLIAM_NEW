@@ -12,9 +12,8 @@ import * as ROUTES from '../../../Routes/Routes';
 import Loader from '../../Loader/Loader';
 
 const NCRClientDashboard: React.FC = () => {
-  const customerID: string = sessionStorage.getItem('customer') as string;
   const location = useLocation();
-  const { singleClient, refetch } = useClient();
+  const { singleClient, refetch, id: customerID } = useClient();
 
   const menuItems = [
     {

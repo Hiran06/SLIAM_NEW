@@ -10,6 +10,8 @@ export type ClientContextType = {
   setSingleClient: (value: CustomerType | undefined) => void;
   redirectHome: () => void;
   refetch: () => void;
+  setId: React.Dispatch<React.SetStateAction<string | null>>;
+  id: string | null;
 };
 
 export const ClientContext = createContext<ClientContextType | undefined>(
@@ -17,7 +19,8 @@ export const ClientContext = createContext<ClientContextType | undefined>(
 );
 
 export const ClientProvider = ({ children }: any) => {
-  const id = sessionStorage.getItem('customer');
+  const [id, setId] = useState<string | null>(null);
+
   const [singleClient, setSingleClient] = useState<CustomerType>();
   const token = sessionStorage.getItem('accessToken');
 
@@ -39,16 +42,17 @@ export const ClientProvider = ({ children }: any) => {
     window.location.assign('/');
   };
 
-  useEffect(() => {
-    if (id) {
-      refetch();
-    }
-  }, [id]);
-
   return (
     <ClientContext.Provider
       // eslint-disable-next-line react/jsx-no-constructed-context-values
-      value={{ singleClient, setSingleClient, redirectHome, refetch }}
+      value={{
+        singleClient,
+        setSingleClient,
+        redirectHome,
+        refetch,
+        setId,
+        id,
+      }}
     >
       {children}
     </ClientContext.Provider>

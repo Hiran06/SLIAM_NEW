@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
 /* eslint-disable no-nested-ternary */
 /* eslint-disable no-unsafe-optional-chaining */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { Button, Space } from 'antd';
 import { useNavigate } from 'react-router-dom';
@@ -15,7 +15,7 @@ import Loader from '../../Loader/Loader';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 
 const NCRClientHome = () => {
-  const { singleClient } = useClient();
+  const { singleClient, id } = useClient();
   const [activeTitle, setActiveTitle] = useState('Auto Updates');
   const [tableFilter, setTableFilter] = useState('autoUpdated=true');
   const navigate = useNavigate();
@@ -23,8 +23,6 @@ const NCRClientHome = () => {
   const [tableTitle, setTableTitle] = useState('Auto Updates Assets');
   // const [customerData, setCustomerData] = useState<CustomerType>();
   const lastSegment = location.pathname.split('/').pop();
-
-  const id = sessionStorage.getItem('customer');
 
   // const fetchAssetByStatus = async (status: string) => {
   //   axiosPrivate({

@@ -58,7 +58,7 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   const axiosPrivate = useAxiosPrivate();
   const dashboard = location.pathname.split('/')[1];
   const lastSegment = location.pathname.split('/').pop();
-  const clientID = sessionStorage.getItem('customer');
+  const { id: clientID } = useClient();
   const [dropdownItems, setDropdownItems] = useState([
     'Initialized',
     'Active',

@@ -594,11 +594,7 @@ const SingleAssetClient = () => {
           </Button>,
         ]}
       >
-        <ClientSitesTable
-          tableAction={selectSiteForForm}
-          siteSelector
-          isCustomer
-        />
+        <ClientSitesTable tableAction={selectSiteForForm} siteSelector />
       </Modal>
     </Row>
   );

@@ -26,6 +26,7 @@ import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import ClientAssetsContractsTable from './ClientAssetContractsTable';
+import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -57,6 +58,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   tableFilter,
   tableData,
 }) => {
+  const { id: customerId } = useClient();
   const [loadingTable, setLoadingTable] = useState(false);
   const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
@@ -363,13 +365,11 @@ const AssetTable: React.FC<tableDataProps> = ({
   }, [searchField]);
 
   const { data: assets, isLoading } = useQuery({
-    queryKey: ['clientAssets', page, size, filters, tableFilter],
+    queryKey: ['clientAssets', page, size, filters, tableFilter, customerId],
     queryFn: () =>
       axiosPrivate({
         method: 'GET',
-        url: `/assets?customerId=${sessionStorage.getItem('customer')}&${
-          filters || ''
-        }`,
+        url: `/assets?customerId=${customerId}&${filters || ''}`,
         params: {
           page,
           size,

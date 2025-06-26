@@ -26,12 +26,11 @@ import { useNavigate } from 'react-router-dom';
 
 import NCRAssetsContractsTable from './NCRAssetContractsTable';
 import AssetService from '../../../APIServices/AssetService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
-import { convertDate } from '../../../utils/ConvertDate';
 import AssetActions from '../../AssetActions/AssetActions';
-import AssetPendingTasks from '../../AssetsPendingTasks/AssetsPendingTasks';
 import ClearFilter from '../../ClearFilter';
 
 interface TableParams {
@@ -76,7 +75,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
-  const clientId = sessionStorage.getItem('customer');
+  const { id: customerId } = useClient();
   const [singleAssetLoading, setSingleAssetLoading] = useState(false);
   const [actionAssetID, setActionAssetID] = useState({
     AssetId: '',
@@ -113,11 +112,11 @@ const AssetTable: React.FC<tableDataProps> = ({
   const openViewContracts = (
     contractData: [ContractType],
     id: string,
-    customerId: string
+    contractCustomerId: string
   ) => {
     setAssetContracts(contractData);
     setAssetId(id);
-    setContractCustomer(customerId);
+    setContractCustomer(contractCustomerId);
     setOpenContractsModal(true);
   };
 
@@ -439,21 +438,13 @@ const AssetTable: React.FC<tableDataProps> = ({
   }, [filters]);
 
   const { data: assets, isLoading } = useQuery({
-    queryKey: [
-      'assets',
-      page,
-      pageSize,
-      filters,
-      tableFilter,
-      clientId,
-      sessionStorage.getItem('customer'),
-    ],
+    queryKey: ['assets', page, pageSize, filters, tableFilter, customerId],
     queryFn: () =>
       AssetService.getAssets(
         page,
         pageSize,
         filters || tableFilter,
-        sessionStorage.getItem('customer')!,
+        customerId!,
         isCustomer
       ),
   });

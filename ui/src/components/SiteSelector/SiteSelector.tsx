@@ -38,13 +38,7 @@ const SiteSelector: React.FC<SiteSelectorProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (
-    <ClientSitesTable
-      tableData={sites}
-      tableAction={onSiteSelect}
-      siteSelector
-    />
-  );
+  return <ClientSitesTable tableAction={onSiteSelect} siteSelector />;
 };
 
 export default SiteSelector;

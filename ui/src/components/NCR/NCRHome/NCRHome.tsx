@@ -16,9 +16,6 @@ const NCRHome = () => {
     sessionStorage.setItem('customer', customerID);
   };
 
-  useEffect(() => {
-    sessionStorage.setItem('customer', '');
-  }, []);
   return (
     <>
       <Row gutter={16}>

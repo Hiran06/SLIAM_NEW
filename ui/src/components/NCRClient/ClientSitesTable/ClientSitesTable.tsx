@@ -51,7 +51,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const [searchField, setSearchField] = useState('Select Field');
   const { Option } = Select;
   const { Search } = Input;
-  const customerId = sessionStorage.getItem('customer');
+  const { id: customerId } = useClient();
   const dropdownItems = [
     { id: 'ncrSiteId', value: 'NCR Site ID' },
     { id: 'branchNo', value: 'Branch Number' },

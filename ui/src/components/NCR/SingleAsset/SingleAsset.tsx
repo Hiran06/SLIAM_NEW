@@ -390,12 +390,7 @@ const SingleAsset = () => {
           </Button>,
         ]}
       >
-        <ClientSitesTable
-          tableAction={selectSiteForForm}
-          siteSelector
-          customerId={singleAsset?.customer?.id!}
-          isCustomer
-        />
+        <ClientSitesTable tableAction={selectSiteForForm} siteSelector />
       </Modal>
       <Modal
         title="Asset Contracts"

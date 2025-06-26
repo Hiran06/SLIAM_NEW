@@ -139,7 +139,6 @@ const Login = () => {
       const { accessToken, idTokenClaims } = loginResponse as LoginResponse;
       axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       sessionStorage.setItem('accessToken', accessToken || '');
-      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       const user = await UserServices.getUser();
       sessionStorage.setItem('user', JSON.stringify(user));
       const roles = user.roles || [];
