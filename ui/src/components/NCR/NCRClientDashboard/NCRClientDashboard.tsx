@@ -80,7 +80,7 @@ const NCRClientDashboard: React.FC = () => {
   ];
 
   useEffect(() => {
-    if (customerID.length > 0) {
+    if (customerID) {
       refetch();
     }
   }, [customerID]);

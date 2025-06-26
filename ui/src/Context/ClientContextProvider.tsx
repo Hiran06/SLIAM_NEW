@@ -39,6 +39,12 @@ export const ClientProvider = ({ children }: any) => {
     window.location.assign('/');
   };
 
+  useEffect(() => {
+    if (id) {
+      refetch();
+    }
+  }, [id]);
+
   return (
     <ClientContext.Provider
       // eslint-disable-next-line react/jsx-no-constructed-context-values
