@@ -389,7 +389,7 @@ class AutomationRuleHelperServiceImpl(
                 val contractAsset = contractAssetsRepository.findContractAssetsByContractId(it).last()
                 contractAsset.copy(id = null, assetId = null, itemInstanceNbr = null)
             }.toMutableSet()
-            asset.contractAssets = updatedContractAssets
+            asset.contractAssets.addAll(updatedContractAssets)
         }
 
         entitlements.addAll(addWarrantyEntitlements(warrantyEntitlements, contracts, assetId))
@@ -429,7 +429,7 @@ class AutomationRuleHelperServiceImpl(
         val allServices = mappedServices + warrantyServices
         allServices.forEach { serviceNbr ->
             contracts.forEach { contract ->
-                val contractServices = contract.services.filter { it.serviceNbr == serviceNbr }
+                val contractServices = contract.services.filter { it.serviceNbr == serviceNbr && it.serviceStatus == ServiceStatus.ACTIVE}
                 if (contractServices.isNotEmpty()) {
                     populateContractMap(contract)
                     val contractAssets =
