@@ -1,0 +1,79 @@
+name: Coverity Analysis on Linux Runner
+on:
+  pull_request:
+    branches:
+      - Staging
+  workflow_dispatch:
+
+jobs:
+  Begin-Analysis:
+    #Run on linux for non-c# projects 
+    runs-on : ${{ vars.NATL_GITHUB_RUNNER_LINUX }}
+    env:
+      COV_URL : ${{ vars.COVERITY_URL }}
+      COV_USER : ${{ secrets.COVERITY_USER }}
+      COVERITY_CLI_CONNECT_PASSWORD: ${{ secrets.COVERITY_PASSPHRASE }}
+      COV_INSTALL_DIRECTORY : cov-analysis
+      
+      #Stream name should be as per the naming covension and should be created on coverity platfrom
+      COV_STREAM: ncratleos-it-cio_SLIAM_Staging
+
+    steps:
+      - name : Checkout Repository
+        uses : actions/checkout@v2
+
+      - name: Download Coverity Client
+        run : |
+          coverityInstallationPath=/tmp/cov-analysis/bin
+          mkdir -p /tmp
+          authorizationHeader=`echo -n '${{ secrets.COVERITY_USER }}:${{ secrets.COVERITY_PASSPHRASE }}' | base64`
+          max_retries=10
+          attempt=0
+          while [ ! -s /tmp/${{ vars.COV_INSTALL_FILE_LINUX }} ] && [ $attempt -lt $max_retries ];
+          do
+            echo "Attempt $((attempt + 1)) of $max_retries: Downloading Installation file"
+            set +e
+            wget -q --header "Authorization: Basic $authorizationHeader" ${{ vars.COVERITY_URL }}/downloadFile.htm?fn=${{ vars.COV_INSTALL_FILE_LINUX }} -O /tmp/${{ vars.COV_INSTALL_FILE_LINUX }}
+            echo "Downloaded Installation file /tmp/${{ vars.COV_INSTALL_FILE_LINUX }}"
+            ls -lrta /tmp/${{ vars.COV_INSTALL_FILE_LINUX }}
+            sleep 2
+            attempt=$((attempt + 1))
+          done
+          set -e
+          
+          if [ ! -s /tmp/${{ vars.COV_INSTALL_FILE_LINUX }} ]; then
+            echo "Failed to download the installation file after $max_retries attempts."
+            exit 1
+          fi
+          
+          chmod 755 /tmp/${{ vars.COV_INSTALL_FILE_LINUX }}
+          chmod +x /tmp/${{ vars.COV_INSTALL_FILE_LINUX }}
+
+      - name: Download Licence dat file
+        run : |
+          curl  \
+            -X GET "https://ncratleos.jfrog.io/artifactory/public-anonymous-generic/ncr-swt-ett/coverity-analysis/clientlicense/license.dat" \
+            -o /tmp/license.dat \
+            -H "X-Api-Key: ${{ secrets.JFROG_API_KEY }}"
+
+      - name: Install Coverity Client
+        run: |
+          mkdir /tmp/${COV_INSTALL_DIRECTORY}
+          bash /tmp/${{ vars.COV_INSTALL_FILE_LINUX }} -q \
+               --installation.dir=/tmp/${COV_INSTALL_DIRECTORY} \
+               --license.region=0 \
+               --license.agreement=agree \
+               --license.type.choice=0 \
+               --license.cov.path=/tmp/license.dat 
+
+      - name: Configure Compiler
+        run: |
+          /tmp/${COV_INSTALL_DIRECTORY}/bin/cov-configure --config /tmp/${COV_INSTALL_DIRECTORY}/config/coverity_config.xml --java
+
+      - name : Coverity Full Scan
+        #If you want to scan a folder in a repo, please set the working directory to a specific folder in a repo especially for Mono Repo scanning
+        #working-directory: ./clm-aim-func-app
+        #For android apps, please add "-o analyze.checkers.android-security=true"
+        run: |
+          /tmp/${COV_INSTALL_DIRECTORY}/bin/coverity scan -o commit.connect.url=$COV_URL \
+                 -o analyze.trust.all=false -o analyze.checkers.all=true -o commit.connect.stream="${COV_STREAM}"
