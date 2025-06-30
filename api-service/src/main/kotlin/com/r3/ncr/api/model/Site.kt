@@ -1,5 +1,6 @@
 package com.r3.ncr.api.model
 
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.SiteStatus
 import jakarta.persistence.*
 import org.hibernate.annotations.GenericGenerator
@@ -34,6 +35,10 @@ data class Site(
     @Column(name = "site_status")
     @Enumerated(EnumType.STRING)
     val siteStatus: SiteStatus? = null,
+
+    @Column(name = "account_site_status_cd")
+    @Enumerated(EnumType.STRING)
+    val accountSiteStatusCode: AccountSiteStatus? = null,
 
     @Column(name = "site_pulse")
     val sitePulse: Boolean? = null,

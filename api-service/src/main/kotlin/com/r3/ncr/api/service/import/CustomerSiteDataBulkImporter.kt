@@ -1,6 +1,5 @@
 package com.r3.ncr.api.service.import
 
-
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
@@ -22,6 +21,7 @@ import com.r3.ncr.api.service.import.data.toUpdatedModel
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
+import org.apache.commons.csv.CSVRecord
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -41,7 +41,7 @@ open class CustomerSiteDataBulkImporter(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     private enum class CustomerSiteDataHeader {
-        CustomerID, CustomerName, MCN, OperatingUnit, AccountName, NCRIndustry, NCRSiteID, SiteName, SiteBranchNumber, AddressLine1, AddressLine2, City, State, PostalCode, Country, Latitude, Longitude
+        CustomerID, CustomerName, MCN, OperatingUnit, AccountName, NCRIndustry, NCRSiteID, SiteName, SiteBranchNumber, AddressLine1, AddressLine2, City, State, PostalCode, Country, Latitude, Longitude, AccountSiteStatusCode
     }
 
     @Value("\${uploads-dir}")
@@ -77,81 +77,14 @@ open class CustomerSiteDataBulkImporter(
                             var executionStatus = false
                             var executionSummary = "N/A"
                             try {
-                                val customerName = csvRecord.get(CustomerName)
-                                val customerNbr = csvRecord.get(MCN)
-                                val operatingUnit = csvRecord.get(OperatingUnit)
-                                val accountName = csvRecord.get(AccountName)
-                                val ncrIndustry = csvRecord.get(NCRIndustry)
+                                val customerRecord = getCustomerRecordFromCSV(csvRecord)
+                                processCustomerRecord(customerRecord, customerMap, modifiedBy)
 
-                                val siteNbr = csvRecord.get(NCRSiteID)
-                                val siteName = csvRecord.get(SiteName)
-                                val branchNo = csvRecord.get(SiteBranchNumber)
-                                val addressLine1 = csvRecord.get(AddressLine1)
-                                val addressLine2 = csvRecord.get(AddressLine2)
-                                val city = csvRecord.get(City)
-                                val state = csvRecord.get(State)
-                                val postalCode = csvRecord.get(PostalCode)
-                                val country = csvRecord.get(Country)
-                                val latitude = csvRecord.get(Latitude)
-                                val longitude = csvRecord.get(Longitude)
-                                val siteStatus = SiteStatus.Verified
-
-                                val customerRecord = CustomerRecord(
-                                    customerNbr = customerNbr,
-                                    customerName = customerName,
-                                    operatingUnit = operatingUnit,
-                                    accountName = accountName,
-                                    ncrIndustry = ncrIndustry
-                                )
-
-                                val siteRecord = SiteRecord(
-                                    siteNbr = siteNbr,
-                                    customerNbr = customerNbr,
-                                    siteName = siteName,
-                                    branchNo = branchNo,
-                                    siteStatus = siteStatus,
-                                    addressLine1 = addressLine1,
-                                    addressLine2 = addressLine2,
-                                    city = city,
-                                    state = state,
-                                    postalCode = postalCode,
-                                    country = country,
-                                    latitude = latitude,
-                                    longitude = longitude
-                                )
-
-                                // Avoid DB Calls for duplicate customers
-                                if(!customerMap.containsKey(customerRecord)){
-                                    if (validateRecord(customerRecord)) {
-                                        val customer = customerRepository.findByCustomerNbr(customerNbr)
-
-                                        if (customer != null) {
-                                            val savedCustomer = customerRepository.save(
-                                                customer.toUpdatedModel(modifiedBy, customerRecord)
-                                            )
-                                            customerMap[customerRecord] = savedCustomer
-                                        } else {
-                                            val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
-                                            customerMap[customerRecord] = savedCustomer
-                                            /*     savedCustomer.id?.let {
-                                                     try {
-                                                         userService.createCustomerSubGroup(
-                                                             savedCustomer.customerNbr!!,
-                                                             savedCustomer.customerName!!,
-                                                             UserGroup.NCR_CLIENT_GROUP.groupName
-                                                         )
-                                                     }catch (e: Exception){
-                                                         logger.error("Error in creation of Keycloak Customer User Group. CustomerNbr ${savedCustomer.customerNbr} "+ e.formatMessage())
-                                                     }
-                                                 }*/
-                                        }
-                                    }
-                                }
-
+                                val siteRecord = getSiteRecordFromCSV(csvRecord)
                                 if (validateRecord(siteRecord)) {
-                                    val site = siteRepository.findByNcrSiteId(siteNbr)
+                                    val site = siteRepository.findByNcrSiteId(siteRecord.siteNbr!!)
                                     val customer = customerMap[customerRecord]
-                                        ?: throw DataIntegrityViolationException("No such Customer exist $customerNbr")
+                                        ?: throw DataIntegrityViolationException("No such Customer exist ${customerRecord.customerNbr}")
 
                                     site?.let { siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord)) }
                                         ?: run {
@@ -210,6 +143,79 @@ open class CustomerSiteDataBulkImporter(
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             FileUploadStatus.Completed.name
+        )
+    }
+
+    private fun processCustomerRecord(
+        customerRecord: CustomerRecord,
+        customerMap: MutableMap<CustomerRecord, Customer>,
+        modifiedBy: String
+    ){
+        // Avoid DB Calls for duplicate customers
+        if(!customerMap.containsKey(customerRecord)){
+            if (validateRecord(customerRecord)) {
+                val customer = customerRepository.findByCustomerNbr(customerRecord.customerNbr!!)
+
+                if (customer != null) {
+                    val savedCustomer = customerRepository.save(
+                        customer.toUpdatedModel(modifiedBy, customerRecord)
+                    )
+                    customerMap[customerRecord] = savedCustomer
+                } else {
+                    val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
+                    customerMap[customerRecord] = savedCustomer
+                }
+            }
+        }
+    }
+
+    private fun getCustomerRecordFromCSV(csvRecord: CSVRecord): CustomerRecord {
+        val customerName = csvRecord.get(CustomerName)
+        val customerNbr = csvRecord.get(MCN)
+        val operatingUnit = csvRecord.get(OperatingUnit)
+        val accountName = csvRecord.get(AccountName)
+        val ncrIndustry = csvRecord.get(NCRIndustry)
+
+        return CustomerRecord(
+            customerNbr = customerNbr,
+            customerName = customerName,
+            operatingUnit = operatingUnit,
+            accountName = accountName,
+            ncrIndustry = ncrIndustry
+        )
+    }
+
+    private fun getSiteRecordFromCSV(csvRecord: CSVRecord): SiteRecord {
+        val customerNbr = csvRecord.get(MCN)
+        val siteNbr = csvRecord.get(NCRSiteID)
+        val siteName = csvRecord.get(SiteName)
+        val branchNo = csvRecord.get(SiteBranchNumber)
+        val addressLine1 = csvRecord.get(AddressLine1)
+        val addressLine2 = csvRecord.get(AddressLine2)
+        val city = csvRecord.get(City)
+        val state = csvRecord.get(State)
+        val postalCode = csvRecord.get(PostalCode)
+        val country = csvRecord.get(Country)
+        val latitude = csvRecord.get(Latitude)
+        val longitude = csvRecord.get(Longitude)
+        val accountSiteStatusCode = csvRecord.get(AccountSiteStatusCode)
+        val siteStatus = SiteStatus.Verified
+
+        return SiteRecord(
+            siteNbr = siteNbr,
+            customerNbr = customerNbr,
+            siteName = siteName,
+            branchNo = branchNo,
+            siteStatus = siteStatus,
+            accountSiteStatusCode = accountSiteStatusCode,
+            addressLine1 = addressLine1,
+            addressLine2 = addressLine2,
+            city = city,
+            state = state,
+            postalCode = postalCode,
+            country = country,
+            latitude = latitude,
+            longitude = longitude
         )
     }
 
@@ -299,6 +305,10 @@ open class CustomerSiteDataBulkImporter(
                         fieldName = "Site Longitude",
                         maxLen = LongitudeValidation.maxLength,
                         rules = LongitudeValidation.rules
+                    ), siteRecord.accountSiteStatusCode.validate(
+                        fieldName = "Account Site Status Code",
+                        mandatory = true,
+                        rules = AccountSiteStatusCodeValidation.rules
                     )
                 ).filter { it.message.isNotEmpty() }.joinToString { it.message }
             )

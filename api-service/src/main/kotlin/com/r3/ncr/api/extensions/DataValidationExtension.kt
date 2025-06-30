@@ -27,7 +27,8 @@ enum class ValidationRule {
     Datetime,
     Time,
     Latitude,
-    Longitude
+    Longitude,
+    AccountSiteStatusCodeValidation
 }
 
 val dataTimeFormats = arrayOf(
@@ -114,6 +115,10 @@ fun String?.validate(
 
             Longitude -> if (!NumberRegEx.toRegex().matches(dataVal) || !dataVal.toDouble().let{it >= -180 && it <= 180}) {
                 message.append("$fieldName is not valid Longitude and value should be number between -180 to 180.")
+            }
+
+            AccountSiteStatusCodeValidation -> if(!(dataVal.trim() == "A" || dataVal.trim() == "I" || dataVal.trim() == "U")){
+                message.append("$fieldName is invalid. Valid values are A, I or U")
             }
 
         }

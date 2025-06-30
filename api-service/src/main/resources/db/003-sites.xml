@@ -20,6 +20,7 @@
             <column name="ORIGINAL_CORP" type="VARCHAR2(20)" />
             <column name="BRANCH_NO" type="VARCHAR2(20)" />
             <column name="SITE_STATUS" type="VARCHAR2(20)" />
+            <column name="ACCOUNT_SITE_STATUS_CD" type="VARCHAR2(5)" />
             <column name="SITE_PULSE" type="BOOLEAN" defaultValueBoolean="false" />
             <column name="SITE_DUNS" type="VARCHAR2(15)" />
             <column name="ADDRESS_LINE1" type="VARCHAR2(80)" />
