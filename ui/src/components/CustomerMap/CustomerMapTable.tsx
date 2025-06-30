@@ -738,7 +738,7 @@ const CustomerMapTable = ({
       setSortOrder('');
       return;
     }
-    if (sortBy !== column && sortOrder === '') {
+    if (sortBy !== column) {
       setSortBy(column);
       setSortOrder('desc');
       return;
