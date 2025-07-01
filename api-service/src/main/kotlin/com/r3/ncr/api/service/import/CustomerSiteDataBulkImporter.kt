@@ -6,6 +6,7 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.SiteNameUpdates
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.CustomerRepository
@@ -74,23 +75,29 @@ open class CustomerSiteDataBulkImporter(
                         for (csvRecord in csvParser) {
                             if(isResetRequested) return null
 
-                            var executionStatus = false
+                            var executionStatus = ExecutionStatus.FAILED
                             var executionSummary = "N/A"
                             try {
                                 val customerRecord = getCustomerRecordFromCSV(csvRecord)
-                                processCustomerRecord(customerRecord, customerMap, modifiedBy)
-
                                 val siteRecord = getSiteRecordFromCSV(csvRecord)
                                 if (validateRecord(siteRecord)) {
-                                    val site = siteRepository.findByNcrSiteId(siteRecord.siteNbr!!)
+                                    processCustomerRecord(customerRecord, customerMap, modifiedBy)
                                     val customer = customerMap[customerRecord]
                                         ?: throw DataIntegrityViolationException("No such Customer exist ${customerRecord.customerNbr}")
 
-                                    site?.let { siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord)) }
-                                        ?: run {
-                                            siteRepository.save(siteRecord.toModel(modifiedBy, customer))
+                                    val site = siteRepository.findByNcrSiteId(siteRecord.siteNbr!!)
+                                    if(site == null){
+                                        siteRepository.save(siteRecord.toModel(modifiedBy, customer))
+                                        executionStatus = ExecutionStatus.SUCCESS
+                                    }else{
+                                        val isUpdate = getChanges(site, siteRecord)
+                                        if(isUpdate.first) {
+                                            siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord))
+                                            executionStatus = ExecutionStatus.SUCCESS
+                                        }else{
+                                            executionStatus = ExecutionStatus.SKIPPED
                                         }
-                                    executionStatus = true
+                                    }
                                     successCount++
 
                                     // update site_name_updates status to COMPLETED if siteName updated via CDM file
@@ -127,7 +134,7 @@ open class CustomerSiteDataBulkImporter(
                             }
                             csvPrinter.printRecord(
                                 *csvRecord.toList().toTypedArray(),
-                                (if (executionStatus) "Success" else "Fail"),
+                                executionStatus.value,
                                 executionSummary
                             )
                         }
@@ -144,6 +151,19 @@ open class CustomerSiteDataBulkImporter(
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             FileUploadStatus.Completed.name
         )
+    }
+
+    private fun getChanges(site: Site, siteRecord: SiteRecord): Pair<Boolean, String>{
+        var isUpdate = false
+        if(site.customer?.customerNbr != siteRecord.customerNbr || site.accountSiteStatusCode?.name != siteRecord.accountSiteStatusCode ||
+            site.addressLine1 != siteRecord.addressLine1 || site.addressLine2 != siteRecord.addressLine2 ||
+            site.city != siteRecord.city || site.postalCode != siteRecord.postalCode ||
+            site.name != siteRecord.siteName || site.latitude != siteRecord.latitude || site.longitude != siteRecord.longitude){
+            isUpdate = true
+        }
+        val changes = StringBuilder("Line has been updated. ")
+
+        return Pair(isUpdate, changes.toString())
     }
 
     private fun processCustomerRecord(
@@ -321,6 +341,12 @@ open class CustomerSiteDataBulkImporter(
             throw RecordValidationFailedException(errorMessage.toString())
         }
         return true
+    }
+
+    private enum class ExecutionStatus(val value: String) {
+        SUCCESS("Success"),
+        FAILED("Fail"),
+        SKIPPED("Skipped")
     }
 
 
