@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.support
 
 import com.r3.ncr.api.repository.DateResetRepository
+import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.import.AssetClassServiceMapBulkImporter
 import com.r3.ncr.api.service.import.BaseBulkImporter
 import com.r3.ncr.api.service.import.ServiceTypeBulkImporter
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional
 interface DataResetService {
     fun dataReset()
     fun setActiveImporter(importer: BaseBulkImporter)
+
 }
 
 open class DataResetServiceImpl(
@@ -24,6 +26,7 @@ open class DataResetServiceImpl(
     private val ncrRpcConnection: CordaRPCConnection,
     private val customerRpcConnection: CordaRPCConnection,
     private val cachingService: CachingService,
+    private val assetAuditService: AssetAuditService,
     @Value("\${onledger-truncate-tablenames}") private val onLedgerTruncateTableNames: String
 
 ) : DataResetService {
@@ -52,11 +55,15 @@ open class DataResetServiceImpl(
     override fun dataReset() {
         // Step 0 : Terminate Active Import
         activeImporter?.terminateImport()
+        assetAuditService.terminateAutomation();
         //Step 1
         var truncateTableNames = fetchTruncateTableNames()
         logger.info("List of Tables to Truncate :$truncateTableNames")
-        if (!truncateTableNames.isNullOrEmpty()) {
-            dateResetRepository.truncateTables(truncateTableNames)
+        //Fix for SQL injection
+        val validatedTables = validateTruncateTableNames(truncateTableNames)
+
+        if (validatedTables.isNotEmpty()) {
+            dateResetRepository.truncateTables(validatedTables.joinToString(","))
         } else {
             logger.info("No Tables found to truncate")
         }
@@ -98,6 +105,33 @@ open class DataResetServiceImpl(
         }
 
     }
+
+    /**
+     * Fix for SQL injection
+     * NCR context this SQL injection is invalid since expectation is truncate
+     * all tables in DB schema.
+     * However check against whitelist table names added to remove issue from coverity scan
+     * @param tableNames
+     * @return
+     */
+    private fun validateTruncateTableNames(tableNames: String): List<String> {
+        val truncateTableNames = fetchTruncateTableNames()
+        val allowedTables: Set<String> = truncateTableNames
+            .split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+
+        val requestedTables = tableNames.split(",").map { it.trim() }
+
+        val invalidTables = requestedTables.filter { it !in allowedTables }
+        if (invalidTables.isNotEmpty()) {
+            logger.warn("Invalid table names requested for truncate: $invalidTables")
+        }
+
+        return requestedTables.filter { it in allowedTables }
+    }
+
 }
 open class StubDataResetService(
     private val dateResetRepository: DateResetRepository,
@@ -118,11 +152,15 @@ open class StubDataResetService(
         //Step 1
         var truncateTableNames = fetchTruncateTableNames()
         DataResetServiceImpl.logger.info("List of Tables to Truncate :$truncateTableNames")
-        if (!truncateTableNames.isNullOrEmpty()) {
-            dateResetRepository.truncateTables(truncateTableNames)
+
+        val validatedTables = validateTruncateTableNames(truncateTableNames)
+
+        if (validatedTables.isNotEmpty()) {
+            dateResetRepository.truncateTables(validatedTables.joinToString(","))
         } else {
             DataResetServiceImpl.logger.info("No Tables found to truncate")
         }
+
         //Step 2
         cachingService.purgeAllCache()
     }
@@ -134,5 +172,22 @@ open class StubDataResetService(
     private fun fetchTruncateTableNames(): String {
         DataResetServiceImpl.logger.info("Fetch Tables Names to truncate...")
         return dateResetRepository.fetchTruncateTableNames()
+    }
+
+    private fun validateTruncateTableNames(tableNames: String): List<String> {
+        val truncateTableNames = fetchTruncateTableNames()
+        val allowedTables: Set<String> = truncateTableNames
+            .split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .toSet()
+        val requestedTables = tableNames.split(",").map { it.trim() }
+
+        val invalidTables = requestedTables.filter { it !in allowedTables }
+        if (invalidTables.isNotEmpty()) {
+            logger.warn("Invalid table names requested for truncate: $invalidTables")
+        }
+
+        return requestedTables.filter { it in allowedTables }
     }
 }

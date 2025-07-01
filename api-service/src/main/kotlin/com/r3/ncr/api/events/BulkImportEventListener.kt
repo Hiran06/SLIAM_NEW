@@ -36,13 +36,15 @@ class BulkImportEventListener(
             event.fileLogId
         )
         logger.info("File Import[${event.importFileType}] Execution Response: $executionResponse")
-        fileUploadLogService.updateProgressStatus(
-            event.fileLogId,
-            FileUploadStatus.Completed,
-            executionResponse?.successCount?:0,
-            executionResponse?.failedCount?:0,
-            executionResponse?.executionTime?:0,
-            summaryFile.inputStream().checkSum()
-        )
+        summaryFile.inputStream().use {
+            fileUploadLogService.updateProgressStatus(
+                event.fileLogId,
+                FileUploadStatus.Completed,
+                executionResponse?.successCount ?: 0,
+                executionResponse?.failedCount ?: 0,
+                executionResponse?.executionTime ?: 0,
+                it.checkSum()
+            )
+        }
     }
 }

@@ -1,7 +1,11 @@
 package com.r3.ncr.api.controller
 
 import com.fasterxml.jackson.annotation.JsonInclude
-import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.dto.ErrorCodes
+import com.r3.ncr.api.dto.ErrorResponse
+import com.r3.ncr.api.dto.LoginDto
+import com.r3.ncr.api.dto.RefreshTokenDto
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.AUTHENTICATION_ERROR
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.service.LoginService
 import org.keycloak.admin.client.Keycloak
@@ -15,6 +19,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 
 @RestController
 class AuthController(private val loginService: LoginService,
@@ -32,10 +37,10 @@ class AuthController(private val loginService: LoginService,
             ResponseEntity(response, HttpStatus.OK)
         } catch (e: HttpResponseException) {
             logger.warn("Cannot authenticate user " + e.formatMessage())
-            ResponseEntity(ErrorResponse(ErrorCodes.AUTHENTICATION_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
+            ResponseEntity(ErrorResponse(ErrorCodes.AUTHENTICATION_ERROR, AUTHENTICATION_ERROR), HttpStatus.UNAUTHORIZED)
         } catch (e: Exception) {
-            logger.warn("Cannot authenticate user " + e.formatMessage())
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
+            logger.warn(e.formatMessage())
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, INTERNAL_ERROR), HttpStatus.UNAUTHORIZED)
         }
 
     @PostMapping("/refreshAccessToken")
@@ -44,11 +49,11 @@ class AuthController(private val loginService: LoginService,
             logger.debug("Refreshing accessToken: $refreshToken")
             ResponseEntity(loginService.refreshAccessToken(refreshToken.refreshToken), HttpStatus.OK)
         } catch (e: HttpResponseException) {
-            logger.warn("Cannot authenticate user " + e.formatMessage())
-            ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
+            logger.warn("Refresh Token Error " + e.formatMessage())
+            ResponseEntity(ErrorResponse(ErrorCodes.REFRESH_TOKEN_ERROR, AUTHENTICATION_ERROR), HttpStatus.UNAUTHORIZED)
         } catch (e: Exception) {
-            logger.warn("Cannot authenticate user " + e.formatMessage())
-            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.formatMessage()), HttpStatus.UNAUTHORIZED)
+            logger.warn(e.formatMessage())
+            ResponseEntity(ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, INTERNAL_ERROR), HttpStatus.UNAUTHORIZED)
         }
 
     @PostMapping("/logout")
@@ -59,9 +64,10 @@ class AuthController(private val loginService: LoginService,
             loginService.revokeRefreshToken(refreshToken.refreshToken)
             ResponseEntity("RefreshToken Expired", HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, INTERNAL_ERROR
                 ), HttpStatus.NOT_FOUND
             )
         }

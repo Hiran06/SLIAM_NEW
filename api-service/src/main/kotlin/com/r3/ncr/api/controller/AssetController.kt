@@ -4,14 +4,22 @@ import com.r3.ncr.api.dto.ContractDto
 import com.r3.ncr.api.dto.ErrorCodes
 import com.r3.ncr.api.dto.ErrorResponse
 import com.r3.ncr.api.dto.toAssetDto
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_FETCH_FAILED
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_HISTORY_FETCH_FAILED
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.AUTOMATION_RULE_FAILED
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.CUSTOMER_MAP_FETCH_FAILED
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.TRY_AGAIN
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isCustomerUser
-import com.r3.ncr.api.service.*
+import com.r3.ncr.api.service.AssetAuditService
+import com.r3.ncr.api.service.AssetService
+import com.r3.ncr.api.service.ContractService
+import com.r3.ncr.api.service.KeycloakManagementService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpHeaders
@@ -62,8 +70,9 @@ class AssetController(
                 it.toAssetDto().copy(contracts = contractDtos)
             }, headers, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
-                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()),
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -76,8 +85,9 @@ class AssetController(
             val asset = assetService.getAssetById(assetId)
             ResponseEntity(asset, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
-                ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()),
+                ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
                 HttpStatus.NOT_FOUND
             )
         }
@@ -100,8 +110,9 @@ class AssetController(
             headers.add(HEADER_PAGINATION_PAGE_COUNT, assetHistoryPage.totalPages.toString())
             ResponseEntity(assetHistoryPage.content, headers, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
-                ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, e.message, e.formatMessage()),
+                ErrorResponse(ErrorCodes.INVALID_REQUEST_ERROR, "$ASSET_HISTORY_FETCH_FAILED $TRY_AGAIN"),
                 HttpStatus.BAD_REQUEST
             )
         }
@@ -113,8 +124,10 @@ class AssetController(
         return try {
             ResponseEntity(assetAuditService.auditAssets(), HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
-                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()), HttpStatus.NOT_FOUND
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "$AUTOMATION_RULE_FAILED $TRY_AGAIN"),
+                HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
     }
@@ -126,14 +139,17 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("manageUpdateFrozenFlag: AssetId- $assetId frozenStatus- $frozenStatus")
         return try {
-            if (!assetId.isNullOrBlank() || frozenStatus == null) {
-                ResponseEntity(assetService.manageUpdateFrozenFlag(assetId!!, frozenStatus!!), HttpStatus.OK)
+            if (!assetId.isNullOrBlank() && frozenStatus != null) {
+                ResponseEntity(assetService.manageUpdateFrozenFlag(assetId, frozenStatus), HttpStatus.OK)
             }else{
-                throw DataIntegrityViolationException("either AssetId or Frozen Status not provided")
+                ResponseEntity(
+                    ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "Either AssetId or Frozen Status not provided"), HttpStatus.NOT_FOUND
+                )
             }
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
-                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()), HttpStatus.NOT_FOUND
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, INTERNAL_ERROR), HttpStatus.NOT_FOUND
             )
         }
     }
@@ -144,7 +160,7 @@ class AssetController(
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "100") size: Int
     ): ResponseEntity<Any?> {
-        logger.info("getting active asset list")
+        logger.info("getting active customer map for asset")
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
 
@@ -156,8 +172,9 @@ class AssetController(
 
             ResponseEntity(assetClassServices, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
-                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message, e.formatMessage()),
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "$CUSTOMER_MAP_FETCH_FAILED $TRY_AGAIN"),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
         }

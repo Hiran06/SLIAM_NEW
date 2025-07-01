@@ -1,9 +1,11 @@
+/* eslint-disable import/no-extraneous-dependencies */
 import React from 'react';
 
 import { PublicClientApplication } from '@azure/msal-browser';
 import { MsalProvider } from '@azure/msal-react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { ConfigProvider } from 'antd';
-import { QueryClient, QueryClientProvider } from 'react-query';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 import Login from './components/Login/Login';
@@ -97,6 +99,7 @@ const App = () => {
                     </Route>
                   </Routes>
                 </ClientProvider>
+                <ReactQueryDevtools initialIsOpen={false} />
               </QueryClientProvider>
             </ConfigProvider>
           </MsalProvider>

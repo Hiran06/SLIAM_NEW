@@ -24,3 +24,28 @@ open class RecordValidationFailedException(message: String? = null, cause: Throw
 open class InvalidUserRoleException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
 
 open class GeoTagMissingException(message: String? = null, cause: Throwable? = null) : Exception(message, cause)
+
+open class ServiceTypeMissingException(
+    val serviceType: String,
+    val serviceNumber: String,
+    message: String = "Service Type Entry missing for Service Type: $serviceType and Service Number: $serviceNumber",
+    cause: Throwable? =null
+): Exception(message, cause)
+
+open class DuplicateCustomerMapException(
+    val customerNbr: String,
+    val assetClass: String,
+    val productId: String,
+    val serviceNumber: String,
+    message: String = "Duplicate record exists for customer ${customerNbr}, " +
+            "asset class ${assetClass}, " +
+            "product ID ${productId}, " +
+            "and service number $serviceNumber",
+    cause: Throwable? = null
+): Exception(message, cause)
+
+open class CustomerMapNotFoundException(
+    val id: String?,
+    message: String = "Customer map not found for id: $id",
+    cause: Throwable? = null
+): Exception(message, cause)

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { CloseCircleOutlined } from '@ant-design/icons/lib/icons';
+import { useQuery } from '@tanstack/react-query';
 import {
   Button,
   Row,
@@ -16,7 +17,6 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
-import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import ContractService from '../../../APIServices/ContractService';
@@ -211,9 +211,15 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const { data: contracts, isLoading } = useQuery(
-    ['contracts', page, size, filters, sessionStorage.getItem('customer')],
-    () =>
+  const { data: contracts, isLoading } = useQuery({
+    queryKey: [
+      'contracts',
+      page,
+      size,
+      filters,
+      sessionStorage.getItem('customer'),
+    ],
+    queryFn: () =>
       axiosPrivate({
         method: 'GET',
         url: `/contracts?customerId=${sessionStorage.getItem('customer')}&${
@@ -223,8 +229,8 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
           page,
           size,
         },
-      })
-  );
+      }),
+  });
 
   // const { data: contracts, isLoading } = useQuery(
   //   ['contracts', page, size, filters],

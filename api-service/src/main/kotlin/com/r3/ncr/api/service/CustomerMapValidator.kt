@@ -72,7 +72,7 @@ class CustomerMapValidator {
                     )
                 ).filter { it.message.isNotEmpty() }.joinToString { it.message })
             } catch (e: Exception) {
-                throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())
+                throw RecordValidationFailedException(" # Record validation failed. $errorMessage")
             }
             if (errorMessage.isNotBlank()) {
                 throw RecordValidationFailedException(errorMessage.toString())

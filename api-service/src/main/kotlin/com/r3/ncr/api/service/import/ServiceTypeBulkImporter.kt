@@ -15,6 +15,7 @@ import org.apache.commons.csv.CSVPrinter
 import org.apache.commons.csv.CSVRecord
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
@@ -27,7 +28,10 @@ class ServiceTypeBulkImporter(
     private val assetServiceClassRepository: AssetClassServiceMapRepository
 ): BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
-    private val emptyLine = ",,";
+    private val emptyLine = ",,"
+
+    @Value("\${uploads-dir}")
+    private val uploadDir = "uploads"
 
     private enum class ServiceTypeHeader {
         ServiceID, ServiceDescription, ServiceCategory
@@ -61,6 +65,8 @@ class ServiceTypeBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+
+        validateImportFileLocation(uploadDir, importFile)
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -153,6 +159,8 @@ class ServiceTypeBulkImporter(
         var successCount = 0
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
+
+        validateImportFileLocation(uploadDir, importFile)
 
         if(validateUpdateImport(importFile, summaryFile)){
             serviceTypeRepository.updateProcessedStatus(false)

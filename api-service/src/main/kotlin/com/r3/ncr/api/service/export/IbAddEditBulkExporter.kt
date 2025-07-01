@@ -138,7 +138,7 @@ open class IbAddEditBulkExporterImpl(
                         )
                     }
                     pageNumber++
-                } while ((pageSpec.pageSize * (pageNumber - 1)) <= (flowResult.result?.totalStatesAvailable ?: 0L))
+                } while (((pageSpec.pageSize.toLong()) * (pageNumber - 1)) <= (flowResult.result?.totalStatesAvailable ?: 0L))
                 csvPrinter.flush()
             }
         }

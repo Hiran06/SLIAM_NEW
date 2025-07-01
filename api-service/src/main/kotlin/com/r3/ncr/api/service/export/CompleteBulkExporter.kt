@@ -12,7 +12,8 @@ class CompleteBulkExporter(
     private val ibAddEditBulkExporter: IbAddEditBulkExporter,
     private val macAddBulkExporter: MacAddBulkExporter,
     private val macMoveBulkExporter: MacMoveBulkExporter,
-    private val macTerminateBulkExporter: MacTerminateBulkExporter
+    private val macTerminateBulkExporter: MacTerminateBulkExporter,
+    private val zipManager: ZipManager
 ) : BaseBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -29,7 +30,7 @@ class CompleteBulkExporter(
             exporter.processExportFile(baseFileLocation, fileIdentifier)
         }
         try {
-            ZipManager.zip(exportFiles, exportZipFile)
+            zipManager.zip(exportFiles, exportZipFile)
         } finally {
             exportFiles.forEach { it.delete() }
         }

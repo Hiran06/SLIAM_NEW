@@ -1,7 +1,7 @@
 /* eslint-disable react/no-unused-prop-types */
 import React, { useEffect, useState } from 'react';
 
-import { CloseCircleOutlined } from '@ant-design/icons/lib/icons';
+import { useQuery } from '@tanstack/react-query';
 import {
   Button,
   Row,
@@ -16,7 +16,6 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
-import { useQuery } from 'react-query';
 import { useNavigate } from 'react-router-dom';
 
 import ContractService from '../../../APIServices/ContractService';
@@ -215,10 +214,10 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     },
   ];
 
-  const { data: contracts, isLoading } = useQuery(
-    ['contracts', page, size, filters],
-    () => ContractService.getContracts(page, size, filters)
-  );
+  const { data: contracts, isLoading } = useQuery({
+    queryKey: ['contracts', page, size, filters],
+    queryFn: () => ContractService.getContracts(page, size, filters),
+  });
 
   const handleSearch = (e: any) => {
     const encodedValue = encodeURIComponent(e.trim());

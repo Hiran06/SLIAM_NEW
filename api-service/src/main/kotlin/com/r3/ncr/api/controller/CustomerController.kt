@@ -3,6 +3,9 @@ package com.r3.ncr.api.controller
 import com.r3.ncr.api.config.UserGroup
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.DUPLICATE_RECORD
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.RECORD_NOT_FOUND
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
@@ -44,9 +47,10 @@ class CustomerController(
             }
             ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.DUPLICATE_RECORD_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.DUPLICATE_RECORD_ERROR, DUPLICATE_RECORD
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -76,7 +80,7 @@ class CustomerController(
             if (customerPage.totalElements.toLong() == 0L) {
                 ResponseEntity(
                     ErrorResponse(
-                        ErrorCodes.RECORD_NOT_FOUND_ERROR, "No Data Found", "No Data Found"
+                        ErrorCodes.RECORD_NOT_FOUND_ERROR, RECORD_NOT_FOUND
                     ), HttpStatus.NOT_FOUND
                 )
             } else {
@@ -96,9 +100,10 @@ class CustomerController(
                 }, headers, HttpStatus.OK)
             }
         } catch (e: DataIntegrityViolationException) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, RECORD_NOT_FOUND
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -119,9 +124,10 @@ class CustomerController(
             }
             ResponseEntity(customerDto, HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.RECORD_NOT_FOUND_ERROR, e.message, e.formatMessage()
+                    ErrorCodes.RECORD_NOT_FOUND_ERROR, RECORD_NOT_FOUND
                 ), HttpStatus.NOT_FOUND
             )
         }
@@ -136,19 +142,22 @@ class CustomerController(
         } catch (ex: Exception) {
             when (ex) {
                 is IllegalAccessException, is IllegalStateException, is JpaObjectRetrievalFailureException -> {
+                    logger.warn(ex.formatMessage())
                     ResponseEntity(
-                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, ex.message, ex.formatMessage()),
+                        ErrorResponse(ErrorCodes.RECORD_NOT_FOUND_ERROR, RECORD_NOT_FOUND),
                         HttpStatus.NOT_FOUND
                     )
                 }
 
-                else -> ResponseEntity(
-                    ErrorResponse(
-                        ErrorCodes.INVALID_REQUEST_ERROR,
-                        ex.message,
-                        ex.formatMessage()
-                    ), HttpStatus.BAD_REQUEST
-                )
+                else -> {
+                    logger.error(ex.formatMessage())
+                    ResponseEntity(
+                        ErrorResponse(
+                            ErrorCodes.INVALID_REQUEST_ERROR,
+                            INTERNAL_ERROR
+                        ), HttpStatus.BAD_REQUEST
+                    )
+                }
             }
         }
     }

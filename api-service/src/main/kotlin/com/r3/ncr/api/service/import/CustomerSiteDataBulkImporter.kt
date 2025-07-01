@@ -24,6 +24,7 @@ import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.stereotype.Component
 import java.io.File
@@ -43,6 +44,9 @@ open class CustomerSiteDataBulkImporter(
         CustomerID, CustomerName, MCN, OperatingUnit, AccountName, NCRIndustry, NCRSiteID, SiteName, SiteBranchNumber, AddressLine1, AddressLine2, City, State, PostalCode, Country, Latitude, Longitude
     }
 
+    @Value("\${uploads-dir}")
+    private val uploadDir = "uploads"
+
     override fun processImportFile(
         modifiedBy: String,
         importFile: File,
@@ -55,6 +59,8 @@ open class CustomerSiteDataBulkImporter(
         var failedCount = 0
         val startTimeStamp = LocalDateTime.now()
         val customerMap = hashMapOf<CustomerRecord, Customer>()
+
+        validateImportFileLocation(uploadDir, importFile)
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->

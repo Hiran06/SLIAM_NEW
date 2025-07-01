@@ -12,14 +12,13 @@ import com.r3.ncr.api.model.enum.CoverageWeekDay
 import com.r3.ncr.api.repository.AssetClassServiceMapRepository
 import com.r3.ncr.api.repository.ServiceCoverageRepository
 import com.r3.ncr.api.service.import.ServiceCoverageBulkImporter.ServiceCoverageHeader.*
-import com.r3.ncr.api.service.support.DataResetService
-import net.corda.core.messaging.StateMachineUpdate
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
 import org.apache.commons.csv.CSVRecord
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
@@ -32,6 +31,9 @@ class ServiceCoverageBulkImporter(
 ) : BaseBulkImporter() {
     private val coverageFileEmptyLine = ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    @Value("\${uploads-dir}")
+    private val uploadDir = "uploads"
 
     private enum class ServiceCoverageHeader {
         CoverageName, CoverageDescription, CeMeet,
@@ -55,6 +57,8 @@ class ServiceCoverageBulkImporter(
         var failedCount = 0
         var recordCount = 0
         val startTimeStamp = LocalDateTime.now()
+
+        validateImportFileLocation(uploadDir, importFile)
 
         // Validate if coverage codes in database customer map are present
         if(!isValidCoveragesFromCustomerMap(importFile, summaryFile)) {

@@ -16,7 +16,8 @@ import javax.persistence.EntityManager
 
 @Component
 open class UnknownSiteReportExporter(
-    private val entityManager: EntityManager
+    private val entityManager: EntityManager,
+    private val zipManager: ZipManager
 ) : BaseBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -26,7 +27,7 @@ open class UnknownSiteReportExporter(
         exportZipFile.createNewFile()
         val exportFiles = processUnknownGeoScanReportExportFile(baseFileLocation, fileIdentifier)
         try {
-            ZipManager.zip(listOf(exportFiles), exportZipFile)
+            zipManager.zip(listOf(exportFiles), exportZipFile)
         } finally {
             exportFiles.delete()
         }

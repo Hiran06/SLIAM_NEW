@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-import { SmileOutlined } from '@ant-design/icons';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Row,
@@ -17,7 +17,6 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useQuery, useQueryClient } from 'react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import AssetService from '../../APIServices/AssetService';
@@ -77,10 +76,10 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetId }) => {
     });
   };
   const axiosPrivate = useAxiosPrivate();
-  const { data: pendingItems, isLoading } = useQuery(
-    ['pendingItems', assetId],
-    () => AssetService.getPendingItems(assetId, page, size)
-  );
+  const { data: pendingItems, isLoading } = useQuery({
+    queryKey: ['pendingItems', assetId],
+    queryFn: () => AssetService.getPendingItems(assetId, page, size),
+  });
 
   const setAcceptProposal = async (assetNum: string, proposalID: string) => {
     setApprovalLoading(true);
@@ -209,7 +208,7 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetId }) => {
   ];
 
   useEffect(() => {
-    queryClient.invalidateQueries('pendingItems');
+    queryClient.invalidateQueries({ queryKey: ['pendingItems'] });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assetId]);
   return (

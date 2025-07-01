@@ -46,6 +46,8 @@ interface AssetAuditService {
 
     fun waitForFlushAssets()
 
+    fun terminateAutomation();
+
 }
 
 enum class GeoTagScanProcessingStatus {
@@ -73,6 +75,7 @@ class AssetAuditServiceImpl(
 ) : AssetAuditService {
     val logger: Logger = LoggerFactory.getLogger(this::class.java)
     private var auditingLock: ReentrantLock = ReentrantLock()
+    private var isResetRequested = false
 
     private val assetMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
     private val flushAssetsMap: MutableMap<String, AssetDataWrapper> = mutableMapOf()
@@ -141,6 +144,9 @@ class AssetAuditServiceImpl(
             assetIds.forEachIndexed { i, assetId ->
                 try {
                     auditAsset(assetId)
+                    if(isResetRequested){
+                        return
+                    }
                 } catch (e: Exception) {
                     logger.error("Failed to audit asset " + e.formatMessage())
                 }
@@ -155,6 +161,9 @@ class AssetAuditServiceImpl(
                     )
                     logger.info("No's of asset processed till now by Automation Rule: ${i + 1}")
                 }
+            }
+            if(isResetRequested){
+                return
             }
             processOnLedgerAssetAndContractUpdate(forceContractFlow = true)
             auditLogExecutionStats(
@@ -987,6 +996,21 @@ class AssetAuditServiceImpl(
     override fun waitForFlushAssets() {
         assetsFlushFutures.forEach { it.get() }
         assetsFlushFutures.clear()
+    }
+
+    override fun terminateAutomation() {
+        try {
+            if (auditingLock.isLocked) {
+                isResetRequested = true
+                logger.info("Waiting for Automation to finish termination")
+                auditingLock.lock()
+                auditingLock.unlock()
+                logger.info("Automation terminated")
+                isResetRequested = false
+            }
+        }catch (e: Exception){
+            logger.error("Could not terminate Automation Process")
+        }
     }
 
     private fun createAuditLogEntry(totalAsset: Int, contractRequiredAssetCount: Int): String {

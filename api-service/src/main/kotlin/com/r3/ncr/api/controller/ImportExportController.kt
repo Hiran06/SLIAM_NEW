@@ -1,12 +1,18 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.dto.ErrorCodes
+import com.r3.ncr.api.dto.ErrorResponse
+import com.r3.ncr.api.dto.ImportExecutionResponse
+import com.r3.ncr.api.dto.toFileUploadLogDto
 import com.r3.ncr.api.enums.FileImpexAction
 import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.enums.ImportEngineProcessingStatus
 import com.r3.ncr.api.events.EventPublisher
 import com.r3.ncr.api.exception.DataIntegrityException
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.FILE_LOCATION_NOT_FOUND
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.FILE__NOT_FOUND
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.FileUploadLog
 import com.r3.ncr.api.repository.FileUploadLogRepository
@@ -36,7 +42,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.*
 
 @RestController
 @RequestMapping("/impex")
@@ -64,12 +69,9 @@ open class ImportExportController(
         return try {
             executeImport(principal, FileType.customer_site, file)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
-                ErrorResponse(
-                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
-                ),
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, INTERNAL_ERROR),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -84,11 +86,11 @@ open class ImportExportController(
         return try {
             executeImport(principal, FileType.asset_ib_extract, file)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.message + " " + e.cause?.cause
+                    INTERNAL_ERROR
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -104,11 +106,11 @@ open class ImportExportController(
         return try {
             executeImport(principal, FileType.asset_geotag_scan, file)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
+                    INTERNAL_ERROR
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -124,11 +126,11 @@ open class ImportExportController(
         return try {
             executeImport(principal, FileType.service_contract, file)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
+                    INTERNAL_ERROR
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -148,11 +150,11 @@ open class ImportExportController(
             )
             executeImport(principal, FileType.AssetClassServiceMap, file,paramMap)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
+                    INTERNAL_ERROR
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -168,11 +170,11 @@ open class ImportExportController(
         return try {
             executeImport(principal, FileType.ServiceCoverage, file)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
+                    INTERNAL_ERROR
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -188,11 +190,11 @@ open class ImportExportController(
         return try {
             executeImport(principal, FileType.ServiceType, file)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
+                    INTERNAL_ERROR
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -208,11 +210,11 @@ open class ImportExportController(
         return try {
             executeImport(principal, FileType.PIDMaster, file)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
+                    INTERNAL_ERROR
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -236,11 +238,11 @@ open class ImportExportController(
             } else ImportEngineProcessingStatus.BatchJobInPipeline
             ResponseEntity(engineProcessingStatus, HttpStatus.OK)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
+                    INTERNAL_ERROR
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -269,10 +271,11 @@ open class ImportExportController(
                 ResponseEntity(logPage.content.map { it.toFileUploadLogDto() }.toMutableList(), headers, HttpStatus.OK)
             }
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.UNEXPECTED_SERVER_ERROR, e.message,
-                    e.formatMessage()
+                    ErrorCodes.UNEXPECTED_SERVER_ERROR,
+                    INTERNAL_ERROR
                 ), HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
@@ -285,10 +288,10 @@ open class ImportExportController(
             val fileUploadLog = fileUploadLogService.getById(logId)
             ResponseEntity(fileUploadLog.toFileUploadLogDto(), HttpStatus.OK)
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -301,38 +304,37 @@ open class ImportExportController(
         return try {
             val fileUploadLog = fileUploadLogService.getById(logId)
             if(!fileUploadLog.fileLocation.isNullOrEmpty()){
+                validateFileLocation(fileUploadLog.fileLocation)
                 val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
                 val targetLocation = fileStorageLocation.resolve(fileUploadLog.srcFile)
                 val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
 
                 if(!targetLocation.toFile().exists()){
-                    throw FileNotFoundException("File doesn't exist")
+                    throw FileNotFoundException()
                 }
 
                 ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.srcFile}")
                     .contentType(MediaType.parseMediaType("application/csv"))
                     .body(resource)
-            } else throw DataIntegrityException("File location not found")
+            } else throw DataIntegrityException()
         } catch (e: DataIntegrityException) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.FILE_LOCATION_NOT_FOUND, e.message,
-                    e.formatMessage()
+                    ErrorCodes.FILE_LOCATION_NOT_FOUND, FILE_LOCATION_NOT_FOUND
                 ), HttpStatus.BAD_REQUEST
             )
         } catch (e: FileNotFoundException) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.FILE_DOES_NOT_EXIST, e.message,
-                    e.formatMessage()
+                    ErrorCodes.FILE_DOES_NOT_EXIST, FILE__NOT_FOUND
                 ), HttpStatus.BAD_REQUEST
             )
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -344,11 +346,11 @@ open class ImportExportController(
         return try {
             executeExport(principal, FileType.complete_extract)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
+                    INTERNAL_ERROR
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -361,11 +363,11 @@ open class ImportExportController(
         return try {
             executeExport(principal, FileType.new_scan_site_report)
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error(e.formatMessage())
             return ResponseEntity(
                 ErrorResponse(
                     ErrorCodes.UNEXPECTED_SERVER_ERROR,
-                    e.formatMessage()
+                    INTERNAL_ERROR
                 ),
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
@@ -391,26 +393,24 @@ open class ImportExportController(
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.summaryFile}")
                     .contentType(MediaType.parseMediaType("application/csv"))
                     .body(resource)
-            } else throw DataIntegrityException("File location not found")
+            } else throw DataIntegrityException()
         } catch (e: DataIntegrityException) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.FILE_LOCATION_NOT_FOUND, e.message,
-                    e.formatMessage()
+                    ErrorCodes.FILE_LOCATION_NOT_FOUND, FILE_LOCATION_NOT_FOUND
                 ), HttpStatus.BAD_REQUEST
             )
         } catch (e: FileNotFoundException) {
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.FILE_DOES_NOT_EXIST, e.message,
-                    e.formatMessage()
+                    ErrorCodes.FILE_DOES_NOT_EXIST, FILE__NOT_FOUND
                 ), HttpStatus.BAD_REQUEST
             )
         } catch (e: Exception) {
+            logger.error(e.formatMessage())
             ResponseEntity(
                 ErrorResponse(
-                    ErrorCodes.INVALID_REQUEST_ERROR, e.message,
-                    e.formatMessage()
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
         }
@@ -470,6 +470,7 @@ open class ImportExportController(
         // Copy file to the target location (Replacing existing file with the same name)
         val targetLocation = fileStorageLocation.resolve(newFileName)
         val persistImportFile = File(targetLocation.toString())
+        validateFileLocation(persistImportFile.path)
         file.transferTo(persistImportFile)
 
         val summaryFileName =
@@ -489,7 +490,7 @@ open class ImportExportController(
             FileUploadLog(
                 fileLocation = fileStorageLocation.toString(),
                 srcFile = newFileName,
-                srcCheckSum = persistImportFile.inputStream().checkSum(),
+                srcCheckSum = persistImportFile.inputStream().use { it.checkSum() },
                 fileType = importType,
                 summaryFile = summaryFileName,
                 uploadedBy = principal.loginId(),
@@ -539,6 +540,13 @@ open class ImportExportController(
                 description = "Under-Process"
             ), HttpStatus.OK
         )
+    }
+
+    private fun validateFileLocation(filePath: String){
+        val baseDir = File(downloadDir).canonicalFile
+        if (!filePath.startsWith(baseDir.path)) {
+            throw SecurityException("Invalid file path access attempt: $filePath")
+        }
     }
 
 }

@@ -2,36 +2,25 @@
 /* eslint-disable react/jsx-boolean-value */
 import React, { useState } from 'react';
 
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Row,
   Col,
   Button,
-  Drawer,
-  Select,
-  Form,
-  Input,
   notification,
   Modal,
   TablePaginationConfig,
 } from 'antd';
 import { FilterValue } from 'antd/lib/table/interface';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { useForm, Controller } from 'react-hook-form';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
-import AssetService from '../../../APIServices/AssetService';
-import CustomerService from '../../../APIServices/CustomerService';
-import { useClient } from '../../../Context/ClientContextProvider';
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
-import { AssetType } from '../../../models/AssetType';
 import ClientSitesTable from '../../NCRClient/ClientSitesTable/ClientSitesTable';
-import SiteSelector from '../../SiteSelector/SiteSelector';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 
 import './NCRAssets.scss';
 
-type NotificationType = 'success' | 'info' | 'warning' | 'error';
 interface TableParams {
   pagination?: TablePaginationConfig;
   sortField?: string;
@@ -73,58 +62,9 @@ const NCRAssets = () => {
     },
   });
 
-  const emptyFieldsOnCancel = () => {
-    reset();
-    setAddNewAssetOpen(!addNewAssetOpen);
-  };
-
-  const openNotificationWithIcon = (
-    type: NotificationType,
-    title: string,
-    description: string
-  ) => {
-    api[type]({
-      message: title,
-      description,
-    });
-  };
-
-  const onCreateAsset = async (assetData: AssetType) => {
-    const { data: response } = await AssetService.createAsset(assetData);
-    return response;
-  };
-
-  const mutation = useMutation(onCreateAsset, {
-    onSuccess: () => {
-      openNotificationWithIcon(
-        'success',
-        'Asset Created Successfully',
-        'Asset has been created successfully'
-      );
-      setAddNewAssetOpen(false);
-      queryClient.invalidateQueries('assets');
-    },
-    onError: (error: any) => {
-      openNotificationWithIcon(
-        'error',
-        `${error?.response.data.message}`,
-        'Asset creation failed'
-      );
-    },
-  });
-
-  const onSubmit = (data: any) => {
-    mutation.mutate(data);
-    reset();
-  };
-
   const getSingleAssetView = (assetID: string) => {
     navigate(`/ncr/assets/${assetID}`);
   };
-
-  const { data: customers, isLoading } = useQuery(['customers'], () =>
-    CustomerService.getCustomers(0, 20)
-  );
 
   const selectSiteForForm = (id: string) => {
     setSelectedSite(id);

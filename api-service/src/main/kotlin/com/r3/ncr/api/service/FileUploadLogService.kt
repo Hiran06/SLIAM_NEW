@@ -18,7 +18,6 @@ interface FileUploadLogService {
     fun saveFile(file: FileUploadLog): FileUploadLog
     fun getById(id: String): FileUploadLog
     fun listFile(paramMap: Map<String, String>, pageable: Pageable): Page<FileUploadLog>
-    fun loadFileAsResource(fileId: String):Resource?
     fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long, summaryChecksum: String)
     fun getLatestUploadsForEachFileType(): List<FileUploadLog>
 
@@ -48,17 +47,6 @@ class FileUploadLogServiceImpl(private val fileUploadLogRepository: FileUploadLo
         )
         return fileUploadLogRepository.findLatestUploadsForEachFileType(fileTypes)
     }
-
-    override fun loadFileAsResource(fileId: String): Resource =
-        try {
-            val filePath: Path = get(getById(fileId).fileLocation)
-            val resource: Resource = UrlResource(filePath.toUri())
-            if (!resource.exists())
-                throw IllegalArgumentException("File not found $fileId")
-            resource
-        } catch (ex: MalformedURLException) {
-            throw IllegalArgumentException("File not found $fileId", ex)
-        }
 
     override fun updateProgressStatus(fileId: String, progressStatus: FileUploadStatus, successCount: Int, failedCount: Int, executionTime: Long, summaryChecksum: String) {
         fileUploadLogRepository.updateProgressStatus(fileId, progressStatus, successCount, failedCount, executionTime, summaryChecksum)

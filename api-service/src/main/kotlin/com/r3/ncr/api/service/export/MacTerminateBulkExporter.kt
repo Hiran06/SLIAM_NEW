@@ -93,7 +93,7 @@ open class MacTerminateBulkExporterImpl(
                                 val assetServicesRawData = assetServicesRawRepository.findByItemInstanceAndServiceNbr(
                                     assetState.itemInstanceNbr,
                                     serviceNbr
-                                )
+                                )?.firstOrNull()
                                 csvPrinter.printRecord(
                                     *arrayOf(
                                         recordCounter, //Record Number

@@ -1,6 +1,6 @@
 import React, { Children, useState } from 'react';
 
-import { ClockCircleOutlined } from '@ant-design/icons';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   Card,
@@ -19,7 +19,6 @@ import {
   notification,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
 
 import AssetService from '../../APIServices/AssetService';
 import ContractService from '../../APIServices/ContractService';
@@ -149,11 +148,17 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
   // serviceUpdated flag
 
   const { data: entitlementsHistory, isLoading: isLoadingEntitlements } =
-    useQuery(
-      ['entitlementHistory', singleAsset?.id, page, pageSize, filters],
-      () =>
-        AssetService.getAssetHistory(singleAsset?.id, page, pageSize, filters)
-    );
+    useQuery({
+      queryKey: [
+        'entitlementHistory',
+        singleAsset?.id,
+        page,
+        pageSize,
+        filters,
+      ],
+      queryFn: () =>
+        AssetService.getAssetHistory(singleAsset?.id, page, pageSize, filters),
+    });
 
   const onChange = (key: string | string[]) => {
     // console.log(key);
@@ -182,7 +187,9 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         'Contract revert successful'
       );
       setRevertModal(false);
-      queryClient.invalidateQueries(['contracts', 'singleContract']);
+      queryClient.invalidateQueries({
+        queryKey: ['contracts', 'singleContract'],
+      });
     },
     onError: () => {
       openNotificationWithIcon('error', 'Failed', 'Contract revert failed');
@@ -311,7 +318,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                                   />
                                 </div>
                               )}
-                              {entitlements?.services.length !== 0 && (
+                              {entitlements.services.length !== 0 && (
                                 <div className="service-list">
                                   <List
                                     header={<div>Active</div>}
@@ -364,7 +371,7 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
         ]}
       >
         <p>Are you sure you want to revert this contract to this snapshot?</p>
-        {setRevertSnapshot.isLoading && <Spin />}
+        {setRevertSnapshot.isPending && <Spin />}
       </Modal>
     </Row>
   );

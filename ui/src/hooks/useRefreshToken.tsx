@@ -7,6 +7,7 @@ import { useLocation } from 'react-router-dom';
 
 import useAuth from './useAuth';
 import useLogout from './useLogout';
+import UserServices from '../APIServices/UserServices';
 import {
   CustomIdTokenClaims,
   DecodedToken,
@@ -42,9 +43,9 @@ const useRefreshToken = () => {
       };
       sessionStorage.setItem('accessToken', accessToken || '');
 
-      const decodedToken = jwt<DecodedToken>(response.accessToken);
-      sessionStorage.setItem('user', JSON.stringify(decodedToken));
-      const roles = decodedToken.roles || [];
+      /* const user = await UserServices.getUser();
+      sessionStorage.setItem('user', JSON.stringify(user));
+      const roles = user.roles || [];
       const hasRequiredRole = roles.some((role) =>
         REQUIRED_ROLES.includes(role)
       );
@@ -56,11 +57,12 @@ const useRefreshToken = () => {
           duration: 10000,
           description: 'Access Denied.',
         });
-      }
-      setAuth({
-        username: idTokenClaims.preferred_username,
-        roles,
-        accessToken,
+      } */
+      setAuth((prevState: any) => {
+        return {
+          ...prevState,
+          accessToken,
+        };
       });
       return accessToken;
     } catch (error) {

@@ -115,6 +115,7 @@ open class CordaConfig {
         @Autowired nodeRPCConnection: NodeRPCConnection,
         @Autowired dateResetRepository: DateResetRepository,
         @Autowired cachingService: CachingService,
+        @Autowired assetAuditService: AssetAuditService,
         @Value("\${onledger-truncate-tablenames}") onLedgerTruncateTableNames: String
     ): DataResetService {
         return DataResetServiceImpl(
@@ -122,7 +123,8 @@ open class CordaConfig {
             ncrRpcConnection = nodeRPCConnection.ncrRpcConnection,
             customerRpcConnection = nodeRPCConnection.customerRpcConnection,
             cachingService = cachingService,
-            onLedgerTruncateTableNames=onLedgerTruncateTableNames
+            assetAuditService = assetAuditService,
+            onLedgerTruncateTableNames=onLedgerTruncateTableNames,
         )
     }
 
