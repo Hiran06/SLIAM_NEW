@@ -1,9 +1,7 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.dto.ContractDto
-import com.r3.ncr.api.dto.ErrorCodes
-import com.r3.ncr.api.dto.ErrorResponse
-import com.r3.ncr.api.dto.toAssetDto
+import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.enums.CustomerIDToMCNMap
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_FETCH_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_HISTORY_FETCH_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.AUTOMATION_RULE_FAILED
@@ -14,17 +12,20 @@ import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.isCustomerUser
-import com.r3.ncr.api.service.AssetAuditService
-import com.r3.ncr.api.service.AssetService
-import com.r3.ncr.api.service.ContractService
-import com.r3.ncr.api.service.KeycloakManagementService
+import com.r3.ncr.api.model.enum.SortOrder
+import com.r3.ncr.api.service.*
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.core.io.ByteArrayResource
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.web.bind.annotation.*
 
 @RestController
@@ -33,10 +34,14 @@ class AssetController(
     private val assetService: AssetService,
     private val contractService: ContractService,
     private val assetAuditService: AssetAuditService,
-    private var userService: KeycloakManagementService
+    private var userService: KeycloakManagementService,
+    private var userInfoService: UserInfoService
 ) {
 
-    private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
+    companion object {
+        private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
+        private val defaultNCRCustomerId = "ncr-customer@r3ncrorg.onmicrosoft.com"
+    }
 
     @GetMapping
     fun getAllActiveAsset(
@@ -141,9 +146,10 @@ class AssetController(
         return try {
             if (!assetId.isNullOrBlank() && frozenStatus != null) {
                 ResponseEntity(assetService.manageUpdateFrozenFlag(assetId, frozenStatus), HttpStatus.OK)
-            }else{
+            } else {
                 ResponseEntity(
-                    ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "Either AssetId or Frozen Status not provided"), HttpStatus.NOT_FOUND
+                    ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "Either AssetId or Frozen Status not provided"),
+                    HttpStatus.NOT_FOUND
                 )
             }
         } catch (e: Exception) {
@@ -178,6 +184,110 @@ class AssetController(
                 HttpStatus.INTERNAL_SERVER_ERROR
             )
         }
+    }
+
+    @GetMapping("/customer-asset-list")
+    fun getCustomerAssetList(
+        @RequestParam paramMap: MutableMap<String, String>,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "50") size: Int,
+        @RequestParam(defaultValue = "serialNbr") sortBy: String,
+        @RequestParam(defaultValue = "asc") sortOrder: String
+    ): ResponseEntity<Any?> {
+        logger.info("Getting customer asset list")
+        return try {
+            val loggedInUserDetails = getMCNForLoggedInUser()
+            val customerLoginId = loggedInUserDetails.first
+            paramMap["customerNbr"] = loggedInUserDetails.second ?: ""
+            val headers = HttpHeaders()
+            if ((customerLoginId.equals(defaultNCRCustomerId)) || !paramMap["customerNbr"].equals("")) {
+                val pageable: Pageable =
+                    PageRequest.of(page, size, getSortObjectForCustomerAssetList(sortBy, sortOrder))
+                val customerAssetPage = assetService.listCustomerAssets(paramMap, pageable)
+
+                headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerAssetPage.totalElements.toString())
+                headers.add(HEADER_PAGINATION_PAGE_COUNT, customerAssetPage.totalPages.toString())
+
+                ResponseEntity(customerAssetPage.content.map { it.toCustomerAssetDto() }, headers, HttpStatus.OK)
+
+            } else {
+                headers.add(HEADER_PAGINATION_TOTAL_COUNT, "0")
+                headers.add(HEADER_PAGINATION_PAGE_COUNT, "0")
+
+                ResponseEntity(
+                    emptyList<Any>(), headers, HttpStatus.OK
+                )
+            }
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    private fun getSortObjectForCustomerAssetList(sortBy: String, sortOrder: String): Sort {
+        var sortByCol = sortBy
+        if (sortBy.equals("address"))
+            sortByCol = "site.addressLine1"
+        val siteTableColumns = arrayOf("city", "state", "siteName", "ncrSiteId")
+        val customerTableColumns = arrayOf("customerNbr")
+        if (siteTableColumns.contains(sortBy))
+            sortByCol = "site." + sortBy
+        else if (customerTableColumns.contains(sortBy))
+            sortByCol = "customer." + sortBy
+        return if (sortOrder == SortOrder.ASCENDING.value) {
+            Sort.by(sortByCol).ascending()
+        } else {
+            Sort.by(sortBy).descending()
+        }
+    }
+
+    @GetMapping("/export")
+    fun exportCustomerMap(
+        @RequestParam paramMap: MutableMap<String, String>,
+        @RequestParam(defaultValue = "serialNbr") sortBy: String,
+        @RequestParam(defaultValue = "asc") sortOrder: String
+    ): ResponseEntity<Any?> {
+        logger.info("getting customer asset list")
+        return try {
+            val loggedInUserDetails = getMCNForLoggedInUser()
+            val customerLoginId = loggedInUserDetails.first
+            paramMap["customerNbr"] = loggedInUserDetails.second ?: ""
+            val headers = HttpHeaders()
+            if ((customerLoginId.equals(defaultNCRCustomerId)) || !paramMap["customerNbr"].equals("")) {
+                val cMapExport =
+                    assetService.exportCustomerAssets(paramMap, getSortObjectForCustomerAssetList(sortBy, sortOrder))
+                val resource = ByteArrayResource(cMapExport.toByteArray())
+                ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=CustomerAssetList.csv")
+                    .contentType(MediaType.parseMediaType("application/csv"))
+                    .body(resource)
+
+            } else {
+                headers.add(HEADER_PAGINATION_TOTAL_COUNT, "0")
+                headers.add(HEADER_PAGINATION_PAGE_COUNT, "0")
+
+                ResponseEntity(
+                    emptyList<Any>(), headers, HttpStatus.OK
+                )
+            }
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    private fun getMCNForLoggedInUser(): Pair<String, String?> {
+        val userLoginInfo =
+            userInfoService.userInfo(SecurityContextHolder.getContext().authentication as JwtAuthenticationToken)
+        val customerLoginId = userLoginInfo["emailId"]  as String
+        return (customerLoginId to (CustomerIDToMCNMap.entries.firstOrNull { (it.emailId == customerLoginId) }?.mcn))
     }
 
 }

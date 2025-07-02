@@ -13,7 +13,6 @@ import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.jpa.domain.Specification
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.persistence.criteria.CriteriaBuilder
@@ -166,7 +165,7 @@ object CriteriaSpecBuilderUtil {
                 criteriaBuilder = criteriaBuilder
             )
 
-            val productIdVal = if(paramMap["productId"].isNullOrBlank()) "" else paramMap["productId"]
+            val productIdVal = if (paramMap["productId"].isNullOrBlank()) "" else paramMap["productId"]
             predicates.add(
                 criteriaBuilder.and(
                     criteriaBuilder.equal(
@@ -530,6 +529,7 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
+
     private fun buildSearchCriteria(
         path: Path<String>,
         searchFor: String?,
@@ -549,6 +549,140 @@ object CriteriaSpecBuilderUtil {
                 searchFor?.lowercase()?.replace(Regex(queryRegex), "")
             }%"
         )
+    }
+
+    fun buildCustomerAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
+        return Specification { root, _, criteriaBuilder ->
+            val predicates = mutableListOf<Predicate>()
+            val stringFields = arrayOf("serialNbr", "productId", "installedTs", "serviceTag")
+            val normalizedMap = paramMap.entries.associate {
+                if (it.value.isNotBlank()) {
+                    it.key to when (it.key) {
+                        in stringFields -> it.value
+                        else -> null
+                    }
+                } else "" to null
+            }
+
+            prepareCriteria(
+                paramMap = normalizedMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareLikeCriteriaForSiteTable<Asset, Site>(
+                primaryAttribute = "site",
+                paramMap = mapOf<String, Any?>(
+                    "id" to paramMap["siteId"],
+                    "address" to paramMap["address"],
+                    "city" to paramMap["city"],
+                    "state" to paramMap["state"],
+                    "name" to paramMap["siteName"],
+                    "ncrSiteId" to paramMap["ncrSiteId"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareLikeCriteriaGenerics<Asset, Customer>(
+                primaryAttribute = "customer",
+                paramMap = mapOf<String, Any?>(
+                    "id" to paramMap["customerId"],
+                    "customerNbr" to paramMap["customerNbr"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            if (paramMap.keys.contains("entitlement")) {
+                prepareCriteriaForEntitlementTable<Asset, Entitlement>(
+                    primaryAttribute = "entitlements",
+                    paramMap = mapOf<String, Boolean>(
+                        "entitlement" to (paramMap["entitlement"]?.toBooleanVal() ?: false),
+                    ),
+                    root = root,
+                    predicates = predicates,
+                    criteriaBuilder = criteriaBuilder
+                )
+            }
+
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    private fun <P : Any, C : Any> prepareCriteriaForEntitlementTable(
+        primaryAttribute: String,
+        paramMap: Map<String, Boolean>,
+        root: Root<Asset?>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (paramKey, paramVal) ->
+            if (paramVal) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                            root.join<P, C>(primaryAttribute).get<Any>("assetId"),
+                            root.get<Any>("id")
+                        )
+                    )
+                )
+            } else {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.isNull(
+                                    root.join<P, C>(primaryAttribute).get<Any>("assetId"),
+                        )
+                    )
+                )
+            }
+
+        }
+    }
+
+    private fun <P : Any, C : Any> prepareLikeCriteriaForSiteTable(
+        primaryAttribute: String,
+        paramMap: Map<String, Any?>,
+        root: Root<Asset?>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (paramKey, paramVal) ->
+            if (paramVal is String && paramVal.isNotBlank()) {
+                if (paramKey.equals("address")) {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.or(
+                                criteriaBuilder.like(
+                                    criteriaBuilder.lower(
+                                        root.join<P, C>(primaryAttribute).get<String>("addressLine1")
+                                    ),
+                                    "%${paramVal.lowercase()}%"
+                                ),
+                                criteriaBuilder.like(
+                                    criteriaBuilder.lower(
+                                        root.join<P, C>(primaryAttribute).get<String>("addressLine2")
+                                    ),
+                                    "%${paramVal.lowercase()}%"
+                                )
+                            )
+                        )
+                    )
+                } else {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.like(
+                                criteriaBuilder.lower(root.join<P, C>(primaryAttribute).get<String>(paramKey)),
+                                "%${paramVal.lowercase()}%"
+                            )
+                        )
+                    )
+                }
+            }
+        }
     }
 
 }

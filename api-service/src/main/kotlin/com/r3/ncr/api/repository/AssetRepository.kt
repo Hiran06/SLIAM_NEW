@@ -166,4 +166,5 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Transactional
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     override fun <S : Asset?> saveAll(entities: Iterable<S>?): MutableList<S?>?
+
 }
