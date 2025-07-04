@@ -367,10 +367,10 @@ class CustomerMapServiceImpl(
 
     override fun getLookupData(): CustomerMapLookupDto {
         // Get unique coverage codes
-        val coverageCodes = assetClassServiceMapRepository.findDistinctCoverage()
+        val coverageCodes = coverageRepository.findDistinctCoverage()
 
         // Get unique product IDs
-        val productIds = assetClassServiceMapRepository.findDistinctProductIds()
+        val productIds = pidRepository.findDistinctProductIds()
             .filterNot { it.isBlank() }
 
         // Get all service types

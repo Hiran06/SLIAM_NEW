@@ -1,9 +1,6 @@
 package com.r3.ncr.api.repository
 
-import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.PIDMaster
-import com.r3.ncr.api.model.ServiceCoverage
-import com.r3.ncr.api.model.ServiceType
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -26,4 +23,7 @@ interface PIDMasterRepository : JpaRepository<PIDMaster, String?> {
     @Transactional
     @Query("delete from PIDMaster where isProcessed = false")
     fun deleteUnprocessed()
+
+    @Query("SELECT DISTINCT pm.productId FROM PIDMaster pm WHERE pm.productId IS NOT NULL")
+    fun findDistinctProductIds(): List<String>
 }

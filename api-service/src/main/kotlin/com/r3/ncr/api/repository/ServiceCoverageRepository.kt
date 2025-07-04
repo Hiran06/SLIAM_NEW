@@ -13,4 +13,9 @@ interface ServiceCoverageRepository : JpaRepository<ServiceCoverage, String?> {
             "sc.coverage = :coverage and sc.isactive = true and sc.isdeleted = false")
     fun findByCoverage(coverage: String): ServiceCoverage?
 
+
+    @Query("SELECT DISTINCT sc.coverage FROM ServiceCoverage sc WHERE sc.coverage IS NOT NULL AND sc.isdeleted = false")
+    fun findDistinctCoverage(): List<String>
+
+
 }
