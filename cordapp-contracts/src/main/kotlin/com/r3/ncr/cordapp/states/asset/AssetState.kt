@@ -143,10 +143,10 @@ data class AssetData(
 
 @CordaSerializable
 enum class AssetStatus {
-    PendingApproval,
     Initialized,
     Updated,
-    Rejected
+    Deleted,
+    Other
 }
 
 @CordaSerializable

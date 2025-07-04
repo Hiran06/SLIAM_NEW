@@ -85,41 +85,23 @@ fun Asset.toUpdatedModel(
     assetRecord: AssetRecord,
     updatedCustomer: Customer?,
     updatedSite: Site?,
-    entitlements: MutableSet<Entitlement>? = null,
     fileId: String
-) = Asset(
-    id = id,
-    assetType = assetRecord.assetType,
-    itemInstance = assetRecord.itemInstanceNbr!!,
-    manufacturer = assetRecord.manufacturer,
-    productId = assetRecord.productId,
-    serialNbr = assetRecord.serialNbr,
-    country = assetRecord.country,
-    assetClass = productId!!.split("-")[0],
-    externalRefNbr = externalRefNbr,
-    assetDescription = assetDescription,
-    softwareKeyId = assetRecord.softwareKeyId,
-    isretired = assetRecord.retired,
-    status = status,
-    atDestination = assetRecord.atDestination,
-    createdBy = createdBy,
-    updatedBy = modifiedBy,
-    createdAt = createdAt,
-    updatedAt = LocalDateTime.now(),
-    isactive = true,
-    isdeleted = false,
-    customer = updatedCustomer,
-    site = updatedSite,
-    serviceTag = assetRecord.serviceTag,
-    installedAddress = assetRecord.installedAtAddress,
-    installedTs = if(!assetRecord.installedTs.isNullOrBlank()) assetRecord.installedTs.toLocalDateTime() else null,
-    previousCustomerNbr = previousCustomerNbr,
-    previousSiteNbr = previousSiteNbr,
-    entitlements = entitlements ?: mutableSetOf(),
-    fileId = fileId,
-    scanLatitude = assetRecord.scanLatitude,
-    scanLongitude = assetRecord.scanLongitude
-)
+): Asset {
+    return this.copy(
+        country = assetRecord.country,
+        customer = updatedCustomer,
+        site = updatedSite,
+        installedTs = if(!assetRecord.installedTs.isNullOrBlank()) assetRecord.installedTs.toLocalDateTime() else null,
+        externalRefNbr = assetRecord.externalRefNbr,
+        serviceTag = assetRecord.serviceTag,
+        previousCustomerNbr = assetRecord.previousCustomerNbr,
+        previousSiteNbr = assetRecord.previousSiteNbr,
+        updatedAt = LocalDateTime.now(),
+        updatedBy = modifiedBy,
+        status = status,
+        fileId = fileId
+    )
+}
 
 fun Asset.toUpdatedLocationModel(modifiedBy: String, scanLatitude: String, scanLongitude: String) = Asset(
     id = id,

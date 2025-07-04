@@ -20,6 +20,7 @@ import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
+import org.apache.commons.csv.CSVRecord
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
@@ -88,38 +89,7 @@ class AssetInstallBaseExtractBulkImporter(
                             var executionStatus = false
                             var executionSummary = "N/A"
                             try {
-                                val itemInstanceNbr = csvRecord.get(ItemInstance)
-                                val productId = csvRecord.get(ItemProductId)
-                                val assetDescription = csvRecord.get(ItemDescription)
-                                val externalRefNbr = csvRecord.get(ExternalReference)
-                                val serialNbr = csvRecord.get(SerialNumber)
-                                val customerNbr = csvRecord.get(PartyNumber)
-                                val installedSiteNbr = csvRecord.get(InstalledAtSiteNumber)
-                                val installedAtAddress = csvRecord.get(InstalledAtAddress)
-                                val installedTs = csvRecord.get(InstalledDate)
-                                val serviceTag = csvRecord.get(ServiceTag)
-                                val softwareKeyNbr = csvRecord.get(SoftwareKeyNumber)
-                                val previousCustomerNbr = csvRecord.get(PreviousCustomerNumber)
-                                val previousSiteNbr = csvRecord.get(PreviousSiteNumber)
-                                val country = csvRecord.get(Country)
-
-                                val assetRecord = AssetRecord(
-                                    assetType = AssetType.ATM,
-                                    itemInstanceNbr = itemInstanceNbr,
-                                    productId = productId,
-                                    serialNbr = serialNbr,
-                                    assetDescription = assetDescription,
-                                    softwareKeyId = softwareKeyNbr,
-                                    externalRefNbr = externalRefNbr,
-                                    customerNbr = customerNbr,
-                                    siteNbr = installedSiteNbr,
-                                    serviceTag = serviceTag,
-                                    installedAtAddress = installedAtAddress,
-                                    installedTs = installedTs,
-                                    previousCustomerNbr = previousCustomerNbr,
-                                    previousSiteNbr = previousSiteNbr,
-                                    country = country
-                                )
+                                val assetRecord = createAssetRecord(csvRecord)
 
                                 if (validateRecord(assetRecord)) {
                                     val customer = if (!assetRecord.customerNbr.isNullOrBlank()) {
@@ -134,7 +104,7 @@ class AssetInstallBaseExtractBulkImporter(
                                         }
                                     } else null
 
-                                    val asset = assetRepository.findByItemInstance(itemInstanceNbr)
+                                    val asset = assetRepository.findByItemInstance(assetRecord.itemInstanceNbr!!)
                                     val assetModel = asset?.toUpdatedModel(
                                         modifiedBy = modifiedBy,
                                         status = AssetStatus.Updated,
@@ -146,7 +116,7 @@ class AssetInstallBaseExtractBulkImporter(
                                         modifiedBy, AssetStatus.Initialized, customer, site, mutableSetOf(), fileId
                                     )
 
-                                    assetMap[itemInstanceNbr] = AssetDataWrapper(
+                                    assetMap[assetRecord.itemInstanceNbr] = AssetDataWrapper(
                                         asset = assetModel,
                                         isServiceUpdate = false,
                                         isContractUpdate = false
@@ -221,6 +191,41 @@ class AssetInstallBaseExtractBulkImporter(
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             FileUploadStatus.Completed.name
+        )
+    }
+
+    private fun createAssetRecord(csvRecord: CSVRecord): AssetRecord {
+        val itemInstanceNbr = csvRecord.get(ItemInstance)
+        val productId = csvRecord.get(ItemProductId)
+        val assetDescription = csvRecord.get(ItemDescription)
+        val externalRefNbr = csvRecord.get(ExternalReference)
+        val serialNbr = csvRecord.get(SerialNumber)
+        val customerNbr = csvRecord.get(PartyNumber)
+        val installedSiteNbr = csvRecord.get(InstalledAtSiteNumber)
+        val installedAtAddress = csvRecord.get(InstalledAtAddress)
+        val installedTs = csvRecord.get(InstalledDate)
+        val serviceTag = csvRecord.get(ServiceTag)
+        val softwareKeyNbr = csvRecord.get(SoftwareKeyNumber)
+        val previousCustomerNbr = csvRecord.get(PreviousCustomerNumber)
+        val previousSiteNbr = csvRecord.get(PreviousSiteNumber)
+        val country = csvRecord.get(Country)
+
+        return AssetRecord(
+            assetType = AssetType.ATM,
+            itemInstanceNbr = itemInstanceNbr,
+            productId = productId,
+            serialNbr = serialNbr,
+            assetDescription = assetDescription,
+            softwareKeyId = softwareKeyNbr,
+            externalRefNbr = externalRefNbr,
+            customerNbr = customerNbr,
+            siteNbr = installedSiteNbr,
+            serviceTag = serviceTag,
+            installedAtAddress = installedAtAddress,
+            installedTs = installedTs,
+            previousCustomerNbr = previousCustomerNbr,
+            previousSiteNbr = previousSiteNbr,
+            country = country
         )
     }
 
