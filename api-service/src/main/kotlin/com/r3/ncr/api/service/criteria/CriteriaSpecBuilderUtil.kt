@@ -13,6 +13,7 @@ import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.jpa.domain.Specification
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.persistence.criteria.CriteriaBuilder
@@ -554,7 +555,7 @@ object CriteriaSpecBuilderUtil {
     fun buildCustomerAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
         return Specification { root, _, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
-            val stringFields = arrayOf("serialNbr", "productId", "installedTs", "serviceTag")
+            val stringFields = arrayOf("serialNbr", "productId", "serviceTag")
             val normalizedMap = paramMap.entries.associate {
                 if (it.value.isNotBlank()) {
                     it.key to when (it.key) {
@@ -564,12 +565,23 @@ object CriteriaSpecBuilderUtil {
                 } else "" to null
             }
 
-            prepareCriteria(
+            prepareLikeCriteria(
                 paramMap = normalizedMap,
                 root = root,
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
             )
+
+            if (paramMap["installedTs"] != null) {
+                prepareCriteria(
+                    paramMap = mapOf<String, Any?>(
+                        "installedTs" to LocalDate.parse(paramMap["installedTs"], DateTimeFormatter.ofPattern("MM/dd/yyyy")).atStartOfDay()
+                    ),
+                    root = root,
+                    predicates = predicates,
+                    criteriaBuilder = criteriaBuilder
+                )
+            }
 
             prepareLikeCriteriaForSiteTable<Asset, Site>(
                 primaryAttribute = "site",
@@ -634,7 +646,7 @@ object CriteriaSpecBuilderUtil {
                 predicates.add(
                     criteriaBuilder.and(
                         criteriaBuilder.isNull(
-                                    root.join<P, C>(primaryAttribute).get<Any>("assetId"),
+                            root.join<P, C>(primaryAttribute).get<Any>("assetId"),
                         )
                     )
                 )

@@ -240,7 +240,7 @@ class AssetController(
         return if (sortOrder == SortOrder.ASCENDING.value) {
             Sort.by(sortByCol).ascending()
         } else {
-            Sort.by(sortBy).descending()
+            Sort.by(sortByCol).descending()
         }
     }
 
