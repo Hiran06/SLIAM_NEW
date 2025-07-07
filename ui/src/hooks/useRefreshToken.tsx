@@ -39,7 +39,7 @@ const useRefreshToken = () => {
         idTokenClaims: CustomIdTokenClaims;
       };
       axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
-      sessionStorage.setItem('accessToken', accessToken || '');
+      localStorage.setItem('accessToken', accessToken || '');
       setAuth((prevState: any) => {
         return {
           ...prevState,

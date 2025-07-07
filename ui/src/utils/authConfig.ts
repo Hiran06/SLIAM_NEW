@@ -18,7 +18,7 @@ export const msalConfig = {
     redirectUri: import.meta.env.VITE_APP_AZUREAD_REDIRECT_URL,
   },
   cache: {
-    cacheLocation: 'sessionStorage', // This configures where your cache will be stored
+    cacheLocation: 'localStorage', // This configures where your cache will be stored
     storeAuthStateInCookie: true, // Set this to "true" if you are having issues on IE11 or Edge
   },
   /* system: {

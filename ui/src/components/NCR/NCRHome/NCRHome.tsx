@@ -13,7 +13,7 @@ const NCRHome = () => {
 
   const getSingleAssetView = (assetID: string, customerID: string) => {
     navigate(`/ncr/customers/${customerID}/assets/${assetID}`);
-    sessionStorage.setItem('customer', customerID);
+    localStorage.setItem('customer', customerID);
   };
 
   return (

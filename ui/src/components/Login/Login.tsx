@@ -138,9 +138,9 @@ const Login = () => {
     try {
       const { accessToken, idTokenClaims } = loginResponse as LoginResponse;
       axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
-      sessionStorage.setItem('accessToken', accessToken || '');
       const user = await UserServices.getUser();
-      sessionStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('accessToken', accessToken || '');
+      localStorage.setItem('user', JSON.stringify(user));
       const roles = user.roles || [];
       const hasRequiredRole = roles.some((role) =>
         REQUIRED_ROLES.includes(role)
@@ -158,14 +158,7 @@ const Login = () => {
         accessToken,
       });
       if (roles.includes('ncr-admin')) {
-        if (sessionStorage.getItem('lastLocation') !== '') {
-          navigate(sessionStorage.getItem('lastLocation') || '/ncr');
-        } else {
-          navigate('/ncr');
-        }
-      } else if (sessionStorage.getItem('lastLocation') !== '') {
-        navigate(sessionStorage.getItem('lastLocation') || '/asset-list');
-        // getClientById(customerId);
+        navigate('/ncr');
       } else {
         navigate('/asset-list');
       }

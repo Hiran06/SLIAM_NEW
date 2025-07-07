@@ -22,7 +22,7 @@ export const ClientProvider = ({ children }: any) => {
   const [id, setId] = useState<string | null>(null);
 
   const [singleClient, setSingleClient] = useState<CustomerType>();
-  const token = sessionStorage.getItem('accessToken');
+  const token = localStorage.getItem('accessToken');
 
   const axiosPrivate = useAxiosPrivate();
 

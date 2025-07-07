@@ -320,7 +320,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const getAssetView = () => {
     if (viewCustomer) {
-      sessionStorage.setItem('customer', actionAssetID.customerId);
+      localStorage.setItem('customer', actionAssetID.customerId);
       navigate(
         `/ncr/customers/${actionAssetID.customerId}/assets/${actionAssetID.AssetId}`
       );

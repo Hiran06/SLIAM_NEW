@@ -33,15 +33,15 @@ const AuthContext = createContext<any | null>(null);
 // @ts-ignore next-line
 export const AuthProvider: React.FC = ({ children }): JSX.Element => {
   const [auth, setAuth] = useState(() => {
-    const savedAuth = sessionStorage.getItem('auth');
+    const savedAuth = localStorage.getItem('auth');
     return savedAuth ? JSON.parse(savedAuth) : null;
   });
 
   useEffect(() => {
     if (auth) {
-      sessionStorage.setItem('auth', JSON.stringify(auth));
+      localStorage.setItem('auth', JSON.stringify(auth));
     } else {
-      sessionStorage.removeItem('auth');
+      localStorage.removeItem('auth');
     }
   }, [auth]);
 

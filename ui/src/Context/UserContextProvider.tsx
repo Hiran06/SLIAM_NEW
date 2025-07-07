@@ -31,7 +31,7 @@ export const UserAccountProvider = ({ children }: any) => {
     if (location.pathname !== currentPath) {
       setPreviousPath(currentPath);
       setCurrentPath(location.pathname);
-      sessionStorage.setItem('PREVIOUS_LOCATION', currentPath);
+      localStorage.setItem('PREVIOUS_LOCATION', currentPath);
     }
   }, [location.pathname, currentPath]);
 

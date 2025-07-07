@@ -68,7 +68,7 @@ const NCRAssetList = () => {
   const [editingAsset, setEditingAsset] = useState<{ id: string } | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
-  const auth = sessionStorage.getItem('auth');
+  const auth = localStorage.getItem('auth');
   const parsedUser = JSON.parse(auth!);
 
   const getCustomerName = (preferredUsername: string) => {

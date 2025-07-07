@@ -12,11 +12,11 @@ const useLogout = () => {
   const logout = async () => {
     // Clear all local state first
     if (setAuth) setAuth({});
-    sessionStorage.removeItem('refreshToken');
-    sessionStorage.removeItem('accessToken');
-    sessionStorage.removeItem('customer');
-    sessionStorage.removeItem('user');
-    sessionStorage.removeItem('auth');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('customer');
+    localStorage.removeItem('user');
+    localStorage.removeItem('auth');
 
     // Use navigate to redirect to login page
     navigate('/', { replace: true });
