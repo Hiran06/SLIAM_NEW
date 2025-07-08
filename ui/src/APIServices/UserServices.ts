@@ -3,8 +3,9 @@ import { axiosPrivate } from '../api/axios';
 import { UserType } from '../models/UserType';
 
 const UserServices = {
-  getUser: async (): Promise<UserType> => {
+  getUser: async (accessToken: string): Promise<UserType> => {
     try {
+      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       const response = await axiosPrivate.get<UserType>(`/userinfo`);
       return response.data;
     } catch (error) {

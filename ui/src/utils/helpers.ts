@@ -1,5 +1,6 @@
-import type { LogsResponse } from './types';
-import { MultiFilters } from '../components/CustomerMap/CustomerMapTable';
+import z from 'zod/v4';
+
+import type { LogsResponse, MultiFilters } from './types';
 
 export const sliamUploaderFileType = (fileType: string) => {
   if (fileType === 'service_contract') {
@@ -78,4 +79,42 @@ export const checkSearchKeyExists = (
 
 export const isEmpty = <T extends object>(obj: T) => {
   return Object.keys(obj).length === 0;
+};
+
+export const setValidationErrors = <T extends z.ZodObject, U extends object>(
+  zodValidationRules: T,
+  formObjectValues: U
+) => {
+  const validationResult = zodValidationRules.safeParse(formObjectValues);
+  const invalidFields: { [key: string]: string } = {};
+  if (!validationResult.success && validationResult.error) {
+    const { properties } = z.treeifyError(validationResult.error);
+    if (properties) {
+      Object.keys(properties).forEach((key) => {
+        const error = properties[key as keyof typeof properties];
+        if (error && 'errors' in error && Array.isArray(error.errors)) {
+          invalidFields[key] = error.errors.join(', ');
+        }
+        if (error && 'properties' in error && error.properties) {
+          // Handle nested properties
+          Object.keys(error.properties).forEach((nestedKey) => {
+            const nestedError =
+              error.properties &&
+              error.properties[nestedKey as keyof typeof error.properties];
+            if (
+              nestedError &&
+              typeof nestedError === 'object' &&
+              nestedError !== null &&
+              'errors' in nestedError &&
+              Array.isArray(nestedError.errors)
+            ) {
+              invalidFields[`${key}.${nestedKey}`] =
+                nestedError.errors.join(', ');
+            }
+          });
+        }
+      });
+    }
+  }
+  return invalidFields;
 };

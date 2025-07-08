@@ -3,7 +3,6 @@ import React from 'react';
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
 import { Button, notification } from 'antd';
-import jwt from 'jwt-decode';
 import { useNavigate } from 'react-router-dom';
 
 import { axiosPrivate } from '../../api/axios';
@@ -27,7 +26,7 @@ interface LoginResponse {
 const Login = () => {
   const navigate = useNavigate();
   const authData = useAuth();
-  const { setAuth } = authData || {};
+  const { auth, setAuth } = authData || {};
   const [loginResponse, setLoginResponse] = React.useState<LoginResponse>();
 
   const [api, contextHolder] = notification.useNotification();
@@ -134,12 +133,16 @@ const Login = () => {
 
   const { instance, inProgress } = useMsal();
 
+  const setTokenHeader = async (token: string) => {
+    axiosPrivate.defaults.headers.common.Authorization = `Bearer ${auth?.accessToken}`;
+  };
+
   const handleRedirect = async () => {
     try {
       const { accessToken, idTokenClaims } = loginResponse as LoginResponse;
-      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
-      const user = await UserServices.getUser();
+      await setTokenHeader(accessToken);
       localStorage.setItem('accessToken', accessToken || '');
+      const user = await UserServices.getUser(accessToken);
       localStorage.setItem('user', JSON.stringify(user));
       const roles = user.roles || [];
       const hasRequiredRole = roles.some((role) =>
@@ -163,11 +166,28 @@ const Login = () => {
         navigate('/asset-list');
       }
     } catch (error) {
-      // console.error('Error during redirect:', error);
       openNotificationWithIcon(
         'error',
         'Something went wrong',
         'Error redirecting after login.'
+      );
+    }
+  };
+
+  const handleRedirectAlreadyLoggedIn = async () => {
+    try {
+      const { accessToken, roles } = auth;
+      await setTokenHeader(accessToken as string);
+      if (roles.includes('ncr-admin')) {
+        navigate('/ncr');
+      } else {
+        navigate('/asset-list');
+      }
+    } catch (error) {
+      openNotificationWithIcon(
+        'error',
+        'Something went wrong',
+        'Not able to redirect to dashboard.'
       );
     }
   };
@@ -177,6 +197,12 @@ const Login = () => {
       handleRedirect();
     }
   }, [loginResponse]);
+
+  React.useEffect(() => {
+    if (auth && auth.accessToken) {
+      handleRedirectAlreadyLoggedIn();
+    }
+  }, [auth]);
 
   const handleLogin = async () => {
     try {

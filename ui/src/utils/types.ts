@@ -12,3 +12,8 @@ export type LogsResponse = {
   uploadedAt: string;
   progressStatus: string;
 };
+
+export type MultiFilters = {
+  searchKey: string;
+  searchValue: string;
+};

@@ -557,7 +557,7 @@ object CriteriaSpecBuilderUtil {
     fun buildCustomerAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
         return Specification { root, criteriaQuery, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
-            val stringFieldsAssetTable = arrayOf("serialNbr", "productId", "serviceTag")
+            val stringFieldsAssetTable = arrayOf("serialNbr", "productId", "serviceTag", "installedTs")
             val normalizedMap = paramMap.entries.associate {
                 if (it.value.isNotBlank()) {
                     it.key to when (it.key) {

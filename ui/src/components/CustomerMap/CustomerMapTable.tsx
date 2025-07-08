@@ -1,6 +1,5 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
-/* eslint-disable jsx-a11y/no-static-element-interactions */
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -8,7 +7,6 @@ import {
   DeleteFilled,
   EditFilled,
   ExclamationCircleFilled,
-  SearchOutlined,
 } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -22,27 +20,23 @@ import {
   Row,
   Space,
   Table,
-  Checkbox,
   AutoComplete,
   Modal,
 } from 'antd';
-import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
-import Tooltip from 'antd/es/tooltip';
 import { AxiosError } from 'axios';
 import { useBlocker } from 'react-router-dom';
-import { z } from 'zod/v4';
 
 import AuditTrailModal from './AuditTrailModal';
+import { customerMapValidation } from './customerMapValidations';
 import DataFilters from './DataFilters';
 import TableActions from './TableActions';
+import TableCustomerMapColFilters from './TableCustomerMapColFilters';
 import CustomerMapService from '../../APIServices/CustomerMapService';
+import { useMultipleFilters } from '../../hooks/useMultipleFilters';
 import { type CustomerMapType } from '../../models/CustomerMap';
-import {
-  checkSearchKeyExists,
-  generateSearchQuery,
-  isEmpty,
-} from '../../utils/helpers';
+import { isEmpty, setValidationErrors } from '../../utils/helpers';
+import TableCustomSorter from '../comman/TableCustomSorter';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
@@ -54,187 +48,10 @@ type CustomerMapTableProps = {
   ) => void;
 };
 
-type FilterDropdownProps = {
-  close: () => void;
-};
-
-export type MultiFilters = {
-  searchKey: string;
-  searchValue: string;
-};
-
-const FilterDropdown = (
-  props: FilterDropdownProps,
-  dataIndex: string,
-  title: string,
-  setMultipleFilters: React.Dispatch<
-    React.SetStateAction<MultiFilters[] | null>
-  >,
-  multipleFilters: MultiFilters[] | null
-) => {
-  const [searchInput, setSearchInput] = useState('');
-  const [blankProductId, setBlankProductId] = useState(false);
-  const { close } = props;
-
-  const handleOnChange = () => {
-    // encodeURIComponent(e.target.value.trim());
-
-    setMultipleFilters((prevState) => {
-      if (searchInput !== '') {
-        return prevState
-          ? [...prevState, { searchKey: dataIndex, searchValue: searchInput }]
-          : [{ searchKey: dataIndex, searchValue: searchInput }];
-      }
-      if (searchInput === '' && prevState) {
-        const updatedFilters = prevState?.filter(
-          (record) => record.searchKey !== dataIndex
-        );
-        return updatedFilters.length > 0 ? updatedFilters : null;
-      }
-      return prevState;
-    });
-    close();
-  };
-
-  useEffect(() => {
-    if (multipleFilters && multipleFilters.length > 0) {
-      const exist = multipleFilters.findIndex(
-        (element) => element.searchKey === dataIndex
-      );
-      if (exist > -1) {
-        setSearchInput('');
-      }
-      if (exist === -1 && dataIndex === 'productId') {
-        setBlankProductId(false);
-      }
-    } else {
-      setSearchInput('');
-      setBlankProductId(false);
-    }
-  }, [multipleFilters]);
-
-  const onProductIdEmptyChange = (e: CheckboxChangeEvent) => {
-    setMultipleFilters((prevState) => {
-      return prevState
-        ? [...prevState, { searchKey: 'hasProductId', searchValue: 'false' }]
-        : [{ searchKey: 'hasProductId', searchValue: 'false' }];
-    });
-    setBlankProductId(true);
-    close();
-  };
-  return (
-    <div style={{ padding: 8 }} onKeyDown={(e) => e.stopPropagation()}>
-      {dataIndex === 'productId' && (
-        <Checkbox
-          checked={blankProductId}
-          onChange={onProductIdEmptyChange}
-          style={{ padding: 8 }}
-          disabled={
-            searchInput !== '' ||
-            checkSearchKeyExists(dataIndex, multipleFilters as MultiFilters[])
-          }
-        >
-          Show blank PID entries
-        </Checkbox>
-      )}
-      <Input
-        placeholder={`Search ${title}`}
-        className="my-1 flex"
-        allowClear
-        prefix={<SearchOutlined />}
-        disabled={checkSearchKeyExists(
-          dataIndex,
-          multipleFilters as MultiFilters[]
-        )}
-        value={searchInput}
-        onChange={(e) => setSearchInput(e.target.value)}
-      />
-      <Button
-        type="primary"
-        onClick={() => handleOnChange()}
-        size="small"
-        style={{ width: '100%' }}
-        disabled={checkSearchKeyExists(
-          dataIndex,
-          multipleFilters as MultiFilters[]
-        )}
-      >
-        Search
-      </Button>
-    </div>
-  );
-};
-
-const TableHeader = ({
-  title,
-  sortOrder,
-  column,
-  sortBy,
-}: {
-  title: string;
-  sortOrder: string;
-  column: string;
-  sortBy: string;
-}) => {
-  const tooltipTitle = () => {
-    if (sortOrder === '' || sortBy !== column) return 'sort descending';
-    if (sortOrder === 'desc' && sortBy === column) return 'sort ascending';
-    if (sortOrder === 'asc' && sortBy === column) return 'cancel sort';
-  };
-
-  return (
-    <Tooltip title={`Click to ${tooltipTitle()}`}>
-      <div className="flex items-center">
-        <span className="select-none">{title}</span>
-        <span className="ant-table-column-sorter-inner ml-2 text-gray-400">
-          <span
-            role="presentation"
-            aria-label="caret-up"
-            className={`anticon anticon-caret-up ant-table-column-sorter-up ${
-              sortOrder === 'asc' && sortBy === column ? 'active' : ''
-            }`}
-          >
-            <svg
-              viewBox="0 0 1024 1024"
-              focusable="false"
-              data-icon="caret-up"
-              width="1em"
-              height="1em"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M858.9 689L530.5 308.2c-9.4-10.9-27.5-10.9-37 0L165.1 689c-12.2 14.2-1.2 35 18.5 35h656.8c19.7 0 30.7-20.8 18.5-35z" />
-            </svg>
-          </span>
-          <span
-            role="presentation"
-            aria-label="caret-down"
-            className={`anticon anticon-caret-up ant-table-column-sorter-down ${
-              sortOrder === 'desc' && sortBy === column ? 'active' : ''
-            }`}
-          >
-            <svg
-              viewBox="0 0 1024 1024"
-              focusable="false"
-              data-icon="caret-down"
-              width="1em"
-              height="1em"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M840.4 300H183.6c-19.7 0-30.7 20.8-18.5 35l328.4 380.8c9.4 10.9 27.5 10.9 37 0L858.9 335c12.2-14.2 1.2-35-18.5-35z" />
-            </svg>
-          </span>
-        </span>
-      </div>
-    </Tooltip>
-  );
-};
-
 const CustomerMapTable = ({
   openNotificationWithIcon,
 }: CustomerMapTableProps) => {
-  const [auditTrail, setAuditTrail] = useState(false);
+  const queryClient = useQueryClient();
   const updateMutation = useMutation({
     mutationKey: ['customer-map-update'],
     mutationFn: CustomerMapService.update,
@@ -243,17 +60,17 @@ const CustomerMapTable = ({
     mutationKey: ['customer-map-delete'],
     mutationFn: CustomerMapService.delete,
   });
-
   const addMutation = useMutation({
     mutationKey: ['customer-map-add'],
     mutationFn: CustomerMapService.add,
   });
   const syncMutation = useMutation({
     mutationKey: ['customer-map-sync'],
-    mutationFn: CustomerMapService.postAutomationRule,
+    mutationFn: () => CustomerMapService.postAutomationRule(),
   });
-  const [isDeleted, setIsDeleted] = useState('false');
+  const [auditTrail, setAuditTrail] = useState(false);
   const [auditRecord, setAuditRecord] = useState<CustomerMapType>(null!);
+  const [isDeleted, setIsDeleted] = useState('false');
   const [newRecord, setNewRecord] = useState<CustomerMapType>(
     {} as CustomerMapType
   );
@@ -261,20 +78,22 @@ const CustomerMapTable = ({
   const [customerMapData, setCustomerMapData] = useState<CustomerMapType[]>(
     [] as CustomerMapType[]
   );
-  const queryClient = useQueryClient();
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
-  const [filters, setFilters] = useState('');
-  const [multipleFilters, setMultipleFilters] = useState<MultiFilters[] | null>(
-    null
-  );
+  // const [filters, setFilters] = useState('');
   const [validationsErr, setValidationErr] = useState<{
     [key: string]: string;
   }>();
-
   const [serviceNbr, setServiceNbr] = useState<string | undefined>();
   const [sortBy, setSortBy] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<string>('');
+
+  const {
+    multipleFilters,
+    setMultipleFilters,
+    handleClearAll,
+    handleClearSingleFilter,
+  } = useMultipleFilters();
 
   // prevent navagation when there are unsaved changes
   const blocker = useBlocker(
@@ -283,110 +102,11 @@ const CustomerMapTable = ({
   );
   const [modal, contextHolder] = Modal.useModal();
 
-  // validations
-  const customerMapValidation = z.object({
-    id: z.string().optional(),
-    assetClass: z
-      .string()
-      .nonempty({ message: 'Asset class is required' })
-      .min(1, { message: 'Asset class should atleast have 1 characters' })
-      .max(4, {
-        message: 'Asset class should not exceed 4 characters long',
-      }),
-    productId: z.union([
-      z
-        .string()
-        .min(5, {
-          message: 'Product ID should atleast be 5 characters long',
-        })
-        .max(15, {
-          message: 'Product ID should not exceed 15 characters long',
-        }),
-      z.literal(''),
-    ]),
-    serviceId: z.object({
-      serviceNbr: z
-        .string()
-        .nonempty({ message: 'Service ID is required' })
-        .min(5, { message: 'Service ID should atleast be 5 characters long' })
-        .max(15, {
-          message: 'Service ID should not exceed 15 characters long',
-        }),
-    }),
-    annualRate: z
-      .string()
-      .refine(
-        (val) => {
-          // Check if not empty and is a valid positive number format
-          return (
-            val.trim() !== '' &&
-            !/[eE]/.test(val) &&
-            !/^-/.test(val) &&
-            (val === '0' || !/^0\d/.test(val)) &&
-            /^(0|[1-9]\d*)(\.\d+)?$/.test(val)
-          );
-        },
-        {
-          message:
-            'Annual Rate must be a non-empty, positive number without leading zeros or scientific notation',
-        }
-      )
-      .transform((val) => Number(val)),
-    coverage: z
-      .string()
-      .nonempty({ message: 'Coverage is required' })
-      .min(1, {
-        message: 'Coverage should atleast be 1 characters long',
-      })
-      .max(15, {
-        message: 'Coverage should not exceed 15 characters long',
-      }),
-    customerNbr: z
-      .string()
-      .nonempty({ message: 'Customer Nbr is required' })
-      .min(2, {
-        message: 'Customer Nbr should atleast be 2 characters long',
-      })
-      .max(15, {
-        message: 'Customer Nbr should not exceed 15 characters long',
-      }),
-    quoteNbr: z
-      .string()
-      .nonempty({ message: 'Quote Nbr is required' })
-      .min(1, {
-        message: 'Quote Nbr should atleast be 1 characters long',
-      })
-      .max(15, {
-        message: 'Quote Nbr should not exceed 16 characters long',
-      }),
-  });
-
   const handleValidation = (formObjectValues: CustomerMapType) => {
-    const validationResult = customerMapValidation.safeParse(formObjectValues);
-
-    const invalidFields: { [key: string]: string } = {};
-    if (!validationResult.success && validationResult.error) {
-      Object.keys(validationResult.error.format()).forEach((key) => {
-        const formattedError = validationResult.error.format();
-        const error = formattedError[key as keyof typeof formattedError];
-        if (error && '_errors' in error) {
-          // eslint-disable-next-line no-underscore-dangle
-          invalidFields[key] = error._errors.join(', ');
-        }
-        if (error && 'serviceNbr' in error) {
-          if (error.serviceNbr) {
-            // eslint-disable-next-line no-underscore-dangle
-            invalidFields.serviceNbr = error.serviceNbr._errors.join(', ');
-          }
-          /* if (error.serviceDescription) {
-            // eslint-disable-next-line no-underscore-dangle
-            invalidFields.serviceDescription =
-              error.serviceDescription._errors.join(', ');
-          } */
-        }
-      });
-    }
-
+    const invalidFields = setValidationErrors(
+      customerMapValidation,
+      formObjectValues
+    );
     setValidationErr(invalidFields);
     if (isEmpty(invalidFields)) {
       return true;
@@ -413,7 +133,7 @@ const CustomerMapTable = ({
       page,
       pageSize,
       isDeleted,
-      filters,
+      multipleFilters,
       sortBy,
       sortOrder,
     ],
@@ -422,7 +142,7 @@ const CustomerMapTable = ({
         page,
         pageSize,
         isDeleted,
-        filters,
+        multipleFilters,
         sortBy,
         sortOrder
       ),
@@ -434,24 +154,20 @@ const CustomerMapTable = ({
     staleTime: 0,
   });
 
-  const {
-    data: serviceRowLookup,
-    refetch: serviceLookupRefetch,
-    isLoading: serviceLookupLoading,
-  } = useQuery({
+  const { data: serviceRowLookup } = useQuery({
     queryKey: ['service-row-lookup', serviceNbr],
     queryFn: () => CustomerMapService.getServiceMapByServiceNbr(serviceNbr),
     enabled: !!serviceNbr,
     staleTime: 0,
   });
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (customerMap?.data) {
       setCustomerMapData(customerMap.data);
     }
   }, [customerMap]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (serviceRowLookup?.data) {
       setNewRecord({
         ...newRecord,
@@ -469,18 +185,27 @@ const CustomerMapTable = ({
     setPageSize(10);
   };
 
-  const handleMultiSearch = () => {
-    tableRefresh();
-    multipleFilters && setFilters(generateSearchQuery(multipleFilters));
-  };
-
-  useEffect(() => {
-    if (multipleFilters) {
-      handleMultiSearch();
-    } else {
-      setFilters('');
+  const handleValueChange = async (value: string, key: string) => {
+    const trimedValue = value.trim();
+    if (key !== 'serviceNbr') {
+      setNewRecord({
+        ...newRecord,
+        [key]: trimedValue, // Store all values as strings for proper validation
+      });
     }
-  }, [multipleFilters]);
+    if (key === 'serviceNbr') {
+      setNewRecord({
+        ...newRecord,
+        serviceId: {
+          serviceNbr: trimedValue,
+          serviceType: '',
+          serviceDescription: '',
+        },
+      });
+      setServiceNbr(trimedValue);
+    }
+    handleValidationUpdate(key);
+  };
 
   const handleChange = (pagination: any) => {
     setNewRecord({} as CustomerMapType);
@@ -492,14 +217,110 @@ const CustomerMapTable = ({
   const clearFilters = () => {
     queryClient.invalidateQueries({ queryKey: ['customer-map'] });
     tableRefresh();
-    setFilters('');
     setMultipleFilters(null);
     setNewRecord({} as CustomerMapType);
     setValidationErr({});
     refetch();
   };
 
-  const confirmDelete = (record: CustomerMapType) => {
+  const handleNewRow = () => {
+    setValidationErr({});
+    const newEntry = {
+      id: '',
+      assetClass: '',
+      productId: '',
+      serviceId: {
+        serviceNbr: '',
+        serviceType: '',
+        serviceDescription: '',
+      },
+      annualRate: '',
+      coverage: '',
+      customerNbr: '',
+      quoteNbr: '',
+    };
+
+    setNewRecord(newEntry);
+    setCustomerMapData([newEntry, ...customerMapData]);
+  };
+
+  const handleSave = () => {
+    if (!handleValidation(newRecord)) {
+      return;
+    }
+    addMutation.mutate(
+      { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
+      {
+        onSuccess: () => {
+          setNewRecord({} as CustomerMapType);
+          clearFilters();
+          setEntryCount(entryCount + 1);
+          openNotificationWithIcon(
+            'success',
+            'Success',
+            'Customer map entry successfully added'
+          );
+        },
+        onError: (error) => {
+          const axiosError = error as AxiosError;
+          openNotificationWithIcon(
+            'error',
+            'Error',
+            `Failed to update customer map entry: ${axiosError.response?.data?.message}`
+          );
+        },
+      }
+    );
+  };
+
+  const handleUpdate = (id: string) => {
+    const customerMapRow = customerMapData.find((row) => row.id === id);
+    if (
+      Number(customerMapRow?.annualRate) === Number(newRecord.annualRate) &&
+      String(customerMapRow?.coverage).trim() ===
+        String(newRecord.coverage).trim() &&
+      String(customerMapRow?.quoteNbr).trim() ===
+        String(newRecord.quoteNbr).trim()
+    ) {
+      openNotificationWithIcon('info', 'Info', 'No changes detected to update');
+      return;
+    }
+    if (!handleValidation(newRecord)) {
+      return;
+    }
+    updateMutation.mutate(
+      { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
+      {
+        onSuccess: () => {
+          setNewRecord({} as CustomerMapType);
+          clearFilters();
+          setEntryCount(entryCount + 1);
+          openNotificationWithIcon(
+            'success',
+            'Success',
+            'Customer map entry successfully updated'
+          );
+        },
+        onError: (error) => {
+          const axiosError = error as AxiosError;
+          openNotificationWithIcon(
+            'error',
+            'Error',
+            `Failed to update customer map entry: ${axiosError.response?.data?.message}`
+          );
+        },
+      }
+    );
+  };
+
+  const handleCancel = () => {
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
+    const customerMapRow = customerMapData.filter((row) => row.id !== '');
+    setCustomerMapData(customerMapRow);
+  };
+
+  const handleDelete = (record: CustomerMapType) => {
     deleteMutation.mutate(record, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['customer-map'] });
@@ -522,153 +343,8 @@ const CustomerMapTable = ({
     });
   };
 
-  const handleAdd = () => {
-    setValidationErr({});
-    const newEntry = {
-      id: '',
-      assetClass: '',
-      productId: '',
-      serviceId: {
-        serviceNbr: '',
-        serviceType: '',
-        serviceDescription: '',
-      },
-      annualRate: '',
-      coverage: '',
-      customerNbr: '',
-      quoteNbr: '',
-    };
-
-    setNewRecord(newEntry);
-    setCustomerMapData([newEntry, ...customerMapData]);
-  };
-
-  const handleValueChange = async (value: string, key: string) => {
-    /* if (key.includes('.')) {
-      const [parentKey, childKey] = key.split('.');
-      // eslint-disable-next-line no-prototype-builtins
-      if (Object.prototype.hasOwnProperty.call(newRecord, parentKey)) {
-        setNewRecord({
-          ...newRecord,
-          [parentKey]: {
-            ...newRecord[parentKey],
-            [childKey]: value,
-          },
-        });
-      } else {
-        setNewRecord({
-          ...newRecord,
-          [parentKey]: { ...newRecord[parentKey], [childKey]: value },
-        });
-      }
-    } else {
-      setNewRecord({ ...newRecord, [key]: value });
-    } */
-
-    const trimedValue = value.trim();
-
-    if (key !== 'serviceNbr') {
-      setNewRecord({
-        ...newRecord,
-        [key]: trimedValue, // Store all values as strings for proper validation
-      });
-    }
-    if (key === 'serviceNbr') {
-      setNewRecord({
-        ...newRecord,
-        serviceId: {
-          serviceNbr: trimedValue,
-          serviceType: '',
-          serviceDescription: '',
-        },
-      });
-      setServiceNbr(trimedValue);
-    }
-
-    handleValidationUpdate(key);
-  };
-
-  const handleSave = () => {
-    if (!handleValidation(newRecord)) {
-      return;
-    }
-
-    addMutation.mutate(
-      { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
-      {
-        onSuccess: () => {
-          setNewRecord({} as CustomerMapType);
-          clearFilters();
-          setEntryCount(entryCount + 1);
-          openNotificationWithIcon(
-            'success',
-            'Success',
-            'Customer map entry successfully added'
-          );
-        },
-        onError: (error) => {
-          const axiosError = error as AxiosError;
-          return openNotificationWithIcon(
-            'error',
-            'Error',
-            `Failed to update customer map entry: ${axiosError.response?.data?.message}`
-          );
-        },
-      }
-    );
-  };
-
-  const handleUpdate = (id: string) => {
-    const customerMapRow = customerMapData.find((row) => row.id === id);
-    if (
-      Number(customerMapRow?.annualRate) === Number(newRecord.annualRate) &&
-      String(customerMapRow?.coverage).trim() ===
-        String(newRecord.coverage).trim() &&
-      String(customerMapRow?.quoteNbr).trim() ===
-        String(newRecord.quoteNbr).trim()
-    ) {
-      openNotificationWithIcon('info', 'Info', 'No changes detected to update');
-      return;
-    }
-
-    if (!handleValidation(newRecord)) {
-      return;
-    }
-    console.log('newRecord', newRecord);
-    updateMutation.mutate(
-      { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
-      {
-        onSuccess: () => {
-          setNewRecord({} as CustomerMapType);
-          clearFilters();
-          setEntryCount(entryCount + 1);
-          openNotificationWithIcon(
-            'success',
-            'Success',
-            'Customer map entry successfully updated'
-          );
-        },
-        onError: (error) => {
-          const axiosError = error as AxiosError;
-          return openNotificationWithIcon(
-            'error',
-            'Error',
-            `Failed to update customer map entry: ${axiosError.response?.data?.message}`
-          );
-        },
-      }
-    );
-  };
-
-  const handleCancel = () => {
-    setNewRecord({} as CustomerMapType);
-    setValidationErr({});
-    const customerMapRow = customerMapData.filter((row) => row.id !== '');
-    setCustomerMapData(customerMapRow);
-  };
-
   const handleSyncConfirm = () => {
-    syncMutation.mutate(true, {
+    syncMutation.mutate(undefined, {
       onSuccess: () => {
         refetch();
         setEntryCount(0);
@@ -687,7 +363,7 @@ const CustomerMapTable = ({
       },
       onError: (error) => {
         const axiosError = error as AxiosError;
-        return openNotificationWithIcon(
+        openNotificationWithIcon(
           'error',
           'Error',
           `Failed to sync customer map entry: ${axiosError.response?.data?.message}`
@@ -707,22 +383,11 @@ const CustomerMapTable = ({
     setAuditTrail(true);
   };
 
-  const handleClearSingleFilter = (searchKey: string) => {
-    const updatedFilters = multipleFilters?.filter(
-      (record) => record.searchKey !== searchKey
-    );
+  useEffect(() => {
     tableRefresh();
-    setMultipleFilters(updatedFilters?.length ? updatedFilters : null);
     setNewRecord({} as CustomerMapType);
     setValidationErr({});
-  };
-
-  const handleClearAll = () => {
-    tableRefresh();
-    setMultipleFilters(null);
-    setNewRecord({} as CustomerMapType);
-    setValidationErr({});
-  };
+  }, [multipleFilters]);
 
   const handleSort = (column: string) => {
     if (sortBy === column && sortOrder === '') {
@@ -785,7 +450,7 @@ const CustomerMapTable = ({
           tabIndex={0}
           onClick={() => handleSort('assetClass')}
         >
-          <TableHeader
+          <TableCustomSorter
             title="Class (First 4 digit of Prod ID)"
             sortOrder={sortOrder}
             column="assetClass"
@@ -795,14 +460,13 @@ const CustomerMapTable = ({
       ),
       key: 'assetClass',
       filterDropdown: (props) =>
-        FilterDropdown(
+        TableCustomerMapColFilters(
           props,
           'assetClass',
           'Class (First 4 digit of Prod ID)',
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
       width: '10%',
       render: (record: CustomerMapType) =>
         !record.assetClass ? (
@@ -828,7 +492,7 @@ const CustomerMapTable = ({
     {
       title: (
         <div role="button" tabIndex={0} onClick={() => handleSort('productId')}>
-          <TableHeader
+          <TableCustomSorter
             title="Product ID"
             sortOrder={sortOrder}
             column="productId"
@@ -838,14 +502,13 @@ const CustomerMapTable = ({
       ),
       key: 'productId',
       filterDropdown: (props) =>
-        FilterDropdown(
+        TableCustomerMapColFilters(
           props,
           'productId',
           'Product ID',
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.assetClass && !record.productId ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
@@ -861,12 +524,6 @@ const CustomerMapTable = ({
               getPopupContainer={(trigger) => trigger.parentElement}
               onChange={(value) => handleValueChange(value, 'productId')}
             />
-            {/*  <Input
-              status={validationsErr?.productId ? 'error' : ''}
-              placeholder="Enter Product ID"
-              defaultValue={record.productId}
-              onChange={(e) => handleValueChange('productId', e.target.value)}
-            /> */}
             {validationsErr?.productId && (
               <span className="text-red-500 text-xs">
                 {validationsErr.productId}
@@ -884,7 +541,7 @@ const CustomerMapTable = ({
           tabIndex={0}
           onClick={() => handleSort('serviceId.serviceNbr')}
         >
-          <TableHeader
+          <TableCustomSorter
             title="Service ID"
             sortOrder={sortOrder}
             column="serviceId.serviceNbr"
@@ -894,14 +551,13 @@ const CustomerMapTable = ({
       ),
       key: 'serviceId',
       filterDropdown: (props) =>
-        FilterDropdown(
+        TableCustomerMapColFilters(
           props,
           'serviceId',
           'Service ID',
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.serviceId?.serviceNbr ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
@@ -917,9 +573,9 @@ const CustomerMapTable = ({
               getPopupContainer={(trigger) => trigger.parentElement}
               onChange={(value) => handleValueChange(value, 'serviceNbr')}
             />
-            {validationsErr?.serviceNbr && (
+            {validationsErr?.['serviceId.serviceNbr'] && (
               <span className="text-red-500 text-xs">
-                {validationsErr.serviceNbr}
+                {validationsErr['serviceId.serviceNbr']}
               </span>
             )}
           </Form.Item>
@@ -934,7 +590,7 @@ const CustomerMapTable = ({
           tabIndex={0}
           onClick={() => handleSort('serviceId.serviceDescription')}
         >
-          <TableHeader
+          <TableCustomSorter
             title="Service Description"
             sortOrder={sortOrder}
             column="serviceId.serviceDescription"
@@ -965,7 +621,7 @@ const CustomerMapTable = ({
           tabIndex={0}
           onClick={() => handleSort('annualRate')}
         >
-          <TableHeader
+          <TableCustomSorter
             title="Annual Rate"
             sortOrder={sortOrder}
             column="annualRate"
@@ -999,7 +655,7 @@ const CustomerMapTable = ({
     {
       title: (
         <div role="button" tabIndex={0} onClick={() => handleSort('coverage')}>
-          <TableHeader
+          <TableCustomSorter
             title="Coverage"
             sortOrder={sortOrder}
             column="coverage"
@@ -1009,14 +665,13 @@ const CustomerMapTable = ({
       ),
       key: 'coverage',
       filterDropdown: (props) =>
-        FilterDropdown(
+        TableCustomerMapColFilters(
           props,
           'coverage',
           'Coverage',
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.coverage || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
@@ -1033,12 +688,7 @@ const CustomerMapTable = ({
               onChange={(value) => handleValueChange(value, 'coverage')}
               defaultValue={newRecord.coverage}
             />
-            {/* <Input
-              status={validationsErr?.coverage ? 'error' : ''}
-              placeholder="Enter Coverage"
-              defaultValue={record.coverage}
-              onChange={(e) => handleValueChange('coverage', e.target.value)}
-            /> */}
+
             {validationsErr?.coverage && (
               <span className="text-red-500 text-xs">
                 {validationsErr.coverage}
@@ -1056,7 +706,7 @@ const CustomerMapTable = ({
           tabIndex={0}
           onClick={() => handleSort('customerNbr')}
         >
-          <TableHeader
+          <TableCustomSorter
             title="Customer Nbr"
             sortOrder={sortOrder}
             column="customerNbr"
@@ -1066,14 +716,13 @@ const CustomerMapTable = ({
       ),
       key: 'customerNbr',
       filterDropdown: (props) =>
-        FilterDropdown(
+        TableCustomerMapColFilters(
           props,
           'customerNbr',
           'Customer Number',
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.customerNbr ? (
           <Form.Item
@@ -1101,7 +750,7 @@ const CustomerMapTable = ({
     {
       title: (
         <div role="button" tabIndex={0} onClick={() => handleSort('quoteNbr')}>
-          <TableHeader
+          <TableCustomSorter
             title="Quote Nbr"
             sortOrder={sortOrder}
             column="quoteNbr"
@@ -1111,14 +760,13 @@ const CustomerMapTable = ({
       ),
       key: 'quoteNbr',
       filterDropdown: (props) =>
-        FilterDropdown(
+        TableCustomerMapColFilters(
           props,
           'quoteNbr',
           'Quote Number',
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.quoteNbr || (newRecord && newRecord.id === record.id) ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
@@ -1145,7 +793,7 @@ const CustomerMapTable = ({
           tabIndex={0}
           onClick={() => handleSort('serviceId.serviceType')}
         >
-          <TableHeader
+          <TableCustomSorter
             title="Service Type"
             sortOrder={sortOrder}
             column="serviceId.serviceType"
@@ -1155,14 +803,13 @@ const CustomerMapTable = ({
       ),
       key: 'serviceType',
       filterDropdown: (props) =>
-        FilterDropdown(
+        TableCustomerMapColFilters(
           props,
           'serviceType',
           'Service Type',
           setMultipleFilters,
           multipleFilters
         ),
-      filterSearch: true,
       render: (record: CustomerMapType) =>
         !record.serviceId.serviceType ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
@@ -1178,6 +825,7 @@ const CustomerMapTable = ({
     },
     {
       title: 'Actions',
+      key: 'actions',
       render: (record: CustomerMapType) => {
         return !record.id || newRecord?.id === record.id ? (
           <Space size="middle" align="center">
@@ -1231,7 +879,7 @@ const CustomerMapTable = ({
                   <Popconfirm
                     placement="topRight"
                     title="Are you sure to delete this entry?"
-                    onConfirm={() => confirmDelete(record)}
+                    onConfirm={() => handleDelete(record)}
                     okText="Yes"
                     cancelText="No"
                   >
@@ -1249,7 +897,6 @@ const CustomerMapTable = ({
           </Space>
         );
       },
-      key: 'actions',
     },
   ];
 
@@ -1263,23 +910,19 @@ const CustomerMapTable = ({
             className="h-full"
             extra={
               <TableActions
-                filters={filters}
+                multipleFilters={multipleFilters}
                 isDeleted={isDeleted}
                 newRecord={newRecord}
-                handleAdd={handleAdd}
+                handleNewRow={handleNewRow}
                 entryCount={entryCount}
                 handleSyncConfirm={handleSyncConfirm}
                 sortBy={sortBy}
                 sortOrder={sortOrder}
-                /* handleAdd={handleAdd}
-                entryCount={entryCount}
-                handleSyncConfirm={handleSyncConfirm} */
               />
             }
           >
             <div className="flex justify-end">
               <DataFilters
-                tableRefresh={tableRefresh}
                 clearFilters={clearFilters}
                 setIsDeleted={setIsDeleted}
               />
