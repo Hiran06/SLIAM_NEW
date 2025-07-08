@@ -1,8 +1,9 @@
 import React from 'react';
 
+import { QuestionCircleFilled } from '@ant-design/icons';
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
-import { Button, notification } from 'antd';
+import { Button, FloatButton, notification, Popover } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import { axiosPrivate } from '../../api/axios';
@@ -17,6 +18,7 @@ import {
   REQUIRED_ROLES,
 } from '../../utils/authConfig';
 import { NotificationType } from '../../utils/types';
+import { RequiredHelp } from '../comman/RequiredHelp';
 
 interface LoginResponse {
   accessToken: string;
@@ -294,6 +296,14 @@ const Login = () => {
             </Button>
           </div>
         </div>
+        <Popover content={<RequiredHelp page="login" />}>
+          <FloatButton
+            icon={<QuestionCircleFilled className="text-ncr-brand-dark-teal" />}
+            type="default"
+            style={{ insetInlineEnd: 24 }}
+            shape="circle"
+          />
+        </Popover>
       </div>
     </>
   );
