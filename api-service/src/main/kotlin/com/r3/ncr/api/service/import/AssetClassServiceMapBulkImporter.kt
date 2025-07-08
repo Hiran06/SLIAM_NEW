@@ -8,6 +8,7 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.StringValidity
 import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.extensions.splitToArray
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.CustomerMapAuditLog
@@ -475,7 +476,7 @@ class AssetClassServiceMapBulkImporter(
                 2 -> "Skipped"
                 else -> ""
             },
-            executionSummary = executionSummary
+            executionSummary = executionSummary.split("Timestamp:")[0].trimEnd().split(",")[0]
         ).truncate()
     }
 
@@ -502,7 +503,7 @@ class AssetClassServiceMapBulkImporter(
             2 -> "Skipped"
             else -> ""
         },
-        executionSummary = executionSummary
+        executionSummary = executionSummary.split("Timestamp:")[0].trimEnd().split(",")[0]
     ).truncate()
 
 

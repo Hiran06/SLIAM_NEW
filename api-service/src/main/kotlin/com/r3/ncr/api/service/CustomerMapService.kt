@@ -183,7 +183,7 @@ class CustomerMapServiceImpl(
                 quoteNbr = customerMap.quoteNbr,
                 uploadedBy = getLoggedInCustomer(),
                 uploadedAt = LocalDateTime.now(),
-                executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}",
+                executionSummary = "New Record Added",
                 executionStatus = "Success"
             )
         }
@@ -277,7 +277,7 @@ class CustomerMapServiceImpl(
                 quoteNbr = customerMapDto.quoteNbr,
                 uploadedBy = getLoggedInCustomer(),
                 uploadedAt = LocalDateTime.now(),
-                executionSummary = "Record Updated, $changes Timestamp: ${LocalDateTime.now()}",
+                executionSummary = "Record Updated, $changes",
                 executionStatus = "Success"
             )
         }
@@ -340,7 +340,7 @@ class CustomerMapServiceImpl(
                 quoteNbr = existing.quoteNbr,
                 uploadedBy = getLoggedInCustomer(),
                 uploadedAt = LocalDateTime.now(),
-                executionSummary = "Record Deleted, Timestamp: ${LocalDateTime.now()}",
+                executionSummary = "Record Deleted",
                 executionStatus = "Success"
             )
         }
