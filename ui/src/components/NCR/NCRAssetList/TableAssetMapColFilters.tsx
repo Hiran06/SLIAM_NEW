@@ -95,6 +95,11 @@ const TableAssetMapColFilters = (
           multipleFilters as MultiFilters[]
         )}
         value={searchInput}
+        onKeyUp={(event) => {
+          if (event.key === 'Enter') {
+            handleOnChange();
+          }
+        }}
         onChange={(e) => setSearchInput(e.target.value)}
       />
       <Button

@@ -92,6 +92,11 @@ const TableCustomerMapColFilters = (
         )}
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
+        onKeyUp={(event) => {
+          if (event.key === 'Enter') {
+            handleOnChange();
+          }
+        }}
       />
       <Button
         type="primary"
