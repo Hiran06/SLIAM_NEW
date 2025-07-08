@@ -462,7 +462,7 @@ object CriteriaSpecBuilderUtil {
                     criteriaBuilder.and(
                         criteriaBuilder.equal(
                             root.get<Any>(param),
-                            paramMap[param]
+                            paramVal
                         )
                     )
                 )
@@ -557,7 +557,7 @@ object CriteriaSpecBuilderUtil {
     fun buildCustomerAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
         return Specification { root, criteriaQuery, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
-            val stringFieldsAssetTable = arrayOf("serialNbr", "productId", "serviceTag", "installedTs")
+            val stringFieldsAssetTable = arrayOf("serialNbr", "productId", "serviceTag")
             val normalizedMap = paramMap.entries.associate {
                 if (it.value.isNotBlank()) {
                     it.key to when (it.key) {
@@ -567,7 +567,7 @@ object CriteriaSpecBuilderUtil {
                 } else "" to null
             }
 
-            addSortingForCustomerAssetList(paramMap, stringFieldsAssetTable, criteriaQuery, criteriaBuilder, root)
+            addSortingForCustomerAssetList(paramMap, criteriaQuery, criteriaBuilder, root)
             prepareLikeCriteria(
                 paramMap = normalizedMap,
                 root = root,
@@ -575,6 +575,7 @@ object CriteriaSpecBuilderUtil {
                 criteriaBuilder = criteriaBuilder
             )
 
+            //filter by installedTs handled separately
             if (paramMap["installedTs"] != null) {
                 prepareCriteria(
                     paramMap = mapOf<String, Any?>(
@@ -633,17 +634,17 @@ object CriteriaSpecBuilderUtil {
 
     private fun addSortingForCustomerAssetList(
         paramMap: Map<String, String>,
-        stringFieldsAssetTable: Array<String>,
         criteriaQuery: CriteriaQuery<*>,
         criteriaBuilder: CriteriaBuilder,
         root: Root<Asset?>
     ) {
+        val assetTableColumns = arrayOf("serialNbr", "productId", "serviceTag", "installedTs")
         val siteTableColumns = arrayOf("address", "city", "state", "siteName", "ncrSiteId")
         val customerTableColumns = arrayOf("customerNbr")
 
         var sortBy = paramMap["sortBy"]
         val sortOrder = paramMap["sortOrder"]
-        if (stringFieldsAssetTable.contains(sortBy)) {
+        if (assetTableColumns.contains(sortBy)) {
             if (sortBy == "installedTs") {
                 prepareOrderByForDateWithNullsFirstInAscOrder(sortBy, sortOrder, root, criteriaQuery, criteriaBuilder)
             } else {
