@@ -282,9 +282,9 @@ object CriteriaSpecBuilderUtil {
             if (!customerMapFilter.assetClass.isNullOrEmpty()) {
                 predicates.add(
                     criteriaBuilder.and(
-                        criteriaBuilder.equal(
-                            root.get<Any>("assetClass"),
-                            customerMapFilter.assetClass
+                        criteriaBuilder.like(
+                            criteriaBuilder.lower(root.get("assetClass")),
+                            "%" + customerMapFilter.assetClass.lowercase() + "%"
                         )
                     )
                 )
@@ -327,9 +327,9 @@ object CriteriaSpecBuilderUtil {
             if (!customerMapFilter.customerNbr.isNullOrEmpty()) {
                 predicates.add(
                     criteriaBuilder.and(
-                        criteriaBuilder.equal(
-                            root.get<Any>("customerNbr"),
-                            customerMapFilter.customerNbr
+                        criteriaBuilder.like(
+                            criteriaBuilder.lower(root.get("customerNbr")),
+                            "%" + customerMapFilter.customerNbr.lowercase() + "%"
                         )
                     )
                 )
