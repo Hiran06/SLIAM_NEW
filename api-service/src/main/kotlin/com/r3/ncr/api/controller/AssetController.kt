@@ -197,12 +197,13 @@ class AssetController(
         logger.info("Getting customer asset list")
         return try {
             val loggedInUserDetails = getMCNForLoggedInUser()
+            paramMap["sortOrder"] = sortOrder
             val customerLoginId = loggedInUserDetails.first
             paramMap["customerNbr"] = loggedInUserDetails.second ?: ""
             val headers = HttpHeaders()
             if ((customerLoginId.equals(defaultNCRCustomerId)) || !paramMap["customerNbr"].equals("")) {
                 val pageable: Pageable =
-                    PageRequest.of(page, size, getSortObjectForCustomerAssetList(sortBy, sortOrder))
+                    PageRequest.of(page, size, Sort.unsorted())
                 val customerAssetPage = assetService.listCustomerAssets(paramMap, pageable)
 
                 headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerAssetPage.totalElements.toString())
