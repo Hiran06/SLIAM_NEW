@@ -186,6 +186,8 @@ const parseCSV = async (customerRole: CustomerRole): Promise<AssetType[]> => {
                 scanLatitude: asset.scanLatitude,
                 scanLongitude: asset.scanLongitude,
                 lastScannedTimeStamp: asset.lastScannedTimeStamp,
+                entitlement: false,
+                assetId: asset.serialNbr,
               };
             });
           resolve(customerAssets);

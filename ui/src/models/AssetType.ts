@@ -4,6 +4,7 @@ import { ServiceType } from './ServiceType';
 import { SiteType } from './SiteType';
 
 export type AssetType = {
+  id: string;
   assetId: string;
   assetType: string;
   itemInstance: string | '';

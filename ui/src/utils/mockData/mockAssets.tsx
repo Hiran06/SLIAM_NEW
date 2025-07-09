@@ -206,6 +206,7 @@ const getSite = (i: number) => {
 
 export const mockAssets: AssetType[] = Array.from({ length: 100 }, (_, i) => ({
   id: `asset-${i + 1}`,
+  assetId: `asset-${i + 1}`,
   assetType: `Type-${i + 1}`,
   itemInstance: `Instance-${i + 1}`,
   productId: `${Math.floor(6000 + Math.random() * 900)}-${Math.floor(
@@ -260,4 +261,5 @@ export const mockAssets: AssetType[] = Array.from({ length: 100 }, (_, i) => ({
   scanLatitude: (Math.random() * 90).toFixed(6),
   scanLongitude: (Math.random() * 180).toFixed(6),
   lastScannedTimeStamp: new Date().toISOString(),
+  entitlement: false,
 }));
