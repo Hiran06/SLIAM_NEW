@@ -135,14 +135,9 @@ const Login = () => {
 
   const { instance, inProgress } = useMsal();
 
-  const setTokenHeader = async (token: string) => {
-    axiosPrivate.defaults.headers.common.Authorization = `Bearer ${auth?.accessToken}`;
-  };
-
   const handleRedirect = async () => {
     try {
       const { accessToken, idTokenClaims } = loginResponse as LoginResponse;
-      await setTokenHeader(accessToken);
       localStorage.setItem('accessToken', accessToken || '');
       const user = await UserServices.getUser(accessToken);
       localStorage.setItem('user', JSON.stringify(user));
@@ -179,7 +174,6 @@ const Login = () => {
   const handleRedirectAlreadyLoggedIn = async () => {
     try {
       const { accessToken, roles } = auth;
-      await setTokenHeader(accessToken as string);
       if (roles.includes('ncr-admin')) {
         navigate('/ncr');
       } else {
@@ -201,7 +195,7 @@ const Login = () => {
   }, [loginResponse]);
 
   React.useEffect(() => {
-    if (auth && auth.accessToken) {
+    if (auth && auth.accessToken && auth.roles) {
       handleRedirectAlreadyLoggedIn();
     }
   }, [auth]);

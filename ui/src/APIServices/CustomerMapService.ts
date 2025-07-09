@@ -23,7 +23,7 @@ export default class CustomerMapService {
         page,
         size,
         isdeleted: isDeleted,
-        sortBy: sortBy || 'updatedAt',
+        sortBy: sortBy || 'customerNbr',
         sortOrder: sortOrder || 'desc',
       },
     });

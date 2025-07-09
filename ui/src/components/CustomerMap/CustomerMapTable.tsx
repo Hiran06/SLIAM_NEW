@@ -85,8 +85,8 @@ const CustomerMapTable = ({
     [key: string]: string;
   }>();
   const [serviceNbr, setServiceNbr] = useState<string | undefined>();
-  const [sortBy, setSortBy] = useState<string>('');
-  const [sortOrder, setSortOrder] = useState<string>('');
+  const [sortBy, setSortBy] = useState<string>('customerNbr');
+  const [sortOrder, setSortOrder] = useState<string>('desc');
 
   const {
     multipleFilters,
@@ -399,8 +399,8 @@ const CustomerMapTable = ({
       return;
     }
     if (sortBy === column && sortOrder === 'asc') {
-      setSortBy('');
-      setSortOrder('');
+      setSortBy('customerNbr');
+      setSortOrder('desc');
       return;
     }
     if (sortBy !== column) {
