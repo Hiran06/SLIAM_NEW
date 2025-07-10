@@ -148,17 +148,24 @@ const CustomerMapTable = ({
       ),
   });
 
-  const { data: customerMapLookup } = useQuery({
+  const {
+    data: customerMapLookup,
+    isFetching: customerMapLookupFetching,
+    refetch: customerMapLookupRefetch,
+  } = useQuery({
     queryKey: ['customer-map-lookup'],
     queryFn: () => CustomerMapService.getCustomerMapLookup(),
     staleTime: 0,
   });
 
-  const { data: serviceRowLookup } = useQuery({
+  const {
+    data: serviceRowLookup,
+    isFetching: serviceRowLookupFetching,
+    // refetch: serviceRowLookupRefetch,
+  } = useQuery({
     queryKey: ['service-row-lookup', serviceNbr],
     queryFn: () => CustomerMapService.getServiceMapByServiceNbr(serviceNbr),
     enabled: !!serviceNbr,
-    staleTime: 0,
   });
 
   useEffect(() => {
@@ -224,6 +231,7 @@ const CustomerMapTable = ({
   };
 
   const handleNewRow = () => {
+    customerMapLookupRefetch();
     setValidationErr({});
     const newEntry = {
       id: '',
@@ -512,18 +520,24 @@ const CustomerMapTable = ({
       render: (record: CustomerMapType) =>
         !record.assetClass && !record.productId ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
-            <AutoComplete
-              options={Array.from(
-                customerMapLookup?.data?.productIds || [],
-                (x) => ({ label: x, value: x })
-              )}
-              filterOption
-              notFoundContent="No suggestions available"
-              placeholder="Enter Product ID"
-              defaultValue={newRecord.productId}
-              getPopupContainer={(trigger) => trigger.parentElement}
-              onChange={(value) => handleValueChange(value, 'productId')}
-            />
+            {!customerMapLookupFetching ? (
+              <AutoComplete
+                options={Array.from(
+                  customerMapLookup?.data?.productIds || [],
+                  (x) => ({ label: x, value: x })
+                )}
+                filterOption
+                notFoundContent="No suggestions available"
+                placeholder="Enter Product ID"
+                defaultValue={newRecord.productId}
+                getPopupContainer={(trigger) => trigger.parentElement}
+                onChange={(value) => handleValueChange(value, 'productId')}
+              />
+            ) : (
+              <span className="text-xs text-gray-400">
+                Fetching values for autocomplete...
+              </span>
+            )}
             {validationsErr?.productId && (
               <span className="text-red-500 text-xs">
                 {validationsErr.productId}
@@ -561,18 +575,24 @@ const CustomerMapTable = ({
       render: (record: CustomerMapType) =>
         !record.serviceId?.serviceNbr ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
-            <AutoComplete
-              filterOption
-              notFoundContent="No suggestions available"
-              options={Array.from(
-                customerMapLookup?.data?.serviceNbrs || [],
-                (x) => ({ label: x, value: x })
-              )}
-              placeholder="Enter Service ID"
-              defaultValue={newRecord?.serviceId?.serviceNbr}
-              getPopupContainer={(trigger) => trigger.parentElement}
-              onChange={(value) => handleValueChange(value, 'serviceNbr')}
-            />
+            {!customerMapLookupFetching ? (
+              <AutoComplete
+                filterOption
+                notFoundContent="No suggestions available"
+                options={Array.from(
+                  customerMapLookup?.data?.serviceNbrs || [],
+                  (x) => ({ label: x, value: x })
+                )}
+                placeholder="Enter Service ID"
+                defaultValue={newRecord?.serviceId?.serviceNbr}
+                getPopupContainer={(trigger) => trigger.parentElement}
+                onChange={(value) => handleValueChange(value, 'serviceNbr')}
+              />
+            ) : (
+              <span className="text-xs text-gray-400">
+                Fetching values for autocomplete...
+              </span>
+            )}
             {validationsErr?.['serviceId.serviceNbr'] && (
               <span className="text-red-500 text-xs">
                 {validationsErr['serviceId.serviceNbr']}
@@ -602,11 +622,17 @@ const CustomerMapTable = ({
       render: (record: CustomerMapType) =>
         !record.serviceId.serviceDescription ? (
           <Form.Item style={{ margin: '-5px', width: 200 }}>
-            <Input
-              placeholder="Autofill based on Service ID"
-              value={newRecord?.serviceId?.serviceDescription}
-              readOnly
-            />
+            {!serviceRowLookupFetching ? (
+              <Input
+                placeholder="Autofill based on Service ID"
+                value={newRecord?.serviceId?.serviceDescription}
+                readOnly
+              />
+            ) : (
+              <span className="text-xs text-gray-400">
+                Fetching values to autofill...
+              </span>
+            )}
           </Form.Item>
         ) : (
           <div className="w-64 whitespace-break-spaces">
@@ -675,20 +701,25 @@ const CustomerMapTable = ({
       render: (record: CustomerMapType) =>
         !record.coverage || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
-            <AutoComplete
-              status={validationsErr?.coverage ? 'error' : ''}
-              filterOption
-              options={Array.from(
-                customerMapLookup?.data?.coverageCodes || [],
-                (x) => ({ label: x, value: x })
-              )}
-              placeholder="Enter Coverage"
-              notFoundContent="No suggestions available"
-              getPopupContainer={(trigger) => trigger.parentElement}
-              onChange={(value) => handleValueChange(value, 'coverage')}
-              defaultValue={newRecord.coverage}
-            />
-
+            {!customerMapLookupFetching ? (
+              <AutoComplete
+                status={validationsErr?.coverage ? 'error' : ''}
+                filterOption
+                options={Array.from(
+                  customerMapLookup?.data?.coverageCodes || [],
+                  (x) => ({ label: x, value: x })
+                )}
+                placeholder="Enter Coverage"
+                notFoundContent="No suggestions available"
+                getPopupContainer={(trigger) => trigger.parentElement}
+                onChange={(value) => handleValueChange(value, 'coverage')}
+                defaultValue={newRecord.coverage}
+              />
+            ) : (
+              <span className="text-xs text-gray-400">
+                Fetching values for autocomplete...
+              </span>
+            )}
             {validationsErr?.coverage && (
               <span className="text-red-500 text-xs">
                 {validationsErr.coverage}
@@ -813,11 +844,17 @@ const CustomerMapTable = ({
       render: (record: CustomerMapType) =>
         !record.serviceId.serviceType ? (
           <Form.Item style={{ margin: '-5px', width: 150 }}>
-            <Input
-              placeholder="Autofill based on Service ID"
-              value={newRecord?.serviceId?.serviceType}
-              readOnly
-            />
+            {!serviceRowLookupFetching ? (
+              <Input
+                placeholder="Autofill based on Service ID"
+                value={newRecord?.serviceId?.serviceType}
+                readOnly
+              />
+            ) : (
+              <span className="text-xs text-gray-400">
+                Fetching values to autofill...
+              </span>
+            )}
           </Form.Item>
         ) : (
           <div className="text-right">{record.serviceId.serviceType}</div>
@@ -866,12 +903,14 @@ const CustomerMapTable = ({
                   type="text"
                   size="small"
                   disabled={!isEmpty(newRecord)}
-                  onClick={() =>
+                  onClick={() => {
+                    customerMapLookupRefetch();
+                    setValidationErr({});
                     setNewRecord({
                       ...record,
                       // No need for explicit conversion since annualRate can be number or string
-                    })
-                  }
+                    });
+                  }}
                 >
                   <EditFilled />
                 </Button>
