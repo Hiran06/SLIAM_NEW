@@ -398,6 +398,8 @@ const CustomerMapTable = ({
   }, [multipleFilters]);
 
   const handleSort = (column: string) => {
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
     if (sortBy === column && sortOrder === '') {
       setSortOrder('desc');
       return;
