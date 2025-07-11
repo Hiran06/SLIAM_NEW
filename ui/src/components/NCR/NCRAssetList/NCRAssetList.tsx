@@ -7,7 +7,7 @@ import {
   CloseCircleFilled,
   CloseCircleOutlined,
 } from '@ant-design/icons';
-import { Col, Button, Table, Empty, Card, notification } from 'antd';
+import { Col, Button, Table, Card, notification } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 
 import AssetMapExport from './AssetMapExport';
@@ -112,7 +112,7 @@ const NCRAssetList = () => {
       ),
       key: `address`,
       dataIndex: `addressLine1`,
-      width: 350,
+      width: 320,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -135,6 +135,7 @@ const NCRAssetList = () => {
       ),
       key: `city`,
       dataIndex: `city`,
+      width: 180,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -157,6 +158,7 @@ const NCRAssetList = () => {
       ),
       key: `state`,
       dataIndex: `state`,
+      width: 100,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -179,6 +181,7 @@ const NCRAssetList = () => {
       ),
       key: `siteName`,
       dataIndex: `siteName`,
+      width: 350,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -201,6 +204,7 @@ const NCRAssetList = () => {
       ),
       key: `serialNbr`,
       dataIndex: `serialNbr`,
+      width: 180,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -228,6 +232,7 @@ const NCRAssetList = () => {
       ),
       key: `serviceTag`,
       dataIndex: `serviceTag`,
+      width: 180,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -310,10 +315,6 @@ const NCRAssetList = () => {
     }, */
   ];
 
-  if (isPending) {
-    <Loader />;
-  }
-
   return (
     <>
       {contextHolder}
@@ -334,9 +335,15 @@ const NCRAssetList = () => {
                     >
                       <span className="capitalize text-sm">
                         {filter.searchKey === 'installedTs' && 'Install Date'}
-                        {filter.searchKey === 'hasProductId' && 'ProductId'}
+                        {filter.searchKey === 'productId' && 'ProductID'}
+                        {filter.searchKey === 'siteName' && 'Site Name'}
+                        {filter.searchKey === 'serialNbr' && 'Serial Number'}
+                        {filter.searchKey === 'serviceTag' && 'Service Tag'}
                         {filter.searchKey !== 'installedTs' &&
-                          filter.searchKey !== 'hasProductId' &&
+                          filter.searchKey !== 'productId' &&
+                          filter.searchKey !== 'siteName' &&
+                          filter.searchKey !== 'serialNbr' &&
+                          filter.searchKey !== 'serviceTag' &&
                           filter.searchKey}
                         :
                       </span>
@@ -369,11 +376,9 @@ const NCRAssetList = () => {
           <Table
             columns={columns}
             rowKey={(record) => record.assetId!}
-            dataSource={customerAssets?.data}
+            dataSource={!isPending ? customerAssets?.data : []}
             onChange={handlePageChange}
-            locale={{
-              emptyText: <Empty description="No assets" />,
-            }}
+            loading={{ indicator: <Loader />, spinning: isPending }}
             pagination={{
               defaultPageSize: 10,
               current: page + 1,
@@ -385,6 +390,8 @@ const NCRAssetList = () => {
               },
               hideOnSinglePage: false,
             }}
+            scroll={{ y: '100%' }}
+            style={{ minHeight: '700px' }}
           />
           <AssetMapExport
             multipleFilters={multipleFilters}
