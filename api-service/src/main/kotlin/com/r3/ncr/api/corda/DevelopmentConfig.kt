@@ -82,5 +82,14 @@ open class DevelopmentConfig {
         return StubDataResetService(dateResetRepository, cachingService,onLedgerTruncateTableNames)
     }
 
+    @Bean
+    open fun skippedAssetsExporter(
+        @Autowired assetServicesRawRepository: AssetServicesRawRepository
+    ): SkippedAssetsExporter {
+        return SkippedAssetsExporterImpl(
+            assetServicesRawRepository
+        )
+    }
+
 }
 

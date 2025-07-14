@@ -19,11 +19,10 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
-import ContractService from '../../../APIServices/ContractService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
-import { CustomerType } from '../../../models/CustomerType';
 import { convertDate } from '../../../utils/ConvertDate';
 import ClearFilter from '../../ClearFilter';
 
@@ -45,12 +44,13 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
   searchFields,
   isCustomer,
 }) => {
+  const { id: customerId } = useClient();
   const [searchField, setSearchField] = useState('Select Field');
   const [searchFieldSub, setSearchFieldSub] = useState('Select Field');
   const [selectSearchTerms, setSelectSearchTerms] = useState<string>('');
   const { Search } = Input;
   const { Option } = Select;
-  const clientID = sessionStorage.getItem('customer');
+  const { id: clientID } = useClient();
   const [disableSearch, setDisableSearch] = useState(false);
   const [searchValue, setSearchValue] = useState('');
   const { auth } = useAuth();
@@ -212,19 +212,11 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
   ];
 
   const { data: contracts, isLoading } = useQuery({
-    queryKey: [
-      'contracts',
-      page,
-      size,
-      filters,
-      sessionStorage.getItem('customer'),
-    ],
+    queryKey: ['contracts', page, size, filters, customerId],
     queryFn: () =>
       axiosPrivate({
         method: 'GET',
-        url: `/contracts?customerId=${sessionStorage.getItem('customer')}&${
-          filters || ''
-        }`,
+        url: `/contracts?customerId=${customerId}&${filters || ''}`,
         params: {
           page,
           size,

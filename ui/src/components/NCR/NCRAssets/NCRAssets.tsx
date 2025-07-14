@@ -100,12 +100,7 @@ const NCRAssets = () => {
           </Button>,
         ]}
       >
-        <ClientSitesTable
-          tableAction={selectSiteForForm}
-          customerId={getValues('customer.id')!}
-          siteSelector
-          isCustomer
-        />
+        <ClientSitesTable tableAction={selectSiteForForm} siteSelector />
       </Modal>
     </Row>
   );

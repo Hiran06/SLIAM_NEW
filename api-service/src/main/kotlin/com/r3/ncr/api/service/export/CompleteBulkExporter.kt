@@ -13,6 +13,7 @@ class CompleteBulkExporter(
     private val macAddBulkExporter: MacAddBulkExporter,
     private val macMoveBulkExporter: MacMoveBulkExporter,
     private val macTerminateBulkExporter: MacTerminateBulkExporter,
+    private val skippedAssetsExporter: SkippedAssetsExporter,
     private val zipManager: ZipManager
 ) : BaseBulkExporter() {
 
@@ -25,7 +26,8 @@ class CompleteBulkExporter(
             ibAddEditBulkExporter,
             macAddBulkExporter,
             macMoveBulkExporter,
-            macTerminateBulkExporter
+            macTerminateBulkExporter,
+            skippedAssetsExporter
         ).map { exporter ->
             exporter.processExportFile(baseFileLocation, fileIdentifier)
         }

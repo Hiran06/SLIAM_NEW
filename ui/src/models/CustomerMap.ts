@@ -9,7 +9,7 @@ export type CustomerMapType = {
     serviceType: string;
     serviceDescription: string;
   };
-  annualRate: number;
+  annualRate: number | string;
   coverage: string;
   quoteNbr: string;
   createdBy?: string;

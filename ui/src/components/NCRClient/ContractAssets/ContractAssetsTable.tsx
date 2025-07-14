@@ -22,6 +22,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
+import { useClient } from '../../../Context/ClientContextProvider';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
@@ -78,7 +79,7 @@ const AssetTable: React.FC<tableDataProps> = ({
     AssetId: '',
     customerId: '',
   });
-  const clientID = sessionStorage.getItem('customer');
+  const { id: clientID } = useClient();
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 

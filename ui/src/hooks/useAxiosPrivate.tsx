@@ -10,7 +10,6 @@ const useAxiosPrivate = () => {
   const authData = useAuth();
   const { auth } = authData || {}; // Handle null authData
   const refresh = useRefreshToken();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const requestIntercept = axiosPrivate.interceptors.request.use(
@@ -46,7 +45,7 @@ const useAxiosPrivate = () => {
       axiosPrivate.interceptors.request.eject(requestIntercept);
       axiosPrivate.interceptors.response.eject(responseIntercept);
     };
-  }, [auth, refresh, navigate]);
+  }, [auth, refresh]);
 
   return axiosPrivate;
 };

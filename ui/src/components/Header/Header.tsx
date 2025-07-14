@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 
 import './Header.scss';
-import { LoginOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
-import { Avatar, Button, Dropdown, Layout, Menu, MenuProps } from 'antd';
-import { useLocation, Link } from 'react-router-dom';
+import { LogoutOutlined } from '@ant-design/icons';
+import { Button } from 'antd';
+import { Link } from 'react-router-dom';
 
 import NCR from '../../assets/images/ncr_atleos_lg_rgb_pos.png';
 import { CustomerRole } from '../../auth/AuthProvider';
@@ -12,7 +12,7 @@ import useLogout from '../../hooks/useLogout';
 import * as ROUTES from '../../Routes/Routes';
 
 const MainHeader = () => {
-  const location = useLocation();
+  const { location } = window;
   const { auth } = useAuth();
   const logout = useLogout();
   const [admin, setAdmin] = useState(false);
@@ -31,7 +31,7 @@ const MainHeader = () => {
     // }
   }, [auth]);
 
-  const items: MenuProps['items'] = [
+  const userLinks = [
     /* {
       key: '1',
       label: (
@@ -55,7 +55,7 @@ const MainHeader = () => {
     },
   ];
 
-  const mainMenuItems: MenuProps['items'] =
+  const mainMenuItems =
     preferredUsername &&
     Object.values(CustomerRole).includes(preferredUsername as CustomerRole)
       ? [
@@ -84,9 +84,7 @@ const MainHeader = () => {
             label: (
               <Link
                 className={
-                  location.pathname === `${ROUTES.DASHBOARD_NCR}`
-                    ? 'active'
-                    : ''
+                  location.pathname === ROUTES.DASHBOARD_NCR ? 'active' : ''
                 }
                 to={ROUTES.DASHBOARD_NCR}
               >
@@ -100,8 +98,9 @@ const MainHeader = () => {
             label: (
               <Link
                 className={
-                  location.pathname ===
-                  `${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`
+                  location.pathname.includes(
+                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`
+                  )
                     ? 'active'
                     : ''
                 }
@@ -117,8 +116,9 @@ const MainHeader = () => {
             label: (
               <Link
                 className={
-                  location.pathname ===
-                  `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTRACTS}`
+                  location.pathname.includes(
+                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTRACTS}`
+                  )
                     ? 'active'
                     : ''
                 }
@@ -137,7 +137,7 @@ const MainHeader = () => {
                 className={
                   location.pathname.includes(
                     `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMERS}`
-                  ) === true
+                  )
                     ? 'active'
                     : ''
                 }
@@ -153,7 +153,9 @@ const MainHeader = () => {
             label: (
               <Link
                 className={
-                  location.pathname.includes(`${ROUTES.CUSTOMER_MAP}`) === true
+                  location.pathname.includes(
+                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMER_MAP}`
+                  )
                     ? 'active'
                     : ''
                 }
@@ -169,8 +171,9 @@ const MainHeader = () => {
             label: (
               <Link
                 className={
-                  location.pathname.includes(`${ROUTES.DATA_MANAGEMENT}`) ===
-                  true
+                  location.pathname.includes(
+                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.DATA_MANAGEMENT}`
+                  )
                     ? 'active'
                     : ''
                 }
@@ -193,7 +196,7 @@ const MainHeader = () => {
         ];
 
   return (
-    <div className="top-banner shadow shadow-ncr-brand-light-teal text-ncr-brand-dark-teal">
+    <div className="top-banner shadow shadow-ncr-brand-light-teal text-ncr-brand-dark-teal flex items-center justify-between px-6 py-2 mb-6 tracking-tight">
       <div className="logo-container">
         <img
           className="h-10 w-auto mr-6 mt-0.5"
@@ -202,25 +205,22 @@ const MainHeader = () => {
         />
       </div>
       {admin && (
-        <div className="menu-container">
-          <Menu
-            mode="horizontal"
-            theme="light"
-            className="main-nav"
-            items={mainMenuItems}
-          />
-          <Menu
-            mode="horizontal"
-            theme="light"
-            className="main-nav !self-center !justify-end"
-            items={items}
-          />
+        <div className="flex items-center justify-between w-full self-center main-nav">
+          <div className="flex items-center justify-start gap-10 app-nav">
+            {mainMenuItems.map((item) => (
+              <div key={item.key}>{item.label}</div>
+            ))}
+          </div>
+          <div className="flex items-center justify-end user-nav">
+            {userLinks.map((item) => (
+              <div key={item.key} className="self-end">
+                {item.label}
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>
   );
 };
 export default MainHeader;
-function jwt(token: any): any {
-  throw new Error('Function not implemented.');
-}

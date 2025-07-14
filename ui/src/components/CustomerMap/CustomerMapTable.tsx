@@ -7,6 +7,7 @@ import {
   CloseCircleOutlined,
   DeleteFilled,
   EditFilled,
+  ExclamationCircleFilled,
   SearchOutlined,
 } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,12 +24,14 @@ import {
   Table,
   Checkbox,
   AutoComplete,
+  Modal,
 } from 'antd';
 import { CheckboxChangeEvent } from 'antd/es/checkbox';
 import type { ColumnsType } from 'antd/es/table';
 import Tooltip from 'antd/es/tooltip';
 import { AxiosError } from 'axios';
-import { z } from 'zod';
+import { useBlocker } from 'react-router-dom';
+import { z } from 'zod/v4';
 
 import AuditTrailModal from './AuditTrailModal';
 import DataFilters from './DataFilters';
@@ -41,12 +44,27 @@ import {
   isEmpty,
 } from '../../utils/helpers';
 
+type NotificationType = 'success' | 'info' | 'warning' | 'error';
+
 type CustomerMapTableProps = {
-  openNotificationWithIcon: any;
+  openNotificationWithIcon: (
+    type: NotificationType,
+    title: string,
+    description: React.ReactNode
+  ) => void;
+};
+
+type FilterDropdownProps = {
+  close: () => void;
+};
+
+export type MultiFilters = {
+  searchKey: string;
+  searchValue: string;
 };
 
 const FilterDropdown = (
-  props: any,
+  props: FilterDropdownProps,
   dataIndex: string,
   title: string,
   setMultipleFilters: React.Dispatch<
@@ -111,7 +129,10 @@ const FilterDropdown = (
           checked={blankProductId}
           onChange={onProductIdEmptyChange}
           style={{ padding: 8 }}
-          disabled={searchInput !== ''}
+          disabled={
+            searchInput !== '' ||
+            checkSearchKeyExists(dataIndex, multipleFilters as MultiFilters[])
+          }
         >
           Show blank PID entries
         </Checkbox>
@@ -121,7 +142,10 @@ const FilterDropdown = (
         className="my-1 flex"
         allowClear
         prefix={<SearchOutlined />}
-        disabled={checkSearchKeyExists(dataIndex, multipleFilters)}
+        disabled={checkSearchKeyExists(
+          dataIndex,
+          multipleFilters as MultiFilters[]
+        )}
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
       />
@@ -130,7 +154,10 @@ const FilterDropdown = (
         onClick={() => handleOnChange()}
         size="small"
         style={{ width: '100%' }}
-        disabled={checkSearchKeyExists(dataIndex, multipleFilters)}
+        disabled={checkSearchKeyExists(
+          dataIndex,
+          multipleFilters as MultiFilters[]
+        )}
       >
         Search
       </Button>
@@ -204,11 +231,6 @@ const TableHeader = ({
   );
 };
 
-type MultiFilters = {
-  searchKey: string;
-  searchValue: string;
-};
-
 const CustomerMapTable = ({
   openNotificationWithIcon,
 }: CustomerMapTableProps) => {
@@ -254,6 +276,13 @@ const CustomerMapTable = ({
   const [sortBy, setSortBy] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<string>('');
 
+  // prevent navagation when there are unsaved changes
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      entryCount > 0 && currentLocation.pathname !== nextLocation.pathname
+  );
+  const [modal, contextHolder] = Modal.useModal();
+
   // validations
   const customerMapValidation = z.object({
     id: z.string().optional(),
@@ -285,9 +314,24 @@ const CustomerMapTable = ({
         }),
     }),
     annualRate: z
-      .number({ message: 'Annual Rate must be a positive number' })
-      .nonnegative({ message: 'Annual Rate must be a positive number' })
-      .gt(0, { message: 'Annual Rate should be greater than zero' }),
+      .string()
+      .refine(
+        (val) => {
+          // Check if not empty and is a valid positive number format
+          return (
+            val.trim() !== '' &&
+            !/[eE]/.test(val) &&
+            !/^-/.test(val) &&
+            (val === '0' || !/^0\d/.test(val)) &&
+            /^(0|[1-9]\d*)(\.\d+)?$/.test(val)
+          );
+        },
+        {
+          message:
+            'Annual Rate must be a non-empty, positive number without leading zeros or scientific notation',
+        }
+      )
+      .transform((val) => Number(val)),
     coverage: z
       .string()
       .nonempty({ message: 'Coverage is required' })
@@ -418,7 +462,7 @@ const CustomerMapTable = ({
         },
       });
     }
-  }, [serviceRowLookup]);
+  }, [serviceNbr, serviceRowLookup]);
 
   const tableRefresh = () => {
     setPage(0);
@@ -439,6 +483,8 @@ const CustomerMapTable = ({
   }, [multipleFilters]);
 
   const handleChange = (pagination: any) => {
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
   };
@@ -456,7 +502,8 @@ const CustomerMapTable = ({
   const confirmDelete = (record: CustomerMapType) => {
     deleteMutation.mutate(record, {
       onSuccess: () => {
-        clearFilters();
+        queryClient.invalidateQueries({ queryKey: ['customer-map'] });
+        tableRefresh();
         setEntryCount(entryCount + 1);
         openNotificationWithIcon(
           'success',
@@ -486,7 +533,7 @@ const CustomerMapTable = ({
         serviceType: '',
         serviceDescription: '',
       },
-      annualRate: 0,
+      annualRate: '',
       coverage: '',
       customerNbr: '',
       quoteNbr: '',
@@ -523,7 +570,7 @@ const CustomerMapTable = ({
     if (key !== 'serviceNbr') {
       setNewRecord({
         ...newRecord,
-        [key]: key === 'annualRate' ? parseFloat(trimedValue) : trimedValue,
+        [key]: trimedValue, // Store all values as strings for proper validation
       });
     }
     if (key === 'serviceNbr') {
@@ -545,6 +592,7 @@ const CustomerMapTable = ({
     if (!handleValidation(newRecord)) {
       return;
     }
+
     addMutation.mutate(
       { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
       {
@@ -582,9 +630,11 @@ const CustomerMapTable = ({
       openNotificationWithIcon('info', 'Info', 'No changes detected to update');
       return;
     }
+
     if (!handleValidation(newRecord)) {
       return;
     }
+    console.log('newRecord', newRecord);
     updateMutation.mutate(
       { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
       {
@@ -644,6 +694,9 @@ const CustomerMapTable = ({
         );
       },
     });
+    if (blocker.state === 'blocked') {
+      blocker.reset();
+    }
   };
 
   const handleAuditLog = (id: string) => {
@@ -660,29 +713,68 @@ const CustomerMapTable = ({
     );
     tableRefresh();
     setMultipleFilters(updatedFilters?.length ? updatedFilters : null);
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
   };
 
   const handleClearAll = () => {
     tableRefresh();
     setMultipleFilters(null);
+    setNewRecord({} as CustomerMapType);
+    setValidationErr({});
   };
 
   const handleSort = (column: string) => {
-    setSortBy((prevSortBy) => {
-      if (prevSortBy !== column) {
-        setSortOrder('');
-      }
-      return column;
-    });
-    setSortOrder((prevSortOrder) => {
-      if (prevSortOrder === '') return 'desc';
-      if (prevSortOrder === 'desc') return 'asc';
-      return '';
-    });
+    if (sortBy === column && sortOrder === '') {
+      setSortOrder('desc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'desc') {
+      setSortOrder('asc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'asc') {
+      setSortBy('');
+      setSortOrder('');
+      return;
+    }
+    if (sortBy !== column) {
+      setSortBy(column);
+      setSortOrder('desc');
+      return;
+    }
     if (multipleFilters === null) {
       tableRefresh();
     }
   };
+
+  const showConfirm = () => {
+    modal.confirm({
+      title: 'Unsync changed detected',
+      icon: <ExclamationCircleFilled />,
+      content: (
+        <p>
+          You have unsynced changes. <br />
+          Please click <b>Sync</b> before navigating to different page?
+        </p>
+      ),
+      okCancel: true,
+      okText: `Sync${entryCount > 0 ? ` (${entryCount})` : ''}`,
+      onOk: () => handleSyncConfirm(),
+      onCancel: () => {
+        if (blocker.state === 'blocked') {
+          blocker.reset();
+          blocker.state = 'blocked';
+        }
+      },
+    });
+  };
+
+  useEffect(() => {
+    if (blocker.state === 'blocked' && entryCount > 0) {
+      showConfirm();
+    }
+  }, [blocker.state, entryCount]);
 
   // columns for the table
   const columns: ColumnsType<CustomerMapType> = [
@@ -886,7 +978,8 @@ const CustomerMapTable = ({
         !record.annualRate || newRecord?.id === record.id ? (
           <Form.Item style={{ margin: '-5px', width: 160 }}>
             <Input
-              type="number"
+              type="text"
+              pattern="^(0|[1-9]\d*)(\.\d+)?$"
               status={validationsErr?.annualRate ? 'error' : ''}
               placeholder="Enter Annual Rate"
               defaultValue={newRecord.annualRate}
@@ -1128,7 +1221,7 @@ const CustomerMapTable = ({
                   onClick={() =>
                     setNewRecord({
                       ...record,
-                      annualRate: Number(record.annualRate),
+                      // No need for explicit conversion since annualRate can be number or string
                     })
                   }
                 >
@@ -1162,6 +1255,7 @@ const CustomerMapTable = ({
 
   return (
     <>
+      {contextHolder}
       <Row className="h-full">
         <Col span={24}>
           <Card

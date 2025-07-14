@@ -8,9 +8,7 @@ import React, {
 } from 'react';
 
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { useLocation } from 'react-router-dom';
 
-import UserService from '../APIServices/UserServices';
 import { UserType } from '../models/UserType';
 
 export type UserAccountContextType = {
@@ -23,7 +21,7 @@ export const UserAccountContext = createContext<UserAccountContextType | any>(
 );
 
 export const UserAccountProvider = ({ children }: any) => {
-  const location = useLocation();
+  const { location } = window;
 
   const [currentPath, setCurrentPath] = useState<string>('');
   const [previousPath, setPreviousPath] = useState<string>('');

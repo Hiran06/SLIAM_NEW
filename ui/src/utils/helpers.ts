@@ -1,4 +1,5 @@
 import type { LogsResponse } from './types';
+import { MultiFilters } from '../components/CustomerMap/CustomerMapTable';
 
 export const sliamUploaderFileType = (fileType: string) => {
   if (fileType === 'service_contract') {
@@ -63,14 +64,15 @@ export const generateSearchQuery = (searchFields: any) => {
 
 export const checkSearchKeyExists = (
   searchKey: string,
-  multipleFilters: any
+  multipleFilters: MultiFilters[]
 ) => {
   return (
     multipleFilters &&
-    multipleFilters.some(
-      (element: { searchKey: string; searchValue: string }) =>
-        element.searchKey === searchKey
-    )
+    multipleFilters.some((element) => {
+      if (searchKey === 'productId' && element.searchKey === 'hasProductId')
+        return true;
+      if (element.searchKey === searchKey) return true;
+    })
   );
 };
 

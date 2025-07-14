@@ -1,32 +1,30 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { Menu, Row, Col, MenuProps } from 'antd';
 import './NCRClientDashboard.scss';
-import { Link, useLocation, Outlet } from 'react-router-dom';
+import { Link, Outlet, useLocation } from 'react-router-dom';
 
 import { UserRole } from '../../../auth/AuthProvider';
 import PersistLogin from '../../../auth/PersistLogin';
 import RequireAuth from '../../../auth/RequireAuth';
 import { useClient } from '../../../Context/ClientContextProvider';
 import * as ROUTES from '../../../Routes/Routes';
+import Loader from '../../Loader/Loader';
 
 const NCRClientDashboard: React.FC = () => {
-  const customerID: string = window.location.pathname.split('/').slice(-2)[0];
   const location = useLocation();
-  const { singleClient } = useClient();
+  const { singleClient, refetch, id: customerID } = useClient();
 
-  const menuItems: MenuProps['items'] = [
+  const menuItems = [
     {
       key: '1',
       label: (
         <Link
           className={
-            location.pathname ===
-            `${`${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_OVERVIEW}`}`
-              ? 'active'
-              : ''
+            location.pathname.includes(ROUTES.CLIENT_OVERVIEW) ? 'active' : ''
           }
           to={ROUTES.CLIENT_OVERVIEW}
+          replace
         >
           Client Home
         </Link>
@@ -37,12 +35,12 @@ const NCRClientDashboard: React.FC = () => {
       label: (
         <Link
           className={
-            location.pathname ===
-            `${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_PROFILE_ASSETS}`
+            location.pathname.includes(ROUTES.CLIENT_PROFILE_ASSETS)
               ? 'active'
               : ''
           }
           to={ROUTES.CLIENT_PROFILE_ASSETS}
+          replace
         >
           Client Assets
         </Link>
@@ -53,12 +51,12 @@ const NCRClientDashboard: React.FC = () => {
       label: (
         <Link
           className={
-            location.pathname ===
-            `${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_PROFILE_CONTRACTS}`
+            location.pathname.includes(ROUTES.CLIENT_PROFILE_CONTRACTS)
               ? 'active'
               : ''
           }
           to={ROUTES.CLIENT_PROFILE_CONTRACTS}
+          replace
         >
           Client Contracts
         </Link>
@@ -69,18 +67,26 @@ const NCRClientDashboard: React.FC = () => {
       label: (
         <Link
           className={
-            location.pathname ===
-            `${ROUTES.DASHBOARD_NCR}/customers/${customerID}/${ROUTES.CLIENT_SITES}`
-              ? 'active'
-              : ''
+            location.pathname.includes(ROUTES.CLIENT_SITES) ? 'active' : ''
           }
           to={ROUTES.CLIENT_SITES}
+          replace
         >
           Client Sites
         </Link>
       ),
     },
   ];
+
+  useEffect(() => {
+    if (customerID) {
+      refetch();
+    }
+  }, [customerID]);
+
+  if (!singleClient) {
+    return <Loader location="client-dashboard" />;
+  }
 
   return (
     <div className="client-dashboard">
@@ -92,12 +98,18 @@ const NCRClientDashboard: React.FC = () => {
                 <h1 className="page-title">{singleClient?.customerName}</h1>
                 <h2>{singleClient?.customerNbr}</h2>
               </span>
-              <Menu
+              {/* <Menu
                 mode="horizontal"
                 theme="light"
                 className="main-nav"
                 items={menuItems}
-              />
+                selectable={false}
+              /> */}
+              <div className="flex items-center justify-start gap-10 client-home-menu pl-5 py-3 text-ncr-brand-dark-teal">
+                {menuItems.map((item) => (
+                  <div key={item.key}>{item.label}</div>
+                ))}
+              </div>
             </Col>
           </Row>
           <Row>

@@ -38,35 +38,24 @@ interface TableParams {
 }
 
 interface tableDataProps {
-  tableData?: SiteType[];
   columnParams?: ColumnsType<SiteType>;
-  searchFields?: { id: string; value: string }[];
-  isCustomer?: boolean;
   tableAction?: (site: string) => void;
   siteSelector?: boolean;
-  customerId?: string;
 }
 
 const ClientSitesTable: React.FC<tableDataProps> = ({
-  tableData,
   columnParams,
-  searchFields,
-  isCustomer,
   siteSelector,
   tableAction,
-  customerId,
 }) => {
-  const [loadingTable, setLoadingTable] = useState(false);
-  const { singleClient } = useClient();
   const [searchField, setSearchField] = useState('Select Field');
   const { Option } = Select;
   const { Search } = Input;
-  const client = sessionStorage.getItem('customer');
-  const axiosPrivate = useAxiosPrivate();
-  const [dropdownItems, setDropdownItems] = useState([
+  const { id: customerId } = useClient();
+  const dropdownItems = [
     { id: 'ncrSiteId', value: 'NCR Site ID' },
     { id: 'branchNo', value: 'Branch Number' },
-  ]);
+  ];
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
   const [filters, setFilters] = useState('');
@@ -166,14 +155,8 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   };
 
   const { data: clientSites, isLoading } = useQuery({
-    queryKey: ['client-sites', page, size, filters],
-    queryFn: () =>
-      SiteService.getSites(
-        page,
-        size,
-        filters,
-        sessionStorage.getItem('customer')!
-      ),
+    queryKey: ['client-sites', page, size, filters, customerId],
+    queryFn: () => SiteService.getSites(page, size, filters, customerId!),
   });
 
   const handleChange = (pagination: any) => {
@@ -208,6 +191,10 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     setFilters('');
   };
 
+  if (isLoading) {
+    return <Empty description="Loading sites..." />;
+  }
+
   return (
     <Row>
       <Col span={24}>
@@ -232,7 +219,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
             columns={columnParams || columns}
             rowKey={(record) => record.id!}
             dataSource={clientSites?.data}
-            loading={loadingTable}
+            loading={isLoading}
             onChange={handleChange}
             locale={{
               emptyText: <Empty description="No sites" />,

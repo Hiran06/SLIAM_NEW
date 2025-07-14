@@ -27,7 +27,8 @@ open class CordaConfig {
         @Autowired contractAssetsRepository: ContractAssetsRepository,
         @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository,
         @Autowired entitlementRepository: EntitlementRepository,
-        @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository
+        @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository,
+        @Autowired assetServicesRawRepository: AssetServicesRawRepository
     ): AssetService {
         return AssetServiceImpl(
             assetRepository = assetRepository,
@@ -39,7 +40,8 @@ open class CordaConfig {
             ncrRpcConnection = nodeRPCConnection.ncrRpcConnection,
             customerRpcConnection = nodeRPCConnection.customerRpcConnection,
             entitlementRepository = entitlementRepository,
-            suggestedEntitlementRepository = suggestedEntitlementRepository
+            suggestedEntitlementRepository = suggestedEntitlementRepository,
+            assetServicesRawRepository = assetServicesRawRepository
         )
     }
 
@@ -82,6 +84,15 @@ open class CordaConfig {
     ): MacTerminateBulkExporter {
         return MacTerminateBulkExporterImpl(
             assetServicesRawRepository, nodeRPCConnection.ncrRpcConnection
+        )
+    }
+
+    @Bean
+    open fun skippedAssetsExporter(
+        @Autowired assetServicesRawRepository: AssetServicesRawRepository
+    ): SkippedAssetsExporter {
+        return SkippedAssetsExporterImpl(
+            assetServicesRawRepository
         )
     }
 

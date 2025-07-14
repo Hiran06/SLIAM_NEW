@@ -288,6 +288,7 @@ open class MacAddBulkExporterImpl(
                 csvPrinter.printRecord("Add", "Date", LocalDateTime.now())
                 csvPrinter.printRecord(*macAddHeaderArray)
 
+                val assetsWithDuplicateServices = assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
                 var pageNumber = 1
                 val pageSize = 100
                 var count = 1
@@ -311,7 +312,7 @@ open class MacAddBulkExporterImpl(
                         )
                     )
 
-                    pageResult.states.forEach { stateRef ->
+                    pageResult.states.filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) }.forEach { stateRef ->
                         val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(stateRef.state.data.itemInstanceNbr)
                         val warrantyServicesNbrs = warrantyServices.map { it.serviceNbr }
                         val addedServices = stateRef.state.data.addedServices.distinct()

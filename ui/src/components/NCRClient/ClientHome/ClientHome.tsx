@@ -4,16 +4,14 @@
 import React, { useEffect, useState } from 'react';
 
 import {
-  DollarCircleOutlined,
   RightSquareOutlined,
   ExclamationCircleOutlined,
-  FileDoneOutlined,
   AreaChartOutlined,
   FileExclamationOutlined,
   RedoOutlined,
 } from '@ant-design/icons/lib/icons';
 import { Card, Tag } from 'antd';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import './ClientHome.scss';
 
@@ -24,17 +22,16 @@ import { CustomerType } from '../../../models/CustomerType';
 import ClientAssetTable from '../ClientAssetTable/ClientAssetTable';
 
 const ClientHome = () => {
-  const { singleClient } = useClient();
+  const { singleClient, id } = useClient();
   const { auth } = useAuth();
   const [assetPending, setAssetPending] = useState('0');
   const [tableFilter, setTableFilter] = useState('actionRequired=true');
   const navigate = useNavigate();
-  const location = useLocation();
+  const { location } = window;
   const [tableTitle, setTableTitle] = useState('Action Required');
   const [customerData, setCustomerData] = useState<CustomerType>();
   const lastSegment = location.pathname.split('/').pop();
   const axiosPrivate = useAxiosPrivate();
-  const id = sessionStorage.getItem('customer');
 
   const getCustomerById = async () => {
     axiosPrivate({

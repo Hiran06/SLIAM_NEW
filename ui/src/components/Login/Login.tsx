@@ -139,7 +139,6 @@ const Login = () => {
       const { accessToken, idTokenClaims } = loginResponse as LoginResponse;
       axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       sessionStorage.setItem('accessToken', accessToken || '');
-      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
       const user = await UserServices.getUser();
       sessionStorage.setItem('user', JSON.stringify(user));
       const roles = user.roles || [];
@@ -252,11 +251,11 @@ const Login = () => {
   return (
     <>
       {contextHolder}
-      <div className="login-page" data-testid="login-page">
-        <div className="logo">
+      <div className="bg-cover bg-darkgreen bg-ncr-brand-light-teal flex flex-col w-full h-screen overflow-hidden overscroll-none relative">
+        <div className="absolute top-2 left-4 w-full">
           <img src={Logo} alt="NCR Logo" className="w-auto h-16" />
         </div>
-        <div className="container">
+        <div className="flex-grow flex items-center justify-center login-page">
           <div className="form">
             <h1 className="text-xl text-ncr-brand-dark-teal font-bold mb-4 text-center">
               Welcome to SLiAM

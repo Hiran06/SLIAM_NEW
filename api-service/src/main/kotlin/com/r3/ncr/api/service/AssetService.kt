@@ -77,7 +77,8 @@ open class AssetServiceImpl(
     private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
     private val ncrRpcConnection: CordaRPCConnection,
     private val customerRpcConnection: CordaRPCConnection,
-    private val suggestedEntitlementRepository:SuggestedEntitlementRepository
+    private val suggestedEntitlementRepository:SuggestedEntitlementRepository,
+    private val assetServicesRawRepository: AssetServicesRawRepository
 ) : AssetService {
 
     companion object {
@@ -116,7 +117,7 @@ open class AssetServiceImpl(
             val inactiveSuggestionForView =  suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId).filter { !it.activeInView }.mapNotNull {
                 it.serviceNbr
             }
-            val assetDto = flowResult.result!!.toAssetDto(inactiveSuggestionForView)
+            var assetDto = flowResult.result!!.toAssetDto(inactiveSuggestionForView)
             val site = flowResult.result!!.siteId?.let { siteId ->
                 siteRepository.findByNcrSiteId(siteId)
             }
@@ -133,7 +134,15 @@ open class AssetServiceImpl(
             }
             val endDate = contract?.assets?.lastOrNull { it.itemInstance == assetDto.itemInstance }?.endDate
             val assetOpt = assetRepository.findById(assetId)
-            val updatedServices = assetDto.services.map { getUpdatedEntitlement (it.serviceNbr!!, assetId, it,assetDto.addedServices,flowResult.result!!.contracts) }
+            val itemInstancesWithDuplicateServices = assetServicesRawRepository.findAssetItemInstancesWithDuplicateServices()
+
+            val updatedServices = if(itemInstancesWithDuplicateServices.contains(assetDto.itemInstance)){
+                assetDto = assetDto.copy(isAutomationSkipped = true)
+                val services = assetServicesRawRepository.findByItemInstance(assetDto.itemInstance?:"")
+                services.map { it.toEntitlementDto() }
+            }else{
+                assetDto.services.map { getUpdatedEntitlement (it.serviceNbr!!, assetId, it,assetDto.addedServices,flowResult.result!!.contracts) }
+            }
 
             if (assetOpt.isPresent) {
                 val asset = assetOpt.get()

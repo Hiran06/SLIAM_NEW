@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { BellOutlined, LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import { UserOutlined } from '@ant-design/icons';
 import {
   Avatar,
   Button,
@@ -11,7 +11,7 @@ import {
   MenuProps,
   Row,
 } from 'antd';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet } from 'react-router-dom';
 
 import { UserRole } from '../../../auth/AuthProvider';
 import PersistLogin from '../../../auth/PersistLogin';
@@ -29,7 +29,7 @@ const MenuItemGroup = Menu.ItemGroup;
 const { Header, Content } = Layout;
 
 const DashboardNCRClient: React.FC = () => {
-  const location = useLocation();
+  const { location } = window;
   const { singleClient } = useClient();
   const logout = useLogout();
 

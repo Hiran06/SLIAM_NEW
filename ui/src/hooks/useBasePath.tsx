@@ -1,7 +1,7 @@
-import { useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 const useBasePath = () => {
-  const location = useLocation();
+  const { location } = window;
   const params = useParams<Record<string, string>>();
 
   // TODO: come back to this when investor/originator is refactored

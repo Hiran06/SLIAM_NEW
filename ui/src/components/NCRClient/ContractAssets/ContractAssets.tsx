@@ -1,12 +1,8 @@
 import React from 'react';
 
-import { Card, Tabs, TabsProps } from 'antd';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Card } from 'antd';
 
 import ContractAssetsTable from './ContractAssetsTable';
-import { useClient } from '../../../Context/ClientContextProvider';
-import AssetMap from '../../AssetMap/AssetMap';
-import NCRAssetTable from '../../NCR/NCRAssetTable/NCRAssetTable';
 
 interface ContractAssetsProps {
   assetData?: any;
@@ -17,7 +13,7 @@ const ContractAssets: React.FC<ContractAssetsProps> = ({
   assetData,
   isCustomer,
 }) => {
-  const location = useLocation();
+  const { location } = window;
   const lastSegment = location.pathname.split('/')[3];
 
   return (

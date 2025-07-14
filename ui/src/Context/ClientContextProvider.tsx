@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 
 import useAxiosPrivate from '../hooks/useAxiosPrivate';
 import { CustomerType } from '../models/CustomerType';
@@ -8,8 +8,10 @@ import { CustomerType } from '../models/CustomerType';
 export type ClientContextType = {
   singleClient?: CustomerType | undefined;
   setSingleClient: (value: CustomerType | undefined) => void;
-  redirect: () => void;
-  getClientById: (value: any) => void;
+  redirectHome: () => void;
+  refetch: () => void;
+  setId: React.Dispatch<React.SetStateAction<string | null>>;
+  id: string | null;
 };
 
 export const ClientContext = createContext<ClientContextType | undefined>(
@@ -17,42 +19,40 @@ export const ClientContext = createContext<ClientContextType | undefined>(
 );
 
 export const ClientProvider = ({ children }: any) => {
-  const navigate = useNavigate();
-  const id = sessionStorage.getItem('customer');
+  const [id, setId] = useState<string | null>(null);
+
   const [singleClient, setSingleClient] = useState<CustomerType>();
-  const location = useLocation();
   const token = sessionStorage.getItem('accessToken');
 
   const axiosPrivate = useAxiosPrivate();
 
-  const getClientById = async (value: any) => {
-    axiosPrivate({
-      method: 'GET',
-      url: `/customers/${id}`,
-    })
-      .then((response) => {
-        setSingleClient(response.data);
-      })
-      .catch((error) => {
-        console.log(error);
-      });
-  };
-
-  const redirect = () => {
-    navigate('/');
-  };
+  const { data: singleClientResponse, refetch } = useQuery({
+    queryKey: ['getClientById', id],
+    queryFn: () => axiosPrivate.get(`/customers/${id}`),
+    enabled: !!id && !!token,
+  });
 
   useEffect(() => {
-    if (location.pathname !== '/ncr' && token !== null) {
-      getClientById(id!);
+    if (singleClientResponse) {
+      setSingleClient(singleClientResponse.data);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [singleClientResponse]);
+
+  const redirectHome = () => {
+    window.location.assign('/');
+  };
 
   return (
     <ClientContext.Provider
       // eslint-disable-next-line react/jsx-no-constructed-context-values
-      value={{ singleClient, setSingleClient, redirect, getClientById }}
+      value={{
+        singleClient,
+        setSingleClient,
+        redirectHome,
+        refetch,
+        setId,
+        id,
+      }}
     >
       {children}
     </ClientContext.Provider>

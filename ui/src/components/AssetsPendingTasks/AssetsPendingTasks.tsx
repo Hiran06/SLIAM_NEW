@@ -17,16 +17,12 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useLocation, useNavigate } from 'react-router-dom';
 
 import AssetService from '../../APIServices/AssetService';
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
-import { AssetType } from '../../models/AssetType';
 import { CustomerType } from '../../models/CustomerType';
 import { ServiceType } from '../../models/ServiceType';
 import { SiteType } from '../../models/SiteType';
-import Loader from '../Loader/Loader';
-import AssetTable from '../NCR/NCRAssetTable/NCRAssetTable';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -60,7 +56,6 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetId }) => {
   const [api, contextHolder] = notification.useNotification();
   const [approvalLoading, setApprovalLoading] = useState(false);
   const [rejectLoading, setRejectLoading] = useState(false);
-  const location = useLocation();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
