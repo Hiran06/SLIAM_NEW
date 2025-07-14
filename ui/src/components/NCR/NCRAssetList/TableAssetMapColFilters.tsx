@@ -86,6 +86,7 @@ const TableAssetMapColFilters = (
         </Checkbox>
       )} */}
       <Input
+        type="text"
         placeholder={`Search ${title}`}
         className="my-1 flex"
         allowClear

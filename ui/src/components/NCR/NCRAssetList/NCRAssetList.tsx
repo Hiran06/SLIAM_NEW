@@ -204,7 +204,7 @@ const NCRAssetList = () => {
       ),
       key: `serialNbr`,
       dataIndex: `serialNbr`,
-      width: 180,
+      width: 150,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -232,7 +232,7 @@ const NCRAssetList = () => {
       ),
       key: `serviceTag`,
       dataIndex: `serviceTag`,
-      width: 180,
+      width: 150,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -255,7 +255,7 @@ const NCRAssetList = () => {
       ),
       key: `productId`,
       dataIndex: `productId`,
-      width: 200,
+      width: 170,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -282,6 +282,7 @@ const NCRAssetList = () => {
       ),
       key: `installedTs`,
       dataIndex: `installedTs`,
+      width: 140,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -296,6 +297,7 @@ const NCRAssetList = () => {
       key: `entitlement`,
       dataIndex: `entitlement`,
       align: 'center',
+      width: 95,
       render: (text, record) => {
         return (
           <>
