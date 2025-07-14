@@ -77,9 +77,9 @@ dependencies {
     implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.7"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa:$spring_boot_version"
     implementation "org.springframework.boot:spring-boot-starter-actuator:$spring_boot_version"
-    implementation "com.fasterxml.jackson.core:jackson-core:2.12.1"
-    implementation "com.fasterxml.jackson.core:jackson-databind:2.12.1"
-    implementation "com.fasterxml.jackson.core:jackson-annotations:2.12.1"
+    implementation "com.fasterxml.jackson.core:jackson-core:$jackson_core_version"
+    implementation "com.fasterxml.jackson.core:jackson-databind:$jackson_core_version"
+    implementation "com.fasterxml.jackson.core:jackson-annotations:$jackson_core_version"
     //implementation "io.springfox:springfox-swagger2:3.0.0"
     //implementation "io.springfox:springfox-swagger-ui:3.0.0"
     implementation 'org.apache.commons:commons-csv:1.9.0'
@@ -108,9 +108,9 @@ dependencies {
     integrationTestCompile "io.rest-assured:json-path:$restassured_version"
     integrationTestCompile "io.rest-assured:xml-path:$restassured_version"
     integrationTestCompile "junit:junit:4.13.2"
-    integrationTestCompile "com.fasterxml.jackson.core:jackson-core:2.12.1"
-    integrationTestCompile "com.fasterxml.jackson.core:jackson-databind:2.12.1"
-    integrationTestCompile "com.fasterxml.jackson.core:jackson-annotations:2.12.1"
+    integrationTestCompile "com.fasterxml.jackson.core:jackson-core:$jackson_core_version"
+    integrationTestCompile "com.fasterxml.jackson.core:jackson-databind:$jackson_core_version"
+    integrationTestCompile "com.fasterxml.jackson.core:jackson-annotations:$jackson_core_version"
     integrationTestCompile "com.fasterxml.jackson.module:jackson-module-kotlin:2.9.7"
     integrationTestCompile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.7"
     //integrationTestCompile "com.github.doyaaaaaken:kotlin-csv-jvm:0.7.0"
@@ -135,10 +135,10 @@ configurations
         {
             all {
                 resolutionStrategy {
-                    force 'com.fasterxml.jackson:jackson-bom:2.12.1'
-                    force 'com.fasterxml.jackson.core:jackson-core:2.12.1'
-                    force 'com.fasterxml.jackson.core:jackson-databind:2.12.1'
-                    force 'com.fasterxml.jackson.core:jackson-annotations:2.12.1'
+                    force 'com.fasterxml.jackson:jackson-bom:2.15.0'
+                    force 'com.fasterxml.jackson.core:jackson-core:2.15.0'
+                    force 'com.fasterxml.jackson.core:jackson-databind:2.15.0'
+                    force 'com.fasterxml.jackson.core:jackson-annotations:2.15.0'
                 }
             }
     }

@@ -47,6 +47,7 @@ buildscript { //properties that you need to build the project
         //springboot
         spring_boot_version = constants.getProperty("springBootVersion")
         spring_boot_gradle_plugin_version = constants.getProperty("springBootGradlePluginVersion")
+        jackson_core_version = constants.getProperty("jacksonCoreVersion")
 
         // Accounts and CI
         accounts_release_version = '1.0.2'
