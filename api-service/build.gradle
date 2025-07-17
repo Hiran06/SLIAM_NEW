@@ -70,8 +70,11 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-cache:$spring_boot_version"
 
     implementation "org.springframework.boot:spring-boot-starter-web"
+    implementation "org.springframework:spring-web:5.3.34"
     implementation 'org.apache.tomcat.embed:tomcat-embed-core:9.0.107'
     implementation "org.springframework.boot:spring-boot-starter-security"
+    implementation "org.springframework.security:spring-security-core:5.7.12"
+    implementation "org.springframework.security:spring-security-web:5.7.13"
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
     implementation "com.fasterxml.jackson.module:jackson-module-kotlin:2.9.7"
     implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.7"
@@ -117,6 +120,8 @@ dependencies {
     //integrationTestCompile "io.springfox:springfox-swagger2:3.0.0"
     integrationTestCompile "org.springframework.boot:spring-boot-starter-actuator"
     integrationTestCompile "org.springframework.boot:spring-boot-starter-security"
+    integrationTestCompile "org.springframework.security:spring-security-core:5.7.12"
+    integrationTestCompile "org.springframework.security:spring-security-web:5.7.13"
     //integrationTestCompile 'joda-time:joda-time:2.3'
     //implementation 'org.hibernate:hibernate-core:5.6.0.Final'
     //implementation("org.apache.commons:commons-lang3:3.0")
