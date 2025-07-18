@@ -56,18 +56,18 @@ corda-rpc:
   notary:
     host: localhost
     port: 10003
-    username: corda
-    password: test
+    username: ${CORDA_RPC_USERNAME}
+    password: ${CORDA_RPC_PASSWORD}
   ncr:
     host: localhost
     port: 10006
-    username: corda
-    password: test
+    username: ${CORDA_RPC_USERNAME}
+    password: ${CORDA_RPC_PASSWORD}
   customer:
     host: localhost
     port: 10009
-    username: corda
-    password: test
+    username: ${CORDA_RPC_USERNAME}
+    password: ${CORDA_RPC_PASSWORD}
 
 management:
   health:
@@ -88,7 +88,7 @@ management:
     enabled: false
 
 uploads-dir: ./csv-files/
-validate-address-apikey: AIzaSyBSzVn91cuiBRLLwKFsattgSlJ3mmPd0Pw
+validate-address-apikey: ${GOOGLE_MAPS_API_KEY}
 valid-address-radius: 0.3
 asset-flow-batch-count: 100
 asset-geo-tag-batch-size: 100
@@ -116,8 +116,8 @@ spring:
   datasource:
     driverClassName: org.postgresql.Driver
     url: jdbc:postgresql://localhost:5432/postgres
-    username: ncr
-    password: test
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     hikari:
       minimum-idle: 3
       idle-timeout: 10000
