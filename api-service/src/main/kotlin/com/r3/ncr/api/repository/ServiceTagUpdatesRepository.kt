@@ -1,0 +1,18 @@
+package com.r3.ncr.api.repository
+
+import com.r3.ncr.api.model.ServiceTagUpdates
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Query
+import org.springframework.stereotype.Repository
+import javax.persistence.Tuple
+
+@Repository
+interface ServiceTagUpdatesRepository : JpaRepository<ServiceTagUpdates, String?> {
+
+    fun findByAssetIdAndStatus(assetId: String, status: ServiceTagUpdates.ServiceTagUpdateStatus): ServiceTagUpdates?
+
+    @Query(value = """SELECT a.product_id, a.serial_nbr, a.item_instance, a.prev_customer_nbr, a.customer_id, a.prev_site_nbr, a.site_id, a.software_key_id, st.new_service_tag from service_tag_updates st JOIN assets a on a.ID = st.ASSET_ID 
+        where st.status = :status""", nativeQuery = true)
+    fun findRecordsInPendingSync(status: String): List<Tuple>
+
+}

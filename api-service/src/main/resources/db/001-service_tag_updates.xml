@@ -1,0 +1,38 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="PRIYANKA KHEMKA" id="service_tag_updates-1">
+        <createTable tableName="SERVICE_TAG_UPDATES">
+            <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+
+            <column name="ASSET_ID" type="VARCHAR2(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="OLD_SERVICE_TAG" type="VARCHAR2(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="NEW_SERVICE_TAG" type="VARCHAR2(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UPDATE_REQUEST_TIME_STAMP" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UPDATE_COMPLETE_TIME_STAMP" type="TIMESTAMP">
+            </column>
+            <column name="STATUS" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UPDATE_REQUESTED_BY" type="VARCHAR2(36)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="UPDATE_COMPLETED_BY" type="VARCHAR2(36)">
+            </column>
+            <column name="NOTE" type="VARCHAR2(80)" />
+            <column name="OVERWRITTEN_BY" type="VARCHAR2(36)" />
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

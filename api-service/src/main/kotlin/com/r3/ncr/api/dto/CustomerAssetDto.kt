@@ -3,7 +3,7 @@ package com.r3.ncr.api.dto
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonInclude.Include
 import com.r3.ncr.api.model.Asset
-import net.corda.core.serialization.CordaSerializable
+import com.r3.ncr.api.model.ServiceTagUpdates
 import java.time.format.DateTimeFormatter
 
 @JsonInclude(Include.NON_NULL)
@@ -20,7 +20,7 @@ data class CustomerAssetDto(
     val installedTs: String? = null,
     val serviceTag: String? = null,
     val customerNbr: String? = null,
-    val serviceTagUpdateStatus: ServiceTagUpdateStatus? = null,
+    val serviceTagUpdateStatus: ServiceTagUpdates.ServiceTagUpdateStatus? = null,
     val entitlement: Boolean = false
 )
 
@@ -39,13 +39,4 @@ fun Asset.toCustomerAssetDto() = CustomerAssetDto(
     customerNbr = customer?.customerNbr ?: "",
     entitlement = if (entitlements.isNotEmpty()) true else false
 )
-
-
-@CordaSerializable
-enum class ServiceTagUpdateStatus {
-    PendingSync,
-    RecentlyUpdated,
-    Overwritten,
-    Completed
-}
 

@@ -3,9 +3,13 @@ package com.r3.ncr.api.service
 import com.r3.ncr.api.client.dto.*
 import com.r3.ncr.api.csv.CustomerAssetCSVHeader
 import com.r3.ncr.api.dto.*
+import com.r3.ncr.api.enums.ServiceTagUpdateRequestType
+import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.isNullOrEmpty
+import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.AssetClassServiceMap
+import com.r3.ncr.api.model.ServiceTagUpdates
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
@@ -62,6 +66,10 @@ interface AssetService {
     fun listCustomerAssets(paramMap: Map<String, String>, pageable: Pageable): Page<Asset>
 
     fun exportCustomerAssets(paramMap: MutableMap<String, String>, sort: Sort): String
+
+    fun validateServiceTag(assetId: String, customerNbr: String, updatedServiceTag: String): ServiceTagValidateResponseDto
+
+    fun updateServiceTag(serviceTagUpdateRequestType: ServiceTagUpdateRequestType, assetId: String, newServiceTagValue: String, note: String?, loggedInUser: String, customerNbr: String)
 }
 
 data class LocationUpdateData(
@@ -85,7 +93,8 @@ open class AssetServiceImpl(
     private val ncrRpcConnection: CordaRPCConnection,
     private val customerRpcConnection: CordaRPCConnection,
     private val suggestedEntitlementRepository: SuggestedEntitlementRepository,
-    private val assetServicesRawRepository: AssetServicesRawRepository
+    private val assetServicesRawRepository: AssetServicesRawRepository,
+    private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository
 ) : AssetService {
 
     companion object {
@@ -543,6 +552,86 @@ open class AssetServiceImpl(
 
     }
 
+    override fun validateServiceTag(assetId: String, customerNbr: String, updatedServiceTag: String): ServiceTagValidateResponseDto {
+        var responseMessage = ""
+        val alreadyExistingUpdateRequest = serviceTagUpdatesRepository.findByAssetIdAndStatus(assetId, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+        if(alreadyExistingUpdateRequest != null) {
+            responseMessage = "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
+            return ServiceTagValidateResponseDto(ServiceTagUpdateRequestType.EXISTING_SERVICE_TAG_REQUEST, responseMessage)
+        } else {
+            val existingRecordsWithSameValue = assetRepository.findExistingAssetsWithServiceTagForCustomer(updatedServiceTag, customerNbr)
+            if (existingRecordsWithSameValue.isNotEmpty()) {
+                responseMessage = "Service Tag already in use by ${existingRecordsWithSameValue.joinToString(",") { it.serialNbr.toString() }}"
+                return ServiceTagValidateResponseDto(ServiceTagUpdateRequestType.DUPLICATE_SERVICE_TAG_UPDATE_REQUEST, responseMessage)
+            } else {
+                logger.debug("Updated value $updatedServiceTag does not exist in the system")
+                responseMessage = updatedServiceTag.validate(fieldName = "serviceTag", maxLen = 30).message
+                if (responseMessage.isNotBlank())
+                    throw RecordValidationFailedException(responseMessage)
+                else
+                    return ServiceTagValidateResponseDto(ServiceTagUpdateRequestType.NEW_REQUEST, "VALIDATED")
+            }
+        }
+    }
+
+    override fun updateServiceTag(
+        serviceTagUpdateRequestType: ServiceTagUpdateRequestType,
+        assetId: String,
+        newServiceTagValue: String,
+        note: String?,
+        loggedInUser: String,
+        customerNbr: String
+    ) {
+        val asset = assetRepository.findById(assetId).get()
+        val newServiceTagUpdate = ServiceTagUpdates(
+            id = UUID.randomUUID().toString(),
+            assetId = assetId,
+            oldServiceTag = asset.serviceTag?: "NULL",
+            newServiceTag = if(newServiceTagValue == "") "NULL" else newServiceTagValue,
+            updateRequestTimestamp = LocalDateTime.now(),
+            updateCompleteTimestamp = null,
+            status = ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync,
+            updateRequestedBy = loggedInUser,
+            updateCompletedBy = null,
+            note = note,
+            overwrittenBy = null,
+        )
+        if(serviceTagUpdateRequestType == ServiceTagUpdateRequestType.EXISTING_SERVICE_TAG_REQUEST) {
+            val existingServiceTagUpdates = serviceTagUpdatesRepository.findByAssetIdAndStatus(assetId, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+            if(existingServiceTagUpdates != null) {
+                existingServiceTagUpdates.status = ServiceTagUpdates.ServiceTagUpdateStatus.Overwritten
+                existingServiceTagUpdates.updateCompletedBy = loggedInUser
+                existingServiceTagUpdates.updateCompleteTimestamp = LocalDateTime.now()
+                existingServiceTagUpdates.overwrittenBy = newServiceTagUpdate.id
+                serviceTagUpdatesRepository.save(existingServiceTagUpdates)
+            }
+        } else if(serviceTagUpdateRequestType == ServiceTagUpdateRequestType.DUPLICATE_SERVICE_TAG_UPDATE_REQUEST) {
+            val existingRecordsWithSameValue = assetRepository.findExistingAssetsWithServiceTagForCustomer(newServiceTagValue, customerNbr)
+            if(existingRecordsWithSameValue.isNotEmpty()) {
+                val serviceTagListForExistingAssets = mutableListOf<ServiceTagUpdates>()
+                for(existingRecord in existingRecordsWithSameValue) {
+                    val serviceTagForExistingAsset = ServiceTagUpdates(
+                        id = UUID.randomUUID().toString(),
+                        assetId = existingRecord.id,
+                        oldServiceTag = existingRecord.serviceTag?: "NULL",
+                        newServiceTag = "NULL",
+                        updateRequestTimestamp = LocalDateTime.now(),
+                        updateCompleteTimestamp = null,
+                        status = ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync,
+                        updateRequestedBy = loggedInUser,
+                        updateCompletedBy = null,
+                        note = note,
+                        overwrittenBy = null
+                    )
+                    serviceTagListForExistingAssets.add(serviceTagForExistingAsset)
+                }
+                serviceTagUpdatesRepository.saveAll(serviceTagListForExistingAssets)
+            }
+        }
+        //save new request entry
+        serviceTagUpdatesRepository.save(newServiceTagUpdate)
+    }
+
     private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
         val flow: FlowHandle<FlowResult<ContractState?>> = ncrRpcConnection.proxy.startFlowDynamic(
             ContractQueryFlows.GetContractByContractNbrAndModifier::class.java, contractNbr, contractModifier
@@ -566,7 +655,8 @@ class StubAssetService(
     private val assetRepository: AssetRepository,
     private val siteRepository: SiteRepository,
     private val contractRepository: ContractRepository,
-    private val assetClassServiceMapRepository: AssetClassServiceMapRepository
+    private val assetClassServiceMapRepository: AssetClassServiceMapRepository,
+    private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository
 ) : AssetService {
 
     companion object {
@@ -895,5 +985,85 @@ class StubAssetService(
         val mapList =  assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap), sort)
         return CSVBuilder.convertToCSV(CustomerAssetCSVHeader::class.java, mapList.map { it.toCustomerAssetDto() }, CustomerAssetDto::class.java)
 
+    }
+
+    override fun validateServiceTag(assetId: String, customerNbr: String, updatedServiceTag: String): ServiceTagValidateResponseDto {
+        var responseMessage: String
+        val alreadyExistingUpdateRequest = serviceTagUpdatesRepository.findByAssetIdAndStatus(assetId, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+        if(alreadyExistingUpdateRequest != null) {
+            responseMessage = "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
+            return ServiceTagValidateResponseDto(ServiceTagUpdateRequestType.EXISTING_SERVICE_TAG_REQUEST, responseMessage)
+        } else {
+            val existingRecordsWithSameValue = assetRepository.findExistingAssetsWithServiceTagForCustomer(updatedServiceTag, customerNbr)
+            if (existingRecordsWithSameValue.isNotEmpty()) {
+                responseMessage = "Service Tag already in use by ${existingRecordsWithSameValue.joinToString(",") { it.serialNbr.toString() }}"
+                return ServiceTagValidateResponseDto(ServiceTagUpdateRequestType.DUPLICATE_SERVICE_TAG_UPDATE_REQUEST, responseMessage)
+            } else {
+                AssetServiceImpl.Companion.logger.debug("Updated value $updatedServiceTag does not exist in the system")
+                responseMessage = updatedServiceTag.validate(fieldName = "serviceTag", maxLen = 30).message
+                if (responseMessage.isNotBlank())
+                    throw RecordValidationFailedException(responseMessage)
+                else
+                    return ServiceTagValidateResponseDto(ServiceTagUpdateRequestType.NEW_REQUEST, "VALIDATED")
+            }
+        }
+    }
+
+    override fun updateServiceTag(
+        serviceTagUpdateRequestType: ServiceTagUpdateRequestType,
+        assetId: String,
+        newServiceTagValue: String,
+        note: String?,
+        loggedInUser: String,
+        customerNbr: String
+    ) {
+        val asset = assetRepository.findById(assetId).get()
+        val newServiceTagUpdate = ServiceTagUpdates(
+            id = UUID.randomUUID().toString(),
+            assetId = assetId,
+            oldServiceTag = asset.serviceTag?: "NULL",
+            newServiceTag = if(newServiceTagValue == "") "NULL" else newServiceTagValue,
+            updateRequestTimestamp = LocalDateTime.now(),
+            updateCompleteTimestamp = null,
+            status = ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync,
+            updateRequestedBy = loggedInUser,
+            updateCompletedBy = null,
+            note = note,
+            overwrittenBy = null,
+        )
+        if(serviceTagUpdateRequestType == ServiceTagUpdateRequestType.EXISTING_SERVICE_TAG_REQUEST) {
+            val existingServiceTagUpdates = serviceTagUpdatesRepository.findByAssetIdAndStatus(assetId, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+            if(existingServiceTagUpdates != null) {
+                existingServiceTagUpdates.status = ServiceTagUpdates.ServiceTagUpdateStatus.Overwritten
+                existingServiceTagUpdates.updateCompletedBy = loggedInUser
+                existingServiceTagUpdates.updateCompleteTimestamp = LocalDateTime.now()
+                existingServiceTagUpdates.overwrittenBy = newServiceTagUpdate.id
+                serviceTagUpdatesRepository.save(existingServiceTagUpdates)
+            }
+        } else if(serviceTagUpdateRequestType == ServiceTagUpdateRequestType.DUPLICATE_SERVICE_TAG_UPDATE_REQUEST) {
+            val existingRecordsWithSameValue = assetRepository.findExistingAssetsWithServiceTagForCustomer(newServiceTagValue, customerNbr)
+            if(existingRecordsWithSameValue.isNotEmpty()) {
+                val serviceTagListForExistingAssets = mutableListOf<ServiceTagUpdates>()
+                for(existingRecord in existingRecordsWithSameValue) {
+                    val serviceTagForExistingAsset = ServiceTagUpdates(
+                        id = UUID.randomUUID().toString(),
+                        assetId = existingRecord.id,
+                        oldServiceTag = existingRecord.serviceTag?: "NULL",
+                        newServiceTag = "NULL",
+                        updateRequestTimestamp = LocalDateTime.now(),
+                        updateCompleteTimestamp = null,
+                        status = ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync,
+                        updateRequestedBy = loggedInUser,
+                        updateCompletedBy = null,
+                        note = note,
+                        overwrittenBy = null
+                    )
+                    serviceTagListForExistingAssets.add(serviceTagForExistingAsset)
+                }
+                serviceTagUpdatesRepository.saveAll(serviceTagListForExistingAssets)
+            }
+        }
+        //save new request entry
+        serviceTagUpdatesRepository.save(newServiceTagUpdate)
     }
 }

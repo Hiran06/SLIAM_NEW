@@ -2,6 +2,7 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.CustomerIDToMCNMap
+import com.r3.ncr.api.enums.ServiceTagUpdateRequestType
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_FETCH_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_HISTORY_FETCH_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.AUTOMATION_RULE_FAILED
@@ -200,7 +201,7 @@ class AssetController(
             val customerLoginId = loggedInUserDetails.first
             paramMap["customerNbr"] = loggedInUserDetails.second ?: ""
             val headers = HttpHeaders()
-            if ((customerLoginId.equals(defaultNCRCustomerId)) || !paramMap["customerNbr"].equals("")) {
+            if ((customerLoginId == defaultNCRCustomerId) || !paramMap["customerNbr"].equals("")) {
                 val pageable: Pageable =
                     PageRequest.of(page, size, Sort.unsorted())
                 val customerAssetPage = assetService.listCustomerAssets(paramMap, pageable)
@@ -228,15 +229,16 @@ class AssetController(
     }
 
     private fun getSortObjectForCustomerAssetList(sortBy: String, sortOrder: String): Sort {
-        var sortByCol = sortBy
-        if (sortBy.equals("address"))
-            sortByCol = "site.addressLine1"
-        val siteTableColumns = arrayOf("city", "state", "siteName", "ncrSiteId")
+        val siteTableColumns = arrayOf("address", "city", "state", "siteName", "ncrSiteId")
         val customerTableColumns = arrayOf("customerNbr")
-        if (siteTableColumns.contains(sortBy))
-            sortByCol = "site." + sortBy
-        else if (customerTableColumns.contains(sortBy))
-            sortByCol = "customer." + sortBy
+        val sortByCol = if (siteTableColumns.contains(sortBy)) {
+            if (sortBy == "address") "addressLine1"
+            if(sortBy == "siteName") "name"
+            "site.$sortBy"
+        } else if (customerTableColumns.contains(sortBy))
+            "customer.$sortBy"
+        else
+            sortBy
         return if (sortOrder == SortOrder.ASCENDING.value) {
             Sort.by(sortByCol).ascending()
         } else {
@@ -290,4 +292,51 @@ class AssetController(
         return (customerLoginId to (CustomerIDToMCNMap.entries.firstOrNull { (it.emailId == customerLoginId) }?.mcn))
     }
 
+    @GetMapping("/servicetag/validate")
+    fun validateServiceTag(
+        @RequestParam assetId: String,
+        @RequestParam updatedServiceTag: String
+    ): ResponseEntity<Any?> {
+        logger.info("Validating service tag update request")
+        return try {
+            val loggedInUserDetails = getMCNForLoggedInUser()
+            val customerLoginId = loggedInUserDetails.first
+            val customerNbr = loggedInUserDetails.second ?: ""
+            val response = assetService.validateServiceTag(assetId, customerNbr, updatedServiceTag)
+            ResponseEntity(response, HttpStatus.OK)
+        } catch (e: Exception) {
+                logger.error(e.formatMessage())
+                ResponseEntity(
+                    ErrorResponse(
+                        ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                    ), HttpStatus.BAD_REQUEST
+                )
+            }
+        }
+
+
+    @PostMapping("/servicetag/update")
+    fun updateServiceTagRequest(@RequestBody serviceTagUpdate: ServiceTagUpdateDto): ResponseEntity<Any?> {
+        logger.info("Updating service tag for assetId: ${serviceTagUpdate.assetId}")
+        return try {
+            val loggedInUser = userInfoService.userInfo(SecurityContextHolder.getContext().authentication as JwtAuthenticationToken)["name"] as String
+            val customerNbr = getMCNForLoggedInUser().second ?: ""
+            val updated = assetService.updateServiceTag(
+                serviceTagUpdate.serviceTagUpdateRequestType,
+                serviceTagUpdate.assetId,
+                serviceTagUpdate.newServiceTagValue,
+                serviceTagUpdate.note,
+                loggedInUser,
+                customerNbr
+            )
+            ResponseEntity(updated, HttpStatus.OK)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
 }

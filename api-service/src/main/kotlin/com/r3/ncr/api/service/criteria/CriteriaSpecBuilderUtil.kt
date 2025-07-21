@@ -654,6 +654,7 @@ object CriteriaSpecBuilderUtil {
             if (siteTableColumns.contains(sortBy)) {
                 if(sortBy == "siteName") sortBy = "name"
                 if (sortBy == "address") sortBy = "addressLine1"
+                if(sortBy == "siteName") sortBy = "name"
                 prepareOrderByClauseForJoinTable<Asset, Site>(
                     criteriaQuery = criteriaQuery,
                     root = root,

@@ -28,7 +28,8 @@ open class CordaConfig {
         @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository,
         @Autowired entitlementRepository: EntitlementRepository,
         @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository,
-        @Autowired assetServicesRawRepository: AssetServicesRawRepository
+        @Autowired assetServicesRawRepository: AssetServicesRawRepository,
+        @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository
     ): AssetService {
         return AssetServiceImpl(
             assetRepository = assetRepository,
@@ -41,7 +42,8 @@ open class CordaConfig {
             customerRpcConnection = nodeRPCConnection.customerRpcConnection,
             entitlementRepository = entitlementRepository,
             suggestedEntitlementRepository = suggestedEntitlementRepository,
-            assetServicesRawRepository = assetServicesRawRepository
+            assetServicesRawRepository = assetServicesRawRepository,
+            serviceTagUpdatesRepository = serviceTagUpdatesRepository
         )
     }
 
@@ -114,10 +116,9 @@ open class CordaConfig {
 
     @Bean
     open fun ibAddEditBulkExporter(
-        @Autowired nodeRPCConnection: NodeRPCConnection
+        @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository
     ): IbAddEditBulkExporterImpl {
-        return IbAddEditBulkExporterImpl(
-            nodeRPCConnection.ncrRpcConnection
+        return IbAddEditBulkExporterImpl(serviceTagUpdatesRepository
         )
     }
 
