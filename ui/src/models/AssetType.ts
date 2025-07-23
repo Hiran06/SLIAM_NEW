@@ -46,4 +46,5 @@ export type AssetType = {
   scanLongitude: string;
   lastScannedTimeStamp: string;
   entitlement: boolean;
+  serviceTag?: string;
 };

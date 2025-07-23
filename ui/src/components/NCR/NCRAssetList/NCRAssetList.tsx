@@ -1,22 +1,36 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   CheckCircleFilled,
   CloseCircleFilled,
   CloseCircleOutlined,
+  FormOutlined,
 } from '@ant-design/icons';
-import { Col, Button, Table, Card, notification } from 'antd';
+import {
+  Col,
+  Button,
+  Table,
+  Card,
+  notification,
+  Form,
+  Input,
+  Modal,
+  Spin,
+} from 'antd';
 import { ColumnsType } from 'antd/es/table';
 
 import AssetMapExport from './AssetMapExport';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
+import { ServiceTagZodValidation } from './validations/ServiceTagZodValidation';
+import { useUpdateServiceTag } from '../../../hooks/mutations/asset-list/useUpdateServiceTag';
 import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
+import { useValidateServiceTag } from '../../../hooks/queries/asset-list/useValidateServiceTag';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import { AssetType } from '../../../models/AssetType';
 import './NCRAssetList.scss';
-import { NotificationType } from '../../../utils/types';
+import { NotificationType, updateServiceTagType } from '../../../utils/types';
 import TableCustomSorter from '../../comman/TableCustomSorter';
 import Loader from '../../Loader/Loader';
 
@@ -39,6 +53,7 @@ const NCRAssetList = () => {
     api[type]({
       message: title,
       description,
+      duration: 20,
     });
   };
   const {
@@ -56,13 +71,32 @@ const NCRAssetList = () => {
 
   const user = JSON.parse(localStorage.getItem('user') as string);
 
-  const { data: customerAssets, isPending } = useGetAllAssets(
-    page,
-    pageSize,
-    multipleFilters,
-    sortBy,
-    sortOrder
+  const [serviceTagUpdate, setServiceTagUpdate] = useState<{
+    assetId: string;
+    serviceTag: string;
+  } | null>(null);
+
+  const [updateServiceTagPayload, setUpdateServiceTagPayload] =
+    useState<updateServiceTagType | null>(null);
+
+  const [serviceTagError, setServiceTagError] = useState('');
+
+  const {
+    data: customerAssets,
+    isPending,
+    refetch,
+  } = useGetAllAssets(page, pageSize, multipleFilters, sortBy, sortOrder);
+
+  const {
+    data: serviceTagValidation,
+    refetch: serviceTagValidationRefetch,
+    isFetching: serviceTagValidateFetch,
+  } = useValidateServiceTag(
+    serviceTagUpdate?.assetId || '',
+    serviceTagUpdate?.serviceTag || ''
   );
+
+  const updateServiceTagMutation = useUpdateServiceTag();
 
   const tableRefresh = () => {
     setPage(0);
@@ -95,6 +129,96 @@ const NCRAssetList = () => {
     }
     if (multipleFilters === null) {
       tableRefresh();
+    }
+  };
+
+  const handleServiceTageEdit = (record: AssetType) => {
+    setServiceTagUpdate(null);
+    setServiceTagUpdate({
+      assetId: record.assetId,
+      serviceTag: record.serviceTag || '',
+    });
+  };
+
+  const handleOkServiceTag = async () => {
+    const zodValidationResponse = await ServiceTagZodValidation.safeParseAsync(
+      serviceTagUpdate
+    );
+
+    if (!zodValidationResponse.success) {
+      const errorMessage = JSON.parse(zodValidationResponse.error.message);
+      setServiceTagError(errorMessage[0].message);
+      return;
+    }
+
+    serviceTagValidationRefetch();
+  };
+
+  useEffect(() => {
+    if (!serviceTagValidateFetch) {
+      if (serviceTagValidation?.serviceTagUpdateRequestType) {
+        openNotificationWithIcon(
+          'info',
+          'Service Tag Input Validation',
+          serviceTagValidation.message
+        );
+        setUpdateServiceTagPayload({
+          assetId: serviceTagUpdate?.assetId || '',
+          newServiceTagValue: serviceTagUpdate?.serviceTag || '',
+          serviceTagUpdateRequestType:
+            serviceTagValidation.serviceTagUpdateRequestType,
+          note: '',
+        });
+      }
+    }
+  }, [serviceTagValidateFetch]);
+
+  const handleCancelServiceTag = () => {
+    setServiceTagUpdate(null);
+    setServiceTagError('');
+  };
+
+  const handleServiceTagValueChange = (value: string) => {
+    if (serviceTagUpdate) {
+      setServiceTagUpdate((prev) =>
+        prev ? { ...prev, serviceTag: value } : null
+      );
+    }
+  };
+
+  const handleUpdateServiceTag = async () => {
+    if (!updateServiceTagPayload) {
+      return;
+    }
+    setUpdateServiceTagPayload((prev) => {
+      if (prev === null) return prev;
+      return {
+        ...prev,
+        note: '',
+      };
+    });
+    if (serviceTagValidation?.serviceTagUpdateRequestType) {
+      const updateResponse = await updateServiceTagMutation.mutateAsync(
+        updateServiceTagPayload
+      );
+      if (updateResponse.status === 200) {
+        openNotificationWithIcon(
+          'success',
+          'Service Tag Update',
+          'Service Tag updated successfully.'
+        );
+        setServiceTagUpdate(null);
+        setServiceTagError('');
+        refetch();
+        setUpdateServiceTagPayload(null);
+        tableRefresh();
+      } else {
+        openNotificationWithIcon(
+          'error',
+          'Service Tag Update',
+          'Failed to update Service Tag.'
+        );
+      }
     }
   };
 
@@ -241,6 +365,22 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (_, record: AssetType) => {
+        return record.serviceTag &&
+          record.assetId !== serviceTagUpdate?.assetId ? (
+          <div className="flex items-center gap-2 group">
+            <span className="text-sm self-center w-3/4">
+              {record.serviceTag}
+            </span>
+            <FormOutlined
+              onClick={() => handleServiceTageEdit(record)}
+              className="self-center text-ncr-brand-dark-teal text-base font-extrabold hidden group-hover:inline"
+            />
+          </div>
+        ) : (
+          <span className="text-sm self-center w-3/4">{record.serviceTag}</span>
+        );
+      },
     },
     {
       title: (
@@ -405,6 +545,63 @@ const NCRAssetList = () => {
           </p>
         </Card>
       </Col>
+      <Modal
+        key={serviceTagUpdate?.assetId}
+        title={<span className="text-base">Serivice Tag Update</span>}
+        open={serviceTagUpdate !== null}
+        onOk={() =>
+          serviceTagValidation?.serviceTagUpdateRequestType
+            ? handleUpdateServiceTag()
+            : handleOkServiceTag()
+        }
+        okText={
+          serviceTagValidation?.serviceTagUpdateRequestType
+            ? 'Confirm Update'
+            : 'Proceed'
+        }
+        onCancel={() => handleCancelServiceTag()}
+        closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
+      >
+        <div className="mt-4 ml-1 mb-20">
+          <Form.Item style={{ margin: '-5px' }}>
+            <label htmlFor="service-tag">Service Tag</label>
+            <Input
+              id="service-tag"
+              defaultValue={serviceTagUpdate?.serviceTag}
+              autoFocus
+              className="mt-3 w-full"
+              onChange={(e) => handleServiceTagValueChange(e.target.value)}
+              status={serviceTagError ? 'error' : ''}
+            />
+            {serviceTagError && (
+              <span className="text-red-500 text-sm">{serviceTagError}</span>
+            )}
+            {serviceTagValidateFetch && (
+              <div className="flex gap-2 text-ncr-brand-dark-teal">
+                <Spin /> Validating Input...
+              </div>
+            )}
+          </Form.Item>
+          {/* {serviceTagValidation && (
+            <div className="mt-4">
+              <span className="text-ncr-brand-dark-teal">
+                <CheckCircleFilled className="text-lg" />{' '}
+                {serviceTagValidation.message}
+              </span>
+            </div>
+          )} */}
+          {serviceTagValidation?.serviceTagUpdateRequestType && (
+            <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
+              <label htmlFor="service-tag-note">Note:</label>
+              <Input.TextArea
+                rows={4}
+                id="service-tag-note"
+                className="mt-3 w-full"
+              />
+            </Form.Item>
+          )}
+        </div>
+      </Modal>
     </>
   );
 };
