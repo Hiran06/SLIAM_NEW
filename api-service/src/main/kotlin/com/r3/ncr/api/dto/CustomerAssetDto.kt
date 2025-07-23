@@ -24,7 +24,7 @@ data class CustomerAssetDto(
     val entitlement: Boolean = false
 )
 
-fun Asset.toCustomerAssetDto() = CustomerAssetDto(
+fun Asset.toCustomerAssetDto(serviceTagUpdates: List<ServiceTagUpdates>) = CustomerAssetDto(
     assetId = id ?: "",
     addressLine1 = site?.addressLine1 ?: "",
     addressLine2 = site?.addressLine2 ?: "",
@@ -35,7 +35,7 @@ fun Asset.toCustomerAssetDto() = CustomerAssetDto(
     serialNbr = serialNbr ?: "",
     productId = productId ?: "",
     installedTs = if(installedTs != null) installedTs.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) else "",
-    serviceTag = serviceTag ?: "",
+    serviceTag = serviceTagUpdates.firstOrNull{it.assetId == id}?.newServiceTag ?: serviceTag,
     customerNbr = customer?.customerNbr ?: "",
     entitlement = if (entitlements.isNotEmpty()) true else false
 )

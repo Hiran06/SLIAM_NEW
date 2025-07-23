@@ -63,13 +63,15 @@ interface AssetService {
 
     fun refreshContractAssetAndServices(contractId: String, itemInstances: Set<String>, updatedBy: String)
 
-    fun listCustomerAssets(paramMap: Map<String, String>, pageable: Pageable): Page<Asset>
+    fun listCustomerAssets(paramMap: MutableMap<String, String>, pageable: Pageable): Page<Asset>
 
     fun exportCustomerAssets(paramMap: MutableMap<String, String>, sort: Sort): String
 
     fun validateServiceTag(assetId: String, customerNbr: String, updatedServiceTag: String): ServiceTagValidateResponseDto
 
     fun updateServiceTag(serviceTagUpdateRequestType: ServiceTagUpdateRequestType, assetId: String, newServiceTagValue: String, note: String?, loggedInUser: String, customerNbr: String)
+
+    fun findServiceTagUpdatesForAssets(assetIds: List<String>, status: ServiceTagUpdates.ServiceTagUpdateStatus): List<ServiceTagUpdates>
 }
 
 data class LocationUpdateData(
@@ -537,23 +539,37 @@ open class AssetServiceImpl(
     }
 
     override fun listCustomerAssets(
-        paramMap: Map<String, String>,
+        paramMap: MutableMap<String, String>,
         pageable: Pageable
     ): Page<Asset> {
-        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap), pageable)
+        var assetIdList=emptyList<String>()
+        if(paramMap["serviceTag"] != null) {
+            val serviceTagUpdateRequestList = serviceTagUpdatesRepository.findByNewServiceTagLikeAndStatus("%${paramMap["serviceTag"]}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+            if(serviceTagUpdateRequestList.isNotEmpty()) {
+                assetIdList = serviceTagUpdateRequestList.map { it?.assetId ?: ""}
+            }
+        }
+        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
     }
 
     override fun exportCustomerAssets(
         paramMap: MutableMap<String, String>,
         sort: Sort
     ): String {
-        val mapList =  assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap), sort)
-        return CSVBuilder.convertToCSV(CustomerAssetCSVHeader::class.java, mapList.map { it.toCustomerAssetDto() }, CustomerAssetDto::class.java)
-
+        var assetIdList=emptyList<String>()
+        if(paramMap["serviceTag"] != null) {
+            val serviceTagUpdateRequestList = serviceTagUpdatesRepository.findByNewServiceTagLikeAndStatus("%${paramMap["serviceTag"]}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+            if(serviceTagUpdateRequestList.isNotEmpty()) {
+                assetIdList = serviceTagUpdateRequestList.map { it?.assetId ?: ""}
+            }
+        }
+        val mapList =  assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), sort)
+        val serviceTagUpdates = findServiceTagUpdatesForAssets(mapList.mapNotNull { it.id }, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+        return CSVBuilder.convertToCSV(CustomerAssetCSVHeader::class.java, mapList.map { it.toCustomerAssetDto(serviceTagUpdates) }, CustomerAssetDto::class.java)
     }
 
     override fun validateServiceTag(assetId: String, customerNbr: String, updatedServiceTag: String): ServiceTagValidateResponseDto {
-        var responseMessage = ""
+        var responseMessage: String
         val alreadyExistingUpdateRequest = serviceTagUpdatesRepository.findByAssetIdAndStatus(assetId, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
         if(alreadyExistingUpdateRequest != null) {
             responseMessage = "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
@@ -630,6 +646,13 @@ open class AssetServiceImpl(
         }
         //save new request entry
         serviceTagUpdatesRepository.save(newServiceTagUpdate)
+    }
+
+    override fun findServiceTagUpdatesForAssets(
+        assetIds: List<String>,
+        status: ServiceTagUpdates.ServiceTagUpdateStatus
+    ): List<ServiceTagUpdates> {
+        return serviceTagUpdatesRepository.findByAssetIdInAndStatus(assetIds, status)
     }
 
     private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
@@ -972,19 +995,33 @@ class StubAssetService(
     }
 
     override fun listCustomerAssets(
-        paramMap: Map<String, String>,
+        paramMap: MutableMap<String, String>,
         pageable: Pageable
     ): Page<Asset> {
-        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap), pageable)
+        var assetIdList=emptyList<String>()
+        if(paramMap["serviceTag"] != null) {
+            val serviceTagUpdateRequestList = serviceTagUpdatesRepository.findByNewServiceTagLikeAndStatus("%${paramMap["serviceTag"]}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+            if(serviceTagUpdateRequestList.isNotEmpty()) {
+                assetIdList = serviceTagUpdateRequestList.map { it?.assetId ?: ""}
+            }
+        }
+        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
     }
 
     override fun exportCustomerAssets(
         paramMap: MutableMap<String, String>,
         sort: Sort
     ): String {
-        val mapList =  assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap), sort)
-        return CSVBuilder.convertToCSV(CustomerAssetCSVHeader::class.java, mapList.map { it.toCustomerAssetDto() }, CustomerAssetDto::class.java)
-
+        var assetIdList=emptyList<String>()
+        if(paramMap["serviceTag"] != null) {
+            val serviceTagUpdateRequestList = serviceTagUpdatesRepository.findByNewServiceTagLikeAndStatus("%${paramMap["serviceTag"]}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+            if(serviceTagUpdateRequestList.isNotEmpty()) {
+                assetIdList = serviceTagUpdateRequestList.map { it?.assetId ?: ""}
+            }
+        }
+        val mapList =  assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), sort)
+        val serviceTagUpdates = findServiceTagUpdatesForAssets(mapList.mapNotNull { it.id }, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+        return CSVBuilder.convertToCSV(CustomerAssetCSVHeader::class.java, mapList.map { it.toCustomerAssetDto(serviceTagUpdates) }, CustomerAssetDto::class.java)
     }
 
     override fun validateServiceTag(assetId: String, customerNbr: String, updatedServiceTag: String): ServiceTagValidateResponseDto {
@@ -1065,5 +1102,12 @@ class StubAssetService(
         }
         //save new request entry
         serviceTagUpdatesRepository.save(newServiceTagUpdate)
+    }
+
+    override fun findServiceTagUpdatesForAssets(
+        assetIds: List<String>,
+        status: ServiceTagUpdates.ServiceTagUpdateStatus
+    ): List<ServiceTagUpdates> {
+        return serviceTagUpdatesRepository.findByAssetIdInAndStatus(assetIds, status)
     }
 }

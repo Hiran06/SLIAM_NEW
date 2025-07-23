@@ -15,4 +15,8 @@ interface ServiceTagUpdatesRepository : JpaRepository<ServiceTagUpdates, String?
         where st.status = :status""", nativeQuery = true)
     fun findRecordsInPendingSync(status: String): List<Tuple>
 
+    fun findByAssetIdInAndStatus(assetIds: List<String>, status: ServiceTagUpdates.ServiceTagUpdateStatus) : List<ServiceTagUpdates>
+
+    fun findByNewServiceTagLikeAndStatus(serviceTag: String?, status: ServiceTagUpdates.ServiceTagUpdateStatus): List<ServiceTagUpdates?>
+
 }

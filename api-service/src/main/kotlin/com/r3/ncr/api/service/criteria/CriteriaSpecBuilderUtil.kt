@@ -490,7 +490,22 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
-
+    private fun prepareInCriteria(
+        paramMap: Map<String, Any?>,
+        root: Root<*>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (param, paramVal) ->
+            if (paramVal is List<*> && paramVal.isNotEmpty()) {
+                val inClause = criteriaBuilder.`in`(root.get<Any>(param))
+                paramVal.forEach { it -> inClause.value(it) }
+                predicates.add(
+                    criteriaBuilder.and(inClause)
+                )
+            }
+        }
+    }
     private fun <P : Any, C : Any> prepareCriteriaGenerics(
         primaryAttribute: String,
         paramMap: Map<String, Any?>,
@@ -554,9 +569,20 @@ object CriteriaSpecBuilderUtil {
         )
     }
 
-    fun buildCustomerAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
+    fun buildCustomerAssetSpecification(paramMap: MutableMap<String, String>, assetIdList: List<String>): Specification<Asset?> {
         return Specification { root, criteriaQuery, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
+            //filter by assetId handled separately
+            if (assetIdList.isNotEmpty()) {
+                prepareInCriteria(
+                    paramMap = mapOf<String, Any?>(
+                        "id" to assetIdList),
+                    root = root,
+                    predicates = predicates,
+                    criteriaBuilder = criteriaBuilder
+                )
+                paramMap.remove("serviceTag")
+            }
             val stringFieldsAssetTable = arrayOf("serialNbr", "productId", "serviceTag")
             val normalizedMap = paramMap.entries.associate {
                 if (it.value.isNotBlank()) {
@@ -654,7 +680,6 @@ object CriteriaSpecBuilderUtil {
             if (siteTableColumns.contains(sortBy)) {
                 if(sortBy == "siteName") sortBy = "name"
                 if (sortBy == "address") sortBy = "addressLine1"
-                if(sortBy == "siteName") sortBy = "name"
                 prepareOrderByClauseForJoinTable<Asset, Site>(
                     criteriaQuery = criteriaQuery,
                     root = root,
@@ -715,8 +740,6 @@ object CriteriaSpecBuilderUtil {
             criteriaQuery.orderBy(criteriaBuilder.asc(root.join<P, C>(primaryAttribute).get<Any>(sortByCol)))
         } else
             criteriaQuery.orderBy(criteriaBuilder.desc(root.join<P, C>(primaryAttribute).get<Any>(sortByCol)))
-
-
     }
 
     private fun prepareOrderBy(
@@ -770,7 +793,7 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
-    private fun <P : Any, C : Any> prepareLikeCriteriaForSiteTable(
+    private fun <P : Any, C : Any>  prepareLikeCriteriaForSiteTable(
         primaryAttribute: String,
         paramMap: Map<String, Any?>,
         root: Root<Asset?>,

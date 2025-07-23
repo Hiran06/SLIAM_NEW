@@ -2,18 +2,22 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.CustomerIDToMCNMap
-import com.r3.ncr.api.enums.ServiceTagUpdateRequestType
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_FETCH_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_HISTORY_FETCH_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.AUTOMATION_RULE_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.CUSTOMER_MAP_FETCH_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.RECORD_NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.TRY_AGAIN
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.model.ServiceTagUpdates
 import com.r3.ncr.api.model.enum.SortOrder
-import com.r3.ncr.api.service.*
+import com.r3.ncr.api.service.AssetAuditService
+import com.r3.ncr.api.service.AssetService
+import com.r3.ncr.api.service.ContractService
+import com.r3.ncr.api.service.UserInfoService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.core.io.ByteArrayResource
@@ -190,14 +194,11 @@ class AssetController(
     fun getCustomerAssetList(
         @RequestParam paramMap: MutableMap<String, String>,
         @RequestParam(defaultValue = "0") page: Int,
-        @RequestParam(defaultValue = "50") size: Int,
-        @RequestParam(defaultValue = "serialNbr") sortBy: String,
-        @RequestParam(defaultValue = "asc") sortOrder: String
+        @RequestParam(defaultValue = "50") size: Int
     ): ResponseEntity<Any?> {
         logger.info("Getting customer asset list")
         return try {
             val loggedInUserDetails = getMCNForLoggedInUser()
-            paramMap["sortOrder"] = sortOrder
             val customerLoginId = loggedInUserDetails.first
             paramMap["customerNbr"] = loggedInUserDetails.second ?: ""
             val headers = HttpHeaders()
@@ -206,11 +207,21 @@ class AssetController(
                     PageRequest.of(page, size, Sort.unsorted())
                 val customerAssetPage = assetService.listCustomerAssets(paramMap, pageable)
 
-                headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerAssetPage.totalElements.toString())
-                headers.add(HEADER_PAGINATION_PAGE_COUNT, customerAssetPage.totalPages.toString())
+                if (customerAssetPage.totalElements == 0L) {
+                    ResponseEntity(
+                        ErrorResponse(
+                            ErrorCodes.RECORD_NOT_FOUND_ERROR, RECORD_NOT_FOUND
+                        ), HttpStatus.NOT_FOUND
+                    )
+                } else {
 
-                ResponseEntity(customerAssetPage.content.map { it.toCustomerAssetDto() }, headers, HttpStatus.OK)
+                    val serviceTagUpdates = assetService.findServiceTagUpdatesForAssets(customerAssetPage.content.mapNotNull { it.id }, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
 
+                    headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerAssetPage.totalElements.toString())
+                    headers.add(HEADER_PAGINATION_PAGE_COUNT, customerAssetPage.totalPages.toString())
+
+                    ResponseEntity(customerAssetPage.content.map { it.toCustomerAssetDto(serviceTagUpdates) }, headers, HttpStatus.OK)
+                }
             } else {
                 headers.add(HEADER_PAGINATION_TOTAL_COUNT, "0")
                 headers.add(HEADER_PAGINATION_PAGE_COUNT, "0")
@@ -232,9 +243,9 @@ class AssetController(
         val siteTableColumns = arrayOf("address", "city", "state", "siteName", "ncrSiteId")
         val customerTableColumns = arrayOf("customerNbr")
         val sortByCol = if (siteTableColumns.contains(sortBy)) {
-            if (sortBy == "address") "addressLine1"
-            if(sortBy == "siteName") "name"
-            "site.$sortBy"
+            if (sortBy == "address")  "site.addressLine1"
+            else if(sortBy == "siteName") "site.name"
+            else "site.$sortBy"
         } else if (customerTableColumns.contains(sortBy))
             "customer.$sortBy"
         else
@@ -300,7 +311,6 @@ class AssetController(
         logger.info("Validating service tag update request")
         return try {
             val loggedInUserDetails = getMCNForLoggedInUser()
-            val customerLoginId = loggedInUserDetails.first
             val customerNbr = loggedInUserDetails.second ?: ""
             val response = assetService.validateServiceTag(assetId, customerNbr, updatedServiceTag)
             ResponseEntity(response, HttpStatus.OK)
