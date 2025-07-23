@@ -134,6 +134,16 @@ dependencies {
         exclude group: "com.fasterxml.jackson.core", module: "jackson-annotations"
     }
     implementation("org.liquibase:liquibase-core:4.20.0") // Compatible version
+
+    //Added to fix transitive dependency conflicts of 2.19.1 from corda node api
+    implementation 'org.apache.activemq:artemis-commons:2.36.0'
+    implementation 'org.apache.activemq:artemis-core-client:2.36.0'
+    implementation 'org.apache.activemq:artemis-amqp-protocol:2.36.0'
+    implementation 'org.apache.activemq:artemis-server:2.36.0'
+    implementation 'org.apache.activemq:artemis-journal:2.36.0'
+    implementation 'org.apache.activemq:artemis-jdbc-store:2.36.0'
+    implementation 'org.apache.activemq:artemis-selector:2.36.0'
+    //implementation 'org.apache.activemq:artemis-quorum-api:2.36.0'
 }
 
 configurations
@@ -144,6 +154,14 @@ configurations
                     force 'com.fasterxml.jackson.core:jackson-core:2.15.0'
                     force 'com.fasterxml.jackson.core:jackson-databind:2.15.0'
                     force 'com.fasterxml.jackson.core:jackson-annotations:2.15.0'
+                    force 'org.apache.activemq:artemis-commons:2.36.0'
+                    force 'org.apache.activemq:artemis-core-client:2.36.0'
+                    force 'org.apache.activemq:artemis-amqp-protocol:2.36.0'
+                    force 'org.apache.activemq:artemis-server:2.36.0'
+                    force 'org.apache.activemq:artemis-journal:2.36.0'
+                    force 'org.apache.activemq:artemis-jdbc-store:2.36.0'
+                    force 'org.apache.activemq:artemis-selector:2.36.0'
+                    force 'org.apache.activemq:artemis-quorum-api:2.36.0'
                 }
             }
     }
