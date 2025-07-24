@@ -348,14 +348,6 @@ open class MacAddBulkExporterImpl(
                                     else
                                         assetClassServiceMap?.get(assetState.assetClass + "_" + service)
 
-                                //val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(assetState.itemInstanceNbr)
-                                val contractStartDate = if(warrantyServices.isEmpty()){
-                                    LocalDate.now().format(dateFormatter)
-                                }else{
-                                    val minStartDate = warrantyServices.mapNotNull { it.subLineStartDate }.min()?:LocalDate.now()
-                                    minStartDate.format(dateFormatter)
-                                }
-
                                 val isWarrantyServiceForAutoMoved = warrantyServicesNbrs.contains(service) && assetState.autoMoved
                                 //proceeding with record insertion only in cases where assetClassServiceData is not null
                                 if(assetClassServiceData!=null || isWarrantyServiceForAutoMoved){
@@ -371,6 +363,23 @@ open class MacAddBulkExporterImpl(
                                     }else {
                                         if (assetClassServiceData == null) "TBD" else assetClassServiceData.coverage
                                             ?: ""
+                                    }
+
+                                    val serviceStartDate = if(warrantyServices.isEmpty()){
+                                        LocalDate.now().format(dateFormatter)
+                                    }else{
+                                        if(assetClassServiceData != null && assetServicesRawData == null){
+                                            // Service Exists only in customer map
+                                            val minStartDate = warrantyServices.mapNotNull { it.subLineStartDate }.min()?:LocalDate.now()
+                                            minStartDate.format(dateFormatter)
+                                        }else if(assetClassServiceData !=null){ // assetServicesRawData != null implicitly
+                                            // Service exist both in cfs and customer map
+                                            LocalDate.now().format(dateFormatter)
+                                        }else {
+                                            // Service does not exist only in customer map
+                                            val minStartDate = warrantyServices.mapNotNull { it.subLineStartDate }.min() ?: LocalDate.now()
+                                            minStartDate.format(dateFormatter)
+                                        }
                                     }
 
                                     val serviceCoverage = serviceCoverageMap[coverageName]
@@ -439,7 +448,7 @@ open class MacAddBulkExporterImpl(
                                                 assetState.serialNbr ?: "", //Serial Number
                                                 assetState.itemInstanceNbr, //Item Instance Number,
                                                 "", //PO Number
-                                                contractStartDate, // Updated Date
+                                                serviceStartDate, // Updated Date
                                                 contractEndDate,
                                                 "Y", // Put Contract on QA Hold?
                                                 "Y", // Perform QA Check?
