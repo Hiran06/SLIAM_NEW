@@ -366,7 +366,7 @@ open class MacAddBulkExporterImpl(
                                     }
 
                                     val serviceStartDate = if(warrantyServices.isEmpty()){
-                                        LocalDate.now().format(dateFormatter)
+                                        assetServicesRawData?.updatedAt?.toLocalDate()?.format(dateFormatter)?:LocalDate.now().format(dateFormatter)
                                     }else{
                                         if(assetClassServiceData != null && assetServicesRawData == null){
                                             // Service Exists only in customer map
@@ -374,7 +374,7 @@ open class MacAddBulkExporterImpl(
                                             minStartDate.format(dateFormatter)
                                         }else if(assetClassServiceData !=null){ // assetServicesRawData != null implicitly
                                             // Service exist both in cfs and customer map
-                                            LocalDate.now().format(dateFormatter)
+                                            assetServicesRawData?.updatedAt?.toLocalDate()?.format(dateFormatter)?:LocalDate.now().format(dateFormatter)
                                         }else {
                                             // Service does not exist only in customer map
                                             val minStartDate = warrantyServices.mapNotNull { it.subLineStartDate }.min() ?: LocalDate.now()
