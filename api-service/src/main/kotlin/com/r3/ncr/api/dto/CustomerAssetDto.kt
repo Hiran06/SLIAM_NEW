@@ -35,7 +35,7 @@ fun Asset.toCustomerAssetDto(serviceTagUpdates: List<ServiceTagUpdates>) = Custo
     serialNbr = serialNbr ?: "",
     productId = productId ?: "",
     installedTs = if(installedTs != null) installedTs.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) else "",
-    serviceTag = serviceTagUpdates.firstOrNull{it.assetId == id}?.newServiceTag ?: serviceTag,
+    serviceTag = serviceTagUpdates.firstOrNull{it.asset?.id == id}?.newServiceTag ?: serviceTag,
     customerNbr = customer?.customerNbr ?: "",
     entitlement = if (entitlements.isNotEmpty()) true else false
 )

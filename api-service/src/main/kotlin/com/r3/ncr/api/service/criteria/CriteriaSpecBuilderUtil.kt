@@ -17,6 +17,7 @@ import org.springframework.data.jpa.domain.Specification
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import jakarta.persistence.criteria.CriteriaBuilder
 import jakarta.persistence.criteria.CriteriaQuery
 import jakarta.persistence.criteria.Path
@@ -54,7 +55,7 @@ object CriteriaSpecBuilderUtil {
                 } else "" to null
             }
 
-            prepareCriteria(
+            prepareEqualCriteria(
                 paramMap = normalizedMap,
                 root = root,
                 predicates = predicates,
@@ -116,7 +117,7 @@ object CriteriaSpecBuilderUtil {
                 } else "" to null
             }
 
-            prepareCriteria(
+            prepareEqualCriteria(
                 paramMap = normalizedMap,
                 root = root,
                 predicates = predicates,
@@ -161,7 +162,7 @@ object CriteriaSpecBuilderUtil {
                 }
             }
 
-            prepareCriteria(
+            prepareEqualCriteria(
                 paramMap = normalizedEqualsMap,
                 root = root,
                 predicates = predicates,
@@ -375,7 +376,7 @@ object CriteriaSpecBuilderUtil {
                 } else "" to null
             }
 
-            prepareCriteria(
+            prepareEqualCriteria(
                 paramMap = normalizedMap,
                 root = root,
                 predicates = predicates,
@@ -412,7 +413,7 @@ object CriteriaSpecBuilderUtil {
                 } else "" to null
             }
 
-            prepareCriteria(
+            prepareEqualCriteria(
                 paramMap = normalizedMap,
                 root = root,
                 predicates = predicates,
@@ -440,7 +441,7 @@ object CriteriaSpecBuilderUtil {
                 } else "" to null
             }
 
-            prepareCriteria(
+            prepareEqualCriteria(
                 paramMap = normalizedMap,
                 root = root,
                 predicates = predicates,
@@ -450,7 +451,7 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
-    private fun prepareCriteria(
+    private fun prepareEqualCriteria(
         paramMap: Map<String, Any?>,
         root: Root<*>,
         predicates: MutableList<Predicate>,
@@ -480,9 +481,9 @@ object CriteriaSpecBuilderUtil {
             if (paramVal is String && !paramVal.isNullOrBlank()) {
                 predicates.add(
                     criteriaBuilder.and(
-                        criteriaBuilder.like(
-                            root.get(param),
-                            "%${paramVal}%"
+                        criteriaBuilder.like(criteriaBuilder.lower(
+                            root.get(param)),
+                            "%${paramVal.lowercase()}%"
                         )
                     )
                 )
@@ -603,7 +604,7 @@ object CriteriaSpecBuilderUtil {
 
             //filter by installedTs handled separately
             if (paramMap["installedTs"] != null) {
-                prepareCriteria(
+                prepareEqualCriteria(
                     paramMap = mapOf<String, Any?>(
                         "installedTs" to LocalDate.parse(
                             paramMap["installedTs"],
@@ -704,7 +705,7 @@ object CriteriaSpecBuilderUtil {
     private fun prepareOrderByForDateWithNullsFirstInAscOrder(
         sortBy: String,
         sortOrder: String?,
-        root: Root<Asset?>,
+        root: Root<*>,
         criteriaQuery: CriteriaQuery<*>,
         criteriaBuilder: CriteriaBuilder
     ) {
@@ -730,7 +731,7 @@ object CriteriaSpecBuilderUtil {
 
     private fun <P : Any, C : Any> prepareOrderByClauseForJoinTable(
         criteriaQuery: CriteriaQuery<*>,
-        root: Root<Asset?>,
+        root: Root<*>,
         criteriaBuilder: CriteriaBuilder,
         sortByCol: String?,
         primaryAttribute: String,
@@ -745,7 +746,7 @@ object CriteriaSpecBuilderUtil {
     private fun prepareOrderBy(
         sortBy: String?,
         sortOrder: String?,
-        root: Root<Asset?>,
+        root: Root<*>,
         criteriaQuery: CriteriaQuery<*>,
         criteriaBuilder: CriteriaBuilder
     ) {
@@ -835,4 +836,238 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
+    fun buildServiceTagUpdatesSpecification(paramMap: Map<String, String>): Specification<ServiceTagUpdates?> {
+        return Specification { root, criteriaQuery, criteriaBuilder ->
+            val predicates = mutableListOf<Predicate>()
+            addSortingForServiceTagUpdates(paramMap, criteriaQuery, criteriaBuilder, root)
+
+            if(paramMap["status"] != null) {
+                prepareEqualCriteria(
+                    paramMap = mapOf(
+                        "status" to enumValueOfOrNull<ServiceTagUpdates.ServiceTagUpdateStatus>(paramMap["status"])
+                    ),
+                    root = root,
+                    predicates = predicates,
+                    criteriaBuilder = criteriaBuilder
+                )
+            }
+            if(paramMap["recentlyUpdated"] != null) {
+                val recentlyUpdated = paramMap["recentlyUpdated"]?.toBooleanVal()
+                if(recentlyUpdated == true) {
+                    val betweenPredicate1 = prepareBetweenCriteria(
+                        paramMap = mapOf<String, Pair<*, *>>(
+                            "updateRequestTimestamp" to (LocalDateTime.now().minusDays(14) to LocalDateTime.now())
+                        ),
+                        root = root,
+                        criteriaBuilder = criteriaBuilder
+                    )
+                    val betweenPredicate2 = prepareBetweenCriteria(
+                        paramMap = mapOf<String, Pair<*, *>>(
+                            "updateCompleteTimestamp" to (LocalDateTime.now().minusDays(14) to LocalDateTime.now())
+                        ),
+                        root = root,
+                        criteriaBuilder = criteriaBuilder
+                    )
+                    if(betweenPredicate1 != null && betweenPredicate2 != null) {
+                        predicates.add(criteriaBuilder.or(betweenPredicate1, betweenPredicate2))
+                    }
+                } else {
+                    val notBetweenPredicate1 = criteriaBuilder.not(prepareBetweenCriteria(
+                        paramMap = mapOf<String, Pair<*, *>>(
+                            "updateRequestTimestamp" to (LocalDateTime.now().minusDays(14) to LocalDateTime.now())
+                        ),
+                        root = root,
+                        criteriaBuilder = criteriaBuilder
+                    ))
+                    val notBetweenPredicate2 = criteriaBuilder.not(prepareBetweenCriteria(
+                        paramMap = mapOf<String, Pair<*, *>>(
+                            "updateCompleteTimestamp" to (LocalDateTime.now().minusDays(14) to LocalDateTime.now())
+                        ),
+                        root = root,
+                        criteriaBuilder = criteriaBuilder
+                    ))
+                    if(notBetweenPredicate1 != null && notBetweenPredicate2 != null) {
+                        predicates.add(criteriaBuilder.and(notBetweenPredicate1, notBetweenPredicate2))
+                    }
+                }
+            }
+
+            if (paramMap["updateRequestTimestamp"] != null) {
+                val parsedDate = LocalDateTime.parse(
+                    paramMap["updateRequestTimestamp"],
+                    DateTimeFormatter.ofPattern("dd/MM/yyyy-HH:mm:ss")
+                ).truncatedTo(ChronoUnit.SECONDS)
+                val betweenPredicate = prepareBetweenCriteria(
+                    paramMap = mapOf<String, Pair<*, *>>(
+                        "updateRequestTimestamp" to (parsedDate to parsedDate.plusSeconds(1))
+                    ),
+                    root = root,
+                    criteriaBuilder = criteriaBuilder
+                )
+                if(betweenPredicate != null)
+                    predicates.add(betweenPredicate)
+            }
+
+            if (paramMap["updateCompleteTimestamp"] != null) {
+                val parsedDate = LocalDateTime.parse(
+                    paramMap["updateCompleteTimestamp"],
+                    DateTimeFormatter.ofPattern("dd/MM/yyyy-HH:mm:ss")
+                ).truncatedTo(ChronoUnit.SECONDS)
+                val betweenPredicate = prepareBetweenCriteria(
+                    paramMap = mapOf<String, Pair<*, *>>(
+                        "updateCompleteTimestamp" to (parsedDate to parsedDate.plusSeconds(1))
+                    ),
+                    root = root,
+                    criteriaBuilder = criteriaBuilder
+                )
+                if(betweenPredicate != null)
+                    predicates.add(betweenPredicate)
+            }
+
+            val stringParams = arrayOf("oldServiceTag", "newServiceTag", "updateRequestedBy")
+            val normalizedMap = paramMap.entries.associate {
+                if (it.value.isNotBlank()) {
+                    it.key to when (it.key) {
+                        in stringParams -> it.value
+                        else -> null
+                    }
+                } else "" to null
+            }
+
+            prepareLikeCriteria(
+                paramMap = normalizedMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareLikeCriteriaGenerics<ServiceTagUpdates, Asset>(
+                primaryAttribute = "asset",
+                paramMap = mapOf<String, Any?>(
+                    "productId" to paramMap["productId"],
+                    "serialNbr" to paramMap["serialNbr"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareLikeCriteriaForChainedRelations<ServiceTagUpdates, Asset, Customer>(
+                primaryAttribute = "asset",
+                secondaryAttribute = "customer",
+                paramMap = mapOf<String, Any?>(
+                    "customerNbr" to paramMap["customerNbr"],
+                    "customerName" to paramMap["customerName"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    private fun addSortingForServiceTagUpdates(
+        paramMap: Map<String, String>,
+        criteriaQuery: CriteriaQuery<*>,
+        criteriaBuilder: CriteriaBuilder,
+        root: Root<ServiceTagUpdates?>
+    )  {
+        val serviceTagUpdatesTableColumns = arrayOf("oldServiceTag", "newServiceTag", "updateRequestedBy", "updateRequestTimestamp", "updateCompleteTimestamp", "status")
+        val assetTableColumns = arrayOf("serialNbr", "productId")
+        val customerTableColumns = arrayOf("customerNbr", "customerName")
+
+        val sortBy = paramMap["sortBy"]
+        val sortOrder = paramMap["sortOrder"]
+        if (serviceTagUpdatesTableColumns.contains(sortBy)) {
+            if (sortBy == "updateRequestTimestamp" || sortBy == "updateCompleteTimestamp") {
+                prepareOrderByForDateWithNullsFirstInAscOrder(sortBy, sortOrder, root, criteriaQuery, criteriaBuilder)
+            } else {
+                prepareOrderBy(sortBy, sortOrder, root, criteriaQuery, criteriaBuilder)
+            }
+        } else {
+            if (assetTableColumns.contains(sortBy)) {
+                prepareOrderByClauseForJoinTable<ServiceTagUpdates, Asset>(
+                    criteriaQuery = criteriaQuery,
+                    root = root,
+                    criteriaBuilder = criteriaBuilder,
+                    sortByCol = sortBy,
+                    sortOrder = sortOrder,
+                    primaryAttribute = "asset"
+                )
+            } else if (customerTableColumns.contains(sortBy)) {
+                prepareOrderByClauseForChainedJoinTable< ServiceTagUpdates, Asset, Customer>(
+                    criteriaQuery = criteriaQuery,
+                    root = root,
+                    criteriaBuilder = criteriaBuilder,
+                    sortByCol = sortBy,
+                    sortOrder = sortOrder,
+                    primaryAttribute = "asset",
+                    secondaryAttribute = "customer"
+                )
+            }
+        }
+    }
+
+    private fun <A,B,C> prepareOrderByClauseForChainedJoinTable(
+        criteriaQuery: CriteriaQuery<*>,
+        root: Root<*>,
+        criteriaBuilder: CriteriaBuilder,
+        sortByCol: String?,
+        sortOrder: String?,
+        primaryAttribute: String,
+        secondaryAttribute: String
+    ) {
+        if (sortOrder == SortOrder.ASCENDING.value) {
+            criteriaQuery.orderBy(criteriaBuilder.asc(root.join<A,B>(primaryAttribute).join<B, C>(secondaryAttribute).get<Any>(sortByCol)))
+        } else
+            criteriaQuery.orderBy(criteriaBuilder.desc(root.join<A,B>(primaryAttribute).join<B, C>(secondaryAttribute).get<Any>(sortByCol)))
+    }
+
+    private fun <A,B,C> prepareLikeCriteriaForChainedRelations(
+        primaryAttribute: String,
+        secondaryAttribute: String,
+        paramMap: Map<String, Any?>,
+        root: Root<*>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (paramKey, paramVal) ->
+            if (paramVal is String && paramVal.isNotBlank()) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.like(
+                            criteriaBuilder.lower(root.join<A,B>(primaryAttribute).join<B, C>(secondaryAttribute).get(paramKey)),
+                            "%${paramVal.lowercase()}%"
+                        )
+                    )
+                )
+            }
+        }
+    }
+
+    private fun prepareBetweenCriteria(
+        paramMap: Map<String, Any?>,
+        root: Root<ServiceTagUpdates?>,
+        criteriaBuilder: CriteriaBuilder
+    ): Predicate? {
+        paramMap.forEach { (param, rangeVal) ->
+            if (rangeVal is Pair<*, *>) {
+                val from = rangeVal.first
+                val to = rangeVal.second
+                if(from is Comparable<*> && to is Comparable<*> && from::class == to::class )
+                return criteriaBuilder.and(
+                        criteriaBuilder.between(
+                            root.get(param),
+                            from as Comparable<Any>,
+                            to as Comparable<Any>
+                        )
+                    )
+
+            } else {
+                throw IllegalArgumentException("Incompatible or non-comparable range values for field: $param")
+            }
+        }
+        return null
+    }
 }

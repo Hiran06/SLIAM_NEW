@@ -168,4 +168,6 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true)
     fun findExistingAssetsWithServiceTagForCustomer(serviceTag: String, customerNbr: String): List<Asset>
 
+    fun findByCustomer(customerNbr: String): List<Asset>
+
 }

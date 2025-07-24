@@ -35,4 +35,14 @@
         </createTable>
     </changeSet>
 
+    <changeSet author="PRIYANKA KHEMKA" id="add-assets-fk">
+        <addForeignKeyConstraint baseColumnNames="ASSET_ID"
+                                 baseTableName="SERVICE_TAG_UPDATES"
+                                 constraintName="fk_service_tag_updates_asset"
+                                 onDelete="NO ACTION"
+                                 onUpdate="NO ACTION"
+                                 referencedColumnNames="ID"
+                                 referencedTableName="ASSETS"/>
+    </changeSet>
+
 </databaseChangeLog>

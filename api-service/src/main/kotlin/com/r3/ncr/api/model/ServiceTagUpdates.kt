@@ -12,8 +12,9 @@ data class ServiceTagUpdates(
     @Column(name = "id")
     val id: String? = null,
 
-    @Column(name = "asset_id")
-    val assetId: String?,
+    @ManyToOne
+    @JoinColumn(name = "asset_id", referencedColumnName = "id", nullable = true)
+    val asset: Asset?,
 
     @Column(name = "old_service_tag")
     val oldServiceTag: String,
@@ -49,20 +50,20 @@ data class ServiceTagUpdates(
 
         other as ServiceTagUpdates
 
-        if (assetId != other.assetId) return false
+        if (asset?.id != other.asset?.id) return false
         return true
     }
 
     override fun hashCode(): Int {
         var result = id.hashCode()
-        result = 31 * result + (assetId.hashCode())
+        result = 31 * result + (asset?.id.hashCode())
         result = 31 * result + (oldServiceTag.hashCode())
         result = 31 * result + (newServiceTag.hashCode())
         return result
     }
 
     override fun toString(): String {
-        return "ServiceTagUpdates(id=$id, assetId='$assetId', oldServiceTag='$oldServiceTag', newServiceTag='$newServiceTag', updateRequestTimestamp=$updateRequestTimestamp, updateCompleteTimestamp=$updateCompleteTimestamp, status=$status, updateRequestedBy='$updateRequestedBy', updateCompletedBy=$updateCompletedBy)"
+        return "ServiceTagUpdates(id=$id, asset='$asset', oldServiceTag='$oldServiceTag', newServiceTag='$newServiceTag', updateRequestTimestamp=$updateRequestTimestamp, updateCompleteTimestamp=$updateCompleteTimestamp, status=$status, updateRequestedBy='$updateRequestedBy', updateCompletedBy=$updateCompletedBy)"
     }
 
     @CordaSerializable

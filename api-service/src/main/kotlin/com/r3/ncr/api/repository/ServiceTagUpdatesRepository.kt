@@ -2,12 +2,13 @@ package com.r3.ncr.api.repository
 
 import com.r3.ncr.api.model.ServiceTagUpdates
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import javax.persistence.Tuple
 
 @Repository
-interface ServiceTagUpdatesRepository : JpaRepository<ServiceTagUpdates, String?> {
+interface ServiceTagUpdatesRepository : JpaRepository<ServiceTagUpdates, String?>, JpaSpecificationExecutor<ServiceTagUpdates> {
 
     fun findByAssetIdAndStatus(assetId: String, status: ServiceTagUpdates.ServiceTagUpdateStatus): ServiceTagUpdates?
 
