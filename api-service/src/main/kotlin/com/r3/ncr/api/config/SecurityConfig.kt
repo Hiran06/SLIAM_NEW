@@ -70,6 +70,7 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
 
                 .requestMatchers(HttpMethod.GET, "/users/profile/**", "/users/reset-credential/**")
                 .hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+                .requestMatchers("/assets/servicetag/control-panel/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
 
                 .requestMatchers(
                     "/assets/**",

@@ -9,6 +9,7 @@ import java.time.format.DateTimeFormatter
 
 @JsonInclude(Include.NON_NULL)
 data class ServiceTagUpdateResponseDto(
+    val id: String,
     val customerNbr: String? = null,
     val customerName: String? = null,
     val productId: String? = null,
@@ -24,16 +25,17 @@ data class ServiceTagUpdateResponseDto(
 )
 
 fun ServiceTagUpdates.toServiceTagUpdateDto() = ServiceTagUpdateResponseDto(
+    id = id,
     customerNbr = asset?.customer?.customerNbr ?: "",
     customerName = asset?.customer?.customerName ?: "",
     productId = asset?.productId ?: "",
     serialNbr = asset?.serialNbr ?: "",
     oldServiceTag = oldServiceTag,
     newServiceTag = newServiceTag,
-    updateRequestTimestamp = updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-HH:mm:ss")),
+    updateRequestTimestamp = updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
     updateRequestedBy = updateRequestedBy,
-    updateCompleteTimestamp = updateCompleteTimestamp?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-HH:mm:ss")),
+    updateCompleteTimestamp = updateCompleteTimestamp?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) ?: "",
     status = status,
     recentlyUpdated = if(updateRequestTimestamp.isAfter(LocalDateTime.now().minusDays(14)) || updateCompleteTimestamp?.isAfter(LocalDateTime.now().minusDays(14)) == true) true else false,
-    note = note
-    )
+    note = note ?: ""
+)

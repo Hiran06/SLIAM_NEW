@@ -892,7 +892,24 @@ object CriteriaSpecBuilderUtil {
                 }
             }
 
-            if (paramMap["updateRequestTimestamp"] != null) {
+            val dateParams = arrayOf("updateRequestTimestamp", "updateCompleteTimestamp")
+
+            val dateParamMap = paramMap.entries.associate {
+                if (it.value.isNotBlank()) {
+                    it.key to when (it.key) {
+                        in dateParams -> LocalDate.parse(it.value, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        else -> null
+                    }
+                } else "" to null
+            }
+
+            prepareDateComparisonCriteriaWithoutTimestamp(
+                paramMap = dateParamMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+            /*if (paramMap["updateRequestTimestamp"] != null) {
                 val parsedDate = LocalDateTime.parse(
                     paramMap["updateRequestTimestamp"],
                     DateTimeFormatter.ofPattern("dd/MM/yyyy-HH:mm:ss")
@@ -922,7 +939,7 @@ object CriteriaSpecBuilderUtil {
                 )
                 if(betweenPredicate != null)
                     predicates.add(betweenPredicate)
-            }
+            }*/
 
             val stringParams = arrayOf("oldServiceTag", "newServiceTag", "updateRequestedBy")
             val normalizedMap = paramMap.entries.associate {
@@ -964,6 +981,26 @@ object CriteriaSpecBuilderUtil {
                 criteriaBuilder = criteriaBuilder
             )
             criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    private fun prepareDateComparisonCriteriaWithoutTimestamp(
+        paramMap: Map<String, LocalDate?>,
+        root: Root<ServiceTagUpdates?>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (param, paramVal) ->
+            if (paramVal is LocalDate) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                            criteriaBuilder.function("DATE", java.sql.Date::class.java,root.get<Any>(param)),
+                            java.sql.Date.valueOf(paramVal)
+                        )
+                    )
+                )
+            }
         }
     }
 

@@ -77,7 +77,10 @@ interface AssetService {
     fun findByCustomerNbr(customerNbr: String): List<Asset>
 
     fun listServiceTagUpdates(paramMap: MutableMap<String, String>, pageable: Pageable): Page<ServiceTagUpdates>
+
     fun exportServiceTagUpdatesList(paramMap: MutableMap<String, String>, sort: Sort): String
+
+    fun findCountForAllStatusForServiceTagUpdates(): Map<ServiceTagUpdates.ServiceTagUpdateStatus, Long>
 }
 
 data class LocationUpdateData(
@@ -681,6 +684,12 @@ open class AssetServiceImpl(
             ServiceTagUpdateResponseDto::class.java)
     }
 
+    override fun findCountForAllStatusForServiceTagUpdates(): Map<ServiceTagUpdates.ServiceTagUpdateStatus, Long> {
+        val statusCounts = serviceTagUpdatesRepository.findCountForAllStatusForServiceTagUpdates()
+            .associate { row -> ServiceTagUpdates.ServiceTagUpdateStatus.valueOf(row[0].toString()) to (row[1] as Number).toLong() }
+        return ServiceTagUpdates.ServiceTagUpdateStatus.entries.associateWith { statusCounts[it] ?: 0L }
+    }
+
     private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
         val flow: FlowHandle<FlowResult<ContractState?>> = ncrRpcConnection.proxy.startFlowDynamic(
             ContractQueryFlows.GetContractByContractNbrAndModifier::class.java, contractNbr, contractModifier
@@ -1155,5 +1164,11 @@ class StubAssetService(
         val mapList =  serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap), sort)
         return CSVBuilder.convertToCSV(ServiceTagUpdatesCSVHeader::class.java, mapList.map { it.toServiceTagUpdateDto() },
             ServiceTagUpdateResponseDto::class.java)
+    }
+
+    override fun findCountForAllStatusForServiceTagUpdates(): Map<ServiceTagUpdates.ServiceTagUpdateStatus, Long> {
+        val statusCounts = serviceTagUpdatesRepository.findCountForAllStatusForServiceTagUpdates()
+            .associate { row -> ServiceTagUpdates.ServiceTagUpdateStatus.valueOf(row[0].toString()) to (row[1] as Number).toLong() }
+        return ServiceTagUpdates.ServiceTagUpdateStatus.entries.associateWith { statusCounts[it] ?: 0L }
     }
 }

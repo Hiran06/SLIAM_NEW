@@ -20,4 +20,7 @@ interface ServiceTagUpdatesRepository : JpaRepository<ServiceTagUpdates, String?
 
     fun findByNewServiceTagLikeAndStatus(serviceTag: String?, status: ServiceTagUpdates.ServiceTagUpdateStatus): List<ServiceTagUpdates?>
 
+    @Query(value = """SELECT status, COUNT(*) FROM service_tag_updates GROUP BY status""", nativeQuery = true)
+    fun findCountForAllStatusForServiceTagUpdates(): List<Array<Any>>
+
 }

@@ -360,38 +360,34 @@ class AssetController(
         @RequestParam paramMap: MutableMap<String, String>,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "50") size: Int,
-        @RequestParam(defaultValue = "assetId") sortBy: String,
+        @RequestParam(defaultValue = "updateRequestTimestamp") sortBy: String,
         @RequestParam(defaultValue = "asc") sortOrder: String
     ): ResponseEntity<Any?> {
         logger.info("Getting service tag updates list for control panel")
         return try {
             val loggedInUserDetails = getMCNForLoggedInUser()
             paramMap["sortOrder"] = sortOrder
-            val customerLoginId = loggedInUserDetails.first
-            val customerNbr = loggedInUserDetails.second ?: ""
-
             paramMap["sortBy"] = sortBy
             paramMap["sortOrder"] = sortOrder
 
             val headers = HttpHeaders()
-            if ((customerLoginId == defaultNCRCustomerId) || !customerNbr.equals("")) {
-                val pageable: Pageable =
-                    PageRequest.of(page, size, Sort.unsorted())
-                val serviceTagUpdatesPage = assetService.listServiceTagUpdates(paramMap, pageable)
+            val pageable: Pageable =
+                PageRequest.of(page, size, Sort.unsorted())
+            val serviceTagUpdatesPage = assetService.listServiceTagUpdates(paramMap, pageable)
 
-                headers.add(HEADER_PAGINATION_TOTAL_COUNT, serviceTagUpdatesPage.totalElements.toString())
-                headers.add(HEADER_PAGINATION_PAGE_COUNT, serviceTagUpdatesPage.totalPages.toString())
+            val statusCounts = assetService.findCountForAllStatusForServiceTagUpdates()
 
-                ResponseEntity(serviceTagUpdatesPage.content.map { it.toServiceTagUpdateDto() }, headers, HttpStatus.OK)
-
-            } else {
-                headers.add(HEADER_PAGINATION_TOTAL_COUNT, "0")
-                headers.add(HEADER_PAGINATION_PAGE_COUNT, "0")
-
-                ResponseEntity(
-                    emptyList<Any>(), headers, HttpStatus.OK
-                )
+            statusCounts.forEach { (status, count) ->
+                headers.add("X-SERVICETAG-${status.name}-COUNT", count.toString())
             }
+            headers.add("X-SERVICETAG-ALL-COUNT", statusCounts.values.sum().toString())
+
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, serviceTagUpdatesPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, serviceTagUpdatesPage.totalPages.toString())
+
+            ResponseEntity(serviceTagUpdatesPage.content.map { it.toServiceTagUpdateDto() }, headers, HttpStatus.OK)
+
+
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             ResponseEntity(
@@ -404,32 +400,19 @@ class AssetController(
     @GetMapping("/servicetag/control-panel/export")
     fun exportServiceTagUpdatesForControlPanel(
         @RequestParam paramMap: MutableMap<String, String>,
-        @RequestParam(defaultValue = "serialNbr") sortBy: String,
+        @RequestParam(defaultValue = "updateRequestTimestamp") sortBy: String,
         @RequestParam(defaultValue = "asc") sortOrder: String
     ): ResponseEntity<Any?> {
         logger.info("exporting service tag updates list to csv")
         return try {
-            val loggedInUserDetails = getMCNForLoggedInUser()
-            val customerLoginId = loggedInUserDetails.first
-            paramMap["customerNbr"] = loggedInUserDetails.second ?: ""
-            val headers = HttpHeaders()
-            if ((customerLoginId.equals(defaultNCRCustomerId)) || !paramMap["customerNbr"].equals("")) {
-                val cMapExport =
-                    assetService.exportServiceTagUpdatesList(paramMap, getSortObjectForServiceTagUpdates(sortBy, sortOrder))
-                val resource = ByteArrayResource(cMapExport.toByteArray())
-                ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=CustomerAssetList.csv")
-                    .contentType(MediaType.parseMediaType("application/csv"))
-                    .body(resource)
+            val cMapExport =
+                assetService.exportServiceTagUpdatesList(paramMap, getSortObjectForServiceTagUpdates(sortBy, sortOrder))
+            val resource = ByteArrayResource(cMapExport.toByteArray())
+            ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=ServiceTagUpdates.csv")
+                .contentType(MediaType.parseMediaType("application/csv"))
+                .body(resource)
 
-            } else {
-                headers.add(HEADER_PAGINATION_TOTAL_COUNT, "0")
-                headers.add(HEADER_PAGINATION_PAGE_COUNT, "0")
-
-                ResponseEntity(
-                    emptyList<Any>(), headers, HttpStatus.OK
-                )
-            }
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             ResponseEntity(

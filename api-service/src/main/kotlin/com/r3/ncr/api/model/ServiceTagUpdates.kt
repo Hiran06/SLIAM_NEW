@@ -10,7 +10,7 @@ data class ServiceTagUpdates(
 
     @Id
     @Column(name = "id")
-    val id: String? = null,
+    val id: String,
 
     @ManyToOne
     @JoinColumn(name = "asset_id", referencedColumnName = "id", nullable = true)
@@ -69,7 +69,6 @@ data class ServiceTagUpdates(
     @CordaSerializable
     enum class ServiceTagUpdateStatus {
         PendingSync,
-        RecentlyUpdated,
         Overwritten,
         Completed
     }
