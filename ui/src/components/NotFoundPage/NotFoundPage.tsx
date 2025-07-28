@@ -14,7 +14,7 @@ const NotFoundPage: React.FC = () => {
   const { auth } = useAuth();
   const [isLoggedIn, setIsloggedIn] = useState(false);
   const { Header, Content } = Layout;
-  const user = sessionStorage.getItem('user');
+  const user = localStorage.getItem('user');
   useEffect(() => {
     if (user !== undefined) {
       setIsloggedIn(true);

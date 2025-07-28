@@ -864,6 +864,11 @@ class AssetAuditServiceImpl(
             asset = assetRepository.findById(assetId).get()
         }
 
+        if(flushAssetsMap.containsKey(asset.itemInstance)){
+            waitForFlushAssets()
+            asset = assetRepository.findById(assetId).get()
+        }
+
         val processingStatus =
         if (asset.site != null && (asset.site!!.latitude.isNullOrBlank() || asset.site!!.longitude.isNullOrBlank())) {
             logger.debug("Site Geotag Missing. Site Id: " + asset.site!!.ncrSiteId)

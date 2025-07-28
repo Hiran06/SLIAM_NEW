@@ -9,6 +9,7 @@ import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.model.enum.SiteStatus
+import com.r3.ncr.api.model.enum.SortOrder
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
@@ -17,6 +18,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import javax.persistence.criteria.CriteriaBuilder
+import javax.persistence.criteria.CriteriaQuery
 import javax.persistence.criteria.Path
 import javax.persistence.criteria.Predicate
 import javax.persistence.criteria.Root
@@ -166,7 +168,7 @@ object CriteriaSpecBuilderUtil {
                 criteriaBuilder = criteriaBuilder
             )
 
-            val productIdVal = if(paramMap["productId"].isNullOrBlank()) "" else paramMap["productId"]
+            val productIdVal = if (paramMap["productId"].isNullOrBlank()) "" else paramMap["productId"]
             predicates.add(
                 criteriaBuilder.and(
                     criteriaBuilder.equal(
@@ -280,9 +282,9 @@ object CriteriaSpecBuilderUtil {
             if (!customerMapFilter.assetClass.isNullOrEmpty()) {
                 predicates.add(
                     criteriaBuilder.and(
-                        criteriaBuilder.equal(
-                            root.get<Any>("assetClass"),
-                            customerMapFilter.assetClass
+                        criteriaBuilder.like(
+                            criteriaBuilder.lower(root.get("assetClass")),
+                            "%" + customerMapFilter.assetClass.lowercase() + "%"
                         )
                     )
                 )
@@ -325,9 +327,9 @@ object CriteriaSpecBuilderUtil {
             if (!customerMapFilter.customerNbr.isNullOrEmpty()) {
                 predicates.add(
                     criteriaBuilder.and(
-                        criteriaBuilder.equal(
-                            root.get<Any>("customerNbr"),
-                            customerMapFilter.customerNbr
+                        criteriaBuilder.like(
+                            criteriaBuilder.lower(root.get("customerNbr")),
+                            "%" + customerMapFilter.customerNbr.lowercase() + "%"
                         )
                     )
                 )
@@ -460,7 +462,7 @@ object CriteriaSpecBuilderUtil {
                     criteriaBuilder.and(
                         criteriaBuilder.equal(
                             root.get<Any>(param),
-                            paramMap[param]
+                            paramVal
                         )
                     )
                 )
@@ -530,6 +532,7 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
+
     private fun buildSearchCriteria(
         path: Path<String>,
         searchFor: String?,
@@ -549,6 +552,263 @@ object CriteriaSpecBuilderUtil {
                 searchFor?.lowercase()?.replace(Regex(queryRegex), "")
             }%"
         )
+    }
+
+    fun buildCustomerAssetSpecification(paramMap: Map<String, String>): Specification<Asset?> {
+        return Specification { root, criteriaQuery, criteriaBuilder ->
+            val predicates = mutableListOf<Predicate>()
+            val stringFieldsAssetTable = arrayOf("serialNbr", "productId", "serviceTag")
+            val normalizedMap = paramMap.entries.associate {
+                if (it.value.isNotBlank()) {
+                    it.key to when (it.key) {
+                        in stringFieldsAssetTable -> it.value
+                        else -> null
+                    }
+                } else "" to null
+            }
+
+            addSortingForCustomerAssetList(paramMap, criteriaQuery, criteriaBuilder, root)
+            prepareLikeCriteria(
+                paramMap = normalizedMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            //filter by installedTs handled separately
+            if (paramMap["installedTs"] != null) {
+                prepareCriteria(
+                    paramMap = mapOf<String, Any?>(
+                        "installedTs" to LocalDate.parse(
+                            paramMap["installedTs"],
+                            DateTimeFormatter.ofPattern("MM/dd/yyyy")
+                        ).atStartOfDay()
+                    ),
+                    root = root,
+                    predicates = predicates,
+                    criteriaBuilder = criteriaBuilder
+                )
+            }
+
+            prepareLikeCriteriaForSiteTable<Asset, Site>(
+                primaryAttribute = "site",
+                paramMap = mapOf<String, Any?>(
+                    "id" to paramMap["siteId"],
+                    "address" to paramMap["address"],
+                    "city" to paramMap["city"],
+                    "state" to paramMap["state"],
+                    "name" to paramMap["siteName"],
+                    "ncrSiteId" to paramMap["ncrSiteId"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareLikeCriteriaGenerics<Asset, Customer>(
+                primaryAttribute = "customer",
+                paramMap = mapOf<String, Any?>(
+                    "id" to paramMap["customerId"],
+                    "customerNbr" to paramMap["customerNbr"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            if (paramMap.keys.contains("entitlement")) {
+                prepareCriteriaForEntitlementTable<Asset, Entitlement>(
+                    primaryAttribute = "entitlements",
+                    paramMap = mapOf<String, Boolean>(
+                        "entitlement" to (paramMap["entitlement"]?.toBooleanVal() ?: false),
+                    ),
+                    root = root,
+                    predicates = predicates,
+                    criteriaBuilder = criteriaBuilder
+                )
+            }
+
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    private fun addSortingForCustomerAssetList(
+        paramMap: Map<String, String>,
+        criteriaQuery: CriteriaQuery<*>,
+        criteriaBuilder: CriteriaBuilder,
+        root: Root<Asset?>
+    ) {
+        val assetTableColumns = arrayOf("serialNbr", "productId", "serviceTag", "installedTs")
+        val siteTableColumns = arrayOf("address", "city", "state", "siteName", "ncrSiteId")
+        val customerTableColumns = arrayOf("customerNbr")
+
+        var sortBy = paramMap["sortBy"]
+        val sortOrder = paramMap["sortOrder"]
+        if (assetTableColumns.contains(sortBy)) {
+            if (sortBy == "installedTs") {
+                prepareOrderByForDateWithNullsFirstInAscOrder(sortBy, sortOrder, root, criteriaQuery, criteriaBuilder)
+            } else {
+                prepareOrderBy(sortBy, sortOrder, root, criteriaQuery, criteriaBuilder)
+            }
+        } else {
+            if (siteTableColumns.contains(sortBy)) {
+                if(sortBy == "siteName") sortBy = "name"
+                if (sortBy == "address") sortBy = "addressLine1"
+                prepareOrderByClauseForJoinTable<Asset, Site>(
+                    criteriaQuery = criteriaQuery,
+                    root = root,
+                    criteriaBuilder = criteriaBuilder,
+                    sortByCol = sortBy,
+                    sortOrder = sortOrder,
+                    primaryAttribute = "site"
+                )
+            } else if (customerTableColumns.contains(sortBy)) {
+                prepareOrderByClauseForJoinTable<Asset, Customer>(
+                    criteriaQuery = criteriaQuery,
+                    root = root,
+                    criteriaBuilder = criteriaBuilder,
+                    sortByCol = sortBy,
+                    sortOrder = sortOrder,
+                    primaryAttribute = "customer"
+                )
+            }
+        }
+    }
+
+    private fun prepareOrderByForDateWithNullsFirstInAscOrder(
+        sortBy: String,
+        sortOrder: String?,
+        root: Root<Asset?>,
+        criteriaQuery: CriteriaQuery<*>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        if (sortOrder == SortOrder.ASCENDING.value)
+            criteriaQuery.orderBy(
+                criteriaBuilder.asc(
+                    criteriaBuilder.coalesce(
+                        root.get<LocalDateTime>(sortBy),
+                        LocalDateTime.of(1, 1, 1, 0, 0, 0)
+                    )
+                )
+            )
+        else
+            criteriaQuery.orderBy(
+                criteriaBuilder.desc(
+                    criteriaBuilder.coalesce(
+                        root.get<LocalDateTime>(sortBy),
+                        LocalDateTime.of(1, 1, 1, 0, 0, 0)
+                    )
+                )
+            )
+    }
+
+    private fun <P : Any, C : Any> prepareOrderByClauseForJoinTable(
+        criteriaQuery: CriteriaQuery<*>,
+        root: Root<Asset?>,
+        criteriaBuilder: CriteriaBuilder,
+        sortByCol: String?,
+        primaryAttribute: String,
+        sortOrder: String?
+    ) {
+        if (sortOrder == SortOrder.ASCENDING.value) {
+            criteriaQuery.orderBy(criteriaBuilder.asc(root.join<P, C>(primaryAttribute).get<Any>(sortByCol)))
+        } else
+            criteriaQuery.orderBy(criteriaBuilder.desc(root.join<P, C>(primaryAttribute).get<Any>(sortByCol)))
+
+
+    }
+
+    private fun prepareOrderBy(
+        sortBy: String?,
+        sortOrder: String?,
+        root: Root<Asset?>,
+        criteriaQuery: CriteriaQuery<*>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        if (sortOrder == SortOrder.ASCENDING.value)
+            criteriaQuery.orderBy(
+                criteriaBuilder.asc(
+                    root.get<Any>(sortBy)
+                )
+            )
+        else
+            criteriaQuery.orderBy(
+                criteriaBuilder.desc(
+                    root.get<Any>(sortBy)
+                )
+            )
+    }
+
+    private fun <P : Any, C : Any> prepareCriteriaForEntitlementTable(
+        primaryAttribute: String,
+        paramMap: Map<String, Boolean>,
+        root: Root<Asset?>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (paramKey, paramVal) ->
+            if (paramVal) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(
+                            root.join<P, C>(primaryAttribute).get<Any>("assetId"),
+                            root.get<Any>("id")
+                        )
+                    )
+                )
+            } else {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.isNull(
+                            root.join<P, C>(primaryAttribute).get<Any>("assetId"),
+                        )
+                    )
+                )
+            }
+
+        }
+    }
+
+    private fun <P : Any, C : Any> prepareLikeCriteriaForSiteTable(
+        primaryAttribute: String,
+        paramMap: Map<String, Any?>,
+        root: Root<Asset?>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (paramKey, paramVal) ->
+            if (paramVal is String && paramVal.isNotBlank()) {
+                if (paramKey.equals("address")) {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.or(
+                                criteriaBuilder.like(
+                                    criteriaBuilder.lower(
+                                        root.join<P, C>(primaryAttribute).get<String>("addressLine1")
+                                    ),
+                                    "%${paramVal.lowercase()}%"
+                                ),
+                                criteriaBuilder.like(
+                                    criteriaBuilder.lower(
+                                        root.join<P, C>(primaryAttribute).get<String>("addressLine2")
+                                    ),
+                                    "%${paramVal.lowercase()}%"
+                                )
+                            )
+                        )
+                    )
+                } else {
+                    predicates.add(
+                        criteriaBuilder.and(
+                            criteriaBuilder.like(
+                                criteriaBuilder.lower(root.join<P, C>(primaryAttribute).get<String>(paramKey)),
+                                "%${paramVal.lowercase()}%"
+                            )
+                        )
+                    )
+                }
+            }
+        }
     }
 
 }

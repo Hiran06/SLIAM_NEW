@@ -1,18 +1,13 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import { Button, Space } from 'antd';
 
 type DataFiltersProps = {
-  tableRefresh: () => void;
   clearFilters: () => void;
   setIsDeleted: React.Dispatch<React.SetStateAction<string>>;
 };
 
-const DataFilters = ({
-  tableRefresh,
-  clearFilters,
-  setIsDeleted,
-}: DataFiltersProps) => {
+const DataFilters = ({ clearFilters, setIsDeleted }: DataFiltersProps) => {
   const [active, setActive] = React.useState(true);
 
   const handleActive = () => {

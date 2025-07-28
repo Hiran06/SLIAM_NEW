@@ -8,6 +8,7 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.StringValidity
 import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.extensions.splitToArray
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.AssetClassServiceMap
 import com.r3.ncr.api.model.CustomerMapAuditLog
@@ -458,6 +459,11 @@ class AssetClassServiceMapBulkImporter(
         executionSummary: String
     ): CustomerMapAuditLog {
         val serviceDesc = serviceTypeRepository.findByServiceNbr(csvRecord.get(ServiceID))?.serviceDescription
+        var summary = executionSummary.split("Timestamp:")[0]
+        if(summary.lastIndexOf(",")>0){
+            summary = summary.substring(0, summary.lastIndexOf(","))
+        }
+
         return CustomerMapAuditLog(
             fileId = fileId,
             customerNbr = csvRecord.get(CustomerNbr),
@@ -475,7 +481,7 @@ class AssetClassServiceMapBulkImporter(
                 2 -> "Skipped"
                 else -> ""
             },
-            executionSummary = executionSummary
+            executionSummary = summary
         ).truncate()
     }
 
@@ -485,25 +491,32 @@ class AssetClassServiceMapBulkImporter(
         serviceMap: AssetClassServiceMap,
         executionStatus: Int,
         executionSummary: String
-    ) = CustomerMapAuditLog(
-        fileId = fileId,
-        customerNbr = serviceMap.customerNbr,
-        assetClass = serviceMap.assetClass,
-        productId = serviceMap.productId,
-        serviceNbr = serviceMap.serviceId?.serviceNbr,
-        serviceDescription = serviceMap.serviceId?.serviceDescription,
-        annualRate = serviceMap.annualRate?.toPlainString(),
-        coverage = serviceMap.coverage,
-        quoteNbr = serviceMap.quoteNbr,
-        uploadedBy = uploadedBy,
-        executionStatus = when(executionStatus){
-            0 -> "Fail"
-            1 -> "Success"
-            2 -> "Skipped"
-            else -> ""
-        },
-        executionSummary = executionSummary
-    ).truncate()
+    ): CustomerMapAuditLog {
+        var summary = executionSummary.split("Timestamp:")[0]
+        if(summary.lastIndexOf(",")>0){
+            summary = summary.substring(0, summary.lastIndexOf(","))
+        }
+
+        return CustomerMapAuditLog(
+            fileId = fileId,
+            customerNbr = serviceMap.customerNbr,
+            assetClass = serviceMap.assetClass,
+            productId = serviceMap.productId,
+            serviceNbr = serviceMap.serviceId?.serviceNbr,
+            serviceDescription = serviceMap.serviceId?.serviceDescription,
+            annualRate = serviceMap.annualRate?.toPlainString(),
+            coverage = serviceMap.coverage,
+            quoteNbr = serviceMap.quoteNbr,
+            uploadedBy = uploadedBy,
+            executionStatus = when (executionStatus) {
+                0 -> "Fail"
+                1 -> "Success"
+                2 -> "Skipped"
+                else -> ""
+            },
+            executionSummary = summary
+        ).truncate()
+    }
 
 
     private fun findAssetClassServiceMap(

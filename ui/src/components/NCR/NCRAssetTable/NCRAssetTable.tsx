@@ -158,7 +158,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const viewSingleSite = (customer: string, site: string) => {
-    sessionStorage.setItem('customer', customer);
+    localStorage.setItem('customer', customer);
     navigate(`/ncr/customers/${customer}/sites/${site}`);
   };
 
@@ -463,7 +463,7 @@ const AssetTable: React.FC<tableDataProps> = ({
 
   const getAssetView = () => {
     if (isCustomer) {
-      sessionStorage.setItem('customer', actionAssetID.customerId);
+      localStorage.setItem('customer', actionAssetID.customerId);
       navigate(
         `/ncr/customers/${actionAssetID.customerId}/assets/${actionAssetID.AssetId}`
       );

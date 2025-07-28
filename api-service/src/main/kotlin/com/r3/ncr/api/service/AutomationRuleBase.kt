@@ -111,7 +111,6 @@ open class AutomationRuleBase(
                 val identifier = "${contract.contractNumber}-${contract.contractModifier}"
                 val updatedContract = updateContractWithAsset(identifier, contract, assetId, assetItemInstance)
                 contractMap[identifier] = updatedContract
-                // TODO: Add SubLine number
                 entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true))
             }
         }

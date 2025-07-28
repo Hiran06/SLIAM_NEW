@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 
 import './Header.scss';
-import { LogoutOutlined } from '@ant-design/icons';
-import { Button } from 'antd';
+import { LogoutOutlined, QuestionCircleFilled } from '@ant-design/icons';
+import { Button, Popover } from 'antd';
 import { Link } from 'react-router-dom';
 
 import NCR from '../../assets/images/ncr_atleos_lg_rgb_pos.png';
@@ -10,6 +10,7 @@ import { CustomerRole } from '../../auth/AuthProvider';
 import useAuth from '../../hooks/useAuth';
 import useLogout from '../../hooks/useLogout';
 import * as ROUTES from '../../Routes/Routes';
+import { RequiredHelp } from '../comman/RequiredHelp';
 
 const MainHeader = () => {
   const { location } = window;
@@ -45,6 +46,19 @@ const MainHeader = () => {
         </Link>
       ),
     }, */
+    {
+      key: '2',
+      label: (
+        <Popover content={<RequiredHelp page="dashboard" />}>
+          <Button
+            icon={<QuestionCircleFilled className="text-ncr-brand-dark-teal" />}
+            type="default"
+            style={{ insetInlineEnd: 24 }}
+            shape="circle"
+          />
+        </Popover>
+      ),
+    },
     {
       key: '3',
       label: (

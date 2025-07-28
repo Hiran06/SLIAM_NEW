@@ -1,9 +1,9 @@
 import React from 'react';
 
+import { QuestionCircleFilled } from '@ant-design/icons';
 import { InteractionStatus } from '@azure/msal-browser';
 import { useMsal } from '@azure/msal-react';
-import { Button, notification } from 'antd';
-import jwt from 'jwt-decode';
+import { Button, FloatButton, notification, Popover } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import { axiosPrivate } from '../../api/axios';
@@ -18,6 +18,7 @@ import {
   REQUIRED_ROLES,
 } from '../../utils/authConfig';
 import { NotificationType } from '../../utils/types';
+import { RequiredHelp } from '../comman/RequiredHelp';
 
 interface LoginResponse {
   accessToken: string;
@@ -27,7 +28,7 @@ interface LoginResponse {
 const Login = () => {
   const navigate = useNavigate();
   const authData = useAuth();
-  const { setAuth } = authData || {};
+  const { auth, setAuth } = authData || {};
   const [loginResponse, setLoginResponse] = React.useState<LoginResponse>();
 
   const [api, contextHolder] = notification.useNotification();
@@ -137,10 +138,9 @@ const Login = () => {
   const handleRedirect = async () => {
     try {
       const { accessToken, idTokenClaims } = loginResponse as LoginResponse;
-      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
-      sessionStorage.setItem('accessToken', accessToken || '');
-      const user = await UserServices.getUser();
-      sessionStorage.setItem('user', JSON.stringify(user));
+      localStorage.setItem('accessToken', accessToken || '');
+      const user = await UserServices.getUser(accessToken);
+      localStorage.setItem('user', JSON.stringify(user));
       const roles = user.roles || [];
       const hasRequiredRole = roles.some((role) =>
         REQUIRED_ROLES.includes(role)
@@ -158,23 +158,32 @@ const Login = () => {
         accessToken,
       });
       if (roles.includes('ncr-admin')) {
-        if (sessionStorage.getItem('lastLocation') !== '') {
-          navigate(sessionStorage.getItem('lastLocation') || '/ncr');
-        } else {
-          navigate('/ncr');
-        }
-      } else if (sessionStorage.getItem('lastLocation') !== '') {
-        navigate(sessionStorage.getItem('lastLocation') || '/asset-list');
-        // getClientById(customerId);
+        navigate('/ncr');
       } else {
         navigate('/asset-list');
       }
     } catch (error) {
-      // console.error('Error during redirect:', error);
       openNotificationWithIcon(
         'error',
         'Something went wrong',
         'Error redirecting after login.'
+      );
+    }
+  };
+
+  const handleRedirectAlreadyLoggedIn = async () => {
+    try {
+      const { accessToken, roles } = auth;
+      if (roles.includes('ncr-admin')) {
+        navigate('/ncr');
+      } else {
+        navigate('/asset-list');
+      }
+    } catch (error) {
+      openNotificationWithIcon(
+        'error',
+        'Something went wrong',
+        'Not able to redirect to dashboard.'
       );
     }
   };
@@ -184,6 +193,12 @@ const Login = () => {
       handleRedirect();
     }
   }, [loginResponse]);
+
+  React.useEffect(() => {
+    if (auth && auth.accessToken && auth.roles) {
+      handleRedirectAlreadyLoggedIn();
+    }
+  }, [auth]);
 
   const handleLogin = async () => {
     try {
@@ -275,6 +290,14 @@ const Login = () => {
             </Button>
           </div>
         </div>
+        <Popover content={<RequiredHelp page="login" />}>
+          <FloatButton
+            icon={<QuestionCircleFilled className="text-ncr-brand-dark-teal" />}
+            type="default"
+            style={{ insetInlineEnd: 24 }}
+            shape="circle"
+          />
+        </Popover>
       </div>
     </>
   );

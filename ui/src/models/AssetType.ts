@@ -5,6 +5,7 @@ import { SiteType } from './SiteType';
 
 export type AssetType = {
   id: string;
+  assetId: string;
   assetType: string;
   itemInstance: string | '';
   productId: string;
@@ -44,4 +45,5 @@ export type AssetType = {
   scanLatitude: string;
   scanLongitude: string;
   lastScannedTimeStamp: string;
+  entitlement: boolean;
 };

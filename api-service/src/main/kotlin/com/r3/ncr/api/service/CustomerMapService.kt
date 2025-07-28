@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import com.r3.ncr.api.utils.CsvUtils
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 
 interface CustomerMapService {
     fun listCustomerMap(paramMap: Map<String, String>, pageable: Pageable): Page<CustomerMapDto>
@@ -39,6 +41,7 @@ class CustomerMapServiceImpl(
     private val assetRepository: AssetRepository,
     private val pidRepository: PIDMasterRepository,
     private val coverageRepository: ServiceCoverageRepository,
+    private val userInfoService: UserInfoService
 ) : CustomerMapService {
 
     private val logger: Logger = LoggerFactory.getLogger(CustomerMapServiceImpl::class.java)
@@ -160,8 +163,8 @@ class CustomerMapServiceImpl(
                 annualRate = CustomerMapValidator.formatAnnualRate(customerMap.annualRate!!).toBigDecimal(),
                 coverage = customerMap.coverage,
                 quoteNbr = customerMap.quoteNbr,
-                createdBy = "ncr-admin",
-                updatedBy = "ncr-admin",
+                createdBy = getLoggedInCustomer(),
+                updatedBy = getLoggedInCustomer(),
                 createdAt = LocalDateTime.now(),
                 updatedAt = LocalDateTime.now()
             )
@@ -178,9 +181,9 @@ class CustomerMapServiceImpl(
                 annualRate = customerMap.annualRate,
                 coverage = customerMap.coverage,
                 quoteNbr = customerMap.quoteNbr,
-                uploadedBy = "ncr-admin",
+                uploadedBy = getLoggedInCustomer(),
                 uploadedAt = LocalDateTime.now(),
-                executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}",
+                executionSummary = "New Record Added",
                 executionStatus = "Success"
             )
         }
@@ -250,7 +253,7 @@ class CustomerMapServiceImpl(
                 annualRate = CustomerMapValidator.formatAnnualRate(customerMap.annualRate!!).toBigDecimal(),
                 coverage = customerMap.coverage,
                 quoteNbr = customerMap.quoteNbr,
-                updatedBy = "ncr-admin",
+                updatedBy = getLoggedInCustomer(),
                 updatedAt = LocalDateTime.now()
             )
         }
@@ -272,9 +275,9 @@ class CustomerMapServiceImpl(
                 annualRate = customerMapDto.annualRate,
                 coverage = customerMapDto.coverage,
                 quoteNbr = customerMapDto.quoteNbr,
-                uploadedBy = "ncr-admin",
+                uploadedBy = getLoggedInCustomer(),
                 uploadedAt = LocalDateTime.now(),
-                executionSummary = "Record Updated, $changes Timestamp: ${LocalDateTime.now()}",
+                executionSummary = "Record Updated, $changes",
                 executionStatus = "Success"
             )
         }
@@ -335,9 +338,9 @@ class CustomerMapServiceImpl(
                 annualRate = existing.annualRate?.toPlainString(),
                 coverage = existing.coverage,
                 quoteNbr = existing.quoteNbr,
-                uploadedBy = "ncr-admin",
+                uploadedBy = getLoggedInCustomer(),
                 uploadedAt = LocalDateTime.now(),
-                executionSummary = "Record Deleted, Timestamp: ${LocalDateTime.now()}",
+                executionSummary = "Record Deleted",
                 executionStatus = "Success"
             )
         }
@@ -352,16 +355,22 @@ class CustomerMapServiceImpl(
         assetClassServiceMapRepository.softDeleteByIds(ids)
     }
 
+    private fun getLoggedInCustomer(): String {
+        val userLoginInfo =
+            userInfoService.userInfo(SecurityContextHolder.getContext().authentication as JwtAuthenticationToken)
+        return userLoginInfo["name"] as String
+    }
+
     override fun triggerAutomationRulesSync() {
         assetAuditService.auditAssets()
     }
 
     override fun getLookupData(): CustomerMapLookupDto {
         // Get unique coverage codes
-        val coverageCodes = assetClassServiceMapRepository.findDistinctCoverage()
+        val coverageCodes = coverageRepository.findDistinctCoverage()
 
         // Get unique product IDs
-        val productIds = assetClassServiceMapRepository.findDistinctProductIds()
+        val productIds = pidRepository.findDistinctProductIds()
             .filterNot { it.isBlank() }
 
         // Get all service types

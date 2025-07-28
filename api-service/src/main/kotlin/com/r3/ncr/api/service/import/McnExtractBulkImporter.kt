@@ -71,12 +71,10 @@ open class McnExtractBulkImporter(
         var currentContractIdentifier: String?
         val contractAssets = mutableSetOf<ContractAssets>()
         val contractEntitlements = mutableSetOf<Entitlement>()
-        lateinit var customer: Customer
         var contract: Contract? = null
         val assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>> = HashMap()
         val assetsProcessed: MutableSet<String> = mutableSetOf()
         val assetItemInstances: MutableSet<String> = mutableSetOf()
-        var uploadedContractStatus: ContractStatus? = null
         val coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
 
         validateImportFileLocation(uploadDir, importFile)
@@ -95,6 +93,7 @@ open class McnExtractBulkImporter(
 
                             var executionStatus = ExecutionStatus.FAILED
                             var isUpdate = false
+                            var isSkipped = false
                             val executionSummary = StringBuilder()
                             try {
                                 val contractRecord = createContractRecord(csvRecord)
@@ -102,39 +101,13 @@ open class McnExtractBulkImporter(
                                 currentContractIdentifier = "${contractRecord.contractNbr}-${contractRecord.contractModifier}"
                                 if (validateRecord(contractRecord)) {
                                     if (previousContractIdentifier == null || previousContractIdentifier != currentContractIdentifier) {
-                                        if (previousContractIdentifier != null) {
-                                            persistContractAndCleanupContractSpace(
-                                                contractAssets, contractEntitlements, contract!!, assetEntitlementsMap, assetItemInstances
-                                            )
-                                        }
-                                        previousContractIdentifier = currentContractIdentifier
-
-                                        // Initialize Customer & Contract for New Contract Processing
-                                        customer = customerRepository.findByCustomerNbr(contractRecord.customerNbr!!)
-                                            ?: throw DataIntegrityViolationException("Customer ${contractRecord.customerNbr} either deleted or doesn't exists")
-
-                                        uploadedContractStatus = determineContractStatus(contractRecord.contractStatus!!)
-
-                                        contract = contractRepository.findByContractNbrAndContractModifier(
-                                            contractRecord.contractNbr!!, contractRecord.contractModifier!!
-                                        )?.copy(
-                                            status = uploadedContractStatus!!,
-                                            fileId = fileId,
-                                            recent = true,
-                                            updatedBy = modifiedBy,
-                                            updatedAt = LocalDateTime.now()
-                                        ) ?: contractRecord.toModel(
-                                            id = UUID.randomUUID().toString(),
-                                            status = uploadedContractStatus!!,
-                                            createdBy = modifiedBy,
-                                            customer = customer,
-                                            fileId = fileId
+                                        persistContractAndCleanupContractSpace(
+                                            contractAssets, contractEntitlements, contract, assetEntitlementsMap, assetItemInstances
                                         )
-
-                                        if (contract!!.customer!!.customerNbr != contractRecord.customerNbr) {
-                                            throw DataIntegrityViolationException("Customer mismatch: Existing - New[${contract!!.customer!!.customerNbr} - ${contractRecord.customerNbr}] ")
-                                        }
+                                        previousContractIdentifier = currentContractIdentifier
+                                        contract = getContract(contractRecord, fileId, modifiedBy)
                                     }
+
                                     if((!contractRecord.coverageCode.isNullOrBlank()) && (!coverageSet.contains(contractRecord.coverageCode))){
                                        executionSummary.append("Warning: Coverage Code ${contractRecord.coverageCode} does not exist. ")
                                     }
@@ -148,99 +121,86 @@ open class McnExtractBulkImporter(
                                             executionSummary.append(changes.second)
                                         }else{
                                             executionStatus = ExecutionStatus.SKIPPED
+                                            isSkipped = true
                                         }
                                     }else{
                                         assetItemInstances.add(contractRecord.subLineItemInstanceNbr!!)
                                     }
 
-                                    //Individual Record Processing Starts Here
-                                    val asset = findAsset(contractRecord, customer, modifiedBy, fileId).copy(autoUpdated = false)
-                                    assetRepository.resetAutoUpdated(asset.id!!)
-                                    asset.site?.let { assetSite ->
-                                        if (assetSite.ncrSiteId != contractRecord.subLineInstalledSiteNbr) {
-                                            logger.debug("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than Site[${contractRecord.subLineInstalledSiteNbr}] in MCN extract")
-                                            executionSummary.append(" Info: Asset[${contractRecord.subLineItemInstanceNbr}]] existing InstalledSite(${assetSite.ncrSiteId}) differs ${contractRecord.subLineInstalledSiteNbr}")
+                                    if(!isSkipped) {
+                                        //Individual Record Processing Starts Here
+                                        val asset =
+                                            findAsset(contractRecord, contract!!.customer!!, modifiedBy, fileId).copy(
+                                                autoUpdated = false
+                                            )
+                                        assetRepository.resetAutoUpdated(asset.id!!)
+                                        asset.site?.let { assetSite ->
+                                            if (assetSite.ncrSiteId != contractRecord.subLineInstalledSiteNbr) {
+                                                logger.debug("Asset [InstanceNbr- ${contractRecord.subLineItemInstanceNbr}] current Location/Site(${assetSite.ncrSiteId}) different than Site[${contractRecord.subLineInstalledSiteNbr}] in MCN extract")
+                                                executionSummary.append(" Info: Asset[${contractRecord.subLineItemInstanceNbr}]] existing InstalledSite(${assetSite.ncrSiteId}) differs ${contractRecord.subLineInstalledSiteNbr}")
+                                            }
                                         }
-                                    }
 
-                                    val assetClassServiceMap = contractRecord.customerNbr?.let { cachingService.getCustomerAssetClassServiceCache(it) }
-                                    val assetClassServiceData = assetClassServiceMap?.get("${contractRecord.subLineProductId?.substring(0, 4)}_${contractRecord.serviceNbr}")
-                                    val quoteNbr = if (contractRecord.subLineServiceOrderId == "10001-1") {
-                                        assetClassServiceData?.quoteNbr
-                                    } else {
-                                        contractRecord.subLineServiceOrderId
-                                    }
-
-                                    // Store the contract and sub-line details required for the Mac Terminate Report
-                                    val assetServicesData = assetServicesRawRepository.findByContractNbrAndContractModifierAndSublineNbr(
-                                        contractRecord.contractNbr!!,
-                                        contractRecord.contractModifier!!,
-                                        contractRecord.subLineNbr!!
-                                    )
-
-                                    val entitlementStatus = determineServiceStatus(contractRecord.subLineStatus!!, contractRecord.subLineStartDate, contractRecord.subLineEndDate!!)
-                                    logger.debug("subLineStatus: ${contractRecord.subLineStatus} subLineStartDate: ${contractRecord.subLineStartDate} subLineEndDate: ${contractRecord.subLineEndDate}")
-                                    logger.debug("determined entitlementStatus is: {}", entitlementStatus)
-
-                                    val assetServicesRawData = if (assetServicesData != null) {
-                                        contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr, serviceStatus = entitlementStatus,
-                                            isProcessed = true, annualRate = contractRecord.annualRate, contractStatus = uploadedContractStatus!!, sublineStatus = entitlementStatus)
-                                    } else {
-                                        contractRecord.toAssetServicesRawModel(id = UUID.randomUUID().toString(), quoteNbr = quoteNbr, serviceStatus = entitlementStatus,
-                                            isProcessed = true, annualRate = contractRecord.annualRate, contractStatus = uploadedContractStatus!!, sublineStatus = entitlementStatus)
-                                    }
-                                    assetServicesRawRepository.save(assetServicesRawData)
-
-                                    val entitlement = Entitlement(
-                                        subLineNbr = contractRecord.subLineNbr,
-                                        serviceNbr = contractRecord.serviceNbr,
-                                        serviceCategory = if (contractRecord.category == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE,
-                                        serviceStatus = entitlementStatus,
-                                        isactive = entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE,
-                                        createdBy = modifiedBy,
-                                        updatedBy = modifiedBy,
-                                        terminationDate = if (!contractRecord.serviceTerminationDate.isNullOrBlank()) contractRecord.serviceTerminationDate.toLocalDateTime()
-                                            .toLocalDate() else null,
-                                        recent = true
-                                    )
-
-                                    //Allow update to entitlements for an Asset of Active Contract provided asset is not marked as frozen OR Asset moved to any new Active Contract
-                                    val entitlements = if (assetsProcessed.contains(asset.id)) {
-                                        assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
-                                            ?: asset.entitlements
-                                    } else {
-                                        assetsProcessed.add(asset.id)
-                                        mutableSetOf()
-                                    }
-
-
-                                    val existing = entitlements.filter {
-                                        it.serviceNbr == entitlement.serviceNbr
-                                    }
-                                    if (existing.isNotEmpty()) {
-                                        entitlements.remove(existing.first())
-                                    }
-                                    entitlements.add(entitlement)
-                                    assetEntitlementsMap[asset.itemInstance!!] = entitlements
-
-
-
-                                    contractEntitlements.add(entitlement)
-                                    contractAssets.add(
-                                        ContractAssets(
-                                            assetId = asset.id,
-                                            itemInstanceNbr = asset.itemInstance,
-                                            status = enumValueOfOrNull(
-                                                entitlementStatus.name,
-                                                AssetServiceStatus.OTHER
-                                            ),
-                                            endDate = contractRecord.subLineEndDate?.toLocalDateTime()?.toLocalDate(),
-                                            fileId = fileId,
-                                            recent = true,
-                                            isactive = true
+                                        val entitlementStatus = determineServiceStatus(
+                                            contractRecord.subLineStatus!!,
+                                            contractRecord.subLineStartDate,
+                                            contractRecord.subLineEndDate!!
                                         )
-                                    )
+                                        logger.debug("subLineStatus: ${contractRecord.subLineStatus} subLineStartDate: ${contractRecord.subLineStartDate} subLineEndDate: ${contractRecord.subLineEndDate}")
+                                        logger.debug("determined entitlementStatus is: {}", entitlementStatus)
 
+                                        saveRawData(contractRecord, contract!!.status, entitlementStatus)
+
+                                        val entitlement = Entitlement(
+                                            subLineNbr = contractRecord.subLineNbr,
+                                            serviceNbr = contractRecord.serviceNbr,
+                                            serviceCategory = if (contractRecord.category == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE,
+                                            serviceStatus = entitlementStatus,
+                                            isactive = entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE,
+                                            createdBy = modifiedBy,
+                                            updatedBy = modifiedBy,
+                                            terminationDate = if (!contractRecord.serviceTerminationDate.isNullOrBlank()) contractRecord.serviceTerminationDate.toLocalDateTime()
+                                                .toLocalDate() else null,
+                                            recent = true
+                                        )
+
+                                        // Populate Asset Entitlements Map
+                                        val entitlements = if (assetsProcessed.contains(asset.id)) {
+                                            assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
+                                                ?: asset.entitlements
+                                        } else {
+                                            assetsProcessed.add(asset.id)
+                                            mutableSetOf()
+                                        }
+
+                                        val existing = entitlements.filter {
+                                            it.serviceNbr == entitlement.serviceNbr
+                                        }
+                                        if (existing.isNotEmpty()) {
+                                            entitlements.remove(existing.first())
+                                        }
+                                        entitlements.add(entitlement)
+                                        assetEntitlementsMap[asset.itemInstance!!] = entitlements
+
+
+                                        // Populate Contract Asset and Contract Entitlements
+                                        contractEntitlements.add(entitlement)
+                                        contractAssets.add(
+                                            ContractAssets(
+                                                assetId = asset.id,
+                                                itemInstanceNbr = asset.itemInstance,
+                                                status = enumValueOfOrNull(
+                                                    entitlementStatus.name,
+                                                    AssetServiceStatus.OTHER
+                                                ),
+                                                endDate = contractRecord.subLineEndDate?.toLocalDateTime()
+                                                    ?.toLocalDate(),
+                                                fileId = fileId,
+                                                recent = true,
+                                                isactive = true
+                                            )
+                                        )
+                                    }
 
                                     if(!isUpdate) {
                                         executionStatus = ExecutionStatus.INSERTED
@@ -280,12 +240,9 @@ open class McnExtractBulkImporter(
         }
 
         //To Process Last remaining Contract from the imported file
-        if(contract!=null) {
-            persistContractAndCleanupContractSpace(
-                contractAssets, contractEntitlements, contract!!, assetEntitlementsMap, assetItemInstances
-            )
-        }
-
+        persistContractAndCleanupContractSpace(
+            contractAssets, contractEntitlements, contract!!, assetEntitlementsMap, assetItemInstances
+        )
         assetsProcessed.clear()
 
         return ImportExecutionResponse(
@@ -295,6 +252,62 @@ open class McnExtractBulkImporter(
             startTimeStamp,
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             FileUploadStatus.Completed.name
+        )
+    }
+
+    private fun saveRawData(
+        contractRecord: ContractRecord,
+        contractStatus: ContractStatus,
+        entitlementStatus: com.r3.ncr.api.model.enum.ServiceStatus
+    ){
+        val assetClassServiceMap = contractRecord.customerNbr?.let { cachingService.getCustomerAssetClassServiceCache(it) }
+        val assetClassServiceData = assetClassServiceMap?.get("${contractRecord.subLineProductId?.substring(0, 4)}_${contractRecord.serviceNbr}")
+
+        val quoteNbr = if (contractRecord.subLineServiceOrderId == "10001-1") {
+            assetClassServiceData?.quoteNbr
+        } else {
+            contractRecord.subLineServiceOrderId
+        }
+
+        val assetServicesData = assetServicesRawRepository.findByContractNbrAndContractModifierAndSublineNbr(
+            contractRecord.contractNbr!!,
+            contractRecord.contractModifier!!,
+            contractRecord.subLineNbr!!
+        )
+
+        val assetServicesRawData = if (assetServicesData != null) {
+            contractRecord.toAssetServicesRawModel(assetServicesData.id!!, assetServicesData.createdAt, quoteNbr, serviceStatus = entitlementStatus,
+                isProcessed = true, annualRate = contractRecord.annualRate, contractStatus = contractStatus, sublineStatus = entitlementStatus)
+        } else {
+            contractRecord.toAssetServicesRawModel(id = UUID.randomUUID().toString(), quoteNbr = quoteNbr, serviceStatus = entitlementStatus,
+                isProcessed = true, annualRate = contractRecord.annualRate, contractStatus = contractStatus, sublineStatus = entitlementStatus)
+        }
+        assetServicesRawRepository.save(assetServicesRawData)
+    }
+
+    private fun getContract(contractRecord: ContractRecord, fileId: String, modifiedBy: String) : Contract{
+        val customer = customerRepository.findByCustomerNbr(contractRecord.customerNbr!!)
+            ?: throw DataIntegrityViolationException("Customer ${contractRecord.customerNbr} either deleted or doesn't exists")
+
+        if(customer.customerNbr != contractRecord.customerNbr){
+            throw DataIntegrityViolationException("Customer mismatch: Existing - New[${customer.customerNbr} - ${contractRecord.customerNbr}] ")
+        }
+
+        val uploadedContractStatus = determineContractStatus(contractRecord.contractStatus!!)
+        return contractRepository.findByContractNbrAndContractModifier(
+            contractRecord.contractNbr!!, contractRecord.contractModifier!!
+        )?.copy(
+            status = uploadedContractStatus,
+            fileId = fileId,
+            recent = true,
+            updatedBy = modifiedBy,
+            updatedAt = LocalDateTime.now()
+        ) ?: contractRecord.toModel(
+            id = UUID.randomUUID().toString(),
+            status = uploadedContractStatus,
+            createdBy = modifiedBy,
+            customer = customer,
+            fileId = fileId
         )
     }
 
@@ -459,10 +472,11 @@ open class McnExtractBulkImporter(
     private fun persistContractAndCleanupContractSpace(
         contractAssets: MutableSet<ContractAssets>,
         contractEntitlements: MutableSet<Entitlement>,
-        contract: Contract,
+        contract: Contract?,
         assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>>,
         assetItemInstances: MutableSet<String>,
     ) {
+        if(contract == null) return
         logger.info("Start Persisting Contract")
         val updatedContractAssets = mutableSetOf<ContractAssets>()
         val existingContractAssets = contractAssetsRepository.findContractAssetsByContractId(contract.id!!).toMutableSet()

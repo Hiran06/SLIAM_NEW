@@ -1,29 +1,24 @@
-import React, { useCallback, useEffect, useState } from 'react';
+/* eslint-disable jsx-a11y/click-events-have-key-events */
+/* eslint-disable no-underscore-dangle */
+import React, { useState } from 'react';
 
-import { CloseOutlined, EditOutlined, SaveOutlined } from '@ant-design/icons';
 import {
-  Col,
-  Button,
-  Input,
-  Table,
-  Empty,
-  Card,
-  Form,
-  Modal,
-  Select,
-  message,
-  Alert,
-} from 'antd';
+  CheckCircleFilled,
+  CloseCircleFilled,
+  CloseCircleOutlined,
+} from '@ant-design/icons';
+import { Col, Button, Table, Card, notification } from 'antd';
 import { ColumnsType } from 'antd/es/table';
-import TextArea from 'antd/lib/input/TextArea';
-import { CSVLink } from 'react-csv';
 
-import { CustomerRole } from '../../../auth/AuthProvider';
+import AssetMapExport from './AssetMapExport';
+import TableAssetMapColFilters from './TableAssetMapColFilters';
+import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
+import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import { AssetType } from '../../../models/AssetType';
-import parseCSV from '../../../utils/mockData/customerAssets';
 import './NCRAssetList.scss';
-import { mockAssets } from '../../../utils/mockData/mockAssets';
-import ClearFilter from '../../ClearFilter';
+import { NotificationType } from '../../../utils/types';
+import TableCustomSorter from '../../comman/TableCustomSorter';
+import Loader from '../../Loader/Loader';
 
 const AssetListCardTitle = (customerName: string) => {
   return (
@@ -35,151 +30,43 @@ const AssetListCardTitle = (customerName: string) => {
 };
 
 const NCRAssetList = () => {
-  interface SearchCriteria {
-    column:
-      | 'address'
-      | 'city'
-      | 'state'
-      | 'serialNbr'
-      | 'services'
-      | 'site-name'
-      | 'createdAt'
-      | 'productId';
-    value: string;
-  }
-
-  const { Search } = Input;
-  const { Option } = Select;
+  const [api, contextHolder] = notification.useNotification();
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+    });
+  };
+  const {
+    multipleFilters,
+    setMultipleFilters,
+    handleClearAll,
+    handleClearSingleFilter,
+  } = useMultipleFilters();
 
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const [searchField, setSearchField] = useState('Select Field');
-  const [searchCriteria, setSearchCriteria] = useState<SearchCriteria | null>(
-    null
+
+  const [sortBy, setSortBy] = useState<string>('');
+  const [sortOrder, setSortOrder] = useState<string>('');
+
+  const user = JSON.parse(localStorage.getItem('user') as string);
+
+  const { data: customerAssets, isPending } = useGetAllAssets(
+    page,
+    pageSize,
+    multipleFilters,
+    sortBy,
+    sortOrder
   );
-  const [searchValue, setSearchValue] = useState<string>('');
-  const [searchError, setSearchError] = useState<boolean>(false);
-  const [initialCustomerData, setInitialCustomerData] = useState<AssetType[]>(
-    []
-  );
-  const [filteredData, setFilteredData] = useState<AssetType[]>([]);
-  const [updatedServiceTag, setUpdatedServiceTag] = useState('');
-  const [updatedSiteName, setUpdatedSiteName] = useState('');
-  const [editingAsset, setEditingAsset] = useState<{ id: string } | null>(null);
-  const [isModalVisible, setIsModalVisible] = useState(false);
 
-  const auth = sessionStorage.getItem('auth');
-  const parsedUser = JSON.parse(auth!);
-
-  const getCustomerName = (preferredUsername: string) => {
-    switch (preferredUsername) {
-      case CustomerRole.cadenceUser:
-        return 'Cadence';
-      case CustomerRole.valleyNationalBankUser:
-        return 'Valley National Bank';
-      case CustomerRole.gecuUser:
-        return 'GECU';
-      case CustomerRole.dollarbankUser:
-        return 'DOLLAR BANK';
-      case CustomerRole.eslUser:
-        return 'ESL Federal Credit Union';
-      case CustomerRole.eastwestbankUser:
-        return 'East West Bank';
-      case CustomerRole.plainscapitalUser:
-        return 'PLAINSCAPITAL BANK';
-      case CustomerRole.santanderUser:
-        return 'SANTANDER BANK';
-      case CustomerRole.deltaUser:
-        return 'DELTA COMMUNITY CREDIT UNION';
-      case CustomerRole.becuUser:
-        return 'BECU';
-      case CustomerRole.arvestUser:
-        return 'ARVEST BANK OPERATIONS INC.';
-      case CustomerRole.empeopleUser:
-        return 'Empeople Credit Union';
-      case CustomerRole.southcarolinaUser:
-        return 'SOUTH CAROLINA FEDERAL CREDIT UNION';
-      default:
-        return 'NCR Atleos User';
-    }
-  };
-
-  useEffect(() => {
-    if (parsedUser.username) {
-      const fetchData = async () => {
-        try {
-          const data = await parseCSV(parsedUser.username);
-          setInitialCustomerData(data);
-          setFilteredData(data);
-        } catch (error) {
-          console.error('Error fetching and parsing CSV:', error);
-          throw error;
-        }
-      };
-
-      fetchData();
-    } else {
-      setInitialCustomerData(mockAssets);
-      setFilteredData(mockAssets);
-    }
-  }, []);
-
-  const handleSearch = (value: string) => {
-    if (searchCriteria === null && value !== '') {
-      setSearchError(true);
-      return;
-    }
-    setSearchError(false);
-
-    if (searchCriteria !== null && value) {
-      const filtered = initialCustomerData.filter((asset) => {
-        if (searchCriteria) {
-          switch (searchCriteria.column) {
-            case 'address':
-              return asset.addressLine1
-                ?.toLowerCase()
-                .includes(value.toLowerCase());
-            case 'city':
-              return asset.city?.toLowerCase().includes(value.toLowerCase());
-            case 'state':
-              return asset.state?.toLowerCase().includes(value.toLowerCase());
-            case 'serialNbr':
-              return asset.serialNbr
-                ?.toLowerCase()
-                .includes(value.toLowerCase());
-            case 'services':
-              return asset.services[0].id
-                ?.toLowerCase()
-                .includes(value.toLowerCase());
-            case 'site-name':
-              return asset.site?.name
-                ?.toLowerCase()
-                .includes(value.toLowerCase());
-            case 'createdAt':
-              return asset.createdAt
-                ?.toLowerCase()
-                .includes(value.toLowerCase());
-            case 'productId':
-              return asset.productId
-                ?.toLowerCase()
-                .includes(value.toLowerCase());
-            default:
-              return false;
-          }
-        }
-        return false;
-      });
-      setFilteredData(filtered);
-    } else {
-      setFilteredData(initialCustomerData);
-    }
-  };
-
-  const clearFilters = () => {
-    setSearchField('Select Field');
-    setSearchValue('');
-    setSearchCriteria(null);
-    setFilteredData(initialCustomerData);
+  const tableRefresh = () => {
+    setPage(0);
+    setPageSize(10);
   };
 
   const handlePageChange = (pagination: any) => {
@@ -187,362 +74,338 @@ const NCRAssetList = () => {
     setPageSize(pagination.pageSize);
   };
 
-  const edit = (record: AssetType) => {
-    setEditingAsset({ id: record.id });
-  };
-
-  const serviceTagNotUpdated = useCallback(
-    (record: AssetType) => {
-      return record.services[0].id === updatedServiceTag;
-    },
-    [updatedServiceTag]
-  );
-
-  const siteNameNotUpdated = useCallback(
-    (record: AssetType) => {
-      return record.site?.name === updatedSiteName;
-    },
-    [updatedSiteName]
-  );
-
-  const handleSave = (record: AssetType) => {
-    try {
-      if (updatedServiceTag !== '') {
-        const matchingSiteTag = filteredData.find(
-          (asset) => asset.id === record.id
-        );
-        if (matchingSiteTag) {
-          matchingSiteTag.services[0].id = updatedServiceTag;
-        }
-      }
-
-      if (updatedSiteName !== '') {
-        const matchingAsset = filteredData.find(
-          (asset) => asset.id === editingAsset?.id
-        );
-
-        if (matchingAsset) {
-          const matchingSiteIds = filteredData.filter(
-            (asset) => asset.site?.id === matchingAsset.site?.id
-          );
-          if (matchingSiteIds.length > 0) {
-            setIsModalVisible(true);
-
-            matchingSiteIds.map((asset) => {
-              if (asset.site && asset.site?.name) {
-                asset.site.name = updatedSiteName;
-              }
-            });
-          }
-        }
-      }
-      setEditingAsset(null);
-      setUpdatedServiceTag('');
-      setUpdatedSiteName('');
-      setIsModalVisible(false);
-    } catch (error) {
-      message.error('An error occurred while saving. Please try again.');
+  const handleSort = (column: string) => {
+    if (sortBy === column && sortOrder === '') {
+      setSortOrder('desc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'desc') {
+      setSortOrder('asc');
+      return;
+    }
+    if (sortBy === column && sortOrder === 'asc') {
+      setSortBy('');
+      setSortOrder('');
+      return;
+    }
+    if (sortBy !== column) {
+      setSortBy(column);
+      setSortOrder('desc');
+      return;
+    }
+    if (multipleFilters === null) {
+      tableRefresh();
     }
   };
-
-  const handleCancel = () => {
-    setEditingAsset(null);
-    setIsModalVisible(false);
-    setUpdatedServiceTag('');
-    setUpdatedSiteName('');
-  };
-
-  const headers = [
-    'Address',
-    'City',
-    'State',
-    'Site Name',
-    'Serial Number',
-    'Service Tag',
-    'PID / Model',
-    'Install Date',
-  ];
-
-  const csvData = filteredData.map((asset) => [
-    asset.addressLine1,
-    asset.city,
-    asset.state,
-    asset.site?.name,
-    asset.serialNbr,
-    asset.services[0].id,
-    asset.productId,
-    asset.createdAt,
-  ]);
 
   const columns: ColumnsType<AssetType> = [
     {
-      title: `Address`,
+      title: (
+        <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
+          <TableCustomSorter
+            title="Address"
+            sortOrder={sortOrder}
+            column="address"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: `address`,
       dataIndex: `addressLine1`,
-      sorter: (a, b) => {
-        const addressA = a.addressLine1 || '';
-        const addressB = b.addressLine1 || '';
-        return addressA.localeCompare(addressB);
-      },
+      width: 320,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'address',
+          'Address',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
-      title: `City`,
+      title: (
+        <div role="button" tabIndex={0} onClick={() => handleSort('city')}>
+          <TableCustomSorter
+            title="City"
+            sortOrder={sortOrder}
+            column="city"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: `city`,
       dataIndex: `city`,
-      sorter: (a, b) => {
-        const cityA = a.city || '';
-        const cityB = b.city || '';
-        return cityA.localeCompare(cityB);
-      },
+      width: 180,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'city',
+          'City',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
-      title: `State`,
+      title: (
+        <div role="button" tabIndex={0} onClick={() => handleSort('state')}>
+          <TableCustomSorter
+            title="State"
+            sortOrder={sortOrder}
+            column="state"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: `state`,
       dataIndex: `state`,
-      sorter: (a, b) => {
-        const stateA = a.state || '';
-        const stateB = b.state || '';
-        return stateA.localeCompare(stateB);
-      },
-    },
-    {
-      title: `Site Name`,
-      key: `site`,
-      dataIndex: `site`,
-      render: (_, record: AssetType) =>
-        editingAsset?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', width: 200 }}>
-            <Input
-              placeholder={record.site?.name}
-              defaultValue={record.site?.name}
-              onChange={(event) => setUpdatedSiteName(event.target.value)}
-            />
-          </Form.Item>
-        ) : (
-          <div className="site-name" style={{ width: 200 }}>
-            {record.site?.name}
-          </div>
+      width: 100,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'state',
+          'State',
+          setMultipleFilters,
+          multipleFilters
         ),
-      sorter: (a, b) => {
-        const siteNameA = a.site?.name || '';
-        const siteNameB = b.site?.name || '';
-        return siteNameA.localeCompare(siteNameB);
-      },
     },
     {
-      title: `Serial Number`,
+      title: (
+        <div role="button" tabIndex={0} onClick={() => handleSort('siteName')}>
+          <TableCustomSorter
+            title="Site Name"
+            sortOrder={sortOrder}
+            column="siteName"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      key: `siteName`,
+      dataIndex: `siteName`,
+      width: 350,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'siteName',
+          'Site Name',
+          setMultipleFilters,
+          multipleFilters
+        ),
+    },
+    {
+      title: (
+        <div role="button" tabIndex={0} onClick={() => handleSort('serialNbr')}>
+          <TableCustomSorter
+            title="Serial Number"
+            sortOrder={sortOrder}
+            column="serialNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: `serialNbr`,
       dataIndex: `serialNbr`,
-      sorter: (a, b) =>
-        a.serialNbr
-          .split('-')
-          .join('')
-          .localeCompare(b.serialNbr.split('-').join('')),
+      width: 150,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'serialNbr',
+          'Serial Number',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
 
     {
-      title: `Service Tag`,
-      key: `services`,
-      dataIndex: `services`,
-      render: (_, record: AssetType) =>
-        editingAsset?.id === record.id ? (
-          <Form.Item style={{ margin: '-5px', padding: 0, width: 150 }}>
-            <Input
-              placeholder={record.services[0].id}
-              defaultValue={record.services[0].id}
-              onChange={(event) => setUpdatedServiceTag(event.target.value)}
-            />
-          </Form.Item>
-        ) : (
-          <div className="service-tag" style={{ width: 150 }}>
-            {record.services[0].id}
-          </div>
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('serviceTag')}
+        >
+          <TableCustomSorter
+            title="Service Tag"
+            sortOrder={sortOrder}
+            column="serviceTag"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      key: `serviceTag`,
+      dataIndex: `serviceTag`,
+      width: 150,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'serviceTag',
+          'Service Tag',
+          setMultipleFilters,
+          multipleFilters
         ),
-      sorter: (a, b) => a.services[0].id.localeCompare(b.services[0].id),
     },
     {
-      title: `PID / Model`,
+      title: (
+        <div role="button" tabIndex={0} onClick={() => handleSort('productId')}>
+          <TableCustomSorter
+            title="PID / Model"
+            sortOrder={sortOrder}
+            column="productId"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
       key: `productId`,
       dataIndex: `productId`,
-      sorter: (a, b) => a.productId.localeCompare(b.productId),
+      width: 170,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'productId',
+          'PID / Model',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
-      title: `Install Date`,
-      key: `createdAt`,
-      dataIndex: `createdAt`,
-      sorter: (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('installedTs')}
+        >
+          <TableCustomSorter
+            title="Install Date"
+            sortOrder={sortOrder}
+            column="installedTs"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      key: `installedTs`,
+      dataIndex: `installedTs`,
+      width: 140,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'installedTs',
+          'Install Date',
+          setMultipleFilters,
+          multipleFilters
+        ),
     },
     {
+      title: 'Entitlement',
+      key: `entitlement`,
+      dataIndex: `entitlement`,
+      align: 'center',
+      width: 95,
+      render: (text, record) => {
+        return (
+          <>
+            {record.entitlement ? (
+              <CheckCircleFilled className="text-green-700 text-xl" />
+            ) : (
+              <CloseCircleFilled className="text-red-500 text-xl" />
+            )}
+          </>
+        );
+      },
+    },
+    /* {
       title: `Actions`,
       key: `actions`,
       dataIndex: `actions`,
-      render: (_, record: AssetType) =>
-        editingAsset?.id === record.id ? (
-          <div>
-            {(serviceTagNotUpdated(record) && siteNameNotUpdated(record)) ||
-            (!updatedServiceTag && !updatedSiteName) ||
-            (serviceTagNotUpdated(record) && !updatedSiteName) ||
-            (!updatedServiceTag && siteNameNotUpdated(record)) ? (
-              <Button
-                disabled
-                icon={<SaveOutlined style={{ color: 'green' }} />}
-              />
-            ) : (
-              <Button
-                onClick={() => setIsModalVisible(true)}
-                icon={<SaveOutlined style={{ color: 'green' }} />}
-              />
-            )}
-            <Button
-              icon={
-                <CloseOutlined
-                  style={{ color: 'red ' }}
-                  onClick={handleCancel}
-                />
-              }
-            />
-          </div>
-        ) : (
-          <Button
-            style={{ width: 65, justifyContent: 'center' }}
-            onClick={() => edit(record)}
-            icon={<EditOutlined />}
-          />
-        ),
-    },
+    }, */
   ];
 
-  const getModalMessage = () => {
-    if (updatedServiceTag && updatedSiteName) {
-      return (
-        <p>
-          Update the Service Tag for this asset and the Site Name for all assets
-          with the same Site ID?
-        </p>
-      );
-    }
-    if (updatedServiceTag && !updatedSiteName) {
-      return (
-        <div className="flex flex-col space-y-1">
-          <p>Update the Service Tag for this asset?</p>
-        </div>
-      );
-    }
-    if (!updatedServiceTag && updatedSiteName) {
-      return <p>Update the Site Name for all assets with the same Site ID?</p>;
-    }
-  };
-
   return (
-    <Col span={24}>
-      <Alert
-        message="This demo environment will reset all changes upon logout."
-        type="warning"
-        style={{ textAlign: 'center', marginBottom: '10px', fontSize: '16px' }}
-      />
-
-      <Card
-        title={AssetListCardTitle(getCustomerName(parsedUser.username))}
-        className="h-full asset-list-card"
-      >
-        <div>
-          <Search
-            value={searchValue}
-            enterButton="Search"
-            onChange={(event) => setSearchValue(event.target.value)}
-            onSearch={handleSearch}
-            addonBefore={
-              <Form.Item style={{ height: 6 }}>
-                <Select
-                  value={searchField}
-                  onChange={(value) => {
-                    setSearchCriteria({
-                      column: value as SearchCriteria['column'],
-                      value: '',
-                    });
-                    setSearchError(false);
-                    setSearchField(value);
-                  }}
-                  style={{
-                    width: 150,
-                    border: searchError ? '2px solid red' : '',
-                  }}
-                  placeholder="Search Field"
-                >
-                  <Option value="address">Address</Option>
-                  <Option value="city">City</Option>
-                  <Option value="state">State</Option>
-                  <Option value="site-name">Site Name</Option>
-                  <Option value="serialNbr">Serial Number</Option>
-                  <Option value="services">Service Tag</Option>
-                  <Option value="productId">PID / Model</Option>
-                  <Option value="createdAt">Install Date</Option>
-                </Select>
-              </Form.Item>
-            }
-            prefix={
-              searchCriteria && <ClearFilter clearFilters={clearFilters} />
-            }
-          />
-          {searchError && (
-            <p style={{ color: 'red', margin: '5px 0 0 0' }}>
-              Please select search criteria
-            </p>
-          )}
-        </div>
-        <br />
-        <Table
-          columns={columns}
-          rowKey={(record) => record.id!}
-          dataSource={filteredData}
-          onChange={handlePageChange}
-          locale={{
-            emptyText: <Empty description="No assets" />,
-          }}
-          pagination={{
-            defaultPageSize: 10,
-            current: page + 1,
-            pageSize,
-            total: filteredData.length,
-            pageSizeOptions: ['10', '20', '50', '100'],
-            showSizeChanger: {
-              showSearch: false,
-            },
-            hideOnSinglePage: false,
-          }}
-        />
-        <Button className="csv-export-button" size="middle" type="primary">
-          <CSVLink
-            filename={`asset-list-${new Date().toISOString()}.csv`}
-            headers={headers}
-            data={csvData}
-          >
-            Export to CSV
-          </CSVLink>
-        </Button>
-        <Modal
-          title="Confirm Update"
-          open={isModalVisible}
-          onOk={() =>
-            handleSave(
-              filteredData.find(
-                (asset) => asset.id === editingAsset?.id
-              ) as AssetType
-            )
-          }
-          onCancel={handleCancel}
+    <>
+      {contextHolder}
+      <Col span={24}>
+        <Card
+          title={AssetListCardTitle(user.name)}
+          className="h-full asset-list-card"
         >
-          {getModalMessage()}
-          {/* <br />
-          <span className="font-semibold">Note:</span>
-          <TextArea
-            rows={4}
-            placeholder="Please add a note on changes added if required"
-          /> */}
-        </Modal>
-        <p className="results-counter">Total: {filteredData.length} assets</p>
-      </Card>
-    </Col>
+          <div className="flex justify-start items-center pt-3 gap-4 h-auto">
+            <div className="flex gap-2 justify-start items-center">
+              {multipleFilters &&
+                multipleFilters.map((filter) => {
+                  return (
+                    <Button
+                      type="link"
+                      key={filter.searchKey}
+                      className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
+                    >
+                      <span className="capitalize text-sm">
+                        {filter.searchKey === 'installedTs' && 'Install Date'}
+                        {filter.searchKey === 'productId' && 'ProductID'}
+                        {filter.searchKey === 'siteName' && 'Site Name'}
+                        {filter.searchKey === 'serialNbr' && 'Serial Number'}
+                        {filter.searchKey === 'serviceTag' && 'Service Tag'}
+                        {filter.searchKey !== 'installedTs' &&
+                          filter.searchKey !== 'productId' &&
+                          filter.searchKey !== 'siteName' &&
+                          filter.searchKey !== 'serialNbr' &&
+                          filter.searchKey !== 'serviceTag' &&
+                          filter.searchKey}
+                        :
+                      </span>
+                      <span className="pl-2 capitalize font-semibold">
+                        {filter.searchValue === 'false'
+                          ? 'Blank'
+                          : filter.searchValue}
+                      </span>
+                      <CloseCircleOutlined
+                        onClick={() =>
+                          handleClearSingleFilter(filter.searchKey)
+                        }
+                      />
+                    </Button>
+                  );
+                })}
+            </div>
+            <div className="flex gap-2 self-center">
+              {multipleFilters && multipleFilters.length > 1 && (
+                <Button type="primary" onClick={handleClearAll}>
+                  <span className="capitalize font-semibold text-xs">
+                    Clear All
+                  </span>
+                  <CloseCircleOutlined onClick={() => handleClearAll()} />
+                </Button>
+              )}
+            </div>
+          </div>
+          <br />
+          <Table
+            columns={columns}
+            rowKey={(record) => record.assetId!}
+            dataSource={!isPending ? customerAssets?.data : []}
+            onChange={handlePageChange}
+            loading={{ indicator: <Loader />, spinning: isPending }}
+            pagination={{
+              defaultPageSize: 10,
+              current: page + 1,
+              pageSize,
+              total: Number(customerAssets?.headers['x-total-count']),
+              pageSizeOptions: ['10', '20', '50', '100'],
+              showSizeChanger: {
+                showSearch: false,
+              },
+              hideOnSinglePage: false,
+            }}
+            scroll={{ y: '100%' }}
+            style={{ minHeight: '700px' }}
+          />
+          <AssetMapExport
+            multipleFilters={multipleFilters}
+            sortBy={sortBy}
+            sortOrder={sortOrder}
+          />
+          <p className="results-counter">
+            Total: {customerAssets?.headers['x-total-count']} assets
+          </p>
+        </Card>
+      </Col>
+    </>
   );
 };
 

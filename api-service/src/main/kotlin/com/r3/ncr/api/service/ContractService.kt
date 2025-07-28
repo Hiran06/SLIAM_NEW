@@ -343,7 +343,7 @@ class ContractServiceImpl(
             val futures = mutableListOf<Future<*>>()
             //Persist Asset entitlements and update the Active Contract if new active Contract discovered
             assetEntitlementsMap.forEach { (itemInstanceNbr, entitlements) ->
-                var asset = assetRepository.findByItemInstance(itemInstanceNbr)!!
+                var asset = assetRepository.findByItemInstanceNoCache(itemInstanceNbr)!!
                 asset = asset.copy(
                     entitlements = entitlements,
                     updatedBy = contract.updatedBy,

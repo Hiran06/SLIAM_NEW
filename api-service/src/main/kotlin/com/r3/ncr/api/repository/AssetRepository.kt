@@ -28,6 +28,9 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Cacheable(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
     fun findByItemInstance(itemInstance: String): Asset?
 
+    @Query("from Asset u where u.itemInstance = :itemInstance")
+    fun findByItemInstanceNoCache(itemInstance: String): Asset?
+
     // Used by StubContractService - NCR-1064
     @Query("select u from Assets u inner join Contract_Assets ca on u.item_instance = :itemInstance " +
             " and u.id = ca.asset_id and u.is_active = true" +
@@ -166,4 +169,5 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Transactional
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     override fun <S : Asset?> saveAll(entities: Iterable<S>?): MutableList<S?>?
+
 }

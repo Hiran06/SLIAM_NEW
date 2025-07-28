@@ -120,7 +120,7 @@ const SingleClientContract = () => {
   }, [contractID]);
 
   const viewSingleCustomer = (customer: string, contract: string) => {
-    sessionStorage.setItem('customer', customer);
+    localStorage.setItem('customer', customer);
     navigate(`/ncr/customers/${customer}/contracts/${contract}`);
   };
   return (

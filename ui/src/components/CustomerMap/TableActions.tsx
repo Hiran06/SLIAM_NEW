@@ -4,19 +4,31 @@ import { Button, Popconfirm } from 'antd';
 
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
 import { CustomerMapType } from '../../models/CustomerMap';
-import { isEmpty } from '../../utils/helpers';
+import { generateSearchQuery, isEmpty } from '../../utils/helpers';
+import { MultiFilters } from '../../utils/types';
 
 type ExportCSVProps = {
   fileName: string;
-  filters: string;
+  multipleFilters: MultiFilters[] | null;
   isDeleted: string;
   sortBy?: string;
   sortOrder?: string;
 };
 
+type TableActionsProps = {
+  multipleFilters: MultiFilters[] | null;
+  isDeleted: string;
+  handleNewRow: () => void;
+  newRecord: CustomerMapType;
+  entryCount: number;
+  handleSyncConfirm: () => void;
+  sortBy: string;
+  sortOrder: string;
+};
+
 const ExportCSV = ({
   fileName,
-  filters,
+  multipleFilters,
   isDeleted,
   sortBy,
   sortOrder,
@@ -24,6 +36,11 @@ const ExportCSV = ({
   const axiosPrivate = useAxiosPrivate();
   const downloadCSV = async () => {
     try {
+      let filters = '';
+      if (multipleFilters && multipleFilters.length > 0) {
+        filters = generateSearchQuery(multipleFilters);
+      }
+
       const response = await axiosPrivate.get(
         `/customer-map/export?isdeleted=${isDeleted}&${
           filters ? `${filters}` : ''
@@ -54,27 +71,15 @@ const ExportCSV = ({
 };
 
 const TableActions = ({
-  filters,
+  multipleFilters,
   isDeleted,
-  handleAdd,
+  handleNewRow,
   newRecord,
   entryCount,
   handleSyncConfirm,
   sortBy,
   sortOrder,
-}: /* handleAdd,
-    entryCount,
-    handleSyncConfirm, */
-{
-  filters: string;
-  isDeleted: string;
-  handleAdd: () => void;
-  newRecord: CustomerMapType;
-  entryCount: number;
-  handleSyncConfirm: () => void;
-  sortBy: string;
-  sortOrder: string;
-}) => {
+}: TableActionsProps) => {
   return (
     <div className="flex gap-3 justify-between">
       <Button
@@ -82,7 +87,7 @@ const TableActions = ({
         className={`flex items-center justify-between gap-1 px-4 ${
           isDeleted === 'true' ? 'hidden' : ''
         }`}
-        onClick={() => handleAdd()}
+        onClick={() => handleNewRow()}
         disabled={!isEmpty(newRecord)}
       >
         <svg
@@ -103,7 +108,7 @@ const TableActions = ({
       </Button>
       <ExportCSV
         fileName={`${new Date().getTime()}_customer_map`}
-        filters={filters}
+        multipleFilters={multipleFilters}
         isDeleted={isDeleted}
         sortBy={sortBy}
         sortOrder={sortOrder}

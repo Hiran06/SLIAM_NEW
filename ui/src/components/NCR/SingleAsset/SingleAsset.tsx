@@ -204,7 +204,7 @@ const SingleAsset = () => {
   };
 
   const viewSingleCustomer = (customer: string, asset: string) => {
-    sessionStorage.setItem('customer', customer);
+    localStorage.setItem('customer', customer);
     navigate(`/ncr/customers/${customer}/assets/${asset}`);
   };
 

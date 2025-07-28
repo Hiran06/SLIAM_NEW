@@ -91,5 +91,9 @@ open class DevelopmentConfig {
         )
     }
 
+    @Bean
+    open fun userInfoService(): UserInfoService {
+        return UserInfoServiceImpl()
+    }
 }
 

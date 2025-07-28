@@ -21,6 +21,7 @@ cordapp-workflows/logs
 cordapp-contracts/build/
 cordapp-workflows/build/
 csv-files/
+reports/
 # Compiled Python bytecode
 *.py[cod]
 

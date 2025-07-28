@@ -54,12 +54,6 @@ interface AssetClassServiceMapRepository : JpaRepository<AssetClassServiceMap, S
     @Query("UPDATE AssetClassServiceMap SET isactive = false, isdeleted = true, updatedAt = CURRENT_TIMESTAMP, updatedBy = :updatedBy WHERE id IN :ids")
     fun softDeleteByIds(ids: List<String>, updatedBy: String = "ncr-admin")
 
-    @Query("SELECT DISTINCT a.coverage FROM AssetClassServiceMap a WHERE a.coverage IS NOT NULL AND a.isdeleted = false")
-    fun findDistinctCoverage(): List<String>
-
-    @Query("SELECT DISTINCT a.productId FROM AssetClassServiceMap a WHERE a.productId IS NOT NULL AND a.isdeleted = false")
-    fun findDistinctProductIds(): List<String>
-
     @Query("""FROM AssetClassServiceMap acsm 
         INNER JOIN ServiceType st ON acsm.serviceId = st 
         WHERE acsm.customerNbr = :customerNbr 

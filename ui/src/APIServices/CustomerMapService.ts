@@ -1,15 +1,21 @@
 import { axiosPrivate } from '../api/axios';
 import { type CustomerMapType } from '../models/CustomerMap';
+import { generateSearchQuery } from '../utils/helpers';
+import { MultiFilters } from '../utils/types';
 
 export default class CustomerMapService {
   static async getCustomerMap(
     page: number,
     size: number,
     isDeleted: string,
-    filters?: string,
+    multipleFilters: MultiFilters[] | null,
     sortBy?: string,
     sortOrder?: string
   ) {
+    let filters = '';
+    if (multipleFilters && multipleFilters.length > 0) {
+      filters = generateSearchQuery(multipleFilters).slice(0, -1); // Remove the trailing '&';
+    }
     return axiosPrivate({
       url: `/customer-map${filters ? `?${filters}` : ''}`,
       method: 'GET',
@@ -17,7 +23,7 @@ export default class CustomerMapService {
         page,
         size,
         isdeleted: isDeleted,
-        sortBy: sortBy || 'updatedAt',
+        sortBy: sortBy || 'customerNbr',
         sortOrder: sortOrder || 'desc',
       },
     });
@@ -41,7 +47,7 @@ export default class CustomerMapService {
     return axiosPrivate.get('/customer-map/lookup-data');
   }
 
-  static async postAutomationRule(confirm: boolean) {
+  static async postAutomationRule() {
     return axiosPrivate.post('/customer-map/sync');
   }
 
