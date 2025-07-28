@@ -66,36 +66,38 @@ dependencies {
 
 
     implementation "org.springframework.boot:spring-boot-starter"
+    implementation "ch.qos.logback:logback-core:1.5.13"
+    implementation "ch.qos.logback:logback-classic:1.5.13"
     implementation "org.springframework.boot:spring-boot-starter-aop:$spring_boot_version"
     implementation "org.springframework.boot:spring-boot-starter-cache:$spring_boot_version"
 
     implementation "org.springframework.boot:spring-boot-starter-web"
-    implementation "org.springframework:spring-web:5.3.34"
     implementation 'org.apache.tomcat.embed:tomcat-embed-core:9.0.107'
     implementation "org.springframework.boot:spring-boot-starter-security"
-    implementation "org.springframework.security:spring-security-core:5.7.12"
-    implementation "org.springframework.security:spring-security-web:5.7.13"
+    implementation "org.springframework.security:spring-security-crypto:6.4.4"
+    implementation "org.springframework.security:spring-security-core:6.4.4"
+    implementation "org.springframework.security:spring-security-web:6.4.4"
+    implementation "org.springframework.security:spring-security-config:6.4.4"
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
     implementation "com.fasterxml.jackson.module:jackson-module-kotlin:2.9.7"
-    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.7"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.8"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa:$spring_boot_version"
     implementation "org.springframework.boot:spring-boot-starter-actuator:$spring_boot_version"
     implementation "com.fasterxml.jackson.core:jackson-core:$jackson_core_version"
     implementation "com.fasterxml.jackson.core:jackson-databind:$jackson_core_version"
     implementation "com.fasterxml.jackson.core:jackson-annotations:$jackson_core_version"
-    //implementation "io.springfox:springfox-swagger2:3.0.0"
-    //implementation "io.springfox:springfox-swagger-ui:3.0.0"
     implementation 'org.apache.commons:commons-csv:1.9.0'
-    implementation 'commons-io:commons-io:2.11.0'
-    //implementation 'joda-time:joda-time:2.3'
+    implementation 'commons-io:commons-io:2.14.0'
     runtimeOnly 'com.h2database:h2:2.2.220'
     runtimeOnly 'org.postgresql:postgresql:42.7.7'
 
-    testImplementation("org.springframework.boot:spring-boot-starter-test:2.5.2") {
+    testImplementation("org.springframework.boot:spring-boot-starter-test:3.3.5") {
         exclude group: "org.springframework.boot", module: "spring-boot-starter-logging"
     }
+    testImplementation "net.minidev:json-smart:2.5.2"
+    testImplementation "org.xmlunit:xmlunit-core:2.10.0"
     testImplementation "org.mockito.kotlin:mockito-kotlin:4.0.0"
-    testImplementation "io.netty:netty-all:4.1.68.Final"
+    testImplementation "io.netty:netty-all:4.1.118.Final"
     testImplementation "org.freemarker:freemarker:2.3.29"
     testImplementation "io.rest-assured:rest-assured:$restassured_version"
     testImplementation "io.rest-assured:json-path:$restassured_version"
@@ -115,17 +117,10 @@ dependencies {
     integrationTestCompile "com.fasterxml.jackson.core:jackson-databind:$jackson_core_version"
     integrationTestCompile "com.fasterxml.jackson.core:jackson-annotations:$jackson_core_version"
     integrationTestCompile "com.fasterxml.jackson.module:jackson-module-kotlin:2.9.7"
-    integrationTestCompile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.7"
-    //integrationTestCompile "com.github.doyaaaaaken:kotlin-csv-jvm:0.7.0"
-    //integrationTestCompile "io.springfox:springfox-swagger2:3.0.0"
+    integrationTestCompile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.8"
     integrationTestCompile "org.springframework.boot:spring-boot-starter-actuator"
     integrationTestCompile "org.springframework.boot:spring-boot-starter-security"
-    integrationTestCompile "org.springframework.security:spring-security-core:5.7.12"
-    integrationTestCompile "org.springframework.security:spring-security-web:5.7.13"
-    //integrationTestCompile 'joda-time:joda-time:2.3'
-    //implementation 'org.hibernate:hibernate-core:5.6.0.Final'
-    //implementation("org.apache.commons:commons-lang3:3.0")
-    implementation("org.apache.commons:commons-lang3:3.12.0")
+    implementation("org.apache.commons:commons-lang3:3.18.0")
 
     implementation("net.corda:corda-node-api:$corda_release_version") {
         exclude group: "org.liquibase", module: "liquibase-core"
