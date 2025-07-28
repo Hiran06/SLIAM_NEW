@@ -4,7 +4,7 @@ import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDate
 import java.time.LocalDateTime
-import javax.persistence.*
+import jakarta.persistence.*
 
 
 @Entity

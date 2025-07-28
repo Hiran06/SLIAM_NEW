@@ -1,7 +1,7 @@
 package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.extensions.ZipManager
-import com.r3.ncr.api.model.Asset
+import jakarta.persistence.EntityManager
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.slf4j.Logger
@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional
 import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
-import javax.persistence.EntityManager
 
 
 @Component

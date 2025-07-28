@@ -6,7 +6,7 @@ import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.hibernate.annotations.Where
 import java.time.LocalDate
 import java.time.LocalDateTime
-import javax.persistence.*
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "assets")

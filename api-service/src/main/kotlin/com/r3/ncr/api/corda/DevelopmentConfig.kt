@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
-import javax.persistence.EntityManager
+import jakarta.persistence.EntityManager
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.service.support.DataResetService
 import com.r3.ncr.api.service.support.StubDataResetService

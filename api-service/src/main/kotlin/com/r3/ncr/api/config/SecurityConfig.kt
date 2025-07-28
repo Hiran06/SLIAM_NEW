@@ -4,7 +4,6 @@ import com.r3.ncr.api.corda.CorsConfig
 import com.r3.ncr.api.dto.CustomAccessDeniedHandler
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpMethod
@@ -64,13 +63,13 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
             .authorizeHttpRequests { authorize ->
                 authorize
                     .requestMatchers(AntPathRequestMatcher("/login"), AntPathRequestMatcher("/refreshAccessToken"), AntPathRequestMatcher("/logout"), AntPathRequestMatcher("/h2-console/**"),AntPathRequestMatcher("/actuator/health"),AntPathRequestMatcher("/userinfo")).permitAll()
-                    .antMatchers(HttpMethod.GET, "/customers**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
-                    .antMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
-                    .antMatchers(HttpMethod.GET, "/users/profile**","/users/reset-credential**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
-                    .antMatchers("/logout**", "/assets**","/assets/**","/contracts**",
+                    .requestMatchers(HttpMethod.GET, "/customers**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
+                    .requestMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+                    .requestMatchers(HttpMethod.GET, "/users/profile**","/users/reset-credential**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+                    .requestMatchers("/logout**", "/assets**","/assets/**","/contracts**",
                         "/contracts/**","/sites**","/sites/**, /customer-map**, /customer-map/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
-                    .antMatchers("/login", "/refreshAccessToken","/logout", "/h2-console/**").permitAll()
-                    .antMatchers("/impex**", "/impex/**","/users/**/reset-credential**","/**/impex/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
+                    .requestMatchers("/login", "/refreshAccessToken","/logout", "/h2-console/**").permitAll()
+                    .requestMatchers("/impex**", "/impex/**","/users/**/reset-credential**","/**/impex/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
                     .anyRequest().hasAuthority(SecurityRole.NCR_ADMIN.roleName)
             }
             .oauth2ResourceServer { oauth2 ->

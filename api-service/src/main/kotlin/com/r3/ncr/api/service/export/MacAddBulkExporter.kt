@@ -18,8 +18,8 @@ import net.corda.core.node.services.vault.SortAttribute
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.hibernate.query.NativeQuery
-import org.hibernate.type.LocalDateType
-import org.hibernate.type.StringType
+//import org.hibernate.type.LocalDateType
+//import org.hibernate.type.StringType
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.transaction.annotation.Transactional
@@ -27,7 +27,7 @@ import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import javax.persistence.EntityManager
+import jakarta.persistence.EntityManager
 
 abstract class MacAddBulkExporter : BaseBulkExporter() {
 
@@ -587,12 +587,12 @@ open class StubMacAddBulkExporterImpl(
                         .toString()
                 )
 
-                q.unwrap(NativeQuery::class.java).addScalar("contract_nbr", StringType.INSTANCE)
-                    .addScalar("contract_modifier", StringType.INSTANCE).addScalar("customer_nbr", StringType.INSTANCE)
-                    .addScalar("item_instance", StringType.INSTANCE).addScalar("asset_class", StringType.INSTANCE)
-                    .addScalar("serial_nbr", StringType.INSTANCE).addScalar("product_id", StringType.INSTANCE)
-                    .addScalar("service_nbr", StringType.INSTANCE).addScalar("ncr_site_id", StringType.INSTANCE)
-                    .addScalar("country", StringType.INSTANCE).addScalar("end_date", LocalDateType.INSTANCE)
+                q.unwrap(NativeQuery::class.java).addScalar("contract_nbr", String::class.java)
+                    .addScalar("contract_modifier", String::class.java).addScalar("customer_nbr", String::class.java)
+                    .addScalar("item_instance", String::class.java).addScalar("asset_class", String::class.java)
+                    .addScalar("serial_nbr", String::class.java).addScalar("product_id", String::class.java)
+                    .addScalar("service_nbr", String::class.java).addScalar("ncr_site_id", String::class.java)
+                    .addScalar("country", String::class.java).addScalar("end_date", String::class.java)
 
                 scrollableResults(q, 500).use { results ->
                     while (results.next()) {
@@ -646,8 +646,8 @@ open class StubMacAddBulkExporterImpl(
         val q = entityManager.createNativeQuery(
             "select sm.customer_nbr, sm.asset_class, string_agg(sm.service_id, ',') services " + "from asset_class_service_map sm " + "GROUP BY sm.customer_nbr, sm.asset_class "
         )
-        q.unwrap(NativeQuery::class.java).addScalar("customer_nbr", StringType.INSTANCE)
-            .addScalar("asset_class", StringType.INSTANCE).addScalar("services", StringType.INSTANCE)
+        q.unwrap(NativeQuery::class.java).addScalar("customer_nbr", String::class.java)
+            .addScalar("asset_class", String::class.java).addScalar("services", String::class.java)
 
         scrollableResults(q).use { results ->
             while (results.next()) {

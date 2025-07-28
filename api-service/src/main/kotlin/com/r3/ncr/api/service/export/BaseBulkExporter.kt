@@ -4,7 +4,7 @@ import org.hibernate.ScrollMode
 import org.hibernate.ScrollableResults
 import java.io.BufferedWriter
 import java.io.File
-import javax.persistence.Query
+import jakarta.persistence.Query
 
 abstract class BaseBulkExporter {
 

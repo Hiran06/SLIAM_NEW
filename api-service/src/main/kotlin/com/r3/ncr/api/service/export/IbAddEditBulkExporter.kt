@@ -18,7 +18,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.transaction.annotation.Transactional
 import java.io.File
 import java.time.LocalDateTime
-import javax.persistence.EntityManager
+import jakarta.persistence.EntityManager
 
 abstract class IbAddEditBulkExporter : BaseBulkExporter() {
 

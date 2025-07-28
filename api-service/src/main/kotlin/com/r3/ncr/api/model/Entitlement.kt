@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.states.ServiceCategory
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDate
 import java.time.LocalDateTime
-import javax.persistence.*
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "services")

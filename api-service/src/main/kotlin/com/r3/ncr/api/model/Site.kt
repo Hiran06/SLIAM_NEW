@@ -1,10 +1,9 @@
 package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.SiteStatus
+import jakarta.persistence.*
 import org.hibernate.annotations.GenericGenerator
-import org.springframework.data.jpa.domain.AbstractAuditable_
 import java.time.LocalDateTime
-import javax.persistence.*
 
 @Entity
 @Table(name = "sites")
