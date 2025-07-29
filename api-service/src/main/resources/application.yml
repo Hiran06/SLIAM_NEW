@@ -217,9 +217,4 @@ validate-address-apikey: ${GOOGLE_MAPS_API_KEY}
 onledger-truncate-tablenames: asset_states,contract_states,contract_states_asset,node_transactions,vault_linear_states_parts,vault_linear_states,vault_states,state_party
 cors:
   allowed-origins:
-    - https://ui.ncr-staging.r3-ps.com
-    - https://ui.ncr-uat.r3-ps.com
-    - https://ui.ncr-preprod.r3-ps.co.uk
-    - http://localhost:3000
-    - https://ui-dev-dev.ncr-non-prod.r3-ps.com/
-    - https://ui.ncr-perf.r3-ps.co.uk
+    - ${CORS_ALLOWED_ORIGIN}
