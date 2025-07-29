@@ -22,9 +22,11 @@ data class SuggestedEntitlement(
     val serviceNbr: String?,
 
     @Column(name = "service_category")
+    @Enumerated(EnumType.STRING)
     val serviceCategory: ServiceCategory? = ServiceCategory.SERVICE,
 
     @Column(name = "service_status")
+    @Enumerated(EnumType.STRING)
     val serviceStatus: ServiceStatus? = null,
 
     @Column(name = "service_desc")
@@ -64,6 +66,7 @@ data class SuggestedEntitlement(
     val recent: Boolean = false,
 
     @Column(name = "recommended_action")
+    @Enumerated(EnumType.STRING)
     val recommendedAction: RecommendedEntitlementAction,
 
     @Column(name = "nac_flag")

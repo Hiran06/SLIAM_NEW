@@ -18,6 +18,7 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
+
 enum class SecurityRole(val roleName: String) {
     NCR_ADMIN("ncr-admin"),
     NCR_CLIENT("ncr-client")
@@ -72,12 +73,10 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
                     .requestMatchers("/impex**", "/impex/**","/users/**/reset-credential**","/**/impex/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
                     .anyRequest().hasAuthority(SecurityRole.NCR_ADMIN.roleName)
             }
-            .oauth2ResourceServer { oauth2 ->
-                oauth2.jwt { jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()) }
-            }.exceptionHandling { it.accessDeniedHandler(accessDeniedHandler) } // Set the custom handler
 
         return http.build()
     }
+
     private fun corsConfigurationSource(): UrlBasedCorsConfigurationSource {
         val configuration = CorsConfiguration()
         logger.info("CORSAllowedOrigins -->${corsConfig.allowedOrigins}")

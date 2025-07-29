@@ -17,6 +17,7 @@ data class Asset(
     val id: String? = null,
 
     @Column(name = "asset_type")
+    @Enumerated(EnumType.STRING)
     val assetType: AssetType? = AssetType.ATM,
 
     @Column(name = "item_instance")
@@ -167,7 +168,7 @@ data class Asset(
     var noAvailableContract: Boolean = false,
 
     @Column(name = "loc_verification_status")
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     val locationVerificationStatus: AssetLocationVerificationStatus? = null,
 
     @Transient

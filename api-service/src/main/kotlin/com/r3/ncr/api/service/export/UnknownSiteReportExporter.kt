@@ -54,16 +54,17 @@ open class UnknownSiteReportExporter(
                 )
                 scrollableResults(q).use { results ->
                     while (results.next()) {
-                        val itemInstance = results.getString(0)
-                        val productId = results.getString(1)
-                        val serialNbr = results.getString(2)
-                        val scanLatitude = results.getString(3)
-                        val scanLongitude = results.getString(4)
-                        val customerName = results.getString(5)
-                        val customerNbr = results.getString(6)
-                        val lastScannedTimeStamp = results.get(7) as LocalDate
-                        val assetDescription = results.getString(8)
-                        val ncrSiteId = results.getString(9)
+                        val row = results.get() as Array<*>
+                        val itemInstance = row[0]                   // Entity, or project type
+                        val productId = row[1] as String?           // Make nullable if nullable in DB
+                        val serialNbr = row[2] as String?
+                        val scanLatitude = row[3] as String?
+                        val scanLongitude = row[4] as String?
+                        val customerName = row[5] as String?
+                        val customerNbr = row[6] as String?
+                        val lastScannedTimeStamp = row[7] as LocalDate? // Or Timestamp/Instant, adapt type if needed
+                        val assetDescription = row[8] as String?
+                        val ncrSiteId = row[9] as String?
 
                         csvPrinter.printRecord(
                             *arrayOf(

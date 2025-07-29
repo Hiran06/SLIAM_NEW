@@ -14,7 +14,7 @@ spring:
           audiences: api://a0dae3f1-6103-4d24-b77a-2ee0f70ff912
 
   profiles:
-    active: ##local, corda
+    active: local, corda
 
   liquibase:
     contexts: h2
@@ -36,6 +36,11 @@ spring:
         jdbc:
           lob:
             non_contextual_creation: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
 
 # default is to use a local keycloak instance
 keycloak:
@@ -69,23 +74,6 @@ corda-rpc:
     username: ${CORDA_RPC_USERNAME}
     password: ${CORDA_RPC_PASSWORD}
 
-management:
-  health:
-    jms:
-      enabled: false
-  #    db:
-  #      enabled: false
-  endpoint:
-    health:
-      show-details: always
-      group:
-        nodes:
-          include: node-health-ncr, node-health-customer
-          status:
-            http-mapping:
-              down: 200
-  security:
-    enabled: false
 
 uploads-dir: ./csv-files/
 validate-address-apikey: ${GOOGLE_MAPS_API_KEY}
@@ -191,10 +179,6 @@ server:
     accesslog:
       enabled: true
     basedir: ./logs/access/
-
-keycloak:
-  auth-server-url: ${KEYCLOAK_AUTH_SERVER_URL}
-  ssl-required: none
 
 corda-rpc:
   ncr:

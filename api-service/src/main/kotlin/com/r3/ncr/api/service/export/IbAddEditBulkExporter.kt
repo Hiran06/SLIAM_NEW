@@ -170,7 +170,7 @@ open class StubIbAddEditBulkExporter(
                 val q = entityManager.createQuery("from Asset")
                 scrollableResults(q).use { results ->
                     while (results.next()) {
-                        val asset = results.get(0) as Asset
+                        val asset = results.get() as Asset
                         ++recordCounter
                         csvPrinter.printRecord(
                             *arrayOf(

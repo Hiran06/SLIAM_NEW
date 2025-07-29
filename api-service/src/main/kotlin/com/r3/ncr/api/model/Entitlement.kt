@@ -24,9 +24,11 @@ data class Entitlement(
     val serviceNbr: String? = null,
 
     @Column(name = "service_category")
+    @Enumerated(EnumType.STRING)
     val serviceCategory: ServiceCategory? = ServiceCategory.SERVICE,
 
     @Column(name = "service_status")
+    @Enumerated(EnumType.STRING)
     val serviceStatus: ServiceStatus? = null,
 
     @Column(name = "service_desc")

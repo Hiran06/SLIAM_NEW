@@ -38,6 +38,7 @@ data class AssetServicesRaw(
     val headerEndDate: LocalDate? = null,
 
     @Column(name = "header_status")
+    @Enumerated(EnumType.STRING)
     val contractStatus: ContractStatus? = null,
 
     @Column(name = "customer_nbr")
