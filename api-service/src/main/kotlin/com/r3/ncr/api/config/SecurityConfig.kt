@@ -61,18 +61,33 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
             .cors { it.configurationSource(corsConfigurationSource()) }
             .csrf { it.disable() }
             .headers { it.frameOptions { frame -> frame.sameOrigin() } }
-            .authorizeHttpRequests { authorize ->
-                authorize
-                    .requestMatchers(AntPathRequestMatcher("/login"), AntPathRequestMatcher("/refreshAccessToken"), AntPathRequestMatcher("/logout"), AntPathRequestMatcher("/h2-console/**"),AntPathRequestMatcher("/actuator/health"),AntPathRequestMatcher("/userinfo")).permitAll()
-                    .requestMatchers(HttpMethod.GET, "/customers**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
-                    .requestMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
-                    .requestMatchers(HttpMethod.GET, "/users/profile**","/users/reset-credential**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
-                    .requestMatchers("/logout**", "/assets**","/assets/**","/contracts**",
-                        "/contracts/**","/sites**","/sites/**, /customer-map**, /customer-map/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
-                    .requestMatchers("/login", "/refreshAccessToken","/logout", "/h2-console/**").permitAll()
-                    .requestMatchers("/impex**", "/impex/**","/users/**/reset-credential**","/**/impex/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
-                    .anyRequest().hasAuthority(SecurityRole.NCR_ADMIN.roleName)
+            .authorizeHttpRequests { authorize -> authorize
+                // Public endpoints
+                .requestMatchers("/login", "/refreshAccessToken", "/logout", "/h2-console/**", "/actuator/**", "/userinfo").permitAll()
+
+                // Protected endpoints
+                .requestMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+
+                .requestMatchers(HttpMethod.GET, "/users/profile**", "/users/reset-credential**")
+                .hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+
+                .requestMatchers(
+                    "/assets/**",
+                    "/contracts/**",
+                    "/sites/**",
+                    "/customer-map/**",
+                    "/audit-log/customer-map"
+                ).hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+
+                .requestMatchers("/impex/**", "/users/**/reset-credential**", "/**/impex/**")
+                .hasAuthority(SecurityRole.NCR_ADMIN.roleName)
+
+                // Everything else
+                .anyRequest().hasAuthority(SecurityRole.NCR_ADMIN.roleName)
             }
+            .oauth2ResourceServer { oauth2 ->
+                oauth2.jwt { jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()) }
+            }.exceptionHandling { it.accessDeniedHandler(accessDeniedHandler) } // Set the custom handler
 
         return http.build()
     }
