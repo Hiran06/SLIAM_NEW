@@ -59,6 +59,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   tableFilter,
   tableData,
 }) => {
+  const { setId } = useClient();
   const [loadingTable, setLoadingTable] = useState(false);
   const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
@@ -158,7 +159,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const viewSingleSite = (customer: string, site: string) => {
-    localStorage.setItem('customer', customer);
+    setId(customer);
     navigate(`/ncr/customers/${customer}/sites/${site}`);
   };
 

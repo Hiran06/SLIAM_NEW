@@ -28,6 +28,7 @@ import { useNavigate } from 'react-router-dom';
 
 import './SingleAsset.scss';
 import AssetService from '../../../APIServices/AssetService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { useTagsWithColors } from '../../../hooks/useFlags';
 import { ContractType } from '../../../models/ContractType';
@@ -72,6 +73,7 @@ const SingleAsset = () => {
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { setId } = useClient();
 
   const {
     setValue,
@@ -204,7 +206,7 @@ const SingleAsset = () => {
   };
 
   const viewSingleCustomer = (customer: string, asset: string) => {
-    localStorage.setItem('customer', customer);
+    setId(customer);
     navigate(`/ncr/customers/${customer}/assets/${asset}`);
   };
 
