@@ -14,7 +14,7 @@ spring:
           audiences: api://a0dae3f1-6103-4d24-b77a-2ee0f70ff912
 
   profiles:
-    active: local, corda
+    active: ##local, corda
 
   liquibase:
     contexts: h2

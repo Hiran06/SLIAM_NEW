@@ -7,4 +7,4 @@ ARG JAR_FILE=build/libs/*.jar
 COPY ${JAR_FILE} /home/spring/app.jar
 
 WORKDIR /home/spring
-ENTRYPOINT ["java", "-Xms1G", "-Xmx4G", "-XX:+UseParallelGC", "-jar", "/home/spring/app.jar"]
+ENTRYPOINT ["java", "--add-opens java.base/java.io=ALL-UNNAMED", "-Xms1G", "-Xmx4G", "-XX:+UseParallelGC", "-jar", "/home/spring/app.jar"]

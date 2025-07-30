@@ -73,7 +73,7 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-cache:$spring_boot_version"
 
     implementation "org.springframework.boot:spring-boot-starter-web"
-    implementation("org.apache.tomcat.embed:tomcat-embed-core:10.1.34")
+    implementation("org.apache.tomcat.embed:tomcat-embed-core:10.1.35")
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation "org.springframework.security:spring-security-crypto:6.4.4"
     implementation "org.springframework.security:spring-security-core:6.4.4"
