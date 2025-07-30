@@ -49,7 +49,10 @@ const MainHeader = () => {
     {
       key: '2',
       label: (
-        <Popover content={<RequiredHelp page="dashboard" />}>
+        <Popover
+          content={<RequiredHelp page="dashboard" />}
+          placement="bottomLeft"
+        >
           <Button
             icon={<QuestionCircleFilled className="text-ncr-brand-dark-teal" />}
             type="default"

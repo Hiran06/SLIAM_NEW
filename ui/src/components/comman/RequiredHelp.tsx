@@ -54,20 +54,12 @@ export const RequiredHelp = ({ page }: RequiredHelpProps) => {
       renderItem={(item, index) => (
         <List.Item
           style={{ borderBlockEnd: 0, cursor: 'pointer' }}
-          className="hover:shadow-md hover:rounded-md"
+          className="hover:shadow-md hover:rounded-md "
+          onClick={() => window.open(item.link, '_blank')}
         >
-          <div className="flex items-center gap-3">
-            <span className="text-ncr-brand-dark-teal text-lg">
-              {requiredHelpIcon[index]}
-            </span>
-            <a
-              rel="noreferrer"
-              target="_blank"
-              href={item.link}
-              className="text-ncr-brand-dark-teal text-xs"
-            >
-              {item.title}
-            </a>
+          <div className="flex items-center gap-3 text-ncr-brand-dark-teal text-xs">
+            <span className="text-lg">{requiredHelpIcon[index]}</span>
+            {item.title}
           </div>
         </List.Item>
       )}
