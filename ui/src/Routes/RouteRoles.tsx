@@ -8,6 +8,7 @@ import NCRAssets from '../components/NCR/NCRAssets/NCRAssets';
 import NCRClientDashboard from '../components/NCR/NCRClientDashboard/NCRClientDashboard';
 import NCRClientHome from '../components/NCR/NCRClientHome/NCRClientHome';
 import NCRContracts from '../components/NCR/NCRContracts/NCRContracts';
+import NCRControlPanel from '../components/NCR/NCRControlPanel/NCRControlPanel';
 import NCRCustomers from '../components/NCR/NCRCustomers/NCRCustomers';
 import NCRHome from '../components/NCR/NCRHome/NCRHome';
 import SingleAssetNCR from '../components/NCR/SingleAsset/SingleAsset';
@@ -111,6 +112,16 @@ export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.CUSTOMER_MAP,
     element: <CustomerMap />,
+    routeType: routeType.ncr,
+  },
+  {
+    path: ROUTES.CONTROL_PANEL_SERVICETAG,
+    element: <NCRControlPanel />, // Placeholder for actual component
+    routeType: routeType.ncr,
+  },
+  {
+    path: ROUTES.CONTROL_PANEL_SITENAME,
+    element: <NCRControlPanel />, // Placeholder for actual component
     routeType: routeType.ncr,
   },
 ];

@@ -188,6 +188,18 @@ const NCRAssetList = () => {
     }
   };
 
+  const handleServiceTagValueNoteChange = (value: string) => {
+    if (setUpdateServiceTagPayload) {
+      setUpdateServiceTagPayload((prev) => {
+        if (prev === null) return prev;
+        return {
+          ...prev,
+          note: value,
+        };
+      });
+    }
+  };
+
   const handleUpdateServiceTag = async () => {
     if (!updateServiceTagPayload) {
       return;
@@ -598,6 +610,9 @@ const NCRAssetList = () => {
                 rows={4}
                 id="service-tag-note"
                 className="mt-3 w-full"
+                onChange={(e) =>
+                  handleServiceTagValueNoteChange(e.target.value)
+                }
               />
             </Form.Item>
           )}

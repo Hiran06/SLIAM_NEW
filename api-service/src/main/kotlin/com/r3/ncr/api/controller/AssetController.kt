@@ -385,7 +385,10 @@ class AssetController(
             headers.add(HEADER_PAGINATION_TOTAL_COUNT, serviceTagUpdatesPage.totalElements.toString())
             headers.add(HEADER_PAGINATION_PAGE_COUNT, serviceTagUpdatesPage.totalPages.toString())
 
-            ResponseEntity(serviceTagUpdatesPage.content.map { it.toServiceTagUpdateDto() }, headers, HttpStatus.OK)
+            val responseDtoList = serviceTagUpdatesPage.content.map { it.toServiceTagUpdateDto()}
+            headers.add("X-SERVICETAG-RecentlyUpdated-COUNT", responseDtoList.count{it.recentlyUpdated}.toString())
+
+            ResponseEntity(responseDtoList, headers, HttpStatus.OK)
 
 
         } catch (e: Exception) {

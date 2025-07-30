@@ -20,7 +20,7 @@ data class ServiceTagUpdateResponseDto(
     val updateRequestedBy: String? = null,
     val updateCompleteTimestamp: String? = null,
     val status: ServiceTagUpdateStatus,
-    val recentlyUpdated: Boolean? = false,
+    val recentlyUpdated: Boolean = false,
     val note: String? = null
 )
 

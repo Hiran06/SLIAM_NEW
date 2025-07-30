@@ -99,9 +99,9 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
         //configuration.allowedOrigins = listOf("http://localhost:3000", "https://ui.ncr-staging.r3-ps.com","https://ui.ncr-uat.r3-ps.com","https://ui.ncr-preprod.r3-ps.co.uk")
         configuration.allowedOrigins = corsConfig.allowedOrigins
         configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE","OPTIONS")
-        configuration.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With","Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count", "Authorization","x-xsrf-token")
+        configuration.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With","Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count", "Authorization","x-xsrf-token","x-servicetag-all-count","x-servicetag-completed-count","x-servicetag-overwritten-count","x-servicetag-pendingsync-count","x-servicetag-recentlyupdated-count")
         configuration.allowCredentials = true
-        configuration.exposedHeaders = listOf<String> ("Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count","Authorization")
+        configuration.exposedHeaders = listOf<String> ("Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count","Authorization","x-servicetag-all-count","x-servicetag-completed-count","x-servicetag-overwritten-count","x-servicetag-pendingsync-count","x-servicetag-recentlyupdated-count")
         val source = UrlBasedCorsConfigurationSource()
         source.registerCorsConfiguration("/**", configuration)
         return source

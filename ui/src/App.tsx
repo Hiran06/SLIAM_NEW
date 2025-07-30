@@ -98,6 +98,12 @@ const App = () => {
                 fontSize: 14,
                 colorLinkHover: '#004E42',
               },
+              components: {
+                Tag: {
+                  defaultBg: '#e5e7eb',
+                  defaultColor: '#6b7280',
+                },
+              },
             }}
           >
             <QueryClientProvider client={queryClient}>
