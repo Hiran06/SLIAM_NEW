@@ -238,7 +238,7 @@ const NCRAssetList = () => {
       ),
       key: `address`,
       dataIndex: `addressLine1`,
-      width: 320,
+      width: '15%',
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -247,6 +247,11 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (text, record) => (
+        <div style={{ wordWrap: 'break-word', wordBreak: 'break-word' }}>
+          {text}
+        </div>
+      ),
     },
     {
       title: (
@@ -261,7 +266,6 @@ const NCRAssetList = () => {
       ),
       key: `city`,
       dataIndex: `city`,
-      width: 180,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -284,7 +288,6 @@ const NCRAssetList = () => {
       ),
       key: `state`,
       dataIndex: `state`,
-      width: 100,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -307,6 +310,7 @@ const NCRAssetList = () => {
       ),
       key: `siteName`,
       dataIndex: `siteName`,
+      width: '15%',
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -329,7 +333,6 @@ const NCRAssetList = () => {
       ),
       key: `serialNbr`,
       dataIndex: `serialNbr`,
-      width: 150,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -356,7 +359,7 @@ const NCRAssetList = () => {
       ),
       key: `serviceTag`,
       dataIndex: `serviceTag`,
-      width: 150,
+
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -395,7 +398,7 @@ const NCRAssetList = () => {
       ),
       key: `productId`,
       dataIndex: `productId`,
-      width: 170,
+
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -422,7 +425,7 @@ const NCRAssetList = () => {
       ),
       key: `installedTs`,
       dataIndex: `installedTs`,
-      width: 140,
+
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -531,6 +534,7 @@ const NCRAssetList = () => {
             }}
             scroll={{ y: '100%' }}
             style={{ minHeight: '700px' }}
+            tableLayout="fixed"
           />
           <AssetMapExport
             multipleFilters={multipleFilters}
