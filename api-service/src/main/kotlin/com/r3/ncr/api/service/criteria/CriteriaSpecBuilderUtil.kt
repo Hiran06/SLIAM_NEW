@@ -18,11 +18,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import jakarta.persistence.criteria.CriteriaBuilder
-import jakarta.persistence.criteria.CriteriaQuery
-import jakarta.persistence.criteria.Path
-import jakarta.persistence.criteria.Predicate
-import jakarta.persistence.criteria.Root
+import jakarta.persistence.criteria.*
 
 object CriteriaSpecBuilderUtil {
     private const val queryRegex = "[^a-z|^A-Z|^0-9|^\\s]"
@@ -643,18 +639,6 @@ object CriteriaSpecBuilderUtil {
                 criteriaBuilder = criteriaBuilder
             )
 
-            if (paramMap.keys.contains("entitlement")) {
-                prepareCriteriaForEntitlementTable<Asset, Entitlement>(
-                    primaryAttribute = "entitlements",
-                    paramMap = mapOf<String, Boolean>(
-                        "entitlement" to (paramMap["entitlement"]?.toBooleanVal() ?: false),
-                    ),
-                    root = root,
-                    predicates = predicates,
-                    criteriaBuilder = criteriaBuilder
-                )
-            }
-
             criteriaBuilder.and(*predicates.toTypedArray())
         }
     }
@@ -762,36 +746,6 @@ object CriteriaSpecBuilderUtil {
                     root.get<Any>(sortBy)
                 )
             )
-    }
-
-    private fun <P : Any, C : Any> prepareCriteriaForEntitlementTable(
-        primaryAttribute: String,
-        paramMap: Map<String, Boolean>,
-        root: Root<Asset?>,
-        predicates: MutableList<Predicate>,
-        criteriaBuilder: CriteriaBuilder
-    ) {
-        paramMap.forEach { (paramKey, paramVal) ->
-            if (paramVal) {
-                predicates.add(
-                    criteriaBuilder.and(
-                        criteriaBuilder.equal(
-                            root.join<P, C>(primaryAttribute).get<Any>("assetId"),
-                            root.get<Any>("id")
-                        )
-                    )
-                )
-            } else {
-                predicates.add(
-                    criteriaBuilder.and(
-                        criteriaBuilder.isNull(
-                            root.join<P, C>(primaryAttribute).get<Any>("assetId"),
-                        )
-                    )
-                )
-            }
-
-        }
     }
 
     private fun <P : Any, C : Any>  prepareLikeCriteriaForSiteTable(

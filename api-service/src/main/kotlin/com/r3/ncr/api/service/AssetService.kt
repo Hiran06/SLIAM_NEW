@@ -551,14 +551,24 @@ open class AssetServiceImpl(
         paramMap: MutableMap<String, String>,
         pageable: Pageable
     ): Page<Asset> {
-        var assetIdList=emptyList<String>()
+        var assetIdList= emptyList<String>()
         if(paramMap["serviceTag"] != null) {
             val serviceTagUpdateRequestList = serviceTagUpdatesRepository.findByNewServiceTagLikeAndStatus("%${paramMap["serviceTag"]}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
             if(serviceTagUpdateRequestList.isNotEmpty()) {
                 assetIdList = serviceTagUpdateRequestList.map { it?.asset?.id ?: ""}
             }
         }
-        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
+        var assetIdsWithEntitlementFilter= emptyList<String>()
+        if(paramMap["entitlement"] != null) {
+            val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
+            if(hasEntitlement == true) {
+                assetIdsWithEntitlementFilter = assetRepository.findAssetsWithEntitlements()
+            } else {
+                assetIdsWithEntitlementFilter = assetRepository.findAssetsWithNoEntitlements()
+            }
+        }
+
+        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList + assetIdsWithEntitlementFilter), pageable)
     }
 
     override fun exportCustomerAssets(
@@ -1033,14 +1043,24 @@ class StubAssetService(
         paramMap: MutableMap<String, String>,
         pageable: Pageable
     ): Page<Asset> {
-        var assetIdList=emptyList<String>()
+        var assetIdList= emptyList<String>()
         if(paramMap["serviceTag"] != null) {
             val serviceTagUpdateRequestList = serviceTagUpdatesRepository.findByNewServiceTagLikeAndStatus("%${paramMap["serviceTag"]}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
             if(serviceTagUpdateRequestList.isNotEmpty()) {
                 assetIdList = serviceTagUpdateRequestList.map { it?.asset?.id ?: ""}
             }
         }
-        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
+        var assetIdsWithEntitlementFilter= emptyList<String>()
+        if(paramMap["entitlement"] != null) {
+            val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
+            if(hasEntitlement == true) {
+                assetIdsWithEntitlementFilter = assetRepository.findAssetsWithEntitlements()
+            } else {
+                assetIdsWithEntitlementFilter = assetRepository.findAssetsWithNoEntitlements()
+            }
+        }
+
+        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList + assetIdsWithEntitlementFilter), pageable)
     }
 
     override fun exportCustomerAssets(

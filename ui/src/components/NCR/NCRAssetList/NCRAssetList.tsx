@@ -1,3 +1,4 @@
+/* eslint-disable no-nested-ternary */
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable no-underscore-dangle */
 import React, { useEffect, useState } from 'react';
@@ -21,6 +22,7 @@ import {
 } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 
+import { filterMap } from './AssetListFilterNameConstants';
 import AssetMapExport from './AssetMapExport';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
 import { ServiceTagZodValidation } from './validations/ServiceTagZodValidation';
@@ -305,7 +307,6 @@ const NCRAssetList = () => {
       ),
       key: `siteName`,
       dataIndex: `siteName`,
-      width: 350,
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -338,7 +339,6 @@ const NCRAssetList = () => {
           multipleFilters
         ),
     },
-
     {
       title: (
         <div
@@ -436,8 +436,14 @@ const NCRAssetList = () => {
       title: 'Entitlement',
       key: `entitlement`,
       dataIndex: `entitlement`,
-      align: 'center',
-      width: 95,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'entitlement',
+          'Entitlement',
+          setMultipleFilters,
+          multipleFilters
+        ),
       render: (text, record) => {
         return (
           <>
@@ -476,22 +482,13 @@ const NCRAssetList = () => {
                       className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
                     >
                       <span className="capitalize text-sm">
-                        {filter.searchKey === 'installedTs' && 'Install Date'}
-                        {filter.searchKey === 'productId' && 'ProductID'}
-                        {filter.searchKey === 'siteName' && 'Site Name'}
-                        {filter.searchKey === 'serialNbr' && 'Serial Number'}
-                        {filter.searchKey === 'serviceTag' && 'Service Tag'}
-                        {filter.searchKey !== 'installedTs' &&
-                          filter.searchKey !== 'productId' &&
-                          filter.searchKey !== 'siteName' &&
-                          filter.searchKey !== 'serialNbr' &&
-                          filter.searchKey !== 'serviceTag' &&
-                          filter.searchKey}
-                        :
+                        {filterMap.get(filter.searchKey)}:
                       </span>
                       <span className="pl-2 capitalize font-semibold">
-                        {filter.searchValue === 'false'
-                          ? 'Blank'
+                        {filter.searchKey === 'entitlement'
+                          ? filter.searchValue === 'true'
+                            ? 'Entitled'
+                            : 'Not Entitled'
                           : filter.searchValue}
                       </span>
                       <CloseCircleOutlined

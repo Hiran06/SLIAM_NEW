@@ -16,9 +16,11 @@ export const getAllCustomerAssets = async (
   sortOrder?: string
 ) => {
   let filters = '';
+
   if (multipleFilters && multipleFilters.length > 0) {
     filters = generateSearchQuery(multipleFilters).slice(0, -1); // Remove the trailing '&'
   }
+
   return axiosPrivate({
     url: `/assets/customer-asset-list${filters ? `?${filters}` : ''}`,
     method: 'GET',
