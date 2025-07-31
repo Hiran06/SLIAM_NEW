@@ -146,6 +146,7 @@ dependencies {
 configurations
         {
             all {
+                exclude group: 'javax.persistence', module: 'javax.persistence-api'
                 resolutionStrategy {
                     force 'com.fasterxml.jackson:jackson-bom:2.15.0'
                     force 'com.fasterxml.jackson.core:jackson-core:2.15.0'
@@ -197,4 +198,8 @@ task runDemoTestServer(type: JavaExec, dependsOn: assemble) {
     classpath = sourceSets.main.runtimeClasspath
     main = 'com.r3.ncr.api.NcrAppApplicationKt'
     args '--spring.config.activate.on-profile=local,corda'
+}
+
+bootRun {
+    jvmArgs = ["--add-opens=java.base/java.io=ALL-UNNAMED"]
 }
