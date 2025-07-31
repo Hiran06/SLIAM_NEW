@@ -57,6 +57,12 @@ server:
       enabled: true
     basedir: ./logs/access/
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
 corda-rpc:
   notary:
     host: localhost
