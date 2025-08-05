@@ -22,7 +22,8 @@ steps:
         AZ_NETWORK_SECURITY_GROUP_BASTION=$(az network nsg list --resource-group ${{ parameters.CLIENT }}_${{ parameters.PROJECT }}_${{ parameters.WORKSPACE }}_resourcegroup --query "[].name" -o tsv)
         AZ_STORAGE_ACCOUNT_CORDAPPS_SHARE=fs-${{ parameters.PROJECT }}-cordapps
         AZ_STORAGE_ACCOUNT_UI_SHARE=fs-${{ parameters.PROJECT }}-ui
-        VERSION=`./gradlew properties -q | grep ^version: | awk '{print $2}'` ;
+        # VERSION=`./gradlew properties -q | grep ^version: | awk '{print $2}'` ;
+        VERSION="0.1.1"
         AGENT_IP_ADDRESS=$(curl ipinfo.io/ip)
 
         echo "Container registry: $AZ_ACR"
