@@ -6,7 +6,12 @@ import { AxiosResponse } from 'axios';
 import { type ControlPanelServiceTagType } from '../../../models/ControlPanelServiceTagType';
 
 interface ControlPanelStatusFilterProps {
-  statusFilter: string;
+  statusFilter:
+    | ''
+    | 'Completed'
+    | 'PendingSync'
+    | 'RecentlyUpdated'
+    | 'Overwritten';
   setStatusFilter: React.Dispatch<
     React.SetStateAction<
       '' | 'Completed' | 'PendingSync' | 'RecentlyUpdated' | 'Overwritten'
@@ -20,9 +25,6 @@ const ControlPanelStatusFilter = ({
   setStatusFilter,
   serviceTagRows,
 }: ControlPanelStatusFilterProps) => {
-  const recentlyUpdated =
-    serviceTagRows?.data.filter((row) => row.recentlyUpdated === true).length ||
-    0;
   return (
     <div className="mt-4 mb-2 customer-overview flex justify-end">
       <Space.Compact>

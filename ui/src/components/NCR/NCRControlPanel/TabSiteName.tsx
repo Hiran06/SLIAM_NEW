@@ -66,11 +66,11 @@ const TabSiteName = () => {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
   const [statusFilter, setStatusFilter] = useState<
-    'All' | 'Completed' | 'Pending Sync' | 'Recently Updated' | 'Overwritten'
-  >('All');
+    '' | 'Completed' | 'PendingSync' | 'RecentlyUpdated' | 'Overwritten'
+  >('');
 
   const filteredRows = () => {
-    if (statusFilter === 'All') {
+    if (statusFilter === '') {
       return serviceTagData;
     }
     return serviceTagData.filter((row) => row.status === statusFilter);
@@ -152,10 +152,11 @@ const TabSiteName = () => {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end">
-        <ControlPanelStatusFilter
+        {/* <ControlPanelStatusFilter
           statusFilter={statusFilter}
           setStatusFilter={setStatusFilter}
-        />
+          serviceTagRows={serviceTagData}
+        /> */}
       </div>
       <div>
         <Table
