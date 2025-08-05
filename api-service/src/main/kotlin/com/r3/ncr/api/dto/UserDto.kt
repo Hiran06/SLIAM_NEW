@@ -2,7 +2,6 @@ package com.r3.ncr.api.dto
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonInclude.Include
-import org.keycloak.representations.idm.UserRepresentation
 import java.time.Instant
 import java.time.LocalDateTime
 import java.util.*
@@ -26,7 +25,7 @@ data class UserDto(
 
 )
 
-fun UserRepresentation.toUserDto(): UserDto = UserDto(
+/*fun UserRepresentation.toUserDto(): UserDto = UserDto(
     id = id,
     email = email,
     firstName = firstName,
@@ -34,5 +33,4 @@ fun UserRepresentation.toUserDto(): UserDto = UserDto(
     customerId = attributes?.let{ attributes["customerId"]?.get(0) },
     createdAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(createdTimestamp), TimeZone.getDefault().toZoneId()),
     active = isEnabled
-)
-
+)*/

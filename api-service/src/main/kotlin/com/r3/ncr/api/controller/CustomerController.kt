@@ -1,6 +1,6 @@
 package com.r3.ncr.api.controller
 
-import com.r3.ncr.api.config.UserGroup
+
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.dto.filter.CustomerRequestFilter
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.DUPLICATE_RECORD
@@ -11,7 +11,6 @@ import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.loginId
 import com.r3.ncr.api.service.CustomerService
-import com.r3.ncr.api.service.KeycloakManagementService
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
@@ -27,8 +26,7 @@ import java.security.Principal
 @RestController
 @RequestMapping("/customers")
 class CustomerController(
-    private val customerService: CustomerService,
-    private val userService: KeycloakManagementService
+    private val customerService: CustomerService
 ) {
 
     private val logger: Logger = LoggerFactory.getLogger(CustomerController::class.java)
@@ -38,13 +36,6 @@ class CustomerController(
         logger.info("inside create customer()")
         return try {
             val customerId = customerService.createCustomer(customerDto.toModel(principal.loginId()))
-            customerId.let {
-                userService.createCustomerSubGroup(
-                    customerDto.customerNbr!!,
-                    customerDto.customerName!!,
-                    UserGroup.NCR_CLIENT_GROUP.groupName
-                )
-            }
             ResponseEntity(customerService.getCustomerById(customerId).toCustomerDto(), HttpStatus.OK)
         } catch (e: DataIntegrityViolationException) {
             logger.error(e.formatMessage())

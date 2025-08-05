@@ -1,18 +1,16 @@
 package com.r3.ncr.api.service.import
 
-import com.r3.ncr.api.config.UserGroup
+
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
-import com.r3.ncr.api.health.LogExecutionTime
 import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
 import com.r3.ncr.api.repository.SiteRepository
-import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.import.CustomerSiteDataBulkImporter.CustomerSiteDataHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
 import com.r3.ncr.api.service.import.data.CustomerRecord
@@ -35,8 +33,7 @@ import java.time.LocalDateTime
 open class CustomerSiteDataBulkImporter(
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val siteRepository: SiteRepository,
-    private val customerRepository: CustomerRepository,
-    private val userService: KeycloakManagementService
+    private val customerRepository: CustomerRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -133,17 +130,17 @@ open class CustomerSiteDataBulkImporter(
                                         } else {
                                             val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
                                             customerMap[customerRecord] = savedCustomer
-                                       /*     savedCustomer.id?.let {
-                                                try {
-                                                    userService.createCustomerSubGroup(
-                                                        savedCustomer.customerNbr!!,
-                                                        savedCustomer.customerName!!,
-                                                        UserGroup.NCR_CLIENT_GROUP.groupName
-                                                    )
-                                                }catch (e: Exception){
-                                                    logger.error("Error in creation of Keycloak Customer User Group. CustomerNbr ${savedCustomer.customerNbr} "+ e.formatMessage())
-                                                }
-                                            }*/
+                                            /*     savedCustomer.id?.let {
+                                                     try {
+                                                         userService.createCustomerSubGroup(
+                                                             savedCustomer.customerNbr!!,
+                                                             savedCustomer.customerName!!,
+                                                             UserGroup.NCR_CLIENT_GROUP.groupName
+                                                         )
+                                                     }catch (e: Exception){
+                                                         logger.error("Error in creation of Keycloak Customer User Group. CustomerNbr ${savedCustomer.customerNbr} "+ e.formatMessage())
+                                                     }
+                                                 }*/
                                         }
                                     }
                                 }

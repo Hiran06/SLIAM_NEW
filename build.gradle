@@ -47,6 +47,7 @@ buildscript { //properties that you need to build the project
         //springboot
         spring_boot_version = constants.getProperty("springBootVersion")
         spring_boot_gradle_plugin_version = constants.getProperty("springBootGradlePluginVersion")
+        jackson_core_version = constants.getProperty("jacksonCoreVersion")
 
         // Accounts and CI
         accounts_release_version = '1.0.2'
@@ -140,7 +141,7 @@ dependencies {
     cordaProvided "org.slf4j:jul-to-slf4j:$slf4j_version"
 
     cordaDriver "net.corda:corda-shell:$corda_release_version"
-    cordaDriver "org.postgresql:postgresql:42.2.19"
+    cordaDriver "org.postgresql:postgresql:42.7.7"
 
    cordaBootstrapper "$corda_release_group:corda-node-api:$corda_release_version"
 

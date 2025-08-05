@@ -11,7 +11,6 @@ import com.r3.ncr.api.exception.ExceptionMessages.Companion.TRY_AGAIN
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.isCustomerUser
 import com.r3.ncr.api.model.enum.SortOrder
 import com.r3.ncr.api.service.*
 import org.slf4j.Logger
@@ -34,7 +33,7 @@ class AssetController(
     private val assetService: AssetService,
     private val contractService: ContractService,
     private val assetAuditService: AssetAuditService,
-    private var userService: KeycloakManagementService,
+    //private var userService: KeycloakManagementService,
     private var userInfoService: UserInfoService
 ) {
 
@@ -53,9 +52,9 @@ class AssetController(
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
 
-            if (isCustomerUser()) {
+            /*if (isCustomerUser()) {
                 paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
-            }
+            }*/
             val assetPage = assetService.listAsset(paramMap, pageable)
 
             val headers = HttpHeaders()
@@ -170,9 +169,9 @@ class AssetController(
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
 
-            if (isCustomerUser()) {
+            /*if (isCustomerUser()) {
                 paramMap["customerNbr"] = userService.getAuthenticCustomerNbr()!!
-            }
+            }*/
             paramMap["isdeleted"] = "false"
             val assetClassServices = assetService.listAssetClassServices(paramMap, pageable)
 

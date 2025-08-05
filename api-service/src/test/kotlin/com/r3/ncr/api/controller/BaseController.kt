@@ -6,7 +6,6 @@ import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.*
-import com.r3.ncr.api.service.KeycloakManagementService
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
@@ -17,13 +16,10 @@ import io.restassured.RestAssured
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.extension.ExtendWith
-import org.mockito.Mockito.mock
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
 import org.springframework.boot.test.context.SpringBootTest
-import org.springframework.boot.test.context.TestConfiguration
 import org.springframework.boot.web.server.LocalServerPort
-import org.springframework.context.annotation.Bean
 import org.springframework.test.context.ContextConfiguration
 import org.springframework.test.context.jdbc.Sql
 import org.springframework.test.context.junit.jupiter.SpringExtension
@@ -190,8 +186,9 @@ abstract class BaseController {
     }
 }
 
+/*
 @TestConfiguration
 open class TestKeycloakConfiguration {
     @Bean
     open fun keycloakManagementService(): KeycloakManagementService = mock(KeycloakManagementService::class.java)
-}
+}*/

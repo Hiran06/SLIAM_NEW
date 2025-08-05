@@ -1,0 +1,63 @@
+# Title for the gitleaks configuration file.
+title = "Custom Gitleaks configuration"
+
+# You have basically two options for your custom configuration:
+#
+# 1. define your own configuration, default rules do not apply
+#
+#    use e.g., the default configuration as starting point:
+#    https://github.com/gitleaks/gitleaks/blob/master/config/gitleaks.toml
+#
+# 2. extend a configuration, the rules are overwritten or extended
+#
+#    When you extend a configuration the extended rules take precedence over the
+#    default rules. I.e., if there are duplicate rules in both the extended
+#    configuration and the default configuration the extended rules or
+#    attributes of them will override the default rules.
+#    Another thing to know with extending configurations is you can chain
+#    together multiple configuration files to a depth of 2. Allowlist arrays are
+#    appended and can contain duplicates.
+
+# useDefault and path can NOT be used at the same time. Choose one.
+[extend]
+# useDefault will extend the default gitleaks config built in to the binary
+# the latest version is located at:
+# https://github.com/gitleaks/gitleaks/blob/master/config/gitleaks.toml
+useDefault = true
+# or you can provide a path to a configuration to extend from.
+# The path is relative to where gitleaks was invoked,
+# not the location of the base config.
+# path = "common_config.toml"
+# If there are any rules you don't want to inherit, they can be specified here.
+#disabledRules = [ "generic-api-key"]
+[allowlist]
+paths = [
+    "build/",
+    "reports/",
+    ".*\\.html$" ,# ignores all `.html` files (regex-style),
+    ".*postman.*",
+    "cordapp-workflows/monitoring"
+
+  ]
+ #Ignore legacy hardcoded commits since we wanted to skip git history rewrite
+commits =[
+  "5bbb52bd2e719718d9da5fd321939a9b3d9ada3b",
+  "66034a9df1ab060ea8ac6586d7cf669f1b395bcd",
+  "b801caa163b79d18f81566e680ddc07c535a6c0f",
+  "0d01daae8c87db1b32b98c253e8fb818bca3b11a",
+  "78a6a1f136dc17129afbbcbff8534a582c38b6a0",
+  "838dc46183c130aae336e94e725a591df4ac08cf",
+  "3c6aee42779e0034bf9b319f9ab257a88efcec22",
+  "07c579f337eb63769a33b94a71205eaf914bbe08",
+  "ebe0c3ee0ce3f179035dc227e3e89419675f2226",
+  "401a64912e4bd49c24e0a506dd81ae8d09822543",
+  "19cfc5aa6e2c3bc09f0648e971f4c14a7c1d8fdb",
+  "71cdec278fcb7838c63157fda8664f5f0ba27b94",
+  "d5b27eecebc3130d44ad47ce8915f68745b0f604",
+  "82a1172ff6aaf1856c4b8fe36145b661d7f2fa34",
+  "cae18bd09f048083c98b8d92eeb798cefe54073a",
+  "3695d64b9afe4bb3b6426365d881e86591a14015"
+  ]
+
+
+

@@ -3,8 +3,6 @@ package com.r3.ncr.api.extensions
 
 import com.r3.ncr.api.config.SecurityRole
 import org.apache.commons.lang3.time.DateUtils
-import org.keycloak.KeycloakPrincipal
-import org.keycloak.adapters.springsecurity.token.KeycloakAuthenticationToken
 import org.springframework.security.core.Authentication
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
@@ -20,10 +18,10 @@ import kotlin.reflect.KProperty1
 const val HEADER_PAGINATION_TOTAL_COUNT = "X-Total-Count"
 const val HEADER_PAGINATION_PAGE_COUNT = "X-PAGE-Count"
 
-fun Principal.getOrganisation(): String {
+/*fun Principal.getOrganisation(): String {
     return (((this as KeycloakAuthenticationToken).principal as KeycloakPrincipal<*>).keycloakSecurityContext.token.otherClaims["organisation"]
         ?: "unknown") as String
-}
+}*/
 
 /*
 fun Principal.loginId(): String {
@@ -37,10 +35,7 @@ fun Principal.loginId(): String {
         is JwtAuthenticationToken -> {
             this.token.getClaimAsString("name") ?: this.name
         }
-        is KeycloakAuthenticationToken -> {
-            val principal = this.principal as KeycloakPrincipal<*>
-            principal.keycloakSecurityContext.token?.preferredUsername ?: this.name
-        }
+
         else -> this.name
     }
 }
