@@ -68,7 +68,7 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
                 // Protected endpoints
                 .requestMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
 
-                .requestMatchers(HttpMethod.GET, "/users/profile**", "/users/reset-credential**")
+                .requestMatchers(HttpMethod.GET, "/users/profile/**", "/users/reset-credential/**")
                 .hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
 
                 .requestMatchers(
@@ -79,7 +79,7 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
                     "/audit-log/customer-map"
                 ).hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
 
-                .requestMatchers("/impex/**", "/users/**/reset-credential**", "/**/impex/**")
+                .requestMatchers("/data/reset", "/impex/**", "/users/**/reset-credential**", "/**/impex/**")
                 .hasAuthority(SecurityRole.NCR_ADMIN.roleName)
 
                 // Everything else
