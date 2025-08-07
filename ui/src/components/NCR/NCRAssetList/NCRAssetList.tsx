@@ -547,6 +547,7 @@ const NCRAssetList = () => {
             scroll={{ y: '100%' }}
             style={{ minHeight: '700px' }}
             tableLayout="fixed"
+            size="middle"
           />
           <AssetMapExport
             multipleFilters={multipleFilters}

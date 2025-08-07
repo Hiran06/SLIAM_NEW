@@ -201,13 +201,13 @@ class AssetController(
         logger.info("Getting customer asset list")
         return try {
             val loggedInUserDetails = getMCNForLoggedInUser()
-            val customerLoginId = loggedInUserDetails.first
+            
             paramMap["customerNbr"] = loggedInUserDetails.second ?: ""
             paramMap["sortBy"] = sortBy
             paramMap["sortOrder"] = sortOrder
 
             val headers = HttpHeaders()
-            if ((customerLoginId == defaultNCRCustomerId) || !paramMap["customerNbr"].equals("")) {
+
                 val pageable: Pageable =
                     PageRequest.of(page, size, Sort.unsorted())
                 val customerAssetPage = assetService.listCustomerAssets(paramMap, pageable)
@@ -227,14 +227,7 @@ class AssetController(
 
                     ResponseEntity(customerAssetPage.content.map { it.toCustomerAssetDto(serviceTagUpdates) }, headers, HttpStatus.OK)
                 }
-            } else {
-                headers.add(HEADER_PAGINATION_TOTAL_COUNT, "0")
-                headers.add(HEADER_PAGINATION_PAGE_COUNT, "0")
 
-                ResponseEntity(
-                    emptyList<Any>(), headers, HttpStatus.OK
-                )
-            }
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             ResponseEntity(
@@ -271,10 +264,7 @@ class AssetController(
         logger.info("exporting customer asset list to csv")
         return try {
             val loggedInUserDetails = getMCNForLoggedInUser()
-            val customerLoginId = loggedInUserDetails.first
             paramMap["customerNbr"] = loggedInUserDetails.second ?: ""
-            val headers = HttpHeaders()
-            if ((customerLoginId.equals(defaultNCRCustomerId)) || !paramMap["customerNbr"].equals("")) {
                 val cMapExport =
                     assetService.exportCustomerAssets(paramMap, getSortObjectForCustomerAssetList(sortBy, sortOrder))
                 val resource = ByteArrayResource(cMapExport.toByteArray())
@@ -282,15 +272,6 @@ class AssetController(
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=CustomerAssetList.csv")
                     .contentType(MediaType.parseMediaType("application/csv"))
                     .body(resource)
-
-            } else {
-                headers.add(HEADER_PAGINATION_TOTAL_COUNT, "0")
-                headers.add(HEADER_PAGINATION_PAGE_COUNT, "0")
-
-                ResponseEntity(
-                    emptyList<Any>(), headers, HttpStatus.OK
-                )
-            }
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             ResponseEntity(
