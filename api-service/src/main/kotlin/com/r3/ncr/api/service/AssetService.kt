@@ -413,6 +413,8 @@ open class AssetServiceImpl(
         assetResponseList.forEach { response ->
             val assetDataWrap = assetMap[response.itemInstanceNbr]
             val asset = assetDataWrap?.asset
+            val dbAsset = assetRepository.findByItemInstanceNoCache(asset?.itemInstance!!)
+            asset.contractAssets = dbAsset?.contractAssets?: mutableSetOf()
 
             when (response.status?.code) {
                 StatusCode.SUCCESS.code -> {
