@@ -29,7 +29,8 @@ open class CordaConfig {
         @Autowired entitlementRepository: EntitlementRepository,
         @Autowired suggestedEntitlementRepository: SuggestedEntitlementRepository,
         @Autowired assetServicesRawRepository: AssetServicesRawRepository,
-        @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository
+        @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
+        @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository
     ): AssetService {
         return AssetServiceImpl(
             assetRepository = assetRepository,
@@ -43,7 +44,8 @@ open class CordaConfig {
             entitlementRepository = entitlementRepository,
             suggestedEntitlementRepository = suggestedEntitlementRepository,
             assetServicesRawRepository = assetServicesRawRepository,
-            serviceTagUpdatesRepository = serviceTagUpdatesRepository
+            serviceTagUpdatesRepository = serviceTagUpdatesRepository,
+            siteNameUpdatesRepository = siteNameUpdatesRepository
         )
     }
 
@@ -119,6 +121,14 @@ open class CordaConfig {
         @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository
     ): IbAddEditBulkExporterImpl {
         return IbAddEditBulkExporterImpl(serviceTagUpdatesRepository
+        )
+    }
+
+    @Bean
+    open fun cdmAddEditFileCDMAddEditBulkExporter(
+        @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository
+    ): CDMAddEditBulkExporterImpl {
+        return CDMAddEditBulkExporterImpl(siteNameUpdatesRepository
         )
     }
 

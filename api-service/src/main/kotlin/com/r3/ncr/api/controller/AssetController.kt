@@ -9,10 +9,12 @@ import com.r3.ncr.api.exception.ExceptionMessages.Companion.CUSTOMER_MAP_FETCH_F
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.RECORD_NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.TRY_AGAIN
+import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.ServiceTagUpdates
+import com.r3.ncr.api.model.SiteNameUpdates
 import com.r3.ncr.api.model.enum.SortOrder
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
@@ -221,11 +223,12 @@ class AssetController(
                 } else {
 
                     val serviceTagUpdates = assetService.findServiceTagUpdatesForAssets(customerAssetPage.content.mapNotNull { it.id }, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+                    val siteNameUpdates = assetService.findSiteNameUpdatesForAssets(customerAssetPage.content.mapNotNull { it.id }, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
 
                     headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerAssetPage.totalElements.toString())
                     headers.add(HEADER_PAGINATION_PAGE_COUNT, customerAssetPage.totalPages.toString())
 
-                    ResponseEntity(customerAssetPage.content.map { it.toCustomerAssetDto(serviceTagUpdates) }, headers, HttpStatus.OK)
+                    ResponseEntity(customerAssetPage.content.map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) }, headers, HttpStatus.OK)
                 }
 
         } catch (e: Exception) {
@@ -298,8 +301,15 @@ class AssetController(
         return try {
             val loggedInUserDetails = getMCNForLoggedInUser()
             val customerNbr = loggedInUserDetails.second ?: ""
-            val response = assetService.validateServiceTag(assetId, customerNbr, updatedServiceTag)
+            val response = assetService.validateServiceTagUpdateRequest(assetId, customerNbr, updatedServiceTag)
             ResponseEntity(response, HttpStatus.OK)
+        } catch (re: RecordValidationFailedException){
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR,
+                    re.message
+                ), HttpStatus.BAD_REQUEST
+            )
         } catch (e: Exception) {
                 logger.error(e.formatMessage())
                 ResponseEntity(
@@ -422,5 +432,57 @@ class AssetController(
                 Sort.by(sortByCol).descending()
             }
     }
+
+    @GetMapping("/siteName/validate")
+    fun validateSiteNameRequest(
+        @RequestParam assetId: String,
+        @RequestParam updatedSiteName: String
+    ): ResponseEntity<Any?> {
+        logger.info("Validating siteName update request")
+        return try {
+            val loggedInUserDetails = getMCNForLoggedInUser()
+            val customerNbr = loggedInUserDetails.second ?: ""
+            val response = assetService.validateSiteNameUpdateRequest(assetId, customerNbr, updatedSiteName)
+            ResponseEntity(response, HttpStatus.OK)
+        } catch (re: RecordValidationFailedException){
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR,
+                    re.message
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+
+    @PostMapping("/siteName/update")
+    fun updateSiteNameRequest(@RequestBody siteNameUpdateRequest: SiteNameUpdateRequestDto): ResponseEntity<Any?> {
+        logger.info("Updating siteName for assetId: ${siteNameUpdateRequest.assetId}")
+        return try {
+            val loggedInUser = userInfoService.userInfo(SecurityContextHolder.getContext().authentication as JwtAuthenticationToken)["name"] as String
+            val customerNbr = getMCNForLoggedInUser().second ?: ""
+            val updated = assetService.updateSiteName(
+                siteNameUpdateRequest,
+                loggedInUser,
+                customerNbr
+            )
+            ResponseEntity(updated, HttpStatus.OK)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
 
 }

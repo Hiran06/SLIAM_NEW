@@ -152,7 +152,7 @@ class AssetInstallBaseExtractBulkImporter(
                                         isContractUpdate = false
                                     )
 
-                                    // update service_tag_updates status to COMPLETED if the same service tag exists
+                                    // update service_tag_updates status to COMPLETED if the service tag is updated by IB file
                                     if(asset?.id != null) {
                                         val existingServiceTagUpdatesRecord =
                                             serviceTagUpdatesRepository.findByAssetIdAndStatus(

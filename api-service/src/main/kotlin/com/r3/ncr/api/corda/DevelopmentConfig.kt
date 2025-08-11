@@ -32,9 +32,10 @@ open class DevelopmentConfig {
         @Autowired siteRepository: SiteRepository,
         @Autowired contractRepository: ContractRepository,
         @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository,
-        @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository
+        @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
+        @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository
     ): AssetService {
-        return StubAssetService(assetRepository, siteRepository, contractRepository, assetClassServiceMapRepository, serviceTagUpdatesRepository)
+        return StubAssetService(assetRepository, siteRepository, contractRepository, assetClassServiceMapRepository, serviceTagUpdatesRepository, siteNameUpdatesRepository)
     }
 
     @Bean

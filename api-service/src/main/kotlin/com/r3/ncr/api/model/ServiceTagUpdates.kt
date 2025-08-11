@@ -17,7 +17,7 @@ data class ServiceTagUpdates(
     val asset: Asset?,
 
     @Column(name = "old_service_tag")
-    val oldServiceTag: String,
+    var oldServiceTag: String,
 
     @Column(name = "new_service_tag")
     val newServiceTag: String,

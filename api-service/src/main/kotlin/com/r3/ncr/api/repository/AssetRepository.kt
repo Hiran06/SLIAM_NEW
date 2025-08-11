@@ -179,4 +179,14 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true)
     fun findAssetsWithNoEntitlements() : List<String>
 
+    fun findByServiceTag(serviceTag: String?): Asset?
+
+    fun findByServiceTagLike(string: String): List<Asset>
+
+    @Query(value = """SELECT a.id from Assets a JOIN Sites s on s.ID = a.SITE_ID where s.NAME = :siteName""", nativeQuery = true)
+    fun findIdBySiteName(siteName: String?): List<String>
+
+    @Query(value = """SELECT a.id from Assets a JOIN Sites s on s.ID = a.SITE_ID where s.NAME like %:siteName%""", nativeQuery = true)
+    fun findIdBySiteNameLike(siteName: String?): List<String>
+
 }

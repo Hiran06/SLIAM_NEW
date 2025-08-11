@@ -17,7 +17,6 @@ import org.springframework.data.jpa.domain.Specification
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import jakarta.persistence.criteria.*
 
 object CriteriaSpecBuilderUtil {
@@ -566,7 +565,10 @@ object CriteriaSpecBuilderUtil {
         )
     }
 
-    fun buildCustomerAssetSpecification(paramMap: MutableMap<String, String>, assetIdList: List<String>): Specification<Asset?> {
+    fun buildCustomerAssetSpecification(
+        paramMap: MutableMap<String, String>,
+        assetIdList: List<String?>
+    ): Specification<Asset?> {
         return Specification { root, criteriaQuery, criteriaBuilder ->
             val predicates = mutableListOf<Predicate>()
             //filter by assetId handled separately
@@ -578,9 +580,8 @@ object CriteriaSpecBuilderUtil {
                     predicates = predicates,
                     criteriaBuilder = criteriaBuilder
                 )
-                paramMap.remove("serviceTag")
             }
-            val stringFieldsAssetTable = arrayOf("serialNbr", "productId", "serviceTag")
+            val stringFieldsAssetTable = arrayOf("serialNbr", "productId")
             val normalizedMap = paramMap.entries.associate {
                 if (it.value.isNotBlank()) {
                     it.key to when (it.key) {
@@ -620,7 +621,6 @@ object CriteriaSpecBuilderUtil {
                     "address" to paramMap["address"],
                     "city" to paramMap["city"],
                     "state" to paramMap["state"],
-                    "name" to paramMap["siteName"],
                     "ncrSiteId" to paramMap["ncrSiteId"]
                 ),
                 root = root,
