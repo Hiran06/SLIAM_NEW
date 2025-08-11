@@ -5,7 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
-import javax.persistence.Tuple
+import jakarta.persistence.Tuple
 
 @Repository
 interface SiteNameUpdatesRepository : JpaRepository<SiteNameUpdates, String?>, JpaSpecificationExecutor<SiteNameUpdates> {

@@ -168,7 +168,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true)
     fun findExistingAssetsWithServiceTagForCustomer(serviceTag: String, customerNbr: String): List<Asset>
 
-    fun findByCustomer(customerNbr: String): List<Asset>
+    fun findByCustomerId(customerNbr: String): List<Asset>
 
     @Query(value = """SELECT DISTINCT(a.ID) from Assets a JOIN Services s on a.ID = s.ASSET_ID""",
         nativeQuery = true)

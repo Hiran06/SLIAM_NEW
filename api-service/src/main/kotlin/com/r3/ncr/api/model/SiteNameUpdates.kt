@@ -2,7 +2,7 @@ package com.r3.ncr.api.model
 
 import net.corda.core.serialization.CordaSerializable
 import java.time.LocalDateTime
-import javax.persistence.*
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "site_name_updates")

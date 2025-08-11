@@ -97,5 +97,13 @@ open class DevelopmentConfig {
     open fun userInfoService(): UserInfoService {
         return UserInfoServiceImpl()
     }
+
+    @Bean
+    open fun cdmAddEditFileCDMAddEditBulkExporter(
+        @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository
+    ): CDMAddEditBulkExporterImpl {
+        return CDMAddEditBulkExporterImpl(siteNameUpdatesRepository
+        )
+    }
 }
 

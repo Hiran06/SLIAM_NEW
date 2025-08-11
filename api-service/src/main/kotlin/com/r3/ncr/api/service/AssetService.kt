@@ -770,7 +770,7 @@ open class AssetServiceImpl(
     }
 
     override fun findByCustomerNbr(customerNbr: String): List<Asset> {
-        return assetRepository.findByCustomer(customerNbr)
+        return assetRepository.findByCustomerId(customerNbr)
     }
 
     override fun listServiceTagUpdates(
@@ -1422,7 +1422,7 @@ class StubAssetService(
     }
 
     override fun findByCustomerNbr(customerNbr: String): List<Asset> {
-        return assetRepository.findByCustomer(customerNbr)
+        return assetRepository.findByCustomerId(customerNbr)
     }
 
     override fun listServiceTagUpdates(
