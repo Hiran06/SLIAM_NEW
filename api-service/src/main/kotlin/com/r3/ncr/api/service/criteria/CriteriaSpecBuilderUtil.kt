@@ -751,7 +751,7 @@ object CriteriaSpecBuilderUtil {
     private fun <P : Any, C : Any>  prepareLikeCriteriaForSiteTable(
         primaryAttribute: String,
         paramMap: Map<String, Any?>,
-        root: Root<Asset?>,
+        root: Root<*>,
         predicates: MutableList<Predicate>,
         criteriaBuilder: CriteriaBuilder
     ) {
@@ -940,7 +940,7 @@ object CriteriaSpecBuilderUtil {
 
     private fun prepareDateComparisonCriteriaWithoutTimestamp(
         paramMap: Map<String, LocalDate?>,
-        root: Root<ServiceTagUpdates?>,
+        root: Root<*>,
         predicates: MutableList<Predicate>,
         criteriaBuilder: CriteriaBuilder
     ) {
@@ -1039,7 +1039,7 @@ object CriteriaSpecBuilderUtil {
 
     private fun prepareBetweenCriteria(
         paramMap: Map<String, Any?>,
-        root: Root<ServiceTagUpdates?>,
+        root: Root<*>,
         criteriaBuilder: CriteriaBuilder
     ): Predicate? {
         paramMap.forEach { (param, rangeVal) ->
@@ -1060,5 +1060,166 @@ object CriteriaSpecBuilderUtil {
             }
         }
         return null
+    }
+
+    fun buildSiteNameUpdatesSpecification(paramMap: Map<String, String>): Specification<SiteNameUpdates?> {
+        return Specification { root, criteriaQuery, criteriaBuilder ->
+            val predicates = mutableListOf<Predicate>()
+            addSortingForSiteNameUpdates(paramMap, criteriaQuery, criteriaBuilder, root)
+
+            if(paramMap["status"] != null) {
+                prepareEqualCriteria(
+                    paramMap = mapOf(
+                        "status" to enumValueOfOrNull<SiteNameUpdates.SiteNameUpdateStatus>(paramMap["status"])
+                    ),
+                    root = root,
+                    predicates = predicates,
+                    criteriaBuilder = criteriaBuilder
+                )
+            }
+            if(paramMap["recentlyUpdated"] != null) {
+                val recentlyUpdated = paramMap["recentlyUpdated"]?.toBooleanVal()
+                if(recentlyUpdated == true) {
+                    val betweenPredicate1 = prepareBetweenCriteria(
+                        paramMap = mapOf<String, Pair<*, *>>(
+                            "updateRequestTimestamp" to (LocalDateTime.now().minusDays(14) to LocalDateTime.now())
+                        ),
+                        root = root,
+                        criteriaBuilder = criteriaBuilder
+                    )
+                    val betweenPredicate2 = prepareBetweenCriteria(
+                        paramMap = mapOf<String, Pair<*, *>>(
+                            "updateCompleteTimestamp" to (LocalDateTime.now().minusDays(14) to LocalDateTime.now())
+                        ),
+                        root = root,
+                        criteriaBuilder = criteriaBuilder
+                    )
+                    if(betweenPredicate1 != null && betweenPredicate2 != null) {
+                        predicates.add(criteriaBuilder.or(betweenPredicate1, betweenPredicate2))
+                    }
+                } else {
+                    val notBetweenPredicate1 = criteriaBuilder.not(prepareBetweenCriteria(
+                        paramMap = mapOf<String, Pair<*, *>>(
+                            "updateRequestTimestamp" to (LocalDateTime.now().minusDays(14) to LocalDateTime.now())
+                        ),
+                        root = root,
+                        criteriaBuilder = criteriaBuilder
+                    ))
+                    val notBetweenPredicate2 = criteriaBuilder.not(prepareBetweenCriteria(
+                        paramMap = mapOf<String, Pair<*, *>>(
+                            "updateCompleteTimestamp" to (LocalDateTime.now().minusDays(14) to LocalDateTime.now())
+                        ),
+                        root = root,
+                        criteriaBuilder = criteriaBuilder
+                    ))
+                    if(notBetweenPredicate1 != null && notBetweenPredicate2 != null) {
+                        predicates.add(criteriaBuilder.and(notBetweenPredicate1, notBetweenPredicate2))
+                    }
+                }
+            }
+
+            val dateParams = arrayOf("updateRequestTimestamp", "updateCompleteTimestamp")
+
+            val dateParamMap = paramMap.entries.associate {
+                if (it.value.isNotBlank()) {
+                    it.key to when (it.key) {
+                        in dateParams -> LocalDate.parse(it.value, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        else -> null
+                    }
+                } else "" to null
+            }
+
+            prepareDateComparisonCriteriaWithoutTimestamp(
+                paramMap = dateParamMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            val stringParams = arrayOf("oldSiteName", "newSiteName", "updateRequestedBy")
+            val normalizedMap = paramMap.entries.associate {
+                if (it.value.isNotBlank()) {
+                    it.key to when (it.key) {
+                        in stringParams -> it.value
+                        else -> null
+                    }
+                } else "" to null
+            }
+
+            prepareLikeCriteria(
+                paramMap = normalizedMap,
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareLikeCriteriaForSiteTable<Asset, Site>(
+                primaryAttribute = "site",
+                paramMap = mapOf<String, Any?>(
+                    "address" to paramMap["address"],
+                    "city" to paramMap["city"],
+                    "state" to paramMap["state"],
+                    "ncrSiteId" to paramMap["ncrSiteId"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
+            prepareLikeCriteriaForChainedRelations<SiteNameUpdates, Asset, Customer>(
+                primaryAttribute = "asset",
+                secondaryAttribute = "customer",
+                paramMap = mapOf<String, Any?>(
+                    "customerNbr" to paramMap["customerNbr"],
+                    "customerName" to paramMap["customerName"]
+                ),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+            criteriaBuilder.and(*predicates.toTypedArray())
+        }
+    }
+
+    private fun addSortingForSiteNameUpdates(
+        paramMap: Map<String, String>,
+        criteriaQuery: CriteriaQuery<*>,
+        criteriaBuilder: CriteriaBuilder,
+        root: Root<SiteNameUpdates?>
+    )  {
+        val siteNameUpdatesTableColumns = arrayOf("oldSiteName", "newSiteName", "updateRequestedBy", "updateRequestTimestamp", "updateCompleteTimestamp", "status")
+        val customerTableColumns = arrayOf("customerNbr", "customerName")
+        val siteTableColumns = arrayOf("address", "city", "state", "ncrSiteId")
+
+        val sortBy = paramMap["sortBy"]
+        val sortOrder = paramMap["sortOrder"]
+        if (siteNameUpdatesTableColumns.contains(sortBy)) {
+            if (sortBy == "updateRequestTimestamp" || sortBy == "updateCompleteTimestamp") {
+                prepareOrderByForDateWithNullsFirstInAscOrder(sortBy, sortOrder, root, criteriaQuery, criteriaBuilder)
+            } else {
+                prepareOrderBy(sortBy, sortOrder, root, criteriaQuery, criteriaBuilder)
+            }
+        } else {
+            if (siteTableColumns.contains(sortBy)) {
+                prepareOrderByClauseForJoinTable<SiteNameUpdates, Site>(
+                    criteriaQuery = criteriaQuery,
+                    root = root,
+                    criteriaBuilder = criteriaBuilder,
+                    sortByCol = sortBy,
+                    sortOrder = sortOrder,
+                    primaryAttribute = "site"
+                )
+            } else if (customerTableColumns.contains(sortBy)) {
+                prepareOrderByClauseForChainedJoinTable<SiteNameUpdates, Asset, Customer>(
+                    criteriaQuery = criteriaQuery,
+                    root = root,
+                    criteriaBuilder = criteriaBuilder,
+                    sortByCol = sortBy,
+                    sortOrder = sortOrder,
+                    primaryAttribute = "asset",
+                    secondaryAttribute = "customer"
+                )
+            }
+        }
     }
 }

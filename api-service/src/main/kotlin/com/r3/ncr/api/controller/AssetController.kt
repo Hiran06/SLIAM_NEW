@@ -328,7 +328,6 @@ class AssetController(
             val loggedInUser = userInfoService.userInfo(SecurityContextHolder.getContext().authentication as JwtAuthenticationToken)["name"] as String
             val customerNbr = getMCNForLoggedInUser().second ?: ""
             val updated = assetService.updateServiceTag(
-                serviceTagUpdate.serviceTagUpdateRequestType,
                 serviceTagUpdate.assetId,
                 serviceTagUpdate.newServiceTagValue,
                 serviceTagUpdate.note,
@@ -366,18 +365,10 @@ class AssetController(
                 PageRequest.of(page, size, Sort.unsorted())
             val serviceTagUpdatesPage = assetService.listServiceTagUpdates(paramMap, pageable)
 
-            val statusCounts = assetService.findCountForAllStatusForServiceTagUpdates()
-
-            statusCounts.forEach { (status, count) ->
-                headers.add("X-SERVICETAG-${status.name}-COUNT", count.toString())
-            }
-            headers.add("X-SERVICETAG-ALL-COUNT", statusCounts.values.sum().toString())
-
             headers.add(HEADER_PAGINATION_TOTAL_COUNT, serviceTagUpdatesPage.totalElements.toString())
             headers.add(HEADER_PAGINATION_PAGE_COUNT, serviceTagUpdatesPage.totalPages.toString())
 
             val responseDtoList = serviceTagUpdatesPage.content.map { it.toServiceTagUpdateDto()}
-            headers.add("X-SERVICETAG-RecentlyUpdated-COUNT", responseDtoList.count{it.recentlyUpdated}.toString())
 
             ResponseEntity(responseDtoList, headers, HttpStatus.OK)
 
@@ -484,5 +475,99 @@ class AssetController(
         }
     }
 
+    @GetMapping("/siteName/control-panel")
+    fun getSiteNameUpdatesForControlPanel(
+        @RequestParam paramMap: MutableMap<String, String>,
+        @RequestParam(defaultValue = "0") page: Int,
+        @RequestParam(defaultValue = "50") size: Int,
+        @RequestParam(defaultValue = "updateRequestTimestamp") sortBy: String,
+        @RequestParam(defaultValue = "asc") sortOrder: String
+    ): ResponseEntity<Any?> {
+        logger.info("Getting site name updates list for control panel")
+        return try {
+            val loggedInUserDetails = getMCNForLoggedInUser()
+            paramMap["sortOrder"] = sortOrder
+            paramMap["sortBy"] = sortBy
+            paramMap["sortOrder"] = sortOrder
 
-}
+            val headers = HttpHeaders()
+            val pageable: Pageable =
+                PageRequest.of(page, size, Sort.unsorted())
+            val siteNameUpdatesPage = assetService.listSiteNameUpdates(paramMap, pageable)
+
+            headers.add(HEADER_PAGINATION_TOTAL_COUNT, siteNameUpdatesPage.totalElements.toString())
+            headers.add(HEADER_PAGINATION_PAGE_COUNT, siteNameUpdatesPage.totalPages.toString())
+
+            val responseDtoList = siteNameUpdatesPage.content.map { it.toSiteNameUpdatesDto()}
+
+            ResponseEntity(responseDtoList, headers, HttpStatus.OK)
+
+
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(ErrorCodes.UNEXPECTED_SERVER_ERROR, "$ASSET_FETCH_FAILED $TRY_AGAIN"),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            )
+        }
+    }
+
+    @GetMapping("/siteName/control-panel/export")
+    fun exportSiteNameUpdatesForControlPanel(
+        @RequestParam paramMap: MutableMap<String, String>,
+        @RequestParam(defaultValue = "updateRequestTimestamp") sortBy: String,
+        @RequestParam(defaultValue = "asc") sortOrder: String
+    ): ResponseEntity<Any?> {
+        logger.info("exporting site name updates list to csv")
+        return try {
+            val cMapExport =
+                assetService.exportSiteNameUpdatesList(paramMap, getSortObjectForSiteNameUpdates(sortBy, sortOrder))
+            val resource = ByteArrayResource(cMapExport.toByteArray())
+            ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=SiteNameUpdates.csv")
+                .contentType(MediaType.parseMediaType("application/csv"))
+                .body(resource)
+
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    private fun getSortObjectForSiteNameUpdates(sortBy: String, sortOrder: String): Sort {
+        val customerTableColumns = arrayOf("customerNbr", "customerName")
+        val siteTableColumns = arrayOf("address", "city", "state", "ncrSiteId")
+        val sortByCol = if (siteTableColumns.contains(sortBy)) {
+            "site.$sortBy"
+        } else if (customerTableColumns.contains(sortBy))
+            "customer.$sortBy"
+        else
+            sortBy
+        return if (sortOrder == SortOrder.ASCENDING.value) {
+            Sort.by(sortByCol).ascending()
+        } else {
+            Sort.by(sortByCol).descending()
+        }
+    }
+
+    @GetMapping("/control-panel/status-counts")
+    fun findStatusCountsForControlPanel(
+        @RequestParam updateType: String
+    ): ResponseEntity<Any?> {
+        logger.info("Getting status count values for $updateType")
+        return try {
+            val response = assetService.findStatusCountsForControlPanel(updateType)
+            ResponseEntity(response, HttpStatus.OK)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }}

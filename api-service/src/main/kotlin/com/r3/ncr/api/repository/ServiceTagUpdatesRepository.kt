@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
+import java.time.Instant
 
 @Repository
 interface ServiceTagUpdatesRepository : JpaRepository<ServiceTagUpdates, String?>, JpaSpecificationExecutor<ServiceTagUpdates> {
@@ -25,4 +26,6 @@ interface ServiceTagUpdatesRepository : JpaRepository<ServiceTagUpdates, String?
 
     fun findByNewServiceTagAndStatus(serviceTag: String?, status: ServiceTagUpdates.ServiceTagUpdateStatus): ServiceTagUpdates?
 
+    @Query(value = """SELECT COUNT(*) FROM service_tag_updates where update_request_time_stamp >= :cutOff or update_complete_time_stamp >= :cutOff""", nativeQuery = true)
+    fun findRecentlyUpdatedCoount(cutOff: Instant): Long
 }

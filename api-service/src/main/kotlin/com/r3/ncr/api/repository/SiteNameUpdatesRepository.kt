@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Query
 import org.springframework.stereotype.Repository
 import jakarta.persistence.Tuple
+import java.time.Instant
 
 @Repository
 interface SiteNameUpdatesRepository : JpaRepository<SiteNameUpdates, String?>, JpaSpecificationExecutor<SiteNameUpdates> {
@@ -24,4 +25,10 @@ interface SiteNameUpdatesRepository : JpaRepository<SiteNameUpdates, String?>, J
 
     @Query(value = """SELECT a.id FROM site_name_updates snu, assets a where snu.asset_id = a.id and snu.new_site_name = :newSiteName and snu.status = :status""", nativeQuery = true)
     fun findAssetIdsForExactMatchingSiteNameUpdates(newSiteName: String?, status: String): List<String>
+
+    @Query(value = """SELECT status, COUNT(*) FROM site_name_updates GROUP BY status""", nativeQuery = true)
+    fun findCountForAllStatusForSiteNameUpdates(): List<Array<Any>>
+
+    @Query(value = """SELECT COUNT(*) FROM site_name_updates where update_request_time_stamp >= :cutOff or update_complete_time_stamp >= :cutOff""", nativeQuery = true)
+    fun findRecentlyUpdatedCoount(cutOff: Instant): Long
 }

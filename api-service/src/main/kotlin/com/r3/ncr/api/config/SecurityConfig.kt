@@ -18,7 +18,6 @@ import org.springframework.security.web.util.matcher.AntPathRequestMatcher
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
-
 enum class SecurityRole(val roleName: String) {
     NCR_ADMIN("ncr-admin"),
     NCR_CLIENT("ncr-client")
@@ -70,7 +69,7 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
 
                 .requestMatchers(HttpMethod.GET, "/users/profile/**", "/users/reset-credential/**")
                 .hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
-                .requestMatchers("/assets/servicetag/control-panel/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
+                .requestMatchers("/assets/servicetag/control-panel/**","/assets/siteName/control-panel/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
 
                 .requestMatchers(
                     "/assets/**",
@@ -99,9 +98,9 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
         //configuration.allowedOrigins = listOf("http://localhost:3000", "https://ui.ncr-staging.r3-ps.com","https://ui.ncr-uat.r3-ps.com","https://ui.ncr-preprod.r3-ps.co.uk")
         configuration.allowedOrigins = corsConfig.allowedOrigins
         configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE","OPTIONS")
-        configuration.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With","Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count", "Authorization","x-xsrf-token","x-servicetag-all-count","x-servicetag-completed-count","x-servicetag-overwritten-count","x-servicetag-pendingsync-count","x-servicetag-recentlyupdated-count")
+        configuration.allowedHeaders = listOf<String> ("Content-Type", "X-Requested-With","Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count", "Authorization","x-xsrf-token")
         configuration.allowCredentials = true
-        configuration.exposedHeaders = listOf<String> ("Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count","Authorization","x-servicetag-all-count","x-servicetag-completed-count","x-servicetag-overwritten-count","x-servicetag-pendingsync-count","x-servicetag-recentlyupdated-count")
+        configuration.exposedHeaders = listOf<String> ("Access-Control-Expose-Headers","X-Total-Count", "X-PAGE-Count","Authorization")
         val source = UrlBasedCorsConfigurationSource()
         source.registerCorsConfiguration("/**", configuration)
         return source
