@@ -106,6 +106,12 @@ const NCRAssetList = () => {
   };
 
   const handlePageChange = (pagination: any) => {
+    setSiteNameUpdate(null);
+    setServiceTagUpdate(null);
+    setUpdateServiceTagPayload(null);
+    setUpdateSiteNamePayload(null);
+    setServiceTagError('');
+    setSiteNameError('');
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
   };
@@ -250,7 +256,6 @@ const NCRAssetList = () => {
       ),
       key: `address`,
       dataIndex: `addressLine1`,
-      width: '15%',
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -322,7 +327,6 @@ const NCRAssetList = () => {
       ),
       key: `siteName`,
       dataIndex: `siteName`,
-      width: '15%',
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -527,6 +531,7 @@ const NCRAssetList = () => {
             </div>
           </div>
           <br />
+<<<<<<< Updated upstream
           <Table
             columns={columns}
             rowKey={(record) => record.assetId!}
@@ -557,6 +562,47 @@ const NCRAssetList = () => {
           <p className="results-counter">
             Total: {customerAssets?.headers['x-total-count']} assets
           </p>
+=======
+          <div className="asset-list-map-table-wrapper pt-3">
+            <Table
+              columns={columns}
+              rowKey={(record) => record.assetId!}
+              dataSource={customerAssets?.data}
+              onChange={handlePageChange}
+              loading={{ indicator: <Loader />, spinning: isPending }}
+              size="large"
+              pagination={{
+                defaultPageSize: 10,
+                current: page + 1,
+                pageSize,
+                total: Number(customerAssets?.headers['x-total-count']),
+                pageSizeOptions: ['10', '20', '50', '100'],
+                showSizeChanger: {
+                  showSearch: false,
+                },
+                hideOnSinglePage: false,
+              }}
+              getPopupContainer={() =>
+                document.querySelector(
+                  '.asset-list-map-table-wrapper'
+                ) as HTMLElement
+              }
+            />
+          </div>
+          {customerAssets?.headers['x-total-count'] && (
+            <>
+              <AssetMapExport
+                multipleFilters={multipleFilters}
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+              />
+
+              <p className="results-counter">
+                Total: {customerAssets?.headers['x-total-count']} assets
+              </p>
+            </>
+          )}
+>>>>>>> Stashed changes
         </Card>
       </Col>
       <Modal
