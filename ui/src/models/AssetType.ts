@@ -47,4 +47,5 @@ export type AssetType = {
   lastScannedTimeStamp: string;
   entitlement: boolean;
   serviceTag?: string;
+  siteName?: string;
 };

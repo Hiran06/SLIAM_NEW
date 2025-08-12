@@ -67,7 +67,7 @@ interface AssetService {
 
     fun exportCustomerAssets(paramMap: MutableMap<String, String>, sort: Sort): String
 
-    fun validateServiceTagUpdateRequest(assetId: String, customerNbr: String, updatedServiceTag: String): String
+    fun validateServiceTagUpdateRequest(assetId: String, customerNbr: String, updatedServiceTag: String): ServiceTagValidateResponseDto
 
     fun updateServiceTag(assetId: String, newServiceTagValue: String, note: String?, loggedInUser: String, customerNbr: String
     )
@@ -81,7 +81,7 @@ interface AssetService {
     fun exportServiceTagUpdatesList(paramMap: MutableMap<String, String>, sort: Sort): String
 
 
-    fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): String
+    fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): SiteNameValidateResponseDto
 
     fun updateSiteName(siteNameUpdateRequestDto: SiteNameUpdateRequestDto, loggedInUser: String, customerNbr: String)
 
@@ -669,7 +669,7 @@ open class AssetServiceImpl(
         assetId: String,
         customerNbr: String,
         updatedServiceTag: String
-    ): String {
+    ): ServiceTagValidateResponseDto {
         var responseMessage = updatedServiceTag.validate(fieldName = "serviceTag", maxLen = 30).message
         if (responseMessage.isNotBlank())
             throw RecordValidationFailedException(responseMessage)
@@ -679,19 +679,15 @@ open class AssetServiceImpl(
                 ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
             )
             if (alreadyExistingUpdateRequest != null) {
-                responseMessage =
-                    "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
-                return responseMessage
+                return ServiceTagValidateResponseDto(responseMessage);
             } else {
                 val existingRecordsWithSameValue =
                     assetRepository.findExistingAssetsWithServiceTagForCustomer(updatedServiceTag, customerNbr)
                 if (existingRecordsWithSameValue.isNotEmpty()) {
-                    responseMessage =
-                        "Service Tag already in use by ${existingRecordsWithSameValue.joinToString(",") { it.serialNbr.toString() }}"
-                    return responseMessage
+                    return ServiceTagValidateResponseDto(responseMessage)
                 } else {
                     logger.debug("Updated value $updatedServiceTag does not exist in the system")
-                    return "VALIDATED"
+                    return ServiceTagValidateResponseDto("VALIDATED")
                 }
             }
         }
@@ -784,7 +780,7 @@ open class AssetServiceImpl(
             ServiceTagUpdateResponseDto::class.java)
     }
 
-    override fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): String {
+    override fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): SiteNameValidateResponseDto {
         var responseMessage = updatedSiteName.validate(fieldName = "siteName", mandatory = true, minLen = 1, maxLen = 170).message
         if (responseMessage.isNotBlank())
             throw RecordValidationFailedException(responseMessage)
@@ -798,12 +794,10 @@ open class AssetServiceImpl(
                 SiteNameUpdates.SiteNameUpdateStatus.PendingSync
             )
             if (alreadyExistingUpdateRequest != null) {
-                responseMessage =
-                    "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
-                return responseMessage
+                return SiteNameValidateResponseDto(responseMessage)
             } else {
                 logger.debug("No existing update request found for siteId: ${asset.site?.id}")
-                return "VALIDATED"
+                return SiteNameValidateResponseDto("VALIDATED")
             }
         }
     }
@@ -1360,7 +1354,7 @@ class StubAssetService(
         assetId: String,
         customerNbr: String,
         updatedServiceTag: String
-    ): String {
+    ): ServiceTagValidateResponseDto {
         var responseMessage = updatedServiceTag.validate(fieldName = "serviceTag", maxLen = 30).message
         if (responseMessage.isNotBlank())
             throw RecordValidationFailedException(responseMessage)
@@ -1370,19 +1364,15 @@ class StubAssetService(
                 ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
             )
             if (alreadyExistingUpdateRequest != null) {
-                responseMessage =
-                    "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
-                return responseMessage
+                return ServiceTagValidateResponseDto(responseMessage);
             } else {
                 val existingRecordsWithSameValue =
                     assetRepository.findExistingAssetsWithServiceTagForCustomer(updatedServiceTag, customerNbr)
                 if (existingRecordsWithSameValue.isNotEmpty()) {
-                    responseMessage =
-                        "Service Tag already in use by ${existingRecordsWithSameValue.joinToString(",") { it.serialNbr.toString() }}"
-                    return responseMessage
+                    return ServiceTagValidateResponseDto(responseMessage);
                 } else {
                     AssetServiceImpl.Companion.logger.debug("Updated value $updatedServiceTag does not exist in the system")
-                    return "VALIDATED"
+                    return ServiceTagValidateResponseDto(responseMessage);
                 }
             }
         }
@@ -1475,7 +1465,7 @@ class StubAssetService(
             ServiceTagUpdateResponseDto::class.java)
     }
 
-    override fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): String {
+    override fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): SiteNameValidateResponseDto {
         var responseMessage = updatedSiteName.validate(fieldName = "siteName", mandatory = true, minLen = 1, maxLen = 170).message
         if (responseMessage.isNotBlank())
             throw RecordValidationFailedException(responseMessage)
@@ -1489,12 +1479,10 @@ class StubAssetService(
                 SiteNameUpdates.SiteNameUpdateStatus.PendingSync
             )
             if (alreadyExistingUpdateRequest != null) {
-                responseMessage =
-                    "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
-                return responseMessage
+                return SiteNameValidateResponseDto(responseMessage)
             } else {
                 AssetServiceImpl.Companion.logger.debug("No existing update request found for siteId: ${asset.site?.id}")
-                return "VALIDATED"
+                return SiteNameValidateResponseDto(responseMessage)
             }
         }
     }

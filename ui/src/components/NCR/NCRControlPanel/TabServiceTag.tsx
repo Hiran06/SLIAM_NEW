@@ -475,12 +475,14 @@ const TabServiceTag = () => {
             }}
             size="small"
           />
-          <ServiceTagExport
-            multipleFilters={multipleFilters}
-            sortBy={sortBy}
-            sortOrder={sortOrder}
-            status={statusFilter === '' ? undefined : statusFilter}
-          />
+          <div className="mt-3">
+            <ServiceTagExport
+              multipleFilters={multipleFilters}
+              sortBy={sortBy}
+              sortOrder={sortOrder}
+              status={statusFilter === '' ? undefined : statusFilter}
+            />
+          </div>
         </div>
       </div>
       <Modal
@@ -489,6 +491,8 @@ const TabServiceTag = () => {
         onCancel={() => setServiceTagRowNote('')}
         onOk={() => setServiceTagRowNote('')}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
+        cancelButtonProps={{ style: { display: 'none' } }}
+        destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">{serviceTagRowNote}</div>
       </Modal>

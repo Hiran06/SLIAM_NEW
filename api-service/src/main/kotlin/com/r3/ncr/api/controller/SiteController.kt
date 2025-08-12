@@ -56,9 +56,9 @@ class SiteController(private var siteService: SiteService
         return try {
             val pageable: Pageable = PageRequest.of(page, size)
 
-            /* if(isCustomerUser()){
-                 paramMap["customerId"] = userService.getAuthenticCustomerNbr()!!
-             }*/
+            /*if(isCustomerUser()){
+                paramMap["customerId"] = userService.getAuthenticCustomerNbr()!!
+            }*/
 
             val sitePage = siteService.listActiveSite(paramMap, pageable)
 

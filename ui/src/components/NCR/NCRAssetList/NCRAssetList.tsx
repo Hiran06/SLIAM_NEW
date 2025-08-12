@@ -26,13 +26,20 @@ import { filterMap } from './AssetListFilterNameConstants';
 import AssetMapExport from './AssetMapExport';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
 import { ServiceTagZodValidation } from './validations/ServiceTagZodValidation';
+import { SiteNameZodValidation } from './validations/SiteNameZodValidation';
 import { useUpdateServiceTag } from '../../../hooks/mutations/asset-list/useUpdateServiceTag';
+import { useUpdateSiteName } from '../../../hooks/mutations/asset-list/useUpdateSiteName';
 import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
 import { useValidateServiceTag } from '../../../hooks/queries/asset-list/useValidateServiceTag';
+import { useValidateSiteName } from '../../../hooks/queries/asset-list/useValidateSiteName';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import { AssetType } from '../../../models/AssetType';
 import './NCRAssetList.scss';
-import { NotificationType, updateServiceTagType } from '../../../utils/types';
+import {
+  NotificationType,
+  updateServiceTagType,
+  updateSiteNameType,
+} from '../../../utils/types';
 import TableCustomSorter from '../../comman/TableCustomSorter';
 import Loader from '../../Loader/Loader';
 
@@ -78,10 +85,20 @@ const NCRAssetList = () => {
     serviceTag: string;
   } | null>(null);
 
+  const [siteNameUpdate, setSiteNameUpdate] = useState<{
+    assetId: string;
+    siteName: string;
+  } | null>(null);
+
   const [updateServiceTagPayload, setUpdateServiceTagPayload] =
     useState<updateServiceTagType | null>(null);
 
+  const [updateSiteNamePayload, setUpdateSiteNamePayload] =
+    useState<updateSiteNameType | null>(null);
+
   const [serviceTagError, setServiceTagError] = useState('');
+
+  const [siteNameError, setSiteNameError] = useState('');
 
   const {
     data: customerAssets,
@@ -98,7 +115,18 @@ const NCRAssetList = () => {
     serviceTagUpdate?.serviceTag || ''
   );
 
+  const {
+    data: siteNameValidation,
+    refetch: siteNameValidationRefetch,
+    isFetching: siteNameValidateFetch,
+  } = useValidateSiteName(
+    siteNameUpdate?.assetId || '',
+    siteNameUpdate?.siteName || ''
+  );
+
   const updateServiceTagMutation = useUpdateServiceTag();
+
+  const updateSiteNameMutation = useUpdateSiteName();
 
   const tableRefresh = () => {
     setPage(0);
@@ -147,6 +175,13 @@ const NCRAssetList = () => {
       serviceTag: record.serviceTag || '',
     });
   };
+  const handleSiteNameEdit = (record: AssetType) => {
+    setSiteNameUpdate(null);
+    setSiteNameUpdate({
+      assetId: record.assetId,
+      siteName: record.siteName || '',
+    });
+  };
 
   const handleOkServiceTag = async () => {
     const zodValidationResponse = await ServiceTagZodValidation.safeParseAsync(
@@ -164,7 +199,10 @@ const NCRAssetList = () => {
 
   useEffect(() => {
     if (!serviceTagValidateFetch) {
-      if (serviceTagValidation?.serviceTagUpdateRequestType) {
+      if (
+        serviceTagValidation?.message &&
+        serviceTagValidation.status === 200
+      ) {
         openNotificationWithIcon(
           'info',
           'Service Tag Input Validation',
@@ -173,10 +211,18 @@ const NCRAssetList = () => {
         setUpdateServiceTagPayload({
           assetId: serviceTagUpdate?.assetId || '',
           newServiceTagValue: serviceTagUpdate?.serviceTag || '',
-          serviceTagUpdateRequestType:
-            serviceTagValidation.serviceTagUpdateRequestType,
           note: '',
         });
+      }
+      if (
+        serviceTagValidation?.message &&
+        serviceTagValidation.status === 400
+      ) {
+        openNotificationWithIcon(
+          'error',
+          'Service Tag Input Validation Failed',
+          String(serviceTagValidation?.message)
+        );
       }
     }
   }, [serviceTagValidateFetch]);
@@ -217,28 +263,122 @@ const NCRAssetList = () => {
         note: '',
       };
     });
-    if (serviceTagValidation?.serviceTagUpdateRequestType) {
-      const updateResponse = await updateServiceTagMutation.mutateAsync(
-        updateServiceTagPayload
+
+    const updateResponse = await updateServiceTagMutation.mutateAsync(
+      updateServiceTagPayload
+    );
+    if (updateResponse.status === 200) {
+      openNotificationWithIcon(
+        'success',
+        'Service Tag Update',
+        'Service Tag updated successfully.'
       );
-      if (updateResponse.status === 200) {
+      setServiceTagUpdate(null);
+      setServiceTagError('');
+      refetch();
+      setUpdateServiceTagPayload(null);
+      tableRefresh();
+    } else {
+      openNotificationWithIcon(
+        'error',
+        'Service Tag Update',
+        'Failed to update Service Tag.'
+      );
+    }
+  };
+
+  const handleOkSiteName = async () => {
+    const zodValidationResponse = await SiteNameZodValidation.safeParseAsync(
+      siteNameUpdate
+    );
+
+    if (!zodValidationResponse.success) {
+      const errorMessage = JSON.parse(zodValidationResponse.error.message);
+      setSiteNameError(errorMessage[0].message);
+      return;
+    }
+
+    siteNameValidationRefetch();
+  };
+
+  useEffect(() => {
+    if (!siteNameValidateFetch) {
+      if (siteNameValidation?.message && siteNameValidation.status === 200) {
         openNotificationWithIcon(
-          'success',
-          'Service Tag Update',
-          'Service Tag updated successfully.'
+          'info',
+          'Site Name Input Validation',
+          String(siteNameValidation?.message)
         );
-        setServiceTagUpdate(null);
-        setServiceTagError('');
-        refetch();
-        setUpdateServiceTagPayload(null);
-        tableRefresh();
-      } else {
+        setUpdateSiteNamePayload({
+          assetId: siteNameUpdate?.assetId || '',
+          newSiteNameValue: siteNameUpdate?.siteName || '',
+          note: '',
+        });
+      }
+      if (siteNameValidation?.message && siteNameValidation.status === 400) {
         openNotificationWithIcon(
           'error',
-          'Service Tag Update',
-          'Failed to update Service Tag.'
+          'Site Name Input Validation Failed',
+          String(siteNameValidation?.message)
         );
       }
+    }
+  }, [siteNameValidateFetch]);
+
+  const handleCancelSiteName = () => {
+    setSiteNameUpdate(null);
+    setSiteNameError('');
+  };
+
+  const handleSiteNameValueChange = (value: string) => {
+    if (siteNameUpdate) {
+      setSiteNameUpdate((prev) => (prev ? { ...prev, siteName: value } : null));
+    }
+  };
+  const handleSiteNameValueNoteChange = (value: string) => {
+    if (setUpdateSiteNamePayload) {
+      setUpdateSiteNamePayload((prev) => {
+        if (prev === null) return prev;
+        return {
+          ...prev,
+          note: value,
+        };
+      });
+    }
+  };
+
+  const handleUpdateSiteName = async () => {
+    if (!updateSiteNamePayload) {
+      return;
+    }
+    setUpdateSiteNamePayload((prev) => {
+      if (prev === null) return prev;
+      return {
+        ...prev,
+        note: '',
+      };
+    });
+
+    const updateResponse = await updateSiteNameMutation.mutateAsync(
+      updateSiteNamePayload
+    );
+    if (updateResponse.status === 200) {
+      openNotificationWithIcon(
+        'success',
+        'Site Name Update',
+        'Site Name updated successfully.'
+      );
+      setSiteNameUpdate(null);
+      setSiteNameError('');
+      refetch();
+      setUpdateSiteNamePayload(null);
+      tableRefresh();
+    } else {
+      openNotificationWithIcon(
+        'error',
+        'Site Name Update',
+        'Failed to update Site Name.'
+      );
     }
   };
 
@@ -335,6 +475,19 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      render: (_, record: AssetType) => {
+        return record.siteName && record.assetId !== siteNameUpdate?.assetId ? (
+          <div className="flex items-center gap-2 group">
+            <span className="text-sm self-center w-3/4">{record.siteName}</span>
+            <FormOutlined
+              onClick={() => handleSiteNameEdit(record)}
+              className="self-center text-ncr-brand-dark-teal text-base font-extrabold hidden group-hover:inline"
+            />
+          </div>
+        ) : (
+          <span className="text-sm self-center w-3/4">{record.serviceTag}</span>
+        );
+      },
     },
     {
       title: (
@@ -375,7 +528,6 @@ const NCRAssetList = () => {
       ),
       key: `serviceTag`,
       dataIndex: `serviceTag`,
-
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -414,7 +566,6 @@ const NCRAssetList = () => {
       ),
       key: `productId`,
       dataIndex: `productId`,
-
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -441,7 +592,6 @@ const NCRAssetList = () => {
       ),
       key: `installedTs`,
       dataIndex: `installedTs`,
-
       filterDropdown: (props) =>
         TableAssetMapColFilters(
           props,
@@ -531,38 +681,6 @@ const NCRAssetList = () => {
             </div>
           </div>
           <br />
-<<<<<<< Updated upstream
-          <Table
-            columns={columns}
-            rowKey={(record) => record.assetId!}
-            dataSource={!isPending ? customerAssets?.data : []}
-            onChange={handlePageChange}
-            loading={{ indicator: <Loader />, spinning: isPending }}
-            pagination={{
-              defaultPageSize: 10,
-              current: page + 1,
-              pageSize,
-              total: Number(customerAssets?.headers['x-total-count']),
-              pageSizeOptions: ['10', '20', '50', '100'],
-              showSizeChanger: {
-                showSearch: false,
-              },
-              hideOnSinglePage: false,
-            }}
-            scroll={{ y: '100%' }}
-            style={{ minHeight: '700px' }}
-            tableLayout="fixed"
-            size="middle"
-          />
-          <AssetMapExport
-            multipleFilters={multipleFilters}
-            sortBy={sortBy}
-            sortOrder={sortOrder}
-          />
-          <p className="results-counter">
-            Total: {customerAssets?.headers['x-total-count']} assets
-          </p>
-=======
           <div className="asset-list-map-table-wrapper pt-3">
             <Table
               columns={columns}
@@ -602,22 +720,19 @@ const NCRAssetList = () => {
               </p>
             </>
           )}
->>>>>>> Stashed changes
         </Card>
       </Col>
       <Modal
         key={serviceTagUpdate?.assetId}
-        title={<span className="text-base">Serivice Tag Update</span>}
+        title={<span className="text-base">Service Tag Update</span>}
         open={serviceTagUpdate !== null}
         onOk={() =>
-          serviceTagValidation?.serviceTagUpdateRequestType
+          serviceTagValidation?.status === 200
             ? handleUpdateServiceTag()
             : handleOkServiceTag()
         }
         okText={
-          serviceTagValidation?.serviceTagUpdateRequestType
-            ? 'Confirm Update'
-            : 'Proceed'
+          serviceTagValidation?.status === 200 ? 'Confirm Update' : 'Proceed'
         }
         onCancel={() => handleCancelServiceTag()}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
@@ -650,7 +765,7 @@ const NCRAssetList = () => {
               </span>
             </div>
           )} */}
-          {serviceTagValidation?.serviceTagUpdateRequestType && (
+          {serviceTagValidation?.status === 200 && (
             <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
               <label htmlFor="service-tag-note">Note:</label>
               <Input.TextArea
@@ -660,6 +775,63 @@ const NCRAssetList = () => {
                 onChange={(e) =>
                   handleServiceTagValueNoteChange(e.target.value)
                 }
+              />
+            </Form.Item>
+          )}
+        </div>
+      </Modal>
+
+      <Modal
+        key={siteNameUpdate?.assetId}
+        title={<span className="text-base">Site Name Update</span>}
+        open={siteNameUpdate !== null}
+        onOk={() =>
+          siteNameValidation?.status === 200
+            ? handleUpdateSiteName()
+            : handleOkSiteName()
+        }
+        okText={
+          siteNameValidation?.status === 200 ? 'Confirm Update' : 'Proceed'
+        }
+        onCancel={() => handleCancelSiteName()}
+        closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
+      >
+        <div className="mt-4 ml-1 mb-20">
+          <Form.Item style={{ margin: '-5px' }}>
+            <label htmlFor="service-tag">Site Name</label>
+            <Input
+              id="service-tag"
+              defaultValue={siteNameUpdate?.siteName}
+              autoFocus
+              className="mt-3 w-full"
+              onChange={(e) => handleSiteNameValueChange(e.target.value)}
+              status={siteNameError ? 'error' : ''}
+            />
+            {siteNameError && (
+              <span className="text-red-500 text-sm">{siteNameError}</span>
+            )}
+            {siteNameValidateFetch && (
+              <div className="flex gap-2 text-ncr-brand-dark-teal">
+                <Spin /> Validating Input...
+              </div>
+            )}
+          </Form.Item>
+          {/* {serviceTagValidation && (
+            <div className="mt-4">
+              <span className="text-ncr-brand-dark-teal">
+                <CheckCircleFilled className="text-lg" />{' '}
+                {serviceTagValidation.message}
+              </span>
+            </div>
+          )} */}
+          {siteNameValidation?.status === 200 && (
+            <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
+              <label htmlFor="site-name-note">Note:</label>
+              <Input.TextArea
+                rows={4}
+                id="site-name-note"
+                className="mt-3 w-full"
+                onChange={(e) => handleSiteNameValueNoteChange(e.target.value)}
               />
             </Form.Item>
           )}

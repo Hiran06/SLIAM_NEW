@@ -18,19 +18,23 @@ export type MultiFilters = {
   searchValue: string;
 };
 
-type ServiceTagUpdateRequestType =
-  | 'NEW_REQUEST'
-  | 'EXISTING_SERVICE_TAG_REQUEST'
-  | 'DUPLICATE_SERVICE_TAG_UPDATE_REQUEST';
-
 export interface updateServiceTagType {
   assetId: string;
   newServiceTagValue: string;
-  serviceTagUpdateRequestType: ServiceTagUpdateRequestType;
   note: string;
 }
 
 export interface serviceTagValidationType {
+  status: number;
   message: string;
-  serviceTagUpdateRequestType: ServiceTagUpdateRequestType;
+}
+
+export interface updateSiteNameType {
+  assetId: string;
+  newSiteNameValue: string;
+  note: string;
+}
+export interface siteNameValidationType {
+  status: number;
+  message: string;
 }
