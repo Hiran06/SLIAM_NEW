@@ -681,17 +681,20 @@ open class AssetServiceImpl(
                 ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
             )
             if (alreadyExistingUpdateRequest != null) {
-                return ServiceTagValidateResponseDto(responseMessage);
+                responseMessage =
+                    "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
             } else {
                 val existingRecordsWithSameValue =
                     assetRepository.findExistingAssetsWithServiceTagForCustomer(updatedServiceTag, customerNbr)
                 if (existingRecordsWithSameValue.isNotEmpty()) {
-                    return ServiceTagValidateResponseDto(responseMessage)
+                    responseMessage =
+                        "Service Tag already in use by ${existingRecordsWithSameValue.joinToString(",") { it.serialNbr.toString() }}"
                 } else {
                     logger.debug("Updated value $updatedServiceTag does not exist in the system")
-                    return ServiceTagValidateResponseDto("VALIDATED")
+                    responseMessage = "VALIDATED"
                 }
             }
+            return ServiceTagValidateResponseDto(responseMessage)
         }
     }
 
@@ -796,11 +799,12 @@ open class AssetServiceImpl(
                 SiteNameUpdates.SiteNameUpdateStatus.PendingSync
             )
             if (alreadyExistingUpdateRequest != null) {
-                return SiteNameValidateResponseDto(responseMessage)
+                responseMessage = "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
             } else {
                 logger.debug("No existing update request found for siteId: ${asset.site?.id}")
-                return SiteNameValidateResponseDto("VALIDATED")
+                responseMessage = "VALIDATED"
             }
+            return SiteNameValidateResponseDto(responseMessage)
         }
     }
 
@@ -1481,11 +1485,12 @@ class StubAssetService(
                 SiteNameUpdates.SiteNameUpdateStatus.PendingSync
             )
             if (alreadyExistingUpdateRequest != null) {
-                return SiteNameValidateResponseDto(responseMessage)
+                responseMessage = "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
             } else {
                 AssetServiceImpl.Companion.logger.debug("No existing update request found for siteId: ${asset.site?.id}")
-                return SiteNameValidateResponseDto(responseMessage)
+                responseMessage = "VALIDATED"
             }
+            return SiteNameValidateResponseDto(responseMessage)
         }
     }
 

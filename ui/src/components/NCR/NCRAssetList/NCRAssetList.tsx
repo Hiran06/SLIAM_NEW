@@ -485,7 +485,7 @@ const NCRAssetList = () => {
             />
           </div>
         ) : (
-          <span className="text-sm self-center w-3/4">{record.serviceTag}</span>
+          <span className="text-sm self-center w-3/4">{record.siteName}</span>
         );
       },
     },

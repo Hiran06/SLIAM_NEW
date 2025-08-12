@@ -163,7 +163,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     override fun <S : Asset?> saveAll(entities: Iterable<S>?): MutableList<S?>?
 
-    @Query(value = """SELECT * from Assets a JOIN Customers c on c.ID = a.CUSTOMER_ID 
+    @Query(value = """SELECT a.* from Assets a JOIN Customers c on c.ID = a.CUSTOMER_ID 
         where a.SERVICE_TAG = :serviceTag AND c.CUSTOMER_NBR = :customerNbr""",
         nativeQuery = true)
     fun findExistingAssetsWithServiceTagForCustomer(serviceTag: String, customerNbr: String): List<Asset>

@@ -623,9 +623,10 @@ object CriteriaSpecBuilderUtil {
                     "state" to paramMap["state"],
                     "ncrSiteId" to paramMap["ncrSiteId"]
                 ),
+                addressColumns = listOf("addressLine1", "addressLine2"),
                 root = root,
                 predicates = predicates,
-                criteriaBuilder = criteriaBuilder
+                criteriaBuilder = criteriaBuilder,
             )
 
             prepareLikeCriteriaGenerics<Asset, Customer>(
@@ -751,6 +752,7 @@ object CriteriaSpecBuilderUtil {
     private fun <P : Any, C : Any>  prepareLikeCriteriaForSiteTable(
         primaryAttribute: String,
         paramMap: Map<String, Any?>,
+        addressColumns: List<String>,
         root: Root<*>,
         predicates: MutableList<Predicate>,
         criteriaBuilder: CriteriaBuilder
@@ -758,23 +760,17 @@ object CriteriaSpecBuilderUtil {
         paramMap.forEach { (paramKey, paramVal) ->
             if (paramVal is String && paramVal.isNotBlank()) {
                 if (paramKey.equals("address")) {
-                    predicates.add(
-                        criteriaBuilder.and(
-                            criteriaBuilder.or(
-                                criteriaBuilder.like(
-                                    criteriaBuilder.lower(
-                                        root.join<P, C>(primaryAttribute).get<String>("addressLine1")
-                                    ),
-                                    "%${paramVal.lowercase()}%"
+                    var orPredicates = emptyList<Predicate>().toMutableList()
+                    addressColumns.forEach {
+                        orPredicates.add(criteriaBuilder.like(
+                                criteriaBuilder.lower(
+                                    root.join<P, C>(primaryAttribute).get<String>(it)
                                 ),
-                                criteriaBuilder.like(
-                                    criteriaBuilder.lower(
-                                        root.join<P, C>(primaryAttribute).get<String>("addressLine2")
-                                    ),
-                                    "%${paramVal.lowercase()}%"
-                                )
-                            )
-                        )
+                                "%${paramVal.lowercase()}%"
+                            ))
+                    }
+                    predicates.add(
+                        criteriaBuilder.and(criteriaBuilder.or(*orPredicates.toTypedArray()))
                     )
                 } else {
                     predicates.add(
@@ -1161,6 +1157,7 @@ object CriteriaSpecBuilderUtil {
                     "state" to paramMap["state"],
                     "ncrSiteId" to paramMap["ncrSiteId"]
                 ),
+                addressColumns = listOf("addressLine1", "addressLine2", "city", "state"),
                 root = root,
                 predicates = predicates,
                 criteriaBuilder = criteriaBuilder
@@ -1189,9 +1186,9 @@ object CriteriaSpecBuilderUtil {
     )  {
         val siteNameUpdatesTableColumns = arrayOf("oldSiteName", "newSiteName", "updateRequestedBy", "updateRequestTimestamp", "updateCompleteTimestamp", "status")
         val customerTableColumns = arrayOf("customerNbr", "customerName")
-        val siteTableColumns = arrayOf("address", "city", "state", "ncrSiteId")
+        val siteTableColumns = arrayOf("address", "ncrSiteId")
 
-        val sortBy = paramMap["sortBy"]
+        var sortBy = paramMap["sortBy"]
         val sortOrder = paramMap["sortOrder"]
         if (siteNameUpdatesTableColumns.contains(sortBy)) {
             if (sortBy == "updateRequestTimestamp" || sortBy == "updateCompleteTimestamp") {
@@ -1201,6 +1198,8 @@ object CriteriaSpecBuilderUtil {
             }
         } else {
             if (siteTableColumns.contains(sortBy)) {
+                if(sortBy == "address")
+                    sortBy = "addressLine1"
                 prepareOrderByClauseForJoinTable<SiteNameUpdates, Site>(
                     criteriaQuery = criteriaQuery,
                     root = root,
