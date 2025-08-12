@@ -1,12 +1,22 @@
 #!/bin/bash
 
+set -euo pipefail
+
 echo "Running git pre-commit hook"
 
-./gradlew clean build -x test
+# --- Step 1: Verify gradle-wrapper.jar checksum ---
+if ! shasum -a 256 -c gradle-wrapper.jar.sha256 --status; then
+    echo "ERROR: gradle-wrapper.jar checksum mismatch!"
+    echo "Run this to update checksum if intentional change:"
+    echo "shasum -a 256 gradle/wrapper/gradle-wrapper.jar > gradle-wrapper.jar.sha256"
+    exit 1
+fi
+echo "[Pre-commit] gradle-wrapper.jar verification passed."
 
+# --- Step 2: Run Gradle build without tests ---
+./gradlew clean build -x test
 RESULT=$?
 
-
-# return 1 exit code if running checks fails
+# Fail commit if Gradle build fails
 [ $RESULT -ne 0 ] && exit 1
 exit 0

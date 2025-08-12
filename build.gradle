@@ -255,6 +255,11 @@ task prepareDockerNodes(type: net.corda.plugins.Dockerform, dependsOn: ['jar']) 
 }
 
 task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
+    def externalJarPath = System.getenv("postgresDriversPath")
+    println ">>> Using external JAR path: $externalJarPath"
+    if (externalJarPath == null) {
+        throw new GradleException("postgresDriversPath is not set. Please export it before running the build.")
+    }
     nodeDefaults {
         projectCordapp {
             deploy = false
@@ -282,7 +287,7 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'notary_node',
                 "dataSourceProperties.dataSource.password": 'test',
-                "jarDirs"                                 : ['../../../postgres/drivers']
+                "jarDirs"                                 : [externalJarPath]
         ]
     }
 
@@ -301,7 +306,7 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'ncr_node',
                 "dataSourceProperties.dataSource.password": 'test',
-                "jarDirs"                                 : ['../../../postgres/drivers']
+                "jarDirs"                                 : [externalJarPath]
         ]
     }
 
@@ -320,7 +325,7 @@ task deployNodes(type: net.corda.plugins.Cordform, dependsOn: ['jar']) {
                 "dataSourceProperties.dataSource.url"     : "jdbc:postgresql://localhost:5432/postgres",
                 "dataSourceProperties.dataSource.user"    : 'client_node',
                 "dataSourceProperties.dataSource.password": 'test',
-                "jarDirs"                                 : ['../../../postgres/drivers']
+                "jarDirs"                                 : [externalJarPath]
         ]
     }
 
