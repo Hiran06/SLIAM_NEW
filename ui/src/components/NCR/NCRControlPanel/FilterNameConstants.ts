@@ -13,6 +13,20 @@ export const filterMapServiceTag = new Map([
   ['recentlyUpdated', 'Status'],
 ]);
 
+export const filterMapSiteName = new Map([
+  ['oldSiteName', 'Current Site Name'],
+  ['newSiteName', 'Requested Site Name'],
+  ['updateRequestTimestamp', 'Requested Date'],
+  ['updateRequestedBy', 'Requester'],
+  ['updateCompleteTimestamp', 'Completed Date'],
+  ['customerName', 'Customer Name'],
+  ['customerNbr', 'Customer Number'],
+  ['updateCompleteTimestamp', 'Completed Date'],
+  ['status', 'Status'],
+  ['recentlyUpdated', 'Status'],
+  ['address', 'Address, City, State'],
+]);
+
 export const statusFilterMap = new Map([
   ['Completed', 'Completed'],
   ['PendingSync', 'Pending Sync'],

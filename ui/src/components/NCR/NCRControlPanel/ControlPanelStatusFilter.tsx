@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import { Button, Space } from 'antd';
-import { AxiosResponse } from 'axios';
 
-import { type ControlPanelServiceTagType } from '../../../models/ControlPanelServiceTagType';
+import { StatusCountsType } from '../../../utils/types';
 
 interface ControlPanelStatusFilterProps {
   statusFilter:
@@ -17,13 +16,13 @@ interface ControlPanelStatusFilterProps {
       '' | 'Completed' | 'PendingSync' | 'RecentlyUpdated' | 'Overwritten'
     >
   >;
-  serviceTagRows: AxiosResponse<ControlPanelServiceTagType[], any> | undefined; // Replace with actual type if available
+  statusCount: StatusCountsType;
 }
 
 const ControlPanelStatusFilter = ({
   statusFilter,
   setStatusFilter,
-  serviceTagRows,
+  statusCount,
 }: ControlPanelStatusFilterProps) => {
   return (
     <div className="mt-4 mb-2 customer-overview flex justify-end">
@@ -37,7 +36,7 @@ const ControlPanelStatusFilter = ({
         >
           <span className="self-center">All</span>
           <span className="self-center text-[#096dd9] text-md text-center">
-            ({serviceTagRows?.headers['x-servicetag-all-count'] || 0})
+            ({statusCount?.All || 0})
           </span>
         </Button>
         <Button
@@ -51,7 +50,7 @@ const ControlPanelStatusFilter = ({
         >
           <span className="self-center">Completed</span>
           <span className="self-center text-[#389e0d] text-md text-center">
-            ({serviceTagRows?.headers['x-servicetag-completed-count'] || 0})
+            ({statusCount?.Completed || 0})
           </span>
         </Button>
         <Button
@@ -65,7 +64,7 @@ const ControlPanelStatusFilter = ({
         >
           <span className="self-center">Pending Sync</span>
           <span className="self-center text-[#d4b106] text-md text-center">
-            ({serviceTagRows?.headers['x-servicetag-pendingsync-count'] || 0})
+            ({statusCount?.PendingSync || 0})
           </span>
         </Button>
         <Button
@@ -79,9 +78,7 @@ const ControlPanelStatusFilter = ({
         >
           <span className="self-center">Recently Updated</span>
           <span className="self-center text-[#d46d06] text-md text-center">
-            (
-            {serviceTagRows?.headers['x-servicetag-recentlyupdated-count'] || 0}
-            )
+            ({statusCount?.RecentlyUpdated || 0})
           </span>
         </Button>
         <Button
@@ -95,7 +92,7 @@ const ControlPanelStatusFilter = ({
         >
           <span className="self-center">Overwritten</span>
           <span className="self-center text-gray-500 text-md text-center">
-            ({serviceTagRows?.headers['x-servicetag-overwritten-count'] || 0})
+            ({statusCount?.Overwritten || 0})
           </span>
         </Button>
       </Space.Compact>

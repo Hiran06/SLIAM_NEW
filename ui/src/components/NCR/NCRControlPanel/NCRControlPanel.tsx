@@ -13,11 +13,11 @@ const items: TabsProps['items'] = [
     label: 'Service Tag',
     children: <TabServiceTag />,
   },
-  /* {
+  {
     key: 'site-name',
     label: 'Site Name',
     children: <TabSiteName />,
-  }, */
+  },
 ];
 
 const NCRControlPanel = () => {

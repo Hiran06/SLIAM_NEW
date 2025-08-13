@@ -11,9 +11,13 @@ import ControlPanelStatusFilter from './ControlPanelStatusFilter';
 import { filterMapServiceTag, statusFilterMap } from './FilterNameConstants';
 import ServiceTagExport from './ServicTagExport';
 import TableServiceTagColFilter from './TableServiceTagColFilter';
-import { getAllServiceTagRows } from '../../../APIServices/ControlPanelServices';
+import {
+  getAllServiceTagRows,
+  getServiceTagStatusCount,
+} from '../../../APIServices/ControlPanelServices';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import { type ControlPanelServiceTagType } from '../../../models/ControlPanelServiceTagType';
+import { StatusCountsType } from '../../../utils/types';
 import TableCustomSorter from '../../comman/TableCustomSorter';
 import Loader from '../../Loader/Loader';
 
@@ -61,6 +65,11 @@ const TabServiceTag = () => {
         sortBy,
         sortOrder
       ),
+  });
+
+  const { data: serviceTagStatusCount } = useQuery({
+    queryKey: ['service-tag-status-count'],
+    queryFn: async () => getServiceTagStatusCount(),
   });
 
   const tableRefresh = () => {
@@ -413,7 +422,7 @@ const TabServiceTag = () => {
           <ControlPanelStatusFilter
             statusFilter={statusFilter}
             setStatusFilter={setStatusFilter}
-            serviceTagRows={serviceTagRows}
+            statusCount={serviceTagStatusCount?.data as StatusCountsType}
           />
         </div>
         <div className="flex justify-start items-center pt-1 gap-4 h-auto">
@@ -475,14 +484,16 @@ const TabServiceTag = () => {
             }}
             size="small"
           />
-          <div className="mt-3">
-            <ServiceTagExport
-              multipleFilters={multipleFilters}
-              sortBy={sortBy}
-              sortOrder={sortOrder}
-              status={statusFilter === '' ? undefined : statusFilter}
-            />
-          </div>
+          {Number(serviceTagRows?.headers['x-total-count']) > 0 && (
+            <div className="mt-3">
+              <ServiceTagExport
+                multipleFilters={multipleFilters}
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                status={statusFilter === '' ? undefined : statusFilter}
+              />
+            </div>
+          )}
         </div>
       </div>
       <Modal

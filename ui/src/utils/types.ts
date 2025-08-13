@@ -38,3 +38,12 @@ export interface siteNameValidationType {
   status: number;
   message: string;
 }
+
+export interface StatusCountsType {
+  [key: string]: number;
+  All: number;
+  Completed: number;
+  PendingSync: number;
+  RecentlyUpdated: number;
+  Overwritten: number;
+}
