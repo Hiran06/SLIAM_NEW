@@ -7,4 +7,6 @@ export const filterMap = new Map([
   ['productId', 'Product ID'],
   ['city', 'City'],
   ['entitlement', 'Entitlement'],
+  ['address', 'Address'],
+  ['state', 'State'],
 ]);
