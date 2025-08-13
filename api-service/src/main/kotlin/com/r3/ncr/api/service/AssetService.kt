@@ -607,9 +607,9 @@ open class AssetServiceImpl(
         if(serviceTagUpdateWithExactMatch != null)
             assetIdListWithServiceTagUpdates = listOf(serviceTagUpdateWithExactMatch.asset?.id)
         else {
-            val assetWithExactMatch = assetRepository.findByServiceTag(serviceTag)
-            if(assetWithExactMatch != null)
-                assetIdListWithServiceTagUpdates = listOf(assetWithExactMatch.id)
+            val assetsWithExactMatch = assetRepository.findByServiceTag(serviceTag)
+            if(assetsWithExactMatch.isNotEmpty())
+                assetIdListWithServiceTagUpdates = assetsWithExactMatch.map { it.id }
             else {
                 val serviceTagUpdatesWithPartialMatchList = serviceTagUpdatesRepository.findByNewServiceTagLikeAndStatus("%${serviceTag}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
                 val assetIdListWithPartialMatchUpdates = if(serviceTagUpdatesWithPartialMatchList.isNotEmpty()) {
@@ -1319,23 +1319,23 @@ class StubAssetService(
             serviceTag,
             ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
         )
-        val assetIdListWithServiceTagUpdates = if(serviceTagUpdateWithExactMatch != null)
-            listOf(serviceTagUpdateWithExactMatch.asset?.id)
+        var assetIdListWithServiceTagUpdates = emptyList<String?>()
+        if(serviceTagUpdateWithExactMatch != null)
+            assetIdListWithServiceTagUpdates = listOf(serviceTagUpdateWithExactMatch.asset?.id)
         else {
-            val assetWithExactMatch = assetRepository.findByServiceTag(serviceTag)
-            if(assetWithExactMatch != null)
-                listOf(assetWithExactMatch.id)
+            val assetsWithExactMatch = assetRepository.findByServiceTag(serviceTag)
+            if(assetsWithExactMatch.isNotEmpty())
+                assetIdListWithServiceTagUpdates = assetsWithExactMatch.map { it.id }
             else {
                 val serviceTagUpdatesWithPartialMatchList = serviceTagUpdatesRepository.findByNewServiceTagLikeAndStatus("%${serviceTag}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
-                if(serviceTagUpdatesWithPartialMatchList.isNotEmpty()) {
+                val assetIdListWithPartialMatchUpdates = if(serviceTagUpdatesWithPartialMatchList.isNotEmpty()) {
                     serviceTagUpdatesWithPartialMatchList.map { it?.asset?.id ?: "" }
-                } else {
-                    val assetsWithPartialMatch = assetRepository.findByServiceTagLike("%${serviceTag}%")
-                    if(assetsWithPartialMatch.isNotEmpty()) {
-                        assetsWithPartialMatch.map { it.id ?: "" }
-                    } else
-                        emptyList<String>()
-                }
+                } else emptyList()
+                val assetsWithPartialMatchList = assetRepository.findByServiceTagLike("%${serviceTag}%")
+                val assetIdListWithPartialMatchAssets = if (assetsWithPartialMatchList.isNotEmpty()) {
+                    assetsWithPartialMatchList.map { it.id ?: "" }
+                } else emptyList()
+                assetIdListWithServiceTagUpdates = assetIdListWithPartialMatchUpdates.union(assetIdListWithPartialMatchAssets).toList()
             }
         }
         return assetIdListWithServiceTagUpdates

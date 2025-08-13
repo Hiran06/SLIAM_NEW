@@ -179,7 +179,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true)
     fun findAssetsWithNoEntitlements() : List<String>
 
-    fun findByServiceTag(serviceTag: String?): Asset?
+    fun findByServiceTag(serviceTag: String?): List<Asset>
 
     fun findByServiceTagLike(string: String): List<Asset>
 
