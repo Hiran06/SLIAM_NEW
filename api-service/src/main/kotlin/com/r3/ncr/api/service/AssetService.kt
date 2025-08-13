@@ -581,7 +581,12 @@ open class AssetServiceImpl(
         }
 
         val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates, assetIdsWithEntitlementFilter))
-        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
+
+        if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement"))) {
+            return PageImpl(emptyList(), pageable, 0)
+        } else {
+            return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
+        }
     }
 
     private fun findConditionalIntersection(lists: List<List<String?>>) : List<String?> {
@@ -649,10 +654,11 @@ open class AssetServiceImpl(
 
         val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates))
 
-        val mapList = assetRepository.findAll(
-            CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList),
-            sort
-        )
+        val mapList = if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName"))) {
+            emptyList()
+        } else {
+            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), sort)
+        }
         val serviceTagUpdates = findServiceTagUpdatesForAssets(
             mapList.mapNotNull { it.id },
             ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
@@ -1264,7 +1270,11 @@ class StubAssetService(
 
         val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates, assetIdsWithEntitlementFilter))
 
-        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
+        if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement"))) {
+            return PageImpl(emptyList(), pageable, 0)
+        } else {
+            return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
+        }
     }
 
     private fun findConditionalIntersection(lists: List<List<String?>>) : List<String?> {
@@ -1296,10 +1306,12 @@ class StubAssetService(
 
         val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates))
 
-        val mapList = assetRepository.findAll(
-            CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList),
-            sort
-        )
+        val mapList = if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName"))) {
+                emptyList()
+        } else {
+             assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), sort)
+        }
+
         val serviceTagUpdates = findServiceTagUpdatesForAssets(
             mapList.mapNotNull { it.id },
             ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
