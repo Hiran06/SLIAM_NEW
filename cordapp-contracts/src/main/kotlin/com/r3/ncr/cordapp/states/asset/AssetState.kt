@@ -144,9 +144,7 @@ data class AssetData(
 @CordaSerializable
 enum class AssetStatus {
     Initialized,
-    Updated,
-    Deleted,
-    Other
+    Updated
 }
 
 @CordaSerializable

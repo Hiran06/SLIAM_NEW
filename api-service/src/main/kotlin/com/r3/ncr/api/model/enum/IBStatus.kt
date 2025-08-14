@@ -1,4 +1,5 @@
 package com.r3.ncr.api.model.enum
 
-class IBStatus {
+enum class IBStatus {
+    I, U, D, OTHER
 }

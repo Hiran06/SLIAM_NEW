@@ -7,11 +7,11 @@ import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.api.model.enum.IBStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import java.time.LocalDateTime
 
 data class AssetRecord(
-
     val assetType: AssetType? = AssetType.ATM,
     val itemInstanceNbr: String? = null,
     val manufacturer: String? = null,
@@ -27,6 +27,7 @@ data class AssetRecord(
     val serviceProviderNbr: String? = null,
     val siteNbr: String? = null,
     val serviceTag: String? = null,
+    val ibStatus: IBStatus? = null,
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,
     val installedAtAddress: String? = null,
@@ -36,7 +37,6 @@ data class AssetRecord(
     val scanLatitude: String? = null,
     val scanLongitude: String? = null,
     val scanTimeStamp: String? = null
-
 )
 
 fun AssetRecord.toModel(
@@ -59,6 +59,7 @@ fun AssetRecord.toModel(
     softwareKeyId = softwareKeyId,
     isretired = retired,
     status = status,
+    ibStatus = ibStatus,
     atDestination = atDestination,
     createdBy = modifiedBy,
     updatedBy = modifiedBy,
@@ -99,35 +100,7 @@ fun Asset.toUpdatedModel(
         updatedAt = LocalDateTime.now(),
         updatedBy = modifiedBy,
         status = status,
+        ibStatus = assetRecord.ibStatus,
         fileId = fileId
     )
 }
-
-fun Asset.toUpdatedLocationModel(modifiedBy: String, scanLatitude: String, scanLongitude: String) = Asset(
-    id = id,
-    assetType = assetType,
-    itemInstance = itemInstance!!,
-    manufacturer = manufacturer,
-    productId = productId,
-    serialNbr = serialNbr,
-    externalRefNbr = externalRefNbr,
-    assetDescription = assetDescription,
-    softwareKeyId = softwareKeyId,
-    isretired = isretired,
-    status = status,
-    atDestination = atDestination,
-    createdBy = createdBy,
-    updatedBy = modifiedBy,
-    createdAt = createdAt,
-    updatedAt = LocalDateTime.now(),
-    isactive = true,
-    isdeleted = false,
-    customer = customer,
-    site = site,
-    serviceTag = serviceTag,
-    previousCustomerNbr = previousCustomerNbr,
-    previousSiteNbr = previousSiteNbr,
-    fileId = fileId,
-    scanLatitude = scanLatitude,
-    scanLongitude = scanLongitude
-)

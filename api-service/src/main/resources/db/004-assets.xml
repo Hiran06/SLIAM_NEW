@@ -60,6 +60,10 @@
                 <constraints nullable="false"/>
             </column>
 
+            <column name="IB_STATUS" type="VARCHAR2(20)">
+                <constraints nullable="true"/>
+            </column>
+
             <column name="AT_DESTINATION" type="BOOLEAN" defaultValueBoolean="false">
                 <constraints nullable="true"/>
             </column>

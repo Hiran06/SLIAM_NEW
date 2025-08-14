@@ -1,6 +1,7 @@
 package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.AssetType
+import com.r3.ncr.api.model.enum.IBStatus
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import org.hibernate.annotations.Where
@@ -47,6 +48,10 @@ data class Asset(
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
     val status: AssetStatus? = null,
+
+    @Column(name = "ib_status")
+    @Enumerated(EnumType.STRING)
+    val ibStatus: IBStatus? = null,
 
     @Column(name = "at_destination")
     val atDestination: Boolean = false,

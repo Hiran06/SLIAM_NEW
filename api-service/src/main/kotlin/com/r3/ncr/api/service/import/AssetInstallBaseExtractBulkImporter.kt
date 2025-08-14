@@ -4,9 +4,8 @@ import com.r3.ncr.api.client.dto.AssetDataWrapper
 import com.r3.ncr.api.dto.ImportExecutionResponse
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
-import com.r3.ncr.api.extensions.ValidationRule
-import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.extensions.validate
+import com.r3.ncr.api.extensions.*
+import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.ServiceTagUpdates
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.*
@@ -47,8 +46,14 @@ class AssetInstallBaseExtractBulkImporter(
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
     private enum class AssetInstallBaseHeader() {
-        ItemInstance, ItemProductId, ItemDescription, ReleaseNumber, Country, OrganizationName, LastVersionLabel, VersionLabelDate, ExternalReference, SerialNumber, PreviousSerialNumber, PreviousProductID, Status, Quantity, StartDate, StartTime, ShippedOnDate, ShippedOnTime, EndDate, EndTime, ReturnByDate, ReturnByTime, ActualReturnDate, ActualReturnTime, PartyName, PartyNumber, AccountNumber, CurrentLocationSiteNumber, CurrentLocationAddress, InstalledAtSiteNumber, InstalledAtAddress, InstalledDate, InstalledTime, SalesOrderNumber, SalesOrderLine, SalesOrderDate, OMInvoiceDate, PurchaseOrderNumber, BOMEnabled, IBTrackable, Sellable, InventoryTrackable, Shippable, SWUpgradeFlag, IPPProductTypeIndicator, ServiceableProduct, SubscriptionProductIndicator, ServiceTag, ContractReference, WarrantyCode, WarrantyEffectiveDate, WarrantyExpirationDate, WOTQuoteNumber, MoveToSite, MoveToCustomer, MoveToDate, ProjectSiteID, SPOTId, OrderType, SystemName, IPPOrderNumber, IPPOrderNumberShipSet, SRNSystemRegistrationNumber, HSRLegacyProductID, HSRLegacyPartyNumber, HSRLegacySiteNumber, SoftwareKeyNumber, SoftwareKeyEffectiveDate, SoftwareKeyExpirationDate, EntitlementExpirationDate, RQSID, ServiceTier, PreviousCustomerNumber, PreviousSiteNumber, ESDLFlag, MediaType, LicenseModel, LicenseStartDate, LicenseEndDate, CITVendor, MDMProductIdentifier, MDMProductDescription, MDMSolutionIdentifer, MDMSolutionDescription, PackageID, SubPackageID
+        ItemInstance, ItemProductId, ItemDescription, ReleaseNumber, Country, OrganizationName, LastVersionLabel, VersionLabelDate, ExternalReference, SerialNumber, PreviousSerialNumber, PreviousProductID, Status, Quantity, StartDate, StartTime, ShippedOnDate, ShippedOnTime, EndDate, EndTime, ReturnByDate, ReturnByTime, ActualReturnDate, ActualReturnTime, PartyName, PartyNumber, AccountNumber, CurrentLocationSiteNumber, CurrentLocationAddress, InstalledAtSiteNumber, InstalledAtAddress, InstalledDate, InstalledTime, SalesOrderNumber, SalesOrderLine, SalesOrderDate, OMInvoiceDate, PurchaseOrderNumber, BOMEnabled, IBTrackable, Sellable, InventoryTrackable, Shippable, SWUpgradeFlag, IPPProductTypeIndicator, ServiceableProduct, SubscriptionProductIndicator, ServiceTag, ContractReference, WarrantyCode, WarrantyEffectiveDate, WarrantyExpirationDate, WOTQuoteNumber, MoveToSite, MoveToCustomer, MoveToDate, ProjectSiteID, SPOTId, OrderType, SystemName, IPPOrderNumber, IPPOrderNumberShipSet, SRNSystemRegistrationNumber, HSRLegacyProductID, HSRLegacyPartyNumber, HSRLegacySiteNumber, SoftwareKeyNumber, SoftwareKeyEffectiveDate, SoftwareKeyExpirationDate, EntitlementExpirationDate, RQSID, ServiceTier, PreviousCustomerNumber, PreviousSiteNumber, ESDLFlag, MediaType, LicenseModel, LicenseStartDate, LicenseEndDate, CITVendor, MDMProductIdentifier, MDMProductDescription, IBStatus
 
+    }
+
+    private enum class ExecutionStatus(val value: String) {
+        SUCCESS("Success"),
+        FAILED("Fail"),
+        SKIPPED("Skipped")
     }
 
     @Value("\${uploads-dir}")
@@ -81,14 +86,15 @@ class AssetInstallBaseExtractBulkImporter(
                                 try{
                                     futures.forEach { it.get() }
                                 }catch (e: Exception){
-                                    logger.error("Something went wrong while flushing Asset to ledger" + e.message)
+                                    logger.error("Something went wrong while flushing Asset to the ledger" + e.message)
                                 }
                                 return null
                             }
 
-                            var executionStatus = false
+                            var executionStatus = ExecutionStatus.FAILED
                             var executionSummary = "N/A"
                             try {
+
                                 val assetRecord = createAssetRecord(csvRecord)
 
                                 if (validateRecord(assetRecord)) {
@@ -105,39 +111,43 @@ class AssetInstallBaseExtractBulkImporter(
                                     } else null
 
                                     val asset = assetRepository.findByItemInstance(assetRecord.itemInstanceNbr!!)
-                                    val assetModel = asset?.toUpdatedModel(
-                                        modifiedBy = modifiedBy,
-                                        status = AssetStatus.Updated,
-                                        assetRecord = assetRecord,
-                                        updatedCustomer = customer,
-                                        updatedSite = site,
-                                        fileId = fileId
-                                    ) ?: assetRecord.toModel(
-                                        modifiedBy, AssetStatus.Initialized, customer, site, mutableSetOf(), fileId
-                                    )
 
-                                    assetMap[assetRecord.itemInstanceNbr] = AssetDataWrapper(
-                                        asset = assetModel,
-                                        isServiceUpdate = false,
-                                        isContractUpdate = false
-                                    )
-
-                                    // update service_tag_updates status to COMPLETED if the service tag is updated by IB file
-                                    if(asset?.id != null) {
-                                        val existingServiceTagUpdatesRecord =
-                                            serviceTagUpdatesRepository.findByAssetIdAndStatus(
-                                                asset.id,
-                                                ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+                                    var assetModel: Asset? = null
+                                    if(asset == null){
+                                        assetModel = assetRecord.toModel(
+                                            modifiedBy, AssetStatus.Initialized, customer, site, mutableSetOf(), fileId
+                                        )
+                                        executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
+                                        executionStatus = ExecutionStatus.SUCCESS
+                                    }else {
+                                        //executionSummary = "Record Updated, $changes Timestamp: ${LocalDateTime.now()}"
+                                        val changes = getChanges(assetRecord, asset)
+                                        if(changes.first){
+                                            assetModel = asset.toUpdatedModel(
+                                                modifiedBy = modifiedBy,
+                                                status = AssetStatus.Updated,
+                                                assetRecord = assetRecord,
+                                                updatedCustomer = customer,
+                                                updatedSite = site,
+                                                fileId = fileId
                                             )
-                                        if(existingServiceTagUpdatesRecord != null && existingServiceTagUpdatesRecord.newServiceTag == asset.serviceTag) {
-                                            existingServiceTagUpdatesRecord.status = ServiceTagUpdates.ServiceTagUpdateStatus.Completed
-                                            existingServiceTagUpdatesRecord.updateCompletedBy = modifiedBy
-                                            existingServiceTagUpdatesRecord.updateCompleteTimestamp = LocalDateTime.now()
-                                            serviceTagUpdatesRepository.save(existingServiceTagUpdatesRecord)
+                                            executionSummary = "Record Updated, ${changes.second} Timestamp: ${LocalDateTime.now()}"
+                                            executionStatus = ExecutionStatus.SUCCESS
+                                        }else{
+                                            executionSummary = "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
+                                            executionStatus = ExecutionStatus.SKIPPED
                                         }
-
                                     }
-                                    executionStatus = true
+
+                                    if(assetModel!=null) {
+                                        assetMap[assetRecord.itemInstanceNbr] = AssetDataWrapper(
+                                            asset = assetModel,
+                                            isServiceUpdate = false,
+                                            isContractUpdate = false
+                                        )
+                                        completePendingServiceTagChanges(asset, modifiedBy)
+                                    }
+                                    //executionStatus = ExecutionStatus.SUCCESS
                                     totalSuccessCount++
                                     successCount++
                                 } else {
@@ -156,6 +166,7 @@ class AssetInstallBaseExtractBulkImporter(
                                 }
                             } catch (e: Exception) {
                                 totalFailedCount++
+                                executionStatus = ExecutionStatus.FAILED
                                 executionSummary =
                                     "Cause: " + e.message + " # " + (e.cause?.let { it.toString() + (it.cause ?: "") }
                                         ?: "")
@@ -163,7 +174,7 @@ class AssetInstallBaseExtractBulkImporter(
                             }
                             csvPrinter.printRecord(
                                 *csvRecord.toList().toTypedArray(),
-                                (if (executionStatus) "Accepted" else "Fail"),
+                                executionStatus.value,
                                 executionSummary
                             )
                         }
@@ -181,7 +192,7 @@ class AssetInstallBaseExtractBulkImporter(
         try{
             futures.forEach { it.get() }
         }catch (e: Exception){
-            logger.error("Something went wrong while flushing Asset to ledger" + e.message)
+            logger.error("Something went wrong while flushing Assets to ledger" + e.message)
         }
 
         return ImportExecutionResponse(
@@ -194,38 +205,42 @@ class AssetInstallBaseExtractBulkImporter(
         )
     }
 
-    private fun createAssetRecord(csvRecord: CSVRecord): AssetRecord {
-        val itemInstanceNbr = csvRecord.get(ItemInstance)
-        val productId = csvRecord.get(ItemProductId)
-        val assetDescription = csvRecord.get(ItemDescription)
-        val externalRefNbr = csvRecord.get(ExternalReference)
-        val serialNbr = csvRecord.get(SerialNumber)
-        val customerNbr = csvRecord.get(PartyNumber)
-        val installedSiteNbr = csvRecord.get(InstalledAtSiteNumber)
-        val installedAtAddress = csvRecord.get(InstalledAtAddress)
-        val installedTs = csvRecord.get(InstalledDate)
-        val serviceTag = csvRecord.get(ServiceTag)
-        val softwareKeyNbr = csvRecord.get(SoftwareKeyNumber)
-        val previousCustomerNbr = csvRecord.get(PreviousCustomerNumber)
-        val previousSiteNbr = csvRecord.get(PreviousSiteNumber)
-        val country = csvRecord.get(Country)
+    private fun completePendingServiceTagChanges(asset: Asset?, modifiedBy: String){
+        // update service_tag_updates status to COMPLETED if the service tag is updated by IB file
+        if(asset?.id != null) {
+            val existingServiceTagUpdatesRecord =
+                serviceTagUpdatesRepository.findByAssetIdAndStatus(
+                    asset.id,
+                    ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+                )
+            if(existingServiceTagUpdatesRecord != null && existingServiceTagUpdatesRecord.newServiceTag == asset.serviceTag) {
+                existingServiceTagUpdatesRecord.status = ServiceTagUpdates.ServiceTagUpdateStatus.Completed
+                existingServiceTagUpdatesRecord.updateCompletedBy = modifiedBy
+                existingServiceTagUpdatesRecord.updateCompleteTimestamp = LocalDateTime.now()
+                serviceTagUpdatesRepository.save(existingServiceTagUpdatesRecord)
+            }
 
+        }
+    }
+
+    private fun createAssetRecord(csvRecord: CSVRecord): AssetRecord {
         return AssetRecord(
             assetType = AssetType.ATM,
-            itemInstanceNbr = itemInstanceNbr,
-            productId = productId,
-            serialNbr = serialNbr,
-            assetDescription = assetDescription,
-            softwareKeyId = softwareKeyNbr,
-            externalRefNbr = externalRefNbr,
-            customerNbr = customerNbr,
-            siteNbr = installedSiteNbr,
-            serviceTag = serviceTag,
-            installedAtAddress = installedAtAddress,
-            installedTs = installedTs,
-            previousCustomerNbr = previousCustomerNbr,
-            previousSiteNbr = previousSiteNbr,
-            country = country
+            itemInstanceNbr = csvRecord.get(ItemInstance),
+            productId = csvRecord.get(ItemProductId),
+            serialNbr = csvRecord.get(SerialNumber),
+            assetDescription = csvRecord.get(ItemDescription),
+            softwareKeyId = csvRecord.get(SoftwareKeyNumber),
+            externalRefNbr = csvRecord.get(ExternalReference),
+            customerNbr = csvRecord.get(PartyNumber),
+            siteNbr = csvRecord.get(InstalledAtSiteNumber),
+            serviceTag = csvRecord.get(ServiceTag),
+            installedAtAddress = csvRecord.get(InstalledAtAddress),
+            installedTs = csvRecord.get(InstalledDate),
+            previousCustomerNbr = csvRecord.get(PreviousCustomerNumber),
+            previousSiteNbr = csvRecord.get(PreviousSiteNumber),
+            country = csvRecord.get(Country),
+            ibStatus = enumValueOfOrNull(csvRecord.get(IBStatus), com.r3.ncr.api.model.enum.IBStatus.OTHER)
         )
     }
 
@@ -243,6 +258,49 @@ class AssetInstallBaseExtractBulkImporter(
                 logger.error("Something went wrong while flushing Asset to ledger" + e.message)
             }
         }
+    }
+
+    private fun getChanges(assetRecord: AssetRecord, asset: Asset): Pair<Boolean, String> {
+        var isUpdate = false
+        val changes = StringBuilder("Line has been updated. ")
+        if(assetRecord.country != asset.country){
+            isUpdate= true
+            changes.append("[Country Code]: ${asset.country} -> ${assetRecord.country} ")
+        }
+        if(assetRecord.customerNbr != asset.customer?.customerNbr){
+            isUpdate= true
+            changes.append("[Crnt Loc Cust Nbr]: ${asset.customer?.customerNbr} -> ${assetRecord.customerNbr} ")
+        }
+        if(assetRecord.siteNbr != asset.site?.ncrSiteId){
+            isUpdate= true
+            changes.append("[Install Loc Cust Site Nbr]: ${asset.site?.ncrSiteId} -> ${assetRecord.siteNbr} ")
+        }
+        if(assetRecord.installedTs?.toDate() != asset.installedTs?.toLocalDate()){
+            isUpdate= true
+            changes.append("[Install Date]: ${asset.installedTs?.toLocalDate()} -> ${assetRecord.installedTs} ")
+        }
+        if(assetRecord.externalRefNbr != asset.externalRefNbr){
+            isUpdate= true
+            changes.append("[External Reference Nbr]: ${asset.externalRefNbr} -> ${assetRecord.externalRefNbr} ")
+        }
+        if(assetRecord.serviceTag != asset.serviceTag){
+            isUpdate= true
+            changes.append("[Service Tag]: ${asset.serviceTag} -> ${assetRecord.serviceTag} ")
+        }
+        if(assetRecord.previousCustomerNbr!= asset.previousCustomerNbr){
+            isUpdate= true
+            changes.append("[Prev Cust Nbr]: ${asset.previousCustomerNbr} -> ${assetRecord.previousCustomerNbr} ")
+        }
+        if(assetRecord.previousSiteNbr != asset.previousSiteNbr){
+            isUpdate= true
+            changes.append("[IB Prev Site Nbr]: ${asset.previousSiteNbr} -> ${assetRecord.previousSiteNbr} ")
+        }
+        if(assetRecord.ibStatus != asset.ibStatus){
+            isUpdate= true
+            changes.append("[IB Status]: ${asset.ibStatus} -> ${assetRecord.ibStatus} ")
+        }
+
+        return Pair(isUpdate, changes.toString())
     }
 
     private fun processAssetAndUpdateStats(
