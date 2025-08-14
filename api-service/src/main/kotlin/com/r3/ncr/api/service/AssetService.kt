@@ -1,9 +1,6 @@
 package com.r3.ncr.api.service
 
 import com.r3.ncr.api.client.dto.*
-import com.r3.ncr.api.csv.CustomerAssetCSVHeader
-import com.r3.ncr.api.csv.ServiceTagUpdatesCSVHeader
-import com.r3.ncr.api.csv.SiteNameUpdatesCSVHeader
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.isNullOrEmpty
@@ -667,9 +664,8 @@ open class AssetServiceImpl(
         val siteNameUpdates = findSiteNameUpdatesForAssets(mapList.mapNotNull { it.id }, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
 
         return CSVBuilder.convertToCSV(
-            CustomerAssetCSVHeader::class.java,
             mapList.map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) },
-            CustomerAssetDto::class.java
+            customerAssetCSVColumns
         )
     }
 
@@ -787,8 +783,10 @@ open class AssetServiceImpl(
         sort: Sort
     ) : String {
         val mapList =  serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap), sort)
-        return CSVBuilder.convertToCSV(ServiceTagUpdatesCSVHeader::class.java, mapList.map { it.toServiceTagUpdateDto() },
-            ServiceTagUpdateResponseDto::class.java)
+        return CSVBuilder.convertToCSV(
+            mapList.map { it.toServiceTagUpdateDto() },
+            serviceTagUpdateCSVColumns
+        )
     }
 
     override fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): SiteNameValidateResponseDto {
@@ -873,8 +871,10 @@ open class AssetServiceImpl(
         sortObjectForSiteNameUpdates: Sort
     ): String {
         val mapList =  siteNameUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildSiteNameUpdatesSpecification(paramMap), sortObjectForSiteNameUpdates)
-        return CSVBuilder.convertToCSV(SiteNameUpdatesCSVHeader::class.java, mapList.map { it.toSiteNameUpdatesDto() },
-            SiteNameUpdateResponseDto::class.java)
+        return CSVBuilder.convertToCSV(
+            mapList.map { it.toSiteNameUpdatesDto() },
+            siteNameUpdateCSVColumns
+        )
     }
 
     override fun findStatusCountsForControlPanel(updateType: String): Map<String, Long> {
@@ -1320,9 +1320,8 @@ class StubAssetService(
         val siteNameUpdates = findSiteNameUpdatesForAssets(mapList.mapNotNull { it.id }, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
 
         return CSVBuilder.convertToCSV(
-            CustomerAssetCSVHeader::class.java,
             mapList.map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) },
-            CustomerAssetDto::class.java
+            customerAssetCSVColumns
         )
     }
 
@@ -1382,15 +1381,15 @@ class StubAssetService(
                 ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
             )
             if (alreadyExistingUpdateRequest != null) {
-                return ServiceTagValidateResponseDto(responseMessage);
+                return ServiceTagValidateResponseDto(responseMessage)
             } else {
                 val existingRecordsWithSameValue =
                     assetRepository.findExistingAssetsWithServiceTagForCustomer(updatedServiceTag, customerNbr)
                 if (existingRecordsWithSameValue.isNotEmpty()) {
-                    return ServiceTagValidateResponseDto(responseMessage);
+                    return ServiceTagValidateResponseDto(responseMessage)
                 } else {
-                    AssetServiceImpl.Companion.logger.debug("Updated value $updatedServiceTag does not exist in the system")
-                    return ServiceTagValidateResponseDto(responseMessage);
+                    logger.debug("Updated value $updatedServiceTag does not exist in the system")
+                    return ServiceTagValidateResponseDto(responseMessage)
                 }
             }
         }
@@ -1479,8 +1478,10 @@ class StubAssetService(
         sort: Sort
     ) : String {
         val mapList =  serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap), sort)
-        return CSVBuilder.convertToCSV(ServiceTagUpdatesCSVHeader::class.java, mapList.map { it.toServiceTagUpdateDto() },
-            ServiceTagUpdateResponseDto::class.java)
+        return CSVBuilder.convertToCSV(
+            mapList.map { it.toServiceTagUpdateDto() },
+            serviceTagUpdateCSVColumns
+        )
     }
 
     override fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): SiteNameValidateResponseDto {
@@ -1499,7 +1500,7 @@ class StubAssetService(
             if (alreadyExistingUpdateRequest != null) {
                 responseMessage = "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
             } else {
-                AssetServiceImpl.Companion.logger.debug("No existing update request found for siteId: ${asset.site?.id}")
+                logger.debug("No existing update request found for siteId: ${asset.site?.id}")
                 responseMessage = "VALIDATED"
             }
             return SiteNameValidateResponseDto(responseMessage)
@@ -1563,8 +1564,10 @@ class StubAssetService(
         sortObjectForSiteNameUpdates: Sort
     ): String {
         val mapList =  siteNameUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildSiteNameUpdatesSpecification(paramMap), sortObjectForSiteNameUpdates)
-        return CSVBuilder.convertToCSV(SiteNameUpdatesCSVHeader::class.java, mapList.map { it.toSiteNameUpdatesDto() },
-            SiteNameUpdateResponseDto::class.java)
+        return CSVBuilder.convertToCSV(
+            mapList.map { it.toSiteNameUpdatesDto() },
+            siteNameUpdateCSVColumns
+        )
     }
 
 

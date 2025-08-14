@@ -3,6 +3,7 @@ package com.r3.ncr.api.dto
 import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonInclude.Include
 import com.r3.ncr.api.model.SiteNameUpdates
+import com.r3.ncr.api.utils.CSVColumn
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -43,4 +44,16 @@ fun SiteNameUpdates.toSiteNameUpdatesDto() = SiteNameUpdateResponseDto(
     status = status,
     recentlyUpdated = if(updateRequestTimestamp.isAfter(LocalDateTime.now().minusDays(14)) || updateCompleteTimestamp?.isAfter(LocalDateTime.now().minusDays(14)) == true) true else false,
     note = note ?: ""
+)
+
+val siteNameUpdateCSVColumns = listOf(
+    CSVColumn<SiteNameUpdateResponseDto>("Customer No.") { "${it.customerNbr}" },
+    CSVColumn("Customer Name") { "${it.customerName}" },
+    CSVColumn("Address;City;State") { "${it.addressLine1} ${it.addressLine2};${it.city};${it.state}" },
+    CSVColumn("Current Site Name") { "${it.oldSiteName}" },
+    CSVColumn("Requested Site Name") { "${it.newSiteName}" },
+    CSVColumn("Requested Date") { "${it.updateRequestTimestamp}" },
+    CSVColumn("Requestor") { "${it.updateRequestedBy}" },
+    CSVColumn("Completed Date") { "${it.updateCompleteTimestamp}" },
+    CSVColumn("Status") { "${it.status}" }
 )

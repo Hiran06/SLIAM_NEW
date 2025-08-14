@@ -5,6 +5,7 @@ import { Button } from 'antd';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { generateSearchQuery } from '../../../utils/helpers';
 import { MultiFilters } from '../../../utils/types';
+import { formatDateToDdMmYyyyHhMmSs } from '../../../utils/ConvertDate';
 
 interface SiteNameExportProps {
   multipleFilters: MultiFilters[] | null; // Adjust type as needed
@@ -45,7 +46,7 @@ const SiteNameExport = ({
       );
       const link = document.createElement('a');
       link.href = csvURL;
-      link.download = `${new Date().getTime()}_servicetag_updates.csv`;
+      link.download = `Site Name Updates ${formatDateToDdMmYyyyHhMmSs(new Date())}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

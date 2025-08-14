@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude.Include
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.ServiceTagUpdates
 import com.r3.ncr.api.model.SiteNameUpdates
+import com.r3.ncr.api.utils.CSVColumn
 import java.time.format.DateTimeFormatter
 
 @JsonInclude(Include.NON_NULL)
@@ -38,6 +39,20 @@ fun Asset.toCustomerAssetDto(serviceTagUpdates: List<ServiceTagUpdates>, siteNam
     installedTs = if(installedTs != null) installedTs.format(DateTimeFormatter.ofPattern("MM/dd/yyyy")) else "",
     serviceTag = serviceTagUpdates.firstOrNull{it.asset?.id == id}?.newServiceTag ?: serviceTag,
     customerNbr = customer?.customerNbr ?: "",
-    entitlement = if (entitlements.isNotEmpty()) true else false
+    entitlement = entitlements.isNotEmpty()
 )
 
+val customerAssetCSVColumns = listOf(
+    CSVColumn<CustomerAssetDto>("Address Line1") { "${it.addressLine1}" },
+    CSVColumn("Address Line2") { "${it.addressLine2}" },
+    CSVColumn("City") { "${it.city}" },
+    CSVColumn("State") { "${it.state}" },
+    CSVColumn("Site Name") { "${it.siteName}" },
+    CSVColumn("Site Number") { "${it.ncrSiteId}" },
+    CSVColumn("Serial Number") { "${it.serialNbr}" },
+    CSVColumn("Service Tag") { "${it.serviceTag}" },
+    CSVColumn("Customer Number") { "${it.customerNbr}" },
+    CSVColumn("PID/Model") { "${it.productId}" },
+    CSVColumn("Install Date") { "${it.installedTs}" },
+    CSVColumn("Entitlement (T/F)") { if(it.entitlement) "T" else "F" },
+)

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.annotation.JsonInclude.Include
 import com.r3.ncr.api.model.ServiceTagUpdates
 import com.r3.ncr.api.model.ServiceTagUpdates.ServiceTagUpdateStatus
+import com.r3.ncr.api.utils.CSVColumn
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -38,4 +39,18 @@ fun ServiceTagUpdates.toServiceTagUpdateDto() = ServiceTagUpdateResponseDto(
     status = status,
     recentlyUpdated = if(updateRequestTimestamp.isAfter(LocalDateTime.now().minusDays(14)) || updateCompleteTimestamp?.isAfter(LocalDateTime.now().minusDays(14)) == true) true else false,
     note = note ?: ""
+)
+
+
+val serviceTagUpdateCSVColumns = listOf(
+    CSVColumn<ServiceTagUpdateResponseDto>("Customer No.") { "${it.customerNbr}" },
+    CSVColumn("Customer Name") { "${it.customerName}" },
+    CSVColumn("Product ID") { "${it.productId}" },
+    CSVColumn("Serial Number") { "${it.serialNbr}" },
+    CSVColumn("Current Service Tag") { "${it.oldServiceTag}" },
+    CSVColumn("Requested Service Tag") { "${it.newServiceTag}" },
+    CSVColumn("Requested Date") { "${it.updateRequestTimestamp}" },
+    CSVColumn("Requestor") { "${it.updateRequestedBy}" },
+    CSVColumn("Completed Date") { "${it.updateCompleteTimestamp}" },
+    CSVColumn("Status") { "${it.status}" }
 )
