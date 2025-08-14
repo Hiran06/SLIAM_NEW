@@ -475,13 +475,16 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      width: '20%',
       render: (_, record: AssetType) => {
-        return record.siteName && record.assetId !== siteNameUpdate?.assetId ? (
+        return record.assetId !== siteNameUpdate?.assetId ? (
           <div className="flex items-center gap-2 group">
             <span className="text-sm self-center w-3/4">{record.siteName}</span>
             <FormOutlined
               onClick={() => handleSiteNameEdit(record)}
-              className="self-center text-ncr-brand-dark-teal text-base font-extrabold hidden group-hover:inline"
+              className={`self-end text-ncr-brand-dark-teal text-base font-extrabold ${
+                record.siteName !== '' ? `hidden` : `inline`
+              } group-hover:inline`}
             />
           </div>
         ) : (
@@ -536,16 +539,16 @@ const NCRAssetList = () => {
           setMultipleFilters,
           multipleFilters
         ),
+      width: '12%',
       render: (_, record: AssetType) => {
-        return record.serviceTag &&
-          record.assetId !== serviceTagUpdate?.assetId ? (
+        return record.assetId !== serviceTagUpdate?.assetId ? (
           <div className="flex items-center gap-2 group">
-            <span className="text-sm self-center w-3/4">
-              {record.serviceTag}
-            </span>
+            <span className="text-sm self-center">{record.serviceTag}</span>
             <FormOutlined
               onClick={() => handleServiceTageEdit(record)}
-              className="self-center text-ncr-brand-dark-teal text-base font-extrabold hidden group-hover:inline"
+              className={`self-end text-ncr-brand-dark-teal text-base font-extrabold ${
+                record.serviceTag !== '' ? `hidden` : `inline`
+              } group-hover:inline`}
             />
           </div>
         ) : (

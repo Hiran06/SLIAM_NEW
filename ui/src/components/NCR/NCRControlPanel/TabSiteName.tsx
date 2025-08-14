@@ -2,9 +2,9 @@
 /* eslint-disable no-nested-ternary */
 import React, { useEffect, useState } from 'react';
 
-import { CloseCircleOutlined } from '@ant-design/icons';
+import { CloseCircleOutlined, SnippetsFilled } from '@ant-design/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Empty, Modal, Tag } from 'antd';
+import { Button, Empty, Modal, Tag, Tooltip } from 'antd';
 import Table, { ColumnsType } from 'antd/es/table';
 
 import ControlPanelStatusFilter from './ControlPanelStatusFilter';
@@ -361,6 +361,31 @@ const TabSiteName = () => {
               Recently Updated
             </Tag>
           )}
+        </div>
+      ),
+    },
+    {
+      title: 'Actions',
+      key: 'actions',
+      render: (_, record: ControlPanelSiteName) => (
+        <div className="flex flex-col">
+          <Tooltip
+            trigger="hover"
+            title={`${
+              !record.note ? `No notes available` : `Click to view notes`
+            }`}
+            placement="top"
+            defaultOpen={false}
+          >
+            <Button
+              type="link"
+              onClick={() => {
+                setSiteNameRowNote(record.note || '');
+              }}
+            >
+              <SnippetsFilled className="text-2xl" />
+            </Button>
+          </Tooltip>
         </div>
       ),
     },

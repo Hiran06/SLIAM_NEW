@@ -14,6 +14,7 @@ interface ControlPanelSiteName {
   completedDate: string;
   status: string;
   recentlyUpdated: boolean;
+  note: string;
 }
 
 export default ControlPanelSiteName;
