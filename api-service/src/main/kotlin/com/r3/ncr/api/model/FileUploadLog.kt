@@ -6,7 +6,7 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.repository.converter.ImpexActionAttributeConverter
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
-import javax.persistence.*
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "file_upload_logs")

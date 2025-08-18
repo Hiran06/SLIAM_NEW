@@ -1,8 +1,8 @@
 package com.r3.ncr.api.repository.converter
 
 import com.r3.ncr.api.enums.FileImpexAction
-import javax.persistence.AttributeConverter
-import javax.persistence.Converter
+import jakarta.persistence.AttributeConverter
+import jakarta.persistence.Converter
 
 @Converter
 class ImpexActionAttributeConverter : AttributeConverter<FileImpexAction, String> {

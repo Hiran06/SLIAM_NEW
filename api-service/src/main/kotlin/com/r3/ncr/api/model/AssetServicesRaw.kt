@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.states.contract.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import java.time.LocalDate
 import java.time.LocalDateTime
-import javax.persistence.*
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "asset_services_raw")
@@ -38,6 +38,7 @@ data class AssetServicesRaw(
     val headerEndDate: LocalDate? = null,
 
     @Column(name = "header_status")
+    @Enumerated(EnumType.STRING)
     val contractStatus: ContractStatus? = null,
 
     @Column(name = "customer_nbr")

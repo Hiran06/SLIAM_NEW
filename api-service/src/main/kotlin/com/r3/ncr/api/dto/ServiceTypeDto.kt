@@ -1,7 +1,6 @@
 package com.r3.ncr.api.dto
 
 import com.r3.ncr.api.model.ServiceType
-import javax.persistence.Column
 
 class ServiceTypeDto (
     val id: String? = null,

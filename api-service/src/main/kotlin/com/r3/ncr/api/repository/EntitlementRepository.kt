@@ -49,7 +49,7 @@ interface EntitlementRepository : JpaRepository<Entitlement, String?>, JpaSpecif
 
     @Query(
         "select c.contract_nbr, c.contract_modifier from services s, contracts c " +
-        "where s.contract_id = c.id and s.service_nbr = :serviceNbr and s.service_status = '0'" +
+        "where s.contract_id = c.id and s.service_nbr = :serviceNbr and s.service_status = 'ACTIVE'" +
         "and s.contract_id in (select contract_id from contract_assets where asset_id = :assetId and is_active = true)",
         nativeQuery = true
     )

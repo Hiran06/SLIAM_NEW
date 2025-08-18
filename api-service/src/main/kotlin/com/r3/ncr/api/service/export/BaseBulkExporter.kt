@@ -4,7 +4,7 @@ import org.hibernate.ScrollMode
 import org.hibernate.ScrollableResults
 import java.io.BufferedWriter
 import java.io.File
-import javax.persistence.Query
+import org.hibernate.query.Query as HibernateQuery
 
 abstract class BaseBulkExporter {
 
@@ -17,11 +17,22 @@ abstract class BaseBulkExporter {
         outWriter.write(System.lineSeparator())
     }
 
-    fun scrollableResults(q: Query, fetchSize: Int = 50, isCacheable: Boolean = false, isReadOnly: Boolean = true): ScrollableResults {
-        val hquery: org.hibernate.query.Query<*> = q.unwrap(org.hibernate.query.Query::class.java)
-        hquery.fetchSize = fetchSize
-        hquery.isCacheable = isCacheable
-        hquery.isReadOnly = isReadOnly
+    @Suppress("UNCHECKED_CAST")
+    fun scrollableResults(
+        q: jakarta.persistence.Query,
+        fetchSize: Int = 50,
+        isCacheable: Boolean = false,
+        isReadOnly: Boolean = true
+    ): ScrollableResults<Any?> {
+        // Unwrap the JPA query to Hibernate query
+        val hquery = q.unwrap(HibernateQuery::class.java) as HibernateQuery<Any?>
+
+        // Use setter methods in Hibernate 6
+        hquery.setFetchSize(fetchSize)
+        hquery.setCacheable(isCacheable)
+        hquery.setReadOnly(isReadOnly)
+
+        // Return ScrollableResults (generic) with FORWARD_ONLY mode
         return hquery.scroll(ScrollMode.FORWARD_ONLY)
     }
 

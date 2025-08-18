@@ -5,7 +5,7 @@ import com.r3.ncr.cordapp.states.ServiceCategory
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDate
 import java.time.LocalDateTime
-import javax.persistence.*
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "services")
@@ -24,9 +24,11 @@ data class Entitlement(
     val serviceNbr: String? = null,
 
     @Column(name = "service_category")
+    @Enumerated(EnumType.STRING)
     val serviceCategory: ServiceCategory? = ServiceCategory.SERVICE,
 
     @Column(name = "service_status")
+    @Enumerated(EnumType.STRING)
     val serviceStatus: ServiceStatus? = null,
 
     @Column(name = "service_desc")

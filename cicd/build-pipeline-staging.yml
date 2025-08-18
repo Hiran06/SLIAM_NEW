@@ -13,9 +13,9 @@ parameters:
 - name: azure_subscription
   displayName: Azure Subscription
   type: string
-  default: Professional-Services-Shared-SP
+  default: NCR Non-prod
   values:
-  - Professional-Services-Shared-SP
+  - NCR Non-prod
 - name: workspace
   displayName: Workspace
   type: string
@@ -70,7 +70,6 @@ variables:
 
 pool:
   name: "PS Agent"
-  # name: "Azure Pipelines"
 
 steps:
 - template: templates/prepare-environment.yml

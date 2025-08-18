@@ -2,7 +2,7 @@ package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.CoverageWeekDay
 import org.hibernate.annotations.GenericGenerator
-import javax.persistence.*
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "service_coverage_weekdays")

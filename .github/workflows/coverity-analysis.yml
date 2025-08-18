@@ -11,8 +11,8 @@ jobs:
     runs-on : ${{ vars.NATL_GITHUB_RUNNER_LINUX }}
     env:
       COV_URL : ${{ vars.COVERITY_URL }}
-      COV_USER : ${{ secrets.COVERITY_USER }}
-      COVERITY_CLI_CONNECT_PASSWORD: ${{ secrets.COVERITY_PASSPHRASE }}
+      # COV_USER : ${{ secrets.COVERITY_USER }}
+      #COVERITY_CLI_CONNECT_PASSWORD: ${{ secrets.COVERITY_PASSPHRASE }}
       COV_INSTALL_DIRECTORY : cov-analysis
       
       #Stream name should be as per the naming covension and should be created on coverity platfrom
@@ -48,14 +48,12 @@ jobs:
           
           chmod 755 /tmp/${{ vars.COV_INSTALL_FILE_LINUX }}
           chmod +x /tmp/${{ vars.COV_INSTALL_FILE_LINUX }}
-
       - name: Download Licence dat file
         run : |
           curl  \
             -X GET "https://ncratleos.jfrog.io/artifactory/public-anonymous-generic/ncr-swt-ett/coverity-analysis/clientlicense/license.dat" \
             -o /tmp/license.dat \
             -H "X-Api-Key: ${{ secrets.JFROG_API_KEY }}"
-
       - name: Install Coverity Client
         run: |
           mkdir /tmp/${COV_INSTALL_DIRECTORY}
@@ -65,15 +63,16 @@ jobs:
                --license.agreement=agree \
                --license.type.choice=0 \
                --license.cov.path=/tmp/license.dat 
-
       - name: Configure Compiler
         run: |
           /tmp/${COV_INSTALL_DIRECTORY}/bin/cov-configure --config /tmp/${COV_INSTALL_DIRECTORY}/config/coverity_config.xml --java
-
       - name : Coverity Full Scan
-        #If you want to scan a folder in a repo, please set the working directory to a specific folder in a repo especially for Mono Repo scanning
-        #working-directory: ./clm-aim-func-app
-        #For android apps, please add "-o analyze.checkers.android-security=true"
         run: |
+          echo "${{ secrets.COV_AUTH_KEY }}" | base64 --decode > /tmp/cov-auth-key.txt
+          chmod u+rw /tmp/cov-auth-key.txt
+          chmod go-rwx /tmp/cov-auth-key.txt
           /tmp/${COV_INSTALL_DIRECTORY}/bin/coverity scan -o commit.connect.url=$COV_URL \
-                 -o analyze.trust.all=false -o analyze.checkers.all=true -o commit.connect.stream="${COV_STREAM}"
+          -o commit.connect.stream="${COV_STREAM}" \
+          -o commit.connect.auth-key-file=/tmp/cov-auth-key.txt \
+          -o analyze.trust.all=false -o analyze.checkers.all=true -o analyze.checkers.android-security=true \
+          -o commit.connect.cov-commit-defects-args="--encryption" -o commit.connect.cov-commit-defects-args="none"

@@ -3,7 +3,7 @@ package com.r3.ncr.api.model
 import org.hibernate.annotations.GenericGenerator
 import java.math.BigDecimal
 import java.time.LocalDateTime
-import javax.persistence.*
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "asset_class_service_map")

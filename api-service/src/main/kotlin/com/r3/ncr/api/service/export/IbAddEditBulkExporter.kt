@@ -18,7 +18,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.transaction.annotation.Transactional
 import java.io.File
 import java.time.LocalDateTime
-import javax.persistence.EntityManager
+import jakarta.persistence.EntityManager
 
 abstract class IbAddEditBulkExporter : BaseBulkExporter() {
 
@@ -170,7 +170,7 @@ open class StubIbAddEditBulkExporter(
                 val q = entityManager.createQuery("from Asset")
                 scrollableResults(q).use { results ->
                     while (results.next()) {
-                        val asset = results.get(0) as Asset
+                        val asset = results.get() as Asset
                         ++recordCounter
                         csvPrinter.printRecord(
                             *arrayOf(

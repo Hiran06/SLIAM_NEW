@@ -117,12 +117,6 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true)
     fun findIdByItemInstancesNotInAndContract(itemInstances: Set<String>, contractId: String): List<Asset>
 
-    @Modifying
-    @Transactional
-    @Query("update Asset set latestActiveContract = null where id in (:assetIds)")
-    @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
-    fun deAssociateAssetContract(assetIds: List<String>)
-
     @Query(
         value = "select u.id from Assets u inner join Contract_Assets ca on u.id = ca.asset_id",
         nativeQuery = true

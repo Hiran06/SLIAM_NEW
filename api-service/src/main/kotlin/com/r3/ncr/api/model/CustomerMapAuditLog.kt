@@ -2,7 +2,7 @@ package com.r3.ncr.api.model
 
 import org.hibernate.annotations.GenericGenerator
 import java.time.LocalDateTime
-import javax.persistence.*
+import jakarta.persistence.*
 
 @Entity
 @Table(name = "customer_map_audit_log")

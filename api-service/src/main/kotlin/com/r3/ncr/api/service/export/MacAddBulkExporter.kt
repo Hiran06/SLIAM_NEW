@@ -18,8 +18,8 @@ import net.corda.core.node.services.vault.SortAttribute
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVPrinter
 import org.hibernate.query.NativeQuery
-import org.hibernate.type.LocalDateType
-import org.hibernate.type.StringType
+//import org.hibernate.type.LocalDateType
+//import org.hibernate.type.StringType
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.transaction.annotation.Transactional
@@ -27,7 +27,7 @@ import java.io.File
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import javax.persistence.EntityManager
+import jakarta.persistence.EntityManager
 
 abstract class MacAddBulkExporter : BaseBulkExporter() {
 
@@ -587,24 +587,30 @@ open class StubMacAddBulkExporterImpl(
                         .toString()
                 )
 
-                q.unwrap(NativeQuery::class.java).addScalar("contract_nbr", StringType.INSTANCE)
-                    .addScalar("contract_modifier", StringType.INSTANCE).addScalar("customer_nbr", StringType.INSTANCE)
-                    .addScalar("item_instance", StringType.INSTANCE).addScalar("asset_class", StringType.INSTANCE)
-                    .addScalar("serial_nbr", StringType.INSTANCE).addScalar("product_id", StringType.INSTANCE)
-                    .addScalar("service_nbr", StringType.INSTANCE).addScalar("ncr_site_id", StringType.INSTANCE)
-                    .addScalar("country", StringType.INSTANCE).addScalar("end_date", LocalDateType.INSTANCE)
+                q.unwrap(NativeQuery::class.java).addScalar("contract_nbr", String::class.java)
+                    .addScalar("contract_modifier", String::class.java).addScalar("customer_nbr", String::class.java)
+                    .addScalar("item_instance", String::class.java).addScalar("asset_class", String::class.java)
+                    .addScalar("serial_nbr", String::class.java).addScalar("product_id", String::class.java)
+                    .addScalar("service_nbr", String::class.java).addScalar("ncr_site_id", String::class.java)
+                    .addScalar("country", String::class.java).addScalar("end_date", String::class.java)
 
                 scrollableResults(q, 500).use { results ->
                     while (results.next()) {
-                        val contractNbr = results.getString(0)
-                        val contractModifier = results.getString(1)
-                        val customerNbr = results.getString(2)
-                        val itemInstance = results.getString(3)
-                        val assetClass = results.getString(4)
-                        val serialNbr = results.getString(5)
-                        val serviceNbr = results.getString(7)
-                        val ncrSiteId = results.getString(8)
-                        val endDate = results.get(10) as LocalDate
+                        val row = results.get() as Array<*>
+
+                        val contractNbr = row[0] as String?
+                        val contractModifier = row[1] as String?
+                        val customerNbr = row[2] as String?
+                        val itemInstance = row[3] as String?
+                        val assetClass = row[4] as String?
+                        val serialNbr = row[5] as String?
+                        val productId = row[6] as String?  // You missed this in your snippet
+                        val serviceNbr = row[7] as String?
+                        val ncrSiteId = row[8] as String?
+                        val country = row[9] as String?
+                        val endDateSql = row[10] as java.sql.Date?  // Nullable safe cast
+
+                        val endDate: LocalDate? = endDateSql?.toLocalDate()
 
                         val serviceList = customerAssetClassServicesCache[customerNbr]?.get(assetClass)
                         if (serviceList.isNullOrEmpty() || serviceList!!.contains(serviceNbr)) {
@@ -613,13 +619,14 @@ open class StubMacAddBulkExporterImpl(
                                 "A", //Transaction Type - Add
                                 "", //Country
                                 "", //Add Level
-                                customerNbr, contractNbr, contractModifier, "", //Service Line Number
-                                serviceNbr, //Service Name *,
+                                customerNbr ?: "", contractNbr ?: "", contractModifier ?: "", "", // Service Line Number
+                                serviceNbr ?: "", // Service Name
                                 "", // PO Number
                                 "", // Bill To Number
-                                ncrSiteId
-                            ).plus(Array(184) { "" }).plus(arrayOf<String>(serialNbr, //Serial Number
-                                itemInstance, //Item Instance Number,
+                                ncrSiteId ?: ""
+                            ).plus(Array(184) { "" }).plus(arrayOf<String>(
+                                serialNbr ?: "",     // Serial Number
+                                itemInstance ?: "",  // Item Instance Number
                                 "", //PO Number
                                 "", // Start Date
                                 endDate.let {
@@ -646,14 +653,15 @@ open class StubMacAddBulkExporterImpl(
         val q = entityManager.createNativeQuery(
             "select sm.customer_nbr, sm.asset_class, string_agg(sm.service_id, ',') services " + "from asset_class_service_map sm " + "GROUP BY sm.customer_nbr, sm.asset_class "
         )
-        q.unwrap(NativeQuery::class.java).addScalar("customer_nbr", StringType.INSTANCE)
-            .addScalar("asset_class", StringType.INSTANCE).addScalar("services", StringType.INSTANCE)
+        q.unwrap(NativeQuery::class.java).addScalar("customer_nbr", String::class.java)
+            .addScalar("asset_class", String::class.java).addScalar("services", String::class.java)
 
         scrollableResults(q).use { results ->
             while (results.next()) {
-                val customerNbr = results.getString(0)
-                val assetClass = results.getString(1)
-                val services = results.getString(2).splitToList(",").distinct()
+                val row = results.get() as Array<*>
+                val customerNbr = row[0] as String
+                val assetClass = row[1] as String
+                val services = (row[0] as String).splitToList(",").distinct()
                 val assetClassServicesMap = cacheMap[customerNbr] ?: mutableMapOf()
                 assetClassServicesMap[assetClass] = services
                 cacheMap[customerNbr] = assetClassServicesMap
