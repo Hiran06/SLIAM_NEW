@@ -86,7 +86,8 @@ fun Asset.toUpdatedModel(
     assetRecord: AssetRecord,
     updatedCustomer: Customer?,
     updatedSite: Site?,
-    fileId: String
+    fileId: String,
+    autoMoved: Boolean
 ): Asset {
     return this.copy(
         country = assetRecord.country,
@@ -101,6 +102,7 @@ fun Asset.toUpdatedModel(
         updatedBy = modifiedBy,
         status = status,
         ibStatus = assetRecord.ibStatus,
-        fileId = fileId
+        fileId = fileId,
+        autoMoved = autoMoved
     )
 }

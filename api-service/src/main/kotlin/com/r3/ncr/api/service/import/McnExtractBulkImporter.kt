@@ -5,6 +5,7 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.enum.IBStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
@@ -130,7 +131,7 @@ open class McnExtractBulkImporter(
                                     if(!isSkipped) {
                                         //Individual Record Processing Starts Here
                                         val asset =
-                                            findAsset(contractRecord, contract!!.customer!!, modifiedBy, fileId).copy(
+                                            findAsset(contractRecord, !isUpdate, assetItemInstances).copy(
                                                 autoUpdated = false
                                             )
                                         assetRepository.resetAutoUpdated(asset.id!!)
@@ -465,10 +466,14 @@ open class McnExtractBulkImporter(
     }
 
     private fun findAsset(
-        contractRecord: ContractRecord, customer: Customer, modifiedBy: String, fileId: String
+        contractRecord: ContractRecord, isNewLine: Boolean, assetItemInstances: MutableSet<String>
     ): Asset {
-        return assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr!!)
-            ?: throw DataIntegrityViolationException("Could not find Asset: Instance Nbr[${contractRecord.subLineItemInstanceNbr}].")
+        val asset = assetRepository.findByItemInstance(contractRecord.subLineItemInstanceNbr!!)
+        if(asset == null || (asset.ibStatus == IBStatus.D && isNewLine)){
+            assetItemInstances.remove(contractRecord.subLineItemInstanceNbr)
+            throw DataIntegrityViolationException("Could not find Asset: Instance Nbr[${contractRecord.subLineItemInstanceNbr}].")
+        }
+        return asset
     }
 
     private fun persistContractAndCleanupContractSpace(

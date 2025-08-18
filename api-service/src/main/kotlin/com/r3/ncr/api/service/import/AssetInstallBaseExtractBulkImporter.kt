@@ -129,7 +129,8 @@ class AssetInstallBaseExtractBulkImporter(
                                                 assetRecord = assetRecord,
                                                 updatedCustomer = customer,
                                                 updatedSite = site,
-                                                fileId = fileId
+                                                fileId = fileId,
+                                                autoMoved = getAutoMovedStatus(asset, assetRecord)
                                             )
                                             executionSummary = "Record Updated, ${changes.second} Timestamp: ${LocalDateTime.now()}"
                                             executionStatus = ExecutionStatus.SUCCESS
@@ -203,6 +204,14 @@ class AssetInstallBaseExtractBulkImporter(
             Duration.between(startTimeStamp, LocalDateTime.now()).toMillis(),
             FileUploadStatus.Completed.name
         )
+    }
+
+    private fun getAutoMovedStatus(asset: Asset, assetRecord: AssetRecord): Boolean{
+        return if(asset.autoMoved && asset.site?.ncrSiteId != assetRecord.siteNbr){
+            false
+        }else{
+            asset.autoMoved
+        }
     }
 
     private fun completePendingServiceTagChanges(asset: Asset?, modifiedBy: String){
