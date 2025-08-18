@@ -32,7 +32,7 @@ fun Asset.toCustomerAssetDto(serviceTagUpdates: List<ServiceTagUpdates>, siteNam
     addressLine2 = site?.addressLine2 ?: "",
     city = site?.city ?: "",
     state = site?.state ?: "",
-    siteName = siteNameUpdates.firstOrNull{it.asset?.id == id}?.newSiteName ?: site?.name ?: "",
+    siteName = siteNameUpdates.firstOrNull{it.site?.ncrSiteId == site?.ncrSiteId}?.newSiteName ?: site?.name ?: "",
     ncrSiteId = site?.ncrSiteId ?: "",
     serialNbr = serialNbr ?: "",
     productId = productId ?: "",
