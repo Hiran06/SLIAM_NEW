@@ -10,6 +10,7 @@ import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.asset.ContractUniqueId
+import com.r3.ncr.cordapp.states.contract.ContractCategory
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.node.services.vault.PageSpecification
 import net.corda.core.node.services.vault.QueryCriteria
@@ -376,9 +377,13 @@ open class MacAddBulkExporterImpl(
                                             // Service exist both in cfs and customer map
                                             assetServicesRawData?.updatedAt?.toLocalDate()?.format(dateFormatter)?:LocalDate.now().format(dateFormatter)
                                         }else {
-                                            // Service does not exist only in customer map
+                                            // Service does not exist in customer map
                                             val minStartDate = warrantyServices.mapNotNull { it.subLineStartDate }.min() ?: LocalDate.now()
-                                            minStartDate.format(dateFormatter)
+                                            if(assetServicesRawData?.contractCategory == ContractCategory.WARRANTY){
+                                                assetServicesRawData.updatedAt.toLocalDate()?.format(dateFormatter)?:LocalDate.now().format(dateFormatter)
+                                            }else {
+                                                minStartDate.format(dateFormatter)
+                                            }
                                         }
                                     }
 
