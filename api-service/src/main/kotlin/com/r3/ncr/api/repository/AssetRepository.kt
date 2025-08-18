@@ -174,8 +174,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true)
     fun findAssetsWithEntitlements() : List<String>
 
-    @Query(value = """SELECT a.ID from Assets a where a.ID NOT IN (
-        SELECT a2.ID FROM Assets a2 JOIN Services s on a2.ID = s.ASSET_ID)""",
+    @Query(value = """SELECT a.ID from Assets a LEFT JOIN Services s  on a.ID=s.ASSET_ID where s.ASSET_ID is null""",
         nativeQuery = true)
     fun findAssetsWithNoEntitlements() : List<String>
 

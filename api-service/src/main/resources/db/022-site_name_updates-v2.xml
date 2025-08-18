@@ -1,0 +1,20 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="PRIYANKA KHEMKA" id="increase-column-length-001">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="SITE_NAME_UPDATES" columnName="OLD_SITE_NAME"/>
+                <sqlCheck expectedResult="50">
+                    SELECT character_maximum_legth FROM information_schema.columns
+                    where table_name = 'site_name_updates' and column_name = 'old_site_name'
+                </sqlCheck>
+            <columnExists tableName="SITE_NAME_UPDATES" columnName="NEW_SITE_NAME"/>
+            <sqlCheck expectedResult="50">
+                SELECT character_maximum_legth FROM information_schema.columns
+                where table_name = 'site_name_updates' and column_name = 'new_site_name'
+            </sqlCheck>
+        </preConditions>
+        <modifyDataType tableName="SITE_NAME_UPDATES" columnName="NEW_SITE_NAME" newDataType="VARCHAR2(255)" />
+    </changeSet>
+</databaseChangeLog>
