@@ -9,6 +9,7 @@ import {
   CloseCircleOutlined,
   FormOutlined,
 } from '@ant-design/icons';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Col,
   Button,
@@ -54,6 +55,7 @@ const AssetListCardTitle = (customerName: string) => {
 
 const NCRAssetList = () => {
   const [api, contextHolder] = notification.useNotification();
+  const queryClient = useQueryClient();
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
@@ -271,6 +273,9 @@ const NCRAssetList = () => {
       refetch();
       setUpdateServiceTagPayload(null);
       tableRefresh();
+      queryClient.invalidateQueries({
+        queryKey: ['service-tag-status-count', 'service-tag-rows'],
+      });
     } else {
       openNotificationWithIcon(
         'error',
@@ -361,6 +366,9 @@ const NCRAssetList = () => {
       refetch();
       setUpdateSiteNamePayload(null);
       tableRefresh();
+      queryClient.invalidateQueries({
+        queryKey: ['site-name-rows', 'site-name-status-count'],
+      });
     } else {
       openNotificationWithIcon(
         'error',
@@ -718,12 +726,14 @@ const NCRAssetList = () => {
         title={<span className="text-base">Service Tag Update</span>}
         open={serviceTagUpdate !== null}
         onOk={() =>
-          serviceTagValidation?.status === 200
+          serviceTagUpdate?.validateMessage !== ''
             ? handleUpdateServiceTag()
             : handleOkServiceTag()
         }
         okText={
-          serviceTagValidation?.status === 200 ? 'Confirm Update' : 'Proceed'
+          serviceTagUpdate?.validateMessage !== ''
+            ? 'Confirm Update'
+            : 'Proceed'
         }
         onCancel={() => handleCancelServiceTag()}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
@@ -747,9 +757,9 @@ const NCRAssetList = () => {
                 <Spin /> Validating Input...
               </div>
             )}
-            {!serviceTagValidateFetch && (
+            {serviceTagUpdate?.validateMessage !== '' && (
               <div className="flex mt-4 gap-2 text-black font-semibold">
-                {serviceTagValidation?.message}
+                {serviceTagUpdate?.validateMessage}
               </div>
             )}
           </Form.Item>
@@ -761,7 +771,7 @@ const NCRAssetList = () => {
               </span>
             </div>
           )} */}
-          {serviceTagValidation?.status === 200 && (
+          {serviceTagUpdate?.validateMessage !== '' && (
             <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
               <label htmlFor="service-tag-note">Note:</label>
               <Input.TextArea
@@ -782,12 +792,12 @@ const NCRAssetList = () => {
         title={<span className="text-base">Site Name Update</span>}
         open={siteNameUpdate !== null}
         onOk={() =>
-          siteNameValidation?.status === 200
+          siteNameUpdate?.validateMessage !== ''
             ? handleUpdateSiteName()
             : handleOkSiteName()
         }
         okText={
-          siteNameValidation?.status === 200 ? 'Confirm Update' : 'Proceed'
+          siteNameUpdate?.validateMessage !== '' ? 'Confirm Update' : 'Proceed'
         }
         onCancel={() => handleCancelSiteName()}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
@@ -811,7 +821,7 @@ const NCRAssetList = () => {
                 <Spin /> Validating Input...
               </div>
             )}
-            {!siteNameValidateFetch && (
+            {siteNameUpdate?.validateMessage !== '' && (
               <div className="flex mt-4 gap-2 text-black font-semibold">
                 {siteNameValidation?.message}
               </div>
@@ -825,7 +835,7 @@ const NCRAssetList = () => {
               </span>
             </div>
           )} */}
-          {siteNameValidation?.status === 200 && (
+          {siteNameUpdate?.validateMessage !== '' && (
             <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
               <label htmlFor="site-name-note">Note:</label>
               <Input.TextArea
