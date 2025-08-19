@@ -83,11 +83,13 @@ const NCRAssetList = () => {
   const [serviceTagUpdate, setServiceTagUpdate] = useState<{
     assetId: string;
     serviceTag: string;
+    validateMessage: string;
   } | null>(null);
 
   const [siteNameUpdate, setSiteNameUpdate] = useState<{
     assetId: string;
     siteName: string;
+    validateMessage: string;
   } | null>(null);
 
   const [updateServiceTagPayload, setUpdateServiceTagPayload] =
@@ -173,6 +175,7 @@ const NCRAssetList = () => {
     setServiceTagUpdate({
       assetId: record.assetId,
       serviceTag: record.serviceTag || '',
+      validateMessage: '',
     });
   };
   const handleSiteNameEdit = (record: AssetType) => {
@@ -180,6 +183,7 @@ const NCRAssetList = () => {
     setSiteNameUpdate({
       assetId: record.assetId,
       siteName: record.siteName || '',
+      validateMessage: '',
     });
   };
 
@@ -199,30 +203,19 @@ const NCRAssetList = () => {
 
   useEffect(() => {
     if (!serviceTagValidateFetch) {
-      if (
-        serviceTagValidation?.message &&
-        serviceTagValidation.status === 200
-      ) {
-        openNotificationWithIcon(
-          'info',
-          'Service Tag Input Validation',
-          serviceTagValidation.message
-        );
+      if (serviceTagValidation?.message) {
         setUpdateServiceTagPayload({
           assetId: serviceTagUpdate?.assetId || '',
           newServiceTagValue: serviceTagUpdate?.serviceTag || '',
           note: '',
         });
-      }
-      if (
-        serviceTagValidation?.message &&
-        serviceTagValidation.status === 400
-      ) {
-        openNotificationWithIcon(
-          'error',
-          'Service Tag Input Validation Failed',
-          String(serviceTagValidation?.message)
-        );
+        setServiceTagUpdate((prev) => {
+          if (prev === null) return prev;
+          return {
+            ...prev,
+            validateMessage: serviceTagValidation.message,
+          };
+        });
       }
     }
   }, [serviceTagValidateFetch]);
@@ -303,24 +296,19 @@ const NCRAssetList = () => {
 
   useEffect(() => {
     if (!siteNameValidateFetch) {
-      if (siteNameValidation?.message && siteNameValidation.status === 200) {
-        openNotificationWithIcon(
-          'info',
-          'Site Name Input Validation',
-          String(siteNameValidation?.message)
-        );
+      if (siteNameValidation?.message) {
+        setSiteNameUpdate((prev) => {
+          if (prev === null) return prev;
+          return {
+            ...prev,
+            validateMessage: siteNameValidation.message,
+          };
+        });
         setUpdateSiteNamePayload({
           assetId: siteNameUpdate?.assetId || '',
           newSiteNameValue: siteNameUpdate?.siteName || '',
           note: '',
         });
-      }
-      if (siteNameValidation?.message && siteNameValidation.status === 400) {
-        openNotificationWithIcon(
-          'error',
-          'Site Name Input Validation Failed',
-          String(siteNameValidation?.message)
-        );
       }
     }
   }, [siteNameValidateFetch]);
@@ -759,6 +747,11 @@ const NCRAssetList = () => {
                 <Spin /> Validating Input...
               </div>
             )}
+            {!serviceTagValidateFetch && (
+              <div className="flex mt-4 gap-2 text-black font-semibold">
+                {serviceTagValidation?.message}
+              </div>
+            )}
           </Form.Item>
           {/* {serviceTagValidation && (
             <div className="mt-4">
@@ -816,6 +809,11 @@ const NCRAssetList = () => {
             {siteNameValidateFetch && (
               <div className="flex gap-2 text-ncr-brand-dark-teal">
                 <Spin /> Validating Input...
+              </div>
+            )}
+            {!siteNameValidateFetch && (
+              <div className="flex mt-4 gap-2 text-black font-semibold">
+                {siteNameValidation?.message}
               </div>
             )}
           </Form.Item>
