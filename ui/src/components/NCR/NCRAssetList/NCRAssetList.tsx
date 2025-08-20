@@ -20,10 +20,11 @@ import {
   Input,
   Modal,
   Spin,
+  Alert,
 } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 
-import { filterMap } from './AssetListFilterNameConstants';
+import { filterMap, filterValue } from './AssetListFilterNameConstants';
 import AssetMapExport from './AssetMapExport';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
 import { ServiceTagZodValidation } from './validations/ServiceTagZodValidation';
@@ -190,6 +191,21 @@ const NCRAssetList = () => {
   };
 
   const handleOkServiceTag = async () => {
+    const currentAsset: AssetType = customerAssets?.data.find(
+      (asset: AssetType) => asset.assetId === serviceTagUpdate?.assetId
+    );
+
+    if (
+      currentAsset?.serviceTag?.localeCompare(
+        serviceTagUpdate?.serviceTag?.trim() || ''
+      )
+    ) {
+      setServiceTagError(
+        'No changes detected. Please update the Service Tag to proceed.'
+      );
+      return;
+    }
+
     const zodValidationResponse = await ServiceTagZodValidation.safeParseAsync(
       serviceTagUpdate
     );
@@ -228,6 +244,9 @@ const NCRAssetList = () => {
   };
 
   const handleServiceTagValueChange = (value: string) => {
+    if (serviceTagError) {
+      setServiceTagError('');
+    }
     if (serviceTagUpdate) {
       setServiceTagUpdate((prev) =>
         prev ? { ...prev, serviceTag: value } : null
@@ -286,6 +305,20 @@ const NCRAssetList = () => {
   };
 
   const handleOkSiteName = async () => {
+    const currentAsset: AssetType = customerAssets?.data.find(
+      (asset: AssetType) => asset.assetId === siteNameUpdate?.assetId
+    );
+
+    if (
+      currentAsset?.siteName?.localeCompare(
+        siteNameUpdate?.siteName.trim() || ''
+      )
+    ) {
+      setSiteNameError(
+        'No changes detected. Please update the Site Name to proceed.'
+      );
+      return;
+    }
     const zodValidationResponse = await SiteNameZodValidation.safeParseAsync(
       siteNameUpdate
     );
@@ -324,6 +357,9 @@ const NCRAssetList = () => {
   };
 
   const handleSiteNameValueChange = (value: string) => {
+    if (siteNameError) {
+      setSiteNameError('');
+    }
     if (siteNameUpdate) {
       setSiteNameUpdate((prev) => (prev ? { ...prev, siteName: value } : null));
     }
@@ -653,11 +689,7 @@ const NCRAssetList = () => {
                         {filterMap.get(filter.searchKey)}:
                       </span>
                       <span className="pl-2 capitalize font-semibold">
-                        {filter.searchKey === 'entitlement'
-                          ? filter.searchValue === 'true'
-                            ? 'Entitled'
-                            : 'Not Entitled'
-                          : filter.searchValue}
+                        {filterValue(filter.searchKey, filter.searchValue)}
                       </span>
                       <CloseCircleOutlined
                         onClick={() =>
@@ -739,6 +771,13 @@ const NCRAssetList = () => {
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
       >
         <div className="mt-4 ml-1 mb-20">
+          <Alert
+            message="Assigning a Service Tag to the selected asset will automatically remove it from any other assets its currently linked to."
+            type="info"
+            showIcon
+            banner
+            className="my-8 text-ncr-brand-dark-teal service-tag-alert"
+          />
           <Form.Item style={{ margin: '-5px' }}>
             <label htmlFor="service-tag">Service Tag</label>
             <Input
@@ -803,6 +842,13 @@ const NCRAssetList = () => {
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
       >
         <div className="mt-4 ml-1 mb-20">
+          <Alert
+            message="Site Name for all assets with the same Site Id will be updated if you confirm this action service-tag-alert"
+            type="info"
+            showIcon
+            banner
+            className="my-8 text-ncr-brand-dark-teal site-name-alert"
+          />
           <Form.Item style={{ margin: '-5px' }}>
             <label htmlFor="service-tag">Site Name</label>
             <Input

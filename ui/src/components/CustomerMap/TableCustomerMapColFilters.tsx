@@ -48,8 +48,11 @@ const TableCustomerMapColFilters = (
       if (exist > -1) {
         setSearchInput('');
       }
-      if (exist === -1 && dataIndex === 'productId') {
-        setBlankProductId(false);
+      if (exist > -1 && dataIndex === 'productId') {
+        setBlankProductId(
+          // eslint-disable-next-line no-unneeded-ternary
+          multipleFilters[exist].searchValue === 'false' ? true : false
+        );
       }
     } else {
       setSearchInput('');

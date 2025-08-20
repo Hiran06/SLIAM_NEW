@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { SearchOutlined } from '@ant-design/icons';
-import { Button, Input, Radio } from 'antd';
+import { Button, Checkbox, CheckboxChangeEvent, Input, Radio } from 'antd';
 // import Checkbox, { CheckboxChangeEvent } from 'antd/es/checkbox';
 import { FilterDropdownProps } from 'antd/es/table/interface';
 
@@ -22,6 +22,7 @@ const TableAssetMapColFilters = (
   const [entitlementFilter, setEntitlementFilter] = useState<string | null>(
     null
   );
+  const [blankServiceTag, setBlankServiceTag] = useState(false);
   const { close } = props;
 
   const handleOnChange = () => {
@@ -39,7 +40,9 @@ const TableAssetMapColFilters = (
       }
       return prevState;
     });
-    close();
+    setTimeout(() => {
+      close();
+    }, 1000);
   };
 
   useEffect(() => {
@@ -53,21 +56,30 @@ const TableAssetMapColFilters = (
       if (exist === -1 && dataIndex === 'entitlement') {
         setEntitlementFilter(null);
       }
+      if (exist > -1 && dataIndex === 'productId') {
+        setBlankServiceTag(
+          // eslint-disable-next-line no-unneeded-ternary
+          multipleFilters[exist].searchValue === 'false' ? true : false
+        );
+      }
     } else {
       setSearchInput('');
       setEntitlementFilter(null);
+      setBlankServiceTag(false);
     }
   }, [multipleFilters]);
 
-  /* const onProductIdEmptyChange = (e: CheckboxChangeEvent) => {
+  const onServiceTagEmptyChange = (e: CheckboxChangeEvent) => {
     setMultipleFilters((prevState) => {
       return prevState
-        ? [...prevState, { searchKey: 'hasProductId', searchValue: 'false' }]
-        : [{ searchKey: 'hasProductId', searchValue: 'false' }];
+        ? [...prevState, { searchKey: 'hasServiceTag', searchValue: 'false' }]
+        : [{ searchKey: 'hasServiceTag', searchValue: 'false' }];
     });
-    setBlankProductId(true);
-    close();
-  }; */
+    setBlankServiceTag(true);
+    setTimeout(() => {
+      close();
+    }, 1000);
+  };
 
   return (
     <div
@@ -92,7 +104,9 @@ const TableAssetMapColFilters = (
                 : [{ searchKey: 'entitlement', searchValue: e.target.value }];
             });
             setEntitlementFilter(e.target.value);
-
+            setTimeout(() => {
+              close();
+            }, 1000);
             /* setMultipleFilters((prevState) => {
               if (e.target.value !== null) {
                 return prevState
@@ -120,6 +134,22 @@ const TableAssetMapColFilters = (
       )}
       {dataIndex !== 'entitlement' && (
         <>
+          {dataIndex === 'serviceTag' && (
+            <Checkbox
+              checked={blankServiceTag}
+              onChange={onServiceTagEmptyChange}
+              style={{ padding: 8 }}
+              disabled={
+                searchInput !== '' ||
+                checkSearchKeyExists(
+                  dataIndex,
+                  multipleFilters as MultiFilters[]
+                )
+              }
+            >
+              Show Blank Service Tag entries
+            </Checkbox>
+          )}
           <Input
             type="text"
             placeholder={`Search ${title}`}

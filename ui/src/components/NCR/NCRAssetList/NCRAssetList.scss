@@ -9,7 +9,8 @@
   right: 30px;
 }
 
-.site-name, .service-tag {
+.site-name,
+.service-tag {
   display: flex;
   justify-content: space-between;
 }
@@ -22,5 +23,15 @@
   position: absolute;
   bottom: 30px;
   right: 25px;
-  color: grey
+  color: grey;
+}
+
+.service-tag-alert,
+.site-name-alert {
+  .ant-alert-content {
+    .ant-alert-message {
+      font-size: 0.75rem;
+      font-weight: 400;
+    }
+  }
 }

@@ -4,7 +4,16 @@ import React, { useEffect, useState } from 'react';
 
 import { CloseCircleOutlined, SnippetsFilled } from '@ant-design/icons';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Empty, Modal, Tag, Tooltip } from 'antd';
+import {
+  Button,
+  Card,
+  Col,
+  Empty,
+  Modal,
+  notification,
+  Tag,
+  Tooltip,
+} from 'antd';
 import Table, { ColumnsType } from 'antd/es/table';
 
 import ControlPanelStatusFilter from './ControlPanelStatusFilter';
@@ -17,11 +26,23 @@ import {
 } from '../../../APIServices/ControlPanelServices';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import ControlPanelSiteName from '../../../models/ControlPanelSiteNameType';
-import { StatusCountsType } from '../../../utils/types';
+import { NotificationType, StatusCountsType } from '../../../utils/types';
 import TableCustomSorter from '../../comman/TableCustomSorter';
 import Loader from '../../Loader/Loader';
 
 const TabSiteName = () => {
+  const [api, contextHolder] = notification.useNotification();
+  const openNotificationWithIcon = (
+    type: NotificationType,
+    title: string,
+    description: string
+  ) => {
+    api[type]({
+      message: title,
+      description,
+      duration: 20,
+    });
+  };
   const queryClient = useQueryClient();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -401,82 +422,92 @@ const TabSiteName = () => {
 
   return (
     <>
-      <div className="flex flex-col gap-4">
-        <div className="flex justify-end">
-          <ControlPanelStatusFilter
-            statusFilter={statusFilter}
-            setStatusFilter={setStatusFilter}
-            statusCount={siteNameStatusCount?.data as StatusCountsType}
-          />
-        </div>
-        <div className="flex justify-start items-center pt-1 gap-4 h-auto">
-          <div className="flex gap-2 justify-start items-center">
-            {multipleFilters &&
-              multipleFilters.map((filter) => {
-                return (
-                  <Button
-                    type="link"
-                    key={filter.searchKey}
-                    className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
-                  >
-                    <span className="capitalize text-sm">
-                      {filterMapSiteName.get(filter.searchKey)}:
+      {contextHolder}
+      <Col span={24}>
+        <Card className="h-full service-tag-card">
+          <div className="flex flex-col gap-4">
+            <div className="flex justify-end">
+              <ControlPanelStatusFilter
+                statusFilter={statusFilter}
+                setStatusFilter={setStatusFilter}
+                statusCount={siteNameStatusCount?.data as StatusCountsType}
+              />
+            </div>
+            <div className="flex justify-start items-center pt-1 gap-4 h-auto">
+              <div className="flex gap-2 justify-start items-center">
+                {multipleFilters &&
+                  multipleFilters.map((filter) => {
+                    return (
+                      <Button
+                        type="link"
+                        key={filter.searchKey}
+                        className="border border-ncr-brand-dark-teal rounded-lg hover:border-ncr-brand-dark-teal"
+                      >
+                        <span className="capitalize text-sm">
+                          {filterMapSiteName.get(filter.searchKey)}:
+                        </span>
+                        <span className="pl-2 capitalize font-semibold">
+                          {filter.searchValue === 'PendingSync' &&
+                            'Pending Sync'}
+                          {filter.searchKey === 'recentlyUpdated' &&
+                            'Recently Updated'}
+                          {filter.searchKey !== 'recentlyUpdated' &&
+                            filter.searchValue !== 'PendingSync' &&
+                            filter.searchValue}
+                        </span>
+                        <CloseCircleOutlined
+                          onClick={() =>
+                            handleClearSingleFilter(filter.searchKey)
+                          }
+                        />
+                      </Button>
+                    );
+                  })}
+              </div>
+              <div className="flex gap-2 self-center">
+                {multipleFilters && multipleFilters.length > 1 && (
+                  <Button type="primary" onClick={handleClearAll}>
+                    <span className="capitalize font-semibold text-xs">
+                      Clear All
                     </span>
-                    <span className="pl-2 capitalize font-semibold">
-                      {filter.searchValue === 'PendingSync' && 'Pending Sync'}
-                      {filter.searchKey === 'recentlyUpdated' &&
-                        'Recently Updated'}
-                      {filter.searchKey !== 'recentlyUpdated' &&
-                        filter.searchValue !== 'PendingSync' &&
-                        filter.searchValue}
-                    </span>
-                    <CloseCircleOutlined
-                      onClick={() => handleClearSingleFilter(filter.searchKey)}
-                    />
+                    <CloseCircleOutlined onClick={() => handleClearAll()} />
                   </Button>
-                );
-              })}
+                )}
+              </div>
+            </div>
+            <div>
+              <Table
+                columns={columns}
+                rowKey={(record) => record.id!}
+                dataSource={siteNameRows?.data}
+                onChange={handleChange}
+                locale={{
+                  emptyText: <Empty description="No data" />,
+                }}
+                pagination={{
+                  defaultPageSize: 10,
+                  current: page + 1,
+                  pageSize,
+                  total: Number(siteNameRows?.headers['x-total-count']) || 0,
+                  pageSizeOptions: ['10', '20', '50', '100'],
+                  showSizeChanger: {
+                    showSearch: false,
+                  },
+                  hideOnSinglePage: false,
+                }}
+              />
+              {Number(siteNameRows?.headers['x-total-count']) > 0 && (
+                <SiteNameExport
+                  multipleFilters={multipleFilters}
+                  sortBy={sortBy}
+                  sortOrder={sortOrder}
+                  status={statusFilter === '' ? undefined : statusFilter}
+                />
+              )}
+            </div>
           </div>
-          <div className="flex gap-2 self-center">
-            {multipleFilters && multipleFilters.length > 1 && (
-              <Button type="primary" onClick={handleClearAll}>
-                <span className="capitalize font-semibold text-xs">
-                  Clear All
-                </span>
-                <CloseCircleOutlined onClick={() => handleClearAll()} />
-              </Button>
-            )}
-          </div>
-        </div>
-        <div>
-          <Table
-            columns={columns}
-            rowKey={(record) => record.id!}
-            dataSource={siteNameRows?.data}
-            onChange={handleChange}
-            locale={{
-              emptyText: <Empty description="No data" />,
-            }}
-            pagination={{
-              defaultPageSize: 10,
-              current: page + 1,
-              pageSize,
-              total: Number(siteNameRows?.headers['x-total-count']) || 0,
-              pageSizeOptions: ['10', '20', '50', '100'],
-              showSizeChanger: true,
-              hideOnSinglePage: false,
-            }}
-          />
-          {Number(siteNameRows?.headers['x-total-count']) > 0 && (
-            <SiteNameExport
-              multipleFilters={multipleFilters}
-              sortBy={sortBy}
-              sortOrder={sortOrder}
-              status={statusFilter === '' ? undefined : statusFilter}
-            />
-          )}
-        </div>
-      </div>
+        </Card>
+      </Col>
       <Modal
         title={<span className="text-base">Notes:</span>}
         open={!!siteNameRowNote}
