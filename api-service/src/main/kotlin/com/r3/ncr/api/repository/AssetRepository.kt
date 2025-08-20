@@ -163,10 +163,25 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     override fun <S : Asset?> saveAll(entities: Iterable<S>?): MutableList<S?>?
 
-    @Query(value = """SELECT a.* from Assets a JOIN Customers c on c.ID = a.CUSTOMER_ID 
-        where a.SERVICE_TAG = :serviceTag AND c.CUSTOMER_NBR = :customerNbr""",
+    @Query(value = """SELECT a.* from Assets a LEFT JOIN Customers c on c.ID = a.CUSTOMER_ID LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
+                where lower(a.SERVICE_TAG) = lower(:serviceTag) AND c.CUSTOMER_NBR = :customerNbr and (stu.asset_id is null or stu.status = 'Completed')""",
         nativeQuery = true)
-    fun findExistingAssetsWithServiceTagForCustomer(serviceTag: String, customerNbr: String): List<Asset>
+    fun findExistingAssetsWithServiceTagWithNoUpdateForCustomer(serviceTag: String?, customerNbr: String?): List<Asset>
+
+    @Query(value = """SELECT a.* from Assets a LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
+                where lower(a.SERVICE_TAG) = lower(:serviceTag) and (stu.asset_id is null or stu.status = 'Completed')""",
+        nativeQuery = true)
+    fun findExistingAssetsWithServiceTagWithNoUpdate(serviceTag: String?): List<Asset>
+
+    @Query(value = """SELECT a.* from Assets a LEFT JOIN Customers c on c.ID = a.CUSTOMER_ID LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
+                where lower(a.SERVICE_TAG) like lower(%:serviceTag%) AND c.CUSTOMER_NBR = :customerNbr and stu.asset_id is null""",
+        nativeQuery = true)
+    fun findExistingAssetsWithServiceTagLikeWithNoUpdateForCustomer(serviceTag: String?, customerNbr: String?): List<Asset>
+
+    @Query(value = """SELECT a.* from Assets a LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
+                where lower(a.SERVICE_TAG) like lower(CONCAT('%', :serviceTag, '%')) and stu.asset_id is null""",
+        nativeQuery = true)
+    fun findExistingAssetsWithServiceTagLikeWithNoUpdate(serviceTag: String?): List<Asset>
 
     fun findByCustomerId(customerNbr: String): List<Asset>
 
@@ -187,5 +202,4 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Query(value = """SELECT a.id from Assets a JOIN Sites s on s.ID = a.SITE_ID where s.NAME like %:siteName%""", nativeQuery = true)
     fun findIdBySiteNameLike(siteName: String?): List<String>
-
 }

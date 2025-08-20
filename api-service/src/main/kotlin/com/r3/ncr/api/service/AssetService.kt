@@ -37,6 +37,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.*
 
@@ -60,13 +61,14 @@ interface AssetService {
 
     fun refreshContractAssetAndServices(contractId: String, itemInstances: Set<String>, updatedBy: String)
 
-    fun listCustomerAssets(paramMap: MutableMap<String, String>, pageable: Pageable): Page<Asset>
+    fun listCustomerAssets(paramMap: MutableMap<String, String>, pageable: Pageable, isAdmin: Boolean, customerName: String?): Page<Asset>
 
-    fun exportCustomerAssets(paramMap: MutableMap<String, String>, sort: Sort): String
+    fun exportCustomerAssets(paramMap: MutableMap<String, String>, sort: Sort, isAdmin: Boolean, customerName: String?): String
 
-    fun validateServiceTagUpdateRequest(assetId: String, customerNbr: String, updatedServiceTag: String): ServiceTagValidateResponseDto
+    fun validateServiceTagUpdateRequest(assetId: String, customerNbr: String?, updatedServiceTag: String): ServiceTagValidateResponseDto
 
-    fun updateServiceTag(assetId: String, newServiceTagValue: String, note: String?, loggedInUser: String, customerNbr: String
+    fun updateServiceTag(
+        assetId: String, newServiceTagValue: String, note: String?, loggedInUser: String, customerNbr: String?
     )
 
     fun findServiceTagUpdatesForAssets(assetIds: List<String>, status: ServiceTagUpdates.ServiceTagUpdateStatus): List<ServiceTagUpdates>
@@ -78,9 +80,9 @@ interface AssetService {
     fun exportServiceTagUpdatesList(paramMap: MutableMap<String, String>, sort: Sort): String
 
 
-    fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): SiteNameValidateResponseDto
+    fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String?, updatedSiteName: String): SiteNameValidateResponseDto
 
-    fun updateSiteName(siteNameUpdateRequestDto: SiteNameUpdateRequestDto, loggedInUser: String, customerNbr: String)
+    fun updateSiteName(siteNameUpdateRequestDto: SiteNameUpdateRequestDto, loggedInUser: String, customerNbr: String?)
 
     fun findSiteNameUpdatesForAssets(assetIds: List<String>, status: String): List<SiteNameUpdates>
 
@@ -89,6 +91,8 @@ interface AssetService {
     fun exportSiteNameUpdatesList(paramMap: MutableMap<String, String>, sortObjectForSiteNameUpdates: Sort): String
 
     fun findStatusCountsForControlPanel(updateType: String): Map<String, Long>
+
+    fun findCustomerNumberForAsset(assetId: String): String?
 }
 
 data class LocationUpdateData(
@@ -558,11 +562,16 @@ open class AssetServiceImpl(
         }
     }
 
-    override fun listCustomerAssets(paramMap: MutableMap<String, String>, pageable: Pageable): Page<Asset> {
+    override fun listCustomerAssets(
+        paramMap: MutableMap<String, String>,
+        pageable: Pageable,
+        isAdmin: Boolean,
+        customerName: String?
+    ): Page<Asset> {
         var assetIdListWithServiceTagUpdates = emptyList<String?>()
         var assetIdsWithSiteNameUpdates = emptyList<String?>()
         if (paramMap["serviceTag"] != null) {
-            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"])
+            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"], paramMap["customerNbr"], isAdmin, customerName)
         }
         if (paramMap["siteName"] != null) {
             assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
@@ -570,19 +579,19 @@ open class AssetServiceImpl(
         var assetIdsWithEntitlementFilter= emptyList<String>()
         if(paramMap["entitlement"] != null) {
             val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
-            if(hasEntitlement == true) {
-                assetIdsWithEntitlementFilter = assetRepository.findAssetsWithEntitlements()
+            assetIdsWithEntitlementFilter = if(hasEntitlement == true) {
+                assetRepository.findAssetsWithEntitlements()
             } else {
-                assetIdsWithEntitlementFilter = assetRepository.findAssetsWithNoEntitlements()
+                assetRepository.findAssetsWithNoEntitlements()
             }
         }
 
         val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates, assetIdsWithEntitlementFilter))
 
-        if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement"))) {
-            return PageImpl(emptyList(), pageable, 0)
+        return if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement"))) {
+            PageImpl(emptyList(), pageable, 0)
         } else {
-            return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
+            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
         }
     }
 
@@ -590,7 +599,7 @@ open class AssetServiceImpl(
         val nonNullLists = lists.filter { it.isNotEmpty() }
         return when (nonNullLists.size) {
             0 -> emptyList()
-            1 -> nonNullLists.first()
+            1 -> nonNullLists.first().toSet().toList()
             else -> {
                 var intersectionSet = nonNullLists.first().toSet()
                 for(i in 1 until nonNullLists.size)
@@ -600,29 +609,30 @@ open class AssetServiceImpl(
         }
     }
 
-    private fun findAssetIdsForServiceTagFilter(serviceTag: String?): List<String?> {
-        val serviceTagUpdateWithExactMatch = serviceTagUpdatesRepository.findByNewServiceTagAndStatus(
-            serviceTag,
-            ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
-        )
-        var assetIdListWithServiceTagUpdates = emptyList<String?>()
-        if(serviceTagUpdateWithExactMatch != null)
-            assetIdListWithServiceTagUpdates = listOf(serviceTagUpdateWithExactMatch.asset?.id)
-        else {
-            val assetsWithExactMatch = assetRepository.findByServiceTag(serviceTag)
-            if(assetsWithExactMatch.isNotEmpty())
-                assetIdListWithServiceTagUpdates = assetsWithExactMatch.map { it.id }
-            else {
-                val serviceTagUpdatesWithPartialMatchList = serviceTagUpdatesRepository.findByNewServiceTagLikeAndStatus("%${serviceTag}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
-                val assetIdListWithPartialMatchUpdates = if(serviceTagUpdatesWithPartialMatchList.isNotEmpty()) {
-                     serviceTagUpdatesWithPartialMatchList.map { it?.asset?.id ?: "" }
-                } else emptyList()
-                val assetsWithPartialMatchList = assetRepository.findByServiceTagLike("%${serviceTag}%")
-                val assetIdListWithPartialMatchAssets = if (assetsWithPartialMatchList.isNotEmpty()) {
-                    assetsWithPartialMatchList.map { it.id ?: "" }
-                } else emptyList()
-                assetIdListWithServiceTagUpdates = assetIdListWithPartialMatchUpdates.union(assetIdListWithPartialMatchAssets).toList()
-            }
+    private fun findAssetIdsForServiceTagFilter(
+        serviceTag: String?,
+        customerNbr: String?,
+        isAdmin: Boolean,
+        customerName: String?
+    ): List<String?> {
+        val serviceTagUpdatesWithExactMatch = if(isAdmin) serviceTagUpdatesRepository.findByNewServiceTagIgnoreCaseAndStatus(serviceTag, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+        else serviceTagUpdatesRepository.findByNewServiceTagIgnoreCaseAndStatusAndUpdateRequestedBy(serviceTag, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync, customerName)
+        val assetIdListWithServiceTagUpdates = mutableListOf<String?>()
+        if (serviceTagUpdatesWithExactMatch.isNotEmpty())
+            assetIdListWithServiceTagUpdates.addAll(serviceTagUpdatesWithExactMatch.map { it?.asset?.id })
+        val assetsWithExactMatch = if (isAdmin) assetRepository.findExistingAssetsWithServiceTagWithNoUpdate(serviceTag)
+        else assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(serviceTag, customerNbr)
+        if (assetsWithExactMatch.isNotEmpty())
+            assetIdListWithServiceTagUpdates.addAll(assetsWithExactMatch.map { it.id })
+        val serviceTagUpdatesWithPartialMatchList = if(isAdmin) serviceTagUpdatesRepository.findByNewServiceTagLikeIgnoreCaseAndStatus("%${serviceTag}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+        else serviceTagUpdatesRepository.findByNewServiceTagLikeIgnoreCaseAndStatusAndUpdateRequestedBy("%${serviceTag}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync, customerName)
+        if (serviceTagUpdatesWithPartialMatchList.isNotEmpty()) {
+            assetIdListWithServiceTagUpdates.addAll(serviceTagUpdatesWithPartialMatchList.map { it?.asset?.id ?: "" })
+        }
+        val assetsWithPartialMatchList = if(isAdmin) assetRepository.findExistingAssetsWithServiceTagLikeWithNoUpdate(serviceTag)
+        else assetRepository.findExistingAssetsWithServiceTagLikeWithNoUpdateForCustomer(serviceTag, customerNbr)
+        if (assetsWithPartialMatchList.isNotEmpty()) {
+            assetIdListWithServiceTagUpdates.addAll(assetsWithPartialMatchList.map { it.id ?: "" })
         }
         return assetIdListWithServiceTagUpdates
     }
@@ -638,12 +648,19 @@ open class AssetServiceImpl(
 
     override fun exportCustomerAssets(
         paramMap: MutableMap<String, String>,
-        sort: Sort
+        sort: Sort,
+        isAdmin: Boolean,
+        customerName: String?
     ): String {
         var assetIdListWithServiceTagUpdates = emptyList<String?>()
         var assetIdsWithSiteNameUpdates = emptyList<String?>()
         if (paramMap["serviceTag"] != null) {
-            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"])
+            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(
+                paramMap["serviceTag"],
+                paramMap["customerNbr"],
+                isAdmin,
+                customerName
+            )
         }
         if (paramMap["siteName"] != null) {
             assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
@@ -671,32 +688,49 @@ open class AssetServiceImpl(
 
     override fun validateServiceTagUpdateRequest(
         assetId: String,
-        customerNbr: String,
+        customerNbr: String?,
         updatedServiceTag: String
     ): ServiceTagValidateResponseDto {
-        var responseMessage = updatedServiceTag.validate(fieldName = "serviceTag", maxLen = 30).message
-        if (responseMessage.isNotBlank())
+        val responseMessageList = mutableListOf<String>()
+        val responseMessage = updatedServiceTag.validate(fieldName = "serviceTag", maxLen = 30).message
+        if (responseMessage.isNotBlank()) {
             throw RecordValidationFailedException(responseMessage)
+        }
         else {
-            val alreadyExistingUpdateRequest = serviceTagUpdatesRepository.findByAssetIdAndStatus(
-                assetId,
-                ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
-            )
-            if (alreadyExistingUpdateRequest != null) {
-                responseMessage =
-                    "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
-            } else {
-                val existingRecordsWithSameValue =
-                    assetRepository.findExistingAssetsWithServiceTagForCustomer(updatedServiceTag, customerNbr)
-                if (existingRecordsWithSameValue.isNotEmpty()) {
-                    responseMessage =
-                        "Service Tag already in use by ${existingRecordsWithSameValue.joinToString(",") { it.serialNbr.toString() }}"
-                } else {
-                    logger.debug("Updated value $updatedServiceTag does not exist in the system")
-                    responseMessage = "VALIDATED"
+            if(updatedServiceTag != "NULL" && updatedServiceTag != "") {
+                val alreadyExistingUpdateRequest = serviceTagUpdatesRepository.findByAssetIdAndStatus(
+                    assetId,
+                    ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+                )
+                if (alreadyExistingUpdateRequest != null) {
+                    responseMessageList.add("${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-hh:mm:ss"))}, please confirm if you want to override the changes?")
                 }
+                val existingRecordsWithSameValue =
+                    assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(
+                        updatedServiceTag,
+                        customerNbr
+                    )
+
+                val serialNumbers = mutableListOf<String>()
+                if(existingRecordsWithSameValue.isNotEmpty())
+                    serialNumbers.addAll(existingRecordsWithSameValue.map { it.serialNbr.toString() })
+
+                val existingUpdateRequestsWithSameValue = serviceTagUpdatesRepository.findExistingUpdateRequestsForCustomer(
+                    updatedServiceTag, customerNbr,
+                    ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync.name
+                )
+                if (existingUpdateRequestsWithSameValue.isNotEmpty())
+                    serialNumbers.addAll(existingUpdateRequestsWithSameValue.map { it?.asset?.serialNbr.toString() })
+
+                if(serialNumbers.isNotEmpty())
+                    responseMessageList.add("Service Tag already in use by ${serialNumbers.toSet().joinToString(","){ it }}")
             }
-            return ServiceTagValidateResponseDto(responseMessage)
+            if(responseMessageList.isEmpty()){
+                logger.debug("Updated value $updatedServiceTag does not exist in the system")
+                responseMessageList.add("Service Tag value validated successfully")
+            }
+
+            return ServiceTagValidateResponseDto(responseMessageList)
         }
     }
 
@@ -705,7 +739,7 @@ open class AssetServiceImpl(
         newServiceTagValue: String,
         note: String?,
         loggedInUser: String,
-        customerNbr: String
+        customerNbr: String?
     ) {
         val asset = assetRepository.findById(assetId).get()
         val newServiceTagUpdate = ServiceTagUpdates(
@@ -721,20 +755,21 @@ open class AssetServiceImpl(
             note = note,
             overwrittenBy = null
         )
-        val existingServiceTagUpdates = serviceTagUpdatesRepository.findByAssetIdAndStatus(
-            assetId,
-            ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
-        )
-        if (existingServiceTagUpdates != null) {
-            existingServiceTagUpdates.status = ServiceTagUpdates.ServiceTagUpdateStatus.Overwritten
-            existingServiceTagUpdates.updateCompletedBy = loggedInUser
-            existingServiceTagUpdates.updateCompleteTimestamp = LocalDateTime.now()
-            existingServiceTagUpdates.overwrittenBy = newServiceTagUpdate.id
-            newServiceTagUpdate.oldServiceTag = existingServiceTagUpdates.newServiceTag
-            serviceTagUpdatesRepository.save(existingServiceTagUpdates)
-        } else {
+        if(newServiceTagValue != "NULL" && newServiceTagValue != "") {
+            val existingServiceTagUpdates = serviceTagUpdatesRepository.findByAssetIdAndStatus(
+                assetId,
+                ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+            )
+            if (existingServiceTagUpdates != null) {
+                existingServiceTagUpdates.status = ServiceTagUpdates.ServiceTagUpdateStatus.Overwritten
+                existingServiceTagUpdates.updateCompletedBy = loggedInUser
+                existingServiceTagUpdates.updateCompleteTimestamp = LocalDateTime.now()
+                existingServiceTagUpdates.overwrittenBy = newServiceTagUpdate.id
+                newServiceTagUpdate.oldServiceTag = existingServiceTagUpdates.newServiceTag
+                serviceTagUpdatesRepository.save(existingServiceTagUpdates)
+            }
             val existingRecordsWithSameValue =
-                assetRepository.findExistingAssetsWithServiceTagForCustomer(newServiceTagValue, customerNbr)
+                assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(newServiceTagValue, customerNbr)
             if (existingRecordsWithSameValue.isNotEmpty()) {
                 val serviceTagListForExistingAssets = mutableListOf<ServiceTagUpdates>()
                 for (existingRecord in existingRecordsWithSameValue) {
@@ -754,6 +789,37 @@ open class AssetServiceImpl(
                     serviceTagListForExistingAssets.add(serviceTagForExistingAsset)
                 }
                 serviceTagUpdatesRepository.saveAll(serviceTagListForExistingAssets)
+            }
+            val existingUpdateRequestsWithSameValue = serviceTagUpdatesRepository.findExistingUpdateRequestsForCustomer(
+                newServiceTagValue, customerNbr,
+                ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync.name
+            )
+            if (existingUpdateRequestsWithSameValue.isNotEmpty()) {
+                for (existingRecord in existingUpdateRequestsWithSameValue) {
+                    if (existingRecord != null) {
+                        existingRecord.status = ServiceTagUpdates.ServiceTagUpdateStatus.Overwritten
+                        existingRecord.updateCompletedBy = loggedInUser
+                        existingRecord.updateCompleteTimestamp = LocalDateTime.now()
+                        existingRecord.overwrittenBy = newServiceTagUpdate.id
+                        serviceTagUpdatesRepository.save(existingRecord)
+
+                        val serviceTagForExistingUpdateRequest = ServiceTagUpdates(
+                            id = UUID.randomUUID().toString(),
+                            asset = existingRecord.asset,
+                            oldServiceTag = existingRecord.newServiceTag,
+                            newServiceTag = "NULL",
+                            updateRequestTimestamp = LocalDateTime.now(),
+                            updateCompleteTimestamp = null,
+                            status = ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync,
+                            updateRequestedBy = loggedInUser,
+                            updateCompletedBy = null,
+                            note = note,
+                            overwrittenBy = null
+                        )
+
+                        serviceTagUpdatesRepository.save(serviceTagForExistingUpdateRequest)
+                    }
+                }
             }
         }
         //save new request entry
@@ -789,7 +855,7 @@ open class AssetServiceImpl(
         )
     }
 
-    override fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): SiteNameValidateResponseDto {
+    override fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String?, updatedSiteName: String): SiteNameValidateResponseDto {
         var responseMessage = updatedSiteName.validate(fieldName = "siteName", mandatory = true, minLen = 1, maxLen = 170).message
         if (responseMessage.isNotBlank())
             throw RecordValidationFailedException(responseMessage)
@@ -803,7 +869,7 @@ open class AssetServiceImpl(
                 SiteNameUpdates.SiteNameUpdateStatus.PendingSync
             )
             if (alreadyExistingUpdateRequest != null) {
-                responseMessage = "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
+                responseMessage = "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-hh:mm:ss"))}, please confirm if you want to override the changes?"
             } else {
                 logger.debug("No existing update request found for siteId: ${asset.site?.id}")
                 responseMessage = "VALIDATED"
@@ -816,7 +882,7 @@ open class AssetServiceImpl(
     override fun updateSiteName(
         siteNameUpdateRequestDto: SiteNameUpdateRequestDto,
         loggedInUser: String,
-        customerNbr: String
+        customerNbr: String?
     ) {
         val asset = assetRepository.findById(siteNameUpdateRequestDto.assetId).orElseThrow {
             DataIntegrityViolationException("Asset doesn't exist for Asset Id: ${siteNameUpdateRequestDto.assetId}")
@@ -903,6 +969,13 @@ open class AssetServiceImpl(
         return counts
 
 
+    }
+
+    override fun findCustomerNumberForAsset(assetId: String): String? {
+        val asset = assetRepository.findById(assetId).orElseThrow {
+            DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
+        }
+        return asset.customer?.customerNbr
     }
 
     private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
@@ -1247,33 +1320,33 @@ class StubAssetService(
 
     override fun listCustomerAssets(
         paramMap: MutableMap<String, String>,
-        pageable: Pageable
+        pageable: Pageable,
+        isAdmin: Boolean,
+        customerName: String?
     ): Page<Asset> {
         var assetIdListWithServiceTagUpdates = emptyList<String?>()
-        var assetIdsWithSiteNameUpdates = emptyList<String>()
-        if (paramMap["serviceTag"] != null) {
-            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"])
-        }
+        var assetIdsWithSiteNameUpdates = emptyList<String?>()
+        paramMap["serviceTag"]?.let { assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(it, paramMap["customerNbr"], isAdmin, customerName) }
+
         if (paramMap["siteName"] != null) {
             assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
         }
-
         var assetIdsWithEntitlementFilter= emptyList<String>()
         if(paramMap["entitlement"] != null) {
             val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
-            if(hasEntitlement == true) {
-                assetIdsWithEntitlementFilter = assetRepository.findAssetsWithEntitlements()
+            assetIdsWithEntitlementFilter = if(hasEntitlement == true) {
+                assetRepository.findAssetsWithEntitlements()
             } else {
-                assetIdsWithEntitlementFilter = assetRepository.findAssetsWithNoEntitlements()
+                assetRepository.findAssetsWithNoEntitlements()
             }
         }
 
         val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates, assetIdsWithEntitlementFilter))
 
-        if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement"))) {
-            return PageImpl(emptyList(), pageable, 0)
+        return if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement"))) {
+            PageImpl(emptyList(), pageable, 0)
         } else {
-            return assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
+            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
         }
     }
 
@@ -1293,12 +1366,19 @@ class StubAssetService(
 
     override fun exportCustomerAssets(
         paramMap: MutableMap<String, String>,
-        sort: Sort
+        sort: Sort,
+        isAdmin: Boolean,
+        customerName: String?
     ): String {
         var assetIdListWithServiceTagUpdates = emptyList<String?>()
-        var assetIdsWithSiteNameUpdates = emptyList<String>()
+        var assetIdsWithSiteNameUpdates = emptyList<String?>()
         if (paramMap["serviceTag"] != null) {
-            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"])
+            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(
+                paramMap["serviceTag"],
+                paramMap["customerNbr"],
+                isAdmin,
+                customerName
+            )
         }
         if (paramMap["siteName"] != null) {
             assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
@@ -1307,11 +1387,10 @@ class StubAssetService(
         val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates))
 
         val mapList = if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName"))) {
-                emptyList()
+            emptyList()
         } else {
-             assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), sort)
+            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), sort)
         }
-
         val serviceTagUpdates = findServiceTagUpdatesForAssets(
             mapList.mapNotNull { it.id },
             ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
@@ -1325,29 +1404,30 @@ class StubAssetService(
         )
     }
 
-    private fun findAssetIdsForServiceTagFilter(serviceTag: String?): List<String?> {
-        val serviceTagUpdateWithExactMatch = serviceTagUpdatesRepository.findByNewServiceTagAndStatus(
-            serviceTag,
-            ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
-        )
-        var assetIdListWithServiceTagUpdates = emptyList<String?>()
-        if(serviceTagUpdateWithExactMatch != null)
-            assetIdListWithServiceTagUpdates = listOf(serviceTagUpdateWithExactMatch.asset?.id)
-        else {
-            val assetsWithExactMatch = assetRepository.findByServiceTag(serviceTag)
-            if(assetsWithExactMatch.isNotEmpty())
-                assetIdListWithServiceTagUpdates = assetsWithExactMatch.map { it.id }
-            else {
-                val serviceTagUpdatesWithPartialMatchList = serviceTagUpdatesRepository.findByNewServiceTagLikeAndStatus("%${serviceTag}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
-                val assetIdListWithPartialMatchUpdates = if(serviceTagUpdatesWithPartialMatchList.isNotEmpty()) {
-                    serviceTagUpdatesWithPartialMatchList.map { it?.asset?.id ?: "" }
-                } else emptyList()
-                val assetsWithPartialMatchList = assetRepository.findByServiceTagLike("%${serviceTag}%")
-                val assetIdListWithPartialMatchAssets = if (assetsWithPartialMatchList.isNotEmpty()) {
-                    assetsWithPartialMatchList.map { it.id ?: "" }
-                } else emptyList()
-                assetIdListWithServiceTagUpdates = assetIdListWithPartialMatchUpdates.union(assetIdListWithPartialMatchAssets).toList()
-            }
+    private fun findAssetIdsForServiceTagFilter(
+        serviceTag: String?,
+        customerNbr: String?,
+        isAdmin: Boolean,
+        customerName: String?
+    ): List<String?> {
+        val serviceTagUpdatesWithExactMatch = if(isAdmin) serviceTagUpdatesRepository.findByNewServiceTagIgnoreCaseAndStatus(serviceTag, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+        else serviceTagUpdatesRepository.findByNewServiceTagIgnoreCaseAndStatusAndUpdateRequestedBy(serviceTag, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync, customerName)
+        val assetIdListWithServiceTagUpdates = mutableListOf<String?>()
+        if (serviceTagUpdatesWithExactMatch.isNotEmpty())
+            assetIdListWithServiceTagUpdates.addAll(serviceTagUpdatesWithExactMatch.map { it?.asset?.id })
+        val assetsWithExactMatch = if (isAdmin) assetRepository.findExistingAssetsWithServiceTagWithNoUpdate(serviceTag)
+        else assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(serviceTag, customerNbr)
+        if (assetsWithExactMatch.isNotEmpty())
+            assetIdListWithServiceTagUpdates.addAll(assetsWithExactMatch.map { it.id })
+        val serviceTagUpdatesWithPartialMatchList = if(isAdmin) serviceTagUpdatesRepository.findByNewServiceTagLikeIgnoreCaseAndStatus("%${serviceTag}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+        else serviceTagUpdatesRepository.findByNewServiceTagLikeIgnoreCaseAndStatusAndUpdateRequestedBy("%${serviceTag}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync, customerName)
+        if (serviceTagUpdatesWithPartialMatchList.isNotEmpty()) {
+            assetIdListWithServiceTagUpdates.addAll(serviceTagUpdatesWithPartialMatchList.map { it?.asset?.id ?: "" })
+        }
+        val assetsWithPartialMatchList = if(isAdmin) assetRepository.findExistingAssetsWithServiceTagLikeWithNoUpdate(serviceTag)
+        else assetRepository.findExistingAssetsWithServiceTagLikeWithNoUpdateForCustomer(serviceTag, customerNbr)
+        if (assetsWithPartialMatchList.isNotEmpty()) {
+            assetIdListWithServiceTagUpdates.addAll(assetsWithPartialMatchList.map { it.id ?: "" })
         }
         return assetIdListWithServiceTagUpdates
     }
@@ -1369,29 +1449,49 @@ class StubAssetService(
 
     override fun validateServiceTagUpdateRequest(
         assetId: String,
-        customerNbr: String,
+        customerNbr: String?,
         updatedServiceTag: String
     ): ServiceTagValidateResponseDto {
-        var responseMessage = updatedServiceTag.validate(fieldName = "serviceTag", maxLen = 30).message
-        if (responseMessage.isNotBlank())
+        val responseMessageList = mutableListOf<String>()
+        val responseMessage = updatedServiceTag.validate(fieldName = "serviceTag", maxLen = 30).message
+        if (responseMessage.isNotBlank()) {
             throw RecordValidationFailedException(responseMessage)
+        }
         else {
-            val alreadyExistingUpdateRequest = serviceTagUpdatesRepository.findByAssetIdAndStatus(
-                assetId,
-                ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
-            )
-            if (alreadyExistingUpdateRequest != null) {
-                return ServiceTagValidateResponseDto(responseMessage)
-            } else {
-                val existingRecordsWithSameValue =
-                    assetRepository.findExistingAssetsWithServiceTagForCustomer(updatedServiceTag, customerNbr)
-                if (existingRecordsWithSameValue.isNotEmpty()) {
-                    return ServiceTagValidateResponseDto(responseMessage)
-                } else {
-                    logger.debug("Updated value $updatedServiceTag does not exist in the system")
-                    return ServiceTagValidateResponseDto(responseMessage)
+            if(updatedServiceTag != "NULL" && updatedServiceTag != "") {
+                val alreadyExistingUpdateRequest = serviceTagUpdatesRepository.findByAssetIdAndStatus(
+                    assetId,
+                    ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+                )
+                if (alreadyExistingUpdateRequest != null) {
+                    responseMessageList.add("${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-hh:mm:ss"))}, please confirm if you want to override the changes?")
                 }
+                val existingRecordsWithSameValue =
+                    assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(
+                        updatedServiceTag,
+                        customerNbr
+                    )
+
+                val serialNumbers = mutableListOf<String>()
+                if(existingRecordsWithSameValue.isNotEmpty())
+                    serialNumbers.addAll(existingRecordsWithSameValue.map { it.serialNbr.toString() })
+
+                val existingUpdateRequestsWithSameValue = serviceTagUpdatesRepository.findByNewServiceTagIgnoreCaseAndStatus(
+                    updatedServiceTag,
+                    ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+                )
+                if (existingUpdateRequestsWithSameValue.isNotEmpty())
+                    serialNumbers.addAll(existingUpdateRequestsWithSameValue.map { it?.asset?.serialNbr.toString() })
+
+                if(serialNumbers.isNotEmpty())
+                    responseMessageList.add("Service Tag already in use by ${serialNumbers.toSet().joinToString(","){ it }}")
             }
+            if(responseMessageList.isEmpty()){
+                AssetServiceImpl.Companion.logger.debug("Updated value $updatedServiceTag does not exist in the system")
+                responseMessageList.add("Service Tag value validated successfully")
+            }
+
+            return ServiceTagValidateResponseDto(responseMessageList)
         }
     }
 
@@ -1400,7 +1500,7 @@ class StubAssetService(
         newServiceTagValue: String,
         note: String?,
         loggedInUser: String,
-        customerNbr: String
+        customerNbr: String?
     ) {
         val asset = assetRepository.findById(assetId).get()
         val newServiceTagUpdate = ServiceTagUpdates(
@@ -1429,7 +1529,7 @@ class StubAssetService(
             serviceTagUpdatesRepository.save(existingServiceTagUpdates)
         } else {
             val existingRecordsWithSameValue =
-                assetRepository.findExistingAssetsWithServiceTagForCustomer(newServiceTagValue, customerNbr)
+                assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(newServiceTagValue, customerNbr)
             if (existingRecordsWithSameValue.isNotEmpty()) {
                 val serviceTagListForExistingAssets = mutableListOf<ServiceTagUpdates>()
                 for (existingRecord in existingRecordsWithSameValue) {
@@ -1484,7 +1584,7 @@ class StubAssetService(
         )
     }
 
-    override fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String, updatedSiteName: String): SiteNameValidateResponseDto {
+    override fun validateSiteNameUpdateRequest(assetId: String, customerNbr: String?, updatedSiteName: String): SiteNameValidateResponseDto {
         var responseMessage = updatedSiteName.validate(fieldName = "siteName", mandatory = true, minLen = 1, maxLen = 170).message
         if (responseMessage.isNotBlank())
             throw RecordValidationFailedException(responseMessage)
@@ -1498,7 +1598,7 @@ class StubAssetService(
                 SiteNameUpdates.SiteNameUpdateStatus.PendingSync
             )
             if (alreadyExistingUpdateRequest != null) {
-                responseMessage = "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp}, please confirm if you want to override the changes?"
+                responseMessage = "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-hh:mm:ss"))}, please confirm if you want to override the changes?"
             } else {
                 logger.debug("No existing update request found for siteId: ${asset.site?.id}")
                 responseMessage = "VALIDATED"
@@ -1510,7 +1610,7 @@ class StubAssetService(
     override fun updateSiteName(
         siteNameUpdateRequestDto: SiteNameUpdateRequestDto,
         loggedInUser: String,
-        customerNbr: String
+        customerNbr: String?
     ) {
         val asset = assetRepository.findById(siteNameUpdateRequestDto.assetId).orElseThrow {
             DataIntegrityViolationException("Asset doesn't exist for Asset Id: ${siteNameUpdateRequestDto.assetId}")
@@ -1590,4 +1690,12 @@ class StubAssetService(
         }
         return counts
     }
+
+    override fun findCustomerNumberForAsset(assetId: String): String? {
+        val asset = assetRepository.findById(assetId).orElseThrow {
+            DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
+        }
+        return asset.customer?.customerNbr
+    }
+
 }

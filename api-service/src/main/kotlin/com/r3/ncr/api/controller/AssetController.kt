@@ -202,34 +202,46 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Getting customer asset list")
         return try {
-            val loggedInUserDetails = getMCNForLoggedInUser()
-            
-            paramMap["customerNbr"] = loggedInUserDetails.second ?: ""
+            val loggedInUserDetails = getLoggedInUserDetails()
+            paramMap["customerNbr"] =
+                if (loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
             paramMap["sortBy"] = sortBy
             paramMap["sortOrder"] = sortOrder
-
+            val roles = loggedInUserDetails["roles"] as List<*>
+            val isAdmin = roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId
             val headers = HttpHeaders()
 
-                val pageable: Pageable =
-                    PageRequest.of(page, size, Sort.unsorted())
-                val customerAssetPage = assetService.listCustomerAssets(paramMap, pageable)
+            val pageable: Pageable =
+                PageRequest.of(page, size, Sort.unsorted())
+            val customerAssetPage = assetService.listCustomerAssets(paramMap, pageable, isAdmin, loggedInUserDetails["name"] as String)
 
-                if (customerAssetPage.totalElements == 0L) {
-                    ResponseEntity(
-                        ErrorResponse(
-                            ErrorCodes.RECORD_NOT_FOUND_ERROR, RECORD_NOT_FOUND
-                        ), HttpStatus.NOT_FOUND
+            if (customerAssetPage.totalElements == 0L) {
+                ResponseEntity(
+                    ErrorResponse(
+                        ErrorCodes.RECORD_NOT_FOUND_ERROR, RECORD_NOT_FOUND
+                    ), HttpStatus.NOT_FOUND
+                )
+            } else {
+
+                val serviceTagUpdates = assetService.findServiceTagUpdatesForAssets(
+                    customerAssetPage.content.mapNotNull { it.id },
+                    ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+                )
+                val siteNameUpdates = assetService.findSiteNameUpdatesForAssets(
+                    customerAssetPage.content.mapNotNull { it.id },
+                    SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name
+                )
+
+                headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerAssetPage.totalElements.toString())
+                headers.add(HEADER_PAGINATION_PAGE_COUNT, customerAssetPage.totalPages.toString())
+
+                ResponseEntity(customerAssetPage.content.map {
+                    it.toCustomerAssetDto(
+                        serviceTagUpdates,
+                        siteNameUpdates
                     )
-                } else {
-
-                    val serviceTagUpdates = assetService.findServiceTagUpdatesForAssets(customerAssetPage.content.mapNotNull { it.id }, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
-                    val siteNameUpdates = assetService.findSiteNameUpdatesForAssets(customerAssetPage.content.mapNotNull { it.id }, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
-
-                    headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerAssetPage.totalElements.toString())
-                    headers.add(HEADER_PAGINATION_PAGE_COUNT, customerAssetPage.totalPages.toString())
-
-                    ResponseEntity(customerAssetPage.content.map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) }, headers, HttpStatus.OK)
-                }
+                }, headers, HttpStatus.OK)
+            }
 
         } catch (e: Exception) {
             logger.error(e.formatMessage())
@@ -266,10 +278,14 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("exporting customer asset list to csv")
         return try {
-            val loggedInUserDetails = getMCNForLoggedInUser()
-            paramMap["customerNbr"] = loggedInUserDetails.second ?: ""
-                val cMapExport =
-                    assetService.exportCustomerAssets(paramMap, getSortObjectForCustomerAssetList(sortBy, sortOrder))
+            val loggedInUserDetails = getLoggedInUserDetails()
+            paramMap["customerNbr"] = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
+            paramMap["sortBy"] = sortBy
+            paramMap["sortOrder"] = sortOrder
+            val roles = loggedInUserDetails["roles"] as List<*>
+            val isAdmin = roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId
+            val cMapExport =
+                    assetService.exportCustomerAssets(paramMap, getSortObjectForCustomerAssetList(sortBy, sortOrder), isAdmin, loggedInUserDetails["name"] as String)
                 val resource = ByteArrayResource(cMapExport.toByteArray())
                 ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=CustomerAssetList.csv")
@@ -285,11 +301,13 @@ class AssetController(
         }
     }
 
-    private fun getMCNForLoggedInUser(): Pair<String, String?> {
-        val userLoginInfo =
+    private fun getLoggedInUserDetails(): MutableMap<String, Any?> {
+        var userLoginInfo =
             userInfoService.userInfo(SecurityContextHolder.getContext().authentication as JwtAuthenticationToken)
         val customerLoginId = userLoginInfo["emailId"]  as String
-        return (customerLoginId to (CustomerIDToMCNMap.entries.firstOrNull { (it.emailId == customerLoginId) }?.mcn))
+        userLoginInfo = userLoginInfo.toMutableMap()
+        userLoginInfo.put("mcn", (CustomerIDToMCNMap.entries.firstOrNull { (it.emailId == customerLoginId) }?.mcn))
+        return userLoginInfo
     }
 
     @GetMapping("/servicetag/validate")
@@ -299,8 +317,12 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Validating service tag update request")
         return try {
-            val loggedInUserDetails = getMCNForLoggedInUser()
-            val customerNbr = loggedInUserDetails.second ?: ""
+            val loggedInUserDetails = getLoggedInUserDetails()
+            var customerNbr: String? = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
+            val roles = loggedInUserDetails["roles"] as List<String>
+            if(customerNbr == "" && roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId) {
+                customerNbr = assetService.findCustomerNumberForAsset(assetId)
+            }
             val response = assetService.validateServiceTagUpdateRequest(assetId, customerNbr, updatedServiceTag)
             ResponseEntity(response, HttpStatus.OK)
         } catch (re: RecordValidationFailedException){
@@ -322,16 +344,20 @@ class AssetController(
 
 
     @PostMapping("/servicetag/update")
-    fun updateServiceTagRequest(@RequestBody serviceTagUpdate: ServiceTagUpdateRequestDto): ResponseEntity<Any?> {
-        logger.info("Updating service tag for assetId: ${serviceTagUpdate.assetId}")
+    fun updateServiceTagRequest(@RequestBody serviceTagUpdateRequest: ServiceTagUpdateRequestDto): ResponseEntity<Any?> {
+        logger.info("Updating service tag for assetId: ${serviceTagUpdateRequest.assetId}")
         return try {
-            val loggedInUser = userInfoService.userInfo(SecurityContextHolder.getContext().authentication as JwtAuthenticationToken)["name"] as String
-            val customerNbr = getMCNForLoggedInUser().second ?: ""
+            val loggedInUserDetails = getLoggedInUserDetails()
+            var customerNbr: String? = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
+            val roles = loggedInUserDetails["roles"] as List<String>
+            if(customerNbr == "" && roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId) {
+                customerNbr = assetService.findCustomerNumberForAsset(serviceTagUpdateRequest.assetId)
+            }
             val updated = assetService.updateServiceTag(
-                serviceTagUpdate.assetId,
-                serviceTagUpdate.newServiceTagValue,
-                serviceTagUpdate.note,
-                loggedInUser,
+                serviceTagUpdateRequest.assetId,
+                serviceTagUpdateRequest.newServiceTagValue,
+                serviceTagUpdateRequest.note,
+                loggedInUserDetails["name"] as String,
                 customerNbr
             )
             ResponseEntity(updated, HttpStatus.OK)
@@ -355,7 +381,6 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Getting service tag updates list for control panel")
         return try {
-            val loggedInUserDetails = getMCNForLoggedInUser()
             paramMap["sortOrder"] = sortOrder
             paramMap["sortBy"] = sortBy
             paramMap["sortOrder"] = sortOrder
@@ -431,8 +456,12 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Validating siteName update request")
         return try {
-            val loggedInUserDetails = getMCNForLoggedInUser()
-            val customerNbr = loggedInUserDetails.second ?: ""
+            val loggedInUserDetails = getLoggedInUserDetails()
+            var customerNbr: String? = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
+            val roles = loggedInUserDetails["roles"] as List<String>
+            if(customerNbr == "" && roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId) {
+                customerNbr = assetService.findCustomerNumberForAsset(assetId)
+            }
             val response = assetService.validateSiteNameUpdateRequest(assetId, customerNbr, updatedSiteName)
             ResponseEntity(response, HttpStatus.OK)
         } catch (re: RecordValidationFailedException){
@@ -457,8 +486,13 @@ class AssetController(
     fun updateSiteNameRequest(@RequestBody siteNameUpdateRequest: SiteNameUpdateRequestDto): ResponseEntity<Any?> {
         logger.info("Updating siteName for assetId: ${siteNameUpdateRequest.assetId}")
         return try {
-            val loggedInUser = userInfoService.userInfo(SecurityContextHolder.getContext().authentication as JwtAuthenticationToken)["name"] as String
-            val customerNbr = getMCNForLoggedInUser().second ?: ""
+            val loggedInUserDetails = getLoggedInUserDetails()
+            var customerNbr: String? = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
+            val roles = loggedInUserDetails["roles"] as List<String>
+            if(customerNbr == "" && roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId) {
+                customerNbr = assetService.findCustomerNumberForAsset(siteNameUpdateRequest.assetId)
+            }
+            val loggedInUser = loggedInUserDetails["name"] as String
             val updated = assetService.updateSiteName(
                 siteNameUpdateRequest,
                 loggedInUser,
@@ -485,7 +519,6 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Getting site name updates list for control panel")
         return try {
-            val loggedInUserDetails = getMCNForLoggedInUser()
             paramMap["sortOrder"] = sortOrder
             paramMap["sortBy"] = sortBy
             paramMap["sortOrder"] = sortOrder
