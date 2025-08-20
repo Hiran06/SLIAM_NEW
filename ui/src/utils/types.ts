@@ -26,7 +26,7 @@ export interface updateServiceTagType {
 
 export interface serviceTagValidationType {
   status: number;
-  message: string;
+  message: string[];
 }
 
 export interface updateSiteNameType {
@@ -36,7 +36,7 @@ export interface updateSiteNameType {
 }
 export interface siteNameValidationType {
   status: number;
-  message: string;
+  message: string[];
 }
 
 export interface StatusCountsType {
