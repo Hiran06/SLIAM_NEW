@@ -93,6 +93,8 @@ interface AssetService {
     fun findStatusCountsForControlPanel(updateType: String): Map<String, Long>
 
     fun findCustomerNumberForAsset(assetId: String): String?
+
+    fun findAssetIdsForBlankServiceTagButNoUpdate(): List<String>
 }
 
 data class LocationUpdateData(
@@ -565,31 +567,47 @@ open class AssetServiceImpl(
     override fun listCustomerAssets(
         paramMap: MutableMap<String, String>, pageable: Pageable
     ): Page<Asset> {
-        var assetIdListWithServiceTagUpdates = emptyList<String?>()
-        var assetIdsWithSiteNameUpdates = emptyList<String?>()
-        if (paramMap["serviceTag"] != null) {
-            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"])
-        }
-        if (paramMap["siteName"] != null) {
-            assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
-        }
-        var assetIdsWithEntitlementFilter= emptyList<String>()
-        if(paramMap["entitlement"] != null) {
-            val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
-            assetIdsWithEntitlementFilter = if(hasEntitlement == true) {
-                assetRepository.findAssetsWithEntitlements()
-            } else {
-                assetRepository.findAssetsWithNoEntitlements()
-            }
-        }
+        val assetIdList = findAssetIdsForFilters(paramMap)
 
-        val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates, assetIdsWithEntitlementFilter))
-
-        return if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement"))) {
+        return if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement") || paramMap.contains("hasServiceTag"))) {
             PageImpl(emptyList(), pageable, 0)
         } else {
             assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
         }
+    }
+
+    private fun findAssetIdsForFilters(paramMap: MutableMap<String, String>): List<String?>{
+        val assetIds = mutableListOf<List<String?>>()
+        paramMap["serviceTag"]?.let {
+            val assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"])
+            if(assetIdListWithServiceTagUpdates.isEmpty()) return emptyList()
+            assetIds.add(assetIdListWithServiceTagUpdates)
+        }
+        paramMap["siteName"]?.let {
+            val assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
+            if(assetIdsWithSiteNameUpdates.isEmpty()) return emptyList()
+            assetIds.add(assetIdsWithSiteNameUpdates)
+        }
+        paramMap["entitlement"]?.let {
+            val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
+            val assetIdsWithEntitlementFilter = if(hasEntitlement == true) {
+                assetRepository.findAssetsWithEntitlements()
+            } else {
+                assetRepository.findAssetsWithNoEntitlements()
+            }
+            if(assetIdsWithEntitlementFilter.isEmpty()) return emptyList()
+            assetIds.add(assetIdsWithEntitlementFilter)
+        }
+        paramMap["hasServiceTag"]?.let {
+            var assetIdsWithBlankServiceTag= emptyList<String>()
+            if (paramMap["hasServiceTag"]?.toBooleanVal() == false) {
+               assetIdsWithBlankServiceTag = findAssetIdsForBlankServiceTagButNoUpdate()
+            }
+            if(assetIdsWithBlankServiceTag.isEmpty()) return emptyList()
+            assetIds.add(assetIdsWithBlankServiceTag)
+        }
+        if(assetIds.isEmpty()) return emptyList()
+        return findConditionalIntersection(assetIds)
     }
 
     private fun findConditionalIntersection(lists: List<List<String?>>) : List<String?> {
@@ -636,29 +654,8 @@ open class AssetServiceImpl(
         paramMap: MutableMap<String, String>,
         sort: Sort
     ): String {
-        var assetIdListWithServiceTagUpdates = emptyList<String?>()
-        var assetIdsWithSiteNameUpdates = emptyList<String?>()
-        if (paramMap["serviceTag"] != null) {
-            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(
-                paramMap["serviceTag"]
-            )
-        }
-        if (paramMap["siteName"] != null) {
-            assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
-        }
-
-        var assetIdsWithEntitlementFilter= emptyList<String>()
-        if(paramMap["entitlement"] != null) {
-            val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
-            assetIdsWithEntitlementFilter = if(hasEntitlement == true) {
-                assetRepository.findAssetsWithEntitlements()
-            } else {
-                assetRepository.findAssetsWithNoEntitlements()
-            }
-        }
-
-        val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates, assetIdsWithEntitlementFilter))
-        val mapList = if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement"))) {
+        val assetIdList = findAssetIdsForFilters(paramMap)
+        val mapList = if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement")  || paramMap.contains("hasServiceTag"))) {
             emptyList()
         } else {
             assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), sort)
@@ -970,6 +967,10 @@ open class AssetServiceImpl(
             DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
         }
         return asset.customer?.customerNbr
+    }
+
+    override fun findAssetIdsForBlankServiceTagButNoUpdate(): List<String> {
+        return assetRepository.findAssetIdsForBlankServiceTagButNoUpdate()
     }
 
     private fun getContractByContractNbrAndModifier(contractNbr: String, contractModifier: String): ContractDto {
@@ -1332,10 +1333,16 @@ class StubAssetService(
                 assetRepository.findAssetsWithNoEntitlements()
             }
         }
+        var assetIdsWithBlankServiceTag= emptyList<String>()
+        if (paramMap["hasServiceTag"] != null) {
+            if (paramMap["hasServiceTag"]?.toBooleanVal() == false) {
+                assetIdsWithBlankServiceTag = findAssetIdsForBlankServiceTagButNoUpdate()
+            }
+        }
 
-        val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates, assetIdsWithEntitlementFilter))
+        val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates, assetIdsWithEntitlementFilter, assetIdsWithBlankServiceTag))
 
-        return if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement"))) {
+        return if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement") || paramMap.contains("hasServiceTag"))) {
             PageImpl(emptyList(), pageable, 0)
         } else {
             assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
@@ -1679,6 +1686,10 @@ class StubAssetService(
             DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
         }
         return asset.customer?.customerNbr
+    }
+
+    override fun findAssetIdsForBlankServiceTagButNoUpdate(): List<String> {
+        return assetRepository.findAssetIdsForBlankServiceTagButNoUpdate()
     }
 
 }

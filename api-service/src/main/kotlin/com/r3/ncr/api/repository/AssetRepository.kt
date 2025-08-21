@@ -192,4 +192,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     @Query(value = """select a.id from assets a left join sites s on a.site_id = s.id left join site_name_updates snu on snu.site_id = s.id where lower(s.name) like lower(CONCAT('%', :siteName, '%')) or (lower(snu.new_site_name) like lower(CONCAT('%', :siteName, '%')) and snu.status = :status)""", nativeQuery = true)
     fun findAssetIdsForSiteName(siteName: String?, status: String): List<String>
+
+    @Query(value = """select a.id from assets a left join service_tag_updates stu on stu.asset_id = a.id where a.service_tag = '' and (stu.asset_id is null or stu.status = 'Completed')""", nativeQuery = true)
+    fun findAssetIdsForBlankServiceTagButNoUpdate(): List<String>
 }

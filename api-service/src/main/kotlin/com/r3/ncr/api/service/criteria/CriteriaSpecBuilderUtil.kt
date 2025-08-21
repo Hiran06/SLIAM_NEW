@@ -583,17 +583,6 @@ object CriteriaSpecBuilderUtil {
                 )
             }
 
-            if (paramMap["hasServiceTag"] != null) {
-                if (paramMap["hasServiceTag"]?.toBooleanVal() == false) {
-                    predicates.add(
-                        criteriaBuilder.or(
-                            criteriaBuilder.isNull(root.get<String>("serviceTag")),
-                            criteriaBuilder.equal(root.get<String>("serviceTag"), "")
-                        )
-                    )
-                }
-            }
-
             val stringFieldsAssetTable = arrayOf("serialNbr", "productId")
             val normalizedMap = paramMap.entries.associate {
                 if (it.value.isNotBlank()) {
