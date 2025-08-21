@@ -72,6 +72,8 @@ export const checkSearchKeyExists = (
     multipleFilters.some((element) => {
       if (searchKey === 'productId' && element.searchKey === 'hasProductId')
         return true;
+      if (searchKey === 'serviceTag' && element.searchKey === 'hasServiceTag')
+        return true;
       if (element.searchKey === searchKey) return true;
     })
   );
