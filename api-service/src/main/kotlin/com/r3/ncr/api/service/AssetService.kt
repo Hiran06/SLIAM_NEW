@@ -859,18 +859,16 @@ open class AssetServiceImpl(
             )
             if (alreadyExistingUpdateRequest != null) {
                 responseMessageList.add("${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-hh:mm:ss"))}, please confirm if you want to override the changes?")
+            } else {
+                logger.debug("No existing update request found for siteId: ${asset.site?.id}")
+                responseMessageList.add("Service Tag value validated successfully")
             }
-
             val numberOfAssetsAffected = assetRepository.findBySiteId(asset?.site?.id).count()
             if(numberOfAssetsAffected == 1)
                 responseMessageList.add("$numberOfAssetsAffected Asset linked with this Site Id will be updated")
             else if(numberOfAssetsAffected > 1)
                 responseMessageList.add("$numberOfAssetsAffected Assets linked with this Site Id will be updated")
 
-            if(responseMessageList.isEmpty()){
-                logger.debug("No existing update request found for siteId: ${asset.site?.id}")
-                responseMessageList.add("Service Tag value validated successfully")
-            }
             return SiteNameValidateResponseDto(responseMessageList)
         }
     }
