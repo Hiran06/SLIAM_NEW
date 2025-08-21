@@ -150,6 +150,16 @@ const NCRAssetList = () => {
     setPageSize(pagination.pageSize);
   };
 
+  useEffect(() => {
+    tableRefresh();
+    setSiteNameUpdate(null);
+    setServiceTagUpdate(null);
+    setUpdateServiceTagPayload(null);
+    setUpdateSiteNamePayload(null);
+    setServiceTagError('');
+    setSiteNameError('');
+  }, [multipleFilters]);
+
   const handleSort = (column: string) => {
     if (sortBy === column && sortOrder === '') {
       setSortOrder('desc');
