@@ -21,8 +21,6 @@ interface ServiceTagUpdatesRepository : JpaRepository<ServiceTagUpdates, String?
 
     fun findByNewServiceTagLikeIgnoreCaseAndStatus(serviceTag: String?, status: ServiceTagUpdates.ServiceTagUpdateStatus): List<ServiceTagUpdates?>
 
-    fun findByNewServiceTagLikeIgnoreCaseAndStatusAndUpdateRequestedBy(serviceTag: String?, status: ServiceTagUpdates.ServiceTagUpdateStatus, customerName: String?): List<ServiceTagUpdates?>
-
     @Query(value = """SELECT status, COUNT(*) FROM service_tag_updates GROUP BY status""", nativeQuery = true)
     fun findCountForAllStatusForServiceTagUpdates(): List<Array<Any>>
 
@@ -36,9 +34,4 @@ interface ServiceTagUpdatesRepository : JpaRepository<ServiceTagUpdates, String?
     @Query(value = """SELECT COUNT(*) FROM service_tag_updates where update_request_time_stamp >= :cutOff or update_complete_time_stamp >= :cutOff""", nativeQuery = true)
     fun findRecentlyUpdatedCoount(cutOff: Instant): Long
 
-    fun findByNewServiceTagIgnoreCaseAndStatusAndUpdateRequestedBy(
-        serviceTag: String?,
-        status: ServiceTagUpdates.ServiceTagUpdateStatus,
-        updateRequestedBy: String?
-    ): List<ServiceTagUpdates?>
 }

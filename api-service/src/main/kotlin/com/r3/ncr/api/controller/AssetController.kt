@@ -207,13 +207,11 @@ class AssetController(
                 if (loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
             paramMap["sortBy"] = sortBy
             paramMap["sortOrder"] = sortOrder
-            val roles = loggedInUserDetails["roles"] as List<*>
-            val isAdmin = roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId
             val headers = HttpHeaders()
 
             val pageable: Pageable =
                 PageRequest.of(page, size, Sort.unsorted())
-            val customerAssetPage = assetService.listCustomerAssets(paramMap, pageable, isAdmin, loggedInUserDetails["name"] as String)
+            val customerAssetPage = assetService.listCustomerAssets(paramMap, pageable)
 
             if (customerAssetPage.totalElements == 0L) {
                 ResponseEntity(
@@ -282,10 +280,8 @@ class AssetController(
             paramMap["customerNbr"] = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
             paramMap["sortBy"] = sortBy
             paramMap["sortOrder"] = sortOrder
-            val roles = loggedInUserDetails["roles"] as List<*>
-            val isAdmin = roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId
             val cMapExport =
-                    assetService.exportCustomerAssets(paramMap, getSortObjectForCustomerAssetList(sortBy, sortOrder), isAdmin, loggedInUserDetails["name"] as String)
+                    assetService.exportCustomerAssets(paramMap, getSortObjectForCustomerAssetList(sortBy, sortOrder))
                 val resource = ByteArrayResource(cMapExport.toByteArray())
                 ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=CustomerAssetList.csv")
@@ -456,13 +452,7 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Validating siteName update request")
         return try {
-            val loggedInUserDetails = getLoggedInUserDetails()
-            var customerNbr: String? = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
-            val roles = loggedInUserDetails["roles"] as List<String>
-            if(customerNbr == "" && roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId) {
-                customerNbr = assetService.findCustomerNumberForAsset(assetId)
-            }
-            val response = assetService.validateSiteNameUpdateRequest(assetId, customerNbr, updatedSiteName)
+            val response = assetService.validateSiteNameUpdateRequest(assetId, updatedSiteName)
             ResponseEntity(response, HttpStatus.OK)
         } catch (re: RecordValidationFailedException){
             ResponseEntity(
@@ -487,16 +477,9 @@ class AssetController(
         logger.info("Updating siteName for assetId: ${siteNameUpdateRequest.assetId}")
         return try {
             val loggedInUserDetails = getLoggedInUserDetails()
-            var customerNbr: String? = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
-            val roles = loggedInUserDetails["roles"] as List<String>
-            if(customerNbr == "" && roles.contains("ncr-admin") || loggedInUserDetails["emailId"] == defaultNCRCustomerId) {
-                customerNbr = assetService.findCustomerNumberForAsset(siteNameUpdateRequest.assetId)
-            }
-            val loggedInUser = loggedInUserDetails["name"] as String
             val updated = assetService.updateSiteName(
                 siteNameUpdateRequest,
-                loggedInUser,
-                customerNbr
+                loggedInUserDetails["name"] as String
             )
             ResponseEntity(updated, HttpStatus.OK)
         } catch (e: Exception) {

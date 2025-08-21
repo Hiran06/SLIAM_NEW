@@ -173,11 +173,6 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true)
     fun findExistingAssetsWithServiceTagWithNoUpdate(serviceTag: String?): List<Asset>
 
-    @Query(value = """SELECT a.* from Assets a LEFT JOIN Customers c on c.ID = a.CUSTOMER_ID LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
-                where lower(a.SERVICE_TAG) like lower(%:serviceTag%) AND c.CUSTOMER_NBR = :customerNbr and stu.asset_id is null""",
-        nativeQuery = true)
-    fun findExistingAssetsWithServiceTagLikeWithNoUpdateForCustomer(serviceTag: String?, customerNbr: String?): List<Asset>
-
     @Query(value = """SELECT a.* from Assets a LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
                 where lower(a.SERVICE_TAG) like lower(CONCAT('%', :serviceTag, '%')) and stu.asset_id is null""",
         nativeQuery = true)
@@ -193,13 +188,8 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
         nativeQuery = true)
     fun findAssetsWithNoEntitlements() : List<String>
 
-    fun findByServiceTag(serviceTag: String?): List<Asset>
+    fun findBySiteId(siteId: String?): List<Asset>
 
-    fun findByServiceTagLike(string: String): List<Asset>
-
-    @Query(value = """SELECT a.id from Assets a JOIN Sites s on s.ID = a.SITE_ID where s.NAME = :siteName""", nativeQuery = true)
-    fun findIdBySiteName(siteName: String?): List<String>
-
-    @Query(value = """SELECT a.id from Assets a JOIN Sites s on s.ID = a.SITE_ID where s.NAME like %:siteName%""", nativeQuery = true)
-    fun findIdBySiteNameLike(siteName: String?): List<String>
+    @Query(value = """select a.id from assets a left join sites s on a.site_id = s.id left join site_name_updates snu on snu.site_id = s.id where lower(s.name) like lower(CONCAT('%', :siteName, '%')) or (lower(snu.new_site_name) like lower(CONCAT('%', :siteName, '%')) and snu.status = :status)""", nativeQuery = true)
+    fun findAssetIdsForSiteName(siteName: String?, status: String): List<String>
 }
