@@ -49,4 +49,5 @@
   <include file="db/020_customer_map_audit_log.xml"/>
   <include file="db/021-service_tag_updates.xml"/>
   <include file="db/022-site_name_updates.xml"/>
+  <include file="db/022-site_name_updates-v2.xml"/>
 </databaseChangeLog>
