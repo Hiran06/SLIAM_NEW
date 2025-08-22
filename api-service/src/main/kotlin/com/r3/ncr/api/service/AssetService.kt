@@ -682,16 +682,21 @@ open class AssetServiceImpl(
         val responseMessage = updatedServiceTag.validate(fieldName = "serviceTag", maxLen = 30).message
         if (responseMessage.isNotBlank()) {
             throw RecordValidationFailedException(responseMessage)
-        }
-        else {
-            if(updatedServiceTag != "NULL" && updatedServiceTag != "") {
-                val alreadyExistingUpdateRequest = serviceTagUpdatesRepository.findByAssetIdAndStatus(
-                    assetId,
-                    ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+        } else {
+            val alreadyExistingUpdateRequest = serviceTagUpdatesRepository.findByAssetIdAndStatus(
+                assetId,
+                ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+            )
+            if (alreadyExistingUpdateRequest != null) {
+                responseMessageList.add(
+                    "${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${
+                        alreadyExistingUpdateRequest.updateRequestTimestamp.format(
+                            DateTimeFormatter.ofPattern("dd/MM/yyyy-hh:mm:ss")
+                        )
+                    }, please confirm if you want to override the changes?"
                 )
-                if (alreadyExistingUpdateRequest != null) {
-                    responseMessageList.add("${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-hh:mm:ss"))}, please confirm if you want to override the changes?")
-                }
+            }
+            if (updatedServiceTag != "NULL" && updatedServiceTag != "") {
                 val existingRecordsWithSameValue =
                     assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(
                         updatedServiceTag,
@@ -699,24 +704,28 @@ open class AssetServiceImpl(
                     )
 
                 val serialNumbers = mutableListOf<String>()
-                if(existingRecordsWithSameValue.isNotEmpty())
+                if (existingRecordsWithSameValue.isNotEmpty())
                     serialNumbers.addAll(existingRecordsWithSameValue.map { it.serialNbr.toString() })
 
-                val existingUpdateRequestsWithSameValue = serviceTagUpdatesRepository.findExistingUpdateRequestsForCustomer(
-                    updatedServiceTag, customerNbr,
-                    ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync.name
-                )
+                val existingUpdateRequestsWithSameValue =
+                    serviceTagUpdatesRepository.findExistingUpdateRequestsForCustomer(
+                        updatedServiceTag, customerNbr,
+                        ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync.name
+                    )
                 if (existingUpdateRequestsWithSameValue.isNotEmpty())
                     serialNumbers.addAll(existingUpdateRequestsWithSameValue.map { it.asset?.serialNbr.toString() })
 
-                if(serialNumbers.isNotEmpty())
-                    responseMessageList.add("Service Tag already in use by ${serialNumbers.toSet().joinToString(","){ it }}")
+                if (serialNumbers.isNotEmpty())
+                    responseMessageList.add(
+                        "Service Tag already in use by ${
+                            serialNumbers.toSet().joinToString(",") { it }
+                        }"
+                    )
             }
-            if(responseMessageList.isEmpty()){
+            if (responseMessageList.isEmpty()) {
                 logger.debug("Updated value $updatedServiceTag does not exist in the system")
                 responseMessageList.add("Service Tag value validated successfully")
             }
-
             return ServiceTagValidateResponseDto(responseMessageList)
         }
     }
@@ -742,19 +751,19 @@ open class AssetServiceImpl(
             note = note,
             overwrittenBy = null
         )
+        val existingServiceTagUpdates = serviceTagUpdatesRepository.findByAssetIdAndStatus(
+            assetId,
+            ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+        )
+        if (existingServiceTagUpdates != null) {
+            existingServiceTagUpdates.status = ServiceTagUpdates.ServiceTagUpdateStatus.Overwritten
+            existingServiceTagUpdates.updateCompletedBy = loggedInUser
+            existingServiceTagUpdates.updateCompleteTimestamp = LocalDateTime.now()
+            existingServiceTagUpdates.overwrittenBy = newServiceTagUpdate.id
+            newServiceTagUpdate.oldServiceTag = existingServiceTagUpdates.newServiceTag
+            serviceTagUpdatesRepository.save(existingServiceTagUpdates)
+        }
         if (newServiceTagValue != "NULL" && newServiceTagValue != "") {
-            val existingServiceTagUpdates = serviceTagUpdatesRepository.findByAssetIdAndStatus(
-                assetId,
-                ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
-            )
-            if (existingServiceTagUpdates != null) {
-                existingServiceTagUpdates.status = ServiceTagUpdates.ServiceTagUpdateStatus.Overwritten
-                existingServiceTagUpdates.updateCompletedBy = loggedInUser
-                existingServiceTagUpdates.updateCompleteTimestamp = LocalDateTime.now()
-                existingServiceTagUpdates.overwrittenBy = newServiceTagUpdate.id
-                newServiceTagUpdate.oldServiceTag = existingServiceTagUpdates.newServiceTag
-                serviceTagUpdatesRepository.save(existingServiceTagUpdates)
-            }
             val existingRecordsWithSameValue =
                 assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(newServiceTagValue, customerNbr)
             if (existingRecordsWithSameValue.isNotEmpty()) {
