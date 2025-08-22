@@ -137,30 +137,49 @@ const NCRAssetList = () => {
 
   const updateSiteNameMutation = useUpdateSiteName();
 
+  const resetServiceTag = () => {
+    setServiceTagUpdate(null);
+    setUpdateServiceTagPayload(null);
+    setServiceTagError('');
+    queryClient.invalidateQueries({
+      queryKey: [
+        'customer-asset-list',
+        'customer-asset-validate-service-tag',
+        'service-tag-status-count',
+        'service-tag-rows',
+      ],
+    });
+  };
+  const resetSiteName = () => {
+    setSiteNameUpdate(null);
+    setUpdateSiteNamePayload(null);
+    setSiteNameError('');
+    queryClient.invalidateQueries({
+      queryKey: [
+        'customer-asset-list',
+        'customer-asset-validate-site-name',
+        'site-name-rows',
+        'site-name-status-count',
+      ],
+    });
+  };
+
   const tableRefresh = () => {
     setPage(0);
     setPageSize(10);
   };
 
   const handlePageChange = (pagination: any) => {
-    setSiteNameUpdate(null);
-    setServiceTagUpdate(null);
-    setUpdateServiceTagPayload(null);
-    setUpdateSiteNamePayload(null);
-    setServiceTagError('');
-    setSiteNameError('');
+    resetServiceTag();
+    resetSiteName();
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
   };
 
   useEffect(() => {
     tableRefresh();
-    setSiteNameUpdate(null);
-    setServiceTagUpdate(null);
-    setUpdateServiceTagPayload(null);
-    setUpdateSiteNamePayload(null);
-    setServiceTagError('');
-    setSiteNameError('');
+    resetServiceTag();
+    resetSiteName();
     refetch();
   }, [multipleFilters]);
 
@@ -302,9 +321,7 @@ const NCRAssetList = () => {
         'Service Tag updated successfully.'
       );
       handleClearAll();
-      queryClient.invalidateQueries({
-        queryKey: ['service-tag-status-count', 'service-tag-rows'],
-      });
+      resetServiceTag();
     } else {
       openNotificationWithIcon(
         'error',
@@ -407,9 +424,7 @@ const NCRAssetList = () => {
         'Site Name updated successfully.'
       );
       handleClearAll();
-      queryClient.invalidateQueries({
-        queryKey: ['site-name-rows', 'site-name-status-count'],
-      });
+      resetSiteName();
     } else {
       openNotificationWithIcon(
         'error',
@@ -800,6 +815,7 @@ const NCRAssetList = () => {
         okText={canUpdateServiceTag() ? 'Confirm Update' : 'Proceed'}
         onCancel={() => handleCancelServiceTag()}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
+        destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">
           <Alert
@@ -874,6 +890,7 @@ const NCRAssetList = () => {
         okText={canUpdateSiteName() ? 'Confirm Update' : 'Proceed'}
         onCancel={() => handleCancelSiteName()}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
+        destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">
           <Alert
