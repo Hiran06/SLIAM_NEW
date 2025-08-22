@@ -514,6 +514,8 @@ const TabSiteName = () => {
         onCancel={() => setSiteNameRowNote('')}
         onOk={() => setSiteNameRowNote('')}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
+        cancelButtonProps={{ style: { display: 'none' } }}
+        destroyOnHidden
       >
         <div className="mt-4 ml-1 mb-20">{siteNameRowNote}</div>
       </Modal>

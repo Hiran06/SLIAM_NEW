@@ -22,6 +22,7 @@ import {
   Modal,
   Spin,
   Alert,
+  Tooltip,
 } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 
@@ -116,6 +117,7 @@ const NCRAssetList = () => {
     data: serviceTagValidation,
     refetch: serviceTagValidationRefetch,
     isFetching: serviceTagValidateFetch,
+    isError: serviceTagValidateError,
   } = useValidateServiceTag(
     serviceTagUpdate?.assetId || '',
     serviceTagUpdate?.serviceTag || ''
@@ -125,6 +127,7 @@ const NCRAssetList = () => {
     data: siteNameValidation,
     refetch: siteNameValidationRefetch,
     isFetching: siteNameValidateFetch,
+    isError: siteNameValidateError,
   } = useValidateSiteName(
     siteNameUpdate?.assetId || '',
     siteNameUpdate?.siteName || ''
@@ -158,6 +161,7 @@ const NCRAssetList = () => {
     setUpdateSiteNamePayload(null);
     setServiceTagError('');
     setSiteNameError('');
+    refetch();
   }, [multipleFilters]);
 
   const handleSort = (column: string) => {
@@ -297,11 +301,7 @@ const NCRAssetList = () => {
         'Service Tag Update',
         'Service Tag updated successfully.'
       );
-      setServiceTagUpdate(null);
-      setServiceTagError('');
-      refetch();
-      setUpdateServiceTagPayload(null);
-      tableRefresh();
+      handleClearAll();
       queryClient.invalidateQueries({
         queryKey: ['service-tag-status-count', 'service-tag-rows'],
       });
@@ -406,11 +406,7 @@ const NCRAssetList = () => {
         'Site Name Update',
         'Site Name updated successfully.'
       );
-      setSiteNameUpdate(null);
-      setSiteNameError('');
-      refetch();
-      setUpdateSiteNamePayload(null);
-      tableRefresh();
+      handleClearAll();
       queryClient.invalidateQueries({
         queryKey: ['site-name-rows', 'site-name-status-count'],
       });
@@ -521,12 +517,18 @@ const NCRAssetList = () => {
         return record.assetId !== siteNameUpdate?.assetId ? (
           <div className="flex items-center gap-2 group">
             <span className="text-sm self-center w-3/4">{record.siteName}</span>
-            <FormOutlined
-              onClick={() => handleSiteNameEdit(record)}
-              className={`self-end text-ncr-brand-dark-teal text-base font-extrabold ${
-                record.siteName !== '' ? `hidden` : `inline`
-              } group-hover:inline`}
-            />
+            <Tooltip
+              title="Click here to edit Site Name"
+              trigger="hover"
+              destroyOnHidden
+            >
+              <FormOutlined
+                onClick={() => handleSiteNameEdit(record)}
+                className={`self-end text-ncr-brand-dark-teal text-base font-extrabold ${
+                  record.siteName !== '' ? `hidden` : `inline`
+                } group-hover:inline`}
+              />
+            </Tooltip>
           </div>
         ) : (
           <span className="text-sm self-center w-3/4">{record.siteName}</span>
@@ -585,12 +587,14 @@ const NCRAssetList = () => {
         return record.assetId !== serviceTagUpdate?.assetId ? (
           <div className="flex items-center gap-2 group">
             <span className="text-sm self-center">{record.serviceTag}</span>
-            <FormOutlined
-              onClick={() => handleServiceTageEdit(record)}
-              className={`self-end text-ncr-brand-dark-teal text-base font-extrabold ${
-                record.serviceTag !== '' ? `hidden` : `inline`
-              } group-hover:inline`}
-            />
+            <Tooltip title="Click here to edit Service Tag" trigger="hover">
+              <FormOutlined
+                onClick={() => handleServiceTageEdit(record)}
+                className={`self-end text-ncr-brand-dark-teal text-base font-extrabold ${
+                  record.serviceTag !== '' ? `hidden` : `inline`
+                } group-hover:inline`}
+              />
+            </Tooltip>
           </div>
         ) : (
           <span className="text-sm self-center w-3/4">{record.serviceTag}</span>
@@ -675,6 +679,28 @@ const NCRAssetList = () => {
       dataIndex: `actions`,
     }, */
   ];
+
+  const canUpdateServiceTag = () => {
+    if (
+      serviceTagValidation?.status === 200 &&
+      Array.isArray(serviceTagUpdate?.validateMessage) &&
+      serviceTagUpdate.validateMessage.length > 0
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  const canUpdateSiteName = () => {
+    if (
+      siteNameValidation?.status === 200 &&
+      Array.isArray(siteNameUpdate?.validateMessage) &&
+      siteNameUpdate.validateMessage.length > 0
+    ) {
+      return true;
+    }
+    return false;
+  };
 
   return (
     <>
@@ -767,17 +793,11 @@ const NCRAssetList = () => {
         title={<span className="text-base">Service Tag Update</span>}
         open={serviceTagUpdate !== null}
         onOk={() =>
-          serviceTagUpdate?.validateMessage &&
-          serviceTagUpdate?.validateMessage.length > 0
+          canUpdateServiceTag()
             ? handleUpdateServiceTag()
             : handleOkServiceTag()
         }
-        okText={
-          serviceTagUpdate?.validateMessage &&
-          serviceTagUpdate?.validateMessage.length > 0
-            ? 'Confirm Update'
-            : 'Proceed'
-        }
+        okText={canUpdateServiceTag() ? 'Confirm Update' : 'Proceed'}
         onCancel={() => handleCancelServiceTag()}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
       >
@@ -807,14 +827,18 @@ const NCRAssetList = () => {
                 <Spin /> Validating Input...
               </div>
             )}
-            {serviceTagUpdate?.validateMessage &&
-              serviceTagUpdate?.validateMessage.length > 0 && (
-                <div className="flex mt-4 gap-2 text-black font-semibold">
-                  {serviceTagUpdate?.validateMessage.map((element, index) => (
-                    <span key={index}>{element}</span>
-                  ))}
-                </div>
-              )}
+            {canUpdateServiceTag() && (
+              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+                {serviceTagUpdate?.validateMessage?.map((element, index) => (
+                  <span key={index}>{element}</span>
+                ))}
+              </div>
+            )}
+            {!canUpdateServiceTag() && (
+              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+                <span>{serviceTagUpdate?.validateMessage}</span>
+              </div>
+            )}
           </Form.Item>
           {/* {serviceTagValidation && (
             <div className="mt-4">
@@ -824,20 +848,19 @@ const NCRAssetList = () => {
               </span>
             </div>
           )} */}
-          {serviceTagUpdate?.validateMessage &&
-            serviceTagUpdate?.validateMessage.length > 0 && (
-              <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
-                <label htmlFor="service-tag-note">Note:</label>
-                <Input.TextArea
-                  rows={4}
-                  id="service-tag-note"
-                  className="mt-3 w-full"
-                  onChange={(e) =>
-                    handleServiceTagValueNoteChange(e.target.value)
-                  }
-                />
-              </Form.Item>
-            )}
+          {canUpdateServiceTag() && (
+            <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
+              <label htmlFor="service-tag-note">Note:</label>
+              <Input.TextArea
+                rows={4}
+                id="service-tag-note"
+                className="mt-3 w-full"
+                onChange={(e) =>
+                  handleServiceTagValueNoteChange(e.target.value)
+                }
+              />
+            </Form.Item>
+          )}
         </div>
       </Modal>
 
@@ -846,17 +869,9 @@ const NCRAssetList = () => {
         title={<span className="text-base">Site Name Update</span>}
         open={siteNameUpdate !== null}
         onOk={() =>
-          siteNameUpdate?.validateMessage &&
-          siteNameUpdate.validateMessage.length > 0
-            ? handleUpdateSiteName()
-            : handleOkSiteName()
+          canUpdateSiteName() ? handleUpdateSiteName() : handleOkSiteName()
         }
-        okText={
-          siteNameUpdate?.validateMessage &&
-          siteNameUpdate.validateMessage.length > 0
-            ? 'Confirm Update'
-            : 'Proceed'
-        }
+        okText={canUpdateSiteName() ? 'Confirm Update' : 'Proceed'}
         onCancel={() => handleCancelSiteName()}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
       >
@@ -886,14 +901,18 @@ const NCRAssetList = () => {
                 <Spin /> Validating Input...
               </div>
             )}
-            {siteNameUpdate?.validateMessage &&
-              siteNameUpdate?.validateMessage.length > 0 && (
-                <div className="flex mt-4 gap-2 text-black font-semibold">
-                  {siteNameUpdate?.validateMessage.map((element, index) => (
-                    <span key={index}>{element}</span>
-                  ))}
-                </div>
-              )}
+            {canUpdateSiteName() && (
+              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+                {siteNameUpdate?.validateMessage?.map((element, index) => (
+                  <span key={index}>{element}</span>
+                ))}
+              </div>
+            )}
+            {!canUpdateSiteName() && (
+              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+                <span>{serviceTagUpdate?.validateMessage}</span>
+              </div>
+            )}
           </Form.Item>
           {/* {serviceTagValidation && (
             <div className="mt-4">
@@ -903,20 +922,17 @@ const NCRAssetList = () => {
               </span>
             </div>
           )} */}
-          {siteNameUpdate?.validateMessage &&
-            siteNameUpdate.validateMessage.length > 0 && (
-              <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
-                <label htmlFor="site-name-note">Note:</label>
-                <Input.TextArea
-                  rows={4}
-                  id="site-name-note"
-                  className="mt-3 w-full"
-                  onChange={(e) =>
-                    handleSiteNameValueNoteChange(e.target.value)
-                  }
-                />
-              </Form.Item>
-            )}
+          {canUpdateSiteName() && (
+            <Form.Item style={{ margin: '-5px', marginTop: '20px' }}>
+              <label htmlFor="site-name-note">Note:</label>
+              <Input.TextArea
+                rows={4}
+                id="site-name-note"
+                className="mt-3 w-full"
+                onChange={(e) => handleSiteNameValueNoteChange(e.target.value)}
+              />
+            </Form.Item>
+          )}
         </div>
       </Modal>
     </>
