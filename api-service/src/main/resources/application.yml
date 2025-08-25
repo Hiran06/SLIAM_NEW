@@ -14,7 +14,7 @@ spring:
           audiences: ${CLIENT_ID}
 
   profiles:
-    active: local, corda
+    active: ##local, corda
 
   liquibase:
     contexts: h2
