@@ -21,4 +21,7 @@ interface SuggestedEntitlementRepository : JpaRepository<SuggestedEntitlement, S
 
     @Query("select e from SuggestedEntitlement e where e.assetId =:assetId and e.isactive = true")
     fun findSuggestedServicesByAssetId(assetId: String): List<SuggestedEntitlement>
+
+    @Query("select e from SuggestedEntitlement e where e.serviceNbr in (:serviceNbrs) and recommendedAction = 'ADD' and e.isactive = true")
+    fun findAssetWithAddSuggestion(serviceNbrs: Set<String>): List<SuggestedEntitlement>
 }

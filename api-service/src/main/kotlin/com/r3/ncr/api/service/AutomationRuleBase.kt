@@ -109,6 +109,7 @@ open class AutomationRuleBase(
             determinePotentialContract(contracts)?.let { contract ->
                 contractIds.add(contract.id)
                 val identifier = "${contract.contractNumber}-${contract.contractModifier}"
+                logger.info("Contract Identifier: $identifier")
                 val updatedContract = updateContractWithAsset(identifier, contract, assetId, assetItemInstance)
                 contractMap[identifier] = updatedContract
                 entitlements.add(Entitlement(serviceNbr = serviceNbr, assetId = assetId, autoUpdate = true))

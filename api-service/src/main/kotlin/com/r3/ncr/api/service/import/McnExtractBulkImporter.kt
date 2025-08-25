@@ -44,7 +44,8 @@ open class McnExtractBulkImporter(
     private val assetRepository: AssetRepository,
     private val assetServicesRawRepository: AssetServicesRawRepository,
     private val cachingService: CachingService,
-    private val coverageRepository: ServiceCoverageRepository
+    private val coverageRepository: ServiceCoverageRepository,
+    private val suggestedEntitlementRepository: SuggestedEntitlementRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -80,6 +81,7 @@ open class McnExtractBulkImporter(
         val coverageSet = coverageRepository.findAll().map { it.coverage }.toMutableSet()
 
         validateImportFileLocation(uploadDir, importFile)
+        val isIncrementalLoad = assetServicesRawRepository.count() > 0
 
         importFile.bufferedReader().use { inBufferedReader ->
             summaryFile.bufferedWriter().use { outBufferedWriter ->
@@ -104,7 +106,7 @@ open class McnExtractBulkImporter(
                                 if (validateRecord(contractRecord)) {
                                     if (previousContractIdentifier == null || previousContractIdentifier != currentContractIdentifier) {
                                         persistContractAndCleanupContractSpace(
-                                            contractAssets, contractEntitlements, contract, assetEntitlementsMap, assetItemInstances
+                                            contractAssets, contractEntitlements, contract, assetEntitlementsMap, assetItemInstances, isIncrementalLoad
                                         )
                                         previousContractIdentifier = currentContractIdentifier
                                         contract = getContract(contractRecord, fileId, modifiedBy)
@@ -245,7 +247,7 @@ open class McnExtractBulkImporter(
 
         //To Process Last remaining Contract from the imported file
         persistContractAndCleanupContractSpace(
-            contractAssets, contractEntitlements, contract!!, assetEntitlementsMap, assetItemInstances
+            contractAssets, contractEntitlements, contract!!, assetEntitlementsMap, assetItemInstances, isIncrementalLoad
         )
         assetsProcessed.clear()
 
@@ -483,6 +485,7 @@ open class McnExtractBulkImporter(
         contract: Contract?,
         assetEntitlementsMap: MutableMap<String, MutableSet<Entitlement>>,
         assetItemInstances: MutableSet<String>,
+        isIncrementalLoad : Boolean
     ) {
         if(contract == null) return
         logger.info("Start Persisting Contract")
@@ -552,6 +555,11 @@ open class McnExtractBulkImporter(
         val itemInstanceToProcess = assetItemInstances.intersect(activeItemInstances)
 
         if(assetItemInstances.isNotEmpty()) {
+            if(isIncrementalLoad){
+                val serviceNumbers = contractEntitlements.mapNotNull { it.serviceNbr }.toSet()
+                val assetIds = suggestedEntitlementRepository.findAssetWithAddSuggestion(serviceNumbers).mapNotNull { it.assetId }
+                assetRepository.markScanProcessRequire(assetIds)
+            }
             assetRepository.markScanProcessRequireByItemInstance(itemInstanceToProcess.toList())
         }
 
