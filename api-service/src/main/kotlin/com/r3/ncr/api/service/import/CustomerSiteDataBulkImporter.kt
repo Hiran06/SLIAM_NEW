@@ -152,7 +152,7 @@ open class CustomerSiteDataBulkImporter(
             site.id,
             SiteNameUpdates.SiteNameUpdateStatus.PendingSync
         )
-        if (existingSiteNameUpdates == null || existingSiteNameUpdates.newSiteName.equals(site.name, true)) return
+        if (existingSiteNameUpdates == null || existingSiteNameUpdates.newSiteName != site.name) return
 
         existingSiteNameUpdates.status = SiteNameUpdates.SiteNameUpdateStatus.Completed
         existingSiteNameUpdates.updateCompletedBy = modifiedBy

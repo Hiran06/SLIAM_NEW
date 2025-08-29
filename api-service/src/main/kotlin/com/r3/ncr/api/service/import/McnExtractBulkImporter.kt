@@ -6,6 +6,7 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.IBStatus
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
@@ -621,10 +622,14 @@ open class McnExtractBulkImporter(
                 errorMessage.append(" # CustomerNbr doesn't exist. Try creating Customer first.")
             }
 
-            if (contractRecord.customerNbr.isNotBlank() && cachingService.getCustomerSiteCache(contractRecord.customerNbr)
-                    ?.find { it.siteNbr == contractRecord.subLineInstalledSiteNbr } == null
-            ) {
-                errorMessage.append(" # SubLine Installed SiteNbr (${contractRecord.subLineInstalledSiteNbr}) doesn't exist. Try creating Site first.")
+            if (contractRecord.customerNbr.isNotBlank()){
+                val dbSite = cachingService.getCustomerSiteCache(contractRecord.customerNbr)
+                    ?.find { it.siteNbr == contractRecord.subLineInstalledSiteNbr }
+                if(dbSite == null){
+                    errorMessage.append(" # SubLine Installed SiteNbr (${contractRecord.subLineInstalledSiteNbr}) doesn't exist. Try creating Site first.")
+                }else if(dbSite.siteStatusCode == AccountSiteStatus.I && !isExistingCFSLine(contractRecord)){
+                    errorMessage.append(" # SubLine Installed SiteNbr (${contractRecord.subLineInstalledSiteNbr}) is Inactive.")
+                }
             }
         } catch (e: Exception) {
             throw RecordValidationFailedException(" # Record validation failed. " + errorMessage + e.formatMessage())

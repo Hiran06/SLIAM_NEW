@@ -7,6 +7,7 @@ import com.r3.ncr.api.enums.FileType
 import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.extensions.enumValueOfOrNull
 import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.model.enum.SortOrder
@@ -371,6 +372,14 @@ object CriteriaSpecBuilderUtil {
                 } else "" to null
             }
 
+            // Only Active Sites
+            prepareNotEqualCriteria(
+                paramMap = mapOf(Pair("accountSiteStatusCode", AccountSiteStatus.I)),
+                root = root,
+                predicates = predicates,
+                criteriaBuilder = criteriaBuilder
+            )
+
             prepareEqualCriteria(
                 paramMap = normalizedMap,
                 root = root,
@@ -457,6 +466,26 @@ object CriteriaSpecBuilderUtil {
                 predicates.add(
                     criteriaBuilder.and(
                         criteriaBuilder.equal(
+                            root.get<Any>(param),
+                            paramVal
+                        )
+                    )
+                )
+            }
+        }
+    }
+
+    private fun prepareNotEqualCriteria(
+        paramMap: Map<String, Any?>,
+        root: Root<*>,
+        predicates: MutableList<Predicate>,
+        criteriaBuilder: CriteriaBuilder
+    ) {
+        paramMap.forEach { (param, paramVal) ->
+            if ((paramVal !is String && paramVal != null) || (paramVal is String && !paramVal.isNullOrBlank())) {
+                predicates.add(
+                    criteriaBuilder.and(
+                        criteriaBuilder.notEqual(
                             root.get<Any>(param),
                             paramVal
                         )
