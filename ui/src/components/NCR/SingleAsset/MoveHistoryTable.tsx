@@ -77,6 +77,48 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
 
   const columns: ColumnsType<any> = [
     {
+      title: 'Date',
+      dataIndex: 'lastScannedTimeStamp',
+      key: 'lastScannedTimeStamp',
+      render: (text, record) => {
+        if (record.lastScannedTimeStamp === undefined) {
+          return <span>{convertDate(record?.updatedAt).split('-')[0]}</span>;
+        }
+        return <span>{convertDate(text).split('-')[0]}</span>;
+      },
+    },
+    {
+      title: 'Site Coordinates',
+      dataIndex: 'ncrSiteId',
+      key: 'ncrSiteId',
+      render: (_text, record) => {
+        if (record.site.geotag) {
+          return record.site.geotag[0]?.concat(', ', record.site.geotag[1]);
+        }
+        return 'no data';
+      },
+    },
+    {
+      title: 'Site Address',
+      dataIndex: 'addressLine1',
+      key: 'addressLine1',
+      render: (_text, record) => {
+        return `${record.site.addressLine1} ${
+          record.site.addressLine2 || ''
+        }, ${record.site.city || ''}, ${record.site.state || ''} ${
+          record.site.postalCode || ''
+        }`;
+      },
+    },
+    {
+      title: 'NCR Site ID',
+      dataIndex: 'ncrSiteId',
+      key: 'ncrSiteId',
+      render: (_text, record) => {
+        return record.site.ncrSiteId;
+      },
+    },
+    {
       title: 'Location Status',
       dataIndex: 'siteStatus',
       key: 'siteStatus',
@@ -102,12 +144,76 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         return <Tag color={color}>{displayText}</Tag>;
       },
     },
+  ];
+
+  const columnsHistory: ColumnsType<any> = [
+    {
+      title: 'Date',
+      dataIndex: 'lastScannedTimeStamp',
+      key: 'lastScannedTimeStamp',
+      render: (_text, record) => {
+        if (record.hasOwnProperty('isPreviousSite')) {
+          if (record.isPreviousSite.lastScannedTimeStamp === undefined) {
+            return (
+              <span>
+                {convertDate(record?.isPreviousSite.updatedAt).split('-')[0]}
+              </span>
+            );
+          }
+          return (
+            <span>
+              {
+                convertDate(record.isPreviousSite.lastScannedTimeStamp).split(
+                  '-'
+                )[0]
+              }
+            </span>
+          );
+        }
+        if (record.lastScannedTimeStamp === undefined) {
+          return <span>{convertDate(record?.updatedAt).split('-')[0]}</span>;
+        }
+        return (
+          <span>{convertDate(record.lastScannedTimeStamp).split('-')[0]}</span>
+        );
+      },
+    },
+    {
+      title: 'Geotag Coordinates',
+      dataIndex: 'postalCode',
+      key: 'postalCode',
+      render: (_text, record) => {
+        if (record.hasOwnProperty('isPreviousSite')) {
+          if (record.isPreviousSite.geotag) {
+            return record.isPreviousSite.geotag[0].concat(
+              ', ',
+              record.isPreviousSite.geotag[1]
+            );
+          }
+        }
+        if (record.site.geotag) {
+          return record.site.geotag[0].concat(', ', record.site.geotag[1]);
+        }
+        return 'No Site Coordinates';
+      },
+    },
     {
       title: 'Site Address',
       dataIndex: 'addressLine1',
       key: 'addressLine1',
       render: (_text, record) => {
-        return record.site.addressLine1;
+        if (record.hasOwnProperty('isPreviousSite')) {
+          return `${record.isPreviousSite.addressLine1} ${
+            record.isPreviousSite.addressLine2 || ''
+          }, ${record.isPreviousSite.city || ''}, ${
+            record.isPreviousSite.state || ''
+          } ${record.isPreviousSite.postalCode || ''}`;
+        }
+        return `${record.site.addressLine1} ${
+          record.site.addressLine2 || ''
+        }, ${record.site.city || ''}, ${record.site.state || ''} ${
+          record.site.postalCode || ''
+        }`;
       },
     },
     {
@@ -115,34 +221,12 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
       render: (_text, record) => {
+        if (record.hasOwnProperty('isPreviousSite')) {
+          return record.isPreviousSite.ncrSiteId;
+        }
         return record.site.ncrSiteId;
       },
     },
-    {
-      title: 'Site Coordinates',
-      dataIndex: 'ncrSiteId',
-      key: 'ncrSiteId',
-      render: (_text, record) => {
-        if (record.site.geotag) {
-          return record.site.geotag[0]?.concat(', ', record.site.geotag[1]);
-        }
-        return 'no data';
-      },
-    },
-    {
-      title: 'Scan / Update Date',
-      dataIndex: 'lastScannedTimeStamp',
-      key: 'lastScannedTimeStamp',
-      render: (text, record) => {
-        if (record.lastScannedTimeStamp === undefined) {
-          return <span>Updated At: {convertDate(record?.updatedAt)}</span>;
-        }
-        return <span>Scan Date: {text}</span>;
-      },
-    },
-  ];
-
-  const columnsHistory: ColumnsType<any> = [
     {
       title: 'Location Status',
       dataIndex: 'siteStatus',
@@ -190,74 +274,13 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         return <Tag color={color}>{displayText}</Tag>;
       },
     },
-    {
-      title: 'Site Address',
-      dataIndex: 'addressLine1',
-      key: 'addressLine1',
-      render: (_text, record) => {
-        if (record.hasOwnProperty('isPreviousSite')) {
-          return record.isPreviousSite.addressLine1;
-        }
-        return record.site.addressLine1;
-      },
-    },
-    {
-      title: 'NCR Site ID',
-      dataIndex: 'ncrSiteId',
-      key: 'ncrSiteId',
-      render: (_text, record) => {
-        if (record.hasOwnProperty('isPreviousSite')) {
-          return record.isPreviousSite.ncrSiteId;
-        }
-        return record.site.ncrSiteId;
-      },
-    },
-    {
-      title: 'Site Coordinates',
-      dataIndex: 'postalCode',
-      key: 'postalCode',
-      render: (_text, record) => {
-        if (record.hasOwnProperty('isPreviousSite')) {
-          if (record.isPreviousSite.geotag) {
-            return record.isPreviousSite.geotag[0].concat(
-              ', ',
-              record.isPreviousSite.geotag[1]
-            );
-          }
-        }
-        if (record.site.geotag) {
-          return record.site.geotag[0].concat(', ', record.site.geotag[1]);
-        }
-        return 'No Site Coordinates';
-      },
-    },
-    {
-      title: 'Scan / Update Date',
-      dataIndex: 'lastScannedTimeStamp',
-      key: 'lastScannedTimeStamp',
-      render: (_text, record) => {
-        if (record.hasOwnProperty('isPreviousSite')) {
-          if (record.lastScannedTimeStamp === undefined) {
-            return (
-              <span>
-                Updated At: {convertDate(record.isPreviousSite.updatedAt)}
-              </span>
-            );
-          }
-          return <span>Scan Date: {record.lastScannedTimeStamp}</span>;
-        }
-        if (record.lastScannedTimeStamp === undefined) {
-          return <span>Updated At: {convertDate(record.updatedAt)}</span>;
-        }
-        return <span>Scan Date: {record.lastScannedTimeStamp}</span>;
-      },
-    },
   ];
 
   return (
     <Row>
       <Col span={24}>
-        <Card title="Current Location">
+        <div title="Current Site" className="p-4">
+          <h4 className="font-semibold my-2">Current Site</h4>
           <Table
             columns={columnParams || columns}
             rowKey={(record) => record.id}
@@ -268,10 +291,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
               emptyText: <Empty description="No location data" />,
             }}
           />
-        </Card>
-      </Col>
-      <Col span={24}>
-        <Card title="Location History" style={{ marginTop: '20px' }}>
+        </div>
+        <div title="Geotag History" className=" p-4">
+          <h4 className="font-semibold my-2">Geotag History</h4>
           <Table
             columns={columnsHistory}
             rowKey={(record) => record?.id}
@@ -284,7 +306,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
               ),
             }}
           />
-        </Card>
+        </div>
       </Col>
     </Row>
   );

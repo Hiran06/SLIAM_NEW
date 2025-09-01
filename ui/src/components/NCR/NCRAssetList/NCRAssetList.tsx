@@ -898,7 +898,7 @@ const NCRAssetList = () => {
       >
         <div className="mt-4 ml-1 mb-20">
           <Alert
-            message="Site Name for all assets with the same Site Id will be updated if you confirm this action service-tag-alert"
+            message="Site Name for all assets with the same Site Id will be updated if you confirm this action"
             type="info"
             showIcon
             banner
