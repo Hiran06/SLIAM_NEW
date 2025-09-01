@@ -117,7 +117,6 @@ const NCRAssetList = () => {
     data: serviceTagValidation,
     refetch: serviceTagValidationRefetch,
     isFetching: serviceTagValidateFetch,
-    isError: serviceTagValidateError,
   } = useValidateServiceTag(
     serviceTagUpdate?.assetId || '',
     serviceTagUpdate?.serviceTag || ''
@@ -127,7 +126,6 @@ const NCRAssetList = () => {
     data: siteNameValidation,
     refetch: siteNameValidationRefetch,
     isFetching: siteNameValidateFetch,
-    isError: siteNameValidateError,
   } = useValidateSiteName(
     siteNameUpdate?.assetId || '',
     siteNameUpdate?.siteName || ''
@@ -814,6 +812,10 @@ const NCRAssetList = () => {
             ? handleUpdateServiceTag()
             : handleOkServiceTag()
         }
+        confirmLoading={
+          serviceTagValidateFetch ||
+          updateServiceTagMutation.status === 'pending'
+        }
         okText={canUpdateServiceTag() ? 'Confirm Update' : 'Proceed'}
         onCancel={() => handleCancelServiceTag()}
         closeIcon={<CloseCircleOutlined className="text-ncr-brand-dark-teal" />}
@@ -888,6 +890,9 @@ const NCRAssetList = () => {
         open={siteNameUpdate !== null}
         onOk={() =>
           canUpdateSiteName() ? handleUpdateSiteName() : handleOkSiteName()
+        }
+        confirmLoading={
+          siteNameValidateFetch || updateSiteNameMutation.status === 'pending'
         }
         okText={canUpdateSiteName() ? 'Confirm Update' : 'Proceed'}
         onCancel={() => handleCancelSiteName()}
