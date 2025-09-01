@@ -137,6 +137,11 @@ const NCRAssetList = () => {
 
   const updateSiteNameMutation = useUpdateSiteName();
 
+  const tableRefresh = () => {
+    setPage(0);
+    setPageSize(10);
+  };
+
   const resetServiceTag = () => {
     setServiceTagUpdate(null);
     setUpdateServiceTagPayload(null);
@@ -162,11 +167,6 @@ const NCRAssetList = () => {
         'site-name-status-count',
       ],
     });
-  };
-
-  const tableRefresh = () => {
-    setPage(0);
-    setPageSize(10);
   };
 
   const handlePageChange = (pagination: any) => {
@@ -288,7 +288,7 @@ const NCRAssetList = () => {
   };
 
   const handleServiceTagValueNoteChange = (value: string) => {
-    if (setUpdateServiceTagPayload) {
+    if (updateServiceTagPayload) {
       setUpdateServiceTagPayload((prev) => {
         if (prev === null) return prev;
         return {
@@ -322,6 +322,8 @@ const NCRAssetList = () => {
       );
       handleClearAll();
       resetServiceTag();
+      tableRefresh();
+      refetch(); // to reflect the updated site name in the table
     } else {
       openNotificationWithIcon(
         'error',
@@ -391,7 +393,7 @@ const NCRAssetList = () => {
     }
   };
   const handleSiteNameValueNoteChange = (value: string) => {
-    if (setUpdateSiteNamePayload) {
+    if (updateSiteNamePayload) {
       setUpdateSiteNamePayload((prev) => {
         if (prev === null) return prev;
         return {
@@ -425,6 +427,8 @@ const NCRAssetList = () => {
       );
       handleClearAll();
       resetSiteName();
+      tableRefresh();
+      refetch(); // to reflect the updated site name in the table
     } else {
       openNotificationWithIcon(
         'error',
@@ -901,9 +905,9 @@ const NCRAssetList = () => {
             className="my-8 text-ncr-brand-dark-teal site-name-alert"
           />
           <Form.Item style={{ margin: '-5px' }}>
-            <label htmlFor="service-tag">Site Name</label>
+            <label htmlFor="site-name">Site Name</label>
             <Input
-              id="service-tag"
+              id="site-name"
               defaultValue={siteNameUpdate?.siteName}
               autoFocus
               className="mt-3 w-full"

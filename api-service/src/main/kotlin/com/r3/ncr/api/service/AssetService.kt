@@ -867,7 +867,7 @@ open class AssetServiceImpl(
                 responseMessageList.add("${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-hh:mm:ss"))}, please confirm if you want to override the changes?")
             } else {
                 logger.debug("No existing update request found for siteId: ${asset.site?.id}")
-                responseMessageList.add("Service Tag value validated successfully")
+                responseMessageList.add("Site Name value validated successfully")
             }
             val numberOfAssetsAffected = assetRepository.findBySiteId(asset?.site?.id).count()
             if(numberOfAssetsAffected == 1)
