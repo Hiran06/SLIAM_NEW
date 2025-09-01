@@ -91,9 +91,10 @@ open class CustomerSiteDataBulkImporter(
                                         executionStatus = ExecutionStatus.SUCCESS
                                         executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
                                     }else{
-                                        val changes = getChanges(site, siteRecord, customer, customerRecord)
+                                        //val oldCustomer = site.customer
+                                        val changes = getChanges(site, siteRecord, site.customer, customerRecord)
                                         if(changes.first) {
-                                            siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord))
+                                            siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord, customer))
                                             executionStatus = ExecutionStatus.SUCCESS
                                             executionSummary = "Record Updated, ${changes.second} Timestamp: ${LocalDateTime.now()}"
                                         }else{
@@ -134,6 +135,7 @@ open class CustomerSiteDataBulkImporter(
                 }
             }
         }
+        customerMap.clear()
 
         return ImportExecutionResponse(
             FileUploadStatus.Completed,
@@ -162,30 +164,30 @@ open class CustomerSiteDataBulkImporter(
 
     private fun getChanges(
         site: Site, siteRecord: SiteRecord,
-        customer: Customer, customerRecord: CustomerRecord
+        customer: Customer?, customerRecord: CustomerRecord
     ): Pair<Boolean, String>{
         var isUpdate = false
         val changes = StringBuilder("Line has been updated. ")
 
         // Customer
-        if(customerRecord.customerNbr != customer.customerNbr){
+        if(customerRecord.customerNbr != customer?.customerNbr){
             isUpdate = true
-            changes.append("[MCN]: ${customer.customerNbr} -> ${customerRecord.customerNbr} ")
+            changes.append("[MCN]: ${customer?.customerNbr} -> ${customerRecord.customerNbr} ")
         }
 
-        if(customerRecord.customerName != customer.customerName){
+        if(customerRecord.customerName != customer?.customerName){
             isUpdate = true
-            changes.append("[Customer Name]: ${customer.customerNbr} -> ${customerRecord.customerNbr} ")
+            changes.append("[Customer Name]: ${customer?.customerNbr} -> ${customerRecord.customerNbr} ")
         }
 
-        if(customerRecord.operatingUnit != customer.operatingUnit){
+        if(customerRecord.operatingUnit != customer?.operatingUnit){
             isUpdate = true
-            changes.append("[Operating Unit]: ${customer.operatingUnit} -> ${customerRecord.operatingUnit} ")
+            changes.append("[Operating Unit]: ${customer?.operatingUnit} -> ${customerRecord.operatingUnit} ")
         }
 
-        if(customerRecord.accountName != customer.accountName){
+        if(customerRecord.accountName != customer?.accountName){
             isUpdate = true
-            changes.append("[Account Name]: ${customer.accountName} -> ${customerRecord.accountName} ")
+            changes.append("[Account Name]: ${customer?.accountName} -> ${customerRecord.accountName} ")
         }
 
         // Site
@@ -228,7 +230,7 @@ open class CustomerSiteDataBulkImporter(
             isUpdate = true
             changes.append("[Account Site Status Code]: ${site.accountSiteStatusCode} -> ${siteRecord.accountSiteStatusCode} ")
         }
-        
+
         return Pair(isUpdate, changes.toString())
     }
 
@@ -238,19 +240,20 @@ open class CustomerSiteDataBulkImporter(
         modifiedBy: String
     ){
         // Avoid DB Calls for duplicate customers
-        if(!customerMap.containsKey(customerRecord.customerNbr)){
-            if (validateRecord(customerRecord)) {
-                val customer = customerRepository.findByCustomerNbr(customerRecord.customerNbr!!)
+        if(customerMap.containsKey(customerRecord.customerNbr)
+            && customerMap[customerRecord.customerNbr]!!.equals(customerRecord)) return
 
-                if (customer != null) {
-                    val savedCustomer = customerRepository.save(
-                        customer.toUpdatedModel(modifiedBy, customerRecord)
-                    )
-                    customerMap[customerRecord.customerNbr] = savedCustomer
-                } else {
-                    val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
-                    customerMap[customerRecord.customerNbr] = savedCustomer
-                }
+        if (!validateRecord(customerRecord)) {
+            val customer = customerRepository.findByCustomerNbr(customerRecord.customerNbr!!)
+
+            if (customer != null) {
+                val savedCustomer = customerRepository.save(
+                    customer.toUpdatedModel(modifiedBy, customerRecord)
+                )
+                customerMap[customerRecord.customerNbr] = savedCustomer
+            } else {
+                val savedCustomer = customerRepository.save(customerRecord.toModel(modifiedBy))
+                customerMap[customerRecord.customerNbr] = savedCustomer
             }
         }
     }

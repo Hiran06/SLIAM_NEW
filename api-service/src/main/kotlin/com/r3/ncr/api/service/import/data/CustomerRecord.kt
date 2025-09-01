@@ -33,7 +33,6 @@ data class CustomerRecord(
         if (customerName != other.customerName) return false
         if (customerNbr != other.customerNbr) return false
         if (accountName != other.accountName) return false
-        if (ncrIndustry != other.ncrIndustry) return false
         return operatingUnit == other.operatingUnit
     }
 
@@ -42,7 +41,6 @@ data class CustomerRecord(
         result = 31 * result + (customerNbr?.hashCode() ?: 0)
         result = 31 * result + (operatingUnit?.hashCode() ?: 0)
         result = 31 * result + (accountName?.hashCode() ?: 0)
-        result = 31 * result + (ncrIndustry?.hashCode() ?: 0)
         return result
     }
 }

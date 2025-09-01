@@ -65,7 +65,7 @@ fun SiteRecord.toModel(modifiedBy: String, customer: Customer?) = Site(
     isdeleted = false
 )
 
-fun Site.toUpdatedModel(modifiedBy: String, siteRecord: SiteRecord) = Site(
+fun Site.toUpdatedModel(modifiedBy: String, siteRecord: SiteRecord, customer: Customer?) = Site(
     id = id,
     ncrSiteId = siteRecord.siteNbr!!,
     customer = customer,
