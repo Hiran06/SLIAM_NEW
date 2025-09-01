@@ -386,7 +386,7 @@ const TabSiteName = () => {
       ),
     },
     {
-      title: 'Actions',
+      title: 'Note',
       key: 'actions',
       render: (_, record: ControlPanelSiteName) => (
         <div className="flex flex-col">

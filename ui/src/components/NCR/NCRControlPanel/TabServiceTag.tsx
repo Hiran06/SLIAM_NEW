@@ -402,7 +402,7 @@ const TabServiceTag = () => {
       ),
     },
     {
-      title: 'Actions',
+      title: 'Note',
       key: 'actions',
       render: (_, record: ControlPanelServiceTagType) => (
         <div className="flex flex-col">
