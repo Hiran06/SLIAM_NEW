@@ -53,7 +53,7 @@ val siteNameUpdateCSVColumns = listOf(
     CSVColumn("Current Site Name") { "${it.oldSiteName}" },
     CSVColumn("Requested Site Name") { "${it.newSiteName}" },
     CSVColumn("Requested Date") { "${it.updateRequestTimestamp}" },
-    CSVColumn("Requestor") { "${it.updateRequestedBy}" },
+    CSVColumn("Requester") { "${it.updateRequestedBy}" },
     CSVColumn("Completed Date") { "${it.updateCompleteTimestamp}" },
     CSVColumn("Status") { "${it.status}" }
 )

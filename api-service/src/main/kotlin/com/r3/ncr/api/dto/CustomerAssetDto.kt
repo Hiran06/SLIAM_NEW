@@ -54,5 +54,5 @@ val customerAssetCSVColumns = listOf(
     CSVColumn("Customer Number") { "${it.customerNbr}" },
     CSVColumn("PID/Model") { "${it.productId}" },
     CSVColumn("Install Date") { "${it.installedTs}" },
-    CSVColumn("Entitlement (T/F)") { if(it.entitlement) "T" else "F" },
+    CSVColumn("Entitlement (T/F)") { if(it.entitlement) "True" else "False" },
 )

@@ -195,12 +195,12 @@ const TabSiteName = () => {
         <div
           role="button"
           tabIndex={0}
-          onClick={() => handleSort('addressLine1')}
+          onClick={() => handleSort('address')}
         >
           <TableCustomSorter
             title="Address, City, State"
             sortOrder={sortOrder}
-            column="addressLine1"
+            column="address"
             sortBy={sortBy}
           />
         </div>
@@ -250,12 +250,12 @@ const TabSiteName = () => {
         <div
           role="button"
           tabIndex={0}
-          onClick={() => handleSort('oldSiteName')}
+          onClick={() => handleSort('newSiteName')}
         >
           <TableCustomSorter
             title="Requested Site Name"
             sortOrder={sortOrder}
-            column="oldSiteName"
+            column="newSiteName"
             sortBy={sortBy}
           />
         </div>

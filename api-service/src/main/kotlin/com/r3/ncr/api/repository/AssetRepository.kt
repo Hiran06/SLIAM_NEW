@@ -180,7 +180,7 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
 
     fun findByCustomerId(customerNbr: String): List<Asset>
 
-    @Query(value = """SELECT DISTINCT(a.ID) from Assets a JOIN Services s on a.ID = s.ASSET_ID""",
+    @Query(value = """SELECT a.ID from Assets a where exists (select 1 from Services s where a.ID = s.ASSET_ID)""",
         nativeQuery = true)
     fun findAssetsWithEntitlements() : List<String>
 

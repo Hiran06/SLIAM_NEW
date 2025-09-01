@@ -15,24 +15,26 @@ import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.model.ServiceTagUpdates
 import com.r3.ncr.api.model.SiteNameUpdates
-import com.r3.ncr.api.model.enum.SortOrder
 import com.r3.ncr.api.service.AssetAuditService
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.ContractService
 import com.r3.ncr.api.service.UserInfoService
+import jakarta.servlet.http.HttpServletResponse
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import org.springframework.core.io.ByteArrayResource
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
-import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.web.bind.annotation.*
+import java.io.BufferedWriter
+import java.io.OutputStreamWriter
+import java.time.Duration
+import java.time.LocalDateTime
 
 @RestController
 @RequestMapping("/assets")
@@ -202,6 +204,7 @@ class AssetController(
     ): ResponseEntity<Any?> {
         logger.info("Getting customer asset list")
         return try {
+            val startTimeStamp = LocalDateTime.now()
             val loggedInUserDetails = getLoggedInUserDetails()
             paramMap["customerNbr"] =
                 if (loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
@@ -233,6 +236,9 @@ class AssetController(
                 headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerAssetPage.totalElements.toString())
                 headers.add(HEADER_PAGINATION_PAGE_COUNT, customerAssetPage.totalPages.toString())
 
+                val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+                logger.info("Total time taken $totalTimeTaken)")
+
                 ResponseEntity(customerAssetPage.content.map {
                     it.toCustomerAssetDto(
                         serviceTagUpdates,
@@ -250,43 +256,34 @@ class AssetController(
         }
     }
 
-    private fun getSortObjectForCustomerAssetList(sortBy: String, sortOrder: String): Sort {
-        val siteTableColumns = arrayOf("address", "city", "state", "siteName", "ncrSiteId")
-        val customerTableColumns = arrayOf("customerNbr")
-        val sortByCol = if (siteTableColumns.contains(sortBy)) {
-            if (sortBy == "address")  "site.addressLine1"
-            else if(sortBy == "siteName") "site.name"
-            else "site.$sortBy"
-        } else if (customerTableColumns.contains(sortBy))
-            "customer.$sortBy"
-        else
-            sortBy
-        return if (sortOrder == SortOrder.ASCENDING.value) {
-            Sort.by(sortByCol).ascending()
-        } else {
-            Sort.by(sortByCol).descending()
-        }
-    }
-
     @GetMapping("/export")
     fun exportCustomerAssetList(
         @RequestParam paramMap: MutableMap<String, String>,
         @RequestParam(defaultValue = "serialNbr") sortBy: String,
-        @RequestParam(defaultValue = "asc") sortOrder: String
+        @RequestParam(defaultValue = "asc") sortOrder: String,
+        response: HttpServletResponse
     ): ResponseEntity<Any?> {
         logger.info("exporting customer asset list to csv")
         return try {
+            val startTimeStamp = LocalDateTime.now()
             val loggedInUserDetails = getLoggedInUserDetails()
-            paramMap["customerNbr"] = if(loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
+            paramMap["customerNbr"] =
+                if (loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
             paramMap["sortBy"] = sortBy
             paramMap["sortOrder"] = sortOrder
-            val cMapExport =
-                    assetService.exportCustomerAssets(paramMap, getSortObjectForCustomerAssetList(sortBy, sortOrder))
-                val resource = ByteArrayResource(cMapExport.toByteArray())
-                ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=CustomerAssetList.csv")
-                    .contentType(MediaType.parseMediaType("application/csv"))
-                    .body(resource)
+
+            response.contentType = "text/csv"
+            response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=CustomerAssetList.csv")
+            BufferedWriter(OutputStreamWriter(response.outputStream)).use { writer ->
+                assetService.exportCustomerAssets(
+                    paramMap,
+                    writer
+                )
+                writer.flush()
+            }
+            val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+            logger.info("Total time taken $totalTimeTaken")
+            ResponseEntity.ok().build()
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             ResponseEntity(
@@ -407,17 +404,19 @@ class AssetController(
     fun exportServiceTagUpdatesForControlPanel(
         @RequestParam paramMap: MutableMap<String, String>,
         @RequestParam(defaultValue = "updateRequestTimestamp") sortBy: String,
-        @RequestParam(defaultValue = "asc") sortOrder: String
+        @RequestParam(defaultValue = "asc") sortOrder: String,
+        response: HttpServletResponse
     ): ResponseEntity<Any?> {
         logger.info("exporting service tag updates list to csv")
         return try {
-            val cMapExport =
-                assetService.exportServiceTagUpdatesList(paramMap, getSortObjectForServiceTagUpdates(sortBy, sortOrder))
-            val resource = ByteArrayResource(cMapExport.toByteArray())
-            ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=ServiceTagUpdates.csv")
-                .contentType(MediaType.parseMediaType("application/csv"))
-                .body(resource)
+            response.contentType = "text/csv"
+            response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=ServiceTagUpdates.csv")
+            BufferedWriter(OutputStreamWriter(response.outputStream)).use { writer ->
+                assetService.exportServiceTagUpdatesList(paramMap, writer)
+                writer.flush()
+            }
+
+            ResponseEntity.ok().build()
 
         } catch (e: Exception) {
             logger.error(e.formatMessage())
@@ -427,22 +426,6 @@ class AssetController(
                 ), HttpStatus.BAD_REQUEST
             )
         }
-    }
-
-    private fun getSortObjectForServiceTagUpdates(sortBy: String, sortOrder: String): Sort {
-            val assetTableColumns = arrayOf("productId", "serialNumber")
-            val customerTableColumns = arrayOf("customerNbr", "customerName")
-            val sortByCol = if (assetTableColumns.contains(sortBy)) {
-                "asset.$sortBy"
-            } else if (customerTableColumns.contains(sortBy))
-                "customer.$sortBy"
-            else
-                sortBy
-            return if (sortOrder == SortOrder.ASCENDING.value) {
-                Sort.by(sortByCol).ascending()
-            } else {
-                Sort.by(sortByCol).descending()
-            }
     }
 
     @GetMapping("/siteName/validate")
@@ -532,18 +515,18 @@ class AssetController(
     fun exportSiteNameUpdatesForControlPanel(
         @RequestParam paramMap: MutableMap<String, String>,
         @RequestParam(defaultValue = "updateRequestTimestamp") sortBy: String,
-        @RequestParam(defaultValue = "asc") sortOrder: String
+        @RequestParam(defaultValue = "asc") sortOrder: String,
+        response: HttpServletResponse
     ): ResponseEntity<Any?> {
         logger.info("exporting site name updates list to csv")
         return try {
-            val cMapExport =
-                assetService.exportSiteNameUpdatesList(paramMap, getSortObjectForSiteNameUpdates(sortBy, sortOrder))
-            val resource = ByteArrayResource(cMapExport.toByteArray())
-            ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=SiteNameUpdates.csv")
-                .contentType(MediaType.parseMediaType("application/csv"))
-                .body(resource)
-
+            response.contentType = "text/csv"
+            response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=SiteNameUpdates.csv")
+            BufferedWriter(OutputStreamWriter(response.outputStream)).use { writer ->
+                assetService.exportSiteNameUpdatesList(paramMap, writer)
+                writer.flush()
+            }
+            ResponseEntity.ok().build()
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             ResponseEntity(
@@ -551,22 +534,6 @@ class AssetController(
                     ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
-        }
-    }
-
-    private fun getSortObjectForSiteNameUpdates(sortBy: String, sortOrder: String): Sort {
-        val customerTableColumns = arrayOf("customerNbr", "customerName")
-        val siteTableColumns = arrayOf("address", "city", "state", "ncrSiteId")
-        val sortByCol = if (siteTableColumns.contains(sortBy)) {
-            "site.$sortBy"
-        } else if (customerTableColumns.contains(sortBy))
-            "customer.$sortBy"
-        else
-            sortBy
-        return if (sortOrder == SortOrder.ASCENDING.value) {
-            Sort.by(sortByCol).ascending()
-        } else {
-            Sort.by(sortByCol).descending()
         }
     }
 

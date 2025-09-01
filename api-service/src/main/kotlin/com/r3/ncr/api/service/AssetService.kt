@@ -21,6 +21,7 @@ import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.util.Parties
+import jakarta.transaction.Transactional
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
 import net.corda.core.node.services.Vault
@@ -32,7 +33,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
 import org.springframework.data.domain.Pageable
-import org.springframework.data.domain.Sort
+import java.io.BufferedWriter
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -63,7 +64,7 @@ interface AssetService {
 
     fun listCustomerAssets(paramMap: MutableMap<String, String>, pageable: Pageable): Page<Asset>
 
-    fun exportCustomerAssets(paramMap: MutableMap<String, String>, sort: Sort): String
+    fun exportCustomerAssets(paramMap: MutableMap<String, String>, writer: BufferedWriter)
 
     fun validateServiceTagUpdateRequest(assetId: String, customerNbr: String?, updatedServiceTag: String): ServiceTagValidateResponseDto
 
@@ -77,7 +78,7 @@ interface AssetService {
 
     fun listServiceTagUpdates(paramMap: MutableMap<String, String>, pageable: Pageable): Page<ServiceTagUpdates>
 
-    fun exportServiceTagUpdatesList(paramMap: MutableMap<String, String>, sort: Sort): String
+    fun exportServiceTagUpdatesList(paramMap: MutableMap<String, String>, writer: BufferedWriter)
 
 
     fun validateSiteNameUpdateRequest(assetId: String, updatedSiteName: String): SiteNameValidateResponseDto
@@ -88,7 +89,10 @@ interface AssetService {
 
     fun listSiteNameUpdates(paramMap: MutableMap<String, String>, pageable: Pageable): Page<SiteNameUpdates>
 
-    fun exportSiteNameUpdatesList(paramMap: MutableMap<String, String>, sortObjectForSiteNameUpdates: Sort): String
+    fun exportSiteNameUpdatesList(
+        paramMap: MutableMap<String, String>,
+        writer: BufferedWriter
+    )
 
     fun findStatusCountsForControlPanel(updateType: String): Map<String, Long>
 
@@ -650,16 +654,23 @@ open class AssetServiceImpl(
         return assetIds
     }
 
+    @Transactional
     override fun exportCustomerAssets(
         paramMap: MutableMap<String, String>,
-        sort: Sort
-    ): String {
+        writer: BufferedWriter
+    ) {
+        val startTimeStamp = LocalDateTime.now()
+
         val assetIdList = findAssetIdsForFilters(paramMap)
         val mapList = if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement")  || paramMap.contains("hasServiceTag"))) {
             emptyList()
         } else {
-            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), sort)
+            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList))
         }
+
+        val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+        logger.info("Total time taken $totalTimeTaken)")
+
         val serviceTagUpdates = findServiceTagUpdatesForAssets(
             mapList.mapNotNull { it.id },
             ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
@@ -667,9 +678,9 @@ open class AssetServiceImpl(
 
         val siteNameUpdates = findSiteNameUpdatesForAssets(mapList.mapNotNull { it.id }, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
 
-        return CSVBuilder.convertToCSV(
-            mapList.map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) },
-            customerAssetCSVColumns
+        CSVBuilder.convertToCSV(
+            mapList.iterator().asSequence().map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) },
+            customerAssetCSVColumns, writer
         )
     }
 
@@ -838,14 +849,17 @@ open class AssetServiceImpl(
         return serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap), pageable)
     }
 
+    @Transactional
     override fun exportServiceTagUpdatesList(
         paramMap: MutableMap<String, String>,
-        sort: Sort
-    ) : String {
-        val mapList =  serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap), sort)
-        return CSVBuilder.convertToCSV(
-            mapList.map { it.toServiceTagUpdateDto() },
-            serviceTagUpdateCSVColumns
+        writer: BufferedWriter
+    ) {
+        val mapList =  serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap))
+
+        CSVBuilder.convertToCSV(
+            mapList.iterator().asSequence().map { it.toServiceTagUpdateDto() },
+            serviceTagUpdateCSVColumns,
+            writer
         )
     }
 
@@ -932,14 +946,17 @@ open class AssetServiceImpl(
         return siteNameUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildSiteNameUpdatesSpecification(paramMap), pageable)
     }
 
+    @Transactional
     override fun exportSiteNameUpdatesList(
         paramMap: MutableMap<String, String>,
-        sortObjectForSiteNameUpdates: Sort
-    ): String {
-        val mapList =  siteNameUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildSiteNameUpdatesSpecification(paramMap), sortObjectForSiteNameUpdates)
-        return CSVBuilder.convertToCSV(
-            mapList.map { it.toSiteNameUpdatesDto() },
-            siteNameUpdateCSVColumns
+        writer: BufferedWriter
+    ) {
+        val mapList =  siteNameUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildSiteNameUpdatesSpecification(paramMap))
+
+        CSVBuilder.convertToCSV(
+            mapList.iterator().asSequence().map { it.toSiteNameUpdatesDto() },
+            siteNameUpdateCSVColumns,
+            writer
         )
     }
 
@@ -1372,37 +1389,23 @@ class StubAssetService(
         }
     }
 
+    @Transactional
     override fun exportCustomerAssets(
         paramMap: MutableMap<String, String>,
-        sort: Sort
-    ): String {
-        var assetIdListWithServiceTagUpdates = emptyList<String?>()
-        var assetIdsWithSiteNameUpdates = emptyList<String?>()
-        if (paramMap["serviceTag"] != null) {
-            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(
-                paramMap["serviceTag"]
-            )
-        }
-        if (paramMap["siteName"] != null) {
-            assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
-        }
+        writer: BufferedWriter
+    ) {
+        val startTimeStamp = LocalDateTime.now()
 
-        var assetIdsWithEntitlementFilter= emptyList<String>()
-        if(paramMap["entitlement"] != null) {
-            val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
-            assetIdsWithEntitlementFilter = if(hasEntitlement == true) {
-                assetRepository.findAssetsWithEntitlements()
-            } else {
-                assetRepository.findAssetsWithNoEntitlements()
-            }
-        }
-
-        val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates, assetIdsWithEntitlementFilter))
-        val mapList = if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement"))) {
+        val assetIdList = findAssetIdsForFilters(paramMap)
+        val mapList = if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement")  || paramMap.contains("hasServiceTag"))) {
             emptyList()
         } else {
-            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), sort)
+            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList))
         }
+
+        val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
+        logger.info("Total time taken $totalTimeTaken)")
+
         val serviceTagUpdates = findServiceTagUpdatesForAssets(
             mapList.mapNotNull { it.id },
             ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
@@ -1410,11 +1413,46 @@ class StubAssetService(
 
         val siteNameUpdates = findSiteNameUpdatesForAssets(mapList.mapNotNull { it.id }, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
 
-        return CSVBuilder.convertToCSV(
-            mapList.map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) },
-            customerAssetCSVColumns
+        CSVBuilder.convertToCSV(
+            mapList.iterator().asSequence().map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) },
+            customerAssetCSVColumns, writer
         )
     }
+
+    private fun findAssetIdsForFilters(paramMap: MutableMap<String, String>): List<String?>{
+        val assetIds = mutableListOf<List<String?>>()
+        paramMap["serviceTag"]?.let {
+            val assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"])
+            if(assetIdListWithServiceTagUpdates.isEmpty()) return emptyList()
+            assetIds.add(assetIdListWithServiceTagUpdates)
+        }
+        paramMap["siteName"]?.let {
+            val assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
+            if(assetIdsWithSiteNameUpdates.isEmpty()) return emptyList()
+            assetIds.add(assetIdsWithSiteNameUpdates)
+        }
+        paramMap["entitlement"]?.let {
+            val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
+            val assetIdsWithEntitlementFilter = if(hasEntitlement == true) {
+                assetRepository.findAssetsWithEntitlements()
+            } else {
+                assetRepository.findAssetsWithNoEntitlements()
+            }
+            if(assetIdsWithEntitlementFilter.isEmpty()) return emptyList()
+            assetIds.add(assetIdsWithEntitlementFilter)
+        }
+        paramMap["hasServiceTag"]?.let {
+            var assetIdsWithBlankServiceTag= emptyList<String>()
+            if (paramMap["hasServiceTag"]?.toBooleanVal() == false) {
+                assetIdsWithBlankServiceTag = findAssetIdsForBlankServiceTagButNoUpdate()
+            }
+            if(assetIdsWithBlankServiceTag.isEmpty()) return emptyList()
+            assetIds.add(assetIdsWithBlankServiceTag)
+        }
+        if(assetIds.isEmpty()) return emptyList()
+        return findConditionalIntersection(assetIds)
+    }
+
 
     private fun findAssetIdsForServiceTagFilter(
         serviceTag: String?
@@ -1485,7 +1523,7 @@ class StubAssetService(
                     responseMessageList.add("Service Tag already in use by ${serialNumbers.toSet().joinToString(","){ it }}")
             }
             if(responseMessageList.isEmpty()){
-                AssetServiceImpl.Companion.logger.debug("Updated value $updatedServiceTag does not exist in the system")
+                logger.debug("Updated value $updatedServiceTag does not exist in the system")
                 responseMessageList.add("Service Tag value validated successfully")
             }
 
@@ -1571,14 +1609,17 @@ class StubAssetService(
         return serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap), pageable)
     }
 
+    @Transactional
     override fun exportServiceTagUpdatesList(
         paramMap: MutableMap<String, String>,
-        sort: Sort
-    ) : String {
-        val mapList =  serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap), sort)
-        return CSVBuilder.convertToCSV(
-            mapList.map { it.toServiceTagUpdateDto() },
-            serviceTagUpdateCSVColumns
+        writer: BufferedWriter
+    ) {
+        val mapList =  serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap))
+
+        CSVBuilder.convertToCSV(
+            mapList.iterator().asSequence().map { it.toServiceTagUpdateDto() },
+            serviceTagUpdateCSVColumns,
+            writer
         )
     }
 
@@ -1658,14 +1699,17 @@ class StubAssetService(
         return siteNameUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildSiteNameUpdatesSpecification(paramMap), pageable)
     }
 
+    @Transactional
     override fun exportSiteNameUpdatesList(
         paramMap: MutableMap<String, String>,
-        sortObjectForSiteNameUpdates: Sort
-    ): String {
-        val mapList =  siteNameUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildSiteNameUpdatesSpecification(paramMap), sortObjectForSiteNameUpdates)
-        return CSVBuilder.convertToCSV(
-            mapList.map { it.toSiteNameUpdatesDto() },
-            siteNameUpdateCSVColumns
+        writer: BufferedWriter
+    ) {
+        val mapList =  siteNameUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildSiteNameUpdatesSpecification(paramMap))
+
+        CSVBuilder.convertToCSV(
+            mapList.iterator().asSequence().map { it.toSiteNameUpdatesDto() },
+            siteNameUpdateCSVColumns,
+            writer
         )
     }
 
