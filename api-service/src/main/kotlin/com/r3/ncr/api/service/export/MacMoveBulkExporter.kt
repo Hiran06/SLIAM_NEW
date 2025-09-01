@@ -1,6 +1,8 @@
 package com.r3.ncr.api.service.export
 
 import com.r3.ncr.api.model.Asset
+import com.r3.ncr.api.model.enum.AccountSiteStatus
+import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
@@ -38,13 +40,15 @@ abstract class MacMoveBulkExporter : BaseBulkExporter() {
         "Move Effective Date",
         "Cancel Future Move? *",
         "Results",
-        "Transaction Status"
+        "Transaction Status",
+        "Inactive Site"
     )
 
 }
 
 open class MacMoveBulkExporterImpl(
-    private val ncrRpcConnection: CordaRPCConnection
+    private val ncrRpcConnection: CordaRPCConnection,
+    private val cachingService: CachingService
 ) : MacMoveBulkExporter() {
 
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
@@ -91,7 +95,8 @@ open class MacMoveBulkExporterImpl(
                                     "", // Move Effective Date,
                                     "", // Cancel Future Move? *
                                     "", // Results
-                                    ""  // Transaction Status
+                                    "",  // Transaction Status
+                                    if(isInactiveSite(assetState)) "Y" else "N"
                                 )
                             )
                             if (recordCounter % 50 == 0) {
@@ -111,6 +116,17 @@ open class MacMoveBulkExporterImpl(
         }
         logger.info("MAC Move file processing stats[Total time(ms), recordCounter]: [" + (System.currentTimeMillis() - startTimeStamp) + ", $recordCounter]")
         return macMoveBulkFile
+    }
+
+    private fun isInactiveSite(assetState: AssetState): Boolean {
+        return if(assetState.customerId.isNullOrBlank()){
+            val site = cachingService.getCustomerSiteCache(assetState.customerId!!)?.find {
+                it.siteNbr == assetState.siteId
+            }
+            site == null || site.siteStatusCode == AccountSiteStatus.I
+        }else{
+            false
+        }
     }
 
 }
