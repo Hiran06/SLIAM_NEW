@@ -119,14 +119,12 @@ open class MacMoveBulkExporterImpl(
     }
 
     private fun isInactiveSite(assetState: AssetState): Boolean {
-        return if(assetState.customerId.isNullOrBlank()){
-            val site = cachingService.getCustomerSiteCache(assetState.customerId!!)?.find {
-                it.siteNbr == assetState.siteId
-            }
-            site == null || site.siteStatusCode == AccountSiteStatus.I
-        }else{
-            false
+        if(assetState.customerId.isNullOrBlank()) return  false
+
+        val site = cachingService.getCustomerSiteCache(assetState.customerId!!)?.find {
+            it.siteNbr == assetState.siteId
         }
+        return  site == null || site.siteStatusCode == AccountSiteStatus.I
     }
 
 }

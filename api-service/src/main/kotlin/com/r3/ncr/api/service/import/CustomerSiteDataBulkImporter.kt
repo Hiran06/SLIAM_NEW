@@ -224,6 +224,11 @@ open class CustomerSiteDataBulkImporter(
             changes.append("[Site Longitude]: ${site.longitude} -> ${siteRecord.longitude} ")
         }
 
+        if(siteRecord.accountSiteStatusCode != site.accountSiteStatusCode.toString()){
+            isUpdate = true
+            changes.append("[Account Site Status Code]: ${site.accountSiteStatusCode} -> ${siteRecord.accountSiteStatusCode} ")
+        }
+        
         return Pair(isUpdate, changes.toString())
     }
 
