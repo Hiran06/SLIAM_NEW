@@ -16,7 +16,7 @@ data class AssetBuilder(
 
     val ncr: Party,
     val client: Party,
-    var status: AssetStatus = AssetStatus.PendingApproval,
+    var status: AssetStatus = AssetStatus.Initialized,
     var assetId: UUID = UUID.randomUUID(),
     var itemInstanceNbr: String = "R"+Random().nextInt(),
     val productId: String = "231-4158851",
