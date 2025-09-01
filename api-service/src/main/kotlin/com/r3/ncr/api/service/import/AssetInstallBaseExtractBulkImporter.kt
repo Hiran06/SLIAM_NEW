@@ -146,7 +146,7 @@ class AssetInstallBaseExtractBulkImporter(
                                             isServiceUpdate = false,
                                             isContractUpdate = false
                                         )
-                                        completePendingServiceTagChanges(asset, modifiedBy)
+                                        completePendingServiceTagChanges(assetModel, modifiedBy)
                                     }
                                     //executionStatus = ExecutionStatus.SUCCESS
                                     totalSuccessCount++
