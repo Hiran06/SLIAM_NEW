@@ -534,7 +534,7 @@ const NCRAssetList = () => {
       width: '20%',
       render: (_, record: AssetType) => {
         return record.assetId !== siteNameUpdate?.assetId ? (
-          <div className="flex items-center gap-2 group">
+          <div className="flex items-center justify-between gap-2 w-full">
             <span className="text-sm self-center w-3/4">{record.siteName}</span>
             <Tooltip
               title="Click here to edit Site Name"
@@ -543,9 +543,7 @@ const NCRAssetList = () => {
             >
               <FormOutlined
                 onClick={() => handleSiteNameEdit(record)}
-                className={`self-end text-ncr-brand-dark-teal text-base font-extrabold ${
-                  record.siteName !== '' ? `hidden` : `inline`
-                } group-hover:inline`}
+                className="self-center text-ncr-brand-dark-teal text-base font-extrabold"
               />
             </Tooltip>
           </div>
@@ -604,14 +602,14 @@ const NCRAssetList = () => {
       width: '12%',
       render: (_, record: AssetType) => {
         return record.assetId !== serviceTagUpdate?.assetId ? (
-          <div className="flex items-center gap-2 group">
-            <span className="text-sm self-center">{record.serviceTag}</span>
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span className="text-sm self-center w-3/4">
+              {record.serviceTag}
+            </span>
             <Tooltip title="Click here to edit Service Tag" trigger="hover">
               <FormOutlined
                 onClick={() => handleServiceTageEdit(record)}
-                className={`self-end text-ncr-brand-dark-teal text-base font-extrabold ${
-                  record.serviceTag !== '' ? `hidden` : `inline`
-                } group-hover:inline`}
+                className="self-center text-ncr-brand-dark-teal text-base font-extrabold"
               />
             </Tooltip>
           </div>
