@@ -29,7 +29,7 @@ interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificatio
     @Query(
         """
         select customer.id customerId,
-            (select count(id) from sites where customer_id = customer.id) as siteCount,
+            (select count(id) from sites where customer_id = customer.id and account_site_status_cd != 'I') as siteCount,
             COUNT(DISTINCT asset.id) as assetCount,
             (select count(id) from contracts where customer_id = customer.id) as contractCount,
             COUNT(DISTINCT CASE WHEN asset.auto_moved = true THEN asset.item_instance END) as autoMovedAssetCount,

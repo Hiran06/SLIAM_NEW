@@ -971,7 +971,8 @@ class AssetAuditServiceImpl(
         customer: Customer, scannedLatitude: String, scannedLongitude: String
     ): Site? {
         val customerSiteList = cachingService.getCustomerSiteCache(customer.customerNbr!!)
-        return customerSiteList?.filter { (!it.latitude.isNullOrBlank() && !it.longitude.isNullOrBlank()) || it.siteStatusCode == AccountSiteStatus.I }
+        val filteredSites = customerSiteList?.filter { (!it.latitude.isNullOrBlank() && !it.longitude.isNullOrBlank()) && it.siteStatusCode != AccountSiteStatus.I }
+        return filteredSites
             ?.firstOrNull { siteRecord ->
                 isScanGeotagWithinPrescribedGeotag(
                     siteRecord.latitude!!, siteRecord.longitude!!, scannedLatitude, scannedLongitude
