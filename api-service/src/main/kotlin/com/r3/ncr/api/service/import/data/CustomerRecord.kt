@@ -1,6 +1,7 @@
 package com.r3.ncr.api.service.import.data
 
 import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.CustomerSiteRaw
 import java.time.LocalDateTime
 
 data class CustomerRecord(
@@ -95,4 +96,20 @@ fun Customer.toUpdatedModel(modifiedBy: String, customerRecord: CustomerRecord) 
     operatingUnit = operatingUnit,
     accountName = accountName,
     ncrIndustry = ncrIndustry
+)
+
+fun CustomerRecord.toRawModel(siteNbr: String) = CustomerSiteRaw(
+    id = null,
+    siteNbr = siteNbr,
+    customerNbr = customerNbr,
+    customerName = customerName,
+    operatingUnit = operatingUnit,
+    accountName = accountName,
+)
+
+fun CustomerSiteRaw.toUpdateRawModel(customerRecord: CustomerRecord) = this.copy(
+    customerNbr = customerRecord.customerNbr,
+    customerName = customerRecord.customerName,
+    operatingUnit = customerRecord.operatingUnit,
+    accountName = customerRecord.accountName,
 )

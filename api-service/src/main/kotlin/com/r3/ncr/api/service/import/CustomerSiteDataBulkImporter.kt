@@ -9,16 +9,10 @@ import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.SiteNameUpdates
 import com.r3.ncr.api.model.enum.SiteStatus
-import com.r3.ncr.api.repository.CustomerRepository
-import com.r3.ncr.api.repository.FileUploadLogRepository
-import com.r3.ncr.api.repository.SiteNameUpdatesRepository
-import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.import.CustomerSiteDataBulkImporter.CustomerSiteDataHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
-import com.r3.ncr.api.service.import.data.CustomerRecord
-import com.r3.ncr.api.service.import.data.SiteRecord
-import com.r3.ncr.api.service.import.data.toModel
-import com.r3.ncr.api.service.import.data.toUpdatedModel
+import com.r3.ncr.api.service.import.data.*
 import org.apache.commons.csv.CSVFormat
 import org.apache.commons.csv.CSVParser
 import org.apache.commons.csv.CSVPrinter
@@ -37,7 +31,8 @@ open class CustomerSiteDataBulkImporter(
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val siteRepository: SiteRepository,
     private val customerRepository: CustomerRepository,
-    private val siteNameUpdatesRepository: SiteNameUpdatesRepository
+    private val siteNameUpdatesRepository: SiteNameUpdatesRepository,
+    private val customerSiteRawRepository: CustomerSiteRawRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -92,7 +87,7 @@ open class CustomerSiteDataBulkImporter(
                                         executionSummary = "New Record Added, Timestamp: ${LocalDateTime.now()}"
                                     }else{
                                         //val oldCustomer = site.customer
-                                        val changes = getChanges(site, siteRecord, site.customer, customerRecord)
+                                        val changes = getChanges(site, siteRecord, customerRecord)
                                         if(changes.first) {
                                             siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord, customer))
                                             executionStatus = ExecutionStatus.SUCCESS
@@ -102,6 +97,7 @@ open class CustomerSiteDataBulkImporter(
                                             executionSummary = "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
                                         }
                                     }
+                                    saveRawData(customerRecord, siteRecord.siteNbr)
                                     successCount++
 
                                     // update site_name_updates status to COMPLETED if siteName updated via CDM file
@@ -147,6 +143,15 @@ open class CustomerSiteDataBulkImporter(
         )
     }
 
+    private fun saveRawData(customerRecord: CustomerRecord, siteNbr: String){
+        val rawRecord = customerSiteRawRepository.findBySiteNbr(siteNbr)
+        if(rawRecord == null){
+            customerSiteRawRepository.save(customerRecord.toRawModel(siteNbr))
+        }else{
+            customerSiteRawRepository.save(rawRecord.toUpdateRawModel(customerRecord))
+        }
+    }
+
     private fun completeSiteNameUpdatePendingRequest(site: Site?, modifiedBy: String){
         if (site?.id == null) return
 
@@ -164,30 +169,30 @@ open class CustomerSiteDataBulkImporter(
 
     private fun getChanges(
         site: Site, siteRecord: SiteRecord,
-        customer: Customer?, customerRecord: CustomerRecord
+        customerRecord: CustomerRecord
     ): Pair<Boolean, String>{
         var isUpdate = false
         val changes = StringBuilder("Line has been updated. ")
-
         // Customer
-        if(customerRecord.customerNbr != customer?.customerNbr){
+        val oldCustomerRecord = customerSiteRawRepository.findBySiteNbr(siteRecord.siteNbr!!)!!
+        if(customerRecord.customerNbr != oldCustomerRecord.customerNbr){
             isUpdate = true
-            changes.append("[MCN]: ${customer?.customerNbr} -> ${customerRecord.customerNbr} ")
+            changes.append("[MCN]: ${oldCustomerRecord.customerNbr} -> ${customerRecord.customerNbr} ")
         }
 
-        if(customerRecord.customerName != customer?.customerName){
+        if(customerRecord.customerName != oldCustomerRecord.customerName){
             isUpdate = true
-            changes.append("[Customer Name]: ${customer?.customerNbr} -> ${customerRecord.customerNbr} ")
+            changes.append("[Customer Name]: ${oldCustomerRecord.customerNbr} -> ${customerRecord.customerNbr} ")
         }
 
-        if(customerRecord.operatingUnit != customer?.operatingUnit){
+        if(customerRecord.operatingUnit != oldCustomerRecord.operatingUnit){
             isUpdate = true
-            changes.append("[Operating Unit]: ${customer?.operatingUnit} -> ${customerRecord.operatingUnit} ")
+            changes.append("[Operating Unit]: ${oldCustomerRecord.operatingUnit} -> ${customerRecord.operatingUnit} ")
         }
 
-        if(customerRecord.accountName != customer?.accountName){
+        if(customerRecord.accountName != oldCustomerRecord.accountName){
             isUpdate = true
-            changes.append("[Account Name]: ${customer?.accountName} -> ${customerRecord.accountName} ")
+            changes.append("[Account Name]: ${oldCustomerRecord.accountName} -> ${customerRecord.accountName} ")
         }
 
         // Site
@@ -243,7 +248,7 @@ open class CustomerSiteDataBulkImporter(
         if(customerMap.containsKey(customerRecord.customerNbr)
             && customerMap[customerRecord.customerNbr]!!.equals(customerRecord)) return
 
-        if (!validateRecord(customerRecord)) {
+        if (validateRecord(customerRecord)) {
             val customer = customerRepository.findByCustomerNbr(customerRecord.customerNbr!!)
 
             if (customer != null) {

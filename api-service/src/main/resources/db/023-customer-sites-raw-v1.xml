@@ -1,0 +1,33 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd">
+
+    <changeSet author="Ashutosh Meher" id="customer_site_raw">
+        <createTable tableName="customer_site_raw">
+
+            <column name="ID" type="VARCHAR2(36)" remarks="PK Column of the Table">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+
+            <column name="customer_nbr" type="VARCHAR2(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="site_nbr" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="customer_name" type="VARCHAR2(60)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="operating_unit" type="VARCHAR2(20)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="account_name" type="VARCHAR2(80)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

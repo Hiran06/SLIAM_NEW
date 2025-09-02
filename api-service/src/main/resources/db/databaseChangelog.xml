@@ -50,4 +50,5 @@
   <include file="db/021-service_tag_updates.xml"/>
   <include file="db/022-site_name_updates.xml"/>
   <include file="db/022-site_name_updates-v2.xml"/>
+  <include file="db/023-customer-sites-raw-v1.xml"/>
 </databaseChangeLog>
