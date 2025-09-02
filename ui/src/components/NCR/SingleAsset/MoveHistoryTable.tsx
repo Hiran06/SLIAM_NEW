@@ -2,28 +2,14 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 /* eslint-disable @typescript-eslint/no-non-null-asserted-optional-chain */
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
-import {
-  Button,
-  Row,
-  Col,
-  Card,
-  Space,
-  Table,
-  TablePaginationConfig,
-  Tag,
-  Empty,
-} from 'antd';
+import { Row, Col, Table, TablePaginationConfig, Tag, Empty } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue, SorterResult } from 'antd/lib/table/interface';
-import { useNavigate } from 'react-router-dom';
+import { FilterValue } from 'antd/lib/table/interface';
 
 import { AssetMoveHistoryType } from '../../../models/AssetMoveHistoryType';
 import { AssetType } from '../../../models/AssetType';
-import { CustomerType } from '../../../models/CustomerType';
-import { samplePinDataObj } from '../../../models/PinDataType';
-import { ServiceType } from '../../../models/ServiceType';
 import { SiteType } from '../../../models/SiteType';
 import { convertDate } from '../../../utils/ConvertDate';
 
@@ -82,9 +68,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'lastScannedTimeStamp',
       render: (text, record) => {
         if (record.lastScannedTimeStamp === undefined) {
-          return <span>{convertDate(record?.updatedAt).split('-')[0]}</span>;
+          return <span>{record?.updatedAt.split('T')[0]}</span>;
         }
-        return <span>{convertDate(text).split('-')[0]}</span>;
+        return <span>{text.split('T')[0]}</span>;
       },
     },
     {
@@ -155,27 +141,19 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         if (record.hasOwnProperty('isPreviousSite')) {
           if (record.isPreviousSite.lastScannedTimeStamp === undefined) {
             return (
-              <span>
-                {convertDate(record?.isPreviousSite.updatedAt).split('-')[0]}
-              </span>
+              <span>{record?.isPreviousSite.updatedAt.split('T')[0]}</span>
             );
           }
           return (
             <span>
-              {
-                convertDate(record.isPreviousSite.lastScannedTimeStamp).split(
-                  '-'
-                )[0]
-              }
+              {record.isPreviousSite.lastScannedTimeStamp.split('T')[0]}
             </span>
           );
         }
         if (record.lastScannedTimeStamp === undefined) {
-          return <span>{convertDate(record?.updatedAt).split('-')[0]}</span>;
+          return <span>{record?.updatedAt.split('T')[0]}</span>;
         }
-        return (
-          <span>{convertDate(record.lastScannedTimeStamp).split('-')[0]}</span>
-        );
+        return <span>{record.lastScannedTimeStamp.split('T')[0]}</span>;
       },
     },
     {

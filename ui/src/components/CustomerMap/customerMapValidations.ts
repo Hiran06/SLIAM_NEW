@@ -4,7 +4,6 @@ export const customerMapValidation = z.object({
   id: z.string().optional(),
   assetClass: z
     .string()
-    .nonempty({ message: 'Asset class should have at least one character.' })
     .min(1, { message: 'Asset class should have at least one character' })
     .max(4, {
       message: 'Asset class should not exceed 4 characters.',
@@ -44,14 +43,12 @@ export const customerMapValidation = z.object({
         );
       },
       {
-        message:
-          'Annual Rate must be a non-empty, positive number without leading zeros or scientific notation.',
+        message: 'Annual Rate should be zero or greater.',
       }
     )
     .transform((val) => Number(val)),
   coverage: z
     .string()
-    .nonempty({ message: 'Coverage Code should have at least one character.' })
     .min(1, {
       message: 'Coverage Code should have at least one character.',
     })
@@ -68,7 +65,6 @@ export const customerMapValidation = z.object({
     }),
   quoteNbr: z
     .string()
-    .nonempty({ message: 'Quote Nbr should have at least one character.' })
     .min(1, {
       message: 'Quote Nbr should have at least one character',
     })
