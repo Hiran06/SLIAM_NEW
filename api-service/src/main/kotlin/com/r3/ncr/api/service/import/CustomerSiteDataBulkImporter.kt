@@ -96,12 +96,12 @@ open class CustomerSiteDataBulkImporter(
                                             executionStatus = ExecutionStatus.SKIPPED
                                             executionSummary = "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
                                         }
+
+                                        // update site_name_updates status to COMPLETED if siteName updated via CDM file
+                                        completeSiteNameUpdatePendingRequest(site, siteRecord.siteName, modifiedBy)
                                     }
                                     saveRawData(customerRecord, siteRecord.siteNbr)
                                     successCount++
-
-                                    // update site_name_updates status to COMPLETED if siteName updated via CDM file
-                                    completeSiteNameUpdatePendingRequest(site, modifiedBy)
                                 }
                                 val totalCount = successCount + failedCount
                                 if (totalCount % 200 == 0) {
@@ -152,14 +152,14 @@ open class CustomerSiteDataBulkImporter(
         }
     }
 
-    private fun completeSiteNameUpdatePendingRequest(site: Site?, modifiedBy: String){
+    private fun completeSiteNameUpdatePendingRequest(site: Site?, siteName: String?, modifiedBy: String){
         if (site?.id == null) return
 
         val existingSiteNameUpdates = siteNameUpdatesRepository.findBySiteIdAndStatus(
             site.id,
             SiteNameUpdates.SiteNameUpdateStatus.PendingSync
         )
-        if (existingSiteNameUpdates == null || existingSiteNameUpdates.newSiteName != site.name) return
+        if (existingSiteNameUpdates == null || existingSiteNameUpdates.newSiteName != siteName) return
 
         existingSiteNameUpdates.status = SiteNameUpdates.SiteNameUpdateStatus.Completed
         existingSiteNameUpdates.updateCompletedBy = modifiedBy
