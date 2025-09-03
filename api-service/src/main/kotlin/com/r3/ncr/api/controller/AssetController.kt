@@ -228,8 +228,13 @@ class AssetController(
                     customerAssetPage.content.mapNotNull { it.id },
                     ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
                 )
-                val siteNameUpdates = assetService.findSiteNameUpdatesForAssets(
-                    customerAssetPage.content.mapNotNull { it.id },
+                val siteIds = buildSet {
+                    for (item in customerAssetPage.content) {
+                        item.site?.id.let { add(item.site?.id) }
+                    }
+                }.toList()
+                val siteNameUpdates = assetService.findSiteNameUpdatesForSites(
+                    siteIds,
                     SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name
                 )
 

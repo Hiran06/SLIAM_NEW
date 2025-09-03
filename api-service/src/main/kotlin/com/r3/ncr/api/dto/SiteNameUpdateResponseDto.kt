@@ -49,11 +49,13 @@ fun SiteNameUpdates.toSiteNameUpdatesDto() = SiteNameUpdateResponseDto(
 val siteNameUpdateCSVColumns = listOf(
     CSVColumn<SiteNameUpdateResponseDto>("Customer No.") { "${it.customerNbr}" },
     CSVColumn("Customer Name") { "${it.customerName}" },
-    CSVColumn("Address;City;State") { "${it.addressLine1} ${it.addressLine2};${it.city};${it.state}" },
+    CSVColumn("Address,City,State") { "${it.addressLine1} ${it.addressLine2},${it.city},${it.state}" },
+    CSVColumn("Site ID") { "${it.siteId}" },
     CSVColumn("Current Site Name") { "${it.oldSiteName}" },
     CSVColumn("Requested Site Name") { "${it.newSiteName}" },
     CSVColumn("Requested Date") { "${it.updateRequestTimestamp}" },
     CSVColumn("Requester") { "${it.updateRequestedBy}" },
     CSVColumn("Completed Date") { "${it.updateCompleteTimestamp}" },
-    CSVColumn("Status") { "${it.status}" }
+    CSVColumn("Status") { "${it.status}" },
+    CSVColumn("Note") { "${it.note}" },
 )

@@ -85,7 +85,7 @@ interface AssetService {
 
     fun updateSiteName(siteNameUpdateRequestDto: SiteNameUpdateRequestDto, loggedInUser: String)
 
-    fun findSiteNameUpdatesForAssets(assetIds: List<String>, status: String): List<SiteNameUpdates>
+    fun findSiteNameUpdatesForSites(siteIds: List<String?>, status: String): List<SiteNameUpdates>
 
     fun listSiteNameUpdates(paramMap: MutableMap<String, String>, pageable: Pageable): Page<SiteNameUpdates>
 
@@ -676,7 +676,13 @@ open class AssetServiceImpl(
             ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
         )
 
-        val siteNameUpdates = findSiteNameUpdatesForAssets(mapList.mapNotNull { it.id }, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
+        val siteIds = buildSet {
+            for (item in mapList) {
+                item.site?.id.let { add(item.site?.id) }
+            }
+        }.toList()
+
+        val siteNameUpdates = findSiteNameUpdatesForSites(siteIds, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
 
         CSVBuilder.convertToCSV(
             mapList.iterator().asSequence().map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) },
@@ -707,7 +713,7 @@ open class AssetServiceImpl(
                     }, please confirm if you want to override the changes?"
                 )
             }
-            if (updatedServiceTag != "NULL" && updatedServiceTag != "") {
+            if (updatedServiceTag.uppercase() != "NULL" && updatedServiceTag.trim() != "") {
                 val existingRecordsWithSameValue =
                     assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(
                         updatedServiceTag,
@@ -753,7 +759,7 @@ open class AssetServiceImpl(
             id = UUID.randomUUID().toString(),
             asset = asset,
             oldServiceTag = asset.serviceTag ?: "NULL",
-            newServiceTag = if (newServiceTagValue == "") "NULL" else newServiceTagValue,
+            newServiceTag = if (newServiceTagValue.trim() == "") "NULL" else newServiceTagValue,
             updateRequestTimestamp = LocalDateTime.now(),
             updateCompleteTimestamp = null,
             status = ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync,
@@ -774,7 +780,7 @@ open class AssetServiceImpl(
             newServiceTagUpdate.oldServiceTag = existingServiceTagUpdates.newServiceTag
             serviceTagUpdatesRepository.save(existingServiceTagUpdates)
         }
-        if (newServiceTagValue != "NULL" && newServiceTagValue != "") {
+        if (newServiceTagValue.uppercase() != "NULL" && newServiceTagValue.trim() != "") {
             val existingRecordsWithSameValue =
                 assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(newServiceTagValue, customerNbr)
             if (existingRecordsWithSameValue.isNotEmpty()) {
@@ -932,11 +938,11 @@ open class AssetServiceImpl(
         siteNameUpdatesRepository.save(newSiteNameUpdate)
     }
 
-    override fun findSiteNameUpdatesForAssets(
-        assetIds: List<String>,
+    override fun findSiteNameUpdatesForSites(
+        siteIds: List<String?>,
         status: String
     ): List<SiteNameUpdates> {
-        return siteNameUpdatesRepository.findSiteNameUpdatesForAssets(assetIds, status)
+        return siteNameUpdatesRepository.findSiteNameUpdatesForSites(siteIds, status)
     }
 
     override fun listSiteNameUpdates(
@@ -1404,14 +1410,20 @@ class StubAssetService(
         }
 
         val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-        logger.info("Total time taken $totalTimeTaken)")
+        AssetServiceImpl.Companion.logger.info("Total time taken $totalTimeTaken)")
 
         val serviceTagUpdates = findServiceTagUpdatesForAssets(
             mapList.mapNotNull { it.id },
             ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
         )
 
-        val siteNameUpdates = findSiteNameUpdatesForAssets(mapList.mapNotNull { it.id }, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
+        val siteIds = buildSet {
+            for (item in mapList) {
+                item.site?.id.let { add(item.site?.id) }
+            }
+        }.toList()
+
+        val siteNameUpdates = findSiteNameUpdatesForSites(siteIds, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
 
         CSVBuilder.convertToCSV(
             mapList.iterator().asSequence().map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) },
@@ -1685,11 +1697,11 @@ class StubAssetService(
         siteNameUpdatesRepository.save(newSiteNameUpdate)
     }
 
-    override fun findSiteNameUpdatesForAssets(
-        assetIds: List<String>,
+    override fun findSiteNameUpdatesForSites(
+        siteIds: List<String?>,
         status: String
     ): List<SiteNameUpdates> {
-        return siteNameUpdatesRepository.findSiteNameUpdatesForAssets(assetIds, status)
+        return siteNameUpdatesRepository.findSiteNameUpdatesForSites(siteIds, status)
     }
 
     override fun listSiteNameUpdates(

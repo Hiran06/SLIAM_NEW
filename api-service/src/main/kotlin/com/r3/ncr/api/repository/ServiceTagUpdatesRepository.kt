@@ -13,7 +13,7 @@ interface ServiceTagUpdatesRepository : JpaRepository<ServiceTagUpdates, String?
 
     fun findByAssetIdAndStatus(assetId: String, status: ServiceTagUpdates.ServiceTagUpdateStatus): ServiceTagUpdates?
 
-    @Query(value = """SELECT a.product_id, a.serial_nbr, a.item_instance, a.prev_customer_nbr, a.customer_id, a.prev_site_nbr, a.site_id, a.software_key_id, st.new_service_tag from service_tag_updates st JOIN assets a on a.ID = st.ASSET_ID 
+    @Query(value = """SELECT a.product_id, a.serial_nbr, a.item_instance, a.prev_customer_nbr, c.customer_nbr, a.prev_site_nbr, s.ncr_site_id, a.software_key_id, st.new_service_tag, a.country from service_tag_updates st LEFT JOIN assets a on a.ID = st.ASSET_ID LEFT JOIN customers c on c.ID = a.CUSTOMER_ID LEFT JOIN sites s on s.ID = a.SITE_ID
         where st.status = :status""", nativeQuery = true)
     fun findRecordsInPendingSync(status: String): List<Tuple>
 

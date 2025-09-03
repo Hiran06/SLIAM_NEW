@@ -78,14 +78,14 @@ open class IbAddEditBulkExporterImpl(
                                     it.get("product_id"), //Sub-Line Name
                                     it.get("serial_nbr"), //Sub-Line Serial Number
                                     it.get("item_instance"), //Item Instance Number (000000)
-                                    it.get("prev_customer_nbr") ?: it.get("customer_id") ?: "", //Current Customer Number (00000XX)
-                                    it.get("customer_id") ?: "", //New Customer Nbr
-                                    it.get("prev_site_nbr") ?: it.get("site_id") ?: "", //Current Site Number(00000000XX)
-                                    it.get("site_id") ?: "", //New Site Nbr
+                                    it.get("prev_customer_nbr") ?: it.get("customer_nbr") ?: "", //Current Customer Number (00000XX)
+                                    "", //New Customer Nbr
+                                    it.get("prev_site_nbr") ?: it.get("ncr_site_id") ?: "", //Current Site Number(00000000XX)
+                                    "", //New Site Nbr
                                     "", //Installed Date(dd-mmm-yyyy)
                                     "",  //External Reference
                                     it.get("new_service_tag"), //Service Tag
-                                    "",  //Country Code
+                                    it.get("country"),  //Country Code
                                     "", //WOT Quote Number
                                     "", //Project Site ID
                                     "", //SPOT ID

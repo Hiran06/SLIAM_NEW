@@ -17,8 +17,8 @@ interface SiteNameUpdatesRepository : JpaRepository<SiteNameUpdates, String?>, J
         and snu.status = :status""", nativeQuery = true)
     fun findRecordsInPendingSync(status: String): List<Tuple>
 
-    @Query(value = """SELECT snu.* FROM site_name_updates snu, assets a where snu.asset_id = a.id and snu.status = :status and a.id IN :assetIds""", nativeQuery = true)
-    fun findSiteNameUpdatesForAssets(assetIds: List<String>, status: String): List<SiteNameUpdates>
+    @Query(value = """SELECT * FROM site_name_updates where status = :status and site_id IN :siteIds""", nativeQuery = true)
+    fun findSiteNameUpdatesForSites(siteIds: List<String?>, status: String): List<SiteNameUpdates>
 
     @Query(value = """SELECT status, COUNT(*) FROM site_name_updates GROUP BY status""", nativeQuery = true)
     fun findCountForAllStatusForSiteNameUpdates(): List<Array<Any>>

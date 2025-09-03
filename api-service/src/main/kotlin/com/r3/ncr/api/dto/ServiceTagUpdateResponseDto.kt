@@ -52,5 +52,6 @@ val serviceTagUpdateCSVColumns = listOf(
     CSVColumn("Requested Date") { "${it.updateRequestTimestamp}" },
     CSVColumn("Requester") { "${it.updateRequestedBy}" },
     CSVColumn("Completed Date") { "${it.updateCompleteTimestamp}" },
-    CSVColumn("Status") { "${it.status}" }
+    CSVColumn("Status") { "${it.status}" },
+    CSVColumn("Note") { "${it.note}" }
 )
