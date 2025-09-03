@@ -1,5 +1,5 @@
 /* eslint-disable react/no-children-prop */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { ClockCircleOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
@@ -70,6 +70,10 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
     useUserPreferences();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
 
   const { data: assetHistory, isLoading } = useQuery({
     queryKey: ['assetHistory', singleAsset?.id, page, pageSize],

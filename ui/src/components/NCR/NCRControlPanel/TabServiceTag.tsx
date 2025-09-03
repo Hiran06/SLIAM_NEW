@@ -49,6 +49,9 @@ const TabServiceTag = () => {
     useUserPreferences();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
 
   const [statusFilter, setStatusFilter] = useState<
     '' | 'Completed' | 'PendingSync' | 'RecentlyUpdated' | 'Overwritten'

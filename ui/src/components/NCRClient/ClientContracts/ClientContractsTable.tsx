@@ -68,6 +68,9 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
     useUserPreferences();
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(defaultPageSize);
+  useEffect(() => {
+    setSize(defaultPageSize);
+  }, [defaultPageSize]);
   const [filters, setFilters] = useState('');
 
   const getSingleContractView = (contractID: string, customerID: string) => {

@@ -84,6 +84,9 @@ const CustomerMapTable = ({
   );
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(defaultPageSize);
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
   // const [filters, setFilters] = useState('');
   const [validationsErr, setValidationErr] = useState<{
     [key: string]: string;

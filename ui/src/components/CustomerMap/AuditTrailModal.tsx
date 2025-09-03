@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
 import { Button, Card, Empty, Input, Modal, Select, Table } from 'antd';
@@ -35,6 +35,9 @@ const AuditTrailModal = ({
     useUserPreferences();
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(defaultPageSize);
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
   const [filters, setFilters] = useState('');
 
   // fetch data

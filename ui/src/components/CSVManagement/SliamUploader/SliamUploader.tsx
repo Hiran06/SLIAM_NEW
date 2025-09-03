@@ -56,6 +56,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   const [uploadFileType, setUploadFileType] = useState('service-coverage');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
   const [filters, setFilters] = useState<any>('');
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();

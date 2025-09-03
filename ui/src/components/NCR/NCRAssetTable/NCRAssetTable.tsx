@@ -93,6 +93,11 @@ const AssetTable: React.FC<tableDataProps> = ({
     useUserPreferences();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
+
   const [filters, setFilters] = useState('');
   const [contractCustomer, setContractCustomer] = useState('');
   const [dropdownItems, setDropdownItems] = useState([

@@ -8,17 +8,34 @@ export const customerMapValidation = z.object({
     .max(4, {
       message: 'Asset class should not exceed 4 characters.',
     }),
-  productId: z.union([
-    z
-      .string()
-      .min(5, {
+  productId: z
+    .string()
+    .refine(
+      (val) => {
+        // Allow empty values
+        if (val.trim() === '') {
+          return true;
+        }
+        // Check minimum length constraint
+        return val.length >= 5;
+      },
+      {
         message: 'Product ID should have at least 5 characters.',
-      })
-      .max(15, {
+      }
+    )
+    .refine(
+      (val) => {
+        // Allow empty values
+        if (val.trim() === '') {
+          return true;
+        }
+        // Check maximum length constraint
+        return val.length <= 15;
+      },
+      {
         message: 'Product ID should not exceed 15 characters.',
-      }),
-    // z.literal(''),
-  ]),
+      }
+    ),
   serviceId: z.object({
     serviceNbr: z
       .string()

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -39,6 +39,11 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
     useUserPreferences();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
+
   const [filter, setFilter] = useState('serviceUpdated=true');
   const [revertModal, setRevertModal] = useState(false);
   const [revertModalData, setRevertModalData] = useState(false);

@@ -51,11 +51,16 @@ const openNotificationWithIcon = (
 };
 
 const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
+  const [uploadFileType, setUploadFileType] = React.useState('Select Field');
+
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
-  const [uploadFileType, setUploadFileType] = React.useState('Select Field');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
+
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
 

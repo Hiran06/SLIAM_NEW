@@ -49,6 +49,9 @@ const TabSiteName = () => {
     useUserPreferences();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
   const [statusFilter, setStatusFilter] = useState<
     '' | 'Completed' | 'PendingSync' | 'RecentlyUpdated' | 'Overwritten'
   >('');
@@ -198,11 +201,7 @@ const TabSiteName = () => {
     },
     {
       title: (
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => handleSort('address')}
-        >
+        <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
           <TableCustomSorter
             title="Address, City, State"
             sortOrder={sortOrder}

@@ -45,6 +45,9 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
   const axiosPrivate = useAxiosPrivate();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
   const [total, setTotal] = useState('0');
   const [api, contextHolder] = notification.useNotification();
   const [currentRequests, setCurrentRequests] = useState<any>([]);

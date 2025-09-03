@@ -1,15 +1,17 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useReducer } from 'react';
 
 import { Row, Col } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import NCRAssetTable from '../NCRAssetTable/NCRAssetTable';
 import NCRClientTable from '../NCRCustomerTable/NCRCustomerTable';
 
 import './NCRHome.scss';
 
 const NCRHome = () => {
+  const { pageSize } = useUserPreferences();
   const navigate = useNavigate();
   const { setId } = useClient();
 

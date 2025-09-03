@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable import/no-extraneous-dependencies */
-import React, { LegacyRef, useRef, useState } from 'react';
+import React, { LegacyRef, useEffect, useRef, useState } from 'react';
 
 import {
   ExclamationCircleOutlined,
@@ -52,6 +52,9 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
     useUserPreferences();
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(defaultPageSize);
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
   const [filters, setFilters] = React.useState('');
 
   const columns: ColumnsType<CustomerType> = [

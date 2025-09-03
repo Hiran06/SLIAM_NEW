@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   DownloadOutlined,
@@ -41,11 +41,14 @@ interface DownloaderProps {
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
+  const axiosPrivate = useAxiosPrivate();
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
-  const axiosPrivate = useAxiosPrivate();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
   const [total, setTotal] = useState('0');
   const [api, contextHolder] = notification.useNotification();
   const [currentRequests, setCurrentRequests] = useState<any>([]);

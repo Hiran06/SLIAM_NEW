@@ -1,4 +1,4 @@
-import React, { Children, useState } from 'react';
+import React, { Children, useEffect, useState } from 'react';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -43,6 +43,11 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
     useUserPreferences();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
+
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
+
   const [revertModal, setRevertModal] = useState(false);
   const [revertModalData, setRevertModalData] = useState(false);
   const [snapshotId, setSnapshotId] = useState('');
