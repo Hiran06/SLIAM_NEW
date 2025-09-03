@@ -21,6 +21,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 
 import CSVService from '../../../APIServices/CSVService';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
 import {
@@ -50,9 +51,11 @@ const openNotificationWithIcon = (
 };
 
 const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [uploadFileType, setUploadFileType] = React.useState('Select Field');
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
 
@@ -403,6 +406,9 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const setSearchTerms = (value: string) => {
@@ -562,7 +568,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
                 emptyText: <Empty description="No Uploads" />,
               }}
               pagination={{
-                defaultPageSize: 10,
+                defaultPageSize,
                 pageSize,
                 current: page + 1,
                 total: Number(recentUploads?.headers['x-total-count']),
@@ -570,6 +576,7 @@ const CSVUploads: React.FC<UploaderProps> = ({ tab }) => {
                 showSizeChanger: {
                   showSearch: false,
                 },
+                hideOnSinglePage: false,
               }}
             />
           </Card>

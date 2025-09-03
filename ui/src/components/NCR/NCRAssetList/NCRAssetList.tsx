@@ -31,6 +31,7 @@ import AssetMapExport from './AssetMapExport';
 import TableAssetMapColFilters from './TableAssetMapColFilters';
 import { ServiceTagZodValidation } from './validations/ServiceTagZodValidation';
 import { SiteNameZodValidation } from './validations/SiteNameZodValidation';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import { useUpdateServiceTag } from '../../../hooks/mutations/asset-list/useUpdateServiceTag';
 import { useUpdateSiteName } from '../../../hooks/mutations/asset-list/useUpdateSiteName';
 import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
@@ -77,8 +78,10 @@ const NCRAssetList = () => {
     handleClearSingleFilter,
   } = useMultipleFilters();
 
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
 
   const [sortBy, setSortBy] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<string>('');
@@ -137,7 +140,7 @@ const NCRAssetList = () => {
 
   const tableRefresh = () => {
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
   };
 
   const resetServiceTag = () => {
@@ -172,6 +175,9 @@ const NCRAssetList = () => {
     resetSiteName();
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   useEffect(() => {
@@ -771,7 +777,7 @@ const NCRAssetList = () => {
               loading={{ indicator: <Loader />, spinning: isPending }}
               size="large"
               pagination={{
-                defaultPageSize: 10,
+                defaultPageSize,
                 current: page + 1,
                 pageSize,
                 total: Number(customerAssets?.headers['x-total-count']),

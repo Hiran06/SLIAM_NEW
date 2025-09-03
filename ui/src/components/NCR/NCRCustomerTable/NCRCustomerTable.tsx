@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 
 import CustomerService from '../../../APIServices/CustomerService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import { CustomerType } from '../../../models/CustomerType';
 import ClearFilter from '../../ClearFilter';
 
@@ -47,8 +48,10 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       state: { customerID },
     });
   };
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = React.useState(0);
-  const [pageSize, setPageSize] = React.useState(10);
+  const [pageSize, setPageSize] = React.useState(defaultPageSize);
   const [filters, setFilters] = React.useState('');
 
   const columns: ColumnsType<CustomerType> = [
@@ -212,6 +215,9 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const selectBefore = (
@@ -272,7 +278,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
             }}
             className="customer-table mt-8"
             pagination={{
-              defaultPageSize: 10,
+              defaultPageSize,
               current: page + 1,
               pageSize,
               total: Number(customers?.headers['x-total-count']),
@@ -280,6 +286,7 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
               showSizeChanger: {
                 showSearch: false,
               },
+              hideOnSinglePage: false,
             }}
           />
         </Card>

@@ -21,6 +21,7 @@ import {
 import { ColumnsType } from 'antd/lib/table';
 
 import CSVService from '../../../APIServices/CSVService';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
 import {
@@ -39,9 +40,11 @@ interface DownloaderProps {
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const axiosPrivate = useAxiosPrivate();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   const [total, setTotal] = useState('0');
   const [api, contextHolder] = notification.useNotification();
   const [currentRequests, setCurrentRequests] = useState<any>([]);
@@ -250,6 +253,9 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   return (
@@ -309,12 +315,13 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
               emptyText: <Empty description="No Reports" />,
             }}
             pagination={{
-              defaultPageSize: 5,
+              defaultPageSize,
               total: Number(total),
               pageSizeOptions: ['5', '10', '20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
               },
+              hideOnSinglePage: false,
             }}
           />
         </Card>

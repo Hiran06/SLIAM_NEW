@@ -23,6 +23,7 @@ import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
@@ -83,8 +84,10 @@ const AssetTable: React.FC<tableDataProps> = ({
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(10);
+  const [size, setSize] = useState(defaultPageSize);
   const [filters, setFilters] = useState(tableFilter || '');
   const [dropdownItems, setDropdownItems] = useState([
     { id: 'Initialized', value: 'Active' },
@@ -311,6 +314,9 @@ const AssetTable: React.FC<tableDataProps> = ({
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setSize(pagination.pageSize);
+    if (pagination.pageSize !== size) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const handleSearch = (e: any) => {
@@ -400,12 +406,13 @@ const AssetTable: React.FC<tableDataProps> = ({
             dataSource={tableData}
             onChange={handleChange}
             pagination={{
-              defaultPageSize: 10,
+              defaultPageSize,
               total: tableData?.length,
               pageSizeOptions: ['10', '20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
               },
+              hideOnSinglePage: false,
             }}
             locale={{
               emptyText: <Empty description="No assets" />,

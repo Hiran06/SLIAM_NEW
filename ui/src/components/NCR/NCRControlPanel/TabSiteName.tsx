@@ -24,6 +24,7 @@ import {
   getAllSiteNameRows,
   getSiteNameStatusCount,
 } from '../../../APIServices/ControlPanelServices';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import ControlPanelSiteName from '../../../models/ControlPanelSiteNameType';
 import { NotificationType, StatusCountsType } from '../../../utils/types';
@@ -44,8 +45,10 @@ const TabSiteName = () => {
     });
   };
   const queryClient = useQueryClient();
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   const [statusFilter, setStatusFilter] = useState<
     '' | 'Completed' | 'PendingSync' | 'RecentlyUpdated' | 'Overwritten'
   >('');
@@ -94,12 +97,15 @@ const TabSiteName = () => {
 
   const tableRefresh = () => {
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
   };
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const clearFilters = () => {
@@ -485,7 +491,7 @@ const TabSiteName = () => {
                   emptyText: <Empty description="No data" />,
                 }}
                 pagination={{
-                  defaultPageSize: 10,
+                  defaultPageSize,
                   current: page + 1,
                   pageSize,
                   total: Number(siteNameRows?.headers['x-total-count']) || 0,

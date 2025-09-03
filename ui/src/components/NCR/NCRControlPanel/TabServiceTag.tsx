@@ -24,6 +24,7 @@ import {
   getAllServiceTagRows,
   getServiceTagStatusCount,
 } from '../../../APIServices/ControlPanelServices';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import { type ControlPanelServiceTagType } from '../../../models/ControlPanelServiceTagType';
 import { NotificationType, StatusCountsType } from '../../../utils/types';
@@ -44,8 +45,10 @@ const TabServiceTag = () => {
     });
   };
   const queryClient = useQueryClient();
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
 
   const [statusFilter, setStatusFilter] = useState<
     '' | 'Completed' | 'PendingSync' | 'RecentlyUpdated' | 'Overwritten'
@@ -95,12 +98,15 @@ const TabServiceTag = () => {
 
   const tableRefresh = () => {
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
   };
 
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const clearFilters = () => {
@@ -501,7 +507,7 @@ const TabServiceTag = () => {
                   emptyText: <Empty description="No data" />,
                 }}
                 pagination={{
-                  defaultPageSize: 10,
+                  defaultPageSize,
                   current: page + 1,
                   pageSize,
                   total: Number(serviceTagRows?.headers['x-total-count']) || 0,

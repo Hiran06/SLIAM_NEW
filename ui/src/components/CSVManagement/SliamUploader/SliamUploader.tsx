@@ -29,7 +29,7 @@ import SearchFilterDropDown from './SearchFilterDropDown';
 import StatusColum from './StatusColumn';
 import Uploader from './Uploader';
 import CSVService from '../../../APIServices/CSVService';
-import useAuth from '../../../hooks/useAuth';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
 import { SliamUploaderConstants } from '../../../utils/constants';
@@ -50,10 +50,12 @@ interface Props {
 }
 
 const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
-  const { auth } = useAuth();
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
+
   const [uploadFileType, setUploadFileType] = useState('service-coverage');
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   const [filters, setFilters] = useState<any>('');
   const axiosPrivate = useAxiosPrivate();
   const queryClient = useQueryClient();
@@ -400,6 +402,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const setSearchTerms = (value: string) => {
@@ -626,7 +631,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
               }}
               onChange={handleChange}
               pagination={{
-                defaultPageSize: 5,
+                defaultPageSize,
                 current: page + 1,
                 pageSize,
                 total: Number(recentUploads?.headers['x-total-count']),
@@ -634,6 +639,7 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
                 showSizeChanger: {
                   showSearch: false,
                 },
+                hideOnSinglePage: false,
               }}
             />
           </Card>

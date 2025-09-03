@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import {
   DownloadOutlined,
   FileTextOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   Card,
   Button,
@@ -22,6 +22,7 @@ import './Downloader.scss';
 import { ColumnsType } from 'antd/lib/table';
 
 import CSVService from '../../../APIServices/CSVService';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { LogType } from '../../../models/LogType';
 import {
@@ -40,9 +41,11 @@ interface DownloaderProps {
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const axiosPrivate = useAxiosPrivate();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   const [total, setTotal] = useState('0');
   const [api, contextHolder] = notification.useNotification();
   const [currentRequests, setCurrentRequests] = useState<any>([]);
@@ -247,6 +250,9 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   return (
@@ -303,12 +309,13 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
               emptyText: <Empty description="No Downloads" />,
             }}
             pagination={{
-              defaultPageSize: 5,
+              defaultPageSize,
               total: Number(total),
               pageSizeOptions: ['5', '10', '20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
               },
+              hideOnSinglePage: false,
             }}
           />
         </Card>

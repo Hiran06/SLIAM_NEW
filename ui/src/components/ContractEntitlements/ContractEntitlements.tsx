@@ -21,6 +21,7 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 
 import ContractService from '../../APIServices/ContractService';
+import { useUserPreferences } from '../../Context/UserPreferencesProvider';
 import { ServiceType } from '../../models/ServiceType';
 import { convertDate } from '../../utils/ConvertDate';
 
@@ -34,8 +35,10 @@ const { Panel } = Collapse;
 const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
   contractServices,
 }) => {
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   const [filter, setFilter] = useState('serviceUpdated=true');
   const [revertModal, setRevertModal] = useState(false);
   const [revertModalData, setRevertModalData] = useState(false);
@@ -170,7 +173,7 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                 className="added-services"
                 loading={isLoadingEntitlements}
                 pagination={{
-                  defaultPageSize: 10,
+                  defaultPageSize,
                   total: Number(entitlementsHistory?.headers['x-total-count']),
                   pageSizeOptions: ['10', '20', '50', '100'],
                   showSizeChanger: {
@@ -179,7 +182,11 @@ const ContractEntitlements: React.FC<ContractEntitlementsProps> = ({
                   onChange: (pageList: any, pageSizeList: any) => {
                     setPage(pageList - 1);
                     setPageSize(pageSizeList);
+                    if (pageSizeList !== pageSize) {
+                      setDefaultPageSize(pageSizeList);
+                    }
                   },
+                  hideOnSinglePage: false,
                 }}
               >
                 {entitlementsHistory?.data.map((entitlements: any) => (

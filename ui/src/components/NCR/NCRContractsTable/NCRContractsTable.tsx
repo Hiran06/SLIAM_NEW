@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router-dom';
 
 import ContractService from '../../../APIServices/ContractService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
@@ -64,8 +65,10 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
     { id: 'OTHER', value: 'Other' },
   ]);
 
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(10);
+  const [size, setSize] = useState(defaultPageSize);
   const [filters, setFilters] = useState('');
 
   const getSingleContractView = (contractID: string, customerID: string) => {
@@ -230,6 +233,9 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setSize(pagination.pageSize);
+    if (pagination.pageSize !== size) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const setSearchTerms = (value: string) => {
@@ -356,7 +362,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
             }}
             className="mt-8"
             pagination={{
-              defaultPageSize: 10,
+              defaultPageSize,
               current: page + 1,
               pageSize: size,
               total: Number(contracts?.headers['x-total-count']),
@@ -364,6 +370,7 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
               showSizeChanger: {
                 showSearch: false,
               },
+              hideOnSinglePage: false,
             }}
           />
         </Card>

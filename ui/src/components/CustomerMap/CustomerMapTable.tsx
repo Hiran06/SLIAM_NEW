@@ -33,6 +33,7 @@ import DataFilters from './DataFilters';
 import TableActions from './TableActions';
 import TableCustomerMapColFilters from './TableCustomerMapColFilters';
 import CustomerMapService from '../../APIServices/CustomerMapService';
+import { useUserPreferences } from '../../Context/UserPreferencesProvider';
 import { useMultipleFilters } from '../../hooks/useMultipleFilters';
 import { type CustomerMapType } from '../../models/CustomerMap';
 import { isEmpty, setValidationErrors } from '../../utils/helpers';
@@ -51,6 +52,9 @@ type CustomerMapTableProps = {
 const CustomerMapTable = ({
   openNotificationWithIcon,
 }: CustomerMapTableProps) => {
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
+
   const queryClient = useQueryClient();
   const updateMutation = useMutation({
     mutationKey: ['customer-map-update'],
@@ -79,7 +83,7 @@ const CustomerMapTable = ({
     [] as CustomerMapType[]
   );
   const [page, setPage] = React.useState(0);
-  const [pageSize, setPageSize] = React.useState(10);
+  const [pageSize, setPageSize] = React.useState(defaultPageSize);
   // const [filters, setFilters] = useState('');
   const [validationsErr, setValidationErr] = useState<{
     [key: string]: string;
@@ -189,7 +193,7 @@ const CustomerMapTable = ({
 
   const tableRefresh = () => {
     setPage(0);
-    setPageSize(10);
+    setPageSize(defaultPageSize);
   };
 
   const handleValueChange = async (value: string, key: string) => {
@@ -219,6 +223,9 @@ const CustomerMapTable = ({
     setValidationErr({});
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const clearFilters = () => {
@@ -1027,7 +1034,7 @@ const CustomerMapTable = ({
                 id="customer-map-table"
                 size="large"
                 pagination={{
-                  defaultPageSize: 10,
+                  defaultPageSize,
                   current: page + 1,
                   pageSize,
                   total: Number(customerMap?.headers['x-total-count']),
@@ -1035,6 +1042,7 @@ const CustomerMapTable = ({
                   showSizeChanger: {
                     showSearch: false,
                   },
+                  hideOnSinglePage: false,
                 }}
                 getPopupContainer={() =>
                   document.querySelector(

@@ -89,11 +89,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'addressLine1',
       key: 'addressLine1',
       render: (_text, record) => {
-        return `${record.site.addressLine1} ${
-          record.site.addressLine2 || ''
-        }, ${record.site.city || ''}, ${record.site.state || ''} ${
-          record.site.postalCode || ''
-        }`;
+        return `${record.site.addressLine1}, ${record.site.city || ''}, ${
+          record.site.state || ''
+        } ${record.site.postalCode || ''}`;
       },
     },
     {
@@ -181,17 +179,15 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'addressLine1',
       render: (_text, record) => {
         if (record.hasOwnProperty('isPreviousSite')) {
-          return `${record.isPreviousSite.addressLine1} ${
-            record.isPreviousSite.addressLine2 || ''
-          }, ${record.isPreviousSite.city || ''}, ${
-            record.isPreviousSite.state || ''
-          } ${record.isPreviousSite.postalCode || ''}`;
+          return `${record.isPreviousSite.addressLine1}, ${
+            record.isPreviousSite.city || ''
+          }, ${record.isPreviousSite.state || ''} ${
+            record.isPreviousSite.postalCode || ''
+          }`;
         }
-        return `${record.site.addressLine1} ${
-          record.site.addressLine2 || ''
-        }, ${record.site.city || ''}, ${record.site.state || ''} ${
-          record.site.postalCode || ''
-        }`;
+        return `${record.site.addressLine1}, ${record.site.city || ''}, ${
+          record.site.state || ''
+        } ${record.site.postalCode || ''}`;
       },
     },
     {

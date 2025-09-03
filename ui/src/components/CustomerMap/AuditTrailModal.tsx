@@ -6,6 +6,7 @@ import { ColumnsType } from 'antd/lib/table';
 
 import './AuditTrail.scss';
 import AuditTrailService from '../../APIServices/AuditTrailService';
+import { useUserPreferences } from '../../Context/UserPreferencesProvider';
 import { type AuditTrailType } from '../../models/AuditTrailMap';
 import { type CustomerMapType } from '../../models/CustomerMap';
 import { convertDate } from '../../utils/ConvertDate';
@@ -30,8 +31,10 @@ const AuditTrailModal = ({
   const { Search } = Input;
   const { Option } = Select;
 
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = React.useState(0);
-  const [pageSize, setPageSize] = React.useState(10);
+  const [pageSize, setPageSize] = React.useState(defaultPageSize);
   const [filters, setFilters] = useState('');
 
   // fetch data
@@ -160,6 +163,9 @@ const AuditTrailModal = ({
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
   return (
     <Modal
@@ -206,7 +212,7 @@ const AuditTrailModal = ({
           onChange={handleChange}
           className="audit-log-table"
           pagination={{
-            defaultPageSize: 10,
+            defaultPageSize,
             current: page + 1,
             pageSize,
             total: Number(auditLog?.headers['x-total-count']),
@@ -214,6 +220,7 @@ const AuditTrailModal = ({
             showSizeChanger: {
               showSearch: false,
             },
+            hideOnSinglePage: false,
           }}
         />
       </Card>

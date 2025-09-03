@@ -1,9 +1,7 @@
 /* eslint-disable react/no-children-prop */
-import { type } from 'os';
+import React, { useState } from 'react';
 
-import React, { useState, useEffect } from 'react';
-
-import { ClockCircleOutlined, FormOutlined } from '@ant-design/icons';
+import { ClockCircleOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import {
   Card,
@@ -12,7 +10,6 @@ import {
   Empty,
   List,
   Row,
-  Table,
   TablePaginationConfig,
   Tag,
   Timeline,
@@ -21,7 +18,7 @@ import { ColumnsType } from 'antd/lib/table';
 import { FilterValue } from 'antd/lib/table/interface';
 
 import AssetService from '../../APIServices/AssetService';
-import useAxiosPrivate from '../../hooks/useAxiosPrivate';
+import { useUserPreferences } from '../../Context/UserPreferencesProvider';
 import { AssetMoveHistoryType } from '../../models/AssetMoveHistoryType';
 import { AssetType } from '../../models/AssetType';
 import { CustomerType } from '../../models/CustomerType';
@@ -69,8 +66,10 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
   singleAsset,
   tab,
 }) => {
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
 
   const { data: assetHistory, isLoading } = useQuery({
     queryKey: ['assetHistory', singleAsset?.id, page, pageSize],
@@ -122,15 +121,19 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
               className="added-services"
               loading={isLoading}
               pagination={{
-                defaultPageSize: 5,
+                defaultPageSize,
                 total: Number(assetHistory?.headers['x-total-count']),
                 pageSizeOptions: ['5', '10', '25', '50'],
                 showSizeChanger: {
                   showSearch: false,
                 },
+                hideOnSinglePage: false,
                 onChange: (pageList: any, pageSizeList: any) => {
                   setPage(pageList - 1);
                   setPageSize(pageSizeList);
+                  if (pageSizeList !== pageSize) {
+                    setDefaultPageSize(pageSizeList);
+                  }
                 },
               }}
             >
