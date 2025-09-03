@@ -713,7 +713,7 @@ open class AssetServiceImpl(
                     }, please confirm if you want to override the changes?"
                 )
             }
-            if (updatedServiceTag.uppercase() != "NULL" && updatedServiceTag.trim() != "") {
+            if (updatedServiceTag.trim().uppercase() != "NULL" && updatedServiceTag.trim() != "") {
                 val existingRecordsWithSameValue =
                     assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(
                         updatedServiceTag,
@@ -759,7 +759,7 @@ open class AssetServiceImpl(
             id = UUID.randomUUID().toString(),
             asset = asset,
             oldServiceTag = asset.serviceTag ?: "NULL",
-            newServiceTag = if (newServiceTagValue.trim() == "") "NULL" else newServiceTagValue,
+            newServiceTag = if (newServiceTagValue.trim() == "" || newServiceTagValue.trim().uppercase() == "NULL") "NULL" else newServiceTagValue,
             updateRequestTimestamp = LocalDateTime.now(),
             updateCompleteTimestamp = null,
             status = ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync,
@@ -780,7 +780,7 @@ open class AssetServiceImpl(
             newServiceTagUpdate.oldServiceTag = existingServiceTagUpdates.newServiceTag
             serviceTagUpdatesRepository.save(existingServiceTagUpdates)
         }
-        if (newServiceTagValue.uppercase() != "NULL" && newServiceTagValue.trim() != "") {
+        if (newServiceTagValue.trim().uppercase() != "NULL" && newServiceTagValue.trim() != "") {
             val existingRecordsWithSameValue =
                 assetRepository.findExistingAssetsWithServiceTagWithNoUpdateForCustomer(newServiceTagValue, customerNbr)
             if (existingRecordsWithSameValue.isNotEmpty()) {

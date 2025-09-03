@@ -1157,7 +1157,7 @@ object CriteriaSpecBuilderUtil {
                     "address" to paramMap["address"],
                     "city" to paramMap["city"],
                     "state" to paramMap["state"],
-                    "ncrSiteId" to paramMap["ncrSiteId"]
+                    "ncrSiteId" to paramMap["siteId"]
                 ),
                 addressColumns = listOf("addressLine1", "addressLine2", "city", "state"),
                 root = root,
@@ -1188,7 +1188,7 @@ object CriteriaSpecBuilderUtil {
     )  {
         val siteNameUpdatesTableColumns = arrayOf("oldSiteName", "newSiteName", "updateRequestedBy", "updateRequestTimestamp", "updateCompleteTimestamp", "status")
         val customerTableColumns = arrayOf("customerNbr", "customerName")
-        val siteTableColumns = arrayOf("address", "ncrSiteId")
+        val siteTableColumns = arrayOf("address", "siteId")
 
         var sortBy = paramMap["sortBy"]
         val sortOrder = paramMap["sortOrder"]
@@ -1202,6 +1202,8 @@ object CriteriaSpecBuilderUtil {
             if (siteTableColumns.contains(sortBy)) {
                 if(sortBy == "address")
                     sortBy = "addressLine1"
+                if(sortBy == "siteId")
+                    sortBy = "ncrSiteId"
                 prepareOrderByClauseForJoinTable<SiteNameUpdates, Site>(
                     criteriaQuery = criteriaQuery,
                     root = root,
