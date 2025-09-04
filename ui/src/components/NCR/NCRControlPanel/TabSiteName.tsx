@@ -201,6 +201,31 @@ const TabSiteName = () => {
     },
     {
       title: (
+        <div role="button" tabIndex={0} onClick={() => handleSort('siteId')}>
+          <TableCustomSorter
+            title="Site ID"
+            sortOrder={sortOrder}
+            column="siteId"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      dataIndex: 'siteId',
+      key: 'siteId',
+      render: (_, record: ControlPanelSiteName) => {
+        return `${record.siteId}`;
+      },
+      filterDropdown: (props) =>
+        TableSiteNameColFilter(
+          props,
+          'siteId',
+          'Site ID',
+          setMultipleFilters,
+          multipleFilters
+        ),
+    },
+    {
+      title: (
         <div role="button" tabIndex={0} onClick={() => handleSort('address')}>
           <TableCustomSorter
             title="Address, City, State"
@@ -494,7 +519,7 @@ const TabSiteName = () => {
                   current: page + 1,
                   pageSize,
                   total: Number(siteNameRows?.headers['x-total-count']) || 0,
-                  pageSizeOptions: ['10', '20', '50', '100'],
+                  pageSizeOptions: ['20', '50', '100'],
                   showSizeChanger: {
                     showSearch: false,
                   },

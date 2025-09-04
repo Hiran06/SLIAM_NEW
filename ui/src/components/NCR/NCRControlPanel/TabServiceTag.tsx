@@ -514,7 +514,7 @@ const TabServiceTag = () => {
                   current: page + 1,
                   pageSize,
                   total: Number(serviceTagRows?.headers['x-total-count']) || 0,
-                  pageSizeOptions: ['10', '20', '50', '100'],
+                  pageSizeOptions: ['20', '50', '100'],
                   showSizeChanger: {
                     showSearch: false,
                   },

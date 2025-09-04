@@ -243,8 +243,9 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                 loading={isLoadingEntitlements}
                 pagination={{
                   defaultPageSize,
+                  pageSize,
                   total: Number(entitlementsHistory?.headers['x-total-count']),
-                  pageSizeOptions: ['10', '20', '50', '100'],
+                  pageSizeOptions: ['20', '50', '100'],
                   showSizeChanger: {
                     showSearch: false,
                   },

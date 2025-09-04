@@ -320,7 +320,8 @@ const Reporting: React.FC<DownloaderProps> = ({ tab }) => {
             pagination={{
               defaultPageSize,
               total: Number(total),
-              pageSizeOptions: ['5', '10', '20', '50', '100'],
+              pageSize,
+              pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
               },

@@ -126,8 +126,9 @@ const AssetActionHistory: React.FC<AssetActionHistoryProps> = ({
               loading={isLoading}
               pagination={{
                 defaultPageSize,
+                pageSize,
                 total: Number(assetHistory?.headers['x-total-count']),
-                pageSizeOptions: ['5', '10', '25', '50'],
+                pageSizeOptions: ['20', '50', '100'],
                 showSizeChanger: {
                   showSearch: false,
                 },

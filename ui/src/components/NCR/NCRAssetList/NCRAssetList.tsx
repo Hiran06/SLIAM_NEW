@@ -435,6 +435,7 @@ const NCRAssetList = () => {
       handleClearAll();
       resetSiteName();
       tableRefresh();
+
       refetch(); // to reflect the updated site name in the table
     } else {
       openNotificationWithIcon(
@@ -784,7 +785,7 @@ const NCRAssetList = () => {
                 current: page + 1,
                 pageSize,
                 total: Number(customerAssets?.headers['x-total-count']),
-                pageSizeOptions: ['10', '20', '50', '100'],
+                pageSizeOptions: ['20', '50', '100'],
                 showSizeChanger: {
                   showSearch: false,
                 },

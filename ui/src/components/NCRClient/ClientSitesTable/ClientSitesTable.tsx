@@ -235,7 +235,7 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
               current: page + 1,
               pageSize: size,
               total: Number(clientSites?.headers['x-total-count']),
-              pageSizeOptions: ['10', '20', '50', '100'],
+              pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
               },

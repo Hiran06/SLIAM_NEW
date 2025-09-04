@@ -219,7 +219,7 @@ const AuditTrailModal = ({
             current: page + 1,
             pageSize,
             total: Number(auditLog?.headers['x-total-count']),
-            pageSizeOptions: ['10', '20', '50', '100'],
+            pageSizeOptions: ['20', '50', '100'],
             showSizeChanger: {
               showSearch: false,
             },

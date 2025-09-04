@@ -25,6 +25,7 @@ export const filterMapSiteName = new Map([
   ['status', 'Status'],
   ['recentlyUpdated', 'Status'],
   ['address', 'Address, City, State'],
+  ['siteId', 'Site ID'],
 ]);
 
 export const statusFilterMap = new Map([

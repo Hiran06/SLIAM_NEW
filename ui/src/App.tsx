@@ -81,6 +81,7 @@ const App = () => {
         refetchOnWindowFocus: false,
         retry: false,
         enabled: true,
+        gcTime: 0,
       },
     },
   });

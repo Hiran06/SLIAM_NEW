@@ -225,8 +225,9 @@ const AssetPendingTasks: React.FC<AssetPendingTasksProps> = ({ assetId }) => {
                 }}
                 pagination={{
                   defaultPageSize: 10,
+                  pageSize: size,
                   total: Number(pendingItems?.headers['x-total-count']),
-                  pageSizeOptions: ['10', '20', '50', '100'],
+                  pageSizeOptions: ['20', '50', '100'],
                   showSizeChanger: {
                     showSearch: false,
                   },

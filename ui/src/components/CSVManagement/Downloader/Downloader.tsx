@@ -44,6 +44,7 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
   const axiosPrivate = useAxiosPrivate();
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
+
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(defaultPageSize);
   useEffect(() => {
@@ -314,7 +315,8 @@ const Downloader: React.FC<DownloaderProps> = ({ tab }) => {
             pagination={{
               defaultPageSize,
               total: Number(total),
-              pageSizeOptions: ['5', '10', '20', '50', '100'],
+              pageSize,
+              pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
               },
