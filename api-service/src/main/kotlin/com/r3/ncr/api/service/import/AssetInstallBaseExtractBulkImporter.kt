@@ -132,10 +132,12 @@ class AssetInstallBaseExtractBulkImporter(
                                                 fileId = fileId,
                                                 autoMoved = getAutoMovedStatus(asset, assetRecord)
                                             )
-                                            executionSummary = "Record Updated, ${changes.second} Timestamp: ${LocalDateTime.now()}"
+                                            val warningMsg = appendWarningMessage(assetRecord, asset)
+                                            executionSummary = "Record Updated, $warningMsg ${changes.second} Timestamp: ${LocalDateTime.now()}"
                                             executionStatus = ExecutionStatus.SUCCESS
                                         }else{
-                                            executionSummary = "Record Unchanged, Timestamp: ${LocalDateTime.now()}"
+                                            val warningMsg = appendWarningMessage(assetRecord, asset)
+                                            executionSummary = "Record Unchanged, $warningMsg Timestamp: ${LocalDateTime.now()}"
                                             executionStatus = ExecutionStatus.SKIPPED
                                         }
                                     }
@@ -267,6 +269,21 @@ class AssetInstallBaseExtractBulkImporter(
                 logger.error("Something went wrong while flushing Asset to ledger" + e.message)
             }
         }
+    }
+
+    private fun appendWarningMessage(assetRecord: AssetRecord, asset: Asset): String {
+        val message = StringBuilder()
+        if(assetRecord.productId != asset.productId || assetRecord.serialNbr != asset.serialNbr){
+            message.append("Warning: ")
+        }
+
+        if(assetRecord.productId != asset.productId){
+            message.append("Product Id cannot be updated. ")
+        }
+        if(assetRecord.serialNbr != asset.serialNbr){
+            message.append("Serial Number cannot be updated. ")
+        }
+        return message.toString()
     }
 
     private fun getChanges(assetRecord: AssetRecord, asset: Asset): Pair<Boolean, String> {
