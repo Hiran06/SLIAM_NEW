@@ -288,8 +288,8 @@ open class AssetServiceImpl(
                 .firstOrNull()
                 ?.let { contractRepository.findByContractId(it) }
             //Check NAC services already available in addedServices(aka suggestedEntitlements to add)
-            val contractUniqueId= if (isNacEntitlement(assetId,serviceNbr)) { invalidContract }
-                                 else { contracts.first() }
+            val contractUniqueId = if (isNacEntitlement(assetId,serviceNbr)) { invalidContract }
+                                 else { getContractForSuggestedEntitlement(assetId, serviceNbr, contracts.first()) }
             original.copy(
                 //contractIdentifier = "${fallbackContract?.contractNbr}-${fallbackContract?.contractModifier}"
                 contractIdentifier = "${contractUniqueId.contractNbr}-${contractUniqueId.contractModifier}".trimEnd('-'),
@@ -312,6 +312,14 @@ open class AssetServiceImpl(
         val suggestedEntitlements = suggestedEntitlementRepository.findSuggestedServicesByAssetId(assetId)
         return suggestedEntitlements
             .any { it.isactive && it.nacFlag && it.serviceNbr == serviceNbr }
+    }
+
+    private fun getContractForSuggestedEntitlement(assetId: String, serviceNbr: String, contractId: ContractUniqueId): ContractUniqueId {
+        val suggestedEntitlement = suggestedEntitlementRepository.findSuggestedServicesByAssetIdAndServiceNbr(assetId, serviceNbr)
+
+        if(suggestedEntitlement?.contractId == null) return  contractId
+        val contract = contractRepository.findByContractId(suggestedEntitlement.contractId) ?: return  contractId
+        return ContractUniqueId(contract.contractNbr!!, contract.contractModifier!!)
     }
 
     override fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {

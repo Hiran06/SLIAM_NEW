@@ -547,12 +547,10 @@ open class MacAddBulkExporterImpl(
     }
 
     private fun getContractForService (assetId: String, service: String): ContractUniqueId? {
-        val result = entitlementRepository.findContractForAssetAndService(assetId, service)
-        return if (result.isNotEmpty()) {
-            ContractUniqueId(result.first()[0].toString(), result.first()[1].toString())
-        } else {
-            null
-        }
+        val suggestedEntitlement = suggestedEntitlementRepository.findSuggestedServicesByAssetIdAndServiceNbr(assetId, service)
+        if(suggestedEntitlement?.contractId == null) return null
+        val contract = contractRepository.findByContractId(suggestedEntitlement.contractId) ?: return null
+        return ContractUniqueId(contract.contractNbr!!, contract.contractModifier!!)
     }
 
     /**
