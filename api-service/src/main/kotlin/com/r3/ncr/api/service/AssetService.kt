@@ -315,10 +315,12 @@ open class AssetServiceImpl(
     }
 
     private fun getContractForSuggestedEntitlement(assetId: String, serviceNbr: String, contractId: ContractUniqueId): ContractUniqueId {
-        val suggestedEntitlement = suggestedEntitlementRepository.findSuggestedServicesByAssetIdAndServiceNbr(assetId, serviceNbr)
+        val suggestedEntitlements = suggestedEntitlementRepository.findSuggestedServicesByAssetIdAndServiceNbr(assetId, serviceNbr)
+        if(suggestedEntitlements.isEmpty()) return  contractId
+        var suggestedEntitlement = suggestedEntitlements.first()
+        if(suggestedEntitlement.contractId == null) return  contractId
 
-        if(suggestedEntitlement?.contractId == null) return  contractId
-        val contract = contractRepository.findByContractId(suggestedEntitlement.contractId) ?: return  contractId
+        val contract = contractRepository.findByContractId(suggestedEntitlement.contractId!!) ?: return  contractId
         return ContractUniqueId(contract.contractNbr!!, contract.contractModifier!!)
     }
 
