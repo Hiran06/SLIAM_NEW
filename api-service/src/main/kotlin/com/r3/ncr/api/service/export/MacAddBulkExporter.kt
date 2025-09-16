@@ -549,7 +549,7 @@ open class MacAddBulkExporterImpl(
     private fun getContractForService (assetId: String, service: String): ContractUniqueId? {
         val suggestedEntitlements = suggestedEntitlementRepository.findSuggestedServicesByAssetIdAndServiceNbr(assetId, service)
         if(suggestedEntitlements.isEmpty()) return null
-        
+
         val suggestedEntitlement = suggestedEntitlements.first()
         if(suggestedEntitlement.contractId == null) return null
         val contract = contractRepository.findByContractId(suggestedEntitlement.contractId) ?: return null
@@ -621,11 +621,11 @@ open class StubMacAddBulkExporterImpl(
                         val itemInstance = row[3] as String?
                         val assetClass = row[4] as String?
                         val serialNbr = row[5] as String?
-                        val productId = row[6] as String?  // You missed this in your snippet
+                        val productId = row[6] as String?
                         val serviceNbr = row[7] as String?
                         val ncrSiteId = row[8] as String?
                         val country = row[9] as String?
-                        val endDateSql = row[10] as java.sql.Date?  // Nullable safe cast
+                        val endDateSql = row[10] as java.sql.Date?
 
                         val endDate: LocalDate? = endDateSql?.toLocalDate()
 
