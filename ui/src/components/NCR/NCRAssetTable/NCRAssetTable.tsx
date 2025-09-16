@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import NCRAssetsContractsTable from './NCRAssetContractsTable';
 import AssetService from '../../../APIServices/AssetService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -59,6 +60,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   tableFilter,
   tableData,
 }) => {
+  const { setId } = useClient();
   const [loadingTable, setLoadingTable] = useState(false);
   const [data, setData] = useState<AssetType[]>();
   const [openContractsModal, setOpenContractsModal] = useState(false);
@@ -87,8 +89,15 @@ const AssetTable: React.FC<tableDataProps> = ({
   const axiosPrivate = useAxiosPrivate();
   const navigate = useNavigate();
 
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
+
   const [filters, setFilters] = useState('');
   const [contractCustomer, setContractCustomer] = useState('');
   const [dropdownItems, setDropdownItems] = useState([
@@ -158,7 +167,7 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const viewSingleSite = (customer: string, site: string) => {
-    localStorage.setItem('customer', customer);
+    setId(customer);
     navigate(`/ncr/customers/${customer}/sites/${site}`);
   };
 
@@ -452,6 +461,9 @@ const AssetTable: React.FC<tableDataProps> = ({
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const handleSearch = (e: any) => {
@@ -582,14 +594,15 @@ const AssetTable: React.FC<tableDataProps> = ({
             }}
             className="mt-8"
             pagination={{
-              defaultPageSize: 10,
+              defaultPageSize,
               current: page + 1,
               pageSize,
               total: Number(assets?.headers['x-total-count']),
-              pageSizeOptions: ['10', '20', '50', '100'],
+              pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
               },
+              hideOnSinglePage: false,
             }}
           />
         </Card>

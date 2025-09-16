@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { useQuery } from '@tanstack/react-query';
-import { Card, Col, Tabs, Row, TabsProps, notification } from 'antd';
+import { Card, Col, Tabs, Row, type TabsProps, notification } from 'antd';
 
 import AssetService from '../../APIServices/AssetService';
 import useAxiosPrivate from '../../hooks/useAxiosPrivate';
@@ -97,12 +97,14 @@ const AssetLocationHistory: React.FC<AssetHistoryProps> = ({
   ];
   return (
     <Card title="Location History">
-      <Row gutter={20} className="h-full">
+      <Row gutter={10} className="h-full">
         <Col span={24}>
           <Tabs
             defaultActiveKey="0"
             items={moveHistoryItems}
-            className="inner-tabs"
+            size="small"
+            type="line"
+            indicator={{ size: (origin) => origin - 20, align: 'center' }}
           />
         </Col>
       </Row>

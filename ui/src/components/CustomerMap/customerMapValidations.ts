@@ -4,33 +4,50 @@ export const customerMapValidation = z.object({
   id: z.string().optional(),
   assetClass: z
     .string()
-    .nonempty({ message: 'Asset class is required' })
-    .min(1, { message: 'Asset class should atleast have 1 characters' })
+    .min(1, { message: 'Asset class should have at least one character' })
     .max(4, {
-      message: 'Asset class should not exceed 4 characters long',
+      message: 'Asset class should not exceed 4 characters.',
     }),
-  productId: z.union([
-    z
-      .string()
-      .min(5, {
-        message: 'Product ID should atleast be 5 characters long',
-      })
-      .max(15, {
-        message: 'Product ID should not exceed 15 characters long',
-      }),
-    z.literal(''),
-  ]),
+  productId: z
+    .string()
+    .refine(
+      (val) => {
+        // Allow empty values
+        if (val.trim() === '') {
+          return true;
+        }
+        // Check minimum length constraint
+        return val.length >= 5;
+      },
+      {
+        message: 'Product ID should have at least 5 characters.',
+      }
+    )
+    .refine(
+      (val) => {
+        // Allow empty values
+        if (val.trim() === '') {
+          return true;
+        }
+        // Check maximum length constraint
+        return val.length <= 15;
+      },
+      {
+        message: 'Product ID should not exceed 15 characters.',
+      }
+    ),
   serviceId: z.object({
     serviceNbr: z
       .string()
-      .nonempty({ message: 'Service ID is required' })
-      .min(5, { message: 'Service ID should atleast be 5 characters long' })
+      // .nonempty({ message: 'Service ID should have at least 5 characters.' })
+      .min(5, { message: 'Service ID should have at least 5 characters' })
       .max(15, {
-        message: 'Service ID should not exceed 15 characters long',
+        message: 'Service ID should not exceed 15 characters.',
       }),
   }),
   annualRate: z
     .string()
+    /* .nonempty({ message: 'Annual Rate should be zero or greater.' }) */
     .refine(
       (val) => {
         // Check if not empty and is a valid positive number format
@@ -43,36 +60,32 @@ export const customerMapValidation = z.object({
         );
       },
       {
-        message:
-          'Annual Rate must be a non-empty, positive number without leading zeros or scientific notation',
+        message: 'Annual Rate should be zero or greater.',
       }
     )
     .transform((val) => Number(val)),
   coverage: z
     .string()
-    .nonempty({ message: 'Coverage is required' })
     .min(1, {
-      message: 'Coverage should atleast be 1 characters long',
+      message: 'Coverage Code should have at least one character.',
     })
     .max(15, {
-      message: 'Coverage should not exceed 15 characters long',
+      message: 'Coverage Code should not exceed 15 characters.',
     }),
   customerNbr: z
     .string()
-    .nonempty({ message: 'Customer Nbr is required' })
     .min(2, {
-      message: 'Customer Nbr should atleast be 2 characters long',
+      message: 'Customer Nbr should have at least 2 characters',
     })
     .max(15, {
-      message: 'Customer Nbr should not exceed 15 characters long',
+      message: 'Customer Nbr should not exceed 15 characters.',
     }),
   quoteNbr: z
     .string()
-    .nonempty({ message: 'Quote Nbr is required' })
     .min(1, {
-      message: 'Quote Nbr should atleast be 1 characters long',
+      message: 'Quote Nbr should have at least one character',
     })
     .max(15, {
-      message: 'Quote Nbr should not exceed 16 characters long',
+      message: 'Quote Nbr should not exceed 16 characters.',
     }),
 });

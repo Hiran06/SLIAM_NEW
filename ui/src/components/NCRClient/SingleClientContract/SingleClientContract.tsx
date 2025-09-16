@@ -21,6 +21,7 @@ import './SingleClientContract.scss';
 import { useNavigate } from 'react-router-dom';
 
 import ContractService from '../../../APIServices/ContractService';
+import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { AssetType } from '../../../models/AssetType';
 import { ContractType } from '../../../models/ContractType';
@@ -42,6 +43,7 @@ interface TableParams {
 const SingleClientContract = () => {
   const [singleContract, setSingleContract] = useState<ContractType>()!;
   const contractID: string = window.location.pathname.split('/').pop()!;
+  const { setId } = useClient();
 
   const [loadingAssets, setLoadingAssets] = useState(false);
   const [assetData, setAssetData] = useState<AssetType[]>([]);
@@ -120,7 +122,7 @@ const SingleClientContract = () => {
   }, [contractID]);
 
   const viewSingleCustomer = (customer: string, contract: string) => {
-    localStorage.setItem('customer', customer);
+    setId(customer);
     navigate(`/ncr/customers/${customer}/contracts/${contract}`);
   };
   return (

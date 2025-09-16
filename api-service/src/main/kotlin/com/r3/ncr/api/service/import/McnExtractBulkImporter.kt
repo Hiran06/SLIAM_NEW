@@ -149,57 +149,59 @@ open class McnExtractBulkImporter(
                                         logger.debug("subLineStatus: ${contractRecord.subLineStatus} subLineStartDate: ${contractRecord.subLineStartDate} subLineEndDate: ${contractRecord.subLineEndDate}")
                                         logger.debug("determined entitlementStatus is: {}", entitlementStatus)
 
-                                        saveRawData(contractRecord, contract!!.status, entitlementStatus)
+                                        if(entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE || isUpdate){
+                                            saveRawData(contractRecord, contract!!.status, entitlementStatus)
 
-                                        val entitlement = Entitlement(
-                                            subLineNbr = contractRecord.subLineNbr,
-                                            serviceNbr = contractRecord.serviceNbr,
-                                            serviceCategory = if (contractRecord.category == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE,
-                                            serviceStatus = entitlementStatus,
-                                            isactive = entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE,
-                                            createdBy = modifiedBy,
-                                            updatedBy = modifiedBy,
-                                            terminationDate = if (!contractRecord.serviceTerminationDate.isNullOrBlank()) contractRecord.serviceTerminationDate.toLocalDateTime()
-                                                .toLocalDate() else null,
-                                            recent = true
-                                        )
-
-                                        // Populate Asset Entitlements Map
-                                        val entitlements = if (assetsProcessed.contains(asset.id)) {
-                                            assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
-                                                ?: asset.entitlements
-                                        } else {
-                                            assetsProcessed.add(asset.id)
-                                            mutableSetOf()
-                                        }
-
-                                        val existing = entitlements.filter {
-                                            it.serviceNbr == entitlement.serviceNbr
-                                        }
-                                        if (existing.isNotEmpty()) {
-                                            entitlements.remove(existing.first())
-                                        }
-                                        entitlements.add(entitlement)
-                                        assetEntitlementsMap[asset.itemInstance!!] = entitlements
-
-
-                                        // Populate Contract Asset and Contract Entitlements
-                                        contractEntitlements.add(entitlement)
-                                        contractAssets.add(
-                                            ContractAssets(
-                                                assetId = asset.id,
-                                                itemInstanceNbr = asset.itemInstance,
-                                                status = enumValueOfOrNull(
-                                                    entitlementStatus.name,
-                                                    AssetServiceStatus.OTHER
-                                                ),
-                                                endDate = contractRecord.subLineEndDate?.toLocalDateTime()
-                                                    ?.toLocalDate(),
-                                                fileId = fileId,
-                                                recent = true,
-                                                isactive = true
+                                            val entitlement = Entitlement(
+                                                subLineNbr = contractRecord.subLineNbr,
+                                                serviceNbr = contractRecord.serviceNbr,
+                                                serviceCategory = if (contractRecord.category == ContractCategory.WARRANTY) ServiceCategory.WARRANTY else ServiceCategory.SERVICE,
+                                                serviceStatus = entitlementStatus,
+                                                isactive = entitlementStatus == com.r3.ncr.api.model.enum.ServiceStatus.ACTIVE,
+                                                createdBy = modifiedBy,
+                                                updatedBy = modifiedBy,
+                                                terminationDate = if (!contractRecord.serviceTerminationDate.isNullOrBlank()) contractRecord.serviceTerminationDate.toLocalDateTime()
+                                                    .toLocalDate() else null,
+                                                recent = true
                                             )
-                                        )
+
+                                            // Populate Asset Entitlements Map
+                                            val entitlements = if (assetsProcessed.contains(asset.id)) {
+                                                assetEntitlementsMap[contractRecord.subLineItemInstanceNbr]
+                                                    ?: asset.entitlements
+                                            } else {
+                                                assetsProcessed.add(asset.id)
+                                                mutableSetOf()
+                                            }
+
+                                            val existing = entitlements.filter {
+                                                it.serviceNbr == entitlement.serviceNbr
+                                            }
+                                            if (existing.isNotEmpty()) {
+                                                entitlements.remove(existing.first())
+                                            }
+                                            entitlements.add(entitlement)
+                                            assetEntitlementsMap[asset.itemInstance!!] = entitlements
+
+
+                                            // Populate Contract Asset and Contract Entitlements
+                                            contractEntitlements.add(entitlement)
+                                            contractAssets.add(
+                                                ContractAssets(
+                                                    assetId = asset.id,
+                                                    itemInstanceNbr = asset.itemInstance,
+                                                    status = enumValueOfOrNull(
+                                                        entitlementStatus.name,
+                                                        AssetServiceStatus.OTHER
+                                                    ),
+                                                    endDate = contractRecord.subLineEndDate?.toLocalDateTime()
+                                                        ?.toLocalDate(),
+                                                    fileId = fileId,
+                                                    recent = true,
+                                                    isactive = true
+                                                )
+                                            )
+                                        }
                                     }
 
                                     if(!isUpdate) {

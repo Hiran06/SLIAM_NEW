@@ -20,6 +20,7 @@ import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import { useClient } from '../../../Context/ClientContextProvider';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import useAuth from '../../../hooks/useAuth';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
@@ -63,8 +64,13 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
     { id: 'HOLD', value: 'Hold' },
   ]);
 
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(10);
+  const [size, setSize] = useState(defaultPageSize);
+  useEffect(() => {
+    setSize(defaultPageSize);
+  }, [defaultPageSize]);
   const [filters, setFilters] = useState('');
 
   const getSingleContractView = (contractID: string, customerID: string) => {
@@ -239,6 +245,9 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setSize(pagination.pageSize);
+    if (pagination.pageSize !== size) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const setSearchTerms = (value: string) => {
@@ -365,14 +374,15 @@ const ClientContractsTable: React.FC<tableDataProps> = ({
             }}
             className="mt-8"
             pagination={{
-              defaultPageSize: 10,
+              defaultPageSize,
               current: page + 1,
               pageSize: size,
               total: Number(contracts?.headers['x-total-count']),
-              pageSizeOptions: ['10', '20', '50', '100'],
+              pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
               },
+              hideOnSinglePage: false,
             }}
           />
         </Card>

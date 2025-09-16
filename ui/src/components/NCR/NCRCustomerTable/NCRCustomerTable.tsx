@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-shadow */
 /* eslint-disable import/no-extraneous-dependencies */
-import React, { LegacyRef, useRef, useState } from 'react';
+import React, { LegacyRef, useEffect, useRef, useState } from 'react';
 
 import {
   ExclamationCircleOutlined,
@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 
 import CustomerService from '../../../APIServices/CustomerService';
 import { useClient } from '../../../Context/ClientContextProvider';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import { CustomerType } from '../../../models/CustomerType';
 import ClearFilter from '../../ClearFilter';
 
@@ -47,8 +48,13 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
       state: { customerID },
     });
   };
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = React.useState(0);
-  const [pageSize, setPageSize] = React.useState(10);
+  const [pageSize, setPageSize] = React.useState(defaultPageSize);
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
   const [filters, setFilters] = React.useState('');
 
   const columns: ColumnsType<CustomerType> = [
@@ -212,6 +218,9 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setPageSize(pagination.pageSize);
+    if (pagination.pageSize !== pageSize) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const selectBefore = (
@@ -272,14 +281,15 @@ const NCRCustomerTable: React.FC<tableData> = ({ searchFields }) => {
             }}
             className="customer-table mt-8"
             pagination={{
-              defaultPageSize: 10,
+              defaultPageSize,
               current: page + 1,
               pageSize,
               total: Number(customers?.headers['x-total-count']),
-              pageSizeOptions: ['10', '20', '50', '100'],
+              pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
               },
+              hideOnSinglePage: false,
             }}
           />
         </Card>

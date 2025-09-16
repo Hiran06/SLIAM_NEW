@@ -14,10 +14,8 @@ import org.springframework.security.core.GrantedAuthority
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter
 import org.springframework.security.web.SecurityFilterChain
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher
 import org.springframework.web.cors.CorsConfiguration
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource
-
 
 enum class SecurityRole(val roleName: String) {
     NCR_ADMIN("ncr-admin"),
@@ -70,6 +68,7 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
 
                 .requestMatchers(HttpMethod.GET, "/users/profile/**", "/users/reset-credential/**")
                 .hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+                .requestMatchers("/assets/servicetag/control-panel/**","/assets/siteName/control-panel/**","/assets/control-panel/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
 
                 .requestMatchers(
                     "/assets/**",

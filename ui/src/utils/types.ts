@@ -17,3 +17,33 @@ export type MultiFilters = {
   searchKey: string;
   searchValue: string;
 };
+
+export interface updateServiceTagType {
+  assetId: string;
+  newServiceTagValue: string;
+  note: string;
+}
+
+export interface serviceTagValidationType {
+  status: number;
+  message: string[];
+}
+
+export interface updateSiteNameType {
+  assetId: string;
+  newSiteNameValue: string;
+  note: string;
+}
+export interface siteNameValidationType {
+  status: number;
+  message: string[];
+}
+
+export interface StatusCountsType {
+  [key: string]: number;
+  All: number;
+  Completed: number;
+  PendingSync: number;
+  RecentlyUpdated: number;
+  Overwritten: number;
+}

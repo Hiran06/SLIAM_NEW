@@ -31,9 +31,11 @@ open class DevelopmentConfig {
         @Autowired assetRepository: AssetRepository,
         @Autowired siteRepository: SiteRepository,
         @Autowired contractRepository: ContractRepository,
-        @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository
+        @Autowired assetClassServiceMapRepository: AssetClassServiceMapRepository,
+        @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
+        @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository
     ): AssetService {
-        return StubAssetService(assetRepository, siteRepository, contractRepository, assetClassServiceMapRepository)
+        return StubAssetService(assetRepository, siteRepository, contractRepository, assetClassServiceMapRepository, serviceTagUpdatesRepository, siteNameUpdatesRepository)
     }
 
     @Bean
@@ -68,9 +70,9 @@ open class DevelopmentConfig {
 
     @Bean
     open fun ibAddEditBulkExporter(
-        @Autowired entityManager: EntityManager
-    ): StubIbAddEditBulkExporter {
-        return StubIbAddEditBulkExporter(entityManager)
+        @Autowired serviceTagUpdatesRepository: ServiceTagUpdatesRepository
+    ): IbAddEditBulkExporterImpl {
+        return IbAddEditBulkExporterImpl(serviceTagUpdatesRepository)
     }
 
     @Bean
@@ -94,6 +96,14 @@ open class DevelopmentConfig {
     @Bean
     open fun userInfoService(): UserInfoService {
         return UserInfoServiceImpl()
+    }
+
+    @Bean
+    open fun cdmAddEditFileCDMAddEditBulkExporter(
+        @Autowired siteNameUpdatesRepository: SiteNameUpdatesRepository
+    ): CDMAddEditBulkExporterImpl {
+        return CDMAddEditBulkExporterImpl(siteNameUpdatesRepository
+        )
     }
 }
 

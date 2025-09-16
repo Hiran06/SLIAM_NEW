@@ -34,3 +34,6 @@ export const SITES = 'sites';
 export const SINGLE_SITE = 'sites/:id';
 
 export const CUSTOMER_MAP = 'customer-map';
+// export const CONTROL_PANEL = 'control-panel';
+export const CONTROL_PANEL_SERVICETAG = 'control-panel/service-tag';
+export const CONTROL_PANEL_SITENAME = 'control-panel/site-name';

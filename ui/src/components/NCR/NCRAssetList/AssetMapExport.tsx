@@ -3,6 +3,7 @@ import React from 'react';
 import { Button } from 'antd';
 
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { formatDateToDdMmYyyyHhMmSs } from '../../../utils/ConvertDate';
 import { generateSearchQuery } from '../../../utils/helpers';
 import { MultiFilters } from '../../../utils/types';
 
@@ -36,7 +37,9 @@ const AssetMapExport = ({
       );
       const link = document.createElement('a');
       link.href = csvURL;
-      link.download = `${new Date().getTime()}_customer_map.csv`;
+      link.download = `Asset List ${formatDateToDdMmYyyyHhMmSs(
+        new Date()
+      )}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

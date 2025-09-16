@@ -17,6 +17,7 @@ const useLogout = () => {
     localStorage.removeItem('customer');
     localStorage.removeItem('user');
     localStorage.removeItem('auth');
+    localStorage.removeItem('userPreferences_pageSize');
 
     // Use navigate to redirect to login page
     navigate('/', { replace: true });

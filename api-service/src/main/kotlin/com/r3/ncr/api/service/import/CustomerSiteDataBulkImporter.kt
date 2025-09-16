@@ -7,9 +7,11 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.Customer
+import com.r3.ncr.api.model.SiteNameUpdates
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.CustomerRepository
 import com.r3.ncr.api.repository.FileUploadLogRepository
+import com.r3.ncr.api.repository.SiteNameUpdatesRepository
 import com.r3.ncr.api.repository.SiteRepository
 import com.r3.ncr.api.service.import.CustomerSiteDataBulkImporter.CustomerSiteDataHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
@@ -33,7 +35,8 @@ import java.time.LocalDateTime
 open class CustomerSiteDataBulkImporter(
     private val fileUploadLogRepository: FileUploadLogRepository,
     private val siteRepository: SiteRepository,
-    private val customerRepository: CustomerRepository
+    private val customerRepository: CustomerRepository,
+    private val siteNameUpdatesRepository: SiteNameUpdatesRepository
 ) : BaseBulkImporter() {
     private val logger: Logger = LoggerFactory.getLogger(this::class.java)
 
@@ -156,6 +159,20 @@ open class CustomerSiteDataBulkImporter(
                                         }
                                     executionStatus = true
                                     successCount++
+
+                                    // update site_name_updates status to COMPLETED if siteName updated via CDM file
+                                    if(site != null && site.id != null) {
+                                        val existingSiteNameUpdates = siteNameUpdatesRepository.findBySiteIdAndStatus(
+                                            site.id,
+                                            SiteNameUpdates.SiteNameUpdateStatus.PendingSync
+                                        )
+                                        if(existingSiteNameUpdates != null) {
+                                            existingSiteNameUpdates.status = SiteNameUpdates.SiteNameUpdateStatus.Completed
+                                            existingSiteNameUpdates.updateCompletedBy = modifiedBy
+                                            existingSiteNameUpdates.updateCompleteTimestamp = LocalDateTime.now()
+                                            siteNameUpdatesRepository.save(existingSiteNameUpdates)
+                                        }
+                                    }
                                 }
                                 val totalCount = successCount + failedCount
                                 if (totalCount % 200 == 0) {

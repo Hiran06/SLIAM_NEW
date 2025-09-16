@@ -21,6 +21,7 @@ export enum CustomerRole {
   arvestUser = 'arvest-user@r3ncrorg.onmicrosoft.com',
   empeopleUser = 'empeople-user@r3ncrorg.onmicrosoft.com',
   southcarolinaUser = 'southcarolina-user@r3ncrorg.onmicrosoft.com',
+  demoUser = 'demo_user1@r3ncrorg.onmicrosoft.com',
 }
 
 type AuthContextType = {

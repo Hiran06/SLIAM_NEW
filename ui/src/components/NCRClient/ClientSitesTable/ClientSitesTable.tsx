@@ -13,21 +13,18 @@ import {
   Space,
   Table,
   TablePaginationConfig,
-  Tag,
-  TableProps,
   Select,
   Input,
   Empty,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { FilterValue, SorterResult } from 'antd/lib/table/interface';
+import { FilterValue } from 'antd/lib/table/interface';
 import { useNavigate } from 'react-router-dom';
 
 import SiteService from '../../../APIServices/SiteService';
 import { useClient } from '../../../Context/ClientContextProvider';
-import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
+import { useUserPreferences } from '../../../Context/UserPreferencesProvider';
 import { SiteType } from '../../../models/SiteType';
-import { convertDate } from '../../../utils/ConvertDate';
 import ClearFilter from '../../ClearFilter';
 
 interface TableParams {
@@ -56,8 +53,13 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
     { id: 'ncrSiteId', value: 'NCR Site ID' },
     { id: 'branchNo', value: 'Branch Number' },
   ];
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(10);
+  const [size, setSize] = useState(defaultPageSize);
+  useEffect(() => {
+    setSize(defaultPageSize);
+  }, [defaultPageSize]);
   const [filters, setFilters] = useState('');
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('');
@@ -162,6 +164,9 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
   const handleChange = (pagination: any) => {
     setPage(pagination.current - 1);
     setSize(pagination.pageSize);
+    if (pagination.pageSize !== size) {
+      setDefaultPageSize(pagination.pageSize);
+    }
   };
 
   const selectBefore = (
@@ -226,14 +231,15 @@ const ClientSitesTable: React.FC<tableDataProps> = ({
             }}
             className="mt-8"
             pagination={{
-              defaultPageSize: 10,
+              defaultPageSize,
               current: page + 1,
               pageSize: size,
               total: Number(clientSites?.headers['x-total-count']),
-              pageSizeOptions: ['10', '20', '50', '100'],
+              pageSizeOptions: ['20', '50', '100'],
               showSizeChanger: {
                 showSearch: false,
               },
+              hideOnSinglePage: false,
             }}
           />
         </Card>

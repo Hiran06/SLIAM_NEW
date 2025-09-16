@@ -1,4 +1,4 @@
-import React, { Children, useState } from 'react';
+import React, { Children, useEffect, useState } from 'react';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -22,11 +22,11 @@ import type { ColumnsType } from 'antd/es/table';
 
 import AssetService from '../../APIServices/AssetService';
 import ContractService from '../../APIServices/ContractService';
+import { useUserPreferences } from '../../Context/UserPreferencesProvider';
 import { AssetMoveHistoryType } from '../../models/AssetMoveHistoryType';
 import { AssetType } from '../../models/AssetType';
 import { ServiceType } from '../../models/ServiceType';
 import { convertDate } from '../../utils/ConvertDate';
-import Loader from '../Loader/Loader';
 import ServiceMappingModal from '../ServiceMappingModal/ServiceMappingModal';
 
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
@@ -39,8 +39,15 @@ const { Panel } = Collapse;
 const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
   singleAsset,
 }) => {
+  const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
+    useUserPreferences();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
+
+  useEffect(() => {
+    setPageSize(defaultPageSize);
+  }, [defaultPageSize]);
+
   const [revertModal, setRevertModal] = useState(false);
   const [revertModalData, setRevertModalData] = useState(false);
   const [snapshotId, setSnapshotId] = useState('');
@@ -235,16 +242,21 @@ const AssetEntitlements: React.FC<ContractEntitlementsProps> = ({
                 className="added-services"
                 loading={isLoadingEntitlements}
                 pagination={{
-                  defaultPageSize: 10,
+                  defaultPageSize,
+                  pageSize,
                   total: Number(entitlementsHistory?.headers['x-total-count']),
-                  pageSizeOptions: ['10', '20', '50', '100'],
+                  pageSizeOptions: ['20', '50', '100'],
                   showSizeChanger: {
                     showSearch: false,
                   },
                   onChange: (pageList: any, pageSizeList: any) => {
                     setPage(pageList - 1);
                     setPageSize(pageSizeList);
+                    if (pageSizeList !== pageSize) {
+                      setDefaultPageSize(pageSizeList);
+                    }
                   },
+                  hideOnSinglePage: false,
                 }}
               >
                 <Collapse

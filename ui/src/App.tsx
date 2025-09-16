@@ -20,6 +20,7 @@ import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/Dashbo
 import NotFoundPage from './components/NotFoundPage/NotFoundPage';
 import { ScrollToTop } from './components/ScrollToTop/ScrollToTop';
 import { ClientProvider } from './Context/ClientContextProvider';
+import { UserPreferencesProvider } from './Context/UserPreferencesProvider';
 import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
 import * as ROUTES from './Routes/Routes';
 import { msalConfig } from './utils/authConfig';
@@ -80,6 +81,7 @@ const App = () => {
         refetchOnWindowFocus: false,
         retry: false,
         enabled: true,
+        gcTime: 0,
       },
     },
   });
@@ -98,12 +100,20 @@ const App = () => {
                 fontSize: 14,
                 colorLinkHover: '#004E42',
               },
+              components: {
+                Tag: {
+                  defaultBg: '#e5e7eb',
+                  defaultColor: '#6b7280',
+                },
+              },
             }}
           >
             <QueryClientProvider client={queryClient}>
               <ClientProvider>
-                <ScrollToTop />
-                <RouterProvider router={router} />
+                <UserPreferencesProvider>
+                  <ScrollToTop />
+                  <RouterProvider router={router} />
+                </UserPreferencesProvider>
               </ClientProvider>
               <ReactQueryDevtools initialIsOpen={false} />
             </QueryClientProvider>

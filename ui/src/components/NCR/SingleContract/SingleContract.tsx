@@ -20,6 +20,7 @@ import {
 import './SingleContract.scss';
 import { useNavigate } from 'react-router-dom';
 
+import { useClient } from '../../../Context/ClientContextProvider';
 import useAxiosPrivate from '../../../hooks/useAxiosPrivate';
 import { ContractType } from '../../../models/ContractType';
 import { convertDate } from '../../../utils/ConvertDate';
@@ -29,6 +30,7 @@ import ContractAssets from '../../NCRClient/ContractAssets/ContractAssets';
 type NotificationType = 'success' | 'info' | 'warning' | 'error';
 
 const SingleContract = () => {
+  const { setId } = useClient();
   const contractID: string = window.location.pathname.split('/').pop() || '';
   const [api, contextHolder] = notification.useNotification();
   const axiosPrivate = useAxiosPrivate();
@@ -89,7 +91,7 @@ const SingleContract = () => {
   ];
 
   const viewSingleCustomer = (customer: string, contract: string) => {
-    localStorage.setItem('customer', customer);
+    setId(customer);
     navigate(`/ncr/customers/${customer}/contracts/${contract}`);
   };
 

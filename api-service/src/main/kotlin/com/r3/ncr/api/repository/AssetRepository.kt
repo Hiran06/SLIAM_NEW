@@ -158,10 +158,41 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     ])
     override fun <S : Asset?> saveAndFlush(entity: S): S
 
-
     @Modifying
     @Transactional
     @CacheEvict(value = ["assets","assetsByItemInstance"], cacheManager = "assetCacheManager", allEntries = true)
     override fun <S : Asset?> saveAll(entities: Iterable<S>?): MutableList<S?>?
 
+    @Query(value = """SELECT a.* from Assets a LEFT JOIN Customers c on c.ID = a.CUSTOMER_ID LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
+                where lower(a.SERVICE_TAG) = lower(:serviceTag) AND c.CUSTOMER_NBR = :customerNbr and (stu.asset_id is null or stu.status = 'Completed')""",
+        nativeQuery = true)
+    fun findExistingAssetsWithServiceTagWithNoUpdateForCustomer(serviceTag: String?, customerNbr: String?): List<Asset>
+
+    @Query(value = """SELECT a.* from Assets a LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
+                where lower(a.SERVICE_TAG) = lower(:serviceTag) and (stu.asset_id is null or stu.status = 'Completed')""",
+        nativeQuery = true)
+    fun findExistingAssetsWithServiceTagWithNoUpdate(serviceTag: String?): List<Asset>
+
+    @Query(value = """SELECT a.* from Assets a LEFT JOIN service_tag_updates stu on stu.asset_id = a.id
+                where lower(a.SERVICE_TAG) like lower(CONCAT('%', :serviceTag, '%')) and (stu.asset_id is null or stu.status = 'Completed')""",
+        nativeQuery = true)
+    fun findExistingAssetsWithServiceTagLikeWithNoUpdate(serviceTag: String?): List<Asset>
+
+    fun findByCustomerId(customerNbr: String): List<Asset>
+
+    @Query(value = """SELECT a.ID from Assets a where exists (select 1 from Services s where a.ID = s.ASSET_ID)""",
+        nativeQuery = true)
+    fun findAssetsWithEntitlements() : List<String>
+
+    @Query(value = """SELECT a.ID from Assets a LEFT JOIN Services s  on a.ID=s.ASSET_ID where s.ASSET_ID is null""",
+        nativeQuery = true)
+    fun findAssetsWithNoEntitlements() : List<String>
+
+    fun findBySiteId(siteId: String?): List<Asset>
+
+    @Query(value = """select a.id from assets a left join sites s on a.site_id = s.id left join site_name_updates snu on snu.site_id = s.id where (lower(s.name) like lower(CONCAT('%', :siteName, '%')) and (snu.asset_id is null or snu.status = 'Completed')) or (lower(snu.new_site_name) like lower(CONCAT('%', :siteName, '%')) and snu.status = :status)""", nativeQuery = true)
+    fun findAssetIdsForSiteName(siteName: String?, status: String): List<String>
+
+    @Query(value = """select a.id from assets a left join service_tag_updates stu on stu.asset_id = a.id where a.service_tag = '' and (stu.asset_id is null or stu.status = 'Completed')""", nativeQuery = true)
+    fun findAssetIdsForBlankServiceTagButNoUpdate(): List<String>
 }

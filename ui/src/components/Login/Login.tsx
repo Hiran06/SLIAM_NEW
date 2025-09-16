@@ -290,7 +290,7 @@ const Login = () => {
             </Button>
           </div>
         </div>
-        <Popover content={<RequiredHelp page="login" />}>
+        <Popover content={<RequiredHelp page="login" />} placement="topLeft">
           <FloatButton
             icon={<QuestionCircleFilled className="text-ncr-brand-dark-teal" />}
             type="default"

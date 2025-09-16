@@ -7,11 +7,9 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.ValidationRule
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
+import com.r3.ncr.api.model.ServiceTagUpdates
 import com.r3.ncr.api.model.enum.AssetType
-import com.r3.ncr.api.repository.AssetRepository
-import com.r3.ncr.api.repository.CustomerRepository
-import com.r3.ncr.api.repository.FileUploadLogRepository
-import com.r3.ncr.api.repository.SiteRepository
+import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.AssetService
 import com.r3.ncr.api.service.import.AssetInstallBaseExtractBulkImporter.AssetInstallBaseHeader.*
 import com.r3.ncr.api.service.import.ImportFieldValidation.*
@@ -30,9 +28,7 @@ import org.springframework.stereotype.Component
 import java.io.File
 import java.time.Duration
 import java.time.LocalDateTime
-import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Future
-import java.util.concurrent.TimeUnit
 
 
 @Component
@@ -42,6 +38,7 @@ class AssetInstallBaseExtractBulkImporter(
     private val assetRepository: AssetRepository,
     private val customerRepository: CustomerRepository,
     private val siteRepository: SiteRepository,
+    private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
     private val threadPoolTaskExecutor: ThreadPoolTaskExecutor,
     @Value("\${asset-flow-batch-count}") val assetFlowBatchCount: Int
 ) : BaseBulkImporter() {
@@ -154,6 +151,22 @@ class AssetInstallBaseExtractBulkImporter(
                                         isServiceUpdate = false,
                                         isContractUpdate = false
                                     )
+
+                                    // update service_tag_updates status to COMPLETED if the service tag is updated by IB file
+                                    if(asset?.id != null) {
+                                        val existingServiceTagUpdatesRecord =
+                                            serviceTagUpdatesRepository.findByAssetIdAndStatus(
+                                                asset.id,
+                                                ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+                                            )
+                                        if(existingServiceTagUpdatesRecord != null && existingServiceTagUpdatesRecord.newServiceTag == asset.serviceTag) {
+                                            existingServiceTagUpdatesRecord.status = ServiceTagUpdates.ServiceTagUpdateStatus.Completed
+                                            existingServiceTagUpdatesRecord.updateCompletedBy = modifiedBy
+                                            existingServiceTagUpdatesRecord.updateCompleteTimestamp = LocalDateTime.now()
+                                            serviceTagUpdatesRepository.save(existingServiceTagUpdatesRecord)
+                                        }
+
+                                    }
                                     executionStatus = true
                                     totalSuccessCount++
                                     successCount++

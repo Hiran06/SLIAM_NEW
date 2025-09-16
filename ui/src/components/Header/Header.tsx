@@ -49,7 +49,10 @@ const MainHeader = () => {
     {
       key: '2',
       label: (
-        <Popover content={<RequiredHelp page="dashboard" />}>
+        <Popover
+          content={<RequiredHelp page="dashboard" />}
+          placement="bottomLeft"
+        >
           <Button
             icon={<QuestionCircleFilled className="text-ncr-brand-dark-teal" />}
             type="default"
@@ -126,6 +129,27 @@ const MainHeader = () => {
           },
           {
             key: '3',
+            title: 'Control Panel',
+            label: (
+              <Link
+                className={
+                  location.pathname.includes(
+                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTROL_PANEL_SERVICETAG}`
+                  ) ||
+                  location.pathname.includes(
+                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTROL_PANEL_SITENAME}`
+                  )
+                    ? 'active'
+                    : ''
+                }
+                to={ROUTES.CONTROL_PANEL_SERVICETAG}
+              >
+                Control Panel
+              </Link>
+            ),
+          },
+          {
+            key: '4',
             title: 'Contracts',
             label: (
               <Link
@@ -144,7 +168,7 @@ const MainHeader = () => {
           },
 
           {
-            key: '4',
+            key: '5',
             title: 'Customers',
             label: (
               <Link
@@ -162,7 +186,7 @@ const MainHeader = () => {
             ),
           },
           {
-            key: '5',
+            key: '6',
             title: 'Customer Map',
             label: (
               <Link
@@ -180,7 +204,7 @@ const MainHeader = () => {
             ),
           },
           {
-            key: '6',
+            key: '7',
             title: 'Data Management',
             label: (
               <Link

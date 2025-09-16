@@ -14,7 +14,6 @@ export const useMultipleFilters = () => {
     const updatedFilters = multipleFilters?.filter(
       (record) => record.searchKey !== searchKey
     );
-
     setMultipleFilters(updatedFilters?.length ? updatedFilters : null);
   };
 

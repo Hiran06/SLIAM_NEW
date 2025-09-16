@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react';
 
 import { SearchOutlined } from '@ant-design/icons';
-import { Button, Input } from 'antd';
+import { Button, Checkbox, CheckboxChangeEvent, Input, Radio } from 'antd';
 // import Checkbox, { CheckboxChangeEvent } from 'antd/es/checkbox';
 import { FilterDropdownProps } from 'antd/es/table/interface';
 
@@ -19,7 +19,10 @@ const TableAssetMapColFilters = (
   multipleFilters: MultiFilters[] | null
 ) => {
   const [searchInput, setSearchInput] = useState('');
-  // const [blankProductId, setBlankProductId] = useState(false);
+  const [entitlementFilter, setEntitlementFilter] = useState<string | null>(
+    null
+  );
+  const [blankServiceTag, setBlankServiceTag] = useState(false);
   const { close } = props;
 
   const handleOnChange = () => {
@@ -37,7 +40,9 @@ const TableAssetMapColFilters = (
       }
       return prevState;
     });
-    close();
+    setTimeout(() => {
+      close();
+    }, 1000);
   };
 
   useEffect(() => {
@@ -48,73 +53,135 @@ const TableAssetMapColFilters = (
       if (exist > -1) {
         setSearchInput('');
       }
-      /* if (exist === -1 && dataIndex === 'productId') {
-        setBlankProductId(false);
-      } */
+      if (exist === -1 && dataIndex === 'entitlement') {
+        setEntitlementFilter(null);
+      }
+      if (exist > -1 && dataIndex === 'productId') {
+        setBlankServiceTag(
+          // eslint-disable-next-line no-unneeded-ternary
+          multipleFilters[exist].searchValue === 'false' ? true : false
+        );
+      }
     } else {
       setSearchInput('');
-      // setBlankProductId(false);
+      setEntitlementFilter(null);
+      setBlankServiceTag(false);
     }
   }, [multipleFilters]);
 
-  /* const onProductIdEmptyChange = (e: CheckboxChangeEvent) => {
+  const onServiceTagEmptyChange = (e: CheckboxChangeEvent) => {
     setMultipleFilters((prevState) => {
       return prevState
-        ? [...prevState, { searchKey: 'hasProductId', searchValue: 'false' }]
-        : [{ searchKey: 'hasProductId', searchValue: 'false' }];
+        ? [...prevState, { searchKey: 'hasServiceTag', searchValue: 'false' }]
+        : [{ searchKey: 'hasServiceTag', searchValue: 'false' }];
     });
-    setBlankProductId(true);
-    close();
-  }; */
+    setBlankServiceTag(true);
+    setTimeout(() => {
+      close();
+    }, 1000);
+  };
+
   return (
     <div
       style={{ padding: 8 }}
       onKeyDown={(e) => e.stopPropagation()}
       className="w-full"
     >
-      {/* {dataIndex === 'productId' && (
-        <Checkbox
-          checked={blankProductId}
-          onChange={onProductIdEmptyChange}
-          style={{ padding: 8 }}
+      {dataIndex === 'entitlement' && (
+        <Radio.Group
+          value={entitlementFilter}
           disabled={
             searchInput !== '' ||
             checkSearchKeyExists(dataIndex, multipleFilters as MultiFilters[])
           }
-        >
-          Show blank PID entries
-        </Checkbox>
-      )} */}
-      <Input
-        type="text"
-        placeholder={`Search ${title}`}
-        className="my-1 flex"
-        allowClear
-        prefix={<SearchOutlined />}
-        disabled={checkSearchKeyExists(
-          dataIndex,
-          multipleFilters as MultiFilters[]
-        )}
-        value={searchInput}
-        onKeyUp={(event) => {
-          if (event.key === 'Enter') {
-            handleOnChange();
-          }
-        }}
-        onChange={(e) => setSearchInput(e.target.value)}
-      />
-      <Button
-        type="primary"
-        onClick={() => handleOnChange()}
-        size="small"
-        style={{ width: '100%' }}
-        disabled={checkSearchKeyExists(
-          dataIndex,
-          multipleFilters as MultiFilters[]
-        )}
-      >
-        Search
-      </Button>
+          onChange={(e) => {
+            setMultipleFilters((prevState) => {
+              return prevState
+                ? [
+                    ...prevState,
+                    { searchKey: 'entitlement', searchValue: e.target.value },
+                  ]
+                : [{ searchKey: 'entitlement', searchValue: e.target.value }];
+            });
+            setEntitlementFilter(e.target.value);
+            setTimeout(() => {
+              close();
+            }, 1000);
+            /* setMultipleFilters((prevState) => {
+              if (e.target.value !== null) {
+                return prevState
+                  ? [
+                      ...prevState,
+                      { searchKey: 'entitlement', searchValue: e.target.value },
+                    ]
+                  : [{ searchKey: 'entitlement', searchValue: e.target.value }];
+              }
+              if (e.target.value === null && prevState) {
+                const updatedFilters = prevState?.filter(
+                  (record) => record.searchKey !== 'entitlement'
+                );
+                return updatedFilters.length > 0 ? updatedFilters : null;
+              }
+              return prevState;
+            });
+            close(); */
+          }}
+          options={[
+            { value: 'true', label: 'Entitled' },
+            { value: 'false', label: 'Not Entitled' },
+          ]}
+        />
+      )}
+      {dataIndex !== 'entitlement' && (
+        <>
+          {dataIndex === 'serviceTag' && (
+            <Checkbox
+              checked={blankServiceTag}
+              onChange={onServiceTagEmptyChange}
+              style={{ padding: 8 }}
+              disabled={
+                searchInput !== '' ||
+                checkSearchKeyExists(
+                  dataIndex,
+                  multipleFilters as MultiFilters[]
+                )
+              }
+            >
+              Show Blank Service Tag entries
+            </Checkbox>
+          )}
+          <Input
+            type="text"
+            placeholder={`Search ${title}`}
+            className="my-1 flex"
+            allowClear
+            prefix={<SearchOutlined />}
+            disabled={checkSearchKeyExists(
+              dataIndex,
+              multipleFilters as MultiFilters[]
+            )}
+            value={searchInput}
+            onKeyUp={(event) => {
+              if (event.key === 'Enter') {
+                handleOnChange();
+              }
+            }}
+            onChange={(e) => setSearchInput(e.target.value)}
+          />
+          <Button
+            type="primary"
+            onClick={() => handleOnChange()}
+            size="small"
+            style={{ width: '100%' }}
+            disabled={checkSearchKeyExists(
+              dataIndex,
+              multipleFilters as MultiFilters[]
+            )}
+          >
+            Search
+          </Button>
+        </>
+      )}
     </div>
   );
 };
