@@ -1,9 +1,9 @@
 package com.r3.ncr.api.model
 
 import com.r3.ncr.api.model.enum.AssetType
-import com.r3.ncr.api.model.enum.IBStatus
 import com.r3.ncr.cordapp.states.asset.AssetLocationVerificationStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import org.hibernate.annotations.Where
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -51,7 +51,7 @@ data class Asset(
 
     @Column(name = "ib_status")
     @Enumerated(EnumType.STRING)
-    val ibStatus: IBStatus? = null,
+    val ibStatus: IBStatus = IBStatus.I,
 
     @Column(name = "at_destination")
     val atDestination: Boolean = false,

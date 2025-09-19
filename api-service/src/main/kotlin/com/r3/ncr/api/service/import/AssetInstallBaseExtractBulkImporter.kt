@@ -251,7 +251,8 @@ class AssetInstallBaseExtractBulkImporter(
             previousCustomerNbr = csvRecord.get(PreviousCustomerNumber),
             previousSiteNbr = csvRecord.get(PreviousSiteNumber),
             country = csvRecord.get(Country),
-            ibStatus = enumValueOfOrNull(csvRecord.get(IBStatus), com.r3.ncr.api.model.enum.IBStatus.OTHER)
+            ibStatus = enumValueOfOrNull(csvRecord.get(IBStatus), com.r3.ncr.cordapp.states.asset.IBStatus.OTHER)
+                ?:com.r3.ncr.cordapp.states.asset.IBStatus.OTHER
         )
     }
 

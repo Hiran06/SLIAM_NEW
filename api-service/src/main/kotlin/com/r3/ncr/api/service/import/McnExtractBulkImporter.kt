@@ -5,7 +5,6 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.*
-import com.r3.ncr.api.model.enum.IBStatus
 import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.ContractService
@@ -17,6 +16,7 @@ import com.r3.ncr.api.service.import.data.toModel
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.states.ServiceCategory
 import com.r3.ncr.cordapp.states.asset.AssetServiceStatus
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.apache.commons.csv.CSVFormat

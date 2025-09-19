@@ -314,7 +314,9 @@ open class AssetServiceImpl(
     }
 
     override fun listAsset(paramMap: Map<String, String>, pageable: Pageable): Page<Asset> {
-        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(paramMap), pageable)
+        val m_paramMap = paramMap.toMutableMap()
+        m_paramMap["isactive"] = "true"
+        return assetRepository.findAll(CriteriaSpecBuilderUtil.buildAssetSpecification(m_paramMap), pageable)
     }
 
     /*    override fun onLedgerAssetCreateUpdate(assetMap: Map<String, AssetDataWrapper>, isScanned: Boolean) {
@@ -464,7 +466,9 @@ open class AssetServiceImpl(
             ledgerId = assetResponse.ledgerId!!.toString(),
             requireContract = offLedgerAsset.contractAssets.isEmpty(),
             updatedAt = LocalDateTime.now(),
-            scanProcessed = !isScanned
+            scanProcessed = !isScanned,
+            isactive = offLedgerAsset.ibStatus != IBStatus.D,
+            isdeleted = offLedgerAsset.ibStatus == IBStatus.D,
         )
         val tAsset = if (offLedgerAsset.locationVerificationStatus == AssetLocationVerificationStatus.Verified) {
             asset.copy(scanLatitude = null, scanLongitude = null)

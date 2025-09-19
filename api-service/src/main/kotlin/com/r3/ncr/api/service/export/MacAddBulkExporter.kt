@@ -10,6 +10,7 @@ import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.cordapp.schema.NcrSchemaV1
 import com.r3.ncr.cordapp.states.asset.AssetState
 import com.r3.ncr.cordapp.states.asset.ContractUniqueId
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.node.services.vault.PageSpecification
@@ -313,7 +314,8 @@ open class MacAddBulkExporterImpl(
                         )
                     )
 
-                    pageResult.states.filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) }.forEach { stateRef ->
+                    pageResult.states.filter { !assetsWithDuplicateServices.contains(it.state.data.itemInstanceNbr) && it.state.data.ibStatus != IBStatus.D }
+                        .forEach { stateRef ->
                         val warrantyServices = assetServicesRawRepository.findWarrantyContractForAsset(stateRef.state.data.itemInstanceNbr)
                         val warrantyServicesNbrs = warrantyServices.map { it.serviceNbr }
                         val addedServices = stateRef.state.data.addedServices.distinct()

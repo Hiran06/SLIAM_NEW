@@ -36,9 +36,9 @@ object CriteriaSpecBuilderUtil {
                 "updateFrozen",
                 "requireContract",
                 "missingAttributes",
-                "locationMismatched"
+                "locationMismatched",
+                "isactive"
             )
-
             val stringFields = arrayOf("status", "itemInstance", "productId", "serialNbr")
             val normalizedMap = paramMap.entries.associate {
                 if (!it.value.isNullOrBlank()) {

@@ -180,6 +180,7 @@ object UpdateAssetFlow {
 
             var outputAssetState = inputAssetState.copy(
                 status = AssetStatus.Updated,
+                ibStatus = assetData.ibStatus,
                 assetClass = inputAssetState.assetClass ?: assetData.assetClass,
                 atDestination = assetData.atDestination,
                 retired = assetData.retired,

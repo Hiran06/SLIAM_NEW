@@ -7,8 +7,8 @@ import com.r3.ncr.api.model.Customer
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.model.Site
 import com.r3.ncr.api.model.enum.AssetType
-import com.r3.ncr.api.model.enum.IBStatus
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import java.time.LocalDateTime
 
 data class AssetRecord(
@@ -27,7 +27,7 @@ data class AssetRecord(
     val serviceProviderNbr: String? = null,
     val siteNbr: String? = null,
     val serviceTag: String? = null,
-    val ibStatus: IBStatus? = null,
+    val ibStatus: IBStatus = IBStatus.OTHER,
     val previousCustomerNbr: String? = null,
     val previousSiteNbr: String? = null,
     val installedAtAddress: String? = null,

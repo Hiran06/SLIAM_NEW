@@ -38,8 +38,8 @@ interface CustomerRepository : JpaRepository<Customer, String?>, JpaSpecificatio
             COUNT(DISTINCT CASE WHEN asset.auto_updated = true THEN asset.item_instance END) as autoUpdatedAssetCount,
             COUNT(DISTINCT CASE WHEN asset.require_contract = true THEN asset.item_instance END) as requireContractAssetCount
         FROM customers as customer
-        LEFT JOIN assets as asset on (asset.customer_id = customer.id)
-        WHERE customer.id IN (:customerIds)
+        LEFT JOIN assets as asset on (asset.customer_id = customer.id) and asset.is_active = true
+        WHERE customer.id IN (:customerIds) 
         GROUP BY customer.id
     """,
         nativeQuery = true
