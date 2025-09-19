@@ -2,19 +2,19 @@ name: Coverity Analysis on Linux Runner
 on:
   pull_request:
     branches:
-      - Staging
+      - UAT
   workflow_dispatch:
 
 jobs:
   Begin-Analysis:
-    #Run on linux for non-c# projects 
+    #Run on linux for non-c# projects
     runs-on : ${{ vars.NATL_GITHUB_RUNNER_LINUX }}
     env:
       COV_URL : ${{ vars.COVERITY_URL }}
       # COV_USER : ${{ secrets.COVERITY_USER }}
       #COVERITY_CLI_CONNECT_PASSWORD: ${{ secrets.COVERITY_PASSPHRASE }}
       COV_INSTALL_DIRECTORY : cov-analysis
-      
+
       #Stream name should be as per the naming covension and should be created on coverity platfrom
       COV_STREAM: ncratleos-it-cio_SLIAM_Staging
 
@@ -62,7 +62,7 @@ jobs:
                --license.region=0 \
                --license.agreement=agree \
                --license.type.choice=0 \
-               --license.cov.path=/tmp/license.dat 
+               --license.cov.path=/tmp/license.dat
       - name: Configure Compiler
         run: |
           /tmp/${COV_INSTALL_DIRECTORY}/bin/cov-configure --config /tmp/${COV_INSTALL_DIRECTORY}/config/coverity_config.xml --java
