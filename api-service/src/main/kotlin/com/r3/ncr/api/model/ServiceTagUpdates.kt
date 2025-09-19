@@ -70,7 +70,8 @@ data class ServiceTagUpdates(
     enum class ServiceTagUpdateStatus {
         PendingSync,
         Overwritten,
-        Completed
+        Completed,
+        AssetDeleted
     }
 
 }

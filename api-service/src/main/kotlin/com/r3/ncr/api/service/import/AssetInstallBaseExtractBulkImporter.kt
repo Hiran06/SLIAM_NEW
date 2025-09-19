@@ -7,6 +7,7 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.*
 import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.ServiceTagUpdates
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.AssetType
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.AssetService
@@ -218,20 +219,27 @@ class AssetInstallBaseExtractBulkImporter(
 
     private fun completePendingServiceTagChanges(asset: Asset?, modifiedBy: String){
         // update service_tag_updates status to COMPLETED if the service tag is updated by IB file
-        if(asset?.id != null) {
-            val existingServiceTagUpdatesRecord =
-                serviceTagUpdatesRepository.findByAssetIdAndStatus(
-                    asset.id,
-                    ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
-                )
-            if(existingServiceTagUpdatesRecord != null && existingServiceTagUpdatesRecord.newServiceTag == asset.serviceTag) {
-                existingServiceTagUpdatesRecord.status = ServiceTagUpdates.ServiceTagUpdateStatus.Completed
-                existingServiceTagUpdatesRecord.updateCompletedBy = modifiedBy
-                existingServiceTagUpdatesRecord.updateCompleteTimestamp = LocalDateTime.now()
-                serviceTagUpdatesRepository.save(existingServiceTagUpdatesRecord)
-            }
+        if(asset?.id == null) return
 
+        val existingServiceTagUpdatesRecord =
+            serviceTagUpdatesRepository.findByAssetIdAndStatus(asset.id, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
+                ?: return
+
+        // update service_tag_updates status to DELETED if the asset is deleted
+        if(asset.ibStatus == com.r3.ncr.cordapp.states.asset.IBStatus.D){
+            existingServiceTagUpdatesRecord.status = ServiceTagUpdates.ServiceTagUpdateStatus.AssetDeleted
+            existingServiceTagUpdatesRecord.updateCompletedBy = modifiedBy
+            existingServiceTagUpdatesRecord.updateCompleteTimestamp = LocalDateTime.now()
+            serviceTagUpdatesRepository.save(existingServiceTagUpdatesRecord)
+
+            return
         }
+
+        if (existingServiceTagUpdatesRecord.newServiceTag != asset.serviceTag) return
+        existingServiceTagUpdatesRecord.status = ServiceTagUpdates.ServiceTagUpdateStatus.Completed
+        existingServiceTagUpdatesRecord.updateCompletedBy = modifiedBy
+        existingServiceTagUpdatesRecord.updateCompleteTimestamp = LocalDateTime.now()
+        serviceTagUpdatesRepository.save(existingServiceTagUpdatesRecord)
     }
 
     private fun createAssetRecord(csvRecord: CSVRecord): AssetRecord {
@@ -401,8 +409,11 @@ class AssetInstallBaseExtractBulkImporter(
                 errorMessage.append(" # Customer Nbr ${assetRecord.customerNbr} is not available. Try uploading Customer datasheet first")
             }
 
-            if (!assetRecord.siteNbr.isNullOrBlank() && siteRepository.findByNcrSiteId(assetRecord.siteNbr) == null) {
-                errorMessage.append(" # NCR Site Id ${assetRecord.siteNbr} is not available. Try uploading Site datasheet first")
+            if (!assetRecord.siteNbr.isNullOrBlank()){
+                val site = siteRepository.findByNcrSiteId(assetRecord.siteNbr)
+                if(site == null || site.accountSiteStatusCode == AccountSiteStatus.I) {
+                    errorMessage.append(" # NCR Site Id ${assetRecord.siteNbr} is not available. Try uploading Site datasheet first")
+                }
             }
 
         } catch (e: Exception) {
