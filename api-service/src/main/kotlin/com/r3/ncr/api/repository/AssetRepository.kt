@@ -28,6 +28,9 @@ interface AssetRepository : JpaRepository<Asset, String?>, JpaSpecificationExecu
     @Cacheable(value = ["assetsByItemInstance"], cacheManager = "assetCacheManager", key = "#itemInstance")
     fun findByItemInstance(itemInstance: String): Asset?
 
+    @Query("from Asset u where u.itemInstance in (:itemInstances)")
+    fun findByItemInstances(itemInstances: List<String>): List<Asset>
+
     @Query("from Asset u where u.itemInstance = :itemInstance")
     fun findByItemInstanceNoCache(itemInstance: String): Asset?
 

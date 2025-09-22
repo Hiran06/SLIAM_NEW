@@ -6,6 +6,7 @@ import com.r3.ncr.api.client.dto.toContractDto
 import com.r3.ncr.api.client.dto.toContractHistoryDto
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.extensions.formatMessage
+import com.r3.ncr.api.model.Asset
 import com.r3.ncr.api.model.Contract
 import com.r3.ncr.api.model.Entitlement
 import com.r3.ncr.api.repository.AssetRepository
@@ -19,6 +20,7 @@ import com.r3.ncr.cordapp.flows.contract.ContractIssueUpdateFlow
 import com.r3.ncr.cordapp.flows.equalsIgnoreOrder
 import com.r3.ncr.cordapp.flows.query.ContractQueryFlows
 import com.r3.ncr.cordapp.flows.toBooleanVal
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractAssetRecord
 import com.r3.ncr.cordapp.states.contract.ContractIdentifier
 import com.r3.ncr.cordapp.states.contract.ContractState
@@ -92,8 +94,14 @@ class ContractServiceImpl(
                 customerRepository.findByCustomerNbr(customerNbr)?.toCustomerDto()
             }
 
-            val contractDto = flowResult.result!!.toContractDto().copy(customer = customerDto)
-            //flowResult.result?.assets
+            var contractDto = flowResult.result!!.toContractDto().copy(customer = customerDto)
+            // Filter Inactive assets
+            val assetItemInstances = contractDto.assets.mapNotNull { it.itemInstance }
+            val activeAssets =  assetRepository.findByItemInstances(assetItemInstances).filter { it.ibStatus != IBStatus.D }.map { it.id }
+            contractDto = contractDto.copy(
+                assets = contractDto.assets.filter { activeAssets.contains(it.id) }
+            )
+
             val contractIdentifier = "${contractDto.contractNbr}-${contractDto.contractModifier}"
             val updatedServices = contractDto.services.map {
                 val opt = entitlementRepository.findOneByContractAndServiceNbr(contractId, it.serviceNbr!!)
