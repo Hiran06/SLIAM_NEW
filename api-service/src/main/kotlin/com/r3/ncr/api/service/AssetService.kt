@@ -6,6 +6,7 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.isNullOrEmpty
 import com.r3.ncr.api.extensions.validate
 import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.criteria.CriteriaSpecBuilderUtil
 import com.r3.ncr.api.utils.CSVBuilder
@@ -1834,17 +1835,25 @@ open class StubAssetService(
                 DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
             }
 
+            if(asset.site?.accountSiteStatusCode == AccountSiteStatus.I) {
+                logger.debug("AccountSiteStatus Inactive for siteId: ${asset.site.id}")
+                responseMessageList.add("Unable to update this value as this site is inactive")
+            }
+
             val alreadyExistingUpdateRequest = siteNameUpdatesRepository.findBySiteIdAndStatus(
                 asset.site?.id,
                 SiteNameUpdates.SiteNameUpdateStatus.PendingSync
             )
+
             if (alreadyExistingUpdateRequest != null) {
                 responseMessageList.add("${alreadyExistingUpdateRequest.updateRequestedBy} has already requested a change on ${alreadyExistingUpdateRequest.updateRequestTimestamp.format(DateTimeFormatter.ofPattern("dd/MM/yyyy-hh:mm:ss"))}, please confirm if you want to override the changes?")
             }
+
             if(responseMessageList.isEmpty()){
                 logger.debug("No existing update request found for siteId: ${asset.site?.id}")
                 responseMessageList.add("Site Name value validated successfully")
             }
+
             return SiteNameValidateResponseDto(responseMessageList)
         }
     }
