@@ -5,9 +5,8 @@ import com.r3.ncr.api.enums.FileUploadStatus
 import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.formatMessage
 import com.r3.ncr.api.extensions.validate
-import com.r3.ncr.api.model.Customer
-import com.r3.ncr.api.model.Site
-import com.r3.ncr.api.model.SiteNameUpdates
+import com.r3.ncr.api.model.*
+import com.r3.ncr.api.model.enum.AccountSiteStatus
 import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.repository.*
 import com.r3.ncr.api.service.import.CustomerSiteDataBulkImporter.CustomerSiteDataHeader.*
@@ -80,6 +79,7 @@ open class CustomerSiteDataBulkImporter(
                                     val customer = customerMap[customerRecord.customerNbr]
                                         ?: throw DataIntegrityViolationException("No such Customer exist ${customerRecord.customerNbr}")
 
+                                    var updatedSite: Site? = null
                                     val site = siteRepository.findByNcrSiteId(siteRecord.siteNbr!!)
                                     if(site == null){
                                         siteRepository.save(siteRecord.toModel(modifiedBy, customer))
@@ -89,7 +89,7 @@ open class CustomerSiteDataBulkImporter(
                                         //val oldCustomer = site.customer
                                         val changes = getChanges(site, siteRecord, customerRecord)
                                         if(changes.first) {
-                                            siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord, customer))
+                                            updatedSite = siteRepository.save(site.toUpdatedModel(modifiedBy, siteRecord, customer))
                                             executionStatus = ExecutionStatus.SUCCESS
                                             executionSummary = "Record Updated, ${changes.second} Timestamp: ${LocalDateTime.now()}"
                                         }else{
@@ -98,7 +98,7 @@ open class CustomerSiteDataBulkImporter(
                                         }
 
                                         // update site_name_updates status to COMPLETED if siteName updated via CDM file
-                                        completeSiteNameUpdatePendingRequest(site, siteRecord.siteName, modifiedBy)
+                                        completeSiteNameUpdatePendingRequest(updatedSite, siteRecord.siteName, modifiedBy)
                                     }
                                     saveRawData(customerRecord, siteRecord.siteNbr)
                                     successCount++
@@ -158,8 +158,18 @@ open class CustomerSiteDataBulkImporter(
         val existingSiteNameUpdates = siteNameUpdatesRepository.findBySiteIdAndStatus(
             site.id,
             SiteNameUpdates.SiteNameUpdateStatus.PendingSync
-        )
-        if (existingSiteNameUpdates == null || existingSiteNameUpdates.newSiteName != siteName) return
+        )?: return
+
+        // update site_name_updates status to DELETED if the site is inactive
+        if(site.accountSiteStatusCode == AccountSiteStatus.I){
+            existingSiteNameUpdates.status = SiteNameUpdates.SiteNameUpdateStatus.SiteDeleted
+            existingSiteNameUpdates.updateCompletedBy = modifiedBy
+            existingSiteNameUpdates.updateCompleteTimestamp = LocalDateTime.now()
+            siteNameUpdatesRepository.save(existingSiteNameUpdates)
+            return
+        }
+
+        if (existingSiteNameUpdates.newSiteName != siteName) return
 
         existingSiteNameUpdates.status = SiteNameUpdates.SiteNameUpdateStatus.Completed
         existingSiteNameUpdates.updateCompletedBy = modifiedBy

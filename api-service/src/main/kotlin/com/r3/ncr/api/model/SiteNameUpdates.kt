@@ -75,7 +75,8 @@ data class SiteNameUpdates(
     enum class SiteNameUpdateStatus {
         PendingSync,
         Overwritten,
-        Completed
+        Completed,
+        SiteDeleted
     }
 
 }

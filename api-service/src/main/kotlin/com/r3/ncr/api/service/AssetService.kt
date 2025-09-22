@@ -1109,8 +1109,6 @@ open class AssetServiceImpl(
             else -> throw IllegalArgumentException("Invalid status type: $updateType")
         }
         return counts
-
-
     }
 
     override fun findCustomerNumberForAsset(assetId: String): String? {
