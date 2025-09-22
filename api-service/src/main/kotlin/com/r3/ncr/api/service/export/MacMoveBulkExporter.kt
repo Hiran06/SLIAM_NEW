@@ -7,6 +7,7 @@ import com.r3.ncr.cordapp.flows.FlowResult
 import com.r3.ncr.cordapp.flows.StatusCode
 import com.r3.ncr.cordapp.flows.query.AssetQueryFlows
 import com.r3.ncr.cordapp.states.asset.AssetState
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
 import net.corda.core.node.services.Vault
@@ -75,7 +76,7 @@ open class MacMoveBulkExporterImpl(
                     )
                     val flowResult = flow.returnValue.getOrThrow()
                     if (flowResult.code == StatusCode.SUCCESS.code) {
-                        flowResult.result?.states?.forEach { stateRef ->
+                        flowResult.result?.states?.filter { it.state.data.ibStatus != IBStatus.D }?.forEach { stateRef ->
                             val assetState = stateRef.state.data
                             ++recordCounter
                             csvPrinter.printRecord(
