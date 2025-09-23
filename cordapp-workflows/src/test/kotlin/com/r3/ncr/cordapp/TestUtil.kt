@@ -56,7 +56,8 @@ data class AssetDataBuilder(
             contracts = contracts,
             atDestination = atDestination,
             evolvedBy = evolvedBy,
-            country = country
+            country = country,
+            ibStatus = IBStatus.I
         )
     }
 }
@@ -199,7 +200,8 @@ data class AssetStateBuilder(
             updatedAt = updatedAt,
             ncr = ncr,
             client = client,
-            evolvedBy = evolvedBy
+            evolvedBy = evolvedBy,
+            ibStatus = IBStatus.I
         )
     }
 }
