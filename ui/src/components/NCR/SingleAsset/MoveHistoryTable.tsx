@@ -77,10 +77,10 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
       render: (_text, record) => {
-        if (record.site.geotag) {
-          return record.site.geotag[0]?.concat(', ', record.site.geotag[1]);
+        if (record.site?.geotag) {
+          return record.site?.geotag[0]?.concat(', ', record.site?.geotag[1]);
         }
-        return 'no data';
+        return '';
       },
     },
     {
@@ -88,9 +88,10 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'addressLine1',
       key: 'addressLine1',
       render: (_text, record) => {
-        return `${record.site.addressLine1}, ${record.site.city || ''}, ${
-          record.site.state || ''
-        } ${record.site.postalCode || ''}`;
+        if (!record.site) return '';
+        return `${record.site?.addressLine1 || ''}, ${
+          record.site?.city || ''
+        }, ${record.site?.state || ''} ${record.site?.postalCode || ''}`;
       },
     },
     {
@@ -98,7 +99,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
       render: (_text, record) => {
-        return record.site.ncrSiteId;
+        return record.site?.ncrSiteId;
       },
     },
     {
@@ -168,10 +169,10 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
             );
           }
         }
-        if (record.site.geotag) {
-          return record.site.geotag[0].concat(', ', record.site.geotag[1]);
+        if (record.site?.geotag) {
+          return record.site?.geotag[0].concat(', ', record.site?.geotag[1]);
         }
-        return 'No Site Coordinates';
+        return '';
       },
     },
     {
@@ -186,9 +187,10 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
             record.isPreviousSite.postalCode || ''
           }`;
         }
-        return `${record.site.addressLine1}, ${record.site.city || ''}, ${
-          record.site.state || ''
-        } ${record.site.postalCode || ''}`;
+        if (!record.site) return '';
+        return `${record.site?.addressLine1 || ''}, ${
+          record.site?.city || ''
+        }, ${record.site?.state || ''} ${record.site?.postalCode || ''}`;
       },
     },
     {
@@ -199,7 +201,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         if (record.hasOwnProperty('isPreviousSite')) {
           return record.isPreviousSite.ncrSiteId;
         }
-        return record.site.ncrSiteId;
+        return record.site?.ncrSiteId;
       },
     },
     {
