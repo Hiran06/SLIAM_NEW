@@ -32,4 +32,6 @@ export const statusFilterMap = new Map([
   ['Completed', 'Completed'],
   ['PendingSync', 'Pending Sync'],
   ['Overwritten', 'Overwritten'],
+  ['AssetDeleted', 'Asset Deleted'],
+  ['SiteDeleted', 'Site Deleted'],
 ]);

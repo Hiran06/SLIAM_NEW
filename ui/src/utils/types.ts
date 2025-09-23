@@ -46,4 +46,5 @@ export interface StatusCountsType {
   PendingSync: number;
   RecentlyUpdated: number;
   Overwritten: number;
+  AssetDeleted: number;
 }
