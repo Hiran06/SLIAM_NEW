@@ -258,7 +258,7 @@ const TabServiceTag = () => {
           onClick={() => handleSort('oldServiceTag')}
         >
           <TableCustomSorter
-            title="Current Service Tag"
+            title="Initial Service Tag"
             sortOrder={sortOrder}
             column="oldServiceTag"
             sortBy={sortBy}
@@ -271,7 +271,7 @@ const TabServiceTag = () => {
         TableServiceTagColFilter(
           props,
           'oldServiceTag',
-          'Current Service Tag',
+          'Initial Service Tag',
           setMultipleFilters,
           multipleFilters
         ),

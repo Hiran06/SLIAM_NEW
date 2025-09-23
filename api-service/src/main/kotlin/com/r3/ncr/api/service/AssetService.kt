@@ -1009,6 +1009,11 @@ open class AssetServiceImpl(
                 DataIntegrityViolationException("Asset doesn't exists for Asset Id: $assetId")
             }
 
+            if(asset.site?.accountSiteStatusCode == AccountSiteStatus.I) {
+                logger.debug("AccountSiteStatus Inactive for siteId: ${asset.site.id}")
+                throw RecordValidationFailedException("Unable to update this value as this site is inactive")
+            }
+
             val alreadyExistingUpdateRequest = siteNameUpdatesRepository.findBySiteIdAndStatus(
                 asset.site?.id,
                 SiteNameUpdates.SiteNameUpdateStatus.PendingSync
@@ -1037,12 +1042,11 @@ open class AssetServiceImpl(
         val asset = assetRepository.findById(siteNameUpdateRequestDto.assetId).orElseThrow {
             DataIntegrityViolationException("Asset doesn't exist for Asset Id: ${siteNameUpdateRequestDto.assetId}")
         }
-        val site = siteRepository.findById(asset.site?.id).get()
         val newSiteNameUpdate = SiteNameUpdates(
             id = UUID.randomUUID().toString(),
             asset = asset,
-            site = site,
-            oldSiteName = site.name ?: "NULL",
+            site = asset.site,
+            oldSiteName = asset.site?.name ?: "NULL",
             newSiteName = if (siteNameUpdateRequestDto.newSiteNameValue == "") "NULL" else siteNameUpdateRequestDto.newSiteNameValue,
             updateRequestTimestamp = LocalDateTime.now(),
             updateCompleteTimestamp = null,
@@ -1053,7 +1057,7 @@ open class AssetServiceImpl(
             overwrittenBy = null
         )
         val existingSiteNameUpdates = siteNameUpdatesRepository.findBySiteIdAndStatus(
-            site.id,
+            asset.site?.id,
             SiteNameUpdates.SiteNameUpdateStatus.PendingSync
         )
         if (existingSiteNameUpdates != null) {
@@ -1847,7 +1851,7 @@ open class StubAssetService(
 
             if(asset.site?.accountSiteStatusCode == AccountSiteStatus.I) {
                 logger.debug("AccountSiteStatus Inactive for siteId: ${asset.site.id}")
-                responseMessageList.add("Unable to update this value as this site is inactive")
+                throw RecordValidationFailedException("Unable to update this value as this site is inactive")
             }
 
             val alreadyExistingUpdateRequest = siteNameUpdatesRepository.findBySiteIdAndStatus(
@@ -1875,12 +1879,11 @@ open class StubAssetService(
         val asset = assetRepository.findById(siteNameUpdateRequestDto.assetId).orElseThrow {
             DataIntegrityViolationException("Asset doesn't exist for Asset Id: ${siteNameUpdateRequestDto.assetId}")
         }
-        val site = siteRepository.findById(asset.site?.id).get()
         val newSiteNameUpdate = SiteNameUpdates(
             id = UUID.randomUUID().toString(),
             asset = asset,
-            site = site,
-            oldSiteName = site.name ?: "NULL",
+            site = asset.site,
+            oldSiteName = asset.site?.name ?: "NULL",
             newSiteName = if (siteNameUpdateRequestDto.newSiteNameValue == "") "NULL" else siteNameUpdateRequestDto.newSiteNameValue,
             updateRequestTimestamp = LocalDateTime.now(),
             updateCompleteTimestamp = null,
@@ -1891,7 +1894,7 @@ open class StubAssetService(
             overwrittenBy = null
         )
         val existingSiteNameUpdates = siteNameUpdatesRepository.findBySiteIdAndStatus(
-            site.id,
+            asset.site?.id,
             SiteNameUpdates.SiteNameUpdateStatus.PendingSync
         )
         if (existingSiteNameUpdates != null) {

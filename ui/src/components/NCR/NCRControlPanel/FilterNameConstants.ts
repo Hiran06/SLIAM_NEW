@@ -1,6 +1,6 @@
 export const filterMapServiceTag = new Map([
   ['newServiceTag', 'Requested Service Tag'],
-  ['oldServiceTag', 'Current Service Tag'],
+  ['oldServiceTag', 'Initial Service Tag'],
   ['updateRequestTimestamp', 'Requested Date'],
   ['updateRequestedBy', 'Requester'],
   ['updateCompleteTimestamp', 'Completed Date'],

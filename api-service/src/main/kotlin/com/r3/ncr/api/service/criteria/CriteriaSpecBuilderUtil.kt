@@ -13,6 +13,7 @@ import com.r3.ncr.api.model.enum.SiteStatus
 import com.r3.ncr.api.model.enum.SortOrder
 import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
+import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import org.springframework.data.jpa.domain.Specification
 import java.time.LocalDate
@@ -598,6 +599,12 @@ object CriteriaSpecBuilderUtil {
                     criteriaQuery.orderBy(criteriaBuilder.asc(caseExpr))
                 }
             }
+
+            predicates.add(
+                criteriaBuilder.and(
+                    criteriaBuilder.notEqual(root.get<Any>("ibStatus"), enumValueOfOrNull<IBStatus>("D"))
+                )
+            )
 
             val stringFieldsAssetTable = arrayOf("serialNbr", "productId")
             val normalizedMap = paramMap.entries.associate {
