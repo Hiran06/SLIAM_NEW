@@ -163,6 +163,7 @@ object UpdateAssetFlow {
                 assetData.softwareKeyId != inputAssetState.softwareKeyId || assetData.assetServiceStatus != inputAssetState.assetServiceStatus
                         || assetData.assetClass != inputAssetState.assetClass || assetData.productId != inputAssetState.productId
                         || assetData.serialNbr != inputAssetState.serialNbr || assetData.noAvailableContract != inputAssetState.noAvailableContract
+                        || assetData.ibStatus != inputAssetState.ibStatus
 
             val suggestedServicesUpdated = assetData.isServiceUpdate &&
                     (!inputAssetState.addedServices.distinct().equalsIgnoreOrder(assetData.suggestedServicesToAdd?.distinct()?:emptyList() ) ||
