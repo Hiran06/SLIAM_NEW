@@ -80,7 +80,7 @@ class CustomerMapServiceImpl(
                 item.assetClass,
                 item.productId?:"",
                 item.serviceId.serviceNbr,
-                CsvUtils.escapeCsvField(item.serviceId.serviceDescription)?:"",
+                CsvUtils.escapeCsvField(item.serviceId.serviceDescription),
                 item.annualRate,
                 item.coverage?:"",
                 item.customerNbr,
