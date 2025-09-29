@@ -86,7 +86,6 @@ jobs:
         run: |
           echo Downloading Mend Unified Agent
           curl -LJO https://unified-agent.s3.amazonaws.com/wss-unified-agent.jar
-          gradle --version
           java -jar wss-unified-agent.jar \
           -c ../mend-unified-agent-kotlin.config \
           -d .  \
@@ -107,7 +106,6 @@ jobs:
         run: |
           echo Downloading Mend Unified Agent
           curl -LJO https://unified-agent.s3.amazonaws.com/wss-unified-agent.jar
-          gradle --version
           java -jar wss-unified-agent.jar \
           -c ../mend-unified-agent-kotlin.config \
           -d .  \
@@ -134,4 +132,5 @@ jobs:
           #     -d .  \
           #     -appPath build/libs/ncr-api-service-*.jar \
           #     -product "${{ env.MEND_PRODUCT }}"  \
+
         #     -project "${{ env.MEND_PROJECT }}"
