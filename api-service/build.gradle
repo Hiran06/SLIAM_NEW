@@ -73,10 +73,12 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-cache:$spring_boot_version"
 
     implementation "org.springframework.boot:spring-boot-starter-web"
-    //implementation("org.apache.tomcat.embed:tomcat-embed-core:11.0.10")
+    implementation "org.springframework:spring-core:6.2.11"
+    implementation "org.springframework:spring-beans:6.2.10"
+    implementation("org.apache.tomcat.embed:tomcat-embed-core:10.1.44")
     implementation "org.springframework.boot:spring-boot-starter-security"
     implementation "org.springframework.security:spring-security-crypto:6.4.5"
-    implementation "org.springframework.security:spring-security-core:6.4.6"
+    implementation "org.springframework.security:spring-security-core:6.4.10"
     implementation "org.springframework.security:spring-security-web:6.4.5"
     implementation "org.springframework.security:spring-security-config:6.4.5"
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
@@ -95,35 +97,7 @@ dependencies {
     implementation 'javax.annotation:javax.annotation-api:1.3.2'
     implementation 'javax.servlet:javax.servlet-api:4.0.1'
 
-    testImplementation("org.springframework.boot:spring-boot-starter-test:$spring_boot_version") {
-        exclude group: "org.springframework.boot", module: "spring-boot-starter-logging"
-    }
-    testImplementation "net.minidev:json-smart:2.5.2"
-    testImplementation "org.xmlunit:xmlunit-core:2.10.0"
-    testImplementation "org.mockito.kotlin:mockito-kotlin:4.0.0"
-    //testImplementation "io.netty:netty-all:4.1.122.Final"
-    testImplementation "org.freemarker:freemarker:2.3.29"
-    testImplementation "io.rest-assured:rest-assured:$restassured_version"
-    testImplementation "io.rest-assured:json-path:$restassured_version"
-    testImplementation "io.rest-assured:xml-path:$restassured_version"
-    testImplementation "junit:junit:4.13.2"
 
-    integrationTestCompile "org.springframework.boot:spring-boot-starter-test"
-    integrationTestCompile "io.cucumber:cucumber-java:${cucumberVersion}"
-    integrationTestCompile "io.cucumber:cucumber-junit:${cucumberVersion}"
-    integrationTestCompile "io.cucumber:cucumber-spring:${cucumberVersion}"
-    integrationTestCompile "org.junit.vintage:junit-vintage-engine"
-    integrationTestCompile "io.rest-assured:rest-assured:$restassured_version"
-    integrationTestCompile "io.rest-assured:json-path:$restassured_version"
-    integrationTestCompile "io.rest-assured:xml-path:$restassured_version"
-    integrationTestCompile "junit:junit:4.13.2"
-    integrationTestCompile "com.fasterxml.jackson.core:jackson-core:$jackson_core_version"
-    integrationTestCompile "com.fasterxml.jackson.core:jackson-databind:$jackson_core_version"
-    integrationTestCompile "com.fasterxml.jackson.core:jackson-annotations:$jackson_core_version"
-    integrationTestCompile "com.fasterxml.jackson.module:jackson-module-kotlin:2.9.7"
-    integrationTestCompile "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.9.8"
-    integrationTestCompile "org.springframework.boot:spring-boot-starter-actuator"
-    integrationTestCompile "org.springframework.boot:spring-boot-starter-security"
     implementation("org.apache.commons:commons-lang3:3.18.0")
 
     implementation("net.corda:corda-node-api:$corda_release_version") {
@@ -166,21 +140,6 @@ configurations
                 }
             }
         }
-
-task integrationTest(type: Test, dependsOn: []) {
-    testClassesDirs = sourceSets.integrationTest.output.classesDirs
-    classpath = sourceSets.integrationTest.runtimeClasspath
-    systemProperty "cucumber.filter.tags", System.getProperty("cucumber.filter.tags")
-}
-
-task integrationTestDev(type: Test, dependsOn: []) {
-    doFirst {
-        systemProperty 'spring.profiles.active', 'int-test-dev'
-    }
-    testClassesDirs = sourceSets.integrationTest.output.classesDirs
-    classpath = sourceSets.integrationTest.runtimeClasspath
-    systemProperty "cucumber.filter.tags", System.getProperty("cucumber.filter.tags")
-}
 
 test {
     useJUnitPlatform()

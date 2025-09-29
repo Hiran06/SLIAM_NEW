@@ -25,19 +25,20 @@ export const routeType = {
   ncr: 'ncr-admin',
   ncrClient: 'ncr-client',
   client: 'Client',
+  ncrUser: 'ncr-user',
 };
 
 type Routes = {
   path: string;
   element: JSX.Element;
-  routeType: string;
+  routeType: string | string[];
 };
 
 export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.DASHBOARD_NCR,
     element: <NCRHome />,
-    routeType: routeType.ncr,
+    routeType: [routeType.ncr, routeType.ncrUser],
   },
   {
     path: ROUTES.CLIENT_PROFILE,
@@ -82,47 +83,47 @@ export const NCRRoutes: Routes[] = [
   {
     path: ROUTES.CUSTOMERS,
     element: <NCRCustomers />,
-    routeType: routeType.ncr,
+    routeType: [routeType.ncr, routeType.ncrUser],
   },
   {
     path: ROUTES.ASSETS,
     element: <NCRAssets />,
-    routeType: routeType.ncr,
+    routeType: [routeType.ncr, routeType.ncrUser],
   },
   {
     path: ROUTES.CONTRACTS,
     element: <NCRContracts />,
-    routeType: routeType.ncr,
+    routeType: [routeType.ncr, routeType.ncrUser],
   },
   {
     path: ROUTES.SINGLE_CONTRACT,
     element: <SingleContract />,
-    routeType: routeType.ncr,
+    routeType: [routeType.ncr, routeType.ncrUser],
   },
   {
     path: ROUTES.ASSETS_SINGLE,
     element: <SingleAssetNCR />,
-    routeType: routeType.ncr,
+    routeType: [routeType.ncr, routeType.ncrUser],
   },
   {
     path: ROUTES.USER_PROFILE_DATA_MANAGEMENT,
     element: <DataManagement />,
-    routeType: routeType.ncr,
+    routeType: [routeType.ncr, routeType.ncrUser],
   },
   {
     path: ROUTES.CUSTOMER_MAP,
     element: <CustomerMap />,
-    routeType: routeType.ncr,
+    routeType: [routeType.ncr, routeType.ncrUser],
   },
   {
     path: ROUTES.CONTROL_PANEL_SERVICETAG,
-    element: <NCRControlPanel />, // Placeholder for actual component
-    routeType: routeType.ncr,
+    element: <NCRControlPanel />,
+    routeType: [routeType.ncr, routeType.ncrUser],
   },
   {
     path: ROUTES.CONTROL_PANEL_SITENAME,
-    element: <NCRControlPanel />, // Placeholder for actual component
-    routeType: routeType.ncr,
+    element: <NCRControlPanel />,
+    routeType: [routeType.ncr, routeType.ncrUser],
   },
 ];
 

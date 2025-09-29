@@ -34,7 +34,11 @@ const router = createBrowserRouter(
       <Route path="*" element={<NotFoundPage />} />
       <Route path="/ncr" element={<DashboardNCR />}>
         {NCRRoutes.map((route) => {
-          if (route.routeType === routeType.ncr)
+          if (
+            Array.isArray(route.routeType) &&
+            (route.routeType.includes(routeType.ncr) ||
+              route.routeType.includes(routeType.ncrUser))
+          )
             return (
               <Route
                 key={routeType.ncr}

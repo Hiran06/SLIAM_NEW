@@ -21,6 +21,9 @@ import com.r3.ncr.cordapp.states.asset.*
 import com.r3.ncr.cordapp.states.contract.ContractCategory
 import com.r3.ncr.cordapp.states.contract.ContractState
 import com.r3.ncr.cordapp.util.Parties
+import jakarta.persistence.EntityManager
+import jakarta.persistence.PersistenceContext
+import jakarta.persistence.Tuple
 import jakarta.transaction.Transactional
 import net.corda.client.rpc.CordaRPCConnection
 import net.corda.core.messaging.FlowHandle
@@ -32,8 +35,11 @@ import org.slf4j.LoggerFactory
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageImpl
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
 import java.io.BufferedWriter
+import java.io.File
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -41,6 +47,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.*
+import kotlin.text.lowercase
 
 interface AssetService {
 
@@ -62,9 +69,13 @@ interface AssetService {
 
     fun refreshContractAssetAndServices(contractId: String, itemInstances: Set<String>, updatedBy: String)
 
-    fun listCustomerAssets(paramMap: MutableMap<String, String>, pageable: Pageable): Page<Asset>
+    fun listCustomerAssets(paramMap: MutableMap<String, String>, pageable: Pageable): Page<CustomerAssetDto?>
 
-    fun exportCustomerAssets(paramMap: MutableMap<String, String>, writer: BufferedWriter)
+    fun exportCustomerAssets(
+        paramMap: MutableMap<String, String>,
+        baseFileLocation: String?,
+        fileIdentifier: String
+    ): File
 
     fun validateServiceTagUpdateRequest(assetId: String, customerNbr: String?, updatedServiceTag: String): ServiceTagValidateResponseDto
 
@@ -126,6 +137,8 @@ open class AssetServiceImpl(
     private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
     private val siteNameUpdatesRepository: SiteNameUpdatesRepository
 ) : AssetService {
+    @PersistenceContext
+    private lateinit var entityManager: EntityManager
 
     companion object {
         val logger: Logger = LoggerFactory.getLogger(AssetServiceImpl::class.java)
@@ -570,124 +583,223 @@ open class AssetServiceImpl(
 
     override fun listCustomerAssets(
         paramMap: MutableMap<String, String>, pageable: Pageable
-    ): Page<Asset> {
-        val assetIdList = findAssetIdsForFilters(paramMap)
+    ): Page<CustomerAssetDto?> {
+        val filterColumns = prepareFilterColumnsListForCustomerAssetList()
+        val whereParts = mutableListOf<String>()
+        val paramBindings = mutableMapOf<String, Any?>()
 
-        return if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement") || paramMap.contains("hasServiceTag"))) {
-            PageImpl(emptyList(), pageable, 0)
-        } else {
-            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
-        }
+        val whereClause = buildWhereClauseForCustomerAssetList(paramMap, whereParts, filterColumns, paramBindings)
+        val baseSql = getBaseSqlForCustomerAssetList(whereClause)
+        val orderByClause = buildOrderByForCustomerAssetList(paramMap["sortBy"], paramMap["sortOrder"])
+        val result = createNativeQueryForListAndCount(paramBindings, baseSql, orderByClause, pageable.pageNumber, pageable.pageSize)
+        @Suppress("UNCHECKED_CAST")
+        return convertSqlResultToDtoForCustomerAssetList(result["data"] as List<Tuple>, result["totalCount"] as Long, pageable.pageNumber, pageable.pageSize)
     }
 
-    private fun findAssetIdsForFilters(paramMap: MutableMap<String, String>): List<String?>{
-        val assetIds = mutableListOf<List<String?>>()
-        paramMap["serviceTag"]?.let {
-            val assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"])
-            if(assetIdListWithServiceTagUpdates.isEmpty()) return emptyList()
-            assetIds.add(assetIdListWithServiceTagUpdates)
-        }
-        paramMap["siteName"]?.let {
-            val assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
-            if(assetIdsWithSiteNameUpdates.isEmpty()) return emptyList()
-            assetIds.add(assetIdsWithSiteNameUpdates)
-        }
-        paramMap["entitlement"]?.let {
-            val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
-            val assetIdsWithEntitlementFilter = if(hasEntitlement == true) {
-                assetRepository.findAssetsWithEntitlements()
-            } else {
-                assetRepository.findAssetsWithNoEntitlements()
-            }
-            if(assetIdsWithEntitlementFilter.isEmpty()) return emptyList()
-            assetIds.add(assetIdsWithEntitlementFilter)
-        }
-        paramMap["hasServiceTag"]?.let {
-            var assetIdsWithBlankServiceTag= emptyList<String>()
-            if (paramMap["hasServiceTag"]?.toBooleanVal() == false) {
-               assetIdsWithBlankServiceTag = findAssetIdsForBlankServiceTagButNoUpdate()
-            }
-            if(assetIdsWithBlankServiceTag.isEmpty()) return emptyList()
-            assetIds.add(assetIdsWithBlankServiceTag)
-        }
-        if(assetIds.isEmpty()) return emptyList()
-        return findConditionalIntersection(assetIds)
-    }
+    private fun buildOrderByForCustomerAssetList(sortBy: String?, sortOrder: String?): String {
+        val sortByColumns = mapOf(
+            "serviceTag" to "sub.effective_tag",
+            "siteName" to "sub.effective_name",
+            "serialNbr" to "sub.serial_nbr",
+            "productId" to "sub.product_id",
+            "address" to "sub.address_line1",
+            "city" to "sub.city",
+            "state" to "sub.state",
+            "ncrSiteId" to "sub.ncr_site_id",
+            "customerNbr" to "sub.customer_nbr"
+        )
 
-    private fun findConditionalIntersection(lists: List<List<String?>>) : List<String?> {
-        val nonNullLists = lists.filter { it.isNotEmpty() }
-        return when (nonNullLists.size) {
-            0 -> emptyList()
-            1 -> nonNullLists.first().toSet().toList()
+        val safeSortOrder = when (sortOrder?.uppercase()) {
+            "ASC", "DESC" -> sortOrder.uppercase()
+            else -> "ASC"
+        }
+
+        return when(sortBy) {
+            "installedTs" -> {
+                val caseExpr = "CASE WHEN a.installed_ts IS NULL THEN 0 else 1 END"
+                "$caseExpr $safeSortOrder, a.installed_ts $safeSortOrder"
+            }
             else -> {
-                var intersectionSet = nonNullLists.first().toSet()
-                for(i in 1 until nonNullLists.size)
-                    intersectionSet = intersectionSet.intersect(nonNullLists[i])
-                intersectionSet.toList()
+                val col = sortByColumns[sortBy] ?: "sub.updated_at"
+                "$col $safeSortOrder"
             }
         }
     }
 
-    private fun findAssetIdsForServiceTagFilter(
-        serviceTag: String?
-    ): List<String?> {
-        val serviceTagUpdatesWithExactMatch = serviceTagUpdatesRepository.findByNewServiceTagIgnoreCaseAndStatus(serviceTag, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
-        val assetIdListWithServiceTagUpdates = mutableListOf<String?>()
-        if (serviceTagUpdatesWithExactMatch.isNotEmpty())
-            assetIdListWithServiceTagUpdates.addAll(serviceTagUpdatesWithExactMatch.map { it?.asset?.id })
-        val assetsWithExactMatch = assetRepository.findExistingAssetsWithServiceTagWithNoUpdate(serviceTag)
-        if (assetsWithExactMatch.isNotEmpty())
-            assetIdListWithServiceTagUpdates.addAll(assetsWithExactMatch.map { it.id })
-        val serviceTagUpdatesWithPartialMatchList = serviceTagUpdatesRepository.findByNewServiceTagLikeIgnoreCaseAndStatus("%${serviceTag}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
-        if (serviceTagUpdatesWithPartialMatchList.isNotEmpty()) {
-            assetIdListWithServiceTagUpdates.addAll(serviceTagUpdatesWithPartialMatchList.map { it?.asset?.id ?: "" })
-        }
-        val assetsWithPartialMatchList = assetRepository.findExistingAssetsWithServiceTagLikeWithNoUpdate(serviceTag)
-        if (assetsWithPartialMatchList.isNotEmpty()) {
-            assetIdListWithServiceTagUpdates.addAll(assetsWithPartialMatchList.map { it.id ?: "" })
-        }
-        return assetIdListWithServiceTagUpdates
+    private fun getBaseSqlForCustomerAssetList(whereClause: String): String {
+        val baseSql = """
+            SELECT * FROM (
+            SELECT DISTINCT a.id, a.site_id, s.address_line1, s.address_line2, s.city, s.state, s.ncr_site_id , s.name, 
+            snu.new_site_name , a.serial_nbr , a.product_id , a.installed_ts , a.service_tag , stu.new_service_tag , c.customer_nbr ,
+            CASE WHEN EXISTS(SELECT 1 FROM services serv where serv.asset_id=a.id) THEN true ELSE false end as entitlements, a.updated_at,
+            LOWER(COALESCE(snu.new_site_name, s.name)) AS effective_name,
+            LOWER(COALESCE(stu.new_service_tag, a.service_tag)) AS effective_tag
+            FROM assets a
+            JOIN sites s ON a.site_id = s.id
+            JOIN customers c ON a.customer_id = c.id
+            LEFT JOIN site_name_updates snu 
+                ON snu.site_id = s.id AND snu.status IN ('PendingSync', 'Completed')
+            LEFT JOIN service_tag_updates stu 
+                ON stu.asset_id = a.id AND stu.status IN ('PendingSync', 'Completed')
+            $whereClause
+            ) AS sub
+        """.trimIndent()
+        return baseSql
     }
 
-    private fun findAssetIdsForSiteNameFilter(siteName: String?): List<String?> {
-        val assetIds = assetRepository.findAssetIdsForSiteName(siteName, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
-        return assetIds
+    private fun prepareFilterColumnsListForCustomerAssetList(): Map<String, Pair<String, String>> {
+        return mapOf(
+            "serialNbr" to Pair("a.serial_nbr", "LIKE"),
+            "productId" to Pair("a.product_id", "LIKE"),
+            "siteId" to Pair("s.id", "LIKE"),
+            "city" to Pair("s.city", "LIKE"),
+            "state" to Pair("s.state", "LIKE"),
+            "address" to Pair("s.address_line1", "LIKE"),
+            "ncrSiteId" to Pair("s.ncr_site_id", "LIKE"),
+            "customerId" to Pair("c.id", "LIKE"),
+            "customerNbr" to Pair("c.customer_nbr", "LIKE")
+        )
+    }
+
+    private fun buildWhereClauseForCustomerAssetList(paramMap: MutableMap<String, String>, whereParts: MutableList<String>,filterColumns: Map<String, Pair<String, String>>, paramBindings: MutableMap<String, Any?> ): String {
+        paramMap["siteName"]?.let {
+            whereParts += "(coalesce(:siteName, '') = '' OR \n" +
+                    "                     LOWER(snu.new_site_name) LIKE :siteName1 OR \n" +
+                    "                     (LOWER(s.name) LIKE :siteName2 AND snu.id IS NULL))"
+            paramBindings["siteName"] = paramMap["siteName"]?.lowercase() ?: ""
+            paramBindings["siteName1"] = "%${paramMap["siteName"]?.lowercase() ?: ""}%"
+            paramBindings["siteName2"] = "%${paramMap["siteName"]?.lowercase() ?: ""}%"
+        }
+
+        paramMap["serviceTag"]?.let {
+            whereParts += "(coalesce(:serviceTag, '') = '' OR \n" +
+                    "                     LOWER(stu.new_service_tag) LIKE :serviceTag1 OR \n" +
+                    "                     (LOWER(a.service_tag) LIKE :serviceTag2 AND stu.id IS NULL))"
+            paramBindings["serviceTag"] = paramMap["serviceTag"]?.lowercase() ?: ""
+            paramBindings["serviceTag1"] = "%${paramMap["serviceTag"]?.lowercase() ?: ""}%"
+            paramBindings["serviceTag2"] = "%${paramMap["serviceTag"]?.lowercase() ?: ""}%"
+        }
+
+        paramMap["entitlement"]?.toBooleanVal().let {
+            if(it == true) {
+                whereParts += "EXISTS (SELECT 1 FROM services serv WHERE serv.asset_id = a.id)"
+            } else if(it == false) {
+                whereParts += "NOT EXISTS (SELECT 1 FROM services serv WHERE serv.asset_id = a.id)"
+            }
+        }
+
+        paramMap["hasServiceTag"]?.toBooleanVal().let {
+            if (it == false) {
+                whereParts += "(LOWER(stu.new_service_tag) = LOWER('NULL') or ((a.service_tag IS NULL OR a.service_tag = '' OR a.service_tag = 'NULL') AND stu.id IS NULL))"
+            }
+        }
+
+        paramMap["installedTs"]?.let {
+            whereParts += "TO_CHAR(a.installed_ts, 'MM/DD/YYYY') LIKE :installedTs"
+            paramBindings["installedTs"] = "%${paramMap["installedTs"]?.lowercase() ?: ""}%"
+        }
+
+        paramMap.forEach { (key, value) ->
+            if(filterColumns.containsKey(key)) {
+                val (column, operation) = filterColumns[key]!!
+                when(operation) {
+                    "=" -> {
+                        whereParts += "$column = :$key"
+                        paramBindings[key] = value
+                    }
+                    "LIKE" -> {
+                        whereParts += "LOWER($column) LIKE LOWER(:$key)"
+                        paramBindings[key] = "%$value%"
+                    }
+                    "BLANK" -> {
+                        whereParts += "($column IS NULL OR $column = '')"
+                    }
+                }
+            }
+        }
+
+        return if(whereParts.isNotEmpty()) "WHERE ${whereParts.joinToString(" AND ")}" else ""
+
+    }
+
+    private fun convertSqlResultToDtoForCustomerAssetList(result: List<Tuple>, totalCount: Long, pageNumber: Int, pageSize: Int): PageImpl<CustomerAssetDto?> {
+        val serviceTagUpdates = findServiceTagUpdatesForAssets(
+            result.mapNotNull { it.get("id", String::class.java) },
+            ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+        )
+        val siteIds = buildSet {
+            for (item in result) {
+                item.get("id", String::class.java).let { add(item.get("site_id", String::class.java)) }
+            }
+        }.toList()
+        val siteNameUpdates = findSiteNameUpdatesForSites(
+            siteIds,
+            SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name
+        )
+        val dtos = result.map { row -> CustomerAssetDto.mapCustomerAssetRowToDto(row, serviceTagUpdates, siteNameUpdates) }
+        return PageImpl(dtos, PageRequest.of(pageNumber, pageSize, Sort.unsorted()), totalCount)
+    }
+
+    @Transactional
+    fun createNativeQueryForListAndCount(
+        paramBindings: MutableMap<String, Any?>,
+        baseSql: String,
+        orderByClause: String,
+        pageNumber: Int,
+        pageSize: Int
+    ): Map<String, Any> {
+        val countQuerySql = "SELECT COUNT(*) FROM ($baseSql) AS count_subQuery"
+        val countQuery = entityManager.createNativeQuery(countQuerySql)
+        paramBindings.forEach { (key, value) -> countQuery.setParameter(key, value) }
+        val totalCount = countQuery.singleResult as Long
+
+        val fullSql = "$baseSql ORDER BY $orderByClause LIMIT :limit OFFSET :offset"
+
+        paramBindings["limit"] = pageSize
+        paramBindings["offset"] = pageNumber * pageSize
+
+        logger.debug("Full SQL: $fullSql")
+        val dataQuery = entityManager.createNativeQuery(fullSql, Tuple::class.java)
+        paramBindings.forEach { (key, value) -> dataQuery.setParameter(key, value) }
+
+        @Suppress("UNCHECKED_CAST")
+        return mapOf("data" to dataQuery.resultList as List<Tuple>,
+            "totalCount" to totalCount)
     }
 
     @Transactional
     override fun exportCustomerAssets(
         paramMap: MutableMap<String, String>,
-        writer: BufferedWriter
-    ) {
+        baseFileLocation: String?,
+        fileIdentifier: String
+    ): File {
         val startTimeStamp = LocalDateTime.now()
+        val customerAssetFile = File(baseFileLocation, "CustomerAssetList-$fileIdentifier.csv")
+        customerAssetFile.createNewFile()
 
-        val assetIdList = findAssetIdsForFilters(paramMap)
-        val mapList = if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement")  || paramMap.contains("hasServiceTag"))) {
-            emptyList()
-        } else {
-            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList))
+        customerAssetFile.bufferedWriter().use { writer ->
+            CSVBuilder.writeHeaders(customerAssetCSVColumns, writer)
+            val batchSize = 1000
+            var offset = 0
+            do {
+                val filterColumns = prepareFilterColumnsListForCustomerAssetList()
+                val whereParts = mutableListOf<String>()
+                val paramBindings = mutableMapOf<String, Any?>()
+
+                val whereClause = buildWhereClauseForCustomerAssetList(paramMap, whereParts, filterColumns, paramBindings)
+                val baseSql = getBaseSqlForCustomerAssetList(whereClause)
+                val orderByClause = buildOrderByForCustomerAssetList(paramMap["sortBy"], paramMap["sortOrder"])
+                val result = createNativeQueryForListAndCount(paramBindings, baseSql, orderByClause, offset, batchSize)
+                @Suppress("UNCHECKED_CAST")
+                val assets = convertSqlResultToDtoForCustomerAssetList(result["data"] as List<Tuple>, result["totalCount"] as Long, offset, batchSize)
+                CSVBuilder.writeData(assets.content.toList(), customerAssetCSVColumns, writer)
+                offset ++
+            } while (offset < assets.totalPages)
+            writer.flush()
         }
-
         val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
         logger.info("Total time taken $totalTimeTaken)")
-
-        val serviceTagUpdates = findServiceTagUpdatesForAssets(
-            mapList.mapNotNull { it.id },
-            ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
-        )
-
-        val siteIds = buildSet {
-            for (item in mapList) {
-                item.site?.id.let { add(item.site?.id) }
-            }
-        }.toList()
-
-        val siteNameUpdates = findSiteNameUpdatesForSites(siteIds, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
-
-        CSVBuilder.convertToCSV(
-            mapList.iterator().asSequence().map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) },
-            customerAssetCSVColumns, writer
-        )
+        return customerAssetFile
     }
 
     override fun validateServiceTagUpdateRequest(
@@ -860,10 +972,13 @@ open class AssetServiceImpl(
         paramMap: MutableMap<String, String>,
         writer: BufferedWriter
     ) {
-        val mapList =  serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap))
+        val mapList =
+            serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap))
 
-        CSVBuilder.convertToCSV(
-            mapList.iterator().asSequence().map { it.toServiceTagUpdateDto() },
+        CSVBuilder.writeHeaders(serviceTagUpdateCSVColumns, writer)
+
+        CSVBuilder.writeData(
+            mapList.map { it.toServiceTagUpdateDto() },
             serviceTagUpdateCSVColumns,
             writer
         )
@@ -958,9 +1073,9 @@ open class AssetServiceImpl(
         writer: BufferedWriter
     ) {
         val mapList =  siteNameUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildSiteNameUpdatesSpecification(paramMap))
-
-        CSVBuilder.convertToCSV(
-            mapList.iterator().asSequence().map { it.toSiteNameUpdatesDto() },
+        CSVBuilder.writeHeaders(siteNameUpdateCSVColumns, writer)
+        CSVBuilder.writeData(
+            mapList.map { it.toSiteNameUpdatesDto() },
             siteNameUpdateCSVColumns,
             writer
         )
@@ -1024,7 +1139,7 @@ open class AssetServiceImpl(
 
 }
 
-class StubAssetService(
+open class StubAssetService(
     private val assetRepository: AssetRepository,
     private val siteRepository: SiteRepository,
     private val contractRepository: ContractRepository,
@@ -1032,6 +1147,9 @@ class StubAssetService(
     private val serviceTagUpdatesRepository: ServiceTagUpdatesRepository,
     private val siteNameUpdatesRepository: SiteNameUpdatesRepository
 ) : AssetService {
+
+    @PersistenceContext
+    private lateinit var entityManager: EntityManager
 
     companion object {
         val logger: Logger = LoggerFactory.getLogger(StubAssetService::class.java)
@@ -1345,154 +1463,223 @@ class StubAssetService(
         TODO("Not yet implemented")
     }
 
+
     override fun listCustomerAssets(
         paramMap: MutableMap<String, String>, pageable: Pageable
-    ): Page<Asset> {
-        var assetIdListWithServiceTagUpdates = emptyList<String?>()
-        var assetIdsWithSiteNameUpdates = emptyList<String?>()
-        if (paramMap["serviceTag"] != null) {
-            assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"])
-        }
-        if (paramMap["siteName"] != null) {
-            assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
-        }
-        var assetIdsWithEntitlementFilter= emptyList<String>()
-        if(paramMap["entitlement"] != null) {
-            val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
-            assetIdsWithEntitlementFilter = if(hasEntitlement == true) {
-                assetRepository.findAssetsWithEntitlements()
-            } else {
-                assetRepository.findAssetsWithNoEntitlements()
-            }
-        }
-        var assetIdsWithBlankServiceTag= emptyList<String>()
-        if (paramMap["hasServiceTag"] != null) {
-            if (paramMap["hasServiceTag"]?.toBooleanVal() == false) {
-                assetIdsWithBlankServiceTag = findAssetIdsForBlankServiceTagButNoUpdate()
-            }
+    ): Page<CustomerAssetDto?> {
+
+        val whereParts = mutableListOf<String>()
+        val paramBindings = mutableMapOf<String, Any?>()
+
+        val whereClause = buildWhereClauseForCustomerAssetList(paramMap, whereParts, paramBindings)
+        val baseSql = getBaseSqlForCustomerAssetList(whereClause)
+        val orderByClause = buildOrderByForCustomerAssetList(paramMap["sortBy"], paramMap["sortOrder"])
+        val result = createNativeQueryForListAndCount(prepareFilterColumnsListForCustomerAssetList(), paramMap, whereParts, paramBindings, baseSql, orderByClause, pageable.pageNumber, pageable.pageSize)
+        @Suppress("UNCHECKED_CAST")
+        return convertSqlResultToDtoForCustomerAssetList(result["data"] as List<Tuple>, result["totalCount"] as Int, pageable.pageNumber, pageable.pageSize)
+    }
+
+    private fun buildOrderByForCustomerAssetList(sortBy: String?, sortOrder: String?): String {
+        val sortByColumns = mapOf(
+            "serviceTag" to "sub.effective_tag",
+            "siteName" to "sub.effective_name",
+            "serialNbr" to "sub.serial_nbr",
+            "productId" to "sub.product_id",
+            "address" to "sub.address_line1",
+            "city" to "sub.city",
+            "state" to "sub.state",
+            "ncrSiteId" to "sub.ncr_site_id",
+            "customerNbr" to "sub.customer_nbr"
+        )
+
+        val safeSortOrder = when (sortOrder?.uppercase()) {
+            "ASC", "DESC" -> sortOrder.uppercase()
+            else -> "ASC"
         }
 
-        val assetIdList = findConditionalIntersection(listOf(assetIdListWithServiceTagUpdates, assetIdsWithSiteNameUpdates, assetIdsWithEntitlementFilter, assetIdsWithBlankServiceTag))
-
-        return if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement") || paramMap.contains("hasServiceTag"))) {
-            PageImpl(emptyList(), pageable, 0)
-        } else {
-            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList), pageable)
+        return when(sortBy) {
+            "installedTs" -> {
+                val caseExpr = "CASE WHEN a.installed_ts IS NULL THEN 0 else 1 END"
+                "$caseExpr $safeSortOrder, a.installed_ts $safeSortOrder"
+            }
+            else -> {
+                val col = sortByColumns[sortBy] ?: "sub.updated_at"
+                "$col $safeSortOrder"
+            }
         }
     }
 
-    private fun findConditionalIntersection(lists: List<List<String?>>) : List<String?> {
-        val nonNullLists = lists.filter { it.isNotEmpty() }
-        return when (nonNullLists.size) {
-            0 -> emptyList()
-            1 -> nonNullLists.first()
-            else -> {
-                var intersectionSet = nonNullLists.first().toSet()
-                for(i in 1 until nonNullLists.size)
-                    intersectionSet = intersectionSet.intersect(nonNullLists[i])
-                intersectionSet.toList()
+    private fun getBaseSqlForCustomerAssetList(whereClause: String): String {
+        val baseSql = """
+            SELECT * FROM (
+            SELECT DISTINCT a.id, a.site_id, s.address_line1, s.address_line2, s.city, s.state, s.ncr_site_id , s.name, 
+            snu.new_site_name , a.serial_nbr , a.product_id , a.installed_ts , a.service_tag , stu.new_service_tag , c.customer_nbr ,
+            CASE WHEN EXISTS(SELECT 1 FROM services serv where serv.asset_id=a.id) THEN true ELSE false end as entitlements, a.updated_at,
+            LOWER(COALESCE(snu.new_site_name, s.name)) AS effective_name,
+            LOWER(COALESCE(stu.new_service_tag, a.service_tag)) AS effective_tag
+            FROM assets a
+            JOIN sites s ON a.site_id = s.id
+            JOIN customers c ON a.customer_id = c.id
+            LEFT JOIN site_name_updates snu 
+                ON snu.site_id = s.id AND snu.status IN ('PendingSync', 'Completed')
+            LEFT JOIN service_tag_updates stu 
+                ON stu.asset_id = a.id AND stu.status IN ('PendingSync', 'Completed')
+            $whereClause
+            ) AS sub
+        """.trimIndent()
+        return baseSql
+    }
+
+    private fun prepareFilterColumnsListForCustomerAssetList(): Map<String, Pair<String, String>> {
+        return mapOf(
+            "serialNbr" to Pair("a.serial_nbr", "LIKE"),
+            "productId" to Pair("a.product_id", "LIKE"),
+            "installedTs" to Pair("a.installed_ts", "="),
+            "siteId" to Pair("s.id", "LIKE"),
+            "city" to Pair("s.city", "LIKE"),
+            "state" to Pair("s.state", "LIKE"),
+            "address" to Pair("s.address_line1", "LIKE"),
+            "ncrSiteId" to Pair("s.ncr_site_id", "LIKE"),
+            "customerId" to Pair("c.id", "LIKE"),
+            "customerNbr" to Pair("c.customer_nbr", "LIKE")
+        )
+    }
+
+    private fun buildWhereClauseForCustomerAssetList(paramMap: MutableMap<String, String>, whereParts: MutableList<String>, paramBindings: MutableMap<String, Any?>): String {
+        paramMap["siteName"]?.let {
+            whereParts += "(coalesce(:siteName, '') = '' OR \n" +
+                    "                     LOWER(snu.new_site_name) LIKE :siteName1 OR \n" +
+                    "                     (LOWER(s.name) LIKE :siteName2 AND snu.id IS NULL))"
+            paramBindings["siteName"] = paramMap["siteName"]?.lowercase() ?: ""
+            paramBindings["siteName1"] = "%${paramMap["siteName"]?.lowercase() ?: ""}%"
+            paramBindings["siteName2"] = "%${paramMap["siteName"]?.lowercase() ?: ""}%"
+        }
+
+        paramMap["serviceTag"]?.let {
+            whereParts += "(coalesce(:serviceTag, '') = '' OR \n" +
+                    "                     LOWER(stu.new_service_tag) LIKE :serviceTag1 OR \n" +
+                    "                     (LOWER(a.service_tag) LIKE :serviceTag2 AND stu.id IS NULL))"
+            paramBindings["serviceTag"] = paramMap["serviceTag"]?.lowercase() ?: ""
+            paramBindings["serviceTag1"] = "%${paramMap["serviceTag"]?.lowercase() ?: ""}%"
+            paramBindings["serviceTag2"] = "%${paramMap["serviceTag"]?.lowercase() ?: ""}%"
+        }
+
+        paramMap["entitlement"]?.toBooleanVal().let {
+            if(it == true) {
+                whereParts += "EXISTS (SELECT 1 FROM services serv WHERE serv.asset_id = a.id)"
+            } else {
+                whereParts += "NOT EXISTS (SELECT 1 FROM services serv WHERE serv.asset_id = a.id)"
             }
         }
+
+        paramMap["hasServiceTag"]?.toBooleanVal().let {
+            if(it == false) {
+                whereParts += "((a.service_tag IS NULL OR a.service_tag = '') AND stu.id IS NULL)"
+            }
+        }
+
+        return if(whereParts.isNotEmpty()) "WHERE ${whereParts.joinToString(" AND ")}" else ""
+
+    }
+
+    private fun convertSqlResultToDtoForCustomerAssetList(result: List<Tuple>, totalCount: Int, pageNumber: Int, pageSize: Int): PageImpl<CustomerAssetDto?> {
+        val serviceTagUpdates = findServiceTagUpdatesForAssets(
+            result.mapNotNull { it.get("id", String::class.java) },
+            ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
+        )
+        val siteIds = buildSet {
+            for (item in result) {
+                item.get("id", String::class.java).let { add(item.get("site_id", String::class.java)) }
+            }
+        }.toList()
+        val siteNameUpdates = findSiteNameUpdatesForSites(
+            siteIds,
+            SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name
+        )
+        val dtos = result.map { row -> CustomerAssetDto.mapCustomerAssetRowToDto(row, serviceTagUpdates, siteNameUpdates) }
+        return PageImpl(dtos, PageRequest.of(pageNumber, pageSize, Sort.unsorted()), totalCount.toLong())
+    }
+
+    @Transactional
+    fun createNativeQueryForListAndCount(
+        filterColumns: Map<String, Pair<String, String>>,
+        paramMap: MutableMap<String, String>,
+        whereParts: MutableList<String>,
+        paramBindings: MutableMap<String, Any?>,
+        baseSql: String,
+        orderByClause: String,
+        pageNumber: Int,
+        pageSize: Int
+    ): Map<String, Any> {
+        // Dynamic filters
+        paramMap.forEach { (key, value) ->
+            if(filterColumns.containsKey(key)) {
+                val (column, operation) = filterColumns[key]!!
+                when(operation) {
+                    "=" -> {
+                        whereParts += "$column = :$key"
+                        paramBindings[key] = value
+                    }
+                    "LIKE" -> {
+                        whereParts += "LOWER($column) LIKE LOWER(:$key)"
+                        paramBindings[key] = "%$value%"
+                    }
+                    "BLANK" -> {
+                        whereParts += "($column IS NULL OR $column = '')"
+                    }
+                }
+            }
+        }
+
+        val countQuerySql = "SELECT COUNT(*) FROM ($baseSql) AS count_subQuery"
+        val countQuery = entityManager.createNativeQuery(countQuerySql)
+        paramBindings.forEach { (key, value) -> countQuery.setParameter(key, value) }
+        val totalCount = countQuery.singleResult as Int
+
+        val fullSql = "$baseSql ORDER BY $orderByClause LIMIT :limit OFFSET :offset"
+
+        paramBindings["limit"] = pageSize
+        paramBindings["offset"] = pageNumber * pageSize
+
+        val dataQuery = entityManager.createNativeQuery(fullSql, Tuple::class.java)
+        paramBindings.forEach { (key, value) -> dataQuery.setParameter(key, value) }
+
+        @Suppress("UNCHECKED_CAST")
+        return mapOf("data" to dataQuery.resultList as List<Tuple>,
+            "totalCount" to totalCount)
     }
 
     @Transactional
     override fun exportCustomerAssets(
         paramMap: MutableMap<String, String>,
-        writer: BufferedWriter
-    ) {
+        baseFileLocation: String?,
+        fileIdentifier: String
+    ): File {
         val startTimeStamp = LocalDateTime.now()
+        val customerAssetFile = File(baseFileLocation, "CustomerAssetList-$fileIdentifier.csv")
+        customerAssetFile.createNewFile()
 
-        val assetIdList = findAssetIdsForFilters(paramMap)
-        val mapList = if(assetIdList.isEmpty() && (paramMap.contains("serviceTag") || paramMap.contains("siteName") || paramMap.contains("entitlement")  || paramMap.contains("hasServiceTag"))) {
-            emptyList()
-        } else {
-            assetRepository.findAll(CriteriaSpecBuilderUtil.buildCustomerAssetSpecification(paramMap, assetIdList))
+        customerAssetFile.bufferedWriter().use { writer ->
+            CSVBuilder.writeHeaders(customerAssetCSVColumns, writer)
+            val batchSize = 1000
+            var offset = 0
+            do {
+                val whereParts = mutableListOf<String>()
+                val paramBindings = mutableMapOf<String, Any?>()
+                val whereClause = buildWhereClauseForCustomerAssetList(paramMap, whereParts, paramBindings)
+                val baseSql = getBaseSqlForCustomerAssetList(whereClause)
+                val orderByClause = buildOrderByForCustomerAssetList(paramMap["sortBy"], paramMap["sortOrder"])
+                val result = createNativeQueryForListAndCount(prepareFilterColumnsListForCustomerAssetList(), paramMap, whereParts, paramBindings, baseSql, orderByClause, offset, batchSize)
+                @Suppress("UNCHECKED_CAST")
+                val assets = convertSqlResultToDtoForCustomerAssetList(result["data"] as List<Tuple>, result["totalCount"] as Int, offset, batchSize)
+                CSVBuilder.writeData(assets.content.toList(), customerAssetCSVColumns, writer)
+                offset ++
+            } while (offset < assets.totalPages)
+            writer.flush()
         }
-
         val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
         AssetServiceImpl.Companion.logger.info("Total time taken $totalTimeTaken)")
-
-        val serviceTagUpdates = findServiceTagUpdatesForAssets(
-            mapList.mapNotNull { it.id },
-            ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
-        )
-
-        val siteIds = buildSet {
-            for (item in mapList) {
-                item.site?.id.let { add(item.site?.id) }
-            }
-        }.toList()
-
-        val siteNameUpdates = findSiteNameUpdatesForSites(siteIds, SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name)
-
-        CSVBuilder.convertToCSV(
-            mapList.iterator().asSequence().map { it.toCustomerAssetDto(serviceTagUpdates, siteNameUpdates) },
-            customerAssetCSVColumns, writer
-        )
-    }
-
-    private fun findAssetIdsForFilters(paramMap: MutableMap<String, String>): List<String?>{
-        val assetIds = mutableListOf<List<String?>>()
-        paramMap["serviceTag"]?.let {
-            val assetIdListWithServiceTagUpdates = findAssetIdsForServiceTagFilter(paramMap["serviceTag"])
-            if(assetIdListWithServiceTagUpdates.isEmpty()) return emptyList()
-            assetIds.add(assetIdListWithServiceTagUpdates)
-        }
-        paramMap["siteName"]?.let {
-            val assetIdsWithSiteNameUpdates = findAssetIdsForSiteNameFilter(paramMap["siteName"])
-            if(assetIdsWithSiteNameUpdates.isEmpty()) return emptyList()
-            assetIds.add(assetIdsWithSiteNameUpdates)
-        }
-        paramMap["entitlement"]?.let {
-            val hasEntitlement = paramMap["entitlement"]?.toBooleanVal()
-            val assetIdsWithEntitlementFilter = if(hasEntitlement == true) {
-                assetRepository.findAssetsWithEntitlements()
-            } else {
-                assetRepository.findAssetsWithNoEntitlements()
-            }
-            if(assetIdsWithEntitlementFilter.isEmpty()) return emptyList()
-            assetIds.add(assetIdsWithEntitlementFilter)
-        }
-        paramMap["hasServiceTag"]?.let {
-            var assetIdsWithBlankServiceTag= emptyList<String>()
-            if (paramMap["hasServiceTag"]?.toBooleanVal() == false) {
-                assetIdsWithBlankServiceTag = findAssetIdsForBlankServiceTagButNoUpdate()
-            }
-            if(assetIdsWithBlankServiceTag.isEmpty()) return emptyList()
-            assetIds.add(assetIdsWithBlankServiceTag)
-        }
-        if(assetIds.isEmpty()) return emptyList()
-        return findConditionalIntersection(assetIds)
-    }
-
-
-    private fun findAssetIdsForServiceTagFilter(
-        serviceTag: String?
-    ): List<String?> {
-        val serviceTagUpdatesWithExactMatch = serviceTagUpdatesRepository.findByNewServiceTagIgnoreCaseAndStatus(serviceTag, ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
-        val assetIdListWithServiceTagUpdates = mutableListOf<String?>()
-        if (serviceTagUpdatesWithExactMatch.isNotEmpty())
-            assetIdListWithServiceTagUpdates.addAll(serviceTagUpdatesWithExactMatch.map { it?.asset?.id })
-        val assetsWithExactMatch = assetRepository.findExistingAssetsWithServiceTagWithNoUpdate(serviceTag)
-        if (assetsWithExactMatch.isNotEmpty())
-            assetIdListWithServiceTagUpdates.addAll(assetsWithExactMatch.map { it.id })
-        val serviceTagUpdatesWithPartialMatchList = serviceTagUpdatesRepository.findByNewServiceTagLikeIgnoreCaseAndStatus("%${serviceTag}%", ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync)
-        if (serviceTagUpdatesWithPartialMatchList.isNotEmpty()) {
-            assetIdListWithServiceTagUpdates.addAll(serviceTagUpdatesWithPartialMatchList.map { it?.asset?.id ?: "" })
-        }
-        val assetsWithPartialMatchList = assetRepository.findExistingAssetsWithServiceTagLikeWithNoUpdate(serviceTag)
-        if (assetsWithPartialMatchList.isNotEmpty()) {
-            assetIdListWithServiceTagUpdates.addAll(assetsWithPartialMatchList.map { it.id ?: "" })
-        }
-        return assetIdListWithServiceTagUpdates
-    }
-
-    private fun findAssetIdsForSiteNameFilter(siteName: String?): List<String?> {
-        val assetIds = assetRepository.findAssetIdsForSiteName(
-            siteName,
-            SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name
-        )
-        return assetIds
+        return customerAssetFile
     }
 
     override fun validateServiceTagUpdateRequest(
@@ -1627,9 +1814,9 @@ class StubAssetService(
         writer: BufferedWriter
     ) {
         val mapList =  serviceTagUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildServiceTagUpdatesSpecification(paramMap))
-
-        CSVBuilder.convertToCSV(
-            mapList.iterator().asSequence().map { it.toServiceTagUpdateDto() },
+        CSVBuilder.writeHeaders(serviceTagUpdateCSVColumns, writer)
+        CSVBuilder.writeData(
+            mapList.map { it.toServiceTagUpdateDto() },
             serviceTagUpdateCSVColumns,
             writer
         )
@@ -1717,9 +1904,9 @@ class StubAssetService(
         writer: BufferedWriter
     ) {
         val mapList =  siteNameUpdatesRepository.findAll(CriteriaSpecBuilderUtil.buildSiteNameUpdatesSpecification(paramMap))
-
-        CSVBuilder.convertToCSV(
-            mapList.iterator().asSequence().map { it.toSiteNameUpdatesDto() },
+        CSVBuilder.writeHeaders(siteNameUpdateCSVColumns, writer)
+        CSVBuilder.writeData(
+            mapList.map { it.toSiteNameUpdatesDto() },
             siteNameUpdateCSVColumns,
             writer
         )

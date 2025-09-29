@@ -56,7 +56,7 @@ const TableAssetMapColFilters = (
       if (exist === -1 && dataIndex === 'entitlement') {
         setEntitlementFilter(null);
       }
-      if (exist > -1 && dataIndex === 'productId') {
+      if (exist > -1 && dataIndex === 'serviceTag') {
         setBlankServiceTag(
           // eslint-disable-next-line no-unneeded-ternary
           multipleFilters[exist].searchValue === 'false' ? true : false
@@ -147,7 +147,7 @@ const TableAssetMapColFilters = (
                 )
               }
             >
-              Show Blank Service Tag entries
+              Show Blank, NULL Service Tag entries
             </Checkbox>
           )}
           <Input

@@ -60,6 +60,9 @@ export const generateSearchQuery = (searchFields: any) => {
       searchQuery = `${searchQuery}${element.searchKey}=${encodedValue}&`;
     }
   );
+  if (searchQuery.endsWith('&')) {
+    searchQuery = searchQuery.slice(0, -1);
+  }
   return searchQuery;
 };
 

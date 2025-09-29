@@ -43,7 +43,7 @@ const ExportCSV = ({
 
       const response = await axiosPrivate.get(
         `/customer-map/export?isdeleted=${isDeleted}&${
-          filters ? `${filters}` : ''
+          filters ? `${filters}&` : ''
         }${sortBy ? `sortBy=${sortBy}` : ''}${
           sortOrder ? `&sortOrder=${sortOrder}` : ''
         }`

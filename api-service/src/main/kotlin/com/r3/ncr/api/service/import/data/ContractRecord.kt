@@ -7,8 +7,6 @@ import com.r3.ncr.api.model.*
 import com.r3.ncr.api.model.enum.ServiceStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
 import com.r3.ncr.cordapp.states.contract.ContractCategory
-import net.corda.core.context.Actor
-import java.time.LocalDate
 import java.time.LocalDateTime
 
 data class ContractRecord(

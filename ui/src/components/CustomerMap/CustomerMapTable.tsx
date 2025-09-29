@@ -34,6 +34,7 @@ import TableActions from './TableActions';
 import TableCustomerMapColFilters from './TableCustomerMapColFilters';
 import CustomerMapService from '../../APIServices/CustomerMapService';
 import { useUserPreferences } from '../../Context/UserPreferencesProvider';
+import useAuth from '../../hooks/useAuth';
 import { useMultipleFilters } from '../../hooks/useMultipleFilters';
 import { type CustomerMapType } from '../../models/CustomerMap';
 import { isEmpty, setValidationErrors } from '../../utils/helpers';
@@ -54,6 +55,7 @@ const CustomerMapTable = ({
 }: CustomerMapTableProps) => {
   const { pageSize: defaultPageSize, setPageSize: setDefaultPageSize } =
     useUserPreferences();
+  const userDetails = useAuth();
 
   const queryClient = useQueryClient();
   const updateMutation = useMutation({
@@ -263,11 +265,12 @@ const CustomerMapTable = ({
   };
 
   const handleSave = () => {
+    const role = userDetails?.auth?.roles[0] || 'ncr-admin';
     if (!handleValidation(newRecord)) {
       return;
     }
     addMutation.mutate(
-      { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
+      { ...newRecord, createdBy: role, updatedBy: role },
       {
         onSuccess: () => {
           setNewRecord({} as CustomerMapType);
@@ -284,7 +287,15 @@ const CustomerMapTable = ({
           openNotificationWithIcon(
             'error',
             'Error',
-            `Failed to update customer map entry: ${axiosError.response?.data?.message}`
+            `Failed to update customer map entry: ${
+              typeof axiosError.response?.data === 'object' &&
+              axiosError.response?.data &&
+              'message' in axiosError.response.data
+                ? (axiosError.response.data as { message?: string }).message
+                : JSON.stringify(
+                    axiosError.response?.data ?? axiosError.message
+                  )
+            }`
           );
         },
       }
@@ -292,6 +303,7 @@ const CustomerMapTable = ({
   };
 
   const handleUpdate = (id: string) => {
+    const role = userDetails?.auth?.roles[0] || 'ncr-admin';
     const customerMapRow = customerMapData.find((row) => row.id === id);
     if (
       Number(customerMapRow?.annualRate) === Number(newRecord.annualRate) &&
@@ -307,7 +319,7 @@ const CustomerMapTable = ({
       return;
     }
     updateMutation.mutate(
-      { ...newRecord, createdBy: 'ncr-admin', updatedBy: 'ncr-admin' },
+      { ...newRecord, createdBy: role, updatedBy: role },
       {
         onSuccess: () => {
           setNewRecord({} as CustomerMapType);
@@ -324,7 +336,15 @@ const CustomerMapTable = ({
           openNotificationWithIcon(
             'error',
             'Error',
-            `Failed to update customer map entry: ${axiosError.response?.data?.message}`
+            `Failed to update customer map entry: ${
+              typeof axiosError.response?.data === 'object' &&
+              axiosError.response?.data &&
+              'message' in axiosError.response.data
+                ? (axiosError.response.data as { message?: string }).message
+                : JSON.stringify(
+                    axiosError.response?.data ?? axiosError.message
+                  )
+            }`
           );
         },
       }
@@ -384,7 +404,13 @@ const CustomerMapTable = ({
         openNotificationWithIcon(
           'error',
           'Error',
-          `Failed to sync customer map entry: ${axiosError.response?.data?.message}`
+          `Failed to sync customer map entry: ${
+            typeof axiosError.response?.data === 'object' &&
+            axiosError.response?.data &&
+            'message' in axiosError.response.data
+              ? (axiosError.response.data as { message?: string }).message
+              : JSON.stringify(axiosError.response?.data ?? axiosError.message)
+          }`
         );
       },
     });
@@ -676,7 +702,7 @@ const CustomerMapTable = ({
               pattern="^(0|[1-9]\d*)(\.\d+)?$"
               status={validationsErr?.annualRate ? 'error' : ''}
               placeholder="Enter Annual Rate"
-              defaultValue={newRecord.annualRate}
+              defaultValue={newRecord?.annualRate}
               onChange={(e) => handleValueChange(e.target.value, 'annualRate')}
               autoFocus={!!record.annualRate}
             />

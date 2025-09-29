@@ -6,7 +6,7 @@ import { Button, Popover } from 'antd';
 import { Link } from 'react-router-dom';
 
 import NCR from '../../assets/images/ncr_atleos_lg_rgb_pos.png';
-import { CustomerRole } from '../../auth/AuthProvider';
+import { CustomerRole, UserRole } from '../../auth/AuthProvider';
 import useAuth from '../../hooks/useAuth';
 import useLogout from '../../hooks/useLogout';
 import * as ROUTES from '../../Routes/Routes';
@@ -16,7 +16,6 @@ const MainHeader = () => {
   const { location } = window;
   const { auth } = useAuth();
   const logout = useLogout();
-  const [admin, setAdmin] = useState(false);
   const [preferredUsername, setPreferredUsername] = useState<string | null>(
     null
   );
@@ -27,9 +26,6 @@ const MainHeader = () => {
 
   useEffect(() => {
     setPreferredUsername(auth.username);
-    // if (auth.roles?.includes('ncr-admin')) {
-    setAdmin(true);
-    // }
   }, [auth]);
 
   const userLinks = [
@@ -73,8 +69,7 @@ const MainHeader = () => {
   ];
 
   const mainMenuItems =
-    preferredUsername &&
-    Object.values(CustomerRole).includes(preferredUsername as CustomerRole)
+    preferredUsername && auth.roles && auth.roles.includes(UserRole.client)
       ? [
           {
             key: '2',
@@ -242,22 +237,21 @@ const MainHeader = () => {
           alt="NCR-Logo-Transparent"
         />
       </div>
-      {admin && (
-        <div className="flex items-center justify-between w-full self-center main-nav">
-          <div className="flex items-center justify-start gap-10 app-nav">
-            {mainMenuItems.map((item) => (
-              <div key={item.key}>{item.label}</div>
-            ))}
-          </div>
-          <div className="flex items-center justify-end user-nav">
-            {userLinks.map((item) => (
-              <div key={item.key} className="self-end">
-                {item.label}
-              </div>
-            ))}
-          </div>
+
+      <div className="flex items-center justify-between w-full self-center main-nav">
+        <div className="flex items-center justify-start gap-10 app-nav">
+          {mainMenuItems.map((item) => (
+            <div key={item.key}>{item.label}</div>
+          ))}
         </div>
-      )}
+        <div className="flex items-center justify-end user-nav">
+          {userLinks.map((item) => (
+            <div key={item.key} className="self-end">
+              {item.label}
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 };

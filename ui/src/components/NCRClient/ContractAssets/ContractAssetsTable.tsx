@@ -134,9 +134,15 @@ const AssetTable: React.FC<tableDataProps> = ({
   };
 
   const getSingleAssetView = (id: string) => {
-    if (isCustomer && auth.roles.includes('ncr-admin')) {
+    if (
+      isCustomer &&
+      (auth.roles.includes('ncr-admin') || auth.roles.includes('ncr-user'))
+    ) {
       navigate(`/ncr/customers/${clientID}/assets/${id}`);
-    } else if (auth.roles.includes('ncr-admin')) {
+    } else if (
+      auth.roles.includes('ncr-admin') ||
+      auth.roles.includes('ncr-user')
+    ) {
       navigate(`/ncr/assets/${id}`);
     } else if (auth.roles.includes('ncr-client')) {
       navigate(`/dashboard/assets/${id}`);

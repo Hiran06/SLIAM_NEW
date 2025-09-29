@@ -5,7 +5,7 @@ import useAuth from './useAuth';
 
 const useLogout = () => {
   const authData = useAuth();
-  const { setAuth } = authData || {}; // Handle null authData
+  const { setAuth } = authData || {};
   const navigate = useNavigate();
   const { instance: msalInstance } = useMsal();
 
@@ -18,6 +18,7 @@ const useLogout = () => {
     localStorage.removeItem('user');
     localStorage.removeItem('auth');
     localStorage.removeItem('userPreferences_pageSize');
+    localStorage.removeItem('customerAssetExportLogId');
 
     // Use navigate to redirect to login page
     navigate('/', { replace: true });

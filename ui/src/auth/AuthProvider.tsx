@@ -4,6 +4,7 @@ import React, { createContext, useEffect, useMemo, useState } from 'react';
 export enum UserRole {
   admin = 'ncr-admin',
   client = 'ncr-client',
+  ncrUser = 'ncr-user',
 }
 
 export enum CustomerRole {
