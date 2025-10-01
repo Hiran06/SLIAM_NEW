@@ -66,10 +66,10 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'lastScannedTimeStamp',
       key: 'lastScannedTimeStamp',
       render: (text, record) => {
-        if (record.lastScannedTimeStamp === undefined) {
-          return <span>{record?.updatedAt?.split('T')[0] || ''}</span>;
+        if (record?.lastScannedTimeStamp === undefined) {
+          return <span>{record?.updatedAt.split('T')[0]}</span>;
         }
-        return <span>{text.split('T')[0]}</span>;
+        return <span>{text?.split('T')[0]}</span>;
       },
     },
     {
@@ -77,8 +77,8 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
       render: (_text, record) => {
-        if (record.site?.geotag) {
-          return record.site?.geotag[0]?.concat(', ', record.site?.geotag[1]);
+        if (record?.site?.geotag) {
+          return record?.site?.geotag[0]?.concat(', ', record.site?.geotag[1]);
         }
         return '';
       },
@@ -136,24 +136,22 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'lastScannedTimeStamp',
       key: 'lastScannedTimeStamp',
       render: (_text, record) => {
-        if (record.hasOwnProperty('isPreviousSite')) {
-          if (record.isPreviousSite.lastScannedTimeStamp === undefined) {
+        if (record?.hasOwnProperty('isPreviousSite')) {
+          if (record?.isPreviousSite?.lastScannedTimeStamp === undefined) {
             return (
-              <span>
-                {record?.isPreviousSite?.updatedAt?.split('T')[0] || ''}
-              </span>
+              <span>{record?.isPreviousSite?.updatedAt?.split('T')[0]}</span>
             );
           }
           return (
             <span>
-              {record.isPreviousSite.lastScannedTimeStamp?.split('T')[0] || ''}
+              {record?.isPreviousSite?.lastScannedTimeStamp?.split('T')[0]}
             </span>
           );
         }
-        if (record.lastScannedTimeStamp === undefined) {
-          return <span>{record?.updatedAt?.split('T')[0] || ''}</span>;
+        if (record?.lastScannedTimeStamp === undefined) {
+          return <span>{record?.updatedAt?.split('T')[0]}</span>;
         }
-        return <span>{record.lastScannedTimeStamp?.split('T')[0] || ''}</span>;
+        return <span>{record?.lastScannedTimeStamp?.split('T')[0]}</span>;
       },
     },
     {
@@ -161,16 +159,16 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'postalCode',
       key: 'postalCode',
       render: (_text, record) => {
-        if (record.hasOwnProperty('isPreviousSite')) {
-          if (record.isPreviousSite.geotag) {
-            return record.isPreviousSite.geotag[0].concat(
+        if (record?.hasOwnProperty('isPreviousSite')) {
+          if (record?.isPreviousSite?.geotag) {
+            return record?.isPreviousSite?.geotag[0].concat(
               ', ',
-              record.isPreviousSite.geotag[1]
+              record?.isPreviousSite?.geotag[1]
             );
           }
         }
-        if (record.site?.geotag) {
-          return record.site?.geotag[0].concat(', ', record.site?.geotag[1]);
+        if (record?.site?.geotag) {
+          return record?.site?.geotag[0].concat(', ', record?.site?.geotag[1]);
         }
         return '';
       },
