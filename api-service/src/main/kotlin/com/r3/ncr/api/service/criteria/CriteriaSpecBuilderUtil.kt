@@ -15,11 +15,10 @@ import com.r3.ncr.cordapp.flows.toBooleanVal
 import com.r3.ncr.cordapp.states.asset.AssetStatus
 import com.r3.ncr.cordapp.states.asset.IBStatus
 import com.r3.ncr.cordapp.states.contract.ContractStatus
+import jakarta.persistence.criteria.*
 import org.springframework.data.jpa.domain.Specification
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import jakarta.persistence.criteria.*
 
 object CriteriaSpecBuilderUtil {
     private const val queryRegex = "[^a-z|^A-Z|^0-9|^\\s]"
@@ -652,7 +651,7 @@ object CriteriaSpecBuilderUtil {
         paramMap.forEach { (paramKey, paramVal) ->
             if (paramVal is String && paramVal.isNotBlank()) {
                 if (paramKey.equals("address")) {
-                    var orPredicates = emptyList<Predicate>().toMutableList()
+                    val orPredicates = emptyList<Predicate>().toMutableList()
                     addressColumns.forEach {
                         orPredicates.add(criteriaBuilder.like(
                                 criteriaBuilder.lower(
