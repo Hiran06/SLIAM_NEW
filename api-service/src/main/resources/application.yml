@@ -10,8 +10,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: https://sts.windows.net/b3394b67-dbe7-4a0e-930c-64d716f14b1b/
-          audiences: api://a0dae3f1-6103-4d24-b77a-2ee0f70ff912
+          issuer-uri: ${TENANT_ID}
+          audiences: ${CLIENT_ID}
 
   profiles:
     active: ##local, corda
