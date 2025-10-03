@@ -631,8 +631,8 @@ open class AssetServiceImpl(
 
         return when(sortBy) {
             "installedTs" -> {
-                val caseExpr = "CASE WHEN a.installed_ts IS NULL THEN 0 else 1 END"
-                "$caseExpr $safeSortOrder, a.installed_ts $safeSortOrder"
+                val caseExpr = "CASE WHEN sub.installed_ts IS NULL THEN 0 else 1 END"
+                "$caseExpr $safeSortOrder, sub.installed_ts $safeSortOrder"
             }
             else -> {
                 val col = sortByColumns[sortBy] ?: "sub.updated_at"
