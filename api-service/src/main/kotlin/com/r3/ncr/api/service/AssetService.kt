@@ -677,6 +677,8 @@ open class AssetServiceImpl(
     }
 
     private fun buildWhereClauseForCustomerAssetList(paramMap: MutableMap<String, String>, whereParts: MutableList<String>,filterColumns: Map<String, Pair<String, String>>, paramBindings: MutableMap<String, Any?> ): String {
+        whereParts += "a.ib_status <> 'D'"
+
         paramMap["siteName"]?.let {
             whereParts += "(coalesce(:siteName, '') = '' OR \n" +
                     "                     LOWER(snu.new_site_name) LIKE :siteName1 OR \n" +
