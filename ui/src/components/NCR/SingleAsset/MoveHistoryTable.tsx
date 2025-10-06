@@ -11,7 +11,6 @@ import { FilterValue } from 'antd/lib/table/interface';
 import { AssetMoveHistoryType } from '../../../models/AssetMoveHistoryType';
 import { AssetType } from '../../../models/AssetType';
 import { SiteType } from '../../../models/SiteType';
-import { convertDate } from '../../../utils/ConvertDate';
 
 interface TableParams {
   pagination?: TablePaginationConfig;
@@ -68,7 +67,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'lastScannedTimeStamp',
       render: (text, record) => {
         if (record.lastScannedTimeStamp === undefined) {
-          return <span>{record?.updatedAt.split('T')[0]}</span>;
+          return <span>{record?.updatedAt?.split('T')[0] || ''}</span>;
         }
         return <span>{text.split('T')[0]}</span>;
       },
@@ -139,19 +138,21 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         if (record.hasOwnProperty('isPreviousSite')) {
           if (record.isPreviousSite.lastScannedTimeStamp === undefined) {
             return (
-              <span>{record?.isPreviousSite.updatedAt.split('T')[0]}</span>
+              <span>
+                {record?.isPreviousSite?.updatedAt?.split('T')[0] || ''}
+              </span>
             );
           }
           return (
             <span>
-              {record.isPreviousSite.lastScannedTimeStamp.split('T')[0]}
+              {record.isPreviousSite.lastScannedTimeStamp?.split('T')[0] || ''}
             </span>
           );
         }
         if (record.lastScannedTimeStamp === undefined) {
-          return <span>{record?.updatedAt.split('T')[0]}</span>;
+          return <span>{record?.updatedAt?.split('T')[0] || ''}</span>;
         }
-        return <span>{record.lastScannedTimeStamp.split('T')[0]}</span>;
+        return <span>{record.lastScannedTimeStamp?.split('T')[0] || ''}</span>;
       },
     },
     {

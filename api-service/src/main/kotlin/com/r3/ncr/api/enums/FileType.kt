@@ -11,5 +11,6 @@ enum class FileType {
     ServiceCoverage,
     complete_extract,
     new_scan_site_report,
-    auto_rule_job
+    auto_rule_job,
+    customer_asset_list_export
 }

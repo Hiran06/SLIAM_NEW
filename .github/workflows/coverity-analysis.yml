@@ -4,6 +4,8 @@ on:
     branches:
       - UAT
   workflow_dispatch:
+  schedule:
+      - cron: '30 18 * * 1-5'
 
 jobs:
   Begin-Analysis:

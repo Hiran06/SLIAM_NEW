@@ -43,15 +43,15 @@ fun ServiceTagUpdates.toServiceTagUpdateDto() = ServiceTagUpdateResponseDto(
 
 
 val serviceTagUpdateCSVColumns = listOf(
-    CSVColumn<ServiceTagUpdateResponseDto>("Customer No.") { "${it.customerNbr}" },
-    CSVColumn("Customer Name") { "${it.customerName}" },
-    CSVColumn("Product ID") { "${it.productId}" },
-    CSVColumn("Serial Number") { "${it.serialNbr}" },
-    CSVColumn("Current Service Tag") { "${it.oldServiceTag}" },
-    CSVColumn("Requested Service Tag") { "${it.newServiceTag}" },
-    CSVColumn("Requested Date") { "${it.updateRequestTimestamp}" },
-    CSVColumn("Requester") { "${it.updateRequestedBy}" },
-    CSVColumn("Completed Date") { "${it.updateCompleteTimestamp}" },
-    CSVColumn("Status") { "${it.status}" },
-    CSVColumn("Note") { "${it.note}" }
+    CSVColumn<ServiceTagUpdateResponseDto>("Customer No.") { "${it?.customerNbr}" },
+    CSVColumn("Customer Name") { "${it?.customerName}" },
+    CSVColumn("Product ID") { "${it?.productId}" },
+    CSVColumn("Serial Number") { "${it?.serialNbr}" },
+    CSVColumn("Current Service Tag") { "${it?.oldServiceTag}" },
+    CSVColumn("Requested Service Tag") { "${it?.newServiceTag}" },
+    CSVColumn("Requested Date") { "${it?.updateRequestTimestamp}" },
+    CSVColumn("Requester") { "${it?.updateRequestedBy}" },
+    CSVColumn("Completed Date") { "${it?.updateCompleteTimestamp}" },
+    CSVColumn("Status") { "${it?.status}" },
+    CSVColumn("Note") { "${it?.note}" }
 )

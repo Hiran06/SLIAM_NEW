@@ -191,6 +191,9 @@ const SliamUploader: React.FC<Props> = ({ sliam, tab }) => {
             : ''
         }`,
         data: formData,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
       })
         .then((res) => {
           setUploadSuccess(true);

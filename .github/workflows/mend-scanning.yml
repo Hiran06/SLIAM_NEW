@@ -16,6 +16,40 @@ jobs:
       - name: Cancel Previous Runs
         uses: styfle/cancel-workflow-action@0.12.1
 
+  scan-gui:
+    name: Scan SLIAM UI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout sliam ui code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install SLIAM UI dependencies
+        working-directory: ./ui
+        run: npm install --legacy-peer-deps
+
+      - name: Mend Scan SLIAM UI
+        working-directory: ./ui
+        env:
+          WS_APIKEY: ${{ secrets.NCR_ATLEOS_MEND_ORG_TOKEN }}
+          WS_USERKEY: ${{ secrets.NCR_ATLEOS_MEND_USER_KEY }}
+          MEND_PRODUCT: BAPP0003021_SLIAM_V1.0
+          MEND_PROJECT: SLIAM-GUI
+        run: |
+          echo Downloading Mend Unified Agent
+          curl -LJO https://unified-agent.s3.amazonaws.com/wss-unified-agent.jar
+          java -jar wss-unified-agent.jar \
+          -c  mend-unified-agent-js.config \
+          -appPath package.json \
+          -d .  \
+          -product "${{ env.MEND_PRODUCT }}"  \
+          -project "${{ env.MEND_PROJECT }}"
+
   scan-cordapp:
     name: Scan Cordapp
     runs-on: ubuntu-latest

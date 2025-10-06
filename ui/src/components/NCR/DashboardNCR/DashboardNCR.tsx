@@ -16,7 +16,7 @@ const DashboardNCR: React.FC = () => {
   return (
     <div className="site-layout">
       <PersistLogin>
-        <RequireAuth allowedRoles={[UserRole.admin]}>
+        <RequireAuth allowedRoles={[UserRole.admin, UserRole.ncrUser]}>
           <Header>
             <Row>
               <Col span={24}>

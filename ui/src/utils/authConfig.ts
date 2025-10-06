@@ -69,7 +69,7 @@ export const graphConfig = {
   graphMeEndpoint: 'https://graph.microsoft.com/v1.0/me',
 };
 
-export const REQUIRED_ROLES = ['ncr-admin', 'ncr-client'];
+export const REQUIRED_ROLES = ['ncr-admin', 'ncr-client', 'ncr-user'];
 
 export interface CustomIdTokenClaims extends IdTokenClaims {
   name?: string;

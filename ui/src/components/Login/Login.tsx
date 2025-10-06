@@ -6,14 +6,12 @@ import { useMsal } from '@azure/msal-react';
 import { Button, FloatButton, notification, Popover } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
-import { axiosPrivate } from '../../api/axios';
 import UserServices from '../../APIServices/UserServices';
 import Logo from '../../assets/images/ncr_atleos_lg_rgb_wht_rev.png';
 import './Login.scss';
 import useAuth from '../../hooks/useAuth';
 import {
   CustomIdTokenClaims,
-  DecodedToken,
   loginRequest,
   REQUIRED_ROLES,
 } from '../../utils/authConfig';
@@ -44,95 +42,6 @@ const Login = () => {
     });
   };
 
-  /* const handleSubmit = async () => {
-    setLoading(true);
-    if (!username) {
-      setErrMsg('Please enter your username');
-      setIsError(true);
-      setLoading(false);
-      errRef.current?.focus();
-      return false;
-    }
-    if (!password) {
-      setErrMsg('Please enter your password');
-      setIsError(true);
-      setLoading(false);
-      errRef.current?.focus();
-      return false;
-    }
-    try {
-      const response = await AuthServices.loginUser({
-        username,
-        password,
-      });
-      const accessToken = response?.data?.access_token;
-      const refreshToken = response?.data?.refresh_token;
-      const decodedUser = jwt(accessToken);
-      const roles = (decodedUser as any)?.realm_access.roles;
-      const customerId = (decodedUser as any)?.customerId;
-      sessionStorage.setItem('user', JSON.stringify(decodedUser));
-
-      setAuth({
-        username,
-        password,
-        roles,
-        accessToken,
-        refreshToken,
-      });
-      sessionStorage.setItem('accessToken', refreshToken);
-      sessionStorage.setItem('refreshToken', refreshToken);
-      sessionStorage.setItem('customer', customerId);
-      sessionStorage.getItem('lastLocation');
-
-      setUsername('');
-      setPassword('');
-      navigate('/ncr/asset-list');
-      if (roles.includes('ncr-client') && roles.includes('ncr-admin')) {
-        navigate('/ncr/asset-list');
-        return;
-      }
-      // if (roles.includes('ncr-admin')) {
-      //   if (sessionStorage.getItem('lastLocation') !== '') {
-      //     navigate(sessionStorage.getItem('lastLocation') || '/ncr');
-      //   } else {
-      //     navigate('/ncr');
-      //   }
-      // } else if (sessionStorage.getItem('lastLocation') !== '') {
-      //   navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
-      //   getClientById(customerId);
-      // } else {
-      //   navigate('/dashboard');
-      // }
-      if (roles.includes('ncr-admin')) {
-        if (sessionStorage.getItem('lastLocation') !== '') {
-          navigate(sessionStorage.getItem('lastLocation') || '/ncr');
-        } else {
-          navigate('/ncr');
-        }
-      } else if (sessionStorage.getItem('lastLocation') !== '') {
-        navigate(sessionStorage.getItem('lastLocation') || '/dashboard');
-        // getClientById(customerId);
-      } else {
-        navigate('/dashboard');
-      }
-    } catch (err: any) {
-      console.error(err);
-      if (!err?.response) {
-        setErrMsg('No Server Response');
-      } else if (err.response?.status === 400) {
-        setErrMsg('Invalid Username or Password');
-      } else if (err.response?.status === 401) {
-        setErrMsg('Wrong Username or Password');
-      } else {
-        setErrMsg('Login Failed');
-      }
-      const errMsgNode = errRef.current;
-      errMsgNode?.focus();
-    } finally {
-      setLoading(false);
-    }
-  }; */
-
   const { instance, inProgress } = useMsal();
 
   const handleRedirect = async () => {
@@ -157,7 +66,8 @@ const Login = () => {
         roles,
         accessToken,
       });
-      if (roles.includes('ncr-admin')) {
+
+      if (roles.includes('ncr-admin') || roles.includes('ncr-user')) {
         navigate('/ncr');
       } else {
         navigate('/asset-list');
@@ -174,7 +84,7 @@ const Login = () => {
   const handleRedirectAlreadyLoggedIn = async () => {
     try {
       const { accessToken, roles } = auth;
-      if (roles.includes('ncr-admin')) {
+      if (roles.includes('ncr-admin') || roles.includes('ncr-user')) {
         navigate('/ncr');
       } else {
         navigate('/asset-list');
@@ -208,52 +118,6 @@ const Login = () => {
         idTokenClaims: CustomIdTokenClaims;
       } = await instance.acquireTokenPopup(loginRequest);
       setLoginResponse(response);
-      /* const activeAccount = instance.getActiveAccount();
-      const accounts = instance.getAllAccounts();
-      if (!activeAccount && accounts.length === 0) {
-        openNotificationWithIcon(
-          'error',
-          'Something went wrong',
-          'User not logged in'
-        );
-      } */
-      /* const { accessToken, idTokenClaims } = response as {
-        accessToken: string;
-        idTokenClaims: CustomIdTokenClaims;
-      };
-      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
-      sessionStorage.setItem('accessToken', accessToken || '');
-      axiosPrivate.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
-      const user = await UserServices.getUser();
-      sessionStorage.setItem('user', JSON.stringify(user));
-      const roles = user.roles || [];
-      const hasRequiredRole = roles.some((role) =>
-        REQUIRED_ROLES.includes(role)
-      );
-      if (!hasRequiredRole) {
-        openNotificationWithIcon(
-          'error',
-          'Access Denied',
-          'You do not have the required roles to access this application.'
-        );
-      }
-      setAuth({
-        username: idTokenClaims.preferred_username,
-        roles,
-        accessToken,
-      });
-      if (roles.includes('ncr-admin')) {
-        if (sessionStorage.getItem('lastLocation') !== '') {
-          navigate(sessionStorage.getItem('lastLocation') || '/ncr');
-        } else {
-          navigate('/ncr');
-        }
-      } else if (sessionStorage.getItem('lastLocation') !== '') {
-        navigate(sessionStorage.getItem('lastLocation') || '/asset-list');
-        // getClientById(customerId);
-      } else {
-        navigate('/asset-list');
-      } */
     } catch (e) {
       openNotificationWithIcon(
         'error',

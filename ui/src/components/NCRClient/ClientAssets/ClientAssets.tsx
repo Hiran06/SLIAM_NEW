@@ -21,7 +21,8 @@ const ClientAssets = () => {
       {/* eslint-disable-next-line no-restricted-globals */}
       <Col span={24}>
         <>
-          {auth.roles.includes('ncr-admin') ? (
+          {auth.roles.includes('ncr-admin') ||
+          auth.roles.includes('ncr-user') ? (
             <NCRAssetTable
               tableAction={getSingleAssetView}
               tableTitle="Assets"

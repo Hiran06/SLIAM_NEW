@@ -25,6 +25,7 @@ import {
   Tooltip,
 } from 'antd';
 import { ColumnsType } from 'antd/es/table';
+import { AxiosError } from 'axios';
 
 import { filterMap, filterValue } from './AssetListFilterNameConstants';
 import AssetMapExport from './AssetMapExport';
@@ -37,6 +38,7 @@ import { useUpdateSiteName } from '../../../hooks/mutations/asset-list/useUpdate
 import { useGetAllAssets } from '../../../hooks/queries/asset-list/useGetAllAssets';
 import { useValidateServiceTag } from '../../../hooks/queries/asset-list/useValidateServiceTag';
 import { useValidateSiteName } from '../../../hooks/queries/asset-list/useValidateSiteName';
+import useAuth from '../../../hooks/useAuth';
 import { useMultipleFilters } from '../../../hooks/useMultipleFilters';
 import { AssetType } from '../../../models/AssetType';
 import './NCRAssetList.scss';
@@ -58,17 +60,20 @@ const AssetListCardTitle = (customerName: string) => {
 };
 
 const NCRAssetList = () => {
+  const { auth, setAuth } = useAuth();
+
   const [api, contextHolder] = notification.useNotification();
   const queryClient = useQueryClient();
   const openNotificationWithIcon = (
     type: NotificationType,
     title: string,
-    description: string
+    description: string,
+    duration?: number
   ) => {
     api[type]({
       message: title,
       description,
-      duration: 20,
+      duration: duration || 20,
     });
   };
   const {
@@ -117,6 +122,8 @@ const NCRAssetList = () => {
     data: customerAssets,
     isPending,
     refetch,
+    status: customerAssetsStatus,
+    error: customerAssetsError,
   } = useGetAllAssets(page, pageSize, multipleFilters, sortBy, sortOrder);
 
   const {
@@ -147,6 +154,7 @@ const NCRAssetList = () => {
   };
 
   const resetServiceTag = () => {
+    tableRefresh();
     setServiceTagUpdate(null);
     setUpdateServiceTagPayload(null);
     setServiceTagError('');
@@ -160,6 +168,7 @@ const NCRAssetList = () => {
     });
   };
   const resetSiteName = () => {
+    tableRefresh();
     setSiteNameUpdate(null);
     setUpdateSiteNamePayload(null);
     setSiteNameError('');
@@ -184,7 +193,6 @@ const NCRAssetList = () => {
   };
 
   useEffect(() => {
-    tableRefresh();
     resetServiceTag();
     resetSiteName();
     refetch();
@@ -327,7 +335,6 @@ const NCRAssetList = () => {
         'Service Tag Update',
         'Service Tag updated successfully.'
       );
-      handleClearAll();
       resetServiceTag();
       tableRefresh();
       refetch(); // to reflect the updated site name in the table
@@ -432,10 +439,8 @@ const NCRAssetList = () => {
         'Site Name Update',
         'Site Name updated successfully.'
       );
-      handleClearAll();
       resetSiteName();
       tableRefresh();
-
       refetch(); // to reflect the updated site name in the table
     } else {
       openNotificationWithIcon(
@@ -705,6 +710,35 @@ const NCRAssetList = () => {
     }, */
   ];
 
+  if (auth?.roles.includes('ncr-admin') || auth?.roles.includes('ncr-user')) {
+    columns.splice(6, 0, {
+      title: (
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => handleSort('customerNbr')}
+        >
+          <TableCustomSorter
+            title="Customer Nbr"
+            sortOrder={sortOrder}
+            column="customerNbr"
+            sortBy={sortBy}
+          />
+        </div>
+      ),
+      key: `customerNbr`,
+      dataIndex: `customerNbr`,
+      filterDropdown: (props) =>
+        TableAssetMapColFilters(
+          props,
+          'customerNbr',
+          'Customer Nbr',
+          setMultipleFilters,
+          multipleFilters
+        ),
+    });
+  }
+
   const canUpdateServiceTag = () => {
     if (
       serviceTagValidation?.status === 200 &&
@@ -726,6 +760,21 @@ const NCRAssetList = () => {
     }
     return false;
   };
+
+  useEffect(() => {
+    if (
+      customerAssetsStatus === 'error' &&
+      customerAssetsError &&
+      'response' in customerAssetsError &&
+      (customerAssetsError as AxiosError).response?.status !== 404
+    ) {
+      openNotificationWithIcon(
+        'error',
+        'Asset List',
+        'Failed to fetch asset list. Please try again.'
+      );
+    }
+  }, [customerAssetsStatus]);
 
   return (
     <>
@@ -776,7 +825,9 @@ const NCRAssetList = () => {
             <Table
               columns={columns}
               rowKey={(record) => record.assetId!}
-              dataSource={customerAssets?.data}
+              dataSource={
+                customerAssetsStatus === 'error' ? [] : customerAssets?.data
+              }
               onChange={handlePageChange}
               loading={{ indicator: <Loader />, spinning: isPending }}
               size="large"
@@ -804,8 +855,8 @@ const NCRAssetList = () => {
                 multipleFilters={multipleFilters}
                 sortBy={sortBy}
                 sortOrder={sortOrder}
+                openNotificationWithIcon={openNotificationWithIcon}
               />
-
               <p className="results-counter">
                 Total: {customerAssets?.headers['x-total-count']} assets
               </p>
@@ -893,7 +944,6 @@ const NCRAssetList = () => {
           )}
         </div>
       </Modal>
-
       <Modal
         key={siteNameUpdate?.assetId}
         title={<span className="text-base">Site Name Update</span>}
@@ -944,7 +994,7 @@ const NCRAssetList = () => {
             )}
             {!canUpdateSiteName() && (
               <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
-                <span>{serviceTagUpdate?.validateMessage}</span>
+                <span>{siteNameUpdate?.validateMessage}</span>
               </div>
             )}
           </Form.Item>

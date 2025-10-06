@@ -75,9 +75,15 @@ const NCRContractsTable: React.FC<tableDataProps> = ({
   const [filters, setFilters] = useState('');
 
   const getSingleContractView = (contractID: string, customerID: string) => {
-    if (isCustomer && auth.roles.includes('ncr-admin')) {
+    if (
+      isCustomer &&
+      (auth.roles.includes('ncr-admin') || auth.roles.includes('ncr-user'))
+    ) {
       navigate(`/ncr/customers/${clientID}/contracts/${contractID}`);
-    } else if (auth.roles.includes('ncr-admin')) {
+    } else if (
+      auth.roles.includes('ncr-admin') ||
+      auth.roles.includes('ncr-user')
+    ) {
       navigate(`/ncr/contracts/${contractID}`);
     } else if (auth.roles.includes('ncr-client')) {
       navigate(`/dashboard/contracts/${contractID}`);

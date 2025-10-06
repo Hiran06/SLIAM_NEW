@@ -47,7 +47,8 @@ const NotFoundPage: React.FC = () => {
                   <Button
                     onClick={() =>
                       navigate(
-                        auth?.roles.includes('ncr-admin')
+                        auth?.roles.includes('ncr-admin') ||
+                          auth?.roles.includes('ncr-user')
                           ? ROUTES.DASHBOARD_NCR
                           : ROUTES.DASHBOARD_NCR_CLIENT
                       )

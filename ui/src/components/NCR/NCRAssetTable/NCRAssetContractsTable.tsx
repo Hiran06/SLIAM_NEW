@@ -76,10 +76,16 @@ const NCRAssetsContractsTable: React.FC<tableDataProps> = ({
   const navigate = useNavigate();
 
   const getSingleContractView = (contractID: string) => {
-    if (isCustomer && auth.roles.includes('ncr-admin')) {
+    if (
+      isCustomer &&
+      (auth.roles.includes('ncr-admin') || auth.roles.includes('ncr-user'))
+    ) {
       localStorage.setItem('customer', customerId!);
       navigate(`/ncr/customers/${customerId}/contracts/${contractID}`);
-    } else if (auth.roles.includes('ncr-admin')) {
+    } else if (
+      auth.roles.includes('ncr-admin') ||
+      auth.roles.includes('ncr-user')
+    ) {
       navigate(`/ncr/contracts/${contractID}`);
     } else if (auth.roles.includes('ncr-client')) {
       navigate(`/dashboard/contracts/${contractID}`);

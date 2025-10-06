@@ -486,22 +486,6 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
-    private fun prepareInCriteria(
-        paramMap: Map<String, Any?>,
-        root: Root<*>,
-        predicates: MutableList<Predicate>,
-        criteriaBuilder: CriteriaBuilder
-    ) {
-        paramMap.forEach { (param, paramVal) ->
-            if (paramVal is List<*> && paramVal.isNotEmpty()) {
-                val inClause = criteriaBuilder.`in`(root.get<Any>(param))
-                paramVal.forEach { it -> inClause.value(it) }
-                predicates.add(
-                    criteriaBuilder.and(inClause)
-                )
-            }
-        }
-    }
     private fun <P : Any, C : Any> prepareCriteriaGenerics(
         primaryAttribute: String,
         paramMap: Map<String, Any?>,
@@ -573,14 +557,17 @@ object CriteriaSpecBuilderUtil {
             val predicates = mutableListOf<Predicate>()
             //filter by assetId handled separately
             if (assetIdList.isNotEmpty()) {
-                prepareInCriteria(
-                    paramMap = mapOf<String, Any?>(
-                        "id" to assetIdList
-                    ),
-                    root = root,
-                    predicates = predicates,
-                    criteriaBuilder = criteriaBuilder
-                )
+                predicates.add(root.get<String>("id").`in`(assetIdList))
+
+                /// Create CASE WHEN ordering expression if sortBy=serviceTag or siteName to preserve ordering of asset ids
+                if (paramMap["sortBy"] == "serviceTag" || paramMap["sortBy"] == "siteName") {
+                    val caseExpr: CriteriaBuilder.Case<Int> = criteriaBuilder.selectCase()
+                    assetIdList.forEachIndexed { index, id ->
+                        caseExpr.`when`(criteriaBuilder.equal(root.get<String>("id"), id), index)
+                    }
+                    // Apply order by the CASE expression
+                    criteriaQuery.orderBy(criteriaBuilder.asc(caseExpr))
+                }
             }
 
             val stringFieldsAssetTable = arrayOf("serialNbr", "productId")
@@ -652,8 +639,8 @@ object CriteriaSpecBuilderUtil {
         criteriaBuilder: CriteriaBuilder,
         root: Root<Asset?>
     ) {
-        val assetTableColumns = arrayOf("serialNbr", "productId", "serviceTag", "installedTs")
-        val siteTableColumns = arrayOf("address", "city", "state", "siteName", "ncrSiteId")
+        val assetTableColumns = arrayOf("serialNbr", "productId", "installedTs")
+        val siteTableColumns = arrayOf("address", "city", "state", "ncrSiteId")
         val customerTableColumns = arrayOf("customerNbr")
 
         var sortBy = paramMap["sortBy"]
@@ -849,13 +836,13 @@ object CriteriaSpecBuilderUtil {
             val dateParamMap = paramMap.entries.associate {
                 if (it.value.isNotBlank()) {
                     it.key to when (it.key) {
-                        in dateParams -> LocalDate.parse(it.value, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        in dateParams -> it.value
                         else -> null
                     }
                 } else "" to null
             }
 
-            prepareDateComparisonCriteriaWithoutTimestamp(
+            prepareDateComparisonLikeCriteria(
                 paramMap = dateParamMap,
                 root = root,
                 predicates = predicates,
@@ -936,19 +923,24 @@ object CriteriaSpecBuilderUtil {
         }
     }
 
-    private fun prepareDateComparisonCriteriaWithoutTimestamp(
-        paramMap: Map<String, LocalDate?>,
+    private fun prepareDateComparisonLikeCriteria(
+        paramMap: Map<String, String?>,
         root: Root<*>,
         predicates: MutableList<Predicate>,
         criteriaBuilder: CriteriaBuilder
     ) {
         paramMap.forEach { (param, paramVal) ->
-            if (paramVal is LocalDate) {
+            if(paramVal != null) {
                 predicates.add(
                     criteriaBuilder.and(
-                        criteriaBuilder.equal(
-                            criteriaBuilder.function("DATE", java.sql.Date::class.java,root.get<Any>(param)),
-                            java.sql.Date.valueOf(paramVal)
+                        criteriaBuilder.like(
+                            criteriaBuilder.function(
+                                "TO_CHAR",
+                                String::class.java,
+                                root.get<Any>(param),
+                                criteriaBuilder.literal("MM/DD/YYYY")
+                            ),
+                            "%${paramVal}%"
                         )
                     )
                 )
@@ -1121,13 +1113,13 @@ object CriteriaSpecBuilderUtil {
             val dateParamMap = paramMap.entries.associate {
                 if (it.value.isNotBlank()) {
                     it.key to when (it.key) {
-                        in dateParams -> LocalDate.parse(it.value, DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                        in dateParams -> it.value
                         else -> null
                     }
                 } else "" to null
             }
 
-            prepareDateComparisonCriteriaWithoutTimestamp(
+            prepareDateComparisonLikeCriteria(
                 paramMap = dateParamMap,
                 root = root,
                 predicates = predicates,

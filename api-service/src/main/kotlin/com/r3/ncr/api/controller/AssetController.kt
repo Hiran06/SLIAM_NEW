@@ -2,10 +2,16 @@ package com.r3.ncr.api.controller
 
 import com.r3.ncr.api.dto.*
 import com.r3.ncr.api.enums.CustomerIDToMCNMap
+import com.r3.ncr.api.enums.FileImpexAction
+import com.r3.ncr.api.enums.FileType
+import com.r3.ncr.api.enums.FileUploadStatus
+import com.r3.ncr.api.exception.DataIntegrityException
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_FETCH_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.ASSET_HISTORY_FETCH_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.AUTOMATION_RULE_FAILED
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.CUSTOMER_MAP_FETCH_FAILED
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.FILE_LOCATION_NOT_FOUND
+import com.r3.ncr.api.exception.ExceptionMessages.Companion.FILE__NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.INTERNAL_ERROR
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.RECORD_NOT_FOUND
 import com.r3.ncr.api.exception.ExceptionMessages.Companion.TRY_AGAIN
@@ -13,28 +19,32 @@ import com.r3.ncr.api.exception.RecordValidationFailedException
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_PAGE_COUNT
 import com.r3.ncr.api.extensions.HEADER_PAGINATION_TOTAL_COUNT
 import com.r3.ncr.api.extensions.formatMessage
-import com.r3.ncr.api.model.ServiceTagUpdates
-import com.r3.ncr.api.model.SiteNameUpdates
-import com.r3.ncr.api.service.AssetAuditService
-import com.r3.ncr.api.service.AssetService
-import com.r3.ncr.api.service.ContractService
-import com.r3.ncr.api.service.UserInfoService
+import com.r3.ncr.api.extensions.loginId
+import com.r3.ncr.api.model.FileUploadLog
+import com.r3.ncr.api.service.*
 import jakarta.servlet.http.HttpServletResponse
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.core.io.InputStreamResource
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.data.domain.Sort
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.context.SecurityContextHolder
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.web.bind.annotation.*
-import java.io.BufferedWriter
-import java.io.OutputStreamWriter
+import java.io.*
+import java.nio.file.Files
+import java.nio.file.Paths
+import java.security.Principal
 import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 @RestController
 @RequestMapping("/assets")
@@ -43,8 +53,13 @@ class AssetController(
     private val contractService: ContractService,
     private val assetAuditService: AssetAuditService,
     //private var userService: KeycloakManagementService,
-    private var userInfoService: UserInfoService
+    private var userInfoService: UserInfoService,
+    private val fileUploadLogService: FileUploadLogService,
+    private val asyncAssetService: AsyncAssetService
 ) {
+
+    @Value("\${uploads-dir}")
+    private val downloadDir = "uploads"
 
     companion object {
         private val logger: Logger = LoggerFactory.getLogger(AssetController::class.java)
@@ -206,8 +221,9 @@ class AssetController(
         return try {
             val startTimeStamp = LocalDateTime.now()
             val loggedInUserDetails = getLoggedInUserDetails()
-            paramMap["customerNbr"] =
-                if (loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
+            if(paramMap["customerNbr"] == null) {
+                paramMap["customerNbr"] = if (loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
+            }
             paramMap["sortBy"] = sortBy
             paramMap["sortOrder"] = sortOrder
             val headers = HttpHeaders()
@@ -223,33 +239,13 @@ class AssetController(
                     ), HttpStatus.NOT_FOUND
                 )
             } else {
-
-                val serviceTagUpdates = assetService.findServiceTagUpdatesForAssets(
-                    customerAssetPage.content.mapNotNull { it.id },
-                    ServiceTagUpdates.ServiceTagUpdateStatus.PendingSync
-                )
-                val siteIds = buildSet {
-                    for (item in customerAssetPage.content) {
-                        item.site?.id.let { add(item.site?.id) }
-                    }
-                }.toList()
-                val siteNameUpdates = assetService.findSiteNameUpdatesForSites(
-                    siteIds,
-                    SiteNameUpdates.SiteNameUpdateStatus.PendingSync.name
-                )
-
                 headers.add(HEADER_PAGINATION_TOTAL_COUNT, customerAssetPage.totalElements.toString())
                 headers.add(HEADER_PAGINATION_PAGE_COUNT, customerAssetPage.totalPages.toString())
 
                 val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
                 logger.info("Total time taken $totalTimeTaken)")
 
-                ResponseEntity(customerAssetPage.content.map {
-                    it.toCustomerAssetDto(
-                        serviceTagUpdates,
-                        siteNameUpdates
-                    )
-                }, headers, HttpStatus.OK)
+                ResponseEntity(customerAssetPage.content, headers, HttpStatus.OK)
             }
 
         } catch (e: Exception) {
@@ -263,32 +259,45 @@ class AssetController(
 
     @GetMapping("/export")
     fun exportCustomerAssetList(
-        @RequestParam paramMap: MutableMap<String, String>,
-        @RequestParam(defaultValue = "serialNbr") sortBy: String,
-        @RequestParam(defaultValue = "asc") sortOrder: String,
-        response: HttpServletResponse
+        principal: Principal,
+        @RequestParam paramMap: MutableMap<String, String>
     ): ResponseEntity<Any?> {
         logger.info("exporting customer asset list to csv")
         return try {
-            val startTimeStamp = LocalDateTime.now()
             val loggedInUserDetails = getLoggedInUserDetails()
-            paramMap["customerNbr"] =
-                if (loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
-            paramMap["sortBy"] = sortBy
-            paramMap["sortOrder"] = sortOrder
-
-            response.contentType = "text/csv"
-            response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=CustomerAssetList.csv")
-            BufferedWriter(OutputStreamWriter(response.outputStream)).use { writer ->
-                assetService.exportCustomerAssets(
-                    paramMap,
-                    writer
-                )
-                writer.flush()
+            if(paramMap["customerNbr"] == null) {
+                paramMap["customerNbr"] = if (loggedInUserDetails["mcn"] != null) loggedInUserDetails["mcn"] as String else ""
             }
-            val totalTimeTaken = Duration.between(startTimeStamp, LocalDateTime.now()).toMillis()
-            logger.info("Total time taken $totalTimeTaken")
-            ResponseEntity.ok().build()
+            val pathSep = File.separator
+            val importType = FileType.customer_asset_list_export
+            val fileStorageLocation = Paths.get(
+                "$downloadDir$pathSep$importType$pathSep"
+                        + LocalDate.now()
+                    .format(DateTimeFormatter.ofPattern("yyyy" + pathSep + "MM" + pathSep + "dd")) + pathSep + System.currentTimeMillis()
+            )
+                .toAbsolutePath().normalize()
+            Files.createDirectories(fileStorageLocation)
+
+            // Copy file to the target location (Replacing existing file with the same name)
+
+            val saveFile = fileUploadLogService.saveFile(
+                FileUploadLog(
+                    fileLocation = fileStorageLocation.toString(),
+                    fileType = importType,
+                    uploadedBy = principal.loginId(),
+                    progressStatus = FileUploadStatus.InProgress,
+                    action = FileImpexAction.DOWNLOAD
+                )
+            )
+            asyncAssetService.startAssetListExport(saveFile.id.toString(), paramMap)
+
+            return ResponseEntity(
+                ImportExecutionResponse(
+                    status = saveFile.progressStatus!!,
+                    logId = saveFile.id,
+                    description = "Under-Process"
+                ), HttpStatus.OK
+            )
         } catch (e: Exception) {
             logger.error(e.formatMessage())
             ResponseEntity(
@@ -296,6 +305,72 @@ class AssetController(
                     ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
                 ), HttpStatus.BAD_REQUEST
             )
+        }
+    }
+
+    @GetMapping("/export/{fileId}")
+    fun getCustomerAssetExportStatusById(@PathVariable fileId: String): ResponseEntity<Any?> {
+        logger.info("Get the upload log detail for fileId: $fileId")
+        return try {
+            val fileUploadLog = fileUploadLogService.getById(fileId)
+            ResponseEntity(fileUploadLog.toFileUploadLogDto(), HttpStatus.OK)
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    @GetMapping("/export/download/{fileId}")
+    //@PreAuthorize("hasAnyAuthority('ncr-client', 'ncr-admin')")
+    fun downloadIngestedSourceFile(@PathVariable fileId: String): ResponseEntity<Any?> {
+        logger.info("Downloading Ingested Source File for fileId: $fileId")
+        return try {
+            val fileUploadLog = fileUploadLogService.getById(fileId)
+            if(!fileUploadLog.fileLocation.isNullOrEmpty()){
+                validateFileLocation(fileUploadLog.fileLocation)
+                val fileStorageLocation = Paths.get(fileUploadLog.fileLocation).toAbsolutePath().normalize()
+                val targetLocation = fileStorageLocation.resolve(fileUploadLog.srcFile)
+                val resource = InputStreamResource(FileInputStream(targetLocation.toFile()))
+
+                if(!targetLocation.toFile().exists()){
+                    throw FileNotFoundException()
+                }
+
+                ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=${fileUploadLog.srcFile}")
+                    .contentType(MediaType.parseMediaType("application/csv"))
+                    .body(resource)
+            } else throw DataIntegrityException()
+        } catch (e: DataIntegrityException) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.FILE_LOCATION_NOT_FOUND, FILE_LOCATION_NOT_FOUND
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (e: FileNotFoundException) {
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.FILE_DOES_NOT_EXIST, FILE__NOT_FOUND
+                ), HttpStatus.BAD_REQUEST
+            )
+        } catch (e: Exception) {
+            logger.error(e.formatMessage())
+            ResponseEntity(
+                ErrorResponse(
+                    ErrorCodes.INVALID_REQUEST_ERROR, INTERNAL_ERROR
+                ), HttpStatus.BAD_REQUEST
+            )
+        }
+    }
+
+    private fun validateFileLocation(filePath: String){
+        val baseDir = File(downloadDir).canonicalFile
+        if (!filePath.startsWith(baseDir.path)) {
+            throw SecurityException("Invalid file path access attempt: $filePath")
         }
     }
 
