@@ -75,7 +75,7 @@ const AssetMapExport = ({
       }
       const response: RequestExportResponse = await axiosPrivate.get(
         `/assets/export?${filters ? `${filters}` : ''}${
-          sortBy ? `sortBy=${sortBy}` : ''
+          sortBy ? `&sortBy=${sortBy}` : ''
         }${sortOrder ? `&sortOrder=${sortOrder}` : ''}`
       );
       if (response.data.status === 'InProgress') {

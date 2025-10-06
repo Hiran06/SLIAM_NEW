@@ -916,7 +916,7 @@ const NCRAssetList = () => {
               </div>
             )}
             {!canUpdateServiceTag() && (
-              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold">
                 <span>{serviceTagUpdate?.validateMessage}</span>
               </div>
             )}
@@ -993,7 +993,7 @@ const NCRAssetList = () => {
               </div>
             )}
             {!canUpdateSiteName() && (
-              <div className="flex flex-col mt-4 gap-1 text-black font-semibold">
+              <div className="flex flex-col mt-4 gap-1 text-red-500 font-semibold">
                 <span>{siteNameUpdate?.validateMessage}</span>
               </div>
             )}
