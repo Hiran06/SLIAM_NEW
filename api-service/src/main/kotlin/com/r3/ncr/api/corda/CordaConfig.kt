@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Profile
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor
 import com.r3.ncr.api.service.support.DataResetService
 import com.r3.ncr.api.service.support.DataResetServiceImpl
+import org.springframework.web.client.RestClient
 
 @Configuration
 @Profile("corda")
@@ -153,8 +154,10 @@ open class CordaConfig {
     }
 
     @Bean
-    open fun userInfoService(): UserInfoService {
-        return UserInfoServiceImpl()
+    open fun userInfoService(
+        @Autowired restClient: RestClient
+    ): UserInfoService {
+        return UserInfoServiceImpl(restClient)
     }
 
 }

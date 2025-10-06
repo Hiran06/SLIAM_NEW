@@ -204,6 +204,9 @@ onledger-truncate-tablenames: asset_states,contract_states,contract_states_asset
 cors:
   allowed-origins:
     - ${CORS_ALLOWED_ORIGIN}
+mcn-source-base-url: https://ao.portal.ncratleos.com/api/
+mcn-source-api-key: q9kViruwGdFr7cGFgUuPEC3ucA6F3ufxJnUb
+mcn-source-api-key-service: SLIAM
 #Azure AD multi-tenant configurations (profile=cloud)
 azure:
   tenantIds: ${WHITELISTED_AZURE_AD_TENANT_IDS}

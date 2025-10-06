@@ -1,15 +1,30 @@
 package com.r3.ncr.api.service
 
+import com.r3.ncr.api.dto.McnSourceResponse
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
+import org.springframework.web.client.RestClient
 
 interface UserInfoService {
     fun userInfo(authentication: JwtAuthenticationToken): Map<String, Any?>
+}
+
+open class UserInfoServiceImpl(
+    private val restClient: RestClient
+): UserInfoService {
+    val logger: Logger = LoggerFactory.getLogger(this::class.java)
+
+    private fun fetchMCNForUser(emailId: String): List<String>{
+        val response = restClient.get()
+            .uri("users/me")
+            .header("ao-api-key-user", emailId)
+            .retrieve()
+            .body(McnSourceResponse::class.java)
+
+        return response?.mcns?: emptyList()
     }
 
-open class UserInfoServiceImpl: UserInfoService {
-    val logger: Logger = LoggerFactory.getLogger(this::class.java)
     override fun userInfo(authentication: JwtAuthenticationToken): Map<String, Any?> {
         val jwt = authentication.token
         logger.info("Jwt Token Claims==>$jwt")
@@ -36,10 +51,13 @@ open class UserInfoServiceImpl: UserInfoService {
             ?: jwt.getClaimAsString("emails") // Some B2C policies return array under "emails"
             ?: jwt.getClaimAsString("email")
 
+        val mcns = fetchMCNForUser(emailId.toString())
+
         return mapOf(
             "name" to name,
             "roles" to roles,
-            "emailId" to emailId
+            "emailId" to emailId,
+            "mcns" to mcns
         )
     }
 

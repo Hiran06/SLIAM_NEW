@@ -12,6 +12,7 @@ import jakarta.persistence.EntityManager
 import com.r3.ncr.api.service.support.CachingService
 import com.r3.ncr.api.service.support.DataResetService
 import com.r3.ncr.api.service.support.StubDataResetService
+import org.springframework.web.client.RestClient
 
 @Configuration
 @Profile("!corda")
@@ -94,8 +95,10 @@ open class DevelopmentConfig {
     }
 
     @Bean
-    open fun userInfoService(): UserInfoService {
-        return UserInfoServiceImpl()
+    open fun userInfoService(
+        @Autowired restClient: RestClient
+    ): UserInfoService {
+        return UserInfoServiceImpl(restClient)
     }
 
     @Bean
