@@ -27,7 +27,7 @@ const MyNCRInternalAuth = () => {
 
   const [authFetching, setAuthFetching] = React.useState(true);
   const [userInfoFetching, setUserInfoFetching] = React.useState(false);
-  const [mcnFetching, setMcnFetching] = React.useState(false);
+  const [appRedirect, setAppRedirect] = React.useState(false);
 
   const openNotificationWithIcon = (
     type: NotificationType,
@@ -50,20 +50,6 @@ const MyNCRInternalAuth = () => {
       UserServices.getUser(localStorage.getItem('accessToken') || ''),
     enabled: !!localStorage.getItem('accessToken'),
   });
-
-  const changeLoadingState = () => {
-    if (authFetching === true) {
-      setAuthFetching(false);
-      return;
-    }
-    if (userInfoFetching === true) {
-      setUserInfoFetching(false);
-      return;
-    }
-    if (mcnFetching === true) {
-      setMcnFetching(false);
-    }
-  };
 
   const fetchAuth = async () => {
     try {
@@ -132,11 +118,15 @@ const MyNCRInternalAuth = () => {
           'You have been logged in successfully.'
         );
         setUserInfoFetching(false);
-        if (roles.includes('ncr-admin') || roles.includes('ncr-user')) {
-          navigate('/ncr');
-        } else {
-          navigate('/asset-list');
-        }
+        setAppRedirect(true);
+        setTimeout(() => {
+          setAppRedirect(false);
+          if (roles.includes('ncr-admin') || roles.includes('ncr-user')) {
+            navigate('/ncr');
+          } else {
+            navigate('/asset-list');
+          }
+        }, 3000);
       } else {
         openNotificationWithIcon(
           'error',
@@ -167,10 +157,10 @@ const MyNCRInternalAuth = () => {
                 <p>Fetching User Info...</p>
               </div>
             )}
-            {mcnFetching && (
+            {appRedirect && (
               <div className="flex items-center gap-4">
                 <Spin wrapperClassName="splash-screen" />
-                <p>Fetching MCN Info...</p>
+                <p>Redirecting...</p>
               </div>
             )}
           </div>
