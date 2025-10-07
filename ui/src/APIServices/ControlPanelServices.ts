@@ -18,13 +18,15 @@ export const getAllServiceTagRows = async (
 ): Promise<AxiosResponse<ControlPanelServiceTagType[]>> => {
   let filters = '';
   if (multipleFilters && multipleFilters.length > 0) {
-    filters = generateSearchQuery(multipleFilters).slice(0, -1); // Remove the trailing '&'
+    filters = generateSearchQuery(multipleFilters); // Remove the trailing '&'
   }
 
   if (statusFilter === 'RecentlyUpdated') {
-    filters += `&recentlyUpdated=true`;
-  } else {
-    filters += `&status=${statusFilter}`;
+    filters +=
+      filters.length > 0 ? `&recentlyUpdated=true` : `recentlyUpdated=true`;
+  } else if (statusFilter) {
+    filters +=
+      filters.length > 0 ? `&status=${statusFilter}` : `status=${statusFilter}`;
   }
 
   return axiosPrivate({
