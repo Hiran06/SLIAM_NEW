@@ -19,7 +19,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
 enum class SecurityRole(val roleName: String) {
     NCR_ADMIN("ncr-admin"),
-    NCR_CLIENT("ncr-client")
+    NCR_CLIENT("ncr-client"),
+    NCR_USER("ncr-user")
 }
 
 enum class UserGroup(val groupName: String) {
@@ -64,14 +65,18 @@ open class SecurityConfig(private val accessDeniedHandler: CustomAccessDeniedHan
                 .requestMatchers("/login", "/refreshAccessToken", "/logout", "/h2-console/**", "/actuator/**", "/userinfo").permitAll()
 
                 // Protected endpoints
-                .requestMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
+                .requestMatchers(HttpMethod.GET, "/customers/**").hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName,
+                    SecurityRole.NCR_USER.roleName)
 
                 .requestMatchers(HttpMethod.GET, "/users/profile/**", "/users/reset-credential/**")
                 .hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName)
                 .requestMatchers("/assets/servicetag/control-panel/**","/assets/siteName/control-panel/**","/assets/control-panel/**").hasAnyAuthority(SecurityRole.NCR_ADMIN.roleName)
 
                 .requestMatchers(
-                    "/assets/**",
+                    "/assets/**"
+                ).hasAnyAuthority(SecurityRole.NCR_CLIENT.roleName, SecurityRole.NCR_ADMIN.roleName, SecurityRole.NCR_USER.roleName)
+
+                .requestMatchers(
                     "/contracts/**",
                     "/sites/**",
                     "/customer-map/**",
