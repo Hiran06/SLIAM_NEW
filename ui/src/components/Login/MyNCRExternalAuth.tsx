@@ -13,7 +13,7 @@ interface LoginResponse {
   idTokenClaims: CustomIdTokenClaims;
 }
 
-const AuthSplashView = () => {
+const MyNCRExternalAuth = () => {
   const authData = useAuth();
 
   const [api, contextHolder] = notification.useNotification();
@@ -93,4 +93,4 @@ const AuthSplashView = () => {
   );
 };
 
-export default AuthSplashView;
+export default MyNCRExternalAuth;

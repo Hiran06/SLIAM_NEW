@@ -13,8 +13,9 @@ import {
   RouterProvider,
 } from 'react-router-dom';
 
-import AuthSplashView from './components/Login/AuthSplashView';
 import Login from './components/Login/Login';
+import MyNCRExternalAuth from './components/Login/MyNCRExternalAuth';
+import MyNCRInternalAuth from './components/Login/MyNCRInternalAuth';
 import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
 import DashboardNCRUser from './components/NCR/DashboardNCRUser/DashboardNCRUser';
 import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
@@ -39,7 +40,8 @@ const router = createBrowserRouter(
   createRoutesFromElements(
     <>
       <Route path="/" element={<Login />} />
-      <Route path="/splash" element={<AuthSplashView />} />
+      <Route path="/auth/internal" element={<MyNCRInternalAuth />} />
+      <Route path="/auth/external" element={<MyNCRExternalAuth />} />
       <Route path="*" element={<NotFoundPage />} />
       <Route path="/ncr" element={<DashboardNCR />}>
         {NCRRoutes.map((route) => {
