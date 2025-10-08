@@ -19,18 +19,22 @@ const useLogout = () => {
     localStorage.removeItem('auth');
     localStorage.removeItem('userPreferences_pageSize');
     localStorage.removeItem('customerAssetExportLogId');
+    localStorage.removeItem('pkce_code_verifier');
 
     // Use navigate to redirect to login page
     navigate('/', { replace: true });
 
     // Then handle MSAL logout
-    await msalInstance.initialize();
-    const accounts = msalInstance.getAllAccounts();
-    if (accounts.length > 0) {
-      msalInstance.logoutRedirect({
-        account: accounts[0],
-      });
+    if (localStorage.getItem('authType') === 'internal') {
+      await msalInstance.initialize();
+      const accounts = msalInstance.getAllAccounts();
+      if (accounts.length > 0) {
+        msalInstance.logoutRedirect({
+          account: accounts[0],
+        });
+      }
     }
+    localStorage.removeItem('authType');
   };
 
   return logout;

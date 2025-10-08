@@ -67,7 +67,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'lastScannedTimeStamp',
       render: (text, record) => {
         if (record?.lastScannedTimeStamp === undefined) {
-          return <span>{record?.updatedAt.split('T')[0]}</span>;
+          return <span>{record?.updatedAt?.split('T')[0] || ''}</span>;
         }
         return <span>{text?.split('T')[0]}</span>;
       },
@@ -78,7 +78,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'ncrSiteId',
       render: (_text, record) => {
         if (record?.site?.geotag) {
-          return record?.site?.geotag[0]?.concat(', ', record.site?.geotag[1]);
+          return record?.site?.geotag[0]?.concat(', ', record?.site?.geotag[1]);
         }
         return '';
       },
@@ -88,10 +88,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'addressLine1',
       key: 'addressLine1',
       render: (_text, record) => {
-        if (!record.site) return '';
-        return `${record.site?.addressLine1 || ''}, ${
-          record.site?.city || ''
-        }, ${record.site?.state || ''} ${record.site?.postalCode || ''}`;
+        return `${record?.site?.addressLine1}, ${record?.site?.city || ''}, ${
+          record?.site?.state || ''
+        } ${record?.site?.postalCode || ''}`;
       },
     },
     {
@@ -99,7 +98,7 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       dataIndex: 'ncrSiteId',
       key: 'ncrSiteId',
       render: (_text, record) => {
-        return record.site?.ncrSiteId;
+        return record?.site?.ncrSiteId;
       },
     },
     {
@@ -139,19 +138,22 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
         if (record?.hasOwnProperty('isPreviousSite')) {
           if (record?.isPreviousSite?.lastScannedTimeStamp === undefined) {
             return (
-              <span>{record?.isPreviousSite?.updatedAt?.split('T')[0]}</span>
+              <span>
+                {record?.isPreviousSite?.updatedAt?.split('T')[0] || ''}
+              </span>
             );
           }
           return (
             <span>
-              {record?.isPreviousSite?.lastScannedTimeStamp?.split('T')[0]}
+              {record?.isPreviousSite?.lastScannedTimeStamp?.split('T')[0] ||
+                ''}
             </span>
           );
         }
         if (record?.lastScannedTimeStamp === undefined) {
-          return <span>{record?.updatedAt?.split('T')[0]}</span>;
+          return <span>{record?.updatedAt?.split('T')[0] || ''}</span>;
         }
-        return <span>{record?.lastScannedTimeStamp?.split('T')[0]}</span>;
+        return <span>{record?.lastScannedTimeStamp?.split('T')[0] || ''}</span>;
       },
     },
     {
@@ -179,16 +181,15 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'addressLine1',
       render: (_text, record) => {
         if (record.hasOwnProperty('isPreviousSite')) {
-          return `${record.isPreviousSite.addressLine1}, ${
-            record.isPreviousSite.city || ''
-          }, ${record.isPreviousSite.state || ''} ${
-            record.isPreviousSite.postalCode || ''
+          return `${record?.isPreviousSite?.addressLine1}, ${
+            record?.isPreviousSite?.city || ''
+          }, ${record?.isPreviousSite?.state || ''} ${
+            record?.isPreviousSite?.postalCode || ''
           }`;
         }
-        if (!record.site) return '';
-        return `${record.site?.addressLine1 || ''}, ${
-          record.site?.city || ''
-        }, ${record.site?.state || ''} ${record.site?.postalCode || ''}`;
+        return `${record?.site?.addressLine1}, ${record?.site?.city || ''}, ${
+          record?.site?.state || ''
+        } ${record?.site?.postalCode || ''}`;
       },
     },
     {
@@ -197,9 +198,9 @@ const MoveHistoryTable: React.FC<tableDataProps> = ({
       key: 'ncrSiteId',
       render: (_text, record) => {
         if (record.hasOwnProperty('isPreviousSite')) {
-          return record.isPreviousSite.ncrSiteId;
+          return record?.isPreviousSite?.ncrSiteId;
         }
-        return record.site?.ncrSiteId;
+        return record?.site?.ncrSiteId;
       },
     },
     {

@@ -48,4 +48,5 @@ export type AssetType = {
   entitlement: boolean;
   serviceTag?: string;
   siteName?: string;
+  addressLine2?: string;
 };

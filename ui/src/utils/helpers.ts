@@ -123,3 +123,27 @@ export const setValidationErrors = <T extends z.ZodObject, U extends object>(
   }
   return invalidFields;
 };
+
+export const setMsalProviderConfig = (authType: string) => {
+  localStorage.setItem('authType', authType);
+  window.location.reload();
+};
+
+export const generateRandomString = (length: number): string => {
+  const array = new Uint8Array(length);
+  crypto.getRandomValues(array);
+  return Array.from(array, (dec) => `0${dec.toString(16)}`.slice(-2)).join('');
+};
+
+export const encodeStringSha256 = async (
+  input: string
+): Promise<ArrayBuffer> => {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(input);
+  return crypto.subtle.digest('SHA-256', data);
+};
+
+export const encodeStringBase64Url = (input: ArrayBuffer): string => {
+  const base64 = btoa(String.fromCharCode(...new Uint8Array(input)));
+  return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+};

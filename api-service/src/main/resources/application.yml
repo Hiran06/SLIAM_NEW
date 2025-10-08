@@ -6,13 +6,6 @@ spring:
     max-file-size: 2GB
     max-request-size: 2GB
 
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: ${TENANT_ID}
-          audiences: ${CLIENT_ID}
-
   profiles:
     active: ##local, corda
 
@@ -91,6 +84,15 @@ cors:
     - http://localhost:3000
     - https://ui-dev-dev.ncr-non-prod.r3-ps.com/
     - https://ui.ncr-perf.r3-ps.co.uk
+azure:
+  tenantIds: b3394b67-dbe7-4a0e-930c-64d716f14b1b,f5f6c1bb-4894-4786-97b8-1bca1229aa39,b0606e9f-e70d-48cf-8b6f-1df81ab10731,33bd98f9-08fc-4e02-b3a2-de88800a0f62,6539da08-b835-422b-bc32-76ca20bec464
+  clientIds: api://a0dae3f1-6103-4d24-b77a-2ee0f70ff912,api://433898da-6625-4328-8cc3-1c0216805dd6,api://679a485d-7003-46e9-b7d7-a08819726115,api://610f0983-b35d-42b0-b5f9-b231c446f3ec,a0dae3f1-6103-4d24-b77a-2ee0f70ff912,433898da-6625-4328-8cc3-1c0216805dd6,679a485d-7003-46e9-b7d7-a08819726115,610f0983-b35d-42b0-b5f9-b231c446f3ec,656a6d9a-d9fd-4dc9-a1b6-72a0b98a9e6e
+  b2c-domain: "b2clogin.com"
+  b2cClientId: ${AZURE_B2C_CLIENT_ID}
+  b2cTenantName: ${AZURE_B2C_TENANT_NAME}
+  b2cPolicy: ${AZURE_B2C_POLICY}
+  b2cClientSecret: ${AZURE_B2C_CLIENT_SECRET}
+
 ---
 spring:
   config:
@@ -202,3 +204,12 @@ onledger-truncate-tablenames: asset_states,contract_states,contract_states_asset
 cors:
   allowed-origins:
     - ${CORS_ALLOWED_ORIGIN}
+#Azure AD multi-tenant configurations (profile=cloud)
+azure:
+  tenantIds: ${WHITELISTED_AZURE_AD_TENANT_IDS}
+  clientIds: ${WHITELISTED_AZURE_AD_CLIENT_IDS}
+  b2c-domain: "b2clogin.com"
+  b2cClientId: ${AZURE_B2C_CLIENT_ID}
+  b2cTenantName: ${AZURE_B2C_TENANT_NAME}
+  b2cPolicy: ${AZURE_B2C_POLICY}
+  b2cClientSecret: ${AZURE_B2C_CLIENT_SECRET}

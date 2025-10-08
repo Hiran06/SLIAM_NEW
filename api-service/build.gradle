@@ -118,6 +118,7 @@ dependencies {
     implementation 'org.apache.activemq:artemis-selector:2.36.0'
     //implementation 'org.apache.activemq:artemis-quorum-api:2.36.0'
     implementation 'commons-beanutils:commons-beanutils:1.11.0'
+    implementation("org.springframework.boot:spring-boot-starter-webflux")
 }
 
 configurations

@@ -48,3 +48,9 @@ export interface StatusCountsType {
   Overwritten: number;
   AssetDeleted: number;
 }
+
+export interface TokenExchangeRequestType {
+  code: string;
+  codeVerifier: string;
+  redirectUri: string;
+}

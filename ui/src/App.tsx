@@ -15,17 +15,24 @@ import {
 
 import Login from './components/Login/Login';
 import DashboardNCR from './components/NCR/DashboardNCR/DashboardNCR';
+import DashboardNCRUser from './components/NCR/DashboardNCRUser/DashboardNCRUser';
 import NCRClientDashboard from './components/NCR/NCRClientDashboard/NCRClientDashboard';
 import DashboardNCRClient from './components/NCRClient/DashboardNCRClient/DashboardNCRClient';
 import NotFoundPage from './components/NotFoundPage/NotFoundPage';
 import { ScrollToTop } from './components/ScrollToTop/ScrollToTop';
 import { ClientProvider } from './Context/ClientContextProvider';
 import { UserPreferencesProvider } from './Context/UserPreferencesProvider';
-import { NCRRoutes, routeType, NCRClientRoutes } from './Routes/RouteRoles';
+import {
+  NCRRoutes,
+  routeType,
+  NCRClientRoutes,
+  NCRUserRoutes,
+} from './Routes/RouteRoles';
 import * as ROUTES from './Routes/Routes';
 import { msalConfig } from './utils/authConfig';
 
-const msalInstance = new PublicClientApplication(msalConfig);
+const msalInstance = new PublicClientApplication(msalConfig.internal);
+const authType = localStorage.getItem('authType') || '';
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -62,6 +69,21 @@ const router = createBrowserRouter(
           })}
         </Route>
       </Route>
+      <Route path="/ncr-user" element={<DashboardNCRUser />}>
+        {NCRUserRoutes.map((route) => {
+          if (
+            Array.isArray(route.routeType) &&
+            route.routeType.includes(routeType.ncrUser)
+          )
+            return (
+              <Route
+                key={routeType.ncrUser}
+                path={route.path}
+                element={route.element}
+              />
+            );
+        })}
+      </Route>
       <Route path="/" element={<DashboardNCRClient />}>
         {NCRClientRoutes.map((route) => {
           if (route.routeType === routeType.ncrClient)
@@ -90,39 +112,75 @@ const App = () => {
     },
   });
 
+  if (authType === 'internal') {
+    return (
+      <>
+        <main>
+          <MsalProvider instance={msalInstance}>
+            <ConfigProvider
+              theme={{
+                token: {
+                  // Seed Token
+                  colorPrimary: '#004E42',
+                  colorLink: '#004E42',
+                  fontFamily: 'Sora, sans-serif',
+                  fontSize: 14,
+                  colorLinkHover: '#004E42',
+                },
+                components: {
+                  Tag: {
+                    defaultBg: '#e5e7eb',
+                    defaultColor: '#6b7280',
+                  },
+                },
+              }}
+            >
+              <QueryClientProvider client={queryClient}>
+                <ClientProvider>
+                  <UserPreferencesProvider>
+                    <ScrollToTop />
+                    <RouterProvider router={router} />
+                  </UserPreferencesProvider>
+                </ClientProvider>
+                <ReactQueryDevtools initialIsOpen={false} />
+              </QueryClientProvider>
+            </ConfigProvider>
+          </MsalProvider>
+        </main>
+      </>
+    );
+  }
   return (
     <>
       <main>
-        <MsalProvider instance={msalInstance}>
-          <ConfigProvider
-            theme={{
-              token: {
-                // Seed Token
-                colorPrimary: '#004E42',
-                colorLink: '#004E42',
-                fontFamily: 'Sora, sans-serif',
-                fontSize: 14,
-                colorLinkHover: '#004E42',
+        <ConfigProvider
+          theme={{
+            token: {
+              // Seed Token
+              colorPrimary: '#004E42',
+              colorLink: '#004E42',
+              fontFamily: 'Sora, sans-serif',
+              fontSize: 14,
+              colorLinkHover: '#004E42',
+            },
+            components: {
+              Tag: {
+                defaultBg: '#e5e7eb',
+                defaultColor: '#6b7280',
               },
-              components: {
-                Tag: {
-                  defaultBg: '#e5e7eb',
-                  defaultColor: '#6b7280',
-                },
-              },
-            }}
-          >
-            <QueryClientProvider client={queryClient}>
-              <ClientProvider>
-                <UserPreferencesProvider>
-                  <ScrollToTop />
-                  <RouterProvider router={router} />
-                </UserPreferencesProvider>
-              </ClientProvider>
-              <ReactQueryDevtools initialIsOpen={false} />
-            </QueryClientProvider>
-          </ConfigProvider>
-        </MsalProvider>
+            },
+          }}
+        >
+          <QueryClientProvider client={queryClient}>
+            <ClientProvider>
+              <UserPreferencesProvider>
+                <ScrollToTop />
+                <RouterProvider router={router} />
+              </UserPreferencesProvider>
+            </ClientProvider>
+            <ReactQueryDevtools initialIsOpen={false} />
+          </QueryClientProvider>
+        </ConfigProvider>
       </main>
     </>
   );

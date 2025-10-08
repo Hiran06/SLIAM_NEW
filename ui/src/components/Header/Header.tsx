@@ -68,165 +68,195 @@ const MainHeader = () => {
     },
   ];
 
-  const mainMenuItems =
-    preferredUsername && auth.roles && auth.roles.includes(UserRole.client)
-      ? [
-          {
-            key: '2',
-            title: 'Asset List',
-            label: (
-              <Link
-                className={
-                  location.pathname ===
-                  `${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSET_LIST}`
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.ASSET_LIST}
-              >
-                Asset List
-              </Link>
-            ),
-          },
-        ]
-      : [
-          {
-            key: '1',
-            title: 'Home',
-            label: (
-              <Link
-                className={
-                  location.pathname === ROUTES.DASHBOARD_NCR ? 'active' : ''
-                }
-                to={ROUTES.DASHBOARD_NCR}
-              >
-                Home
-              </Link>
-            ),
-          },
-          {
-            key: '2',
-            title: 'Assets',
-            label: (
-              <Link
-                className={
-                  location.pathname.includes(
-                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`
-                  )
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.ASSETS}
-              >
-                Assets
-              </Link>
-            ),
-          },
-          {
-            key: '3',
-            title: 'Control Panel',
-            label: (
-              <Link
-                className={
-                  location.pathname.includes(
-                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTROL_PANEL_SERVICETAG}`
-                  ) ||
-                  location.pathname.includes(
-                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTROL_PANEL_SITENAME}`
-                  )
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CONTROL_PANEL_SERVICETAG}
-              >
-                Control Panel
-              </Link>
-            ),
-          },
-          {
-            key: '4',
-            title: 'Contracts',
-            label: (
-              <Link
-                className={
-                  location.pathname.includes(
-                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTRACTS}`
-                  )
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CONTRACTS}
-              >
-                Contracts
-              </Link>
-            ),
-          },
+  const ncrClientItems = [
+    {
+      key: '1',
+      title: 'Asset List',
+      label: (
+        <Link
+          className={
+            location.pathname === `${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSET_LIST}`
+              ? 'active'
+              : ''
+          }
+          to={ROUTES.ASSET_LIST}
+        >
+          Asset List
+        </Link>
+      ),
+    },
+  ];
 
-          {
-            key: '5',
-            title: 'Customers',
-            label: (
-              <Link
-                className={
-                  location.pathname.includes(
-                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMERS}`
-                  )
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CUSTOMERS}
-              >
-                Customers
-              </Link>
-            ),
-          },
-          {
-            key: '6',
-            title: 'Customer Map',
-            label: (
-              <Link
-                className={
-                  location.pathname.includes(
-                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMER_MAP}`
-                  )
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.CUSTOMER_MAP}
-              >
-                Customer Map
-              </Link>
-            ),
-          },
-          {
-            key: '7',
-            title: 'Data Management',
-            label: (
-              <Link
-                className={
-                  location.pathname.includes(
-                    `${ROUTES.DASHBOARD_NCR}/${ROUTES.DATA_MANAGEMENT}`
-                  )
-                    ? 'active'
-                    : ''
-                }
-                to={ROUTES.DATA_MANAGEMENT}
-              >
-                Data Management
-              </Link>
-            ),
-          },
-          // {
-          //   key: '5',
-          //   title: 'My Account',
-          //   style: { marginLeft: 'auto' },
-          //   label: (
-          //     <Dropdown menu={{ items }} placement="bottomRight">
-          //       <Avatar className="UserAvatar" icon={<UserOutlined />} />
-          //     </Dropdown>
-          //   ),
-          // },
-        ];
+  const ncrUserItems = [
+    {
+      key: '1',
+      title: 'Customers',
+      label: (
+        <Link
+          className={
+            location.pathname.includes(
+              `${ROUTES.DASHBOARD_NCR_USER}/${ROUTES.CUSTOMERS}`
+            )
+              ? 'active'
+              : ''
+          }
+          to={ROUTES.CUSTOMERS}
+        >
+          Customers
+        </Link>
+      ),
+    },
+    {
+      key: '2',
+      title: 'Assets',
+      label: (
+        <Link
+          className={
+            location.pathname.includes(
+              `${ROUTES.DASHBOARD_NCR_USER}/${ROUTES.ASSETS}`
+            )
+              ? 'active'
+              : ''
+          }
+          to={ROUTES.ASSETS}
+        >
+          Assets
+        </Link>
+      ),
+    },
+  ];
+
+  const ncrAdminItems =
+    /* preferredUsername && auth.roles && auth.roles.includes(UserRole.client)
+      ?
+      : */ [
+      {
+        key: '1',
+        title: 'Home',
+        label: (
+          <Link
+            className={
+              location.pathname === ROUTES.DASHBOARD_NCR ? 'active' : ''
+            }
+            to={ROUTES.DASHBOARD_NCR}
+          >
+            Home
+          </Link>
+        ),
+      },
+      {
+        key: '2',
+        title: 'Assets',
+        label: (
+          <Link
+            className={
+              location.pathname.includes(
+                `${ROUTES.DASHBOARD_NCR}/${ROUTES.ASSETS}`
+              )
+                ? 'active'
+                : ''
+            }
+            to={ROUTES.ASSETS}
+          >
+            Assets
+          </Link>
+        ),
+      },
+      {
+        key: '3',
+        title: 'Control Panel',
+        label: (
+          <Link
+            className={
+              location.pathname.includes(
+                `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTROL_PANEL_SERVICETAG}`
+              ) ||
+              location.pathname.includes(
+                `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTROL_PANEL_SITENAME}`
+              )
+                ? 'active'
+                : ''
+            }
+            to={ROUTES.CONTROL_PANEL_SERVICETAG}
+          >
+            Control Panel
+          </Link>
+        ),
+      },
+      {
+        key: '4',
+        title: 'Contracts',
+        label: (
+          <Link
+            className={
+              location.pathname.includes(
+                `${ROUTES.DASHBOARD_NCR}/${ROUTES.CONTRACTS}`
+              )
+                ? 'active'
+                : ''
+            }
+            to={ROUTES.CONTRACTS}
+          >
+            Contracts
+          </Link>
+        ),
+      },
+
+      {
+        key: '5',
+        title: 'Customers',
+        label: (
+          <Link
+            className={
+              location.pathname.includes(
+                `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMERS}`
+              )
+                ? 'active'
+                : ''
+            }
+            to={ROUTES.CUSTOMERS}
+          >
+            Customers
+          </Link>
+        ),
+      },
+      {
+        key: '6',
+        title: 'Customer Map',
+        label: (
+          <Link
+            className={
+              location.pathname.includes(
+                `${ROUTES.DASHBOARD_NCR}/${ROUTES.CUSTOMER_MAP}`
+              )
+                ? 'active'
+                : ''
+            }
+            to={ROUTES.CUSTOMER_MAP}
+          >
+            Customer Map
+          </Link>
+        ),
+      },
+      {
+        key: '7',
+        title: 'Data Management',
+        label: (
+          <Link
+            className={
+              location.pathname.includes(
+                `${ROUTES.DASHBOARD_NCR}/${ROUTES.DATA_MANAGEMENT}`
+              )
+                ? 'active'
+                : ''
+            }
+            to={ROUTES.DATA_MANAGEMENT}
+          >
+            Data Management
+          </Link>
+        ),
+      },
+    ];
 
   return (
     <div className="top-banner shadow shadow-ncr-brand-light-teal text-ncr-brand-dark-teal flex items-center justify-between px-6 py-2 mb-6 tracking-tight">
@@ -240,9 +270,14 @@ const MainHeader = () => {
 
       <div className="flex items-center justify-between w-full self-center main-nav">
         <div className="flex items-center justify-start gap-10 app-nav">
-          {mainMenuItems.map((item) => (
-            <div key={item.key}>{item.label}</div>
-          ))}
+          {auth?.roles?.includes('ncr-admin') &&
+            ncrAdminItems.map((item) => <div key={item.key}>{item.label}</div>)}
+          {auth?.roles?.includes('ncr-client') &&
+            ncrClientItems.map((item) => (
+              <div key={item.key}>{item.label}</div>
+            ))}
+          {auth?.roles?.includes('ncr-user') &&
+            ncrUserItems.map((item) => <div key={item.key}>{item.label}</div>)}
         </div>
         <div className="flex items-center justify-end user-nav">
           {userLinks.map((item) => (
